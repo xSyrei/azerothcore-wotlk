@@ -479,7 +479,9 @@ namespace
         SPELL_HOLLOW_MODIFIER_FIRST     = 91770,
         SPELL_CROWN_MODIFIER_FIRST      = 91795,
         SPELL_CROWN_FROSTBITE           = 91810,
-        SPELL_FROZEN_FIELD_SLOW         = 91811,    // Frozen Field's slow; 91812, 91813 retired
+        SPELL_FROZEN_FIELD_SLOW         = 91811,    // Frozen Field's slow (Shatter's on a boss); 91812, 91813 retired
+        SPELL_SWIFT_FORMATION           = 96100,    // Swift Formation: Frostbolt 0.1 sec faster a stack (5)
+        SPELL_SHATTER_FREEZE            = 96101,    // Shatter: a critical Frostbolt freezes its target 2 sec
         SPELL_CROWN_ICICLE_FIRST        = 94960,    // the ring above the Hero's head: an Icicle a Splinter (15)
         SPELL_CROWN_VOLLEY_LOOK_FIRST   = 94975,    // + ring place: a volley Icicle's flight from its place (a look)
         SPELL_ASTRAL_STAR_FIRST         = 94940,    // + i: Astral Charge's Stars circling the Hero (7), hidden
@@ -3763,11 +3765,12 @@ namespace
     // strikes every other enemy within 10 yards of its target for 50% of it.
     constexpr float MIND_FOCUS_MORE = 1.2f, UNBOUND_SPLASH_SHARE = 0.5f, UNBOUND_SPLASH_RADIUS = 10.0f;
 
-    // The Splintered Crown's modifiers (its third rework kept the second's, Brittle become Shatter): slot (0 Formation,
-    // 1 Winter, 2 Arctic Force) x 5 + choice.
+    // The Splintered Crown's modifiers (its third rework kept the second's, Brittle become Shatter; its own-kit rework
+    // made Formation its own Frostbolt's and Ice Lance's): slot (0 Formation, 1 Winter, 2 Arctic Force) x 5 + choice.
     enum CrownModifier : uint8
     {
-        MOD_HOWLING_ICICLES, MOD_ICY_GRASP, MOD_FROST_SHARDS, MOD_HAILSTORM, MOD_CONE_OF_ICICLES,
+        MOD_CROWN_SHARD_VOLLEY, MOD_CROWN_FROZEN_ECHO, MOD_CROWN_CRYSTAL_BURST, MOD_CROWN_SPLITTING_BOLT,
+        MOD_CROWN_SWIFT_FORMATION,
         MOD_GLACIAL_SPEAR, MOD_SPLINTERING_ICE, MOD_PERMAFROST, MOD_DEEPENING_FROSTBITE, MOD_SHATTER,
         MOD_AVALANCHE, MOD_SHATTERPOINT, MOD_FROZEN_FIELD, MOD_REFREEZE, MOD_COLD_FRONT,
     };
@@ -3781,32 +3784,37 @@ namespace
     // on Frostbolt grows the crown; never less than an untalented Frostbolt's hit (Frost spell power, or half the
     // attack power if higher, times the 1.3 every player's damage has).
     // A full crown loosed makes the next Frostbolt instant, and it adds 4 Splinters (Cold Front, 91227, its charge).
-    // Each second of Blizzard's channel adds 2 Splinters; out of combat the crown refills, a Splinter every 200 ms.
+    // Out of combat the crown refills, a Splinter every 200 ms.
     constexpr uint8 MAX_ICICLES = 8, CROWN_SPLINTERS = 15, BOLT_ICICLES = 2, BOLT_SPLINTERS = 2, CRIT_SPLINTERS = 4;
-    constexpr uint8 BLIZZARD_SPLINTERS = 2, REFREEZE_SPLINTERS = 5, FROSTBITE_STACKS = 5, COLD_FRONT_BOLTS = 3;
-    constexpr uint8 SHARDS_SPLINTERS = 1, HAILSTORM_SPLINTERS = 3;
-    constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, VOLLEY_SPACING_MS = 50, HAILSTORM_MS = 1000;
+    constexpr uint8 REFREEZE_SPLINTERS = 5, FROSTBITE_STACKS = 5, COLD_FRONT_BOLTS = 3;
+    constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, VOLLEY_SPACING_MS = 50;
     constexpr uint32 FROZEN_FIELD_MS = 6000, FROZEN_FIELD_TICK_MS = 1000, CROWN_REST_MS = 200;
     constexpr int32 FROSTBITE_MS = 6000, PERMAFROST_MS = 3000, FROZEN_FIELD_SLOW_MS = 1500;
     constexpr float BOLT_SHARE = 0.2f, CROWN_POWER = 0.27f, SHATTER_POWER = 0.05f, SHATTER_RADIUS = 8.0f;
     constexpr float ICICLE_RANGE = 45.0f, CROWN_BOLT_WEIGHT = 0.25f, CROWN_FLOOR_POWER = 1.3f;
-    // Its options. Formation: Howling Icicles and Cone of Icicles (an Icicle at each enemy hit, 5 a cast, 6%, a
-    // Splinter each), Icy Grasp (Icy Touch as a Frostbolt: 2 Icicles, 20%, 2 Splinters, 4 on a crit), Frost Shards
-    // (Frost Shock looses 2, 20%, a Splinter each), Hailstorm (Blizzard 3 Splinters a second, and an Icicle, 6%).
+    // Its options. Formation: Shard Volley (Ice Lance with fewer than 5 Splinters keeps them: 3 more and 3 Icicles at
+    // its target, 10% of the crown's power each), Frozen Echo (a Frostbolt's Icicles a Splinter each as they strike),
+    // Crystal Burst (a critical Frostbolt forms 4 Icicles, not 2), Splitting Bolt (a Frostbolt also forms an Icicle
+    // over one other enemy within 8 yards: 20% of it, a Splinter), Swift Formation (Frostbolt 0.1 sec faster every 3
+    // Splinters: a stack of 96100 a step, 0.5 sec at 15).
     // Winter: Glacial Spear (Frostbolt's Icicles 50% more), Splintering Ice (the Hero's other Icicles shatter: 35%
     // onto every enemy within 8 yards; alone 30% more), Permafrost (Icicles slow 20%, 25% more on a slowed enemy),
     // Deepening Frostbite (Icicles leave Frostbite, 5 stacks: Frostbolt and Ice Lance 10% more a stack), Shatter
-    // (Icicles and shatters double on a rooted or frozen enemy, 50% more below 35% health). Arctic Force: Avalanche
+    // (a critical Frostbolt freezes its target 2 sec, a boss slowed 50% instead; Icicles and shatters double on a
+    // rooted or frozen enemy, 50% more below 35% health). Arctic Force: Avalanche
     // (the crown's Icicles 50% more), Shatterpoint (its shatters 60% more), Frozen Field (a full crown freezes the
     // ground 6 sec: 6% a second, slowed 50%), Refreeze (the next crown starts at 5), Cold Front (a full crown makes
     // the next 3 Frostbolts instant and worth 4 Splinters).
-    constexpr float AREA_POWER = 0.06f, GRASP_POWER = 0.2f, SHARDS_POWER = 0.2f, HAILSTORM_POWER = 0.06f;
+    constexpr uint8 SHARD_VOLLEY_BELOW = 5, SHARD_VOLLEY_SPLINTERS = 3, SHARD_VOLLEY_ICICLES = 3, CRYSTAL_ICICLES = 4;
+    constexpr uint8 SWIFT_SPLINTERS = 3;
+    constexpr int32 SHATTER_FREEZE_MS = 2000;
+    constexpr float SHARD_VOLLEY_POWER = 0.1f, SPLITTING_BOLT_RADIUS = 8.0f;
     constexpr float GLACIAL_SPEAR = 1.5f, SPLINTERING_SHARE = 0.35f, SPLINTERING_ALONE = 1.3f;
     constexpr float SPLINTERING_RADIUS = 8.0f, PERMAFROST = 1.25f, FROSTBITE_STACK_BONUS = 0.1f;
     constexpr float SHATTER = 2.0f, SHATTER_LOW = 1.5f, AVALANCHE = 1.5f, SHATTERPOINT = 1.6f;
     constexpr float FROZEN_FIELD_POWER = 0.06f, FROZEN_FIELD_RADIUS = 8.0f, CROWN_ALONE_RADIUS = 8.0f;
     constexpr int32 SHATTER_BELOW = 35;
-    constexpr std::size_t AREA_ICICLES = 5, FROZEN_FIELD_TARGETS = UNCAPPED;
+    constexpr std::size_t FROZEN_FIELD_TARGETS = UNCAPPED;
 
     // Phoenix Wake's modifiers (v4): slot (0 Kindling, 1 Pyroblast, 2 Rise) x 5 + choice.
     enum PhoenixModifier : uint8
@@ -5198,15 +5206,7 @@ namespace
                 default: return {};
             }
         if (rune == RUNE_SPLINTERED_CROWN)
-            switch (modifier)
-            {
-                case MOD_HOWLING_ICICLES: return { { SPELL_HOWLING_BLAST } };
-                case MOD_ICY_GRASP: return { { SPELL_ICY_TOUCH } };
-                case MOD_FROST_SHARDS: return { { SPELL_FROST_SHOCK } };
-                case MOD_HAILSTORM: return { { SPELL_BLIZZARD } };
-                case MOD_CONE_OF_ICICLES: return { { SPELL_CONE_OF_COLD } };
-                default: return { { SPELL_ICE_LANCE } };
-            }
+            return { { SPELL_ICE_LANCE } };
         if (rune == RUNE_ELUNES_GUARDIAN)
             switch (modifier)
             {
@@ -5631,14 +5631,12 @@ namespace
         // The Spectral Blade.
         uint32 BloodPriceAt = 0;                    // Blood Price's last (game ms)
         uint8 BladeCombo = 0;                       // the combo points last seen (the mark at 5, Cutthroat Tempo)
-        std::map<ObjectGuid, uint32> BlizzardHit;   // Blizzard's victims (game ms)
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
         uint32 FrozenPowderAt = 0, EfficientAt = 0, HealingPowderAt = 0;    // game ms
         std::map<ObjectGuid, uint32> ShredEmberAt;  // Ember's Wrath (game ms)
         uint32 FrozenEmbersAt = 0, FlameSpreadAt = 0, PhoenixClawsAt = 0, WildfireSwipeAt = 0, AshenRenewalAt = 0;
         uint32 HealingFlameAt = 0;
-        uint32 HailTimer = 0;                       // the Splintered Crown: Blizzard's second, the rest refill
-        uint32 CrownRestTimer = 0;
+        uint32 CrownRestTimer = 0;                  // the Splintered Crown: the rest refill
         uint32 OpenerTimer = 0, OpenerCombatMs = 0;  // the caster's opener: rest, and combat, since primed (ms)
         uint16 Primed = 0;                          // the openers ready (OpenerFlag)
 
@@ -15946,8 +15944,9 @@ namespace
             AddSplinters(player, splinters);
     }
 
-    // An Icicle waiting above the Hero loosed at its victim (gone or out of reach: it melts).
-    void LoosenIcicle(Player* player, ObjectGuid victimGuid, float icicle)
+    // An Icicle waiting above the Hero loosed at its victim (gone or out of reach: it melts), its Splinters as it
+    // strikes (Frozen Echo, Splitting Bolt).
+    void LoosenIcicle(Player* player, ObjectGuid victimGuid, float icicle, uint8 splinters)
     {
         State& state = StateOf(player);
         if (state.Icicles)
@@ -15960,11 +15959,11 @@ namespace
             return;
         }
         Trace(player, Acore::StringFormat("Icicle loosed at {} for {}", victim->GetName(), icicle));
-        IcicleStrike(player, victim, icicle);
+        IcicleStrike(player, victim, icicle, splinters);
     }
 
     // Icicles formed above the Hero (8 waiting at most), each loosed 1 sec later at the victim (the next 200 ms on).
-    void FormIcicles(Player* player, Unit* victim, float icicle, uint8 count)
+    void FormIcicles(Player* player, Unit* victim, float icicle, uint8 count, uint8 splinters = 0)
     {
         State& state = StateOf(player);
         ObjectGuid guid = victim->GetGUID();
@@ -15976,17 +15975,42 @@ namespace
                 return;
             }
             ++state.Icicles;
-            player->m_Events.AddEventAtOffset([player, guid, icicle]()
+            player->m_Events.AddEventAtOffset([player, guid, icicle, splinters]()
             {
                 if (player->IsInWorld())
-                    LoosenIcicle(player, guid, icicle);
+                    LoosenIcicle(player, guid, icicle, splinters);
             }, Milliseconds(ICICLE_DELAY_MS + TWIN_SPACING_MS * i));
         }
     }
 
-    // A direct Frostbolt hit: 2 Icicles, 20% of its damage each (Glacial Spear 50% more), 2 more with the crown
-    // already full; then 2 Splinters, 4 on a crit or for an empowered Frostbolt (the one after a full crown). The hit
-    // also moves the crown's power a quarter of the way to it.
+    // Shatter: a critical Frostbolt freezes its target for 2 sec (a boss is slowed by 50% instead).
+    void CrownFreeze(Player* player, Unit* victim)
+    {
+        if (!victim->IsAlive() || !HasCrownMarker(player, MOD_SHATTER))
+            return;
+        Creature* creature = victim->ToCreature();
+        if (creature && (creature->isWorldBoss() || creature->IsDungeonBoss()))
+            Lasting(player, victim, SPELL_FROZEN_FIELD_SLOW, SHATTER_FREEZE_MS);
+        else
+            Lasting(player, victim, SPELL_SHATTER_FREEZE, SHATTER_FREEZE_MS);
+    }
+
+    // Splitting Bolt: an Icicle formed over the nearest other enemy within 8 yards of the Frostbolt's target, loosed
+    // at it 1 sec later as the Frostbolt's own (20%), a Splinter as it strikes.
+    void SplittingBolt(Player* player, Unit* victim, float icicle)
+    {
+        Unit* other = nullptr;
+        for (Unit* enemy : EnemiesAround(player, victim, SPLITTING_BOLT_RADIUS))
+            if (enemy != victim && (!other || victim->GetExactDist(enemy) < victim->GetExactDist(other)))
+                other = enemy;
+        if (other)
+            FormIcicles(player, other, icicle, 1, 1);
+    }
+
+    // A direct Frostbolt hit: 2 Icicles, 20% of its damage each (Glacial Spear 50% more; Crystal Burst 4 on a crit),
+    // 2 more with the crown already full, each a Splinter as it strikes with Frozen Echo; then 2 Splinters, 4 on a
+    // crit or for an empowered Frostbolt (the one after a full crown). The hit also moves the crown's power a quarter
+    // of the way to it. Splitting Bolt forms one more over another enemy; Shatter freezes on a crit.
     void CrownFrostbolt(Player* player, Unit* victim, float frostbolt, bool crit, bool empowered)
     {
         if (frostbolt <= 0.0f)
@@ -15996,8 +16020,15 @@ namespace
             ? state.CrownBolt + CROWN_BOLT_WEIGHT * (frostbolt - state.CrownBolt) : frostbolt;
         bool full = state.Splinters >= CROWN_SPLINTERS;
         float icicle = frostbolt * BOLT_SHARE * (HasCrownMarker(player, MOD_GLACIAL_SPEAR) ? GLACIAL_SPEAR : 1.0f);
-        FormIcicles(player, victim, icicle, full ? 2 * BOLT_ICICLES : BOLT_ICICLES);
+        uint8 count = crit && HasCrownMarker(player, MOD_CROWN_CRYSTAL_BURST) ? CRYSTAL_ICICLES : BOLT_ICICLES;
+        if (full)
+            count += BOLT_ICICLES;
+        FormIcicles(player, victim, icicle, count, HasCrownMarker(player, MOD_CROWN_FROZEN_ECHO) ? 1 : 0);
+        if (HasCrownMarker(player, MOD_CROWN_SPLITTING_BOLT))
+            SplittingBolt(player, victim, icicle);
         AddSplinters(player, crit || empowered ? CRIT_SPLINTERS : BOLT_SPLINTERS);
+        if (crit)
+            CrownFreeze(player, victim);
     }
 
     // One of the crown's Icicles strikes Ice Lance's target (27% of the crown's power, Avalanche 50% more) and
@@ -16065,89 +16096,38 @@ namespace
         }
     }
 
-    // A direct Ice Lance hit looses the crown (with any Splinters in it); with none it is a plain Ice Lance.
+    // A direct Ice Lance hit looses the crown (with any Splinters in it); with none it is a plain Ice Lance. Shard
+    // Volley: with fewer than 5 it keeps them, adds 3 and looses 3 Icicles at its target (10% of the crown's power).
     void CrownIceLance(Player* player, Unit* victim)
     {
-        if (StateOf(player).Splinters)
+        uint8 splinters = StateOf(player).Splinters;
+        if (splinters < SHARD_VOLLEY_BELOW && HasCrownMarker(player, MOD_CROWN_SHARD_VOLLEY))
+        {
+            AddSplinters(player, SHARD_VOLLEY_SPLINTERS);
+            float icicle = CrownPower(player) * SHARD_VOLLEY_POWER;
+            ObjectGuid guid = victim->GetGUID();
+            for (uint8 i = 0; i < SHARD_VOLLEY_ICICLES; ++i)
+                player->m_Events.AddEventAtOffset([player, guid, icicle]()
+                {
+                    Unit* target = ObjectAccessor::GetUnit(*player, guid);
+                    if (player->IsInWorld() && player->IsAlive() && Hostile(player, target)
+                        && player->IsWithinDistInMap(target, ICICLE_RANGE))
+                        IcicleStrike(player, target, icicle);
+                }, Milliseconds(TWIN_SPACING_MS * i));
+            return;
+        }
+        if (splinters)
             LooseCrown(player, victim);
     }
 
-    // Formation: Howling Icicles (Howling Blast) and Cone of Icicles (Cone of Cold), an Icicle at each enemy hit
-    // (5 a cast), 6% of the crown's power, a Splinter each; Icy Grasp (Icy Touch) as a Frostbolt: 2 Icicles above
-    // the Hero (20% each), 2 Splinters (4 on a crit); Frost Shards (Frost Shock) looses 2 there, 20% each, a Splinter
-    // each.
-    void CrownFormation(Player* player, Unit* victim, uint32 firstRank, uint8& icicles, bool crit)
+    // Swift Formation: Frostbolt 0.1 sec faster for every 3 Splinters in the crown (a stack of its cast time
+    // modifier each, 0.5 sec at 15); gone without the option.
+    void SwiftFormationTick(Player* player)
     {
-        float power = CrownPower(player);
-        switch (firstRank)
-        {
-            case SPELL_HOWLING_BLAST:
-            case SPELL_CONE_OF_COLD:
-                if (icicles < AREA_ICICLES && HasCrownMarker(player,
-                    firstRank == SPELL_HOWLING_BLAST ? MOD_HOWLING_ICICLES : MOD_CONE_OF_ICICLES))
-                {
-                    ++icicles;
-                    IcicleStrike(player, victim, power * AREA_POWER, 1);
-                }
-                break;
-            case SPELL_ICY_TOUCH:
-                if (HasCrownMarker(player, MOD_ICY_GRASP))
-                {
-                    FormIcicles(player, victim, power * GRASP_POWER, BOLT_ICICLES);
-                    AddSplinters(player, crit ? CRIT_SPLINTERS : BOLT_SPLINTERS);
-                }
-                break;
-            case SPELL_FROST_SHOCK:
-                if (HasCrownMarker(player, MOD_FROST_SHARDS))
-                {
-                    float icicle = power * SHARDS_POWER;
-                    IcicleStrike(player, victim, icicle, SHARDS_SPLINTERS);
-                    ObjectGuid guid = victim->GetGUID();
-                    player->m_Events.AddEventAtOffset([player, guid, icicle]()
-                    {
-                        Unit* target = ObjectAccessor::GetUnit(*player, guid);
-                        if (player->IsInWorld() && player->IsAlive() && Hostile(player, target))
-                            IcicleStrike(player, target, icicle, SHARDS_SPLINTERS);
-                    }, Milliseconds(TWIN_SPACING_MS));
-                }
-                break;
-            default:
-                break;
-        }
-    }
-
-    // Blizzard refills the crown: each second of its channel 2 Splinters (Hailstorm 3, and an Icicle at the enemy it
-    // damaged in that second with the most health, by share, 6% of the crown's power).
-    void BlizzardTick(Player* player, uint32 diff)
-    {
-        State& state = StateOf(player);
-        Spell* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-        if (!channel || channel->m_spellInfo->GetFirstRankSpell()->Id != SPELL_BLIZZARD)
-        {
-            state.HailTimer = 0;
-            state.BlizzardHit.clear();
-            return;
-        }
-        state.HailTimer += diff;
-        if (state.HailTimer < HAILSTORM_MS)
-            return;
-        state.HailTimer -= HAILSTORM_MS;
-        bool hail = HasCrownMarker(player, MOD_HAILSTORM);
-        AddSplinters(player, hail ? HAILSTORM_SPLINTERS : BLIZZARD_SPLINTERS);
-        if (!hail)
-        {
-            state.BlizzardHit.clear();
-            return;
-        }
-        Unit* best = nullptr;
-        for (auto const& [guid, at] : state.BlizzardHit)
-            if (Now() - at <= HAILSTORM_MS)
-                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid);
-                    Valid(player, enemy) && (!best || enemy->GetHealthPct() > best->GetHealthPct()))
-                    best = enemy;
-        state.BlizzardHit.clear();
-        if (best)
-            IcicleStrike(player, best, CrownPower(player) * HAILSTORM_POWER);
+        uint8 stacks = HasCrownMarker(player, MOD_CROWN_SWIFT_FORMATION)
+            ? uint8(StateOf(player).Splinters / SWIFT_SPLINTERS) : 0;
+        if (StacksOf(player, player, SPELL_SWIFT_FORMATION) != stacks)
+            SetStacks(player, player, SPELL_SWIFT_FORMATION, stacks, 0, 0);
     }
 
     // Out of combat the crown refills: a Splinter every 200 ms (full in 3 sec), so every fight opens with it full.
@@ -19750,14 +19730,13 @@ namespace
     {
         State& state = StateOf(player);
         for (uint32 spell : { SPELL_PRESSURE, SPELL_MIND_UNBOUND, SPELL_OVERDRAW, SPELL_DEEP_FOCUS,
-                              SPELL_CROWN_SPLINTERS, SPELL_COLD_FRONT })
+                              SPELL_CROWN_SPLINTERS, SPELL_COLD_FRONT, SPELL_SWIFT_FORMATION })
             player->RemoveAurasDueToSpell(spell);
         for (uint8 i = 0; i < CROWN_SPLINTERS; ++i)
             player->RemoveAurasDueToSpell(SPELL_CROWN_ICICLE_FIRST + i);
         state.Icicles = state.Splinters = state.VolleyLeft = 0;
         state.CrownFieldUntil = 0;
         player->RemoveDynObject(SPELL_FROZEN_FIELD_GROUND);
-        state.BlizzardHit.clear();
         state.UnboundUntil = 0;
         state.MindLow = false;
         DismissPhoenixes(player);
@@ -27557,8 +27536,8 @@ public:
             EventideTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
         {
-            BlizzardTick(player, diff);
             CrownRestTick(player, diff);
+            SwiftFormationTick(player);
         }
         OpenerTick(player, diff);
         if (StateOf(player).CrownFieldUntil)
@@ -28765,17 +28744,8 @@ class spell_titan_rune_extended_hit : public SpellScript
                 if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
                     CrownIceLance(player, target);
                 break;
-            case SPELL_CONE_OF_COLD:
-            case SPELL_HOWLING_BLAST:
-            case SPELL_FROST_SHOCK:
-                if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
-                    CrownFormation(player, target, first, _icicles, HitCrit(GetSpell(), target));
-                break;
-            case SPELL_ICY_TOUCH:
             case SPELL_FIRE_BLAST:
-                if (first == SPELL_ICY_TOUCH && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
-                    CrownFormation(player, target, first, _icicles, HitCrit(GetSpell(), target));
-                if (first == SPELL_FIRE_BLAST && player->HasAura(SPELL_RUNE_DUELIST))
+                if (player->HasAura(SPELL_RUNE_DUELIST))
                     DuelistStrike(player, first);
                 break;
             case SPELL_FROSTBOLT:
@@ -28922,7 +28892,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         AfterHit += SpellHitFn(spell_titan_rune_extended_hit::Hit);
     }
 
-    uint8 _icicles = 0;                             // the Splintered Crown's Icicles by this cast
     uint8 _opened = 0;                              // Blooms opened, allies grown, by this cast
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
     bool _moonlit = false;                          // its target in the Hero's Moonlight as it struck (OnHit)
@@ -30534,24 +30503,6 @@ class spell_titan_rune_infernal_brand : public AuraScript
     }
 };
 
-// Blizzard's damage (every rank's) with the Splintered Crown: the enemies it hit, for Hailstorm's Icicles.
-class spell_titan_rune_blizzard_hit : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_blizzard_hit);
-
-    void Hit()
-    {
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        if (player && GetHitUnit() && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
-            StateOf(player).BlizzardHit[GetHitUnit()->GetGUID()] = Now();
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_blizzard_hit::Hit);
-    }
-};
-
 // Barkskin in Bear Form with Ursoc's Champion: Ursoc's Guard, and Barkskin back 30 sec sooner.
 class spell_titan_rune_barkskin : public SpellScript
 {
@@ -31818,7 +31769,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_starfire);
     RegisterSpellScript(spell_titan_rune_wrath);
     RegisterSpellScript(spell_titan_rune_extended_hit);
-    RegisterSpellScript(spell_titan_rune_blizzard_hit);
     RegisterSpellScript(spell_titan_rune_barkskin);
     RegisterSpellScript(spell_titan_rune_maul);
     RegisterSpellScript(spell_titan_rune_ursocs_champion);

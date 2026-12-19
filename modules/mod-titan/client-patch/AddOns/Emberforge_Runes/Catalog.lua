@@ -998,8 +998,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SplinteredCrown",
-      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance cone of cold blizzard " ..
-          "hailstorm frostbite howling blast icy touch frost shock slow frozen field avalanche cold front",
+      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance volley echo crystal " ..
+          "splitting swift freeze frostbite slow frozen field avalanche cold front",
       slots = { "Formation", "Winter", "Arctic Force" },
       builtFrom = "Frostbolt",
       spentWith = "Ice Lance",
@@ -1012,24 +1012,21 @@ EmberforgeRunesCatalog = {
           "Frostbolt: the average of its recent hits, so every talent and critical strike that grows Frostbolt " ..
           "grows the crown (never less than an untalented Frostbolt). Loosing a full crown makes your next " ..
           "Frostbolt instant, and it " ..
-          "adds 4 Splinters. Each second of Blizzard's channel adds 2 Splinters, and out of combat the crown " ..
-          "refills itself in 3 sec, so every fight opens with it full.",
+          "adds 4 Splinters. Out of combat the crown refills itself in 3 sec, so every fight opens with it full.",
       loop = "Frostbolt fills the crown and powers it; Ice Lance looses it all into one enemy.",
       mods = {
-        { name = "Howling Icicles",
-          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 6% of your power each, and each " ..
-              "adds a Splinter." },
-        { name = "Icy Grasp",
-          text = "Icy Touch works as a Frostbolt: it forms 2 Icicles above you that strike its target 1 sec later " ..
-              "for 20% of your power each, and adds 2 Splinters (4 on a critical strike)." },
-        { name = "Frost Shards",
-          text = "Frost Shock looses 2 Icicles at its target, 20% of your power each, and each adds a Splinter." },
-        { name = "Hailstorm",
-          text = "Blizzard adds 3 Splinters a second instead of 2, and each second it looses an Icicle at the enemy " ..
-              "it damaged with the most health, 6% of your power." },
-        { name = "Cone of Icicles",
-          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 6% of your power each, and each " ..
-              "adds a Splinter." },
+        { name = "Shard Volley",
+          text = "Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 " ..
+              "Icicles at its target, 10% of your power each." },
+        { name = "Frozen Echo",
+          text = "Each Icicle a Frostbolt forms adds a Splinter when it strikes." },
+        { name = "Crystal Burst",
+          text = "A critical Frostbolt forms 4 Icicles instead of 2." },
+        { name = "Splitting Bolt",
+          text = "A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it " ..
+              "strikes that enemy for 20% of the Frostbolt's damage and adds a Splinter." },
+        { name = "Swift Formation",
+          text = "Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15)." },
         { name = "Glacial Spear",
           text = "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each." },
         { name = "Splintering Ice",
@@ -1041,8 +1038,8 @@ EmberforgeRunesCatalog = {
           text = "Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal " ..
               "10% more to that enemy for each stack (50% more at 5)." },
         { name = "Shatter",
-          text = "Your Icicles and shatters deal double damage to a rooted or frozen enemy (Frost Nova, Freeze), " ..
-              "and 50% more to one below 35% health." },
+          text = "A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your " ..
+              "Icicles and shatters deal double damage to a frozen enemy, and 50% more to one below 35% health." },
         { name = "Avalanche",
           text = "The crown's Icicles deal 50% more: about 40% of your power each." },
         { name = "Shatterpoint",
@@ -1056,12 +1053,12 @@ EmberforgeRunesCatalog = {
           text = "Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters." },
       },
       builds = {
-        { name = "The Avalanche", mods = { "Cone of Icicles", "Splintering Ice", "Shatterpoint" },
-          text = "Cone of Cold to fill the crown, then shatter it across the whole pack." },
-        { name = "The Spear", mods = { "Frost Shards", "Deepening Frostbite", "Cold Front" },
+        { name = "The Avalanche", mods = { "Splitting Bolt", "Splintering Ice", "Shatterpoint" },
+          text = "Frostbolts split across the pack fill the crown, then shatter it across them all." },
+        { name = "The Spear", mods = { "Crystal Burst", "Deepening Frostbite", "Cold Front" },
           text = "One enemy: Frostbolt, Ice Lance, three instant Frostbolts, again." },
-        { name = "The Blizzard", mods = { "Hailstorm", "Shatter", "Frozen Field" },
-          text = "Blizzard to fill the crown, Frost Nova, then Ice Lance onto the frozen pack." },
+        { name = "The Deep Freeze", mods = { "Frozen Echo", "Shatter", "Frozen Field" },
+          text = "Critical Frostbolts freeze the pack's front; loose the crown onto the frozen enemies." },
       },
     },
     { id = 84,

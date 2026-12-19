@@ -83,7 +83,8 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Echo 91202, Overdraw 91203, Collapse 91204, Mind Unbound 91205 and its action 91207, Deep Focus 91206, Splitting
   Missiles 91208, Arcane Ripple 91209),
   the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
-  91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
+  91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228, Swift Formation 96100, Shatter's freeze
+  96101; the ring of Icicles 94960-94974), Phoenix
   Wake 91240 (v4: the Phoenix's dive 91242, the phoenix's aura 91243, Phoenix Wake 91248 and its look 91259, Fire
   Blast's charges 91251, Kindling 91252, Rise of the Phoenix 91253 (the form) and 91255 (the button), Searing Talon
   91256, Cinder Storm 91258; v3's Phoenix Strike 91250 and Phoenix Flight 91254 kept only to take them back; 91241,
@@ -1175,7 +1176,7 @@ SPELLS += [
          'A Frostbolt that hits looses 2 Icicles at its target and adds 2 Splinters to your crown, 4 on a critical '
          'strike; with the crown full, it looses 2 more Icicles instead. Ice Lance looses the crown: an Icicle for '
          'each Splinter, each shattering onto every enemy near its target. A full crown makes your next Frostbolt '
-         'instant. Blizzard refills the crown, and it refills itself out of combat.', DURATION_INFINITE,
+         'instant. The crown refills itself out of combat.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     missile(91221, 'Icicle', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 30.0),
     shown(91222, 'Splintered Crown', CROWN_ICON,
@@ -2031,7 +2032,7 @@ EXTENDED_MODIFIERS = [
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
                          ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
-    (91795, CROWN_ICON, [('Howling Icicles', 'Icy Grasp', 'Frost Shards', 'Hailstorm', 'Cone of Icicles'),
+    (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
     (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
@@ -2224,6 +2225,12 @@ SPELLS += [
             DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
     harmful(91811, 'Frozen Field', 'Spell_Frost_FrostShock', 'Movement speed reduced by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
+    # Swift Formation: Frostbolt 0.1 sec faster a stack (a stack every 3 Splinters, 5 at most; a family 3 modifier).
+    buff(96100, 'Swift Formation', 'Spell_Frost_FrostBolt02', 'Frostbolt casts 0.1 sec faster for each application.',
+         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': FROSTBOLT_FLAG}},
+         stacks=5),
+    harmful(96101, 'Shatter', 'Spell_Frost_FrostNova', 'Frozen in place.', DURATION_2S, aura(AURA_MOD_ROOT, 0, 0),
+            FROST),
     # The Duelist.
     buff(91835, 'Loaded Steel', 'Ability_Rogue_SabreSlash',
          'Your next Sabre Slash deals 15% more and strikes one more enemy.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -2468,6 +2475,10 @@ for _spell in SPELLS:
 next(spell for spell in SPELLS if spell['id'] == 93384)['set']['ProcCharges'] = 2
 # Frostbite stacks (the Splintered Crown's Deepening Frostbite: up to 5).
 next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 5
+# Swift Formation is a mage's modifier (the engine makes the client honour it); Shatter's freeze shows Freeze's ice
+# (8058) and is a root (mechanic 7).
+next(spell for spell in SPELLS if spell['id'] == 96100)['set']['SpellFamilyName'] = MAGE_FAMILY
+next(spell for spell in SPELLS if spell['id'] == 96101)['set'].update({'SpellVisual': 8058, 'SpellMechanic': 7})
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
 # Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
 # rune's shot (93382).

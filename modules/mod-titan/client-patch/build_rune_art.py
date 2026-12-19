@@ -1142,44 +1142,42 @@ BUILT = {
         ],
     },
     35: {
-        'core': '**Frostbolt** looses **2 Icicles** at its target and adds **2 Splinters** to your crown, **4** on '
-            'a critical strike; with the crown full, it looses **2 more Icicles** instead. **Ice Lance** looses'
-            ' the crown: an **Icicle** for each Splinter, **40%** of your power each, and each **shatters** '
-            'onto every enemy near its target. A full crown makes your next **Frostbolt instant**. **Blizzard**'
-            ' refills the crown, and it refills itself out of combat.',
+        'core': '**Frostbolt** looses **2 Icicles** at its target and adds **2 Splinters** to your crown, **4** on a '
+                'critical strike; with the crown full, it looses **2 more Icicles** instead. **Ice Lance** looses '
+                'the crown: an **Icicle** for each Splinter, **40%** of your power each, and each **shatters** onto '
+                'every enemy near its target. A full crown makes your next **Frostbolt instant**. The crown refills '
+                'itself out of combat.',
         'slots': ['Formation', 'Winter', 'Arctic Force'],
         'asks': ['What fills the crown', 'How your Icicles strike', 'What a full crown does'],
         'texts': [
-            'Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each '
-            'adds a Splinter.',
-            'Icy Touch works as a Frostbolt: 2 Icicles strike its target 1 sec later for 25% of your power '
-            'each, and it adds 2 Splinters (4 on a critical strike).',
-            'Frost Shock looses 2 Icicles at its target, 25% of your power each, and each adds a Splinter.',
-            'Blizzard adds 3 Splinters a second instead of 2, and each second it looses an Icicle at the enemy '
-            'it damaged with the most health, 15% of your power.',
-            'Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each '
-            'adds a Splinter.',
+            'Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 Icicles at '
+            'its target, 10% of your power each.',
+            'Each Icicle a Frostbolt forms adds a Splinter when it strikes.',
+            'A critical Frostbolt forms 4 Icicles instead of 2.',
+            'A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it strikes '
+            "that enemy for 20% of the Frostbolt's damage and adds a Splinter.",
+            'Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15).',
             "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each.",
-            "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 "
-            "yards for 35% of its damage. With no other enemy that close, it deals 30% more instead.",
+            "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 yards "
+            'for 35% of its damage. With no other enemy that close, it deals 30% more instead.',
             'Your Icicles and shatters slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy.',
-            'Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal '
-            '10% more to that enemy for each stack (50% more at 5).',
-            'Your Icicles and shatters deal double damage to a rooted or frozen enemy (Frost Nova, Freeze), and'
-            ' 50% more to one below 35% health.',
+            'Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal 10% '
+            'more to that enemy for each stack (50% more at 5).',
+            'A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your Icicles and '
+            'shatters deal double damage to a frozen enemy, and 50% more to one below 35% health.',
             "The crown's Icicles deal 50% more: 60% of your power each.",
             "The crown's shatters deal 60% more: 19% of your power onto every enemy near the target.",
-            'Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take '
-            '15% of your power every second and are slowed by 50%.',
+            'Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take 15% of '
+            'your power every second and are slowed by 50%.',
             'After you loose a full crown, the next one starts with 5 Splinters.',
             'Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters.',
         ],
         'abilities': [
-            'Howling Blast',
-            'Icy Touch',
-            'Frost Shock',
-            'Blizzard',
-            'Cone of Cold',
+            'Ice Lance',
+            'Icicles',
+            'Frostbolt',
+            'Frostbolt',
+            'Frostbolt',
             'Frostbolt',
             'Icicles',
             'Icicles',
