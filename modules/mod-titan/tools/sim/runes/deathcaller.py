@@ -1,6 +1,6 @@
 """Rune of the Deathcaller (77), damage (rune-rework/77_Deathcaller.md): the Death Knight's ranged single-target
 rune. src/runes.cpp: the Deathcaller's section (RaiseWraith, HurlWraith, WraithMore, WraithStruck, DeathcallerHit,
-DeathcallerCast, WraithTick; constants at "The Deathcaller's tuning"; spell_titan_rune_deathcaller).
+WaitingWraithsStrike, WraithTick; constants at "The Deathcaller's tuning"; spell_titan_rune_deathcaller).
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60); the docs' bands are read on
 TITAN_SIM_PROFILE=equal (the same spell power, crit and haste; 1534 attack power, which the Death Knight's own
@@ -13,9 +13,9 @@ The design:
   Hero has a Wraith, Death Coil costs no runic power (Rage) and hurls the oldest Wraith with it: the Wraith strikes
   the coil's target for WRAITH_POWER of spell power (Frost or Shadow, a rune strike), then ricochets to another enemy
   within 15 yards for RICOCHET of that, leaving its disease there (Frost Fever, Blood Plague) if it has none.
-- Interactions: Howling Blast (a capstone of tanks and melee: not played) raises a Frost Wraith for each enemy it
-  strikes with Frost Fever, 3 at most; Death and Decay (B+F+U, the runes a Hero at range leaves idle) is played on
-  the pack, and with the options that need it.
+- Howling Blast (a capstone of tanks and melee) raises a Frost Wraith for each enemy it strikes with Frost Fever, 3
+  at most: played only with Howling Legion. Death and Decay (B+F+U, the runes a Hero at range leaves idle) is the
+  kit's own, played on the pack; no option of the rune plays on it.
 
 The kit (no rune; the same Hero at range): six runes (two each of Blood, Frost and Unholy, each back 10 sec after it
 is spent), Runic Power as Rage (hero_resources.cpp: Icy Touch gives 10, Horn of Winter 10, Death and Decay 15).
@@ -32,6 +32,8 @@ Approximations:
 - The enemy's health falls evenly: under 35% for the last 35% of the fight (Reaper's Coil).
 - Rune power: the Wraiths' strikes, Bitter Frost, the bursts and the Wraith Bomb are rune strikes (x2, crit, always
   land); the Hero's own spells x1.3 (engine).
+- Rotting Plague needs Plague Strike or Scourge Strike (melee): not played at range, so Rotting Ricochet adds
+  nothing here.
 """
 
 import data as D
@@ -39,9 +41,9 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 77, 'The Deathcaller', 'damage', 'healer'
 SLOTS = [
-    ['Hungering Dead', 'Plague Wraiths', 'Restless Dead', 'Horn of the Dead', 'Frozen Wraiths'],
-    ['Long Ricochet', 'Rebound', "Reaper's Coil", 'Festering Coil', 'Decaying Ricochet'],
-    ['Bitter Frost', 'Soul Harvest', 'Wraith Bomb', 'Necrotic Mark', 'Legion of the Dead'],
+    ['Hungering Dead', 'Plague Wraiths', 'Restless Dead', "Death's Chorus", 'Frozen Wraiths'],
+    ['Long Ricochet', 'Rebound', "Reaper's Coil", 'Festering Coil', 'Rotting Ricochet'],
+    ['Bitter Frost', 'Soul Harvest', 'Wraith Bomb', 'Necrotic Mark', 'Howling Legion'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -62,36 +64,35 @@ ICY_WRAITHS = 1
 HUNGERING_TWICE = 1.0          # a critical Death Coil's Wraith strikes twice
 PLAGUE_MORE, PLAGUE_SPLASH = 1.15, 0.12   # Shadow Wraiths 15% more, and 12% of it to every other enemy within 8 yd
 RESTLESS_EVERY, RESTLESS_POWER = 4.0, 0.15
-HORN_POWER = 0.50              # Horn of Winter: each Wraith at the Hero's side strikes their target, not spent
+CHORUS_EVERY, CHORUS_SHARE = 20.0, 0.72   # Death's Chorus: the other Wraiths, 72% of a hurled one, not spent
 FROZEN_MORE = 1.40             # Frost Wraiths' strikes
 # ---- slot 2: Ricochet -----------------------------------------------------------------------------------------
 LONG_RICOCHETS, LONG_SHARE = 1000, 0.40
 REBOUND = 0.25                 # after its ricochet it rebounds onto the coil's target: 30% of its strike
 REAPER_BELOW, REAPER_MORE = 0.35, 1.6
 FESTERING_PER = 0.12           # 12% more for each of the Hero's diseases on its enemy
-DECAYING_MORE = 1.60           # an enemy in the Hero's Death and Decay
+ROTTING_MORE = 1.50            # Rotting Ricochet: an enemy with the Hero's Rotting Plague (not played at range)
 # ---- slot 3: Deathcall ----------------------------------------------------------------------------------------
 BITTER_SHARE, BITTER_SEC = 0.30, 6.0
 HARVEST_PER, HARVEST_MOST, HARVEST_SEC = 0.02, 0.10, 10.0
 BOMB_EVERY, BOMB_POWER = 5, 0.35
 MARK_MORE, MARK_SEC = 1.10, 8.0
-LEGION_POWER = 0.35            # Death and Decay: each Wraith at the Hero's side strikes every enemy in it, once
+LEGION_EVERY, LEGION_SHARE = 10.0, 0.51   # Howling Legion: each Wraith, 51% of a hurled one, every enemy hit
 
 ICY_TOUCH, DEATH_COIL, DND = D.rank_at(45477), D.rank_at(47541), D.rank_at(43265)
-HORN = D.rank_at(57330)
+HORN, HOWLING_BLAST = D.rank_at(57330), D.rank_at(49184)
+HOWLING_WRAITHS, HOWLING_REACH, HOWLING_AP = 3, 1000, 0.2
 FROST_FEVER, BLOOD_PLAGUE = 55095, 55078
 DND_TICK, DND_TUNING = 52212, 0.85
 RUNE_CD = 10.0
 DEATH_COIL_RAGE = 40.0
-GAIN = {'Icy Touch': 10, 'Horn of Winter': 10, 'Death and Decay': 15}
-COST = {'Icy Touch': 'F', 'Death and Decay': 'BFU', 'Horn of Winter': ''}
-DND_NEEDS = ('Legion of the Dead', 'Decaying Ricochet')
+GAIN = {'Icy Touch': 10, 'Horn of Winter': 10, 'Death and Decay': 15, 'Howling Blast': 15}
+COST = {'Icy Touch': 'F', 'Death and Decay': 'BFU', 'Horn of Winter': '', 'Howling Blast': 'FU'}
 
 
 def candidates(picks, count):
-    names = {SLOTS[s][picks[s]] for s in range(3)} if picks is not None else set()
     out = [{'dnd': False}]
-    if count > 1 or names & set(DND_NEEDS):
+    if count > 1:
         out.append({'dnd': True})
     return out
 
@@ -117,7 +118,7 @@ def play(sim, picks, policy):
     n = sim.target.count
     crit = sim.p.spell_crit
     st = {'opener': True, 'runes': {'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, 'wraiths': [], 'hurled': 0,
-          'mark': [-1.0] * n, 'harvest': 0.0, 'harvest_until': -1.0, 'dnd': -1.0}
+          'mark': [-1.0] * n, 'harvest': 0.0, 'harvest_until': -1.0, 'dnd': -1.0, 'chorus': 0.0, 'legion': 0.0}
     sim.resource('rage', 0, 100, 0)
     disease = {(k, e): -1.0 for k in ('ff', 'bp') for e in range(n)}
 
@@ -207,9 +208,6 @@ def play(sim, picks, policy):
     def diseases_on(e):
         return sick('ff', e) + sick('bp', e)
 
-    def in_dnd():
-        return st['dnd'] > sim.t + 1e-9
-
     def wraith_more(kind, e):
         m = 1.0
         if has('Frozen Wraiths') and kind == 'frost':
@@ -220,8 +218,6 @@ def play(sim, picks, policy):
             m *= REAPER_MORE
         if has('Festering Coil'):
             m *= 1.0 + FESTERING_PER * diseases_on(e)
-        if has('Decaying Ricochet') and in_dnd():
-            m *= DECAYING_MORE
         return m
 
     def after_strike(kind, e, amount):
@@ -285,6 +281,9 @@ def play(sim, picks, policy):
                 infect('bp', 0)
             if free and wraith_count() >= 1.0 - 1e-6:
                 hurl(take_wraith())
+                if has("Death's Chorus") and s.t >= st['chorus'] and wraith_count() > 0:
+                    st['chorus'] = s.t + CHORUS_EVERY
+                    strike("Death's Chorus", sp * WRAITH_POWER * CHORUS_SHARE * wraith_count(), 'shadow', 0)
         return fn
 
     def waiting(s):
@@ -298,24 +297,33 @@ def play(sim, picks, policy):
         sim.at(RESTLESS_EVERY, waiting)
 
     def horn(s):
-        if has('Horn of the Dead'):
-            strike('Horn of the Dead', sp * HORN_POWER * wraith_count(), 'shadow', 0)
+        pass
+
+    def howling_blast(s):
+        hit = min(n, HOWLING_REACH)
+        s.hit('Howling Blast', (D.effect(HOWLING_BLAST, 0) + HOWLING_AP * ap) * more(0, 'frost'), 'frost', 'spell',
+              targets=hit)
+        if s.t >= st['legion'] and wraith_count() > 0:
+            st['legion'] = s.t + LEGION_EVERY
+            strike('Howling Legion', sp * WRAITH_POWER * LEGION_SHARE * wraith_count(), 'shadow', 0, targets=hit)
+        raise_wraith('frost', min(HOWLING_WRAITHS, sum(sick('ff', e) for e in range(hit))))
 
     def dnd(s):
         st['dnd'] = s.t + D.duration(DND)
         tick = (D.effect(DND, 0) + D.coefficient(DND_TICK, 'ap') * ap) * DND_TUNING
         for i in range(1, int(D.duration(DND)) + 1):
             s.at(float(i), lambda s2: s2.hit('Death and Decay', tick, 'shadow', 'dot', targets=n))
-        if has('Legion of the Dead'):
-            strike('Legion of the Dead', sp * LEGION_POWER * wraith_count(), 'shadow', 0, targets=n)
 
     def rotation(sim):
         if not sick('ff', 0) and can('Icy Touch') and (rune or disease[('ff', 0)] - sim.t < 1.5):
             return lambda: (pay('Icy Touch'), sim.use('Icy Touch', icy_touch))
-        if sim.ready('Horn of Winter') and (not has('Horn of the Dead') or wraith_count() >= 3 - 1e-6):
+        if sim.ready('Horn of Winter'):
             return lambda: (pay('Horn of Winter'), sim.use('Horn of Winter', horn, cooldown=D.cooldown(HORN)))
-        if policy['dnd'] and sim.ready('Death and Decay') and can('Death and Decay') \
-                and (not has('Legion of the Dead') or wraith_count() >= WRAITHS_MOST - 1 - 1e-6):
+        if has('Howling Legion') and sim.ready('Howling Blast') and can('Howling Blast') \
+                and wraith_count() >= WRAITHS_MOST - 1 - 1e-6:
+            return lambda: (pay('Howling Blast'), sim.use('Howling Blast', howling_blast,
+                                                          cooldown=D.cooldown(HOWLING_BLAST)))
+        if policy['dnd'] and sim.ready('Death and Decay') and can('Death and Decay'):
             return lambda: (pay('Death and Decay'), sim.use('Death and Decay', dnd, cooldown=D.cooldown(DND)))
         if rune and can('Icy Touch'):           # the runes (and Death Coil's Death runes) on Icy Touch
             return lambda: (pay('Icy Touch'), sim.use('Icy Touch', icy_touch))

@@ -1106,7 +1106,7 @@ namespace
         SPELL_BITTER_FROST              = 94322,    // its tick 94323
         SPELL_BITTER_FROST_TICK         = 94323,
         SPELL_PLAGUE_WRAITH_BURST       = 94324,
-        SPELL_WRAITH_STRIKE             = 94325,    // Restless Dead, Horn of the Dead, Legion of the Dead
+        SPELL_WRAITH_STRIKE             = 94325,    // Restless Dead, Death's Chorus, Howling Legion
         SPELL_WRAITH_BOMB               = 94326,
         SPELL_NECROTIC_MARK             = 94327,
         SPELL_SOUL_HARVEST              = 94328,
@@ -3017,9 +3017,9 @@ namespace
     // The Deathcaller's modifiers: slot (0 Wraiths, 1 Ricochet, 2 Deathcall) x 5 + choice.
     enum DeathcallerModifier : uint8
     {
-        MOD_HUNGERING_DEAD, MOD_PLAGUE_WRAITHS, MOD_RESTLESS_DEAD, MOD_HORN_OF_THE_DEAD, MOD_FROZEN_WRAITHS,
-        MOD_LONG_RICOCHET, MOD_REBOUND, MOD_REAPERS_COIL, MOD_FESTERING_COIL, MOD_DECAYING_RICOCHET,
-        MOD_BITTER_FROST, MOD_SOUL_HARVEST, MOD_WRAITH_BOMB, MOD_NECROTIC_MARK, MOD_LEGION_OF_THE_DEAD,
+        MOD_HUNGERING_DEAD, MOD_PLAGUE_WRAITHS, MOD_RESTLESS_DEAD, MOD_DEATHS_CHORUS, MOD_FROZEN_WRAITHS,
+        MOD_LONG_RICOCHET, MOD_REBOUND, MOD_REAPERS_COIL, MOD_FESTERING_COIL, MOD_ROTTING_RICOCHET,
+        MOD_BITTER_FROST, MOD_SOUL_HARVEST, MOD_WRAITH_BOMB, MOD_NECROTIC_MARK, MOD_HOWLING_LEGION,
     };
 
     // The Deathcaller's tuning (77_Deathcaller.md). Each tick of the Hero's Frost Fever raises a Frost Wraith at their
@@ -3036,8 +3036,8 @@ namespace
     constexpr float WRAITH_POWER = 0.69f, WRAITH_RICOCHET = 0.25f, WRAITH_RICOCHET_RANGE = 15.0f;
     // The rework (tools/sim/runes/deathcaller.py): the rune's Death Knight kit ran on attack power a ranged Hero
     // lacks (82 damage a second on the controlled test's spell power sheet). While it is bound, spell power drives
-    // the kit: their Death Knight spells take DEATHCALLER_AP_PER_SP attack power a point of spell power (where that is
-    // more than their own). Each disease tick gives DISEASE_RAGE (Runic Power is Rage, in tenths); a Death Coil readies
+    // the kit: their Death Coil, Icy Touch, Howling Blast and diseases take DEATHCALLER_AP_PER_SP attack power a point
+    // of spell power (where that is more than their own). Each disease tick gives DISEASE_RAGE (Runic Power is Rage, in tenths); a Death Coil readies
     // a spent rune as a Death rune DEATH_RUNE_CHANCE% of the time; a hurled Wraith strikes for WRAITH_COIL_SHARE of
     // the Death Coil hurling it (the options' spell power shares are of the Wraith's measure: its strike over
     // WRAITH_POWER).
@@ -3047,22 +3047,25 @@ namespace
     constexpr uint32 WRAITH_MS = 30000;
     // Its options: Hungering Dead (a critical coil's Wraith twice), Plague Wraiths (Shadow Wraiths 15% more, 12% of
     // the strike to every other enemy within 8 yards), Restless Dead (every 4 sec each waiting Wraith 15% at their
-    // target), Horn of the Dead (Horn of Winter: each waiting Wraith 50% at their target, kept), Frozen Wraiths (Frost
-    // 40% more); Long Ricochet (all others, 40%), Rebound (25% of the strike again on the target), Reaper's Coil (60%
-    // more under 35% health), Festering Coil (12% more a disease of theirs on the enemy), Decaying Ricochet (60% more
-    // in their Death and Decay); Bitter Frost (a Frost Wraith's strike 30% again over 6 sec), Soul Harvest (each strike 2%
-    // Frost and Shadow damage, 10% at most, 10 sec), Wraith Bomb (every 5th hurled: 35% to every enemy within 8 yards),
-    // Necrotic Mark (10% more of their Frost and Shadow taken, 8 sec), Legion of the Dead (Death and Decay: each
-    // waiting Wraith 35% at every enemy in it, kept).
+    // target), Death's Chorus (every 20 sec, the next Death Coil: each other waiting Wraith 72% of a hurled Wraith's
+    // strike at its target, kept), Frozen Wraiths (Frost 40% more); Long Ricochet (all others, 40%), Rebound (25% of
+    // the strike again on the target), Reaper's Coil (60% more under 35% health), Festering Coil (12% more a disease
+    // of theirs on the enemy), Rotting Ricochet (50% more on their Rotting Plague; a Shadow Wraith's bounce lays
+    // Rotting Plague when the coil's target has it); Bitter Frost (a Frost Wraith's strike 30% again over 6 sec), Soul
+    // Harvest (each strike 2% Frost and Shadow damage, 10% at most, 10 sec), Wraith Bomb (every 5th hurled: 35% to
+    // every enemy within 8 yards), Necrotic Mark (10% more of their Frost and Shadow taken, 8 sec), Howling Legion
+    // (Howling Blast: each waiting Wraith 51% of a hurled Wraith's strike at every enemy it hit, kept; once every 10
+    // sec).
     constexpr uint8 WRAITH_BOMB_EVERY = 5;
     constexpr float PLAGUE_WRAITHS_MORE = 1.15f, PLAGUE_WRAITHS_SPLASH = 0.12f, WRAITH_NEAR = 8.0f;
-    constexpr float RESTLESS_DEAD_POWER = 0.15f, HORN_OF_THE_DEAD_POWER = 0.5f, FROZEN_WRAITHS_MORE = 1.4f;
+    constexpr float RESTLESS_DEAD_POWER = 0.15f, FROZEN_WRAITHS_MORE = 1.4f;
+    constexpr float DEATHS_CHORUS_SHARE = 0.72f, HOWLING_LEGION_SHARE = 0.51f;     // of a hurled Wraith's strike
     constexpr float LONG_RICOCHET_SHARE = 0.4f, REBOUND_SHARE = 0.25f, REAPERS_COIL_MORE = 1.6f;
     constexpr float REAPERS_COIL_PCT = 35.0f;
-    constexpr float FESTERING_COIL_PER = 0.12f, DECAYING_RICOCHET_MORE = 1.6f, BITTER_FROST_SHARE = 0.3f;
-    constexpr float WRAITH_BOMB_POWER = 0.35f, NECROTIC_MARK_MORE = 1.1f, LEGION_OF_THE_DEAD_POWER = 0.35f;
+    constexpr float FESTERING_COIL_PER = 0.12f, ROTTING_RICOCHET_MORE = 1.5f, BITTER_FROST_SHARE = 0.3f;
+    constexpr float WRAITH_BOMB_POWER = 0.35f, NECROTIC_MARK_MORE = 1.1f;
     constexpr uint8 SOUL_HARVEST_MOST = 5;          // 2% a stack (its spell's)
-    constexpr uint32 RESTLESS_DEAD_EVERY_MS = 4000;
+    constexpr uint32 RESTLESS_DEAD_EVERY_MS = 4000, DEATHS_CHORUS_EVERY_MS = 20000, HOWLING_LEGION_EVERY_MS = 10000;
     constexpr int32 BITTER_FROST_MS = 6000, NECROTIC_MARK_MS = 8000;
 
     // The Thornstorm's modifiers: slot (0 Thorns, 1 Storm, 2 Bramble) x 5 + choice.
@@ -4880,8 +4883,7 @@ namespace
         if (rune == RUNE_DEATHCALLER)
             switch (modifier)
             {
-                case MOD_HORN_OF_THE_DEAD: return { { SPELL_HORN_OF_WINTER } };
-                case MOD_DECAYING_RICOCHET: case MOD_LEGION_OF_THE_DEAD: return { { SPELL_DEATH_AND_DECAY } };
+                case MOD_HOWLING_LEGION: return { { SPELL_HOWLING_BLAST } };
                 default: return {};
             }
         if (rune == RUNE_THORNSTORM)
@@ -5609,6 +5611,7 @@ namespace
         };
         std::deque<Wraith> Wraiths;
         uint32 RestlessTimer = 0, WraithsHurled = 0;
+        uint32 ChorusAt = 0, HowlingLegionAt = 0;  // Death's Chorus's and Howling Legion's next (game ms)
         float LastCoil = 0.0f;          // the last Death Coil's hit (a crit's taken back), the Wraiths' measure
         // The Thornstorm: the Hurricane's cast (game ms) and its pull done, Insect Swarm's cast target (Swarming
         // Thorns), the Thorns torn toward the next Bursting Bramble.
@@ -14896,20 +14899,11 @@ namespace
             + uint8(enemy->HasAura(SPELL_ROTTING_PLAGUE, me));
     }
 
-    bool InDeathAndDecay(Player* player, Unit* enemy)
-    {
-        for (uint32 id = SPELL_DEATH_AND_DECAY; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (DynamicObject* ground = player->GetDynObject(id))
-                return ground->GetExactDist2d(enemy) <= ground->GetRadius();
-        return false;
-    }
-
     // The Death Knight spells spell power drives while the Deathcaller is bound.
     bool DeathcallerKitSpell(uint32 firstRank)
     {
         return firstRank == SPELL_DEATH_COIL_DAMAGE || firstRank == SPELL_ICY_TOUCH || firstRank == SPELL_HOWLING_BLAST
-            || firstRank == SPELL_FROST_FEVER || firstRank == SPELL_BLOOD_PLAGUE
-            || firstRank == SPELL_FIELD_DECAY_DAMAGE;
+            || firstRank == SPELL_FROST_FEVER || firstRank == SPELL_BLOOD_PLAGUE;
     }
 
     // What a Death Knight spell's hit (or tick: dot) gains from spell power: its attack power coefficient times the
@@ -14952,7 +14946,7 @@ namespace
     }
 
     // A Wraith's strike on the enemy, more by the options (Frozen Wraiths, Plague Wraiths, Reaper's Coil, Festering
-    // Coil, Decaying Ricochet).
+    // Coil, Rotting Ricochet).
     float WraithMore(Player* player, Unit* enemy, bool frost)
     {
         float more = 1.0f;
@@ -14964,8 +14958,9 @@ namespace
             more *= REAPERS_COIL_MORE;
         if (HasDeathcallerMarker(player, MOD_FESTERING_COIL))
             more *= 1.0f + FESTERING_COIL_PER * float(DiseasesOf(player, enemy));
-        if (HasDeathcallerMarker(player, MOD_DECAYING_RICOCHET) && InDeathAndDecay(player, enemy))
-            more *= DECAYING_RICOCHET_MORE;
+        if (HasDeathcallerMarker(player, MOD_ROTTING_RICOCHET)
+            && enemy->HasAura(SPELL_ROTTING_PLAGUE, player->GetGUID()))
+            more *= ROTTING_RICOCHET_MORE;
         return more;
     }
 
@@ -14989,10 +14984,12 @@ namespace
         }
     }
 
+    void RottingPlague(Player* player, Unit* target);
+
     // Death Coil hurls the oldest Wraith: 69% of the Hero's spell power of its school at the coil's target (twice on a
     // critical coil with Hungering Dead), then 25% of that to the nearest other enemy within 15 yards without its
-    // disease (or any; Long Ricochet 2 for 40%), its disease left there; Rebound's 25% on the target; every 5th a
-    // Wraith Bomb.
+    // disease (or any; Long Ricochet 2 for 40%), its disease left there (Rotting Ricochet: a Shadow Wraith's Rotting
+    // Plague when the target has it); Rebound's 25% on the target; every 5th a Wraith Bomb.
     void HurlWraith(Player* player, Unit* target, bool crit, float coil)
     {
         State& state = StateOf(player);
@@ -15005,6 +15002,9 @@ namespace
         uint32 strike = frost ? SPELL_FROST_WRAITH_STRIKE : SPELL_SHADOW_WRAITH_STRIKE;
         uint32 ricochet = frost ? SPELL_FROST_RICOCHET : SPELL_SHADOW_RICOCHET;
         uint32 disease = frost ? SPELL_FROST_FEVER : SPELL_BLOOD_PLAGUE;
+        if (!frost && HasDeathcallerMarker(player, MOD_ROTTING_RICOCHET)
+            && target->HasAura(SPELL_ROTTING_PLAGUE, player->GetGUID()))
+            disease = SPELL_ROTTING_PLAGUE;
         // the coil's Shadow bonuses in it: the Wraith's school's instead
         float base = coil * WRAITH_COIL_SHARE * SchoolBonus(player, school)
             / std::max(0.01f, SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW));
@@ -15028,7 +15028,11 @@ namespace
             float amount = base * (longer ? LONG_RICOCHET_SHARE : WRAITH_RICOCHET) * WraithMore(player, other, frost);
             Strike(player, other, ricochet, amount);
             WraithStruck(player, other, frost, amount);
-            if (!other->HasAura(disease, me))
+            if (other->HasAura(disease, me) || !other->IsAlive())
+                continue;
+            if (disease == SPELL_ROTTING_PLAGUE)
+                RottingPlague(player, other);
+            else
                 player->CastSpell(other, disease, true);
         }
         if (HasDeathcallerMarker(player, MOD_REBOUND))
@@ -15046,8 +15050,8 @@ namespace
             main, count, state.Wraiths.size()));
     }
 
-    // Each waiting Wraith strikes the target for share of the Hero's Shadow spell power (Restless Dead, Horn of the
-    // Dead; not spent).
+    // Each waiting Wraith strikes the target for share of the Wraiths' measure (Restless Dead, Death's Chorus, Howling
+    // Legion; not spent).
     void WaitingWraithsStrike(Player* player, Unit* target, float share)
     {
         State& state = StateOf(player);
@@ -15066,22 +15070,48 @@ namespace
     }
 
     // A spell of the Hero's landing with the Deathcaller (its first rank; crit: whether it crit).
+    // howled: the Wraiths this Howling Blast has raised; legion: whether it calls Howling Legion (0 not asked yet, 1
+    // it does, 2 it does not).
     void DeathcallerHit(Player* player, Unit* target, uint32 spellId, uint32 firstRank, bool crit, uint8& howled,
-        float damage)
+        uint8& legion, float damage)
     {
         bool alive = target->IsAlive();
+        State& state = StateOf(player);
         if (spellId == SPELL_DEATH_COIL_DAMAGE)
         {
             if (alive && !target->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()))
                 player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
             if (damage > 0.0f)
-                StateOf(player).LastCoil = crit ? damage / DEATHCALLER_CRIT : damage;
+                state.LastCoil = crit ? damage / DEATHCALLER_CRIT : damage;
             // Its target fallen to the coil: the Wraith still ricochets from it while another is there (else kept).
             if (alive || !EnemiesAround(player, target, WRAITH_RICOCHET_RANGE).empty())
-                HurlWraith(player, target, crit, StateOf(player).LastCoil);
+                HurlWraith(player, target, crit, state.LastCoil);
+            // Death's Chorus: every 20 sec the other Wraiths at the Hero's side strike too (and are kept).
+            if (alive && HasDeathcallerMarker(player, MOD_DEATHS_CHORUS) && !state.Wraiths.empty()
+                && Now() >= state.ChorusAt)
+            {
+                state.ChorusAt = Now() + DEATHS_CHORUS_EVERY_MS;
+                WaitingWraithsStrike(player, target, WRAITH_POWER * DEATHS_CHORUS_SHARE);
+                Trace(player, "Death's Chorus");
+            }
             DeathRune(player);
+            return;
         }
-        else if (firstRank == SPELL_ICY_TOUCH)
+        if (firstRank == SPELL_HOWLING_BLAST && HasDeathcallerMarker(player, MOD_HOWLING_LEGION) && alive)
+        {
+            if (!legion)
+            {
+                legion = !state.Wraiths.empty() && Now() >= state.HowlingLegionAt ? 1 : 2;
+                if (legion == 1)
+                {
+                    state.HowlingLegionAt = Now() + HOWLING_LEGION_EVERY_MS;
+                    Trace(player, "Howling Legion");
+                }
+            }
+            if (legion == 1)
+                WaitingWraithsStrike(player, target, WRAITH_POWER * HOWLING_LEGION_SHARE);
+        }
+        if (firstRank == SPELL_ICY_TOUCH)
             RaiseWraith(player, true);
         else if (firstRank == SPELL_BLOOD_STRIKE && alive)
             player->CastSpell(target, SPELL_BLOOD_PLAGUE, true);
@@ -15092,28 +15122,6 @@ namespace
         {
             ++howled;
             RaiseWraith(player, true);
-        }
-    }
-
-    // Horn of the Dead sends the waiting Wraiths at the Hero's target; Legion of the Dead calls them down on the Death
-    // and Decay: each strikes every enemy in it.
-    void DeathcallerCast(Player* player, uint32 firstRank, Spell* spell)
-    {
-        if (firstRank == SPELL_HORN_OF_WINTER && HasDeathcallerMarker(player, MOD_HORN_OF_THE_DEAD))
-        {
-            Unit* target = player->GetSelectedUnit();
-            WaitingWraithsStrike(player, target ? target : player->GetVictim(), HORN_OF_THE_DEAD_POWER);
-        }
-        else if (firstRank == SPELL_DEATH_AND_DECAY && HasDeathcallerMarker(player, MOD_LEGION_OF_THE_DEAD)
-            && spell->m_targets.HasDst())
-        {
-            std::size_t wraiths = StateOf(player).Wraiths.size();
-            float each = WraithMeasure(player) * LEGION_OF_THE_DEAD_POWER;
-            float radius = spell->GetSpellInfo()->Effects[EFFECT_0].CalcRadius(player);
-            Position at = spell->m_targets.GetDstPos()->GetPosition();
-            for (Unit* enemy : EnemiesIn(player, Circle(at, radius), HALLOWED_TARGETS))
-                for (std::size_t i = 0; i < wraiths; ++i)
-                    Strike(player, enemy, SPELL_WRAITH_STRIKE, each);
         }
     }
 
@@ -29939,8 +29947,9 @@ class spell_titan_rune_exorcist : public SpellScript
     }
 };
 
-// The Deathcaller: Death Coil's damage (Blood Plague where there is none, the Wraith hurled), Icy Touch and Howling
-// Blast raising Frost Wraiths, Blood Strike's Blood Plague and Scourge Strike's Rotting Plague; Horn of Winter's and Death and Decay's casts (Horn of the Dead, Legion of the Dead).
+// The Deathcaller: Death Coil's damage (Blood Plague where there is none, the Wraith hurled, Death's Chorus), Icy
+// Touch and Howling Blast raising Frost Wraiths (Howling Legion), Blood Strike's Blood Plague and Scourge Strike's
+// Rotting Plague.
 class spell_titan_rune_deathcaller : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_deathcaller);
@@ -29954,23 +29963,16 @@ class spell_titan_rune_deathcaller : public SpellScript
             || !Hostile(player, target))
             return;
         DeathcallerHit(player, target, GetSpellInfo()->Id, GetSpellInfo()->GetFirstRankSpell()->Id,
-            HitCrit(GetSpell(), target), _howled, HitDamage(this));
-    }
-
-    void Cast()
-    {
-        Player* player = ReworkedHero(this);
-        if (player && player->HasAura(SPELL_RUNE_DEATHCALLER))
-            DeathcallerCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetSpell());
+            HitCrit(GetSpell(), target), _howled, _legion, HitDamage(this));
     }
 
     void Register() override
     {
         AfterHit += SpellHitFn(spell_titan_rune_deathcaller::Hit);
-        AfterCast += SpellCastFn(spell_titan_rune_deathcaller::Cast);
     }
 
     uint8 _howled = 0;
+    uint8 _legion = 0;
 };
 
 // Plague Strike (every rank) with the Deathcaller: Rotting Plague in place of its Blood Plague (its trigger effect).
