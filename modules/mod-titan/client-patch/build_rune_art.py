@@ -545,40 +545,40 @@ BUILT = {
             'The Wellspring holds 30% more: up to 1170% of your spell power.',
             'The release reaches 18 yards instead of 12.5, and each ally it heals is also healed for 30% of your '
             'spell power over 6 sec.',
-            'Healing Wave on the bearer also heals the most injured ally within 10 yards of them for 75% of your '
-            'spell power, once every 8 sec.',
-            "Your Renew's healing on the bearer fills the Wellspring three times as much (540% of each heal).",
+            'Riptide on the bearer while the Wellspring is over half full also heals the most injured ally within '
+            '10 yards of them for 75% of your spell power, once every 8 sec.',
+            "Your Riptide's healing over time on the bearer fills the Wellspring three times as much (540% of each "
+            'tick).',
             'The release heals 40% more on an ally below half health and 10% more on anyone else.',
             'The release heals 30% more in total, but no single ally gets more than half of it.',
             'The first ally the release reaches is healed 30% more.',
             'When a heal would overfill the Wellspring, 70% of what does not fit heals the most injured ally within '
             '12.5 yards of the bearer at once.',
-            'Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally, for 25% of '
-            'the release.',
+            'A release made while the Wellspring is at least 75% full also heals one more ally, for 25% of the '
+            'release.',
             'Each ally the release heals is also shielded for 25% of that heal for 4 sec.',
             'The release reaches 20 yards instead of 12.5 and heals 20% more.',
             'Each ally the release heals is healed for 25% of that heal again over 4 sec.',
-            'The first two Chain Heals you cast on your Soothing Mist target while channelling it go off at once '
-            'without breaking the channel. Soothing Mist on the bearer fills the Wellspring like any heal.',
-            'An ally the release heals who has your Power Word: Shield is also shielded for 30% of that heal for 4 '
-            'sec.',
+            'A release that leaves the Wellspring below 10% full makes your next Chain Heal within 6 sec cast 50% '
+            'faster.',
+            'An ally the release heals to full health is shielded for 40% of the overhealing for 4 sec.',
         ],
         'abilities': [
             'Every 6 sec',
             '30% more',
             '18 yards',
-            'Riptide',
-            'Renew',
+            'Half full',
+            'Riptide ticks',
             'Low health',
             'Split',
             'First ally',
             'Overflow',
-            'Holy Shock',
+            '75% full',
             'Shield',
             '20 yards',
             'Over time',
-            'Soothing Mist',
-            'Power Word: Shield',
+            'Below 10%',
+            'Overhealing',
         ],
         'icons': [
             'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v10M7 12h10',
