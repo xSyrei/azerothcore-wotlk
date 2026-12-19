@@ -1,6 +1,6 @@
 """Rune of the Wild Hunt (33), hunter with a pet: src/runes.cpp Unleash, HuntMultiShot, KillCommand, BestialWrath,
-WrathTick, CallOfThePack, HuntCharge; npc_titan_rune_spectral_beast (Bite, Tear, Prey, Farewell); its constants (the Wild
-Hunt's tuning). The baseline (picks None) is the kit alone.
+WrathTick, CallOfThePack, HuntCharge; npc_titan_rune_spectral_beast (Bite, Tear, Prey, Farewell); its constants
+(the Wild Hunt's tuning). The baseline (picks None) is the kit alone.
 
 A Spectral Beast bites every 1.5 sec for 11% of the Hero's ranged attack power, and each bite also tears up to 2
 other enemies within 5 yards for 90% as much. Multi-Shot looses a beast at each enemy it hits (3 at most; 10 sec
