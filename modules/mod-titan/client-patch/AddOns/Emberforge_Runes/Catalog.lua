@@ -2719,7 +2719,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_CrimsonTempo",
       keywords = "warrior arms fury mortal strike bloodthirst tempo beat crescendo wave overpower slam whirlwind " ..
-          "execute rend heroic strike cleave hamstring victory rush sweeping strikes bladestorm death wish",
+          "execute rend heroic strike cleave hamstring victory rush rolling thunder accelerando",
       slots = { "Rhythm", "Crescendo", "Cadence" },
       builtFrom = "Mortal Strike or Bloodthirst (Tempo)",
       spentWith = "the Crescendo (Mortal Strike or Bloodthirst at 4 Beats)",
@@ -2745,8 +2745,8 @@ EmberforgeRunesCatalog = {
         { name = "Rending Beat",
           text = "Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage while a Tempo is open." },
         { name = "Sweeping Rhythm",
-          text = "While Sweeping Strikes is on you, each Beat you gain also strikes another enemy within 8 yards of " ..
-              "your target for 40% of your weapon damage." },
+          text = "Each Beat you gain also strikes another enemy within 8 yards of your target for 30% of your " ..
+              "weapon damage." },
         { name = "Thundering Crescendo",
           text = "The Crescendo Wave deals 50% more to the other enemies it hits." },
         { name = "Bloodied Crescendo",
@@ -2754,9 +2754,8 @@ EmberforgeRunesCatalog = {
         { name = "Executioner's Crescendo",
           text = "After a Crescendo, your next Execute within 5 sec can be used at any health, costs no Rage and " ..
               "deals 80% more." },
-        { name = "Bladestorm Finale",
-          text = "Bladestorm at full Beats spends them: while it spins, each spin deals 25% more and sends out a " ..
-              "Crescendo Wave at 40% strength." },
+        { name = "Rolling Thunder",
+          text = "1 sec after a Crescendo, a second Crescendo Wave rolls out from its target at 40% strength." },
         { name = "Overpowering Crescendo",
           text = "A Crescendo lets you use Overpower for 5 sec, as if your target had dodged." },
         { name = "Battle Trance",
@@ -2765,9 +2764,9 @@ EmberforgeRunesCatalog = {
           text = "A Crescendo heals you for 3% of your maximum health." },
         { name = "Lingering Tempo",
           text = "The new Tempo after a Crescendo starts with 1 Beat, once every 15 sec." },
-        { name = "Enraged Cadence",
-          text = "While Death Wish is on you, each Beat gives 6% instead of 5%. Each Crescendo takes 15 sec off " ..
-              "Death Wish's cooldown." },
+        { name = "Accelerando",
+          text = "Each Crescendo takes 1.5 sec off Mortal Strike's and Bloodthirst's cooldown, and your next one " ..
+              "within 6 sec adds a Beat." },
         { name = "Victorious Cadence",
           text = "A Crescendo lets you use Victory Rush for 10 sec. Victory Rush adds a Beat like your other " ..
               "abilities." },
@@ -2777,8 +2776,9 @@ EmberforgeRunesCatalog = {
           text = "Build to 5 Beats for a bigger Crescendo that leaves a bleed and gives Rage back." },
         { name = "The Whirlwind", mods = { "Sweeping Rhythm", "Thundering Crescendo", "Second Wind" },
           text = "For groups: every Beat and Crescendo Wave also hits the enemies around your target." },
-        { name = "The Headsman", mods = { "Quickened Tempo", "Executioner's Crescendo", "Enraged Cadence" },
-          text = "A longer Tempo, and each Crescendo makes your next Execute free at any health." },
+        { name = "The Headsman", mods = { "Quickened Tempo", "Executioner's Crescendo", "Accelerando" },
+          text = "A longer Tempo, Crescendos that come round faster, and each one makes your next Execute free at " ..
+              "any health." },
       },
     },
     { id = 56,

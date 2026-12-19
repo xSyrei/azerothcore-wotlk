@@ -2086,8 +2086,10 @@ namespace
     enum TempoModifier : uint8
     {
         MOD_TEMPO_QUICKENED, MOD_TEMPO_FORGIVING, MOD_TEMPO_FIFTH_BEAT, MOD_TEMPO_RENDING, MOD_TEMPO_SWEEPING,
-        MOD_TEMPO_THUNDERING, MOD_TEMPO_BLOODIED, MOD_TEMPO_EXECUTIONERS, MOD_TEMPO_BLADESTORM, MOD_TEMPO_OVERPOWERING,
-        MOD_TEMPO_BATTLE_TRANCE, MOD_TEMPO_SECOND_WIND, MOD_TEMPO_LINGERING, MOD_TEMPO_ENRAGED, MOD_TEMPO_VICTORIOUS,
+        MOD_TEMPO_THUNDERING, MOD_TEMPO_BLOODIED, MOD_TEMPO_EXECUTIONERS, MOD_TEMPO_ROLLING_THUNDER,
+        MOD_TEMPO_OVERPOWERING,
+        MOD_TEMPO_BATTLE_TRANCE, MOD_TEMPO_SECOND_WIND, MOD_TEMPO_LINGERING, MOD_TEMPO_ACCELERANDO,
+        MOD_TEMPO_VICTORIOUS,
     };
 
     // The Crimson Tempo's tuning: Mortal Strike or Bloodthirst opens a Tempo for 8 sec (renewed by each). In it, each
@@ -2095,26 +2097,27 @@ namespace
     // loses one. At 4 Beats Mortal Strike or Bloodthirst is a Crescendo: 150% more, and a Crescendo Wave of 57% of
     // attack power for each Beat spent, to its target and every other enemy within 8 yards. Overpower's first in a
     // Tempo adds 2 Beats; Whirlwind's first makes it 2 sec longer; Execute at 4 Beats releases the Wave at 50%.
-    constexpr uint32 TEMPO_MS = 8000, QUICK_TEMPO_MS = 10000, TEMPO_WHIRL_MS = 2000, TEMPO_CHECK_MS = 500;
+    constexpr uint32 TEMPO_MS = 8000, QUICK_TEMPO_MS = 10000, TEMPO_WHIRL_MS = 2000;
     constexpr uint8 TEMPO_BEATS = 4, FIFTH_BEATS = 5, OVERPOWER_BEATS = 2;
-    constexpr int32 BEAT_PCT = 5, ENRAGED_BEAT_PCT = 6;
+    constexpr int32 BEAT_PCT = 5;
     constexpr float CRESCENDO = 2.5f, FIFTH_CRESCENDO = 2.9f, WAVE_AP = 0.57f, WAVE_RANGE = 8.0f;
     constexpr float EXECUTE_WAVE = 0.5f;
     constexpr std::size_t WAVE_OTHERS = UNCAPPED;
     // Its options: Quickened Tempo (10 sec), Forgiving Rhythm (a repeat adds a Beat), Fifth Beat (5 Beats, 190%
-    // more), Rending Beat (Rend 2 Beats, its ticks 20% harder in Tempo), Sweeping Rhythm (in Sweeping Strikes, each
-    // Beat strikes another enemy for 40% of a weapon swing); Thundering Crescendo (50% more to the others),
-    // Bloodied Crescendo (60% of the hit over 6 sec), Executioner's Crescendo (the next Execute within 5 sec at any
-    // health, free, 80% more), Bladestorm Finale (Bladestorm at full Beats spends them: each spin 25% more and a Wave
-    // at 40%), Overpowering Crescendo (Overpower ready, as after a dodge); Battle Trance (20 Rage), Second Wind (3% of
-    // maximum health), Lingering Tempo (1 Beat left, 15 sec apart), Enraged Cadence (6% a Beat in Death Wish, 15 sec
-    // off its cooldown a Crescendo), Victorious Cadence (Victory Rush for 10 sec).
-    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.4f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.5f;
-    constexpr float BLOODIED_SHARE = 0.6f, EXECUTIONERS_MORE = 1.8f, BLADESTORM_MORE = 1.25f, BLADESTORM_WAVE = 0.4f;
+    // more), Rending Beat (Rend 2 Beats, its ticks 20% harder in Tempo), Sweeping Rhythm (each Beat gained strikes
+    // another enemy within 8 yards of the target for 30% of a weapon swing); Thundering Crescendo (50% more to the
+    // others), Bloodied Crescendo (60% of the hit over 6 sec), Executioner's Crescendo (the next Execute within 5 sec
+    // at any health, free, 80% more), Rolling Thunder (1 sec after a Crescendo, a second Wave from its target at
+    // 40%), Overpowering Crescendo (Overpower ready, as after a dodge); Battle Trance (20 Rage), Second Wind (3% of
+    // maximum health), Lingering Tempo (1 Beat left, 15 sec apart), Accelerando (a Crescendo takes 1.5 sec off
+    // Mortal Strike's and Bloodthirst's cooldown, and the next of them within 6 sec adds a Beat), Victorious Cadence
+    // (Victory Rush for 10 sec).
+    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.3f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.5f;
+    constexpr float BLOODIED_SHARE = 0.6f, EXECUTIONERS_MORE = 1.8f, ROLLING_THUNDER_WAVE = 0.4f;
     constexpr float TEMPO_SECOND_WIND_PCT = 3.0f * RUNE_THIRD;    // rune power triples it
     constexpr int32 BLOODIED_MS = 6000, EXECUTIONERS_MS = 5000, BATTLE_TRANCE_RAGE = 200, VICTORIOUS_MS = 10000;
-    constexpr int32 ENRAGED_SOONER_MS = 15000;
-    constexpr uint32 LINGERING_EVERY_MS = 15000, BLADESTORM_FINALE_MS = 6500;
+    constexpr int32 ACCELERANDO_SOONER_MS = 1500;
+    constexpr uint32 LINGERING_EVERY_MS = 15000, ROLLING_THUNDER_MS = 1000, ACCELERANDO_MS = 6000;
 
     // The Condemned's modifiers: slot (0 Cut, 1 Sentence, 2 Oath) x 5 + choice.
     enum CondemnedModifier : uint8
@@ -4621,11 +4624,8 @@ namespace
             switch (modifier)
             {
                 case MOD_TEMPO_RENDING: return { { SPELL_REND } };
-                case MOD_TEMPO_SWEEPING: return { { SPELL_SWEEPING_STRIKES } };
                 case MOD_TEMPO_EXECUTIONERS: return { { SPELL_EXECUTE } };
-                case MOD_TEMPO_BLADESTORM: return { { SPELL_BLADESTORM } };
                 case MOD_TEMPO_OVERPOWERING: return { { SPELL_OVERPOWER } };
-                case MOD_TEMPO_ENRAGED: return { { SPELL_DEATH_WISH } };
                 case MOD_TEMPO_VICTORIOUS: return { { SPELL_VICTORY_RUSH } };
                 default: return {};
             }
@@ -5435,8 +5435,7 @@ namespace
         bool IronReleased = false;
 
         // The Crimson Tempo: the Tempo's end and its last ability (a first rank), what it has had (game ms).
-        uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0, TempoCheck = 0, BladeFinaleUntil = 0;
-        uint8 BladeFinaleBeats = 0;
+        uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0, AccelerandoUntil = 0;
         bool TempoOverpowered = false, TempoWhirled = false;
         // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence).
         ObjectGuid CondemnedTarget;
@@ -19906,14 +19905,21 @@ namespace
         return HasTempoMarker(player, MOD_TEMPO_FIFTH_BEAT) ? FIFTH_BEATS : TEMPO_BEATS;
     }
 
-    // The Beats at count for what is left of the Tempo (5% each; 6% in Death Wish with Enraged Cadence).
+    // The Beats at count for what is left of the Tempo (5% each).
     void SetBeats(Player* player, uint8 count)
     {
         State& state = StateOf(player);
         int32 left = InTempo(player) ? int32(state.TempoUntil - Now()) : 0;
-        int32 per = HasTempoMarker(player, MOD_TEMPO_ENRAGED) && player->HasAura(SPELL_DEATH_WISH) ? ENRAGED_BEAT_PCT
-            : BEAT_PCT;
-        SetStacks(player, player, SPELL_TEMPO_BEAT, left ? count : 0, left, per);
+        SetStacks(player, player, SPELL_TEMPO_BEAT, left ? count : 0, left, BEAT_PCT);
+    }
+
+    // Accelerando: the Mortal Strike or Bloodthirst after a Crescendo, within 6 sec, adds a Beat (spent here).
+    uint8 TempoAccelerando(Player* player)
+    {
+        State& state = StateOf(player);
+        bool armed = state.AccelerandoUntil && Now() < state.AccelerandoUntil;
+        state.AccelerandoUntil = 0;
+        return armed && HasTempoMarker(player, MOD_TEMPO_ACCELERANDO) ? 1 : 0;
     }
 
     int32 TempoLength(Player* player)
@@ -19931,16 +19937,18 @@ namespace
         SetBeats(player, beats);
     }
 
-    // Mortal Strike or Bloodthirst without a Crescendo: the Tempo opened, or renewed (its Beats kept).
+    // Mortal Strike or Bloodthirst without a Crescendo: the Tempo opened, or renewed (its Beats kept; Accelerando's
+    // one more).
     void RenewTempo(Player* player, uint32 first)
     {
+        uint8 accelerando = TempoAccelerando(player);
         if (!InTempo(player))
         {
-            OpenTempo(player, first, 0);
+            OpenTempo(player, first, accelerando);
             return;
         }
         State& state = StateOf(player);
-        uint8 beats = TempoBeats(player);
+        uint8 beats = std::min<uint8>(TempoBeats(player) + accelerando, TempoMost(player));
         state.TempoUntil = Now() + uint32(TempoLength(player));
         state.TempoAbility = first;
         SetBeats(player, beats);
@@ -19996,8 +20004,8 @@ namespace
         uint8 after = uint8(std::clamp<int32>(int32(beats) + gain, 0, TempoMost(player)));
         if (gain < 0)
             player->CastSpell(player, SPELL_TEMPO_REPEAT, true);
-        // Sweeping Rhythm: each Beat strikes a second enemy beside the target for 40% of a swing.
-        else if (HasTempoMarker(player, MOD_TEMPO_SWEEPING) && player->HasAura(SPELL_SWEEPING_STRIKES) && target)
+        // Sweeping Rhythm: each Beat gained strikes another enemy within 8 yards of the target for 30% of a swing.
+        else if (HasTempoMarker(player, MOD_TEMPO_SWEEPING) && target)
             for (Unit* enemy : EnemiesAround(player, target, SWEEPING_RANGE))
                 if (enemy != target)
                 {
@@ -20022,7 +20030,20 @@ namespace
     {
         State& state = StateOf(player);
         uint8 beats = TempoBeats(player);
+        uint8 accelerando = TempoAccelerando(player);
         CrescendoWave(player, target, beats, 1.0f);
+        if (HasTempoMarker(player, MOD_TEMPO_ROLLING_THUNDER))
+        {
+            // Rolling Thunder: a second Wave from its target 1 sec on, at 40% (the Beats it was raised by).
+            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+            player->m_Events.AddEventAtOffset([player, guid, victim, beats]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid || !player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
+                    return;
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); enemy && enemy->IsInMap(player))
+                    CrescendoWave(player, enemy, beats, ROLLING_THUNDER_WAVE);
+            }, Milliseconds(ROLLING_THUNDER_MS));
+        }
         player->CastSpell(target, SPELL_CRESCENDO_RING, true);
         if (HasTempoMarker(player, MOD_TEMPO_BLOODIED) && target->IsAlive())
             AddDot(player, target, SPELL_BLOODIED_CRESCENDO, hit * BLOODIED_SHARE, BLOODIED_MS);
@@ -20038,17 +20059,22 @@ namespace
         if (HasTempoMarker(player, MOD_TEMPO_SECOND_WIND))
             Mend(player, player, SPELL_TEMPO_SECOND_WIND,
                 float(player->GetMaxHealth()) * TEMPO_SECOND_WIND_PCT / 100.0f);
-        if (HasTempoMarker(player, MOD_TEMPO_ENRAGED))
-            Sooner(player, SPELL_DEATH_WISH, ENRAGED_SOONER_MS);
+        if (HasTempoMarker(player, MOD_TEMPO_ACCELERANDO))
+        {
+            Sooner(player, SPELL_MORTAL_STRIKE, ACCELERANDO_SOONER_MS);
+            Sooner(player, SPELL_BLOODTHIRST, ACCELERANDO_SOONER_MS);
+        }
         if (HasTempoMarker(player, MOD_TEMPO_VICTORIOUS))
             Lasting(player, player, SPELL_VICTORIOUS, VICTORIOUS_MS);
-        uint8 left = 0;
+        uint8 left = accelerando;
         if (HasTempoMarker(player, MOD_TEMPO_LINGERING) && Ready(state.TempoLingerAt, LINGERING_EVERY_MS))
         {
             state.TempoLingerAt = Now();
-            left = 1;
+            ++left;
         }
-        OpenTempo(player, first, left);
+        OpenTempo(player, first, std::min(left, TempoMost(player)));
+        if (HasTempoMarker(player, MOD_TEMPO_ACCELERANDO))
+            state.AccelerandoUntil = Now() + ACCELERANDO_MS;
         Trace(player, Acore::StringFormat("Crescendo: {} Beats", beats));
     }
 
@@ -20060,40 +20086,15 @@ namespace
             CrescendoWave(player, target, beats, EXECUTE_WAVE);
     }
 
-    // Bladestorm Finale: Bladestorm at full Beats spends them on its spins.
-    void TempoBladestorm(Player* player)
-    {
-        uint8 beats = TempoBeats(player);
-        if (!HasTempoMarker(player, MOD_TEMPO_BLADESTORM) || beats < TempoMost(player))
-            return;
-        State& state = StateOf(player);
-        state.BladeFinaleUntil = Now() + BLADESTORM_FINALE_MS;
-        state.BladeFinaleBeats = beats;
-        SetBeats(player, 0);
-    }
-
-    bool InBladeFinale(Player* player)
-    {
-        uint32 until = StateOf(player).BladeFinaleUntil;
-        return until && Now() < until;
-    }
-
-    // The Tempo run out: its Beats gone. Enraged Cadence's 6% follows Death Wish on and off.
-    void TempoTick(Player* player, uint32 diff)
+    // The Tempo run out: its Beats gone.
+    void TempoTick(Player* player, uint32 /*diff*/)
     {
         State& state = StateOf(player);
         if (!state.TempoUntil || Now() >= state.TempoUntil)
         {
             state.TempoUntil = 0;
             player->RemoveAurasDueToSpell(SPELL_TEMPO_BEAT);
-            return;
         }
-        state.TempoCheck += diff;
-        if (state.TempoCheck < TEMPO_CHECK_MS || !HasTempoMarker(player, MOD_TEMPO_ENRAGED))
-            return;
-        state.TempoCheck = 0;
-        if (uint8 beats = TempoBeats(player))
-            SetBeats(player, beats);
     }
 
     // ---- The Condemned -----------------------------------------------------------------------------------------
@@ -22362,8 +22363,6 @@ namespace
             }
             if (info->Id == SPELL_EXECUTE_DAMAGE && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO))
                 more *= EXECUTIONERS_MORE;
-            if (info->Id == SPELL_BLADESTORM_SPIN && InBladeFinale(player))
-                more *= BLADESTORM_MORE;
         }
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && first == SPELL_CHAOS_STRIKE && original)
             more *= GlaiveStrikeDamage(player, target);
@@ -22580,8 +22579,6 @@ namespace
         bool original = !spell->IsTriggered();
         if (player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
         {
-            if (info->Id == SPELL_BLADESTORM_SPIN && InBladeFinale(player))
-                CrescendoWave(player, player->GetVictim(), StateOf(player).BladeFinaleBeats, BLADESTORM_WAVE);
             if (original)
                 switch (first)
                 {
@@ -22589,9 +22586,6 @@ namespace
                     case SPELL_BLOODTHIRST:
                         if (!cast.Spent)
                             RenewTempo(player, first);
-                        break;
-                    case SPELL_BLADESTORM:
-                        TempoBladestorm(player);
                         break;
                     case SPELL_EXECUTE:
                         if (cast.Rage >= 0)
@@ -22727,7 +22721,7 @@ namespace
     void ClearStrikers(Player* player)
     {
         State& state = StateOf(player);
-        state.TempoUntil = state.BladeFinaleUntil = 0;
+        state.TempoUntil = state.AccelerandoUntil = 0;
         for (uint32 spell : { SPELL_TEMPO_BEAT, SPELL_EXECUTIONERS_CRESCENDO, SPELL_ZEAL, SPELL_CRUSADER_VERDICT,
                               SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE,
                               SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT, SPELL_TRIAD_HARMONY,

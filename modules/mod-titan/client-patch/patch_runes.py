@@ -3798,9 +3798,8 @@ CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON = ('Ability_Rune_Condemned', 'Ability_
 STRIKER_MODIFIERS = [
     (93601, TEMPO_ICON, [('Quickened Tempo', 'Forgiving Rhythm', 'Fifth Beat', 'Rending Beat', 'Sweeping Rhythm'),
                          ('Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo",
-                          'Bladestorm Finale', 'Overpowering Crescendo'),
-                         ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Enraged Cadence',
-                          'Victorious Cadence')]),
+                          'Rolling Thunder', 'Overpowering Crescendo'),
+                         ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence')]),
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'),
                         ('Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Restless Legion')]),
