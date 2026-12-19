@@ -1328,8 +1328,8 @@ EmberforgeRunesCatalog = {
       role = "Healer (Priest)",
       roles = { "HEALER" },
       icon = "Ability_Rune_GuidingLight",
-      keywords = "priest holy heal healer tank prayer of mending flash heal greater heal star shield renew earth " ..
-          "shield rejuvenation chain heal holy shock riptide",
+      keywords = "priest holy heal healer tank prayer of mending greater heal star shield glow trail desperate " ..
+          "farewell starburst",
       slots = { "Radiance", "Guidance", "Farewell" },
       builtFrom = "Prayer of Mending",
       spentWith = "Greater Heal",
@@ -1340,8 +1340,7 @@ EmberforgeRunesCatalog = {
           "star on that same ally keeps this growth. Only Greater Heal moves the star: Greater Heal on anyone else " ..
           "in your party or raid (yourself included) sends it to them, at most once every 3 sec. The move starts " ..
           "the growth over and shields the new bearer for 75% of a star heal for 6 sec. The star only heals a " ..
-          "bearer within 40 yards of you. Star heals on your Renew target heal 15% more. When the star arrives on " ..
-          "your Earth Shield target, it also heals one injured ally within 10 yards of them for 75% of a star heal.",
+          "bearer within 40 yards of you. Greater Heal on the star's bearer heals 15% more.",
       loop = "Prayer of Mending on the tank and let the star grow; Greater Heal someone else only to move it.",
       mods = {
         { name = "Steady Light",
@@ -1352,24 +1351,25 @@ EmberforgeRunesCatalog = {
         { name = "Sheltering Light",
           text = "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that " ..
               "heal for 6 sec." },
-        { name = "Earthen Star",
-          text = "Each star heal on your Earth Shield target also heals one injured ally within 10 yards of them " ..
-              "for 62.5% of a star heal (before growth). No Earth Shield charge is used." },
-        { name = "Moonlit Star",
-          text = "Star heals on your Rejuvenation target heal 35% more, and each makes that Rejuvenation last 1 sec " ..
-              "longer, up to 4 sec more for each cast." },
+        { name = "Desperate Light",
+          text = "Star heals on a bearer below 35% health heal 40% more." },
+        { name = "Lingering Light",
+          text = "Each star heal also leaves a glow on its bearer that heals 20% of it over 4 sec. The next star " ..
+              "heal refreshes the glow rather than stacking." },
         { name = "Rising Star",
           text = "The star's growth goes up to 60% instead of 30% (six heals in a row)." },
         { name = "Quickened Light",
-          text = "Flash Heal on the star's bearer makes the star heal them at once, without delaying its next " ..
-              "regular heal. Once every 4 sec." },
+          text = "Greater Heal on the star's current bearer makes the star heal them at once, without delaying " ..
+              "its next regular heal. Once every 4 sec." },
         { name = "Seeking Light",
           text = "Every third star heal also heals the most injured ally within 15 yards of the bearer for the same " ..
               "amount. If the bearer dies, the star moves to that ally instead of fading." },
-        { name = "Chain Guidance",
-          text = "Chain Heal cast on the star's bearer also heals each ally it jumps to for 75% of a star heal." },
-        { name = "Holy Passage",
-          text = "Holy Shock on the star's bearer makes the star heal them at once for 90% of a star heal." },
+        { name = "Trail of Light",
+          text = "When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies " ..
+              "within 10 yards of the old bearer for 50% of a star heal." },
+        { name = "Steady Passage",
+          text = "Moving the star keeps its growth instead of starting it over, and the move's shield is 25% " ..
+              "stronger." },
         { name = "Final Benediction",
           text = "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown " ..
               "size." },
@@ -1379,17 +1379,17 @@ EmberforgeRunesCatalog = {
         { name = "Parting Grace",
           text = "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, " ..
               "for 6 sec, and they move 30% faster for 3 sec." },
-        { name = "Tidal Farewell",
-          text = "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and " ..
-              "refreshes your Riptide on them to its full time (or places it, if you know Riptide)." },
-        { name = "Renewed Farewell",
-          text = "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and " ..
-              "refreshes your Renew on them to its full time (or places it, if you know Renew)." },
+        { name = "Starburst Farewell",
+          text = "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 " ..
+              "yards of them for 1 star heal each, at its grown size." },
+        { name = "Greater Farewell",
+          text = "When the star's 12 sec run out, it heals its bearer for 1.5 star heals, at their grown size, and " ..
+              "your next Greater Heal within 8 sec is instant and heals 30% more." },
       },
       builds = {
         { name = "The Beacon", mods = { "Steady Light", "Rising Star", "Final Benediction" },
           text = "Keep one ally under a star that grows twice as far and ends with a big heal." },
-        { name = "The Guardian", mods = { "Shared Light", "Chain Guidance", "Afterglow" },
+        { name = "The Guardian", mods = { "Shared Light", "Trail of Light", "Afterglow" },
           text = "The tank's star heals spill onto the group and end with a heal over time." },
         { name = "The Seeker", mods = { "Sheltering Light", "Seeking Light", "Parting Grace" },
           text = "A grown star shields the tank, every third heal finds the most hurt ally, and the end shields and " ..

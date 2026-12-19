@@ -1255,7 +1255,8 @@ EmberforgeRunesArt = {
             core = "**Prayer of Mending** places a **Guiding Star** on its target for **12 " ..
                     "sec**: it heals them every **2 sec** for **135%** of a Prayer of " ..
                     "Mending, each heal **10%** stronger than the last (up to **30%**). " ..
-                    "Only **Greater Heal** on another ally moves it there.",
+                    "Only **Greater Heal** on another ally moves it there; on the bearer it " ..
+                    "heals **15%** more.",
             asks = {
                 "What the star's heals do",
                 "What your other heals do with the star",
@@ -1265,18 +1266,18 @@ EmberforgeRunesArt = {
                 "Steady",
                 "Shared",
                 "Shelter",
-                "Earth Shield",
-                "Rejuvenation",
+                "Desperate",
+                "Lingering",
                 "Rising",
-                "Flash Heal",
+                "Greater Heal",
                 "Seeking",
-                "Chain Heal",
-                "Holy Shock",
+                "Trail",
+                "Passage",
                 "Benediction",
                 "Afterglow",
                 "Grace",
-                "Riptide",
-                "Renew",
+                "Starburst",
+                "Greater Heal",
             },
             texts = {
                 "Star heals heal 30% more.",
@@ -1284,21 +1285,21 @@ EmberforgeRunesArt = {
                         "of the bearer for 50% of it.",
                 "Once the star's growth is at its maximum, each star heal also shields " ..
                         "the bearer for 50% of that heal for 6 sec.",
-                "Each star heal on your Earth Shield target also heals one injured ally " ..
-                        "within 10 yards of them for 62.5% of a star heal (before growth). No " ..
-                        "Earth Shield charge is used.",
-                "Star heals on your Rejuvenation target heal 35% more, and each makes " ..
-                        "that Rejuvenation last 1 sec longer, up to 4 sec more for each cast.",
+                "Star heals on a bearer below 35% health heal 40% more.",
+                "Each star heal also leaves a glow on its bearer that heals 20% of it " ..
+                        "over 4 sec. The next star heal refreshes the glow rather than " ..
+                        "stacking.",
                 "The star's growth goes up to 60% instead of 30% (six heals in a row).",
-                "Flash Heal on the star's bearer makes the star heal them at once, " ..
-                        "without delaying its next regular heal. Once every 4 sec.",
+                "Greater Heal on the star's current bearer makes the star heal them at " ..
+                        "once, without delaying its next regular heal. Once every 4 sec.",
                 "Every third star heal also heals the most injured ally within 15 yards " ..
                         "of the bearer for the same amount. If the bearer dies, the star moves " ..
                         "to that ally instead of fading.",
-                "Chain Heal cast on the star's bearer also heals each ally it jumps to " ..
-                        "for 75% of a star heal.",
-                "Holy Shock on the star's bearer makes the star heal them at once for " ..
-                        "90% of a star heal.",
+                "When Greater Heal moves the star, it streaks to the new bearer and " ..
+                        "heals up to 3 injured allies within 10 yards of the old bearer for 50% " ..
+                        "of a star heal.",
+                "Moving the star keeps its growth instead of starting it over, and the " ..
+                        "move's shield is 25% stronger.",
                 "When the star's 12 sec run out, it heals its bearer at once for 2.5 " ..
                         "star heals, at their grown size.",
                 "When the star's 12 sec run out, it leaves Afterglow on its bearer: " ..
@@ -1306,12 +1307,12 @@ EmberforgeRunesArt = {
                 "When the star's 12 sec run out, it shields its bearer for 2.5 star " ..
                         "heals, at their grown size, for 6 sec, and they move 30% faster for 3 " ..
                         "sec.",
-                "When the star's 12 sec run out, it heals its bearer for 2.5 star " ..
-                        "heals, at their grown size, and refreshes your Riptide on them to its " ..
-                        "full time (or places it, if you know Riptide).",
-                "When the star's 12 sec run out, it heals its bearer for 2.5 star " ..
-                        "heals, at their grown size, and refreshes your Renew on them to its " ..
-                        "full time (or places it, if you know Renew).",
+                "When the star's 12 sec run out, it bursts: it heals its bearer and " ..
+                        "every injured ally within 10 yards of them for 1 star heal each, at " ..
+                        "its grown size.",
+                "When the star's 12 sec run out, it heals its bearer for 1.5 star " ..
+                        "heals, at their grown size, and your next Greater Heal within 8 sec is " ..
+                        "instant and heals 30% more.",
             },
             slots = {
                 "Radiance",

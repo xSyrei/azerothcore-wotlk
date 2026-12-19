@@ -2022,10 +2022,11 @@ EXTENDED_MODIFIERS = [
                         ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
                         ('Long Unbound', 'Perfect Echo', 'Unbidden Mind', 'Collapse', 'Mind Rush')]),
-    (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Earthen Star', 'Moonlit Star'),
-                           ('Rising Star', 'Quickened Light', 'Seeking Light', 'Chain Guidance', 'Holy Passage'),
-                           ('Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell',
-                            'Renewed Farewell')]),
+    (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Desperate Light',
+                            'Lingering Light'),
+                           ('Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'),
+                           ('Final Benediction', 'Afterglow', 'Parting Grace', 'Starburst Farewell',
+                            'Greater Farewell')]),
     (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
                          ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
                          ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
@@ -2193,8 +2194,14 @@ SPELLS += [
     # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
     # retired by its third rework.
     # Guiding Light.
-    periodic_heal(91710, 'Guiding Trail', 'Spell_Holy_Renew', 'Healing every 2 sec.', DURATION_6S),
+    # Lingering Light's glow (91710, Guiding Trail's heal over time before the own-kit rework).
+    periodic_heal(91710, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_4S),
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
+    # Greater Farewell: the next Greater Heal instant and 30% more (a priest's modifiers, one charge).
+    {**buff(96104, 'Greater Farewell', 'Spell_Holy_GreaterHeal',
+            'Your next Greater Heal is instant and heals 30% more.', DURATION_8S,
+            {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': 0x1000},
+             2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DAMAGE), 'Mask': 0x1000}})},
     # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
     # its tick, retired by its own-kit rework).
     heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
@@ -2479,6 +2486,8 @@ next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 
 # (8058) and is a root (mechanic 7).
 next(spell for spell in SPELLS if spell['id'] == 96100)['set']['SpellFamilyName'] = MAGE_FAMILY
 next(spell for spell in SPELLS if spell['id'] == 96101)['set'].update({'SpellVisual': 8058, 'SpellMechanic': 7})
+# Greater Farewell: a priest's modifiers (Greater Heal's family bit 0x1000), spent by the Greater Heal.
+next(spell for spell in SPELLS if spell['id'] == 96104)['set'].update({'SpellFamilyName': 6, 'ProcCharges': 1})
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
 # Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
 # rune's shot (93382).
@@ -3700,9 +3709,6 @@ for _spell in SPELLS:
                         91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
                         91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-    if _spell['id'] == 91710:
-        _spell['effects'][1]['Amplitude'] = 2000
-        _spell['tooltip'] = 'Healing every 2 sec.'
 # Blizzard's own looks for the runes' spells that had none (SpellVisual ids of existing spells; no new art):
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {

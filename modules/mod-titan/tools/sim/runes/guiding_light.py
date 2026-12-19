@@ -3,10 +3,13 @@ healer's. Code: src/runes.cpp StarPulse, StarSteps, GrownPulse, StarShelter, Mov
 RedirectStar, GuidingHeal, StarFarewell, StarPulseNow, StarTick; constants after the GuidingModifier enum.
 Guardian Star is the core now: each pulse on the same bearer heals GROWTH more than the last, up to GROWTH_MOST, and a
 new star placed on the same ally keeps what it had grown. Only Greater Heal moves the star (a tank swap: not in the
-model, the star stays on the tank). Slot 2 is about the bearer (Rising Star, Quickened Light, Seeking Light, Chain
-Guidance, Holy Passage), Sheltering Light and Moonlit Star are changed, and the farewells are a share of the grown
-pulse. Rune power still triples the tooltip's shares here (the repository's convention for this rune). Heals name
-their ally for the effective-healing cap (engine.py, TITAN_SIM_EFFECTIVE=1).
+model, the star stays on the tank). Slot 2 is about the bearer (Rising Star, Quickened Light, Seeking Light, Trail
+of Light, Steady Passage), and the farewells are a share of the grown pulse. The own-kit rework: Greater Heal on the
+bearer 15% more (the Renew and Earth Shield lines gone); Desperate Light, Lingering Light, Quickened Light by Greater
+Heal, Trail of Light, Steady Passage, Starburst Farewell and Greater Farewell. The star never moves here, so Trail of
+Light and Steady Passage score nothing; Desperate Light at the tank's share of time below 35% (GL_LOW). Rune power
+still triples the tooltip's shares here (the repository's convention for this rune). Heals name their ally for the
+effective-healing cap (engine.py, TITAN_SIM_EFFECTIVE=1).
 
 Before the rework (the model it grew from; its approximations hold where the above does not change them):
 
@@ -50,9 +53,9 @@ import data as D
 
 RUNE, NAME, ROLE, PROFILE = 38, 'Guiding Light', 'heal', 'healer'
 SLOTS = [
-    ['Steady Light', 'Shared Light', 'Sheltering Light', 'Earthen Star', 'Moonlit Star'],
-    ['Rising Star', 'Quickened Light', 'Seeking Light', 'Chain Guidance', 'Holy Passage'],
-    ['Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell', 'Renewed Farewell'],
+    ['Steady Light', 'Shared Light', 'Sheltering Light', 'Desperate Light', 'Lingering Light'],
+    ['Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'],
+    ['Final Benediction', 'Afterglow', 'Parting Grace', 'Starburst Farewell', 'Greater Farewell'],
 ]
 _e = lambda k, v: float(os.environ.get(k, v))
 
@@ -63,16 +66,15 @@ GROWTH, GROWTH_MOST = _e('GL_GROWTH', '0.1'), _e('GL_MOST', '0.3')     # Guardia
 STEADY_LIGHT, SHARED_SHARE = _e('GL_STEADY', '1.3'), _e('GL_SHARED', '0.5')
 SHELTER_SHARE = _e('GL_SHELTER', '0.5')               # Sheltering Light: a grown pulse's shield (of the pulse)
 RISING_MOST = _e('GL_RISING', '0.6')                  # Rising Star: the growth's ceiling
-QUICKENED_EVERY = 4.0                                 # Quickened Light: Flash Heal on the bearer pulses at once
-CHAIN_GUIDANCE_SHARE = _e('GL_CHAIN', '0.75')          # Chain Guidance: each ally its Chain Heal jumps to, of a pulse
-HOLY_PASSAGE_SHARE = _e('GL_HOLY', '0.9')             # Holy Passage: Holy Shock on the bearer pulses at once
+QUICKENED_EVERY = 4.0                                 # Quickened Light: Greater Heal on the bearer pulses at once
 SEEKING_EVERY = 3
 BENEDICTION_SHARE, AFTERGLOW_SHARE, GRACE_SHARE = _e('GL_BEN', '2.5'), _e('GL_AFTER', '3.25'), _e('GL_GRACE', '2.5')
-RENEWED_EXTEND_S, RENEWED_MOST_S = 4.0, 6.0
-GUIDING_WARD_SHARE, EARTH_ARRIVAL_SHARE = 0.75, 0.75
-RENEW_PULSE = _e('GL_RENEW', '1.15')                  # the rework's Renew line: a pulse on your Renew target
-EARTHEN_SHARE, TIDAL_FAREWELL_SHARE, RENEWED_FAREWELL_SHARE = 0.625, _e('GL_TIDAL', '2.5'), _e('GL_RENEWED', '2.0')
-MOONLIT_PULSE, MOONLIT_EXTEND_S, MOONLIT_MOST_S = _e('GL_MOON', '1.35'), 1.0, 4.0
+GUIDING_WARD_SHARE = 0.75
+BEARER_GREATER_HEAL = 1.15                            # the core: Greater Heal on the bearer
+DESPERATE_LIGHT, LOW_SHARE = 1.4, _e('GL_LOW', '0.15')   # Desperate Light; the tank's time below 35%
+GLOW_SHARE, GLOW_S = 0.2, 4                           # Lingering Light (a new glow replaces the last)
+STARBURST_FINDS = 4                                   # Starburst Farewell: the others, all injured, near the bearer
+GREATER_FAREWELL_SHARE, GREATER_FAREWELL_S, GREATER_FAREWELL_MORE = 1.5, 8.0, 1.3
 
 ALLIES, TANK = 5, 0
 ES_EVERY, RENEW_EVERY = 3.0, 5.0
@@ -80,8 +82,7 @@ ES_EVERY, RENEW_EVERY = 3.0, 5.0
 POM, POM_HEAL = D.rank_at(33076), 33110
 HOLY_SHOCK, HOLY_SHOCK_HEAL = D.rank_at(20473), D.rank_at(25914)
 RIPTIDE, EARTH_SHIELD, RENEW = D.rank_at(61295), D.rank_at(974), D.rank_at(139)
-CHAIN_HEAL, FLASH_HEAL, GREATER_HEAL = D.rank_at(1064), D.rank_at(2061), D.rank_at(2060)
-REJUVENATION = D.rank_at(774)
+CHAIN_HEAL, GREATER_HEAL = D.rank_at(1064), D.rank_at(2060)
 ES_CHARGES = D.row(EARTH_SHIELD)[36] or 6
 POM_CHARGES = D.row(D.rank_at(41635))[36] or 5
 CHAIN_JUMP = D._float(D.row(CHAIN_HEAL)[D.E['DamageMultiplier']])
@@ -107,23 +108,28 @@ def simulate(sim, picks):
     st = sim.state
     st.update(bearer=None, until=-1.0, growth=0.0, pulses=0, gen=0, es_charges=0, renew_turn=0,
               renew={a: [-1.0, 0.0] for a in range(ALLIES)}, riptide=[-1.0] * ALLIES, renew_tick=0.0,
-              rejuv=[-1.0, 0.0], quick_at=-99.0, placed=0)
+              quick_at=-99.0, placed=0, glow=0, farewell_until=-1.0)
 
     def star_heal(source, amount, n=1, ally=None):
         sim.heal(source, amount, targets=n, rune=True, modifiers=False, ally=ally)
 
-    def has_es(a):
-        return a == TANK and st['es_charges'] > 0
-
     def grown():
-        """The bearer's pulse now (its growth in it; their Renew / Rejuvenation on them)."""
+        """The bearer's pulse now (its growth in it; Desperate Light at the tank's share of time below 35%)."""
         heal = pulse * (1.0 + st['growth'])
-        b = st['bearer']
-        if b is not None and sim.t < st['renew'][b][0]:
-            heal *= RENEW_PULSE
-        if pick(0, 'Moonlit Star') and b == TANK and sim.t < st['rejuv'][0]:
-            heal *= MOONLIT_PULSE
+        if pick(0, 'Desperate Light'):
+            heal *= 1.0 + (DESPERATE_LIGHT - 1.0) * LOW_SHARE
         return heal
+
+    def glow(heal):
+        """Lingering Light: 20% of the star heal over 4 sec, a new glow replacing what is left of the last."""
+        if not pick(0, 'Lingering Light'):
+            return
+        st['glow'] += 1
+        gen, b = st['glow'], st['bearer']
+        tick = heal / sim.p.healing_done * GLOW_SHARE / GLOW_S
+        for i in range(1, GLOW_S + 1):
+            sim.at(float(i), lambda s: gen == st['glow'] and s.heal('Lingering Light', tick, rune=True,
+                                                                   can_crit=False, ally=b))
 
     def schedule_pulse():
         gen = st['gen']
@@ -136,17 +142,9 @@ def simulate(sim, picks):
         star_heal('Guiding Star', heal, ally=b)
         if pick(0, 'Sheltering Light') and st['growth'] >= most - 1e-9:
             sim.shield('Sheltering Light', heal * SHELTER_SHARE, rune=True)
-        if pick(0, 'Earthen Star') and has_es(b):
-            star_heal('Earthen Star', pulse * EARTHEN_SHARE)
+        glow(heal)
         if pick(0, 'Shared Light'):
             star_heal('Shared Light', heal * SHARED_SHARE)
-        if pick(0, 'Moonlit Star') and b == TANK and sim.t < st['rejuv'][0]:
-            r = st['rejuv']
-            more = min(MOONLIT_EXTEND_S, MOONLIT_MOST_S - r[1])
-            if more > 0:
-                r[0] += more
-                r[1] += more
-                sim.heal('Rejuvenation (Moonlit Star)', st['rejuv_tick'] * more / 3.0, can_crit=False, ally=b)
         st['pulses'] += 1
         if pick(1, 'Seeking Light') and st['pulses'] % SEEKING_EVERY == 0:
             star_heal('Seeking Light', heal)
@@ -182,24 +180,19 @@ def simulate(sim, picks):
                 sim.at(float(i), lambda s: s.heal('Afterglow', tick, rune=True, can_crit=False, ally=b))
         if pick(2, 'Parting Grace'):
             sim.shield('Parting Grace', size * GRACE_SHARE, rune=True)
-        if pick(2, 'Tidal Farewell') and sim.t < st['riptide'][b]:
-            star_heal('Tidal Farewell', size * TIDAL_FAREWELL_SHARE, ally=b)
-        if pick(2, 'Renewed Farewell') and sim.t < st['renew'][b][0]:
-            r = st['renew'][b]
-            more = min(RENEWED_EXTEND_S, RENEWED_MOST_S - r[1])
-            if more > 0:
-                r[0] += more
-                r[1] += more
-                sim.heal('Renew (Renewed Farewell)', st['renew_tick'] * more / 3.0, can_crit=False, ally=b)
-            star_heal('Renewed Farewell', size * RENEWED_FAREWELL_SHARE, ally=b)
+        if pick(2, 'Starburst Farewell'):
+            star_heal('Starburst Farewell', size, ally=b)
+            star_heal('Starburst Farewell', size, STARBURST_FINDS)
+        if pick(2, 'Greater Farewell'):
+            star_heal('Greater Farewell', size * GREATER_FAREWELL_SHARE, ally=b)
+            st['farewell_until'] = sim.t + GREATER_FAREWELL_S
         st['bearer'] = None
 
     def arrive():
         if pick(0, 'Sheltering Light') and st['growth'] >= most - 1e-9:
             sim.shield('Sheltering Light', grown() * ARRIVAL_SHARE * SHELTER_SHARE, rune=True)
         star_heal('Star Arrival', grown() * ARRIVAL_SHARE, ally=st['bearer'])
-        if has_es(st['bearer']):
-            star_heal('Star Arrival (Earth Shield)', pulse * EARTH_ARRIVAL_SHARE)
+        glow(grown() * ARRIVAL_SHARE)
         schedule_pulse()
 
     def prayer_of_mending(sim):
@@ -218,19 +211,20 @@ def simulate(sim, picks):
         sim.heal('Chain Heal', primary, ally=TANK)
         for n in range(1, CHAIN_TARGETS):
             sim.heal('Chain Heal', primary * CHAIN_JUMP ** n)
-        if pick(1, 'Chain Guidance') and on_bearer():
-            star_heal('Chain Guidance', grown() * CHAIN_GUIDANCE_SHARE, CHAIN_TARGETS - 1)
 
-    def flash_heal(sim):
-        sim.heal('Flash Heal', direct(sim, FLASH_HEAL), ally=TANK)
-        if on_bearer():
+    def greater_heal(sim, farewell=False):
+        """Greater Heal on the tank: 15% more on the star's bearer (Greater Farewell's: 30% more again)."""
+        amount = direct(sim, GREATER_HEAL) * (BEARER_GREATER_HEAL if on_bearer() else 1.0)
+        if farewell:
+            amount *= GREATER_FAREWELL_MORE
+            st['farewell_until'] = -1.0
+        sim.heal('Greater Heal', amount, ally=TANK)
+        if pick(1, 'Quickened Light') and on_bearer() and sim.t - st['quick_at'] >= QUICKENED_EVERY - 1e-9:
             st['quick_at'] = sim.t
             pulse_now()                                 # Quickened Light: a pulse at once (the timer kept)
 
     def holy_shock(sim):
         sim.heal('Holy Shock', direct(sim, HOLY_SHOCK_HEAL), ally=TANK)
-        if pick(1, 'Holy Passage') and on_bearer():
-            pulse_now(HOLY_PASSAGE_SHARE)
 
     def riptide(sim):
         b = TANK
@@ -258,20 +252,6 @@ def simulate(sim, picks):
             sim.at(3.0 * i, lambda s: sim.t <= st['renew'][ally][0] + 1e-6 and s.heal('Renew', tick, can_crit=False,
                                                                                     ally=ally))
 
-    def rejuvenation(sim):
-        """Moonlit Star's Rejuvenation on the tank (the Hero learns it for the option); its ticks while it lasts."""
-        tick = D.effect(REJUVENATION, 0) + coef(REJUVENATION, 'dot') * hp
-        st['rejuv_tick'] = tick
-        st['rejuv'] = [sim.t + D.duration(REJUVENATION), 0.0]
-        st['rejuv_gen'] = st.get('rejuv_gen', 0) + 1
-        gen = st['rejuv_gen']
-
-        def tick_fn(s):
-            if gen == st['rejuv_gen'] and s.t <= st['rejuv'][0] + 1e-6:
-                s.heal('Rejuvenation', tick, can_crit=False, ally=TANK)
-                s.at(3.0, tick_fn)
-        sim.at(3.0, tick_fn)
-
     sim.every(ES_EVERY, es_tick)
 
     def rotation(sim):
@@ -283,12 +263,12 @@ def simulate(sim, picks):
             return lambda: sim.use('Riptide', riptide, cooldown=D.cooldown(RIPTIDE))
         if st['es_charges'] <= 0 and sim.ready('Earth Shield'):
             return lambda: sim.use('Earth Shield', earth_shield, cooldown=ES_EVERY)
-        if pick(0, 'Moonlit Star') and sim.t >= st['rejuv'][0] - 1.0:
-            return lambda: sim.use('Rejuvenation', rejuvenation)
+        if rune and sim.t < st['farewell_until']:
+            return lambda: sim.use('Greater Heal', lambda s: greater_heal(s, True), cast=0.0)
         if sim.ready('Renew'):
             return lambda: sim.use('Renew', renew, cooldown=RENEW_EVERY)
         if pick(1, 'Quickened Light') and on_bearer() and sim.t - st['quick_at'] >= QUICKENED_EVERY - 1e-9:
-            return lambda: sim.use('Flash Heal', flash_heal, cast=D.cast_time(FLASH_HEAL))
+            return lambda: sim.use('Greater Heal', greater_heal, cast=D.cast_time(GREATER_HEAL))
         return lambda: sim.use('Chain Heal', chain_heal, cast=D.cast_time(CHAIN_HEAL))
 
     sim.run(rotation)
