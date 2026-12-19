@@ -1187,10 +1187,11 @@ EmberforgeRunesArt = {
             core = "**Arcane Blast** gives an **Astral Charge** (up to **5**), a finished " ..
                     "**Arcane Missiles** 1, each a small **Star** circling you. **Arcane " ..
                     "Barrage** spends them: **25% more** damage each, and **50%** of its " ..
-                    "damage to every other enemy within 8 yards. At **5**, it leaves a " ..
-                    "**Starburst** on its target: **25%** to every enemy within 10 yards 2 " ..
-                    "sec later. In **Arcane Power** (taught if you lack it), Barrage is " ..
-                    "**fully charged** and spends nothing.",
+                    "damage to every other enemy within 8 yards, and **2%** of your maximum " ..
+                    "mana back each. At **5**, it leaves a **Starburst** on its target: " ..
+                    "**25%** to every enemy within 10 yards 2 sec later. In **Arcane " ..
+                    "Power** (taught if you lack it), Barrage is **fully charged** and " ..
+                    "spends nothing.",
             asks = {
                 "How you charge",
                 "What Arcane Barrage does with them",

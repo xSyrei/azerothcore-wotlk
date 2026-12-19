@@ -3872,8 +3872,7 @@ namespace
     // charge, and with one or more, 50% of its hit to every other enemy within 8 yards of its target; at 5 or more a
     // Starburst too, a Star left on the target that bursts 2 sec later for 25% of the hit on every enemy within 10
     // yards of it. Arcane Power (taught while bound to a Hero without it): Barrage fully charged while it lasts,
-    // spending nothing. With Arcane Mind: Barrage gives 2% of maximum mana back a charge spent, Mind Unbound counts
-    // as Arcane Power, and each Arcane Blast in it gives 2 charges.
+    // spending nothing. Barrage gives 2% of maximum mana back a charge spent.
     // Options: Deep Charge (7 at most), Quick Start (a Blast at none: 2), Overcharged Blast (Arcane Blast 20% more at
     // full charge), Missile Charge (Missiles 2), Steady Charge (never fading in combat); Wide Barrage (the cleave 75%,
     // 10 yards), Focused Barrage (no cleave, 40% a charge), Bigger Starburst (40%), Ricochet (a Star Bolt a charge at
@@ -3883,7 +3882,7 @@ namespace
     // Recharged Power (a full Barrage: Arcane Power's cooldown 5 sec shorter), Free Power (in Arcane Power Barrage
     // costs no mana). Its sim: tools/sim/runes/astral_horizon.py.
     constexpr uint8 CHARGES_MOST = 5, DEEP_CHARGES_MOST = 7, CHARGES_FULL = 5, QUICK_START_CHARGES = 2;
-    constexpr uint8 MISSILE_CHARGES = 1, MISSILE_CHARGE_CHARGES = 2, UNBOUND_BLAST_CHARGES = 2;
+    constexpr uint8 MISSILE_CHARGES = 1, MISSILE_CHARGE_CHARGES = 2;
     constexpr uint32 CHARGE_FADE_MS = 20000, STARBURST_MS = 2000, STAR_FIELD_MS = 6000, STAR_FIELD_TICK_MS = 1000;
     constexpr int32 RECHARGED_POWER_MS = 5000;
     constexpr float CHARGE_MORE = 0.25f, FOCUSED_CHARGE_MORE = 0.4f, OVERCHARGED_MORE = 1.2f;
@@ -16672,11 +16671,10 @@ namespace
         return HasHorizonMarker(player, MOD_DEEP_CHARGE) ? DEEP_CHARGES_MOST : CHARGES_MOST;
     }
 
-    // Arcane Power up (the Hero's own or the rune's), or Mind Unbound with Arcane Mind: Barrage fully charged.
+    // Arcane Power up (the Hero's own or the rune's): Barrage fully charged.
     bool HorizonPower(Player* player)
     {
-        return player->HasAura(SPELL_ARCANE_POWER) || player->HasAura(SPELL_ASTRAL_POWER)
-            || (player->HasAura(SPELL_MIND_UNBOUND) && player->HasAura(SPELL_RUNE_ARCANE_MIND));
+        return player->HasAura(SPELL_ARCANE_POWER) || player->HasAura(SPELL_ASTRAL_POWER);
     }
 
     // The charges an Arcane Barrage cast now spends: all the Hero has, or (in Arcane Power) the most.
@@ -16728,16 +16726,13 @@ namespace
         state.ChargesShown = 0;
     }
 
-    // An Arcane Blast hit: a charge (Quick Start: 2 at none; Arcane Mind's Mind Unbound: 2); Endless Power, Barrage's
-    // cooldown reset in Arcane Power.
+    // An Arcane Blast hit: a charge (Quick Start: 2 at none); Endless Power, Barrage's cooldown reset in Arcane Power.
     void HorizonBlast(Player* player)
     {
         State& state = StateOf(player);
         uint8 count = 1;
         if (!state.AstralCharges && HasHorizonMarker(player, MOD_QUICK_START))
             count = QUICK_START_CHARGES;
-        if (player->HasAura(SPELL_MIND_UNBOUND) && player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            count = std::max(count, UNBOUND_BLAST_CHARGES);
         GainCharges(player, count);
         if (HasHorizonMarker(player, MOD_ENDLESS_POWER) && HorizonPower(player))
             if (uint32 barrage = KnownRank(player, SPELL_ARCANE_BARRAGE); barrage && player->HasSpellCooldown(barrage))
@@ -16765,7 +16760,7 @@ namespace
     }
 
     // An Arcane Barrage cast: its charges gone (none in Arcane Power); Free Power, its mana back in Arcane Power;
-    // with Arcane Mind, 2% of maximum mana back a charge it spends.
+    // 2% of maximum mana back a charge it spends.
     void HorizonBarrageCast(Player* player, uint8 spent, int32 cost)
     {
         State& state = StateOf(player);
@@ -16775,8 +16770,8 @@ namespace
         ShowAstralCharges(player);
         if (power && cost > 0 && HasHorizonMarker(player, MOD_FREE_POWER))
             player->ModifyPower(POWER_MANA, cost);
-        if (spent && player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindMana(player, SPELL_RUNE_ARCANE_MIND, CHARGE_MANA_PCT * float(spent));
+        if (spent)
+            MindMana(player, SPELL_RUNE_ASTRAL_HORIZON, CHARGE_MANA_PCT * float(spent));
         if (spent >= CHARGES_FULL && !power && HasHorizonMarker(player, MOD_RECHARGED_POWER))
             for (uint32 spell : { uint32(SPELL_ARCANE_POWER), uint32(SPELL_ASTRAL_POWER) })
                 if (player->GetSpellCooldownDelay(spell))

@@ -1224,8 +1224,8 @@ SPELLS += [
          'Arcane Blast gives an Astral Charge (5 at most), a finished Arcane Missiles 1; they fade after 20 sec. '
          'Arcane Barrage spends them: 25% more damage each, and 50% of its damage to every other enemy within 8 '
          'yards. At 5, it leaves a Star on the target that bursts 2 sec later for 25% within 10 yards. In Arcane '
-         'Power (taught if you lack it), Barrage is fully charged and spends nothing. With Arcane Mind: 2% mana '
-         'back a charge spent; Mind Unbound counts as Arcane Power, and its Blasts give 2.', DURATION_INFINITE,
+         'Power (taught if you lack it), Barrage is fully charged and spends nothing. Barrage gives 2% of your '
+         'maximum mana back for each charge it spends.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Star', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),

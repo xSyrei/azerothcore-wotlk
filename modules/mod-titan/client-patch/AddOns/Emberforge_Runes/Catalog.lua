@@ -1275,9 +1275,8 @@ EmberforgeRunesCatalog = {
           "least one, it also deals 50% of its damage to every other enemy within 8 yards of its target. A " ..
           "Barrage that spends 5 leaves a Star on its target that follows it and bursts 2 sec later for 25% of " ..
           "the Barrage's damage to every enemy within 10 yards. While Arcane Power is up, Arcane Barrage counts " ..
-          "as fully charged and spends nothing; the rune teaches you Arcane Power if you don't have it. With " ..
-          "Arcane Mind bound too: Arcane Barrage gives 2% of your maximum mana back for each charge it spends, " ..
-          "Mind Unbound counts as Arcane Power, and each Arcane Blast in it gives 2 charges.",
+          "as fully charged and spends nothing; the rune teaches you Arcane Power if you don't have it. Arcane " ..
+          "Barrage gives 2% of your maximum mana back for each charge it spends.",
       loop = "Arcane Blast five times, then Arcane Barrage: a big hit, a cleave and a Starburst on the pack. " ..
           "In Arcane Power, every Barrage is a full one, so weave one in after each Blast.",
       mods = {
