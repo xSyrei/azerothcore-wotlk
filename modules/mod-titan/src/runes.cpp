@@ -938,7 +938,7 @@ namespace
         SPELL_FRAGMENT_HEAL             = 93887,
         SPELL_SOUL_BURST                = 93888,
         SPELL_FRAGMENT_BARRIER          = 93889,
-        SPELL_BLURRED_RELIQUARY         = 93890,
+        SPELL_SOUL_SHROUD               = 93890,
         SPELL_LINGERING_FEAST           = 93891,
         SPELL_SOUL_WARD                 = 93892,
         // The Thousand Whispers (93900 on).
@@ -2717,8 +2717,8 @@ namespace
     // The Soul Reliquary's modifiers: slot (0 Harvest, 1 Reliquary, 2 Feast) x 5 + choice.
     enum ReliquaryModifier : uint8
     {
-        MOD_RENDING_SHEAR, MOD_SEARING_HARVEST, MOD_CHAINED_SOULS, MOD_BRANDED_HARVEST, MOD_GLAIVE_HARVEST,
-        MOD_DEEP_RELIQUARY, MOD_RIPENED_SOULS, MOD_SOUL_WARD, MOD_DEMONIC_RELIQUARY, MOD_BLURRED_RELIQUARY,
+        MOD_RENDING_SHEAR, MOD_SEARING_HARVEST, MOD_DEATH_HARVEST, MOD_REKINDLED_SOULS, MOD_THORNED_HARVEST,
+        MOD_DEEP_RELIQUARY, MOD_RIPENED_SOULS, MOD_SOUL_WARD, MOD_FULL_RELIQUARY, MOD_SOUL_SHROUD,
         MOD_GORGE, MOD_LINGERING_FEAST, MOD_VOLATILE_SOULS, MOD_BULWARK_OF_SOULS, MOD_SPIKED_FEAST,
     };
 
@@ -2733,21 +2733,23 @@ namespace
     constexpr float SPIRIT_BOMB_RANGE = 8.0f;
     constexpr uint32 FRAGMENT_MS = 30000;
     // Its options: Rending Shear (35% a second), Searing Harvest (the middle pulse: 2 from the target, 1 from each
-    // other), Chained Souls (Sigil of Chains 30 sec sooner; its pull 3 from the target, 1 from each other), Branded
-    // Harvest (Fiery Brand 30 sec sooner; a hit on the branded enemy 1, once a sec), Glaive Harvest (each enemy Throw
-    // Glaive hits 1); Deep Reliquary (15), Ripened Souls (circled 4 sec or more: 30% more), Soul Ward (4 or more: 5%
-    // less damage taken), Demonic Reliquary (in Fel Metamorphosis 35% more, Shear one more), Blurred Reliquary (Blur
-    // consumes every one into an absorb of 3% each, 10 sec); Gorge (Soul Cleave's 20% more), Lingering Feast (each also
-    // 0.6% over 6 sec), Volatile Souls (Spirit Bomb 14% of attack power each, 110% of a fragment's heal), Bulwark of
-    // Souls (Soul Barrier 10 sec sooner, 2.5% each), Spiked Feast (Demon Spikes up to 5, 20% more).
-    constexpr uint8 DEEP_RELIQUARY_MOST = 15, SEARING_FROM_TARGET = 2, CHAINED_FROM_TARGET = 3, SPIKED_FRAGMENTS = 5;
-    constexpr uint8 SOUL_WARD_AT = 4;
-    constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, DEMONIC_RELIQUARY_MORE = 1.35f;
-    constexpr float BLURRED_PCT = 3.0f, GORGE_MORE = 1.2f, LINGERING_FEAST_PCT = 0.6f, VOLATILE_AP = 0.14f;
+    // other), Death Harvest (an enemy dying within 3 sec of Shear or Immolation Aura hitting it 2), Rekindled Souls
+    // (Spirit Bomb exploded: 1 for each enemy it hit, 3 at most), Thorned Harvest (Demon Spikes, after it consumes: 1
+    // for each enemy attacking the Hero, 3 at most); Deep Reliquary (15), Ripened Souls (circled 4 sec or more: 30%
+    // more), Soul Ward (4 or more: 5% less damage taken), Full Reliquary (8 or more held: 35% more, Shear one more),
+    // Soul Shroud (below 30% health every one consumed into an absorb of 3% each, 10 sec; once every 60 sec); Gorge
+    // (Soul Cleave's 20% more), Lingering Feast (each also 0.6% over 6 sec), Volatile Souls (Spirit Bomb 14% of attack
+    // power each, 110% of a fragment's heal), Bulwark of Souls (Soul Barrier 10 sec sooner, 2.5% each), Spiked Feast
+    // (Demon Spikes up to 5, 20% more).
+    constexpr uint8 DEEP_RELIQUARY_MOST = 15, SEARING_FROM_TARGET = 2, SPIKED_FRAGMENTS = 5;
+    constexpr uint8 SOUL_WARD_AT = 4, DEATH_HARVEST_FRAGMENTS = 2, HARVEST_ENEMIES_MOST = 3, FULL_RELIQUARY_AT = 8;
+    constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, FULL_RELIQUARY_MORE = 1.35f;
+    constexpr float SOUL_SHROUD_PCT = 3.0f, SOUL_SHROUD_BELOW_PCT = 30.0f, GORGE_MORE = 1.2f;
+    constexpr float LINGERING_FEAST_PCT = 0.6f, VOLATILE_AP = 0.14f;
     constexpr float VOLATILE_HEAL_SHARE = 1.1f, BULWARK_OF_SOULS_PCT = 2.5f, SPIKED_MORE = 1.2f;
-    constexpr uint32 RIPENED_MS = 4000, BRANDED_EVERY_MS = 1000;
-    constexpr int32 RELIQUARY_BLURRED_MS = 10000, LINGERING_FEAST_MS = 6000;
-    constexpr int32 CHAINED_SOONER_MS = 30000, BRANDED_SOONER_MS = 30000, BULWARK_SOONER_MS = 10000;
+    constexpr uint32 RIPENED_MS = 4000, DEATH_HARVEST_MS = 3000, SOUL_SHROUD_EVERY_MS = 60000;
+    constexpr int32 SOUL_SHROUD_MS = 10000, LINGERING_FEAST_MS = 6000;
+    constexpr int32 BULWARK_SOONER_MS = 10000;
 
     // ---- The Rune of the Infernal Bastion (88; the 86-90 dossiers): its spells (94830 on), its modifiers and
     // tuning ------------------------------------------------------------------------------------------------------
@@ -4750,20 +4752,12 @@ namespace
                 case MOD_RAIN_OF_ASH: return { { SPELL_RAIN_OF_FIRE } };
                 default: return {};
             }
-        if (rune == RUNE_SILVER_AEGIS)
-            switch (modifier)
-            {
-                default: return {};
-            }
         if (rune == RUNE_SOUL_RELIQUARY)
             switch (modifier)
             {
                 case MOD_SEARING_HARVEST: return { { SPELL_IMMOLATION_AURA } };
-                case MOD_CHAINED_SOULS: return { { SPELL_SIGIL_OF_CHAINS } };
-                case MOD_BRANDED_HARVEST: return { { SPELL_FIERY_BRAND } };
-                case MOD_GLAIVE_HARVEST: return { { SPELL_THROW_GLAIVE } };
-                case MOD_DEMONIC_RELIQUARY: return { { SPELL_METAMORPHOSIS_DH } };
-                case MOD_BLURRED_RELIQUARY: return { { SPELL_BLUR } };
+                case MOD_REKINDLED_SOULS: return { { SPELL_SPIRIT_BOMB } };
+                case MOD_THORNED_HARVEST: return { { SPELL_DEMON_SPIKES } };
                 case MOD_VOLATILE_SOULS: return { { SPELL_SPIRIT_BOMB } };
                 case MOD_BULWARK_OF_SOULS: return { { SPELL_SOUL_BARRIER } };
                 case MOD_SPIKED_FEAST: return { { SPELL_DEMON_SPIKES } };
@@ -5514,10 +5508,10 @@ namespace
         };
         std::map<ObjectGuid, SilverWard> Wards;
         uint32 LastStandAt = 0;
-        // The Soul Reliquary: the fragments' times (oldest first), Branded Harvest's last on each enemy, Immolation
-        // Aura's pulse that shatters (its kind, its moment: game ms).
+        // The Soul Reliquary: the fragments' times (oldest first), Soul Shroud's last, Immolation Aura's pulse that
+        // shatters (its kind, its moment: game ms).
         std::deque<uint32> Fragments;
-        std::map<ObjectGuid, uint32> BrandedAt;
+        uint32 ShroudAt = 0;
         uint8 PulseKind = 0;
         uint32 PulseAt = 0;
         // The Infernal Bastion: the Embers and the newest one's moment, Torment's last ones (game ms); each branded
@@ -13179,13 +13173,27 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_SOUL_WARD);
     }
 
-    // Fragments past their 30 sec gone.
+    // Fragments past their 30 sec gone; Soul Shroud: below 30% health every one consumed into an absorb of 3% of
+    // maximum health each (before rune power), 10 sec, once every 60 sec.
     void FragmentTick(Player* player)
     {
         State& state = StateOf(player);
         std::size_t before = state.Fragments.size();
         while (!state.Fragments.empty() && Now() - state.Fragments.front() >= FRAGMENT_MS)
             state.Fragments.pop_front();
+        if (!state.Fragments.empty() && HasReliquaryMarker(player, MOD_SOUL_SHROUD) && player->IsAlive()
+            && player->GetHealthPct() < SOUL_SHROUD_BELOW_PCT && Ready(state.ShroudAt, SOUL_SHROUD_EVERY_MS))
+        {
+            state.ShroudAt = Now();
+            float eaten = float(state.Fragments.size());
+            state.Fragments.clear();
+            Ward(player, player, SPELL_SOUL_SHROUD, PctOfHealth(player, SOUL_SHROUD_PCT * eaten));
+            if (Aura* ward = player->GetAura(SPELL_SOUL_SHROUD, player->GetGUID()))
+            {
+                ward->SetMaxDuration(SOUL_SHROUD_MS);
+                ward->SetDuration(SOUL_SHROUD_MS);
+            }
+        }
         if (state.Fragments.size() != before)
             ShowFragments(player);
     }
@@ -13204,15 +13212,21 @@ namespace
         ShowFragments(player);
     }
 
+    // Full Reliquary: 8 or more fragments circling the Hero.
+    bool FullReliquary(Player* player)
+    {
+        return HasReliquaryMarker(player, MOD_FULL_RELIQUARY) && StateOf(player).Fragments.size() >= FULL_RELIQUARY_AT;
+    }
+
     // A fragment's heal (percent of maximum health, before rune power): Ripened Souls 30% more after 4 sec circling,
-    // Demonic Reliquary 35% more in Fel Metamorphosis.
-    float FragmentPct(Player* player, uint32 born)
+    // Full Reliquary 35% more (full: as the spender began).
+    float FragmentPct(Player* player, uint32 born, bool full)
     {
         float pct = FRAGMENT_PCT;
         if (HasReliquaryMarker(player, MOD_RIPENED_SOULS) && Now() - born >= RIPENED_MS)
             pct *= RIPENED_MORE;
-        if (HasReliquaryMarker(player, MOD_DEMONIC_RELIQUARY) && player->HasAura(SPELL_METAMORPHOSIS_DH))
-            pct *= DEMONIC_RELIQUARY_MORE;
+        if (full)
+            pct *= FULL_RELIQUARY_MORE;
         return pct;
     }
 
@@ -13222,9 +13236,10 @@ namespace
         State& state = StateOf(player);
         uint8 consumed = 0;
         pct = 0.0f;
+        bool full = FullReliquary(player);
         while (!state.Fragments.empty() && consumed < most)
         {
-            pct += FragmentPct(player, state.Fragments.front());
+            pct += FragmentPct(player, state.Fragments.front(), full);
             state.Fragments.pop_front();
             ++consumed;
         }
@@ -13258,6 +13273,14 @@ namespace
                 bool spiked = HasReliquaryMarker(player, MOD_SPIKED_FEAST);
                 if (ConsumeSouls(player, spiked ? SPIKED_FRAGMENTS : SPIKES_FRAGMENTS, pct))
                     Mend(player, player, SPELL_FRAGMENT_HEAL, PctOfHealth(player, pct * (spiked ? SPIKED_MORE : 1.0f)));
+                if (HasReliquaryMarker(player, MOD_THORNED_HARVEST))
+                {
+                    uint8 thorned = 0;
+                    for (Unit* attacker : player->getAttackers())
+                        if (attacker->IsAlive() && thorned < HARVEST_ENEMIES_MOST)
+                            ++thorned;
+                    ShatterSouls(player, thorned);
+                }
                 break;
             }
             case SPELL_SPIRIT_BOMB:
@@ -13266,10 +13289,16 @@ namespace
                     bool explosive = HasReliquaryMarker(player, MOD_VOLATILE_SOULS);
                     float burst = player->GetTotalAttackPowerValue(BASE_ATTACK) * float(eaten)
                         * (explosive ? VOLATILE_AP : SOUL_BURST_AP);
+                    uint8 struck = 0;
                     for (Unit* enemy : EnemiesAround(player, player, SPIRIT_BOMB_RANGE))
+                    {
                         Strike(player, enemy, SPELL_SOUL_BURST, burst);
+                        ++struck;
+                    }
                     Mend(player, player, SPELL_FRAGMENT_HEAL,
                         PctOfHealth(player, pct * (explosive ? VOLATILE_HEAL_SHARE : BOMB_HEAL_SHARE)));
+                    if (HasReliquaryMarker(player, MOD_REKINDLED_SOULS))
+                        ShatterSouls(player, std::min(struck, HARVEST_ENEMIES_MOST));
                 }
                 break;
             case SPELL_SOUL_BARRIER:
@@ -13282,34 +13311,42 @@ namespace
                         PctOfHealth(player, (bulwark ? BULWARK_OF_SOULS_PCT : BARRIER_PCT) * eaten));
                 break;
             }
-            case SPELL_BLUR:
-                if (HasReliquaryMarker(player, MOD_BLURRED_RELIQUARY))
-                    if (uint8 eaten = ConsumeSouls(player, 255, pct))
-                    {
-                        Ward(player, player, SPELL_BLURRED_RELIQUARY, PctOfHealth(player, BLURRED_PCT * eaten));
-                        if (Aura* ward = player->GetAura(SPELL_BLURRED_RELIQUARY, player->GetGUID()))
-                        {
-                            ward->SetMaxDuration(RELIQUARY_BLURRED_MS);
-                            ward->SetDuration(RELIQUARY_BLURRED_MS);
-                        }
-                    }
-                break;
-            case SPELL_SIGIL_OF_CHAINS:
-            case SPELL_SPELL_SIGIL:                         // the Spellblade's Sigil of Chains
-                if (HasReliquaryMarker(player, MOD_CHAINED_SOULS))
-                    CutCooldownSoon(player, spellId, CHAINED_SOONER_MS);
-                break;
-            case SPELL_FIERY_BRAND:
-                if (HasReliquaryMarker(player, MOD_BRANDED_HARVEST))
-                    CutCooldownSoon(player, SPELL_FIERY_BRAND, BRANDED_SOONER_MS);
-                break;
             default:
                 break;
         }
     }
 
+    // Death Harvest: each enemy the Hero's Shear or Immolation Aura last hit (the Hero, the moment: game ms).
+    std::unordered_map<ObjectGuid, std::pair<ObjectGuid, uint32>> DeathHarvestMarks;
+
+    void MarkDeathHarvest(Player* player, Unit* target)
+    {
+        if (!HasReliquaryMarker(player, MOD_DEATH_HARVEST))
+            return;
+        if (DeathHarvestMarks.size() > 1024)                // the marks of enemies that never died, dropped
+            for (auto it = DeathHarvestMarks.begin(); it != DeathHarvestMarks.end();)
+                it = Now() - it->second.second > DEATH_HARVEST_MS ? DeathHarvestMarks.erase(it) : std::next(it);
+        DeathHarvestMarks[target->GetGUID()] = { player->GetGUID(), Now() };
+    }
+
+    // An enemy died: if the Hero's Shear or Immolation Aura hit it within 3 sec, 2 fragments.
+    void DeathHarvest(Unit* unit)
+    {
+        auto it = DeathHarvestMarks.find(unit->GetGUID());
+        if (it == DeathHarvestMarks.end())
+            return;
+        auto [guid, at] = it->second;
+        DeathHarvestMarks.erase(it);
+        if (Now() - at > DEATH_HARVEST_MS)
+            return;
+        Player* player = ObjectAccessor::FindPlayer(guid);
+        if (player && player->IsInMap(unit) && player->HasAura(SPELL_RUNE_SOUL_RELIQUARY)
+            && HasReliquaryMarker(player, MOD_DEATH_HARVEST))
+            ShatterSouls(player, DEATH_HARVEST_FRAGMENTS);
+    }
+
     // An ability of the Hero's with the Soul Reliquary hitting an enemy (its spell's id): Shear, Immolation Aura's
-    // pulses, Sigil of Chains' pull, Throw Glaive.
+    // pulses (each marks Death Harvest's enemy).
     void ReliquaryHit(Player* player, Unit* target, uint32 spellId)
     {
         if (!player->IsValidAttackTarget(target))
@@ -13323,9 +13360,10 @@ namespace
                 uint8 count = 1;
                 if (HasReliquaryMarker(player, MOD_RENDING_SHEAR) && roll_chance_f(RENDING_SHEAR_CHANCE))
                     ++count;
-                if (HasReliquaryMarker(player, MOD_DEMONIC_RELIQUARY) && player->HasAura(SPELL_METAMORPHOSIS_DH))
+                if (FullReliquary(player))
                     ++count;
                 ShatterSouls(player, count);
+                MarkDeathHarvest(player, target);
                 break;
             }
             case SPELL_IMMOLATION_PULSE:
@@ -13334,30 +13372,11 @@ namespace
                     ShatterSouls(player, 1);
                 else if (state.PulseAt == Now() && state.PulseKind == 2)
                     ShatterSouls(player, aimed ? SEARING_FROM_TARGET : 1);
-                break;
-            case SPELL_SIGIL_OF_CHAINS_PULL:
-                if (HasReliquaryMarker(player, MOD_CHAINED_SOULS))
-                    ShatterSouls(player, aimed ? CHAINED_FROM_TARGET : 1);
-                break;
-            case SPELL_THROW_GLAIVE:
-                if (HasReliquaryMarker(player, MOD_GLAIVE_HARVEST))
-                    ShatterSouls(player, 1);
+                MarkDeathHarvest(player, target);
                 break;
             default:
                 break;
         }
-    }
-
-    // Branded Harvest: a hit of the Hero's on their Fiery Brand's enemy, a fragment, once a second an enemy.
-    void BrandedHit(Player* player, Unit* target)
-    {
-        if (!HasReliquaryMarker(player, MOD_BRANDED_HARVEST) || !target->HasAura(SPELL_FIERY_BRAND, player->GetGUID()))
-            return;
-        uint32& at = StateOf(player).BrandedAt[target->GetGUID()];
-        if (!Ready(at, BRANDED_EVERY_MS))
-            return;
-        at = Now();
-        ShatterSouls(player, 1);
     }
 
     // ---- The Infernal Bastion ----------------------------------------------------------------------------------
@@ -15376,7 +15395,6 @@ namespace
         state.Vigils = 0.0f;
         state.Wards.clear();
         state.Fragments.clear();
-        state.BrandedAt.clear();
         ClearBastion(player);
         state.Radiance = 0.0f;
         for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_UPDRAFT, SPELL_SOUL_ASH, SPELL_VIGIL,
@@ -15504,8 +15522,6 @@ namespace
             damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
         damage *= SecondBatchTaken(player, target, spellInfo);
         HostHit(player, target, spellInfo, damage);
-        if (player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
-            BrandedHit(player, target);
         damage *= BastionRuin(player, target);
         if (!spellInfo)
             return;
@@ -27614,7 +27630,14 @@ class titan_runes_unit : public UnitScript
 public:
     titan_runes_unit() : UnitScript("titan_runes_unit", true, { UNITHOOK_ON_DAMAGE,
         UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_MELEE_DAMAGE, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
-        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_ON_UNIT_DEATH }) { }
+
+    // An enemy dying: the Soul Reliquary's Death Harvest.
+    void OnUnitDeath(Unit* unit, Unit* /*killer*/) override
+    {
+        if (!DeathHarvestMarks.empty())
+            DeathHarvest(unit);
+    }
 
     // A spell's direct hit: the rework's new runes (Undertow, Righteous Intercession, Branded Harvest).
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override

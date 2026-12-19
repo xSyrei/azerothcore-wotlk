@@ -2728,17 +2728,16 @@ BUILT.update({
             'Each Shear has a 35% chance to shatter a second fragment.',
             "Immolation Aura's middle burn shatters fragments too: 2 from your current target and 1 from each other "
             'enemy it burns.',
-            "Sigil of Chains' cooldown is 30 sec shorter. As it pulls, your current target shatters 3 fragments and "
-            'each other enemy it pulls shatters 1.',
-            "Fiery Brand's cooldown is 30 sec shorter. Each time you hit the branded enemy, it shatters a fragment, "
-            'at most once every 1 sec.',
-            'Each enemy Throw Glaive hits shatters a fragment.',
+            'An enemy that dies within 3 sec of your Shear or Immolation Aura hitting it shatters 2 fragments.',
+            'After Spirit Bomb explodes, each enemy it hit shatters a fragment (3 at most).',
+            'Raising Demon Spikes shatters a fragment from each enemy attacking you (3 at most) after it consumes its '
+            'own.',
             'Up to 15 fragments circle you instead of 10.',
             'A fragment that has circled you for 4 sec or more heals 30% more when consumed.',
             'While 4 or more fragments circle you, you take 5% less damage.',
-            'During Fel Metamorphosis, fragments heal 35% more and each Shear shatters one more.',
-            'Blur also consumes every fragment into an absorb shield of 9% of your maximum health each, lasting 10 '
-            'sec.',
+            'While 8 or more fragments circle you, fragments heal 35% more and each Shear shatters one more.',
+            'When you drop below 30% health, every fragment you hold is consumed into an absorb shield of 9% of your '
+            'maximum health each, lasting 10 sec. Once every 60 sec.',
             'Fragments consumed by Soul Cleave heal 20% more.',
             'Each fragment Soul Cleave consumes also heals you for 1.8% of your maximum health over 6 sec.',
             "Spirit Bomb's fragments deal 14% of your attack power each instead of 8%, and heal you for 110% of a "
@@ -2750,14 +2749,14 @@ BUILT.update({
         'abilities': [
             'Shear',
             'Immolation Aura',
-            'Sigil of Chains',
-            'Fiery Brand',
-            'Throw Glaive',
+            'Death',
+            'Spirit Bomb',
+            'Demon Spikes',
             'Fifteen',
             'Ripened',
             'Less damage',
-            'Fel Metamorphosis',
-            'Blur',
+            'Full',
+            'Shroud',
             'Stronger',
             'Over time',
             'Spirit Bomb',

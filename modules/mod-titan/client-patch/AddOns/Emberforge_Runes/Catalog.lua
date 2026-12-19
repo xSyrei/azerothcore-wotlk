@@ -3386,7 +3386,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_SoulReliquary",
       keywords = "demon hunter vengeance tank shear soul cleave immolation aura demon spikes spirit bomb soul " ..
-          "barrier sigil of chains fiery brand throw glaive blur fel metamorphosis soul fragments heal reliquary",
+          "barrier soul fragments heal reliquary shroud",
       slots = { "Harvest", "Reliquary", "Feast" },
       builtFrom = "Shear and Immolation Aura (Soul Fragments)",
       spentWith = "Soul Cleave, Demon Spikes, Spirit Bomb, Soul Barrier",
@@ -3406,25 +3406,25 @@ EmberforgeRunesCatalog = {
         { name = "Searing Harvest",
           text = "Immolation Aura's middle burn shatters fragments too: 2 from your current target and 1 from each " ..
               "other enemy it burns." },
-        { name = "Chained Souls",
-          text = "Sigil of Chains' cooldown is 30 sec shorter. As it pulls, your current target shatters 3 " ..
-              "fragments and each other enemy it pulls shatters 1." },
-        { name = "Branded Harvest",
-          text = "Fiery Brand's cooldown is 30 sec shorter. Each time you hit the branded enemy, it shatters a " ..
-              "fragment, at most once every 1 sec." },
-        { name = "Glaive Harvest",
-          text = "Each enemy Throw Glaive hits shatters a fragment." },
+        { name = "Death Harvest",
+          text = "An enemy that dies within 3 sec of your Shear or Immolation Aura hitting it shatters 2 " ..
+              "fragments." },
+        { name = "Rekindled Souls",
+          text = "After Spirit Bomb explodes, each enemy it hit shatters a fragment (3 at most)." },
+        { name = "Thorned Harvest",
+          text = "Raising Demon Spikes shatters a fragment from each enemy attacking you (3 at most) after it " ..
+              "consumes its own." },
         { name = "Deep Reliquary",
           text = "Up to 15 fragments circle you instead of 10." },
         { name = "Ripened Souls",
           text = "A fragment that has circled you for 4 sec or more heals 30% more when consumed." },
         { name = "Soul Ward",
           text = "While 4 or more fragments circle you, you take 5% less damage." },
-        { name = "Demonic Reliquary",
-          text = "During Fel Metamorphosis, fragments heal 35% more and each Shear shatters one more." },
-        { name = "Blurred Reliquary",
-          text = "Blur also consumes every fragment into an absorb shield of 9% of your maximum health each, " ..
-              "lasting 10 sec." },
+        { name = "Full Reliquary",
+          text = "While 8 or more fragments circle you, fragments heal 35% more and each Shear shatters one more." },
+        { name = "Soul Shroud",
+          text = "When you drop below 30% health, every fragment you hold is consumed into an absorb shield of 9% " ..
+              "of your maximum health each, lasting 10 sec. Once every 60 sec." },
         { name = "Gorge",
           text = "Fragments consumed by Soul Cleave heal 20% more." },
         { name = "Lingering Feast",
@@ -3444,8 +3444,8 @@ EmberforgeRunesCatalog = {
               "Spirit Bomb." },
         { name = "The Glutton", mods = { "Rending Shear", "Ripened Souls", "Gorge" },
           text = "Gather extra fragments with Shear, let them ripen, and eat them with Soul Cleave for big heals." },
-        { name = "The Spiked Wall", mods = { "Branded Harvest", "Soul Ward", "Spiked Feast" },
-          text = "Brand your target for a steady flow of fragments, take less damage while you hold 4, and heal " ..
+        { name = "The Spiked Wall", mods = { "Thorned Harvest", "Soul Ward", "Spiked Feast" },
+          text = "Raise Demon Spikes to harvest the enemies on you, take less damage while you hold 4, and heal " ..
               "through Demon Spikes." },
       },
     },
