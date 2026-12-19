@@ -157,8 +157,8 @@ RUNES = [
      'Sinister Strike',
      'M4 20 16 8M14 6l4 4M18 4l2 2M6 12h6l2-2'),
     (43, (90, 200, 255), 'Nature · Stormreaver',
-     'Stormstrike and Lava Lash feed each other; your swings and Flame Shock keep resetting them.',
-     'Stormstrike, Lava Lash and Lightning Shield',
+     'Stormstrike and Lava Lash feed each other; your swings keep resetting them.',
+     'Stormstrike and Lava Lash',
      'M13 2 4 14h7l-1 8 9-12h-7Z'),
     (44, (255, 125, 55), "Fire · Ember's Wrath",
      'Your Fire Blast, in Cat Form too, ignites your bleeds into Cinder Wounds.',
@@ -1489,8 +1489,8 @@ BUILT = {
             'Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit over 6 '
             "sec. A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the rupture's "
             'next second of damage at once.',
-            'A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to every '
-            'enemy the collision strikes.',
+            'A collision that crits also fires 3 shards at random enemies within 12 yards, each for 20% of the '
+            "collision's damage.",
             '2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% of the '
             "collision's damage.",
             'Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds 5% to '
@@ -1498,15 +1498,16 @@ BUILT = {
             "The collision leaves Moonlight for 6 sec on the nearby enemies it hits that carry no mark. Your flare's "
             'hit on a nearby enemy with Moonlight deals 80% more and uses up that Moonlight.',
             'Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster.',
-            "Lightning Bolt's flare deals 100% of a normal flare instead of 75%, and leaves Sunlight.",
-            'A collision on your Moonfire target spreads that Moonfire, with the time it has left, to every nearby '
-            'enemy the collision hits that does not have it.',
+            'When Wrath leaves Sunlight, it also lays Sunlight for 9 sec on the nearest unmarked enemy within 8 '
+            'yards, once every 6 sec. It still counts toward the 5-mark cap.',
+            'When an enemy with your Sunlight or Moonlight dies, its mark jumps, with the time it had left, to the '
+            'nearest unmarked enemy within 10 yards.',
             'The flare deals 80% more: 72% of your Nature spell power.',
             'Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana.',
             'Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 12% of your '
             'Arcane spell power. Up to 4 fields can be out at once.',
-            'Flares on your Insect Swarm target deal 40% more and spread that Insect Swarm, with the time it has '
-            'left, to every enemy within 8 yards that lacks it.',
+            "Each flare scorches its target for 50% of the flare's damage as Nature damage over 6 sec. A new scorch "
+            'adds to what is left of the last.',
             'Every third flare also sets off a collision on its target (nearby hits included), without using up or '
             'leaving Sunlight or Moonlight.',
         ],
@@ -1514,17 +1515,17 @@ BUILT = {
             'Align',
             'Skies',
             'Rupture',
-            'Flame Shock',
+            'Shards',
             'Aftershock',
             'Twilight',
             'Crossed',
             'Orbit',
-            'Lightning Bolt',
-            'Moonfire',
+            'Chorus',
+            'Shared',
             'Return',
             'Dominance',
             'Eventide',
-            'Insect Swarm',
+            'Scorch',
             'Eclipse',
         ],
         'icons': [
@@ -1556,40 +1557,41 @@ BUILT = {
             'The impact deals 10% more for each enemy it strikes past the first (50% more at most).',
             'Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, deals 25% '
             'more, and counts everything the guard absorbed.',
-            'If your Earth Shield heals you during the guard, the impact deals 20% more. No extra Earth Shield charge '
-            'is used.',
-            'Thunder Clap during the guard makes the impact also deal 20% of your attack power as Nature damage to '
-            'each enemy it hits.',
-            'Swipe adds its 9% of your maximum health to the guard up to 3 times per guard instead of once.',
+            'Each main-hand swing during the guard (Maul included) makes the impact deal 4% more, up to 24%.',
+            'The impact leaves the ground shaking in its cone for 4 sec: each second, enemies there take 10% of your '
+            'attack power and are slowed by 30%.',
+            'Main-hand swings during the guard add 3% of your maximum health to it instead of 1.5%, up to 27% per '
+            'guard.',
             'The guard absorbs 20% more when raised: 57.6% of your maximum health.',
-            "An enemy with Mangle's mark deals you 11% less damage instead of 5%.",
-            "The impact makes each enemy it hits that has your Mangle bleed for 30% of the impact's damage over 6 "
+            "An enemy with Ursoc's Mark deals you 11% less damage instead of 5%.",
+            "The impact makes each enemy it hits bleed for 30% of the impact's damage over 6 sec. Maul on a bleeding "
+            'enemy refreshes its bleed.',
+            'The first time a guard is used up before it runs out, it reforms at 12% of your maximum health for 6 '
             'sec.',
-            'Earth Shock during the guard adds 12% of your maximum health to it, once per guard.',
             'The impact causes 50% more threat.',
             'The impact heals you for 30% of the damage the impact deals, up to 9% of your maximum health.',
             'After the impact, your next Maul within 6 sec deals 20% more damage.',
-            'An impact while your Regrowth is on you heals you for 180% of your Nature spell power, up to 18% of your '
-            'maximum health.',
-            'Barkskin in Bear Form while your Rejuvenation is on you also shields you for 18% of your maximum health '
-            'for 4 sec.',
+            'When the guard ends, you heal for 30% of everything it absorbed over 6 sec, up to 18% of your maximum '
+            'health.',
+            'While the guard is up, standing still for 2 sec makes you take 8% less damage until you move or the '
+            'guard ends.',
         ],
         'abilities': [
             'Crush',
             'Pack',
             'Maul',
-            'Earth Shield',
-            'Thunder Clap',
-            'Swipe',
+            'Paws',
+            'Quake',
+            'Rolling',
             'Hide',
-            'Mangle',
-            'Mangle',
-            'Earth Shock',
+            'Challenge',
+            'Rend',
+            'Mantle',
             'Roar',
             'Force',
             'Maul',
-            'Regrowth',
-            'Rejuvenation',
+            'Hibernate',
+            'Rooted',
         ],
         'icons': [
             'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
@@ -1619,40 +1621,40 @@ BUILT = {
         'texts': [
             'Pistol Shot deals 40% more damage.',
             'Pistol Shot fires twice, 0.25 sec apart, each for 65% of its damage; it still grants only 1 combo point.',
-            'Pistol Shot spreads in a cone: every other enemy in front of you, as far as 10 yards past its '
-            'target, take half its damage.',
-            "Fire Blast's powder explosion deals 60% more.",
-            'Pistol Shot while your Lightning Shield is up also deals 25% of your Nature spell power as Nature damage '
-            'to its target.',
+            'Pistol Shot spreads in a cone: every other enemy in front of you, as far as 10 yards past its target, '
+            'take half its damage.',
+            'The powder explosion Broadside loads deals 60% more.',
+            'A Pistol Shot that crits ricochets to one other enemy within 10 yards for 60% of its damage.',
             'The Sabre Slash after a Pistol Shot deals 30% more instead of 15%.',
-            'Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point instead '
+            'Broadside while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point instead '
             'of 10% (up to 75%).',
-            'A Fire Blast hit loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each of your '
-            'next 2 Pistol Shots explodes.',
-            "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash within 6 sec deal 25% more damage.",
-            'Pistol Shot on an enemy with your Frost Fever bursts for 20% of your attack power as Frost damage on '
-            'every enemy within 6 yards of it. Once every 8 sec.',
+            'Broadside loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each of your next 2 '
+            'Pistol Shots explodes.',
+            'Pistol Shot on an enemy below 35% health deals 40% more and makes your next Sabre Slash within 6 sec '
+            'deal 15% more.',
+            'Broadside spent with 5 combo points fires a fourth blast.',
             'Every second Sabre Slash that hits readies Opening Shot, instead of every third.',
             'Pistol Shot makes you move 25% faster for 4 sec.',
             'Pistol Shot gives back its 10 Energy, once every 6 sec.',
-            'Pistol Shot while your Renew is on you heals you for 90% of your Holy spell power. Once every 10 sec.',
+            'After you dodge or parry, your next Pistol Shot within 6 sec needs no Opening Shot and heals you for 4% '
+            'of your maximum health. Once every 10 sec.',
             'Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more damage.',
         ],
         'abilities': [
             'Caliber',
             'Gunslinger',
             'Scatter',
-            'Fire Blast',
-            'Lightning Shield',
+            'Flame',
+            'Ricochet',
             'Steel',
-            'Eviscerate',
-            'Fire Blast',
-            "Hunter's Mark",
-            'Icy Touch',
+            'Eyes',
+            'Loaded',
+            'Coup',
+            'Fourth',
             'Draw',
             'Run',
             'Efficient',
-            'Renew',
+            'Riposte',
             'Arcane Shot',
         ],
         'icons': [
@@ -1674,55 +1676,57 @@ BUILT = {
         ],
     },
     43: {
-        'core': '**Stormbringer**: your swings can reset **Stormstrike** (**20%**). **Molten Charge**: Stormstrike '
-                'makes your next **Lava Lash** deal **40%** more, and **Flame Shock** can reset Lava Lash. '
-                '**Eruption**: Lava Lash on an enemy you Stormstruck hits enemies near it for **55%** of your attack '
-                'power. Your melee abilities also strike with **Lightning Shield**.',
+        'core': '**Stormbringer**: your swings can reset **Stormstrike** (**20%**). **Molten Charge**: '
+                'Stormstrike makes your next **Lava Lash** deal **40%** more. **Magma Surge**: your swings on an '
+                'enemy you Stormstruck can reset Lava Lash (**10%**). **Eruption**: Lava Lash on an enemy you '
+                'Stormstruck hits enemies near it for **55%** of your attack power. **Discharge**: after Stormstrike, '
+                'your melee abilities also strike with a discharge.',
         'slots': ['Stormstrike', 'Lava Lash', 'Storm'],
         'asks': ['What Stormstrike does', 'What Lava Lash does', 'What the resets and strikes give you'],
         'texts': [
             'Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 sec '
             'later for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy hit '
             'counts as hit by Stormstrike, and Stormbringer resets it.',
-            'Stormstrike uses up to 3 of your Lightning Shield charges, never the last one, each striking its target '
-            'with a discharge.',
+            'Stormstrike unleashes 3 discharges on its target at once, outside the once-a-second limit.',
             'Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target.',
             'Stormstrike strikes its target twice more, 1 sec apart, each for 40% of its damage as Nature damage.',
             "Stormbringer's chance is 45% instead of 20%.",
-            'Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to every enemy in a '
-            '10-yard cone in front of you, and your Flame Shock on any of them spreads to all of them.',
-            'Lava Lash spreads your Flame Shock from its target to every enemy within 8 yards that lacks it.',
+            'Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to every enemy in a 10-yard '
+            'cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit with '
+            'Stormstrike in the last 8 sec.',
+            'Eruption brands every enemy it hits as hit by Stormstrike for 8 sec, so your next Lava Lash on any of '
+            'them erupts again.',
             'Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other enemy '
             'its Eruption hits for a quarter of that. A new burn adds to what is left of the last.',
-            "Flame Shock finishes Lava Lash's cooldown 60% of the time instead of 25%, and a Lava Lash reset this way "
-            'deals 60% more.',
+            "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 60% more.",
             "Lava Lash deals your last Stormstrike's damage again as Fire damage to its target, and 40% of that to "
             'each other enemy its Eruption hits.',
             'Stormstrike and Lava Lash raise a storm around you for 16 sec: every 2 sec it deals 8% of your attack '
             'power as Nature damage to every enemy within 8 yards.',
             'Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack of '
             'Tempo for 10 sec: 4% more damage each, up to 5 stacks.',
-            'Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, your melee attack speed rises by '
+            'Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, your melee attack speed rises by '
             '40% for 6 sec.',
-            'Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, you gain 3 stacks of Maelstrom '
-            'Weapon.',
+            'Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. At 3, '
+            'your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 60% of your attack power '
+            'as Nature damage.',
             'Each discharge also strikes every other enemy within 8 yards of its target for half its damage.',
         ],
         'abilities': [
             'Replaces',
-            'Shield',
+            'Static',
             'Lone',
             'Echo',
             '45%',
-            'Replaces',
-            'Flame Shock',
+            'Breaker',
+            'Brand',
             'Burn',
-            'Flame Shock',
+            'Hot Hand',
             'Echo',
             'Storm',
             'Stacks',
-            'Haste',
-            'Maelstrom',
+            'Ride',
+            'Thunderhead',
             'Ground',
         ],
         'icons': [
@@ -1744,35 +1748,32 @@ BUILT = {
         ],
     },
     44: {
-        'core': '**Fire Blast** works in Cat Form: on your **Rake** or **Rip** victim it ignites **Cinder Wound**, '
-                '**70%** of your attack power plus **100%** of your spell power as Fire over **6 sec**. **Shred** and '
-                '**Ferocious Bite** feed it. **Flame Shock** turns your next **Claw** into **Blazing Strike** or your '
+        'core': '**Fire Blast** works in Cat Form: on your **Rake** or **Rip** victim it ignites **Cinder '
+                'Wound**, **70%** of your attack power plus **100%** of your spell power as Fire over **6 sec**. '
+                '**Rake** and **Rip** feed it. Igniting it turns your next **Claw** into **Blazing Strike** or your '
                 'next **Swipe** into **Fiery Explosion**.',
         'slots': ['Ignition', 'Claws', 'Instinct'],
         'asks': ['What the wound or Blazing Strike adds', 'How the fire spreads and bites', 'What the fire gives back'],
         'texts': [
             'Cinder Wound deals 30% more damage.',
-            'Blazing Strike hits every other enemy within 5 yards for half its damage, instead of one for its '
-            'full damage. With no other enemy that close, its target takes 25% more.',
+            'Blazing Strike hits every other enemy within 5 yards for half its damage, instead of one for its full '
+            'damage. With no other enemy that close, its target takes 25% more.',
             'Cinder Wound deals 15% more damage.',
-            'Blazing Strike on your Flame Shock target deals 25% more, as extra Fire damage.',
-            'Fire Blast on your Frost Fever target also deals 20% of your attack power as Frost damage, once every 6 '
-            'sec.',
-            'Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives you 10 Energy '
-            'back.',
-            "Ferocious Bite on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that "
-            'hit, so it deals the same damage, sooner.',
-            'Fire Blast on your Flame Shock target copies its Cinder Wound to every enemy within 8 yards of it '
-    'instead of one.',
-            'Pyroblast works in Cat Form. Pyroblast on your Cinder Wound target bursts for 40% of your spell power as '
-            'Fire damage, once every 8 sec.',
+            'Blazing Strike on your Cinder Wound target makes the wound last 2 sec longer (up to 6 sec more for each '
+            'wound).',
+            'A Fire Blast that crits ignites a Cinder Wound 50% stronger.',
+            'Fire Blast makes you move 20% faster for 4 sec, and your next Blazing Strike or Fiery Explosion within 6 '
+            'sec gives you 10 Energy back.',
+            "Rake on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that hit, so it "
+            'deals the same damage, sooner.',
+            "Fire Blast's wound copy reaches every enemy within 8 yards that has none, instead of one.",
+            'Fiery Explosion also leaves Blazing Bleed on every enemy it hits.',
             'Swipe with an enemy that has your Cinder Wound within 8 yards copies half of what is left of it to one '
             'more enemy within 8 yards of that one, once every 8 sec.',
             'Igniting a Cinder Wound gives you 10 Energy, once every 8 sec.',
             'Blazing Strike deals 40% more damage to its target, as extra Fire damage.',
             'When a Cinder Wound runs out on a living enemy, it deals 20% of your attack power as Fire damage to it.',
-            'Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 6% of your maximum '
-            'health, once every 10 sec.',
+            'Each hit of your Cinder Wound heals you for 15% of its damage, up to 2% of your maximum health per hit.',
             'Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more damage, as '
             'extra Fire damage.',
         ],
@@ -1780,17 +1781,17 @@ BUILT = {
             'Cinder',
             'Flame Shock',
             'Living',
-            'Flame Shock',
-            'Icy Touch',
-            'Shred',
-            'Bite',
-            'Flame Shock',
-            'Pyroblast',
+            'Kindled',
+            'Flashpoint',
+            'Rush',
+            'Smolder',
+            'Pounce',
+            'Rend',
             'Swipe',
             'Renewal',
             'Claws',
             'Scar',
-            'Rejuvenation',
+            'Cauterize',
             'Rake',
         ],
         'icons': [
@@ -1812,52 +1813,52 @@ BUILT = {
         ],
     },
     45: {
-        'core': '**Icy Touch**, in Cat Form too, lays **Frozen Prey** on an enemy for 16 sec; your next **Shred** or '
-                '**Mangle** on it shatters it for **200%** of your attack power as Frost. With your **Rake** there, '
-                'the shatter leaves **Frozen Wound**. **Frostbolt** makes the shatter **15%** stronger; **Frost '
-                'Shock** turns your next **Claw** into **Frostfang Strike**.',
+        'core': '**Icy Touch**, in Cat Form too, lays **Frozen Prey** on an enemy for 16 sec; your next '
+                '**Shred** or **Mangle** on it shatters it for **200%** of your attack power as Frost. A shatter from '
+                'Mangle leaves **Frozen Wound**. A second **Icy Touch** makes the shatter **15%** stronger; each '
+                'shatter turns your next **Claw** into **Frostfang Strike**.',
         'slots': ['Shatter', 'Hunt', 'Instinct'],
         'asks': ['What makes the shatter hit harder', 'What else feeds the hunt', 'What the shatter gives you'],
         'texts': [
             'The shatter deals 15% more damage.',
             'The shatter deals 45% more to an enemy below 35% health.',
             'The shatter also hits every other enemy within 8 yards of its target for 40% of its damage.',
-            'A shatter while your Lightning Shield is on you also deals 20% of your spell power as Nature damage.',
-            'Flame Shock works in Cat Form. A shatter on your Flame Shock target also deals 20% of your spell power '
-            'as Fire damage.',
+            'A shatter uses up your Frost Fever on its enemy and deals all the damage it had left at once, plus 30%.',
+            '3 sec after a shatter, a second shatter hits the same enemy for 30% of the first.',
             'Frozen Wound deals 100% more damage: 50% of your attack power over 6 sec.',
-            'Ferocious Bite on your Frozen Wound also deals 20% of your attack power as Frost damage for each combo '
-            'point.',
-            'Frostbolt works in Cat Form, and a Frostbolt on your Frozen Prey makes the shatter deal 20% more instead '
-            'of 15%.',
-            "A shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its damage.",
-            'Moonfire works in Cat Form. A shatter on your Moonfire target makes that Moonfire last 2 sec longer, up '
-            'to 6 sec more for each cast.',
-            'Frost Shock also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes Glacial '
-            'Burst, 100% of your attack power as Frost damage to every enemy within 8 yards, each slowed by 50% '
-            'for 4 sec. It does not shatter Frozen Prey.',
+            'Shred on your Frozen Wound also deals 20% of your attack power as Frost damage, once every 3 sec.',
+            'Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on its enemy adds 5% to its shatter '
+            '(up to 20%).',
+            'When a shatter uses up Frozen Prey, the nearest other enemy within 8 yards gets Frozen Prey for 8 sec, '
+            'once every 12 sec.',
+            'A shatter spreads your Frost Fever, with the time it has left, to every enemy within 8 yards that lacks '
+            'it.',
+            'A shatter also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes Glacial '
+            'Burst, 100% of your attack power as Frost damage to every enemy within 8 yards, each slowed by 50% for 4 '
+            'sec. It does not shatter Frozen Prey.',
             'Shattering Frozen Prey gives you 8 Energy, once every 9 sec.',
             'Shattering slows the enemy by 30% for 3 sec, and your next Shred within 10 sec deals 30% more damage.',
-            'Shattering while your Rejuvenation is on you heals you for 6% of your maximum health, once every 10 sec.',
-            'Frostbolt works in Cat Form. Shattering a Frozen Prey your Frostbolt hit makes your next Shred within 6 '
-            'sec cost 5 less Energy.',
+            "Shattering heals you for 30% of the shatter's damage, up to 6% of your maximum health, once every 10 "
+            'sec.',
+            'Icy Touch makes you move 30% faster for 4 sec, and your next Shred or Mangle within 6 sec costs 5 less '
+            'Energy.',
         ],
         'abilities': [
             'Fang',
             'Execute',
             'Claws',
-            'Lightning Shield',
-            'Flame Shock',
+            'Brittle',
+            'Echo',
             'Rake',
-            'Bite',
-            'Frostbolt',
-            "Hunter's Mark",
-            'Moonfire',
-            'Frost Shock',
+            'Cold Blood',
+            'Stalking',
+            'Pack',
+            'Rime',
+            'Burst',
             'Recovery',
             'Shred',
-            'Rejuvenation',
-            'Frostbolt',
+            'Feast',
+            'Pursuit',
         ],
         'icons': [
             'M8 3l4 18 4-18',
@@ -1892,42 +1893,42 @@ BUILT.update({
             "The rune's own damage to linked enemies is 25% higher.",
             'Links last 15 sec instead of 10 and reach 30 yards instead of 20, and Crimson Strike deals 80% of your '
             'attack power instead of 55%.',
-            'Crimson Communion also puts your Corruption on one enemy it links (your selected enemy first), once '
-            'every 18 sec.',
-            'Mangle (Bear) on a linked enemy also deals Crimson Strike and sends a Communion Pulse, as Blood Strike '
-            'does (sharing its once every 2 sec).',
+            'Crimson Communion deals 25% of your attack power as Shadow damage to every enemy it links, and each '
+            'enemy past the first gives you 3 Rage (12 at most).',
+            'When a linked enemy dies, its link jumps, with the time it had left, to every unlinked enemy within 8 '
+            'yards of it.',
             'Blood Reclamation heals you for 27% of the damage instead of 22.5%.',
             'Blood Strike on a linked enemy also deals 35% of your attack power as Shadow damage to it over 4 sec. A '
             'new one adds what the last had left, up to twice a fresh one.',
             'Enemies hit by your Communion Pulse deal you 8% less magic damage for 4 sec.',
-            'When Blood Strike on a linked enemy sends a Communion Pulse, that enemy also takes 25% of your attack '
-            'power as Physical damage if it has your Rend.',
-            'When Blood Strike on a linked enemy sends a Communion Pulse while your Earth Shield is on you, you get '
-            'an absorb of 3% of your maximum health for 4 sec, once every 6 sec.',
+            'Blood Reclamation healing past your maximum health becomes an absorb for 6 sec, up to 6% of your maximum '
+            'health.',
+            'When Blood Strike sends a Communion Pulse, you get an absorb of 1% of your maximum health for each enemy '
+            'it hits (4% at most) for 4 sec, once every 6 sec.',
             "Sanguine Recall's absorb starts at 15% of your maximum health instead of 9%, up to 21% instead of 15%.",
             "Sanguine Recall's cooldown is 14 sec instead of 18.",
             'Sanguine Recall deals 45% of your attack power to each link instead of 30%, and heals you for 6% of your '
             'maximum health.',
-            "Death Coil on a linked enemy takes 2 sec off Sanguine Recall's cooldown, once every 8 sec.",
-            'Your Holy Shock healing you while you have a linked enemy gives you an absorb of 6% of your maximum '
-            'health for 4 sec, once every 10 sec.',
+            "When Sanguine Recall's absorb is used up, it bursts for 25% of your attack power as Shadow damage to "
+            'every linked enemy within 20 yards.',
+            'Sanguine Recall also makes each linked enemy it hits deal you 8% less damage for 6 sec.',
         ],
         'abilities': [
             'Bond',
             'Court',
             'Veins',
-            'Corruption',
-            'Mangle',
+            'Tithe',
+            'Chain',
             'Feast',
             'Echo',
             'Weakness',
-            'Rend',
-            'Earth Shield',
+            'Overflow',
+            'Pulse',
             'Throne',
             'Rapid',
             'Blood',
-            'Death Coil',
-            'Holy Shock',
+            'Burst',
+            'Bulwark',
         ],
         'icons': [],
     },
@@ -1944,43 +1945,44 @@ BUILT.update({
             'health plus 1.5% for each enemy it hits. A repeat gives 60% of that.',
             'The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% for each enemy held) and slows them '
             'by 45% instead of 35%. A repeat gives 60% of that.',
-            "Blood Strike within 6 sec of Earth Shock's command gives you an absorb of 6% of your maximum health for "
-            '4 sec, once for each command.',
-            'Judgment repeats your last command (if given within 10 sec) at half strength, once every 8 sec.',
+            'A command of a different Shock than your last one, given within 6 sec of it, is 25% stronger.',
+            'Place Worldheart repeats your last command (if given within 10 sec) at half strength where the totem '
+            'lands, once every 8 sec.',
             'Worldguard reduces damage taken by 11% instead of 8%. It still needs a shield equipped.',
             'Your commands reach 12 yards from the totem, and the Frost hold grows by 1.6% for each enemy held '
             'instead of 1% (9.6% at most).',
             "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% faster for 3 "
             'sec; meanwhile enemies in your Frost hold deal you 10% less.',
-            'Standing in your Consecration while Worldguard is up gives you an absorb of 6% of your maximum health '
-            'for 4 sec, once every 8 sec.',
-            "Your Earth Shield healing you while Worldguard is up makes your next Shock's command within 6 sec 20% "
-            'stronger, once every 8 sec.',
+            'Standing within 8 yards of your placed Worldheart while Worldguard is up gives you an absorb of 6% of '
+            'your maximum health for 4 sec, once every 8 sec.',
+            "Taking a hit worth more than 10% of your maximum health while Worldguard is up makes your next Shock's "
+            'command within 6 sec 20% stronger, once every 8 sec.',
             'Lava Lash also repeats your last command at 60% strength, and repeats from Stormstrike and Lava Lash can '
             'come once every 4 sec instead of 6.',
             "Magma Lash's line deals 30% of your attack power each second instead of 20% and is 5 yards wide instead "
             'of 3.',
             'Lava Lash heals you for 4.5% of your maximum health, once every 4 sec.',
-            'Thunder Clap repeats your last command (if given within 10 sec) at half strength, once every 8 sec.',
-            'Death Coil while Worldguard is up heals you for 90% of your spell power (at most 6% of your maximum '
-            'health), once every 8 sec.',
+            'Stormstrike with the totem within 8 yards of you repeats your last command at 80% strength instead of '
+            '60%.',
+            'Each second your magma line hits at least one enemy, you get an absorb of 1.5% of your maximum health '
+            'for 4 sec, added to what is left, up to 6%.',
         ],
         'abilities': [
             'Earth',
             'Flame',
             'Winter',
-            'Blood Strike',
-            'Judgment',
+            'Ripple',
+            'Echo',
             'Deepstone',
             'Wide',
             'Striding',
-            'Consecration',
-            'Earth Shield',
+            'Heartstone',
+            'Surge',
             'Resonant',
             'Molten',
             'Stone',
-            'Thunder Clap',
-            'Death Coil',
+            'Totemic',
+            'Emberline',
         ],
         'icons': [],
     },
@@ -1997,43 +1999,44 @@ BUILT.update({
             'While bound, you take 18% less magic damage.',
             'Covenant Lash gives you back 1% of your base mana and heals you for 1.5% of your maximum health, once '
             'every 2 sec.',
-            'While bound, Blood Strike gives you an absorb of 6% of your maximum health for 4 sec, once every 8 sec.',
-            'While bound, your own Earth Shield healing you also gives you an absorb of 3% of your maximum health for '
-            '4 sec, once every 8 sec.',
+            'While bound, falling below 50% health gives you an absorb of 15% of your maximum health for 6 sec, once '
+            'every 45 sec.',
+            'While bound, each melee hit you take adds 50 armor for 10 sec, up to 10 times, feeding armor past the '
+            'cap.',
             'Soul Siphon heals you for 6.75% of your maximum health each second instead of 3.75%.',
             'Each second of Soul Siphon also gives you an absorb of 3% of your maximum health for 3 sec, added to '
             'what is left of it, up to 9%.',
             'Soul Siphon no longer slows you and reaches 30 yards instead of 20, and its target deals you 20% less '
             'instead of 16%.',
-            'Soul Siphon on your Corruption target deals 15% more, heals 1.5% more each second, and makes that '
-            'Corruption last 1 sec longer each second (up to 6 sec more).',
-            'Soul Siphon on your Frost Fever target also deals 10% of your spell power as Frost damage and heals '
-            '0.75% more each second.',
+            'Each second of Soul Siphon deals 15% more than the last and heals 0.75% more of your maximum health than '
+            'the last.',
+            "Covenant Lash on a Hollowed enemy takes 3 sec off Soul Siphon's cooldown and heals you for 1.5% of your "
+            'maximum health, once every 3 sec.',
             'Dark Intercession reduces damage taken by 22% instead of 15%.',
             'During Dark Intercession, Covenant Lash hits the other enemies within 6 yards for 75% of its damage '
             'instead of 50%.',
             "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you for 6% of your maximum health.",
-            'While bound, Judgment during Dark Intercession lashes its target for 25% of your spell power as '
-            'Shadowflame damage, with extra threat, once every 6 sec.',
-            "While bound, Blood Boil takes 2 sec off Dark Intercession's cooldown and gives you an absorb of 3% of "
-            'your maximum health for 4 sec, once every 8 sec.',
+            'During Dark Intercession, each enemy that hits you in melee is lashed for 15% of your spell power as '
+            'Shadowflame damage, with extra threat, once every 2 sec per enemy.',
+            "Covenant Lash takes 1 sec off Dark Intercession's cooldown, once every 4 sec. During Dark Intercession "
+            'it gives you an absorb of 2% of your maximum health for 4 sec instead.',
         ],
         'abilities': [
             'Abyssal',
             'Nether',
             'Hunger',
-            'Blood Strike',
-            'Earth Shield',
+            'Shell',
+            'Ablative',
             'Deep',
             'Ward',
             'Unfettered',
-            'Corruption',
-            'Icy Touch',
+            'Deepening',
+            'Hollow',
             'Manifest',
             'Legion',
             'Petition',
-            'Judgment',
-            'Blood Boil',
+            'Rebuke',
+            'Petitioner',
         ],
         'icons': [],
     },
@@ -2052,23 +2055,23 @@ BUILT.update({
             'instead of 30%.',
             'Seed of Corruption exploding on an enemy that already hosts your Rift makes that Rift lash at once, as '
             'an extra lash; its 2 sec rhythm goes on.',
-            'Each enemy a lash hits that carries your Immolate also takes 20% of your Fire spell power as Fire '
-            'damage.',
-            'Lashes deal 60% more to a host carrying your Haunt and make that Haunt last 1 sec longer (up to 4 sec '
-            'more for each Haunt).',
+            'A lash that crits also strikes the nearest enemy within 8 yards of its host that lacks your Corruption, '
+            "for 30% of the host's damage, and puts your Corruption on it.",
+            'Lashes deal 50% more to a host below 35% health.',
             'Rifts last 8 sec instead of 6, so each lashes 4 times.',
             'A Rift stays where it opened and lashes its host only while the host is within 20 yards of that spot. '
             'Each lash in a row deals 15% more than the last (45% more at most).',
             'Up to 4 Rifts can be open at once instead of 3.',
-            'Lashes deal 30% more to enemies carrying your Shadow Word: Pain.',
+            'Each lash makes your Corruption on every enemy it hits last 1 sec longer (up to 6 sec more for each '
+            'Corruption).',
             'A new Rift that Seed of Corruption opens lashes at once.',
             'Each lash also deals 50% of its damage again as Shadow damage over 6 sec to every enemy it hits.',
-            'Every third lash of a Rift erupts for 27% of your spell power on every enemy within 8 yards of its '
-            'host. If the host dies before then, it erupts for half.',
+            'Every third lash of a Rift erupts for 27% of your spell power on every enemy within 8 yards of its host. '
+            'If the host dies before then, it erupts for half.',
             'Each lash makes its Rift last 1 sec longer (up to 4 sec more for each Rift). When the host dies, the '
             'Rift moves to another of your Corruption targets within 15 yards.',
-            'Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it hits '
-            'that carries your Curse of Agony.',
+            'Every third lash of a Rift also deals 40% of your spell power as Shadow damage to each enemy it hits '
+            'that carries your Corruption.',
             'When a Rift closes because it runs out or a new one replaces it, it collapses for 27% of your spell '
             'power on its host and on every Corruption target within 8 yards.',
         ],
@@ -2076,17 +2079,17 @@ BUILT.update({
             'Bite',
             'Gaping',
             'Seed',
-            'Immolate',
-            'Haunt',
+            'Rending',
+            'Starving',
             'Lingering',
             'Stays put',
             'Four',
-            'Shadow Word: Pain',
+            'Anchor',
             'Seed',
             'Over time',
             'Every third',
             'Grows',
-            'Curse of Agony',
+            'Glutton',
             'Collapse',
         ],
         'icons': [],
