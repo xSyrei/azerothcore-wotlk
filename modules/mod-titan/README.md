@@ -644,17 +644,25 @@ utility or a tradeoff) take one pick each, from three.
   Presence, Manifestation, Covenant, the panel's labels follow a rune's own `slots` in `Art.lua`). Needs Consecration;
   suggested to every role. Consecration becomes **Sanctified Paragon** (90731): cast it to turn a lasting aura on
   (Consecration's mana and cooldown; no ground left behind), again to turn it off (free). It costs 1% of base mana a
-  second and ends when that cannot be paid. Every second one pulse at 40% of a Consecration tick (as the core makes
+  second and ends when that cannot be paid. Turning it on bursts for 2 sec of its damage on every enemy within 8
+  yards (once every 15 sec, so toggling gains nothing), and an enemy in it 3 sec in a row takes 10% more from it
+  (`ParagonAwaken`, `ParagonTick`). Every second one pulse at 40% of a Consecration tick (as the core makes
   one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising it; the
   heal and the shield add 8% of healing power a tick, the shield their healing done bonuses), through the
   Manifestation: Sanctified Condemnation (damage to each enemy
   within 8 yards, 90732; 2% more a tick in a row, up to 10%, 90733) or none, Merciful Ground (no damage:
   every injured party member healed, 90734) or Shelter of the Paragon (no damage: every 5 sec one party member
-  shielded for five ticks, 90737, one shield of the aura's at a time). Presence: Boundless Sanctity (12 yards, 25%
-  less), Hallowed Footsteps (4 yards, trails of 4 yards for 2 sec, 90739; an enemy once a pulse), Seat of the Paragon
-  (still 3 sec: 10% more, 90738). Covenant: Bastion of Faith (50% more threat) and Weight of the Unworthy (15% slower
-  from the third damaging tick in a row while it stays, 90736), both only with Sanctified Condemnation (the panel
-  refuses them otherwise), Measured Devotion (25% less upkeep, 10% less output). Spells 90730-90749
+  shielded for five ticks, 90737, one shield of the aura's at a time), Radiant Pulse (every fifth second a pulse at
+  double damage, the aura still dealing damage) or Paragon's Mercy (no damage: a smaller heal, and an ally dropping
+  below 35% healed at once for three seconds of it, once every 8 sec each). Presence: Boundless Sanctity (12 yards,
+  25% less), Hallowed Footsteps (4 yards, trails of 4 yards for 2 sec, 90739; an enemy once a pulse), Seat of the
+  Paragon (still 3 sec: 10% more, 90738), Rekindled Presence (turned on: 4 yards farther and 15% more for 6 sec),
+  Tithe of the Throng (half the upkeep while it hits 3 or more). Covenant: Bastion of Faith (50% more threat, double
+  on an enemy not attacking the Hero) and Weight of the Unworthy (15% slower from the third damaging tick in a row
+  while it stays, 90736), both only with Sanctified Condemnation or Radiant Pulse (the panel refuses them otherwise),
+  Measured Devotion (25% less upkeep, 10% less output), Dawnward (a party member 4 sec in it shielded for three
+  seconds of its damage, once every 12 sec each; `ParagonDawnward`), Paragon's Aegis (hitting 2 or more enemies
+  shields the Hero for 6% of maximum health, once every 15 sec). Spells 90730-90749
   (`patch_runes.py`); its look: retail's Remorseless Winter (`client-patch/spells/PAL_SanctifiedParagon`, two
   wow.export glTFs): the state's storm in its own smoke, blades of light and aura01's rising light, spread out to a low
   wall at the aura's edge with the middle clear, gold and see-through, no floor; flakes of light tumbling up through
@@ -668,8 +676,9 @@ utility or a tradeoff) take one pick each, from three.
   Lightning Bolt arcs 20% of its hit to another enemy (90752, its bolt 90753); a full shield makes the next Earth Shock
   free (Full Charge 93246). Its options: Ball Lightning (Lightning Bolt's place, 93241: an orb, creature 910128,
   zapping 93242 on its way and bursting 93243, half on the others), Overload, Forked Conduit, Supercharge, Maelstrom
-  Conduit; Static Field, Reflux (charges past full struck at the Hero's target), Lightning Rod (95460), Galvanize
-  (93248, 3% a charge over 3), Storm Battery; Storm Lance (Earth Shock's place, 93244, its hits 93245; it holds the
+  Conduit (2 charges a Lightning Bolt, a crit 1 more; no longer read from Maelstrom Weapon); Static Field, Reflux
+  (charges past full struck at the Hero's target), Lightning Rod (95460), Galvanize (93248, 3% a charge over 3), Storm
+  Battery; Storm Lance (Earth Shock's place, 93244, its hits 93245; it holds the
   charges), Chain Fulmination, Aftershock (95461, its tick 95462), Overflow, Static Surge (93247, the next Lightning
   Bolt instant). Shared Current, Charged Blades and Thunderstorm Release (93249) are gone.
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
@@ -681,30 +690,43 @@ utility or a tradeoff) take one pick each, from three.
   10 sec, what is left added) with a Thunder Strike on its target (90774: 50% AP + 50% of the Thunder); Thunder
   Clap releases it the same way, its strike on every enemy about the Hero (25% + 25%), and lays the
   Thunderfield (93215, 16 sec). Shield Slam is not the rune's. Deafening Peal 90777, Commanding Thunder 90778.
+  Its options play on its own Thunder and Thunderfield: Rumbling Heart (a blow not avoided adds 5%, once every 2 sec;
+  `ThunderLanded`), Eye of the Storm (30% more Thunder in the Thunderfield), Grounding Echo (a strike on an enemy in
+  the Thunderfield shocks it for 40% over 6 sec, 93218, its tick 93219), Heavy Peal (a release worth 10% of maximum
+  health or more adds 25% AP and a 25% slow, 93220-93221), Resounding Ward (a broken ward gives back 10% of what it
+  absorbed as Thunder, once every 6 sec; `ThunderWardBroken`).
 - **The Rune of the Wellspring** (rune 25; Healers; Chain Heal and Riptide; reworked). Riptide places the Hero's
   **Wellspring** (93190) on its target for 20 sec (renewed by Riptide there, moved by Riptide on another ally, what it
   holds with it). Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing; up to 300%
   of spell power; out of combat it runs dry). Chain Heal on the bearer heals them 20% more and releases it to the most
   injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3 (none: the bearer); the
   rest stays. Chain Heal keeps the bearer's Riptide (the core's would consume it); the mark's stacks show how full the
-  Wellspring is, in percent (`ShowWell`); Riptide Spring is Healing Wave's on the bearer. Its
-  options in `WellFill`, `ReleaseWell`, `WellHeal`, `WellTouch`, `WellTick`; Jade Current weaves two Chain Heals a
-  Soothing Mist (`spell_titan_rune_chain_heal`). Earth Shield is no longer part of it.
+  Wellspring is, in percent (`ShowWell`); a Riptide makes the next release within 8 sec 20% stronger. Its
+  options in `WellFill`, `ReleaseWell`, `WellHeal`, `WellTouch`, `WellTick`, all on its own Riptide, Chain Heal and
+  release: Bursting Spring (Riptide on a bearer over half full heals the most injured ally near them, 93193, once
+  every 8 sec), Undying Tide (Riptide's ticks fill it three times as much), Brimming Current (a release from 75% full
+  heals one more ally for 25%), Ebb and Flow (a release leaving it below 10% makes the next Chain Heal 50% faster,
+  93194), Spillway Shield (a release's overhealing shields for 40%, 93195). Earth Shield is no longer part of it.
 - **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist; reworked). Every heal of the Hero's on their
   Soothing Mist target while they channel it (its ticks, Vivify and Enveloping Mist woven into it, anything) spills
   over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from
-  titan_runes_unit's heal hook; `MistHeal` its follow-ups). Holy Thread and Chain of Jade weave Holy Shock and Chain
-  Heal into the channel (`MistWeave` in the extended hit's check); Lingering Mist is 93143.
+  titan_runes_unit's heal hook; `MistHeal` its follow-ups), 15% more on an ally with the Hero's Enveloping Mist (once
+  Renew). No other class's heal is woven in any more: Clinging Mist (2 sec onto that Enveloping Mist, 6 at most),
+  Rippling Mist (every fifth Mist also heals one near it, 93140), Surging Thread (a Vivify doubles its Mist, once
+  every 6 sec), Deepening Channel (every fourth second on the same ally doubles its Mist), Enveloped Breath (60% more
+  on an Enveloping Mist instead of 15%); Lingering Mist is 93143.
 - **The caster's opener** (`OpenerTick`, `TakeOpener`; `State::Primed`, one `OpenerFlag` bit a rune). After 3 sec out
   of combat and alive, every opener is readied; one not spent in the first 15 sec of combat is lost. Each is spent by
   its rune's first trigger in the pull: Penitent Flame, Holy Fire lights at full Fervor and absolves at once (the
   Fervor kept); the Exorcist, the first Exorcism hallows with full Sanctity; the Infernal Legion, the first call brings
   4 more Wild Imps; the Hollow Congregation, Mind Flay raises 3 acolytes; the Deathcaller, the first raise is 5 Wraiths;
-  Elune's Guardian, the first Starfire calls 3 owls (0.3 sec apart); the Hungering Rift, Shadow Bolt or Death Coil
-  opens a Rift on an enemy without one (no Corruption needed) that lashes at once; the Thousand Whispers, the first
-  Whisper lands 8; Astral Convergence, the first Starfire on an unlit enemy collides anyway. Soul Harvest has no flag:
-  its Fragments are set to 10 each time the opener is readied. Melee runes pay out on their first swings; these ten
-  took 8 to 12 sec of dots and summons to start (the sim's 5 sec pack DPS: 400 to 2,500 before, 1,400 to 22,000 after).
+  Elune's Guardian, the first Starfire calls 3 owls (0.3 sec apart); the Hungering Rift, Shadow Bolt opens a Rift on
+  an enemy without one (no Corruption needed) that lashes at once; the Thousand Whispers, the first Whisper lands 8;
+  Astral Convergence, the first Starfire on an unlit enemy collides anyway; the Magma Heart (`OPENER_MAGMA`, in
+  Elemental Mastery's place), the Heart filled to 10 Magma, lost if not erupted in the first 15 sec. Soul Harvest has
+  no flag: its Fragments are set to 10 each time the opener is readied. Melee runes pay out on their first swings; these
+  ten took 8 to 12 sec of dots and summons to start (the sim's 5 sec pack DPS: 400 to 2,500 before, 1,400 to 22,000
+  after).
 - **Changing a rune:** `.unbindrune [1|2]` (any player, out of combat; a GM's with a Hero selected does it for them)
   lets go of the active specialization's runes (1 the first, 2 the second, none given both) and their modifiers and
   opens the panel to bind again.
@@ -717,7 +739,10 @@ utility or a tradeoff) take one pick each, from three.
   Light's place; Judgment, Crusader Strike or Holy Shock marks its enemy (93290) and sends a **Dawn Echo** (3 sec
   apart; Holy Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power)
   and strikes the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire
-  Dawn's place.
+  Dawn's place. Its options use only its own vow, echo and mark: Aegis (each echo shields the vowed ally too, a
+  smaller heal), Sunfire (strike 80%, heal 315%, and a Fire burn of 50% over 6 sec, 96004), Reaffirmation (Dawn Vow
+  again on the vowed ally: the next echo heals one more), Lasting Dawn (an echo's strike adds 2 sec to the mark),
+  Searing Vow (the first trigger on an unmarked enemy echoes past the 3 sec limit, once every 6 sec).
 - **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay, Mind Blast, Shadow Word: Death; v2 "The
   Congregation Grows", 2026-12-13). Mind Flay raises a **Hollow Acolyte** (creature 910122, `RaiseAcolyte`) for 20 sec,
   6 at most: it follows the Hero and casts Hollow Bolt (90923) at their target every 1.5 sec in combat, 8% of Shadow
@@ -747,42 +772,53 @@ utility or a tradeoff) take one pick each, from three.
   and calls a phantom behind its victim: 0.6 sec later it strikes for 290% of Eviscerate's damage (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 30% of it
   (`PhantomSweep`), and Phantom Rush (90987) doubles Energy regeneration for 8 sec. Executioner (30% more), Thousand
-  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 40%); Fatal Opening
-  (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20% more over 4 sec, 90983, the
-  swept too); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing Act (30% speed, 3 sec,
-  90985), Marked for Murder (Backstab's mark 40% instead of 25%, 90986).
+  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 40%), Shadow Twin (a 5-point
+  Eviscerate calls a second phantom at another enemy for 60%), Coup de Grace (50% more below 35%); Fatal Opening
+  (0.1 sec, the Energy surge 12 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
+  more over 4 sec, 90983, the swept too), Second Shadow (a strike again 3 sec on for 40%), Cutthroat Tempo (the next
+  builder a combo point more, 91744); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing
+  Act (30% speed, 3 sec, 90985), Marked for Murder (the 5-point mark 40% instead of 25%, 10 sec, 90986), Blood Price
+  (3% health an enemy hit, 12% at most, once every 6 sec, 91741), Lingering Edge (the next Eviscerate 20% more,
+  91743). It plays on combo points, Eviscerate and the phantom only.
 - **The Rune of the Wild Hunt** (rune 33; DPS with a pet; Kill Command, Bestial Wrath or Multi-Shot). Kill Command
   keeps its effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's
   target (else the Hero's) for 10 sec, and Multi-Shot one at each enemy it hits (`HuntMultiShot`); each bites every
   1.5 sec for 11% of the Hero's ranged attack power (Spectral Bite 91132) and tears every other enemy within 5
-  yards for 90% as much (raised by what raises the pet's damage and not the Hero's: `PetBonus`); its prey dead, it hunts on (the Hero's target, else the nearest enemy); 8 out at most (the
-  oldest goes). During **Bestial Wrath** (on the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every
-  second. Alpha Predator (25% more), Pack Ravager (the tear within 8 yd at 100%), Ghostfang (a refreshing bleed on each bitten
-  and torn, 91133); Fixed Prey, Long Hunt (14 sec, Bestial Wrath's 6), Scattering Volley (its marker 93157 also gives
-  Multi-Shot one more target: a spell modifier); and as a beast fades Final Pounce (a bite at 150%), Frenzied Farewell
-  (4 bites at 40%) or Parting Howl (Multi-Shot 1 sec sooner; 91135, its old aura on the pet, retired).
+  yards for 90% as much (raised by what raises the pet's damage and not the Hero's: `PetBonus`); its prey dead, it
+  hunts on (the Hero's target, else the nearest enemy); 8 out at most (the oldest goes). During **Bestial Wrath** (on
+  the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every second. A bite on the pet's enemy deals 15%
+  more, and Multi-Shot on a beast's prey makes its next bite there within 6 sec 20% more. The options play on the
+  pet, Kill Command and Multi-Shot only: Alpha Predator (25% more), Pack Ravager (the tear within 8 yd at 100%),
+  Ghostfang (a refreshing bleed on each bitten and torn, 91133), Pack Leader (50% on the pet's enemy), Pack Tactics
+  (5% a beast on the same enemy, 25% at most); Fixed Prey, Long Hunt (14 sec, Bestial Wrath's 6), Scattering Volley
+  (its marker 93157 also gives Multi-Shot one more target: a spell modifier), Volley Hunt (Multi-Shot's next bite
+  80%), Call of the Pack (Kill Command sends every beast to the pet's enemy, 30% on its next bite, once every 6 sec);
+  and as a beast fades Final Pounce (a bite at 150%), Frenzied Farewell (4 bites at 40%), Parting Howl (Multi-Shot
+  1 sec sooner; 91135, its old aura on the pet, retired), Return to Master (a pounce on the pet's enemy, 45% of
+  ranged attack power) or Spirit Bond (the pet healed 8% and 10% more damage for 6 sec, 3 stacks; 93166-93167).
 - **Five from their own dossiers** (runes 34 to 38; spells 91200 to 91298, each rune's markers 10 on from its
   first). Their numbers are shares of the ability that drives them (the dossiers' % spell power, kept in ratio);
   `.agents/plans/new-lres/` has the redesign notes.
   - **Arcane Mind** (34; Ranged; Arcane Blast and Arcane Missiles; v3, its picks reset by
     `titan_runes_zz_extended_reset15.sql`): Pressure (`Pressure`, `MindPressure` in `titan_runes_unit`'s direct and
     periodic hooks) raises the Hero's Arcane damage up to 60% as their mana falls (all of it at 20% or less; Mind
-    Unbound holds it at 60%; the rune's shares of hits, Mind Echo 91202, Splitting Missiles 91208 and Echoing Barrage
+    Unbound holds it at 60%; the rune's shares of hits, Mind Echo 91202, Splitting Missiles 91208 and Arcane Ripple
     91209, left out), shown as 91201's stacks (`MindTick`) and on the tracker. Arcane Blast burns 4% of maximum mana,
-    1.5% more a stack of its own debuff (36032), Arcane Explosion 2% (`MindBurn`/`MindCast`; their CheckCast fails
-    with no power below it); Explosion's hits 150% more (`MindExplosionMore`). Arcane Missiles is free (91200's cost
-    modifier, family 3) and each missile gives 3% back (`MindMissile`); Arcane Barrage spends 15% and clears 36032
-    (`MindBarrage`; not a triggered one). Mind Unbound (91207, `TeachMind`: in Evocation's place, or learned alone
-    without it; 1 min) gives all the mana back and 10 sec of 91205: Arcane spells free (cost -1000%, above Arcane
-    Blast's stacking cost), Arcane Blast instant, each echoed for 100% (`MindBlast`). Options (markers 91670):
-    Pressure (Steep Descent, Brink, Overdraw 91203 with a 35% health floor, Last Reserve, Deep Focus 91206), Steering
-    (Splitting Missiles, Echoing Barrage, Siphoning Explosion, Deep Barrage, Restful Missiles), Unbound (Long Unbound,
-    Perfect Echo, Unbidden Mind: its cooldown started by hand, Collapse 91204, Mind Rush). Insight and its spells
-    (91685-91690, 91203's echo) retired. Arcane Missiles is the bottom-of-mana spell (`MindBottom`,
+    1.5% more a stack of its own debuff (36032) (`MindBurn`/`MindCast`; its CheckCast fails with no power below it);
+    Arcane Blast and Missiles deal 20% more. Arcane Explosion and Arcane Barrage are no longer the rune's. Arcane
+    Missiles is free (91200's cost modifier, family 3) and each missile gives 3% back (`MindMissile`). Mind Unbound
+    (91207, `TeachMind`: in Evocation's place, or learned alone without it; 1 min) gives all the mana back and 10 sec
+    of 91205: Arcane spells free (cost -1000%, above Arcane Blast's stacking cost), Arcane Blast instant, each echoed
+    for 100% and striking every other enemy within 10 yards for 50% (`MindBlast`). Options (markers 91670): Pressure
+    (Steep Descent, Brink, Overdraw 91203 with a 35% health floor, Last Reserve: a free 5-missile volley at 20%, once
+    every 20 sec, Deep Focus 91206), Steering (Splitting Missiles, Arcane Ripple: at 3 stacks Arcane Blast splashes
+    35% within 8 yards, Downward Spiral: above 20% missiles 15% more, burning 2% each, Heavy Blast: 2% more burn and
+    8% more damage a stack, Restful Missiles), Unbound (Long Unbound, Perfect Echo, Unbidden Mind: its cooldown
+    started by hand, Collapse 91204, Mind Rush: a Missiles channel finished at the bottom 5 sec off). Insight and its
+    spells (91685-91690, 91203's echo) retired. Arcane Missiles is the bottom-of-mana spell (`MindBottom`,
     `MindMissileMore`, `MindMissile`): at 20% or less (Steep Descent 40%) or in Mind Unbound it deals 30% more, and its
     refund (3% a missile, Restful Missiles 4%) comes only there and never lifts the mana above the bottom. With Astral
-    Horizon: Barrage gives 2% of maximum mana back a charge it spends, Mind Unbound counts as Arcane Power, and each
-    Arcane Blast in it gives 2 charges; Last Reserve casts the real Barrage.
+    Horizon, Mind Unbound no longer counts as Arcane Power: Barrage's 2% of maximum mana a charge is Horizon's own.
   - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked three times: Frostbolt builds the
     crown, Ice Lance spends it). A Frostbolt hit (`CrownFrostbolt`, from `spell_titan_rune_frostbolt_icicle`) forms
     2 Icicles (8 waiting at most), loosed 1 sec later for 20% of its damage each (91221; 2 more with the crown already
@@ -794,14 +830,17 @@ utility or a tradeoff) take one pick each, from three.
     other enemy within 8 yards for 5%. The crown's power (`CrownPower`, single target first since its fifth tuning) is
     the Hero's Frostbolt: `State::CrownBolt`, each Frostbolt hit moving it a quarter of the way to that hit (every
     talent, bonus and crit in it), never less than an untalented hit (Frost spell power or half the attack power,
-    times 1.3); the Formation options and Frozen Field take 6% of it (Icy Grasp, Frost Shards 20%). A full crown
+    times 1.3); Frozen Field takes 6% of it. A full crown
     loosed gives Cold Front (91227, a family-3 cast-time modifier; 1 charge, 3 with the Cold Front option): the next
     Frostbolt instant, worth 4 Splinters (the script reads the aura at BeforeCast, before the core drops its
-    charge). Blizzard adds 2 Splinters a second of its channel (`BlizzardTick`), and out of combat the crown
-    refills, one every 200 ms (`CrownRestTick`). Formation options hook Howling Blast, Cone of Cold, Frost Shock,
-    Icy Touch (`CrownFormation`) and Blizzard (`BlizzardTick`); Winter is `CrownWinter` (Permafrost, Shatter: double
-    on rooted or frozen, 50% more below 35%) and `IcicleStrike` (Splintering Ice); Deepening Frostbite leaves
-    Frostbite (91810) and raises Frostbolt and Ice Lance (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice
+    charge). Out of combat the crown refills, one every 200 ms (`CrownRestTick`). Blizzard is no longer the rune's
+    (`BlizzardTick`, `CrownFormation` and `spell_titan_rune_blizzard_hit` are gone): only Frostbolt and Ice Lance build
+    and spend Splinters. The Formation slot is Shard Volley (Ice Lance under 5 Splinters keeps them, adds 3 and looses
+    3 Icicles at 10%), Frozen Echo (each Frostbolt Icicle adds a Splinter), Crystal Burst (a crit forms 4), Splitting
+    Bolt (an Icicle over another enemy within 8 yards), Swift Formation (96100: 0.1 sec faster a Frostbolt every 3
+    Splinters); its set is The Deep Freeze. Winter is `CrownWinter` (Permafrost, Shatter: a Frostbolt crit freezes its
+    target 2 sec, 96101; double on frozen, 50% more below 35%) and `IcicleStrike` (Splintering Ice); Deepening Frostbite
+    leaves Frostbite (91810) and raises Frostbolt and Ice Lance (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice
     (91224) and ticks in `CrownFieldTick` (91225, its slow 91811). The options kept their places (Brittle became
     Shatter), so picks were not reset.
   - **Phoenix Wake** (36; Ranged; Fireball, Fire Blast, Pyroblast and Combustion; v4, single-target burst,
@@ -817,19 +856,19 @@ utility or a tradeoff) take one pick each, from three.
     fast, every Pyroblast calling the Phoenix; what the Hero deals each enemy in it is kept (`PhoenixDealt`) and as
     it ends (`EndRise`) the Phoenix dives through the enemy hurt most for 60% of it (Phoenix Wake 91248), every other
     enemy struck for its own 60%. Phoenix Strike (91250) and Phoenix Flight (91254) are retired and taken back.
-  - **Flame Speaker** (85; Ranged; Flamestrike and Blast Wave, with Dragon's Breath and Living Bomb; Fire AoE,
+  - **Flame Speaker** (85; Ranged; Flamestrike and Blast Wave, with Dragon's Breath; Fire AoE,
     `tools/sim/runes/flame_speaker.py`): a Flamestrike lays a Word of Flame where it lands
     (`spell_titan_rune_speaker_word`, `LayWord`; 94668's decals, 8 yards, 12 sec, 3 at once, the oldest goes), every
     second 4.5% of Fire spell power to every enemy in it (`WordBurn`, 94669). Blast Wave speaks them (`SpeakWords`):
-    every Word within 30 yards erupts (`Erupt`, 94670, look 94677: 60%) and grows 2 yards (3 times). A Living Bomb
-    (44461/55361/55362, `spell_titan_rune_speaker_bomb`) exploding in a Word plants the Hero's best rank on another
-    enemy within 10 yards without one (`SpeakerBomb`, 6 at most). Dragon's Breath becomes the Inferno Sermon (94666,
-    `TeachSpeaker`, 1.5 min; `spell_titan_rune_inferno_sermon`): a 12 yard cone (94671, 100%), a Word under the
-    enemies struck; for 10 sec (94667, a Flamestrike cast-time modifier: instant) the Words burn twice as fast
-    (`SpeakerTick`). Tracker: Words, Living Bombs. Options (markers 94651-94665): Wide Words, Last Words (a Word
-    replaced erupts for half), Fourth Word, Searing Ground (94674), Kindled Ground; Chain Eruption, Molten Burst,
-    Echoing Speech, Bomb Litany, Pillar of Flame (94672-94673); Long Sermon, Dragon Tongue (94675-94676), Fire and
-    Brimstone (small Words), Final Word, Sermon of Ash.
+    every Word within 30 yards erupts (`Erupt`, 94670, look 94677: 60%) and grows 2 yards (3 times). Living Bomb is
+    no longer the rune's (`SpeakerBomb` and `spell_titan_rune_speaker_bomb` are gone). Dragon's Breath becomes the
+    Inferno Sermon (94666, `TeachSpeaker`, 1.5 min; `spell_titan_rune_inferno_sermon`): a 12 yard cone (94671, 100%), a
+    Word under the enemies struck; for 10 sec (94667, a Flamestrike cast-time modifier: instant) the Words burn twice as
+    fast (`SpeakerTick`). Tracker: Words. Options (markers 94651-94665): Wide Words, Last Words (a Word replaced erupts
+    for half), Fourth Word, Searing Ground (94674), Kindled Ground; Chain Eruption, Molten Burst, Echoing Speech,
+    Searing Brand (an eruption brands the healthiest enemy in the Word, 50% of it over 6 sec, 96102), Pillar of Flame
+    (94672-94673); Long Sermon, Dragon Tongue (94675-94676), Ashen Litany (in the Sermon a dying enemy in a Word lays
+    a small Word, beyond the limit), Final Word, Sermon of Ash. Its set is The Ashbringer (was The Bombardier).
   - **Runes 86-90** (the 86-90 dossiers, 2026-12-14; each its own section in `runes.cpp` beside its sibling rune,
     its sim in `tools/sim/runes/`). Heal and shield amounts are stored before rune power's tripling
     (`rune_power.h`), so the cards show three times the constants:
@@ -838,49 +877,66 @@ utility or a tradeoff) take one pick each, from three.
       (94767, 60% of the kick, the Hero's own damage) for each, and every kick sends a Gust of Mist (94768, look
       94769) to the most injured ally within 30 yards (225% of spell power, 20% more on the Hero's Renewing Mist).
       Rising Sun Kick heals every ally with the Hero's Renewing or Enveloping Mist within 40 yards (Rising Mist
-      94770, 150%) and stretches those mists 4 sec (up to twice their length). Thunder Focus Tea adds 4 Teachings
-      to the next kick (94774). Options (markers 94751-94765): Diligent Student (Tiger Palm gives 2, 6 at most),
-      Palm of the Crane (94771), Whirling Lessons, Focused Study, Quickened Lesson (Rising Sun Kick gives 2; its
-      old instant-Vivify buff 94773 is retired); Twin Gusts, Sheltering Gust (94772), Renewing
-      Gust, Font Gust, Crane Wings; Deep Rising, Mist Burst, Jade Rising, Woven Cocoon, Echo of Revival.
+      94770, 150%) and stretches those mists 4 sec (up to twice their length). A kick spending a full 4 Teachings
+      makes its gusts 30% stronger (Thunder Focus Tea and its 94774 no longer count; Chi-Ji is out), a gust renews a
+      Renewing Mist with 3 sec or less left, and Spinning Crane Kick is a Crane Spin (96001: 40% to each injured ally
+      within 8 yards; a spin hitting 3 enemies gives a Teaching). Options (markers 94751-94765): Diligent Student
+      (Tiger Palm gives 2, 6 at most), Palm of the Crane (94771), Patient Lessons (every third Tiger Palm on one enemy
+      1 more), Sharp Lesson (a crit 1 more and the next gust 20%), Quickened Lesson (Rising Sun Kick gives 2; its old
+      instant-Vivify buff 94773 is retired); Twin Gusts, Sheltering Gust (94772), Renewing Gust, Risen Gust (40% on an
+      ally Rising Mist healed), Crane Wings; Deep Rising, Mist Burst, Rising Echo (40% again over 6 sec, 96002),
+      Cocooning Rise (below 35% a shield of the heal, 96003), Turning Wheel (an extra kick 1 sec off Rising Sun
+      Kick).
     - **Rising Tide** (87; Healer; Healing Stream Totem and Healing Wave; `rising_tide.py`): Healing Stream Totem
       becomes the Tidewell Totem (94806, a plain summon 913870 wearing the Hero's Healing Stream Totem rank, 15
       sec, 20 sec cooldown; on the totem bar in Healing Stream's place, `totem_bar.cpp`). While it stands, heals
-      the Hero casts on allies within 30 yards of it store Tide (150%, Healing Wave 300%, Earth Shield charges
-      600%; overhealing too), up to 3600% of spell power, shown as 94807's stacks in percent. As it fades, is
+      the Hero casts on allies within 30 yards of it store Tide (150%, Healing Wave 300%, each Chain Heal jump its
+      own heal; overhealing too; Earth Shield no longer counts), up to 3600% of spell power, shown as 94807's stacks
+      in percent. As it fades, is
       replanted or recalled (Totemic Recall, full strength) the Tidal Surge (94808, ring 94809) splits the Tide
-      among the 6 most injured allies within 30 yards, the lowest getting most. The core's multi-cast Calls skip a
-      concealed base totem (`SpellEffects.cpp`). Options (94791-94805): Deep Well, Overflow, Earthen Tide, Swift
-      Tide, Living Tide; Cresting Surge, Breaking Wave (94811), Undertow (94812), Riptide Surge, Tidal Recall;
-      Rooted Spring, Wandering Spring, Tidal Force Spring, Cleansing Spring, Spring of Plenty (94814).
+      among the 6 most injured allies within 30 yards, the lowest getting most; one from a Tide 75% full or more
+      also gives each ally it heals 2% of their mana. The core's multi-cast Calls skip a concealed base totem
+      (`SpellEffects.cpp`). Options (94791-94805): Deep Well, Overflow, Wave Anchor (a Healing Wave target counts as
+      near the totem for 10 sec, its waves 450%), Swift Tide (a Healing Wave crit stores three times), Living Tide
+      (the totem's own heals store 300%); Cresting Surge, Breaking Wave (94811), Undertow (94812), Lingering Swell
+      (the 2 most injured healed 40% again over 6 sec, 96000), Tidal Recall; Rooted Spring, Wandering Spring, Spring
+      Tide (its last 5 sec store double), Cleansing Spring, Spring of Plenty (94814).
     - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
       Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
       sec, 2% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
       2 Embers are branded (94847, 10 sec: 30% less damage to the Hero, 4% of attack power an Ember a second as
       Fire, 94848); a branded enemy dying passes its brand and time left to the nearest unbranded enemy within 10
-      yards (look 94852). Shear on a branded enemy, Demon Spikes parries, Torment and Sigil of Chains feed it.
-      Options (94831-94845): Stoked Aura, Banked Coals (13), Searing Skin (94849), Spiked Embers, Felblade
-      Kindling; Wide Brand, Searing Brand, Brand of Ruin, Glaive Brand (3 sec), Nova Brand; Molten Bulwark
-      (94850), Cauterize (94851), Smoldering Retreat (keeps 5), Brandshield (20% a brand), Infernal Form (Fel
-      Metamorphosis: 20 Embers of 2.5%).
+      yards (look 94852). A branded enemy's blows add Embers even without Immolation Aura, and casting the aura adds
+      one an enemy within 8 yards (3 at most); Shear, Demon Spikes, Torment and Sigil of Chains no longer feed it.
+      Options (94831-94845): Stoked Aura, Banked Coals (13), Searing Skin (94849), Fanned Embers (a dodge or parry 2
+      in the aura), Smoldering Coals (30 sec, the aura's last burn an Ember an enemy); Wide Brand, Searing Brand,
+      Brand of Ruin, Spreading Brand (every 3 sec a brand spreads 3 sec to a neighbour), Aura Brand (the aura brands
+      4 sec at the Embers held, unspent); Molten Bulwark (94850), Cauterize (94851), Smoldering Retreat (keeps 5),
+      Brand Wall (3% less a branded enemy near, 12% at most), Blazing Bastion (in the aura 15 Embers of 2.5%).
     - **Coiled Serpent** (89; Ranged; Serpent Sting and Chimera Shot; `coiled_serpent.py`): each Steady Shot hit
       casts the Hero's own Serpent Sting rank on its target (triggered, free, no periodic reset so it keeps
       ticking). Sting ticks and Arcane or Steady Shot hits on a stung enemy add Venom (94886, 10 at most, gone
       with the sting): the Hero's Nature damage 2% stronger there each. Chimera Shot bites (94887: 45% of ranged
-      attack power and 15% a Venom as Nature), keeps 2 and renews the sting; Kill Shot at 6 or more deals 4% more
-      a Venom. Options (94871-94885): Deep Coil, Lingering Venom, Twin Fangs (crit ticks), Scorpid Venom (stand-in
-      94889), Viper Coil; Gaping Fang, Spitting Cobra (94890), Paralytic Fang (94888), Aimed Fang, Silent Fang;
-      Serpent's Mercy (Kill Shot at any health), Shed Skin, Coiled Strike, Rapid Venom (Rapid Fire or 6 sec after
-      a Trueshot volley), Black Venom.
+      attack power and 15% a Venom as Nature), keeps 2 and renews the sting; below 20% health it bites 25% harder and
+      spends none (Kill Shot is no longer the rune's); Steady Shot at 10 Venom takes 1 sec off Chimera Shot, and for
+      6 sec after a bite the sting's ticks build 50% faster. Options (94871-94885): Deep Coil, Lingering Venom, Twin
+      Fangs (crit ticks), Lingering Toxin (the Venom waits 8 sec after the sting), Venom Splash (Arcane Shot adds 1
+      to every stung enemy near); Gaping Fang, Spitting Cobra (94890), Paralytic Fang (94888), Rearming Fang (7 or
+      more: 4 sec off Chimera Shot, the next Steady Shot 3 Venom), Festering Bite (at 10 a burn of 40% over 6 sec,
+      94889); Serpent's Patience (at 10 the next Chimera Shot ready and 25% harder, once every 20 sec), Shed Skin,
+      Coiled Strike, Venom Surge (6 sec after a bite the shots add 2), Black Venom.
     - **Raptor Pack** (90; Melee; Raptor Strike and Mongoose Bite; `raptor_pack.py`): Raptor Strike rakes every
       enemy within 5 yards in front for 50% (94929), each bleeding (Raptor Rend 94927/94928, 15% of attack power
       over 6 sec) and giving Ferocity (94926, 10 at most, 20 sec). Mongoose Bite spends it: a Raptor (913900, the
       Hero's guardian, 10 sec, 5 at most) for every 2. Every 1.5 sec each leaps to a bleeding enemy within 15
       yards and rakes it and every enemy within 4 yards (94930, 16% of attack power), renewing the bleed. With the
-      Wildfire Trapper bound too, Mongoose Bite throws the bombs only below 2 Ferocity. Options (94911-94925):
-      Wide Rake, Deep Rend, Blood Frenzy, Clipped Wings, Monkey Rake; Matriarch (scale 1.6), Long Hunt, Pack
-      Tactics, Raptor Command, Trapped Prey; Feeding Frenzy (94933), Primal Bond, Alpha Leap (94932), Pack Guard,
-      Scent of Blood.
+      Wildfire Trapper bound too, Mongoose Bite throws the bombs only below 2 Ferocity. Wing Clip, Counterattack,
+      Explosive Trap and Disengage no longer feed the pack. Options (94911-94925): Wide Rake, Deep Rend, Blood
+      Frenzy, Torn Flesh (2 Ferocity an enemy already bleeding), Blood Scent (a dodge or parry 1, once every 2 sec);
+      Matriarch (scale 1.6), Long Hunt, Pack Tactics, Pack Pounce (Mongoose Bite sends every Raptor at its target),
+      Marked Prey (Raptors leap first to the last Raptor Strike target, 30% harder); Feeding Frenzy (94933), Primal
+      Bond, Alpha Leap (94932), Circling Pack (3 or more out: 10% less damage, 96600), Bloodlust (an enemy dying
+      bleeding gives 2).
   - **Radiant Blade** (91; Melee, Paladin; Crusader Strike, Judgements, Divine Storm and Holy Shock; 2026-12-16;
     `radiant_blade.py`, art `build_radiant_blade_art.py`, `spells/PAL_RadiantBlade/`): Crusader Strike and
     Judgements give 2 Divine Guidance (95486, 10 at most, 20 sec; look 95487 at 5 or more), any other melee ability
@@ -911,9 +967,15 @@ utility or a tradeoff) take one pick each, from three.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
-    `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec).
+    `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec,
+    shielding the new bearer: Guiding Ward 91711), and Greater Heal on the bearer heals 15% more. Its options use only
+    the star and Greater Heal: Desperate Light (40% more below 35%), Lingering Light (each pulse a glow of 20% over 4
+    sec, 91710), Trail of Light (a move heals 3 near the old bearer), Steady Passage (a move keeps the growth),
+    Starburst Farewell (the star's end heals all near the bearer), Greater Farewell (the end: 1.5 pulses and the next
+    Greater Heal instant and 30% more, 96104).
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
-    dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303).
+    dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303). Starfire on its Moonlit Prey calls the owl
+    back (Wrath, Moonfire and Hunter's Mark no longer play a part).
   - **Astral Convergence** (40; Ranged; Wrath and Starfire; its rework made it the druid family's AoE rune):
     Wrath's Sunlight (91321), Starfire's collision (91323, 100% of Arcane spell power, 90% of it on every other enemy
     within 8 yards: `Collide`) and Moonlight (91322), Wrath's flare (91324, 40% of Nature spell power, 75% of it on
@@ -921,14 +983,16 @@ utility or a tradeoff) take one pick each, from three.
     the known Starfire rank's average damage (`ConvergencePower`), with the school's damage done bonuses. The first
     rune with its **Extended Options**: 5 choices a slot (`RuneDef::Choices`), markers 91600 + slot * 5 + choice
     (91330-91338 retired; the old three stay first in each slot, so saved picks keep their meaning), new spells 91615
-    (Flame Eclipse) and 91619 (Lunar Aftershock; 91616-91618, Frozen Eclipse, Insect Renewal's haste and Astral Ward,
-    retired with the rework, Lunar Aftershock and Total Eclipse in their slots). Eventide's fields overlap
-    (`EventideField`, 4 at most); Total Eclipse counts flares (`ConvergenceFlares`). Always-on interactions: a collision
-    on the Hero's Moonfire target hits one more within 8 yd for 40%; a flare extends their Insect Swarm 2 sec (6 sec an
-    application, from `GetMaxDuration - CalcMaxDuration`, `ExtendAura`); Lightning Bolt
-    (`spell_titan_rune_extended_hit`) spends Moonlight for a 75% flare, no Sunlight, 6 sec a target. Astral Rupture: a
-    flare deals the rupture's next tick at once and shortens it a tick. Steady Orbit makes the next Wrath or Starfire
-  40% faster (91327). - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670
+    (Starfall Shards' shard, once Flame Eclipse) and 91619 (Lunar Aftershock; 91616-91618, Frozen Eclipse, Insect
+    Renewal's haste and Astral Ward, retired with the rework, Lunar Aftershock and Total Eclipse in their slots).
+    Eventide's fields overlap (`EventideField`, 4 at most); Total Eclipse counts flares (`ConvergenceFlares`). It no
+    longer reads Moonfire, Insect Swarm, Lightning Bolt, Flame Shock or Frostbolt: a collision with no other enemy
+    within 8 yards deals 30% more instead. Own-kit options: Starfall Shards (a collision crit fires 3 shards at 20%),
+    Dawn Chorus (Sunlight also on the nearest unmarked enemy, once every 6 sec), Shared Light (a dying enemy's mark
+    jumps), Solar Scorch (a flare scorches for 50% over 6 sec, 96200, its tick 96201); its set is The Wildfire (was
+    The Swarm). Astral Rupture: a flare deals the rupture's next tick at once and shortens it a tick. Steady Orbit
+    makes the next Wrath or Starfire 40% faster (91327).
+  - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670
     (Mind), 91620 (Phoenix), 91645 (Horizon), 91695 (Guiding), each + slot * 5 + choice (their first nine blocks
     retired), and their new spells after them (25 ids a rune). The rule: cores take the document's numbers where they
     raise ours (Phoenix host 55%, Guiding arrival two pulses, Horizon's two-bolt launch; Arcane Mind's 40% missiles stay
@@ -949,27 +1013,27 @@ utility or a tradeoff) take one pick each, from three.
       Storm 91258 (60% splash in the window). v3's Nest (91642-91643), Nest Call (91257), Scorched Path (91244-91245)
       and Healing Ashes are retired.
     - Astral Horizon (v4, its picks reset by `titan_runes_zz_extended_reset18.sql`): see its entry above.
-    - Guiding Light: Greater Heal's ward 91711, Earth Shield arrival heal (the Renew trail 91710 unused since the
-      rework).
-      Earthen Star, Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell, Renewed Farewell.
+    - Guiding Light: Greater Heal's ward 91711; 91710 is Lingering Light's glow (once the Renew trail). Earthen Star,
+      Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell and Renewed Farewell (other classes' spells) are gone.
   - **Extended Options, Spectral Blade, Elune's Guardian, Hollow Congregation**: markers 91720 (Blade), 91745
     (Elune), 91770 (Hollow), new spells after each block (Blade 91735-91744, Elune 91760-91764, Hollow 91785-91788;
     Renewed Witness reuses Shadow Mend's heal 90926). Picks whose options left are cleared once by
     `db-characters/titan_runes_zz_extended_reset.sql` (Hollow's Congregation and Command slots; Elune's Moonlit
     Pursuit). The helpers they share with the later sections are declared before the Hollow section.
-    - Spectral Blade: Backstab marks (6 sec; `spell_titan_rune_marked_strike` now only marks), the phantom spends it
-      for 25% (Marked for Murder 40%); after the phantom, Phantom Opening 91742 (Sinister Strike -10 Energy) and,
-      with Fatal Opening (was Quick Death), 91743 (builders -10: Sinister Strike, Backstab, Hemorrhage, Ghostly
-      Strike); Phantom Wound 91735 on a Shadow Word: Pain target (`PhantomAftermath`). Patient Killer is Perfect
-      Ambush.
+    - Spectral Blade: reaching 5 combo points marks the target (6 sec; Backstab no longer does, and
+      `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 40%); after the
+      phantom, Phantom Opening 91742 (the next combo point builder -10 Energy). 91735-91740 (Phantom Wound, Frost and
+      Flame Phantom, Corrupted Blade) are retired; 91743 is Lingering Edge now. Patient Killer is Perfect Ambush.
     - Elune's Guardian (its rework): owls 75% of the Starfire, every strike cleaving 30% to 2 more within 6 yards
-      (Silver Wings: 35% to 4, the first strike); the first strike lays Moonlit Prey 91760, which a Wrath spends for
-      the return strike 91761, 30% of spell power (`OwlReturn`; Twilight Hunt's owl, 65% of the Wrath, from it);
-      Moonfire 2 sec longer; Hunter's Mark 20% more. Watchful Flight is Lunar Flock; Moonlit Pursuit gave way to
-      Lunar Guidance. Sentinel (`SentinelAttack`, a generation number ends the last), Frostfeather (`Feathers`: an
-      enemy's owls and bursts; a second Frost strike 1 sec on), Command the Hunt and Hunter's Pursuit (`OwlShot`;
-      Exposed Prey also spent by Starfire for 25% more), Elune's Chosen (`OwlDive`: every second owl again 0.5 sec
-      on) in Winter's Blessing's place (Moonfrost 91763 retired).
+      (Silver Wings: 35% to 4, the first strike); the first strike lays Moonlit Prey 91760, which a Starfire (no
+      longer Wrath) spends for the return strike 91761, 30% of spell power (`OwlReturn`); Moonfire and Hunter's Mark
+      no longer count. Watchful Flight is Lunar Flock. Elder Sentinel (every fourth Starfire a Sentinel striking 3
+      times at 45%; `SentinelAttack`, a generation number ends the last), Watchful Owl (its target dead, it dives on
+      the nearest, 20% harder), Gathering Flight (owls hold for 3 or 4 sec, then dive 20% harder), Talons of Night
+      (40% more below 35%), Twin Moons (the return strike calls an owl at 50% and the next Starfire 15% more, 91308),
+      Hunted by Moonlight (the Prey takes 10% more from Starfire and owls), Elune's Chosen (`OwlDive`: every second
+      owl again 0.5 sec on). Frostfeather, Lunar Guidance, Command the Hunt, Twilight Hunt and Hunter's Pursuit are
+      gone (`OwlShot`, Exposed Prey 91764 and Moonfrost 91763 retired).
     - Hollow Congregation (a redesign): 5% more an echo tick for each distinct damage over time of the Hero's on its
       target (5 at most); Shadow Word: Pain patch 91785-91786 at a barrage's end (`BarrageDone`), Corruption split on
       the first bolt (`HollowBolt`). Gathering, Lasting Echoes, Fervor, Shadow Mend and Swift Command are gone; Last
@@ -980,31 +1044,38 @@ utility or a tradeoff) take one pick each, from three.
     each. Our cores' numbers stay where above the document's (the Icicle's 30% of the Frostbolt, Pistol Shot's 60%,
     Cinder Wound's 150% AP + 100% SP); the Duelist takes its cadence (every third Slash) and 10 Energy.
     - Crown: since reworked again (Splinters and the Crown Volley, above).
-    - Duelist: Loaded Steel 91835 after a Pistol Shot (`SabreBonus` spends it), Dead Aim 91844 (Eviscerate with
-      Opening Shot, `titan_runes_duelist_finisher`), Loaded Powder 91836 (Fire Blast) and its Powder Blast 91837.
-      Broadside stays, without options.
-    - Ember's: Searing Shred 91860 (`EmberClawHit`), Bite's extension and Smoldering Bite (`EmberBite`), the Flame
-      Shock spread (`SpreadCinder`); Burning Claws is Blazing Strike (`EmpoweredClaw`). Phoenix Scar in the dot
-      script's removal.
+    - Duelist: Loaded Steel 91835 after a Pistol Shot (`SabreBonus` spends it), Dead Aim 91844 (Broadside with
+      Opening Shot ready), Loaded Powder 91836 (loaded by Broadside, no longer by Fire Blast) and its Powder Blast
+      91837. Its options use only its own three: Ricochet (a Pistol Shot crit for 60% to another enemy, 91838), Coup
+      de Grâce (91839), Fourth Blast (a 5-point Broadside), Riposte Draw (a dodge or parry frees the next Pistol
+      Shot, which heals, 91842); no Icy Touch or other classes' shots.
+    - Ember's: Searing Wound 91860 (was Searing Shred), Rip's extension, Fire Blast's wound copy (`SpreadCinder`);
+      Burning Claws is Blazing Strike. Phoenix Scar (91863) in the dot script's removal. No Flame Shock, Pyroblast or
+      Icy Touch: Kindled Claws, Flashpoint, Smoldering Rake, Searing Rend and Cauterize (91864) play on the wound,
+      Rake and Blazing Strike; Ember Rush gives 10 Energy back.
   - **Extended Options, Whitefang, Ursoc's Champion** (redesigns; their picks cleared once by
     `titan_runes_zz_extended_reset3.sql`): markers 91870 (Whitefang), 91895 (Ursoc's), new spells after each; our
     cores' numbers kept (the shatter's 150% of attack power; the guard's 30% and 6 sec, the impact's 75% plus all
     absorbed).
-    - Whitefang: Frozen Wound is Winter Wound's dot (91444) laid on a Rake target (`Shatter`), Bite's tick
-      (`FangBite`); the Frostbolt's empowering (`FangFrostbolt`, `PreyChilled`). Lingering Frost 91887 and Clawing
-      Cold 91888 are Shred spell modifiers (druid family, 0x8000).
+    - Whitefang: Frozen Wound is Winter Wound's dot (91444) left by a Mangle shatter; a second Icy Touch on the
+      prey empowers it (`PreyChilled`). Lingering Frost 91887 and Cold Pursuit 91888 (was Clawing Cold) are spell
+      modifiers (druid family). No Frost Shock, Flame Shock, Frostbolt or Moonfire: Brittle Bones (Frost Fever cashed
+      in, 91885), Winter's Echo (91886), Stalking Chill, Pack Prey, Rime Trail, Feast of Winter (91889); the
+      Frostcaller set is The Stalker.
     - Ursoc's: the impact is `Release(player, left, scale)` (Maul through `MaulRelease`; Unbroken Champion from
-      `GuardTick` at the guard's end); Mangle's mark 91910, Swipe, Earth Shock's Earthen Fury 91913, Thunder Clap and
-      Earth Shield's heal through `UrsocAbility` (the extended hit script). Ancient Hide, Lasting Stand, Moving
+      `GuardTick` at the guard's end); Ursoc's Mark 91910 (now left by the impact). No Earth Shock, Thunder Clap,
+      Regrowth or Rejuvenation (Earthen Fury 91913 retired; `UrsocAbility` gone): Heavy Paws, Ursine Quake (91914,
+      slow 96202), Bark Mantle, Hibernating Heart (96203), Rooted Stance (91917). Ancient Hide, Lasting Stand, Moving
       Mountain, Ursoc's Bite, Mountain's Roar, Earthbreaker, Enduring Champion, Challenger's Roar and Unbroken are gone.
   - **Extended Options, the updated compendium's (Sanctified Paragon, Stormreaver, Red Communion, Primal
     Worldwarden)**: 91920-91999 being full, the blocks go on at 93000 (Red Communion 93000, Primal Worldwarden 93025,
     Sanctified Paragon 93050, Stormreaver 93075; 25 ids a rune); "our own spells" now end at 94000
     (`patch_spells.OWN_SPELLS`, `hero_resources.cpp` OWN_END). The tank runes' markers move with them
     (`tank_runes.h`); their other abilities reach them through `spell_titan_tank_extended`, their needs are in
-    runes.cpp's ModifierNeeds by number. The Paragon's interactions and options: `ParagonJudgment`,
-    `ParagonHolyShock`, `ParagonRighteous`, `ParagonAbility`; Bastion of Faith and Weight of the Unworthy need a
-    damaging Manifestation (Condemnation or Radiant Judgment). The Stormreaver's: `StormAbility`.
+    runes.cpp's ModifierNeeds by number. The Paragon plays on its own aura only (no Judgment, Crusader Strike, Holy
+    Shock or Shield of Righteousness lines): `ParagonTick`, `ParagonAwaken`, `ParagonDawnward`; Bastion of Faith and
+    Weight of the Unworthy need a damaging Manifestation (Condemnation or Radiant Pulse). The Stormreaver's:
+    `StormAbility`.
   - **Hungering Rift** (49; Ranged; Shadow Bolt, Corruption), **Howling North** (50; Melee; Howling Blast,
     Obliterate), **Trueshot** (51; Ranged; Aimed Shot): the updated compendium's, blocks 93300, 93325 and 93360 (the
     rune, its 15 markers, its spells), their own icons (icons/spells/Ability_Rune_HungeringRift, _HowlingNorth,
@@ -1013,15 +1084,23 @@ utility or a tradeoff) take one pick each, from three.
     each host; each lash strikes the host and every Corruption target within 8 yards of it (30%). Seed of
     Corruption's detonation (`spell_titan_rune_seed_detonation`, -27285: `SeedCorruption`, `RiftSeed`) leaves the
     Hero's Corruption on every enemy it strikes and opens a Rift on the seeded one; Collapsing Rift 93324 (Siphon
-    Conduit's heal 93323 retired). Howling North (`NorthHit`,
-    `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341; Trueshot (v2, 2026-12-13: the single-target
+    Conduit's heal 93323 retired). A host below 25% health is lashed every 1.5 sec; Immolate, Haunt, Shadow Word:
+    Pain, Curse of Agony, Death Coil and Drain Soul no longer play a part. New options: Rending Maw (a crit lash
+    strikes and corrupts the nearest uncorrupted enemy), Starving Maw (50% more below 35%), Corrupt Anchor (each
+    lash 1 sec onto the Corruptions it hits), Glutton's Echo (every third lash 40% of spell power to the Corrupted).
+    Howling North (`NorthHit`, `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341, and a marked
+    enemy's death freezes the ground (93344, its tick 93345; `NorthFallen`); Trueshot (v2, 2026-12-13: the single-target
     hunter rune) is taught in Rapid Fire's place (95463, instant, 20 sec; `TeachTrueshot`, which also takes back
     v1's windups 93376-93377 in Aimed Shot's place); Steady Shot and Arcane Shot give Aim (93383,
     `TrueshotAimShot`) and load plain arrows (2026-12-14: Arcane Shot 3, a critical Steady Shot 2; `LoadQuickArrows`,
     Snap Shot: at the held Aim's strength), Aimed Shot spends it (`TrueshotDamage`) and loads an arrow of that
     strength (`TrueshotLoad`; a full quiver swaps out its weakest for a stronger one; shown as Loaded Arrows 95464),
     and Trueshot's script looses them all at its target 0.2 sec apart (93382 each,
-    `ReleaseTrueshot`, `LooseArrow`; Deadeye's crit 93385 worn for an arrow's cast). Picks cleared by
+    `ReleaseTrueshot`, `LooseArrow`; Deadeye's crit 93385 worn for an arrow's cast). Trueshot leaves Exposed Target
+    (93378: the next Arcane Shot 20% more and an arrow more), and a 5-Aim Aimed Shot charges the next Trueshot with
+    30% of ranged attack power as Arcane (Charged Payload 93380). Overflowing Aim (Aim past the limit loads an arrow,
+    once every 2 sec), Marked Weakness (two Arcane Shots, 60%), Arcane Arrow (the charge 110%), Splintering Arrow (a
+    crit arrow splinters 30% to 2 more, 93381, once Venom Arrow); Arcane Infusion is gone. Picks cleared by
     `titan_runes_zz_extended_reset21.sql`.
   **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs in
     `.agents/plans/rune-rework/`, one per rune, with its simulator prototype; `tools/sim` models each). Every saved pick
@@ -1031,38 +1110,63 @@ utility or a tradeoff) take one pick each, from three.
     **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise uncapped Festering Ghouls,
     creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 40 a server guard only), that Death Coil and Blood
     Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (90% with Frenzied Feast; 2026-12-17, its
-    Ghouls' swings 16% to 12% AP) (`HostFeast`, `HostCoil`, `HostHit`); Ghoul Frenzy (63560, retargeted to the
-    caster, `spell_titan_rune_ghoul_frenzy`) frenzies them; Army of the Dead (`HostArmy`) adds Risen Liches 913561 and
-    Host Gargoyles 913562 and a 3-coil disease volley, `HostVolleyHit`; Restless Legion's 4 min cooldown
-    (`RestlessLegion`: less half of what Night of the Dead takes off, 2 min at its second rank; set again a moment
-    after a cast with no enemy near, `titan_runes_restless_legion`, once the core has set its own); reworked again 2026-12-07, picks cleared by
-    `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike
-    charges, Recall Glaive tears back through the line), **Condemned** (58; Warrior; Rend marks, strikes carve Wounds,
-    Execute passes the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader Strike, Divine Storm, Exorcism,
-    spent by Judgement), **Sworn Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden
-    that Avenger's Shield turns into wards), **Ashen Pyre** (61; Warlock; Immolate raises a Pyre, Cinders from
-    Incinerate and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62; Priest healer; broken shields give
-    Vigils, Penance spends them as a group shield), **Rising Dragon** (63; Monk; different strikes coil a jade dragon
-    that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments torn from the pack, eaten
-    for heals), **Thousand Whispers** (65; Priest; v2 "Contagion of Madness", 2026-12-13: Whispers from Shadow Word:
-    Pain, Mind Flay and Mind Sear, each 3% more of the Hero's Shadow damage on that enemy (`WhisperTaken`); at 10 the
-    mind Breaks, Psychic Shatter 93924 and 3 Whispers leaping to those near, Broken Mind 93927 for 12 sec; Mind
-    Blast's Psychic Tide strikes with them and adds 3 to all around; Shadow Word: Death's Final Whisper 93926 spends
-    them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1)
+    Ghouls' swings 16% to 12% AP) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their own (150%
+    faster for 5 sec, once every 30 sec), and a Death Coil eating 5 is a full feast, a 3-coil disease volley
+    (`HostVolleyHit`). Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
+    `titan_runes_restless_legion` are gone; `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again
+    2026-12-07, picks cleared by `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw
+    Glaive anchors, Chaos Strike charges, Recall Glaive tears back through the line), **Condemned** (58; Warrior; Rend
+    marks, strikes carve Wounds, Execute passes the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader
+    Strike, Divine Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by Judgement), **Sworn
+    Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that Avenger's Shield turns
+    into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells), **Ashen Pyre** (61; Warlock;
+    Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62;
+    Priest healer; broken shields give Vigils, Penance spends them as a group shield; Penance's bolts lay Wards, and
+    once a minute Power Word: Shield on an ally below 35% fills the Vigils), **Rising Dragon** (63; Monk; different
+    strikes coil a jade dragon that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments
+    torn from the pack, eaten for heals), **Thousand Whispers** (65; Priest; v2 "Contagion of Madness", 2026-12-13:
+    Whispers from Shadow Word: Pain, Mind Flay and Mind Sear, each 3% more of the Hero's Shadow damage on that enemy
+    (`WhisperTaken`); at 10 the mind Breaks, Psychic Shatter 93924 and 3 Whispers leaping to those near, Broken Mind
+    93927 for 12 sec; Mind Blast's Psychic Tide strikes with them and adds 3 to all around; Shadow Word: Death's Final
+    Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1)
     and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
+    - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
+      Thunder (a second Crescendo at 40%) and Accelerando (a Crescendo 1.5 sec off both strikes); the Festering
+      Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)
+      and Ghoul Brute (every 10th Ghoul counts as 3); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
+      Recall, Shattering Recall (a stun at 5 Charges), Whetted Edge (4% crit a Charge, 96308), Rebound Throw and Glaive
+      Frenzy (3% attack speed a Charge, 96309), with a crit Chaos Strike adding 2 Charges and a full recall when the
+      Anchored enemy dies (Eye Beam and Fel Rush out); the Condemned's Headsman's Due, Bloodsworn Oath and Wrathful
+      Oath (every other Rend tick carves a Wound, no longer Overpower or Whirlwind); the Final Verdict's Hammer's
+      Fervor, Storm Verdict and Hammer's Sentence (in place of the seal, Consecration and Avenging Wrath options);
+      the Sworn Aegis's Many Hands, Returning Burden, Renewed Aegis, Oathbound (96402), Vow of Shelter and Humbling
+      Aegis (93771; 93772 removed); the Ashen Pyre's Fanned Flames and Roaring Pyre (for the Searing Pain and Doom
+      options); the Silver Aegis's Layered, Shared and Passing Ward, Penitent Vigil, Last Vigil, Heart of the Nova and
+      Wide Nova; the Rising Dragon's Dragon's Spirit (96400, its serpent 96401; for the Storm, Earth, and Fire link);
+      the Soul Reliquary's Death Harvest, Rekindled Souls, Thorned Harvest, Full Reliquary and Soul Shroud (93890; for
+      the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain and Deep Flay (for the Vampiric Touch
+      and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering Feathers,
+      Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings, Lingering Flare
+      (96405) and Radiant Cascade, its Radiance now only from its own crits.
   - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
     **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the
     Hero's stacks, `AddMagma`) for each Flame Shocked enemy they strike; Lava Burst on a Flame Shocked enemy erupts
     (`MagmaErupt`, 94197) and lays a Lava Pool (94199, `MagmaTick`) that burns (94200) and spreads the Hero's Flame
-    Shock (`SpreadShock`); `spell_titan_rune_magma_heart`. **Infernal Legion** (74; Warlock, Demonology; 94210 on):
-    Shadow Bolt and Incinerate call Wild Imps (913740; `CallImps`, `LegionTick`: their Fel Firebolts 94227 the Hero's
-    strikes, the imps passive looks), Soul Fire casts faster for each (the Legion buff 94226, a spell modifier the
-    server sets) and implodes them (`LegionImplode`, 94229); Felguard Vanguard's and Felguard's Arrival's Felguard
-    913741; `spell_titan_rune_infernal_legion`. **Penitent Flame** (75; Priest, Holy damage; 94240 on): Holy Fire
-    lights the Penitent Flame (94256, a stack a Fervor; `LightFlame`, its burn 94257 in `PenitentTick`), Smite adds
-    Fervor, the next Holy Fire absolves it (`Absolve`, 94258); Lashing Penance on Penance's harmful channel
-    (`spell_titan_rune_penitent_penance`); `spell_titan_rune_penitent_flame`. Their crits are read from the spell's
+    Shock (`SpreadShock`); `spell_titan_rune_magma_heart`; Elemental Mastery is replaced by its opener (above),
+    Chain Reaction (a Chain Lightning on 3 burning enemies 2 more) and Kindled Heart (Flame Shock fills it to 10, once
+    every 45 sec; `spell_titan_rune_cat_shock`) are its new options. **Infernal Legion** (74; Warlock, Demonology; 94210
+    on): Shadow Bolt and Incinerate call Wild Imps (913740; `CallImps`, `LegionTick`: their Fel Firebolts 94227 the
+    Hero's strikes, the imps passive looks), Soul Fire casts faster for each (the Legion buff 94226, a spell modifier
+    the server sets) and implodes them (`LegionImplode`, 94229); Felguard Vanguard's and Felguard's Arrival's Felguard
+    913741; `spell_titan_rune_infernal_legion`. Chaos Bolt and Metamorphosis no longer call imps; Brood Call (every
+    3rd caller 1 more), Culling Brood (2 below 35%), Seared Mark (Incinerate's mark: Fel Firebolts 25% more, 96501) and
+    Fel Frenzy (the 6th imp: double attack speed for 6 sec, once every 30 sec) are new. **Penitent Flame** (75; Priest,
+    Holy damage; 94240 on): Holy Fire lights the Penitent Flame (94256, a stack a Fervor; `LightFlame`, its burn 94257
+    in `PenitentTick`), Smite adds Fervor, the next Holy Fire absolves it (`Absolve`, 94258); Lashing Penance on
+    Penance's harmful channel (`spell_titan_rune_penitent_penance`); `spell_titan_rune_penitent_flame`. Mind Blast and
+    Shadow Word: Pain no longer give Fervor; Penitent's Litany (a full Penance on the Penitent enemy 2 more) and
+    Consuming Flame (a crit burn adds one) are new. Their crits are read from the spell's
     target info (`HitCrit`); their icons are Blizzard's until painted.
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
@@ -1070,24 +1174,39 @@ utility or a tradeoff) take one pick each, from three.
     _IronReckoning, and large/). Scarlet Benediction's redesign (The Firepit Ignites; the Preservation Evoker's Echo):
     the Echo 93386 (`AddEcho`, `TakeEcho`; the Hero's 4 in their state, oldest first), Benediction 93387
     (`GainBenediction`, `SpendBenediction`) and the Crimson Burst 93388 (`ScarletDirectHeal`, from `ScarletHit` in the
-    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches Verdant
-    Embrace 93389, Reversion 93391, Dream Breath 93393 and Spiritbloom 93396 (`TeachScarlet`,
-    `spell_titan_rune_scarlet_ability`); Spiritbloom's heal is 93397 (as Greater Heal) or 93422 (as Holy Light), counted
-    as its base (`MendAs`). Temporal Anomaly's bubble is 910157 (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and
-    93421 (one family each, kept in step by `SpendStasis`). Its looks are the Evoker's (spells/EVO_*,
-    icons/spells/Ability_Evoker_*), recolored the rune's reds (patch_runes `SCARLET_CRIMSON`, `SCARLET_RED`,
-    `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its shares are a third of what the game shows (`RUNE_THIRD`:
-    rune healing x3). A direct heal's amount is the one cast (`_castHeal`, taken in the extended hit's OnHit): by
-    AfterHit the core keeps only what it healed, nothing on a full ally, which spent no Echo and built no Benediction.
-    Scarlet Bloom is in the Echo slot and Echo Chamber in the Bloom slot, so Scarlet Bloom goes with Reversion (the
-    picks that were either cleared once by `titan_runes_zz_extended_reset9.sql`). The
+    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches Reversion
+    93391 and Spiritbloom 93396 with their options (`TeachScarlet`, `spell_titan_rune_scarlet_ability`; Verdant
+    Embrace 93389 and Dream Breath 93393 are taken back since the own-kit rework); Spiritbloom's heal is 93397 (as
+    Greater Heal) or 93422 (as Holy Light), counted as its base (`MendAs`). Temporal Anomaly's bubble is 910157
+    (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and 93421 (one family each, kept in step by `SpendStasis`). Its
+    looks are the Evoker's (spells/EVO_*, icons/spells/Ability_Evoker_*), recolored the rune's reds (patch_runes
+    `SCARLET_CRIMSON`, `SCARLET_RED`, `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its shares are a third of
+    what the game shows (`RUNE_THIRD`: rune healing x3). A direct heal's amount is the one cast (`_castHeal`, taken in
+    the extended hit's OnHit): by AfterHit the core keeps only what it healed, nothing on a full ally, which spent no
+    Echo and built no Benediction. Scarlet Bloom is in the Echo slot and Echo Chamber in the Bloom slot, so Scarlet
+    Bloom goes with Reversion (the picks that were either cleared once by `titan_runes_zz_extended_reset9.sql`). Holy
+    Shock on an enemy places an Echo on the most injured ally within 15 yards. Its options play on its own Echo and
+    Benediction: Echoing Shock (Holy Shock on an ally heals 100% more and echoes one near, once every 12 sec; 96301),
+    Shielded Echo (a Power Word: Shield Echo released leaves a 30% absorb, 96302), Renewing Echo (a released Echo renews
+    Renew or Reversion), Vow of the Wounded (90% below 35%), Drifting Petals (the first release drifts to a new ally),
+    Crimson Tide (the Burst reaches 8 and echoes each); Verdant Embrace and Dream Breath are no longer its options. The
     Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, half again as much as the
     Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks and
     health taken in the extended hit's BeforeHit),
-    `GroveSeek`; Lifebloom's bloom has its own script (its druid the original caster). Iron Reckoning's bulwark (93466)
+    `GroveSeek`; Swiftmend also sends a stack seeking. Lifebloom no longer plays a part (its bloom script is a
+    leftover the world database still binds). Its options: Tending Roots (30% below 50%), Barkwoven (6% less damage on
+    a full stack), Far Seeking (80%, 40 yards, 20% more), Seed Drift (an expiring extra drifts on with 6 sec), Swift
+    Seeding (Swiftmend seeks twice), Blooming Ground (Swiftmend on a full stack, 96303), Verdant Surge (filling a
+    stack frees the next Rejuvenation for 2 stacks, 96304). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
     it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
     Hero's blocks (`IronBlocked`: 0.4% of maximum health mended in the bulwark, no limit); Commanding Force 93473.
+    Its own-kit core: Shield Slam takes 5 sec off Shield Block and each block in the bulwark 1 sec (once every 2
+    sec); blocks before the impact make it 5% stronger each (40% at most) and, from 4, reach 10 yards. Options:
+    Aftershock (the ground cracks, 15% a second, 96305), Iron Brand (25% AP and 10% more from Shield Slam, 96306),
+    Retaliation (8% a block), Shaking Ground (a yard a block, 12 at most), Stored Force (200% AP absorbed), Echoing
+    Slam (the second Shield Slam adds half of what was absorbed since), Rending Impact (a 30% bleed), Last Bastion
+    (2.5% a block below 50%), Wall of Iron (the impact heals 6%, 15% below 35%, once every 10 sec).
   - **School bonuses**: a rune strike ignores the Hero's damage modifiers (the share of a hit it repeats already
     carries them), so a strike from raw attack power or spell power is multiplied by `SchoolBonus` of its school at
     its source (tank_runes: `AttackPower` and `SpellPower` take the school); `RunePower` includes it already.
@@ -1096,8 +1215,11 @@ utility or a tradeoff) take one pick each, from three.
     `titan_runes_zz_extended_reset6.sql`). Its rework, a frost storm: Howling Blast's marks call the Northwind gale
     (93350 on every marked enemy each second, 7% AP, 8% more a stack of Gale Force 93354, up to 5); Obliterate and
     Frost Strike on a mark whip it up a stack (Icy Touch 2), Frost Strike's wind 93343 (12% AP); Obliterate at 5
-    unleashes the Howling Storm (93349, 100% AP on every marked enemy) and the gale calms; Chains of Ice freezes the
-    ground at once. Rimeblade 93342, Rime Shards 93347, Horn of the North's gust 93348.
+    unleashes the Howling Storm (93349, 100% AP on every marked enemy) and the gale calms; a marked enemy's death
+    freezes the ground (one patch at a time; no longer Chains of Ice). Rimeblade 93342, Rime Shards 93347; Horn of
+    the North's gust 93348 retired, Rallying Gust (Howling Blast renews every mark; hitting 3, the next Frost Strike
+    free, 96300), Frozen Ground (the ground 50% more, a slow, and marks) and Deepening Cold (4% a second marked, 40%
+    at most) in their places.
     **v2** (2026-12-17, rune starvation): Howling Blast gives back the Unholy rune it spent (`NorthRuneBack`, the
     freshest-spent of the kind, else a Death rune) and whips a stack an enemy it hits (3 at most a cast); Frost
     Strike is the generator (2 stacks, its wind 20% AP), Icy Touch 2; Obliterate on a mark spends every stack on the
@@ -1127,66 +1249,65 @@ utility or a tradeoff) take one pick each, from three.
     `STAND_INS` list, with its hits on one target): the rune tiers' modifiers, bonuses and effects (rune_tiers.cpp,
     rune_effects.cpp `First`, `CutCooldown`) treat it as the base; its client spells carry the base's family where
     the base's talents should raise it (Trueshot and its shot 93382 Aimed Shot's, raw power the core raises;
-    Verdant Embrace's, Reversion's and Dream Breath's heals Binding Heal's, Renew's, Prayer of Healing's). Sabre Slash
+    Reversion's heal Renew's). Sabre Slash
     for Sinister Strike, Pistol Shot for Arcane Shot, Broadside for Rapid Fire;
     Sanguine Recall for Death Strike, the Worldheart Totem for Stoneskin Totem (also the Worldwarden's need), Place
     Worldheart for Totemic Recall, Dark Intercession for Shadow Ward, Challenge for a taunt (Taunt, Growl, Dark
     Command, Righteous Defense), Bind: Voidwalker for Summon Voidwalker (forgotten: unbound, and it fails without
     it). Covenant Lash, Soul Siphon and Crimson Communion swap as before. Another bound rune's own reaction to the
     base fires for the replacement too: Phoenix Strike's lead phoenix as Fire Blast and Phoenix Flight's first hit as
-    Fireball (the Shattered Sun's Sear, push, Kindling and Fire cast; the Duelist's Loaded Powder; Ember's Wrath's
-    ignition; `PhoenixImpact`, `PhoenixDash`, `SunCast`), Pistol Shot as Arcane Shot (`DuelistAsArcaneShot`:
-    Trueshot's damage and Aim, the Wild Hunt, Elune's Guardian, the Wildfire Trapper's Primed Shells; once a shot),
-    the Trueshot shot as Aimed Shot (Elune's Guardian), Void Lash as Mind Flay (the Hollow Congregation's echo,
-    `HollowFlay`), Ball Lightning's and Storm Lance's main hits for the Magma Heart (93243, 93245 bound), Spell Sigil
-    for the Soul Reliquary's Chained Souls (94511 bound), Challenge as Righteous Defense for the Sworn Aegis (91542
-    bound; a Hero who knows it, the Hero its ally), Dawn Vow as the Scarlet Benediction's beacon (`BeaconOf`), the
-    Scarlet Benediction's four as their bases for the Silver Aegis, the Seraphic Form's Prayer of Light and Guiding
-    Light's Greater Heal (`ScarletAsBase`), and Reversion as a Renew wherever a rune looks for one (`OwnRenew`;
-    Wellspring's Renewing Spring by `StandsFor`).
+    Fireball (the Shattered Sun's Sear, push, Kindling and Fire cast; Ember's Wrath's ignition; `PhoenixImpact`,
+    `PhoenixDash`, `SunCast`), Pistol Shot as Arcane Shot (`DuelistAsArcaneShot`: Trueshot's Aim; once a shot), Void
+    Lash as Mind Flay (the Hollow Congregation's echo, `HollowFlay`), Ball Lightning's and Storm Lance's main hits for
+    the Magma Heart (93243, 93245 bound), the Scarlet Benediction's Spiritbloom as Greater Heal for Guiding Light
+    (`ScarletAsBase`), and Reversion as a Renew wherever a rune looks for one (`OwnRenew`). Since the own-kit rework no
+    rune's option reads another class's spell, so the Wild Hunt, Elune's Guardian, the Wildfire Trapper, the Soul
+    Reliquary (Spell Sigil), the Sworn Aegis, the Silver Aegis and the Seraphic Form no longer react to these.
   - **Extended Options, Black Covenant, Wandering Mist, Wild Hunt**: markers 93100 (Covenant; 91531-91539 retired),
     93125 (Mist; 90820-90828 retired), 93150 (Hunt; 91150-91158 retired). Picks whose options left or moved are
-    cleared once by `titan_runes_zz_extended_reset4.sql`. Black Covenant: Blood Pact and Earthen Pact through
-    `TankAbility`, the Siphon's options in `SiphonTick` (Soul Siphon's own range is 30 yards; without Unfettered
-    Drain the channel ends beyond 25), Blood Intercession through the Blood Boil script. Wandering Mist: `MistHeal`
-    (each Mist's follow-ups), Holy Thread and Chain of Jade woven through the extended hit script (`MistWeave`);
-    Rolling Mist (90813, once Lingering Mist) on a
-    channel begun on another ally within a second. Wild Hunt: Arcane Shot's and Storm Hunt's charges
-    (`HuntArcane`, `HuntStorm`) spent by the beast's next bite.
+    cleared once by `titan_runes_zz_extended_reset4.sql`. Black Covenant: the Siphon's options in `SiphonTick` (Soul
+    Siphon's own range is 30 yards; without Unfettered Drain the channel ends beyond 25); the Pacts and Blood
+    Intercession (other classes' spells) are gone. Wandering Mist: `MistHeal` (each Mist's follow-ups); Rolling Mist
+    (90813, once Lingering Mist) on a channel begun on another ally within a second. Wild Hunt: no longer reads Arcane
+    Shot (Arcane Hunt and Storm Hunt are gone).
   - **Ursoc's Champion** (41; Tank; Bear Form, Barkskin; Maul optional: without it the guard's end releases the
     impact, as Unbroken Champion does at 100%): Barkskin in Bear Form raises Ursoc's Guard (91341,
     16% of maximum health, 16 sec; Barkskin's cooldown 30 sec shorter, each main-hand swing in Bear Form 3 sec more:
-    the rune's aura 91340 procs on the Hero's swings, Maul's through its script); Swipe (and Earthshock Roar) grow
-    it (`GrowGuard`); Maul releases the impact once a guard (91342, a 10-yard cone, every enemy in it): 75% AP plus all it
-    absorbed (that part at most 40% of maximum health), and the guard stays. Mangle's mark (91910, 6 sec) has its
-    target deal the Hero 5% less (`UrsocTakenShare`, the `titan_runes_taken` hooks).
+    the rune's aura 91340 procs on the Hero's swings, Maul's through its script); main-hand swings during the guard
+    grow it, 9% of maximum health at most (`GrowGuard`; no longer Swipe or Earth Shock); Maul releases the impact once a
+    guard (91342, a 10-yard cone, every enemy in it): 75% AP plus all it absorbed (that part at most 40% of maximum
+    health), and the guard stays. The impact leaves Ursoc's Mark (91910, 6 sec; once Mangle's) on every enemy it
+    strikes: 5% less to the Hero (`UrsocTakenShare`, the `titan_runes_taken` hooks), and Maul on a marked enemy hits
+    every enemy within 8 yards of it for 20% AP.
   - **Duelist** (42; Melee; Sinister Strike): the rune teaches Sabre Slash (91370, Sinister Strike rank 1's copy;
     the server adds the known rank's bonus; Sinister Strike's buttons become it, and back when unbound), Pistol Shot
     (91382; it needs Opening Shot, 91381, every third Sabre Slash hit): 110% AP (91383) and a combo point; and
     Broadside (91371, a finishing move, 12 sec): 3 blasts (91372) of 45% AP plus 7% per combo point. All three in the
     Rogue tab (patch_runes.SPELL_CLASSES).
-    Its slots: Sabre, Pistol, Cannon-Fire. Rapid Shots (Pistol) and Quick Reload (Cannon-Fire) act on every finishing
-    move that spends combo points (`titan_runes_duelist_finisher`, a moment after the cast): each point a 10% chance
-    to reset Pistol Shot, ready Opening Shot and grant Rapid Shots (91386, 10 sec: the next shot gives its 20 Energy
-    back and 50 more); 1 sec off Broadside's cooldown a point. Heavy Cannonade: blasts 40% more; Full Broadside: a
-    fourth blast. Footwork's Advance, Disengaging Shot and Press the Advantage (91387-91389) are retired.
+    Its slots: Sabre, Pistol, Cannon-Fire. Broadside loads the powder (91836: the next Pistol Shot explodes for 35%
+    AP within 8 yards) and, with Opening Shot ready, Dead Aim (91844: the next Pistol Shot 10% more a point); other
+    finishing moves no longer feed it (`titan_runes_duelist_finisher` and Rapid Shots 91386 are gone). Footwork's
+    Advance, Disengaging Shot and Press the Advantage (91387-91389) are retired.
   - **Stormreaver** (43; Melee; Stormstrike, Lava Lash, Lightning Shield; redesigned): Stormbringer (a melee swing's 20%
     chance, `ModifyMeleeDamage`, to reset Stormstrike, the next free: 93095); Molten Charge (Stormstrike makes the next
-    Lava Lash 40% more, 93090; a Flame Shock tick's 25% chance, `ModifyPeriodicDamageAurasTick`, resets Lava Lash, 1.5
-    sec apart); Eruption (Lava Lash on an enemy Stormstruck in the last 8 sec: 50% AP to all within 8 yards, 91403).
-    Stormstrike's hits (32175, 32176) are counted for Echoing Strike (91404) and Cinder Echo (93097). The aura still
-    procs on melee abilities and discharges Lightning Shield (91407) once a second, the shield keeping its charges, now
-    with no Stormfront needed. The abilities it teaches (`TeachStormreaver`): Thunderbomb (Stormstrike's place, 93091,
-    its fuse 93098 and burst 93092) and Magma Breaker (Lava Lash's place, 93093, its hits 93094). The Stormfront (91401,
-    pulse 91402, 15% AP) is an option now; Tempo 93096; Ride the Lightning 91408 (20% melee haste). Its picks and the
-    Conduit's are cleared once by `titan_runes_zz_extended_reset7.sql`.
-    The four replacements count as their bases: their hits (93092, 93094, 93242/93243, 93245; Fulmination 93240 too)
-    carry their bases' Shaman family and take the Hero's modifiers (no spell power of their own: spell_bonus_data), and
-    the hit on the main target counts as the base while it lands (`StrikeAs`, `LegendaryRunes::CountHitAs`, `CountsAs`,
-    `IsOriginal`), the base's scripts bound to those hits (extended_hit, tier_hit, the Primal Worldwarden's).
-    Thunderbomb: Stormstrike's mark (17364's aura) on what it hits; its missile and burst (`ThunderbombThrow`,
-    `ThunderbombBurst`: retail's Shrapnel Bomb in `client-patch/spells/SHA_ThunderbombObj`), its icon
-    `icons/spells/Ability_Shaman_Thunderbomb.png`.
+    Lava Lash 40% more, 93090); Magma Surge (a swing on an enemy Stormstruck in the last 8 sec: a 10% chance to reset
+    Lava Lash, 1.5 sec apart; no longer Flame Shock's ticks); Eruption (Lava Lash on an enemy Stormstruck in the last
+    8 sec: 50% AP to all within 8 yards, 91403). Stormstrike's hits (32175, 32176) are counted for Echoing Strike
+    (91404) and Cinder Echo (93097). Discharge no longer needs Lightning Shield or Maelstrom Weapon: Stormstrike
+    charges the Hero for 10 sec (96204), and meanwhile melee abilities discharge (91407) once a second. Static
+    Strikes (3 discharges at once), Magma Breaker, Hot Hand (20%, the reset Lava Lash 60% more) and Ride the
+    Lightning (40% melee haste on a reset) were reworked; Molten Brand (Eruption brands as Stormstruck) and
+    Thunderhead (96205: 3 resets, then a 60% AP blast within 8 yards, 96206) are new. The abilities it teaches
+    (`TeachStormreaver`): Thunderbomb (Stormstrike's place, 93091, its fuse 93098 and burst 93092) and Magma Breaker
+    (Lava Lash's place, 93093, its hits 93094). The Stormfront (91401, pulse 91402, 15% AP) is an option now; Tempo
+    93096; Ride the Lightning 91408. Its picks and the Conduit's are cleared once by
+    `titan_runes_zz_extended_reset7.sql`. The four replacements count as their bases: their hits (93092, 93094,
+    93242/93243, 93245; Fulmination 93240 too) carry their bases' Shaman family and take the Hero's modifiers (no spell
+    power of their own: spell_bonus_data), and the hit on the main target counts as the base while it lands (`StrikeAs`,
+    `LegendaryRunes::CountHitAs`, `CountsAs`, `IsOriginal`), the base's scripts bound to those hits (extended_hit,
+    tier_hit, the Primal Worldwarden's). Thunderbomb: Stormstrike's mark (17364's aura) on what it hits; its missile and
+    burst (`ThunderbombThrow`, `ThunderbombBurst`: retail's Shrapnel Bomb in `client-patch/spells/SHA_ThunderbombObj`),
+    its icon `icons/spells/Ability_Shaman_Thunderbomb.png`.
   - **Ember's Wrath** (44; Melee; Cat Form, Fire Blast, Rake or Rip): the Hero's own Fire Blast (every rank, its
     mana and cooldown) works in Cat Form: its "not while shapeshifted" rule is gone from both copies of the spell
     (patch_spells.RUNE_FREED, runes.cpp titan_runes_load) and `spell_titan_rune_embers_fire_blast` keeps it for
@@ -1198,12 +1319,12 @@ utility or a tradeoff) take one pick each, from three.
     form rule to lift) lays Frozen Prey (91441, one at a time), which the next direct Shred or Mangle shatters (91443,
     150% AP Frost). The Cat Form copies both runes first taught (91420, 91440) are retired: a Hero's buttons for them
     become the real spells.
-  - Both: Flame Shock (Ember's Wrath) and Frost Shock (Whitefang) are freed for a Cat with the rune like Fire Blast
-    (`CatFormGate`, `spell_titan_rune_cat_shock`) and empower the next Claw or Swipe (Kindled 91463, Frostbitten
-    91468, 10 sec): Blazing Strike (91464, a second enemy; Blazing Bleed 91465, 100% AP over 6 sec, counts as the
-    Hero's bleed for the ignition) or Fiery Explosion (91467, 75% AP to 8 within 8 yards, half a Cinder Wound each);
-    Frostfang Strike (91469; Frostbite 91470 and its slow 91472) or Glacial Burst (91473, 75% AP, a 50% slow, every
-    Frozen Prey shattered).
+  - Both: igniting a Cinder Wound (Ember's Wrath) or a shatter (Whitefang) empowers the next Claw or Swipe (Kindled
+    91463, Frostbitten 91468, 10 sec); Flame Shock and Frost Shock no longer take part and stay barred in Cat Form
+    (`CatFormGate`, `spell_titan_rune_cat_shock`): Blazing Strike (91464, a second enemy; Blazing Bleed 91465, 100% AP
+    over 6 sec, counts as the Hero's bleed for the ignition) or Fiery Explosion (91467, 75% AP to 8 within 8 yards, half
+    a Cinder Wound each); Frostfang Strike (91469; Frostbite 91470 and its slow 91472) or Glacial Burst (91473, 75% AP,
+    a 50% slow, every Frozen Prey shattered).
   - Looks: a Hero in Cat Form with Ember's Wrath shows the Flame Cat (display 90207), with Whitefang the Ice Cat
     (90208), both from the Archdruid of the Flame model (`client-patch/models/flamecat`, the Ice Cat on the blue
     textures in `ice/`). `spell_titan_rune_cat_form` (768) sets it once the form has, and a rune change in Cat Form
@@ -1220,7 +1341,12 @@ utility or a tradeoff) take one pick each, from three.
       (91482, taught; 18 sec): 30% AP to each link in range (91483), an absorb of 3% + 0.5% a further link (5% cap;
       91484, 5 sec). Shared Weakness 91486, Arterial Echo 91487 (its unpaid damage carried, 200% cap). Blood Boil
       (91544, taught; its buttons swapped): 20 Rage, 6 sec, casting the Hero's own rank of Blood Boil paid for (the
-      client checks a Blood rune itself, so the real one would say "Not enough runes").
+      client checks a Blood rune itself, so the real one would say "Not enough runes"). Blood Strike on a link renews
+      it (once every 2 sec). Its options read no other class's spell (Corruption, Thorns, Rend, Earth Shield, Death
+      Coil and Holy Shock are out): Crimson Tithe (Communion strikes each link for 25% AP, Rage an extra enemy,
+      93015), Blood Chain (a dying link jumps to the unlinked near it), Overflowing Veins (overhealing a 6% absorb,
+      93016), Pulse Ward (1% absorb a pulsed enemy, 93017), Bloodburst (the Recall absorb used up bursts for 25% AP,
+      96207), Crimson Bulwark (the Recall's links deal the Hero 8% less for 6 sec, 96208).
     - **Primal Worldwarden** (47; Tank; Earth, Flame or Frost Shock): Worldheart Totem (91500, taught; creature
       910127, follows 4 yards behind, teleported back past 30) gives Worldguard (91502: +200% threat, 8% less damage)
       while a shield is on. Original Shocks command it: Frost a hold on every enemy within 10 yards of it for 12
@@ -1228,7 +1354,12 @@ utility or a tradeoff) take one pick each, from three.
       it was set), Earth an absorb (91503, the larger kept), Flame 40% AP to 5 enemies within 8 yards of it (91504).
       Stormstrike repeats the last command (10 sec) at 60%, once every 6 sec; Lava Lash lays a magma line to the
       totem (91507 looks, 91506 ticks: 20% AP to 5 enemies within 1.5 yards, 4 sec). Place Worldheart (91501,
-      taught) anchors it at the target within 20 yards for 6 sec.
+      taught) anchors it at the target within 20 yards for 6 sec. Its options play on the totem, Shocks and Lava Lash
+      only (no Blood Strike, Judgement, Consecration, Earth Shield or Death Coil): Rippling Commands (a different
+      Shock within 6 sec 25% stronger), Echoing Totem (Place Worldheart repeats the last command at half), Heartstone
+      Ward (near the placed totem a 6% absorb, 93041), Worldguard Surge (a heavy hit makes the next command 20%
+      stronger), Totemic Surge (Stormstrike near the totem repeats at 80%), Emberline Ward (the magma line's hits
+      stack an absorb, 93040).
     - **Black Covenant** (48; Tank; Summon Voidwalker, Searing Pain): Summon Voidwalker's buttons become Bind:
       Voidwalker's (91520, taught; 2 sec cast), which binds a Voidwalker as Covenant Armor (a pet out is
       dismissed; 91521: +50% armor (a flat amount the script keeps at half the armor before percentages, so it
@@ -1239,8 +1370,12 @@ utility or a tradeoff) take one pick each, from three.
       mana, 80% SP Shadowflame 91524, its threat doubled) and, for a Hero who knows Drain Life, Drain Life's Soul
       Siphon (91525: 3 sec channel while moving at 70%, 15 sec, 45% SP and 1.25% health (Deep Extraction 2.25%) a
       tick; its victim Hollowed, 93119, 15 sec: 16% less damage to the Hero). Dark Intercession (91529, taught; 91540
-      15% less damage, the Lash's cleave). The Hero's Curses of Weakness and Tongues cut their victims' Physical and
-      magic damage to them by 6%. No Challenge: its Hero's taunt comes from Wildcard.
+      15% less damage, the Lash's cleave). Covenant Lash scars its target (Covenant Scar 96209, 8 sec: 6% less damage
+      to the Hero), in place of the old curse bonus. No Challenge: its Hero's taunt comes from Wildcard. Options: Void
+      Shell (below 50% a 15% absorb, once every 45 sec, 93115), Ablative Void (50 armor a melee hit taken, 10 stacks,
+      96210), Deepening Drain (each Siphon second 15% more), Hollow Hunger (the Lash on a Hollowed enemy 3 sec off
+      Soul Siphon), Void Rebuke (melee attackers lashed in Dark Intercession), Petitioner's Lash (the Lash 1 sec off
+      Dark Intercession; in it a 2% absorb, 93118).
     - Spellbook tabs: Sanguine Recall the Death Knight's, the Worldheart's two the Shaman's, the Covenant's the
       Warlock's, Challenge the Warrior's (`patch_runes.SPELL_CLASSES`).
   - `.armorinfo` (GM) lists where the selected Hero's armor comes from: item armor and its cloth and leather share,

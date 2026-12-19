@@ -14,7 +14,7 @@ Options that kept their effect keep your pick.
   takes 10% more from it. New: Rekindled Presence, Tithe of the Throng, Radiant Pulse, Paragon's Mercy, Bastion of
   Faith, Dawnward and Paragon's Aegis (once every 15 sec).
 - **Stormbound Conduit:** Maelstrom Conduit builds charges from your critical strikes, not Maelstrom stacks.
-- **Echoing Thunder:** options on its own Thunder and Thunderfield: Rumbling Heart, Eye of the Thunderfield,
+- **Echoing Thunder:** options on its own Thunder and Thunderfield: Rumbling Heart, Eye of the Storm,
   Grounding Echo, Heavy Peal, Resounding Ward.
 - **Wellspring:** Bursting Spring, Undying Tide, Brimming Current, Ebb and Flow, Spillway Shield.
 - **Rising Tide** no longer boosts Earth Shield; a surge at 75% Tide or more gives mana. New: Wave Anchor, Swift
