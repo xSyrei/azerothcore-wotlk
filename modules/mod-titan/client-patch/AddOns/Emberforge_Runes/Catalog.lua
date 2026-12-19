@@ -678,8 +678,8 @@ EmberforgeRunesCatalog = {
         { name = "Unison",
           text = "Your acolytes cast their Sermon all at once, and it deals 25% more damage." },
         { name = "Dissonance",
-          text = "Each acolyte casts its Sermon at a different enemy with your Shadow Word: Pain, your target " ..
-              "first. Acolytes left over cast at your target." },
+          text = "Each acolyte casts its Sermon at a different enemy carrying one of your damage over time " ..
+              "effects, your target first. Acolytes left over cast at your target." },
         { name = "Accusation",
           text = "Instead of Mind Blast, each acolyte screams in a line through your target, hitting every enemy " ..
               "along it for 80% of the Sermon's damage." },

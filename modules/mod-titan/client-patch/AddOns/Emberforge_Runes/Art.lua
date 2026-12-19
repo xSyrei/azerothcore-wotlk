@@ -723,8 +723,9 @@ EmberforgeRunesArt = {
                         "damage.",
                 "Your acolytes cast their Sermon all at once, and it deals 25% more " ..
                         "damage.",
-                "Each acolyte casts its Sermon at a different enemy with your Shadow " ..
-                        "Word: Pain, your target first. Acolytes left over cast at your target.",
+                "Each acolyte casts its Sermon at a different enemy carrying one of " ..
+                        "your damage over time effects, your target first. Acolytes left over " ..
+                        "cast at your target.",
                 "Instead of Mind Blast, each acolyte screams in a line through your " ..
                         "target, hitting every enemy along it for 80% of the Sermon's damage.",
                 "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 30% more " ..

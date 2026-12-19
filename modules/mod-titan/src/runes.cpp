@@ -3579,7 +3579,7 @@ namespace
     // Its options: Swelling Choir (8 acolytes), Zealots (a bolt every sec, 15 sec acolytes), Fervor (each acolyte's
     // bolts 4% more for each other acolyte), Twin Shadows (Mind Flay raises 2, their bolts 15% less), Haunted Ground
     // (they stay where raised, 10 yards farther, 20% more); Unison (the Sermon at once, 25% more), Dissonance (each
-    // acolyte's Sermon at a different enemy with the Hero's Shadow Word: Pain, the target first), Accusation (the
+    // acolyte's Sermon at a different enemy with a damage over time of the Hero's, the target first), Accusation (the
     // Sermon a scream along a line through its enemy, 80% to every enemy on it), Litany (the bolts 30% more for 6 sec
     // after a Sermon), Procession (0.5 sec off Mind Blast an acolyte, 3 at most); Last Word (an acolyte fading at its
     // time detonates for half), Martyrdom (Last Rites heals the Hero 5% of their health an acolyte), Rising Again (the
@@ -5016,8 +5016,6 @@ namespace
                 case MOD_STEADFAST: return { { SPELL_HOLY_SHOCK } };
                 default: break;
             }
-        if (rune == RUNE_HOLLOW_CONGREGATION && modifier == MOD_DISSONANCE)
-            return { { SPELL_SHADOW_WORD_PAIN } };
         if (rune == RUNE_WILD_HUNT)
             switch (modifier)
             {
@@ -5200,7 +5198,6 @@ namespace
         if (rune == RUNE_HOLLOW_CONGREGATION)
             switch (modifier)
             {
-                case MOD_DISSONANCE: return { { SPELL_SHADOW_WORD_PAIN } };
                 case MOD_RISING_AGAIN: case MOD_MARTYRDOM: case MOD_UNHOLY_DETONATION: case MOD_VOID_COMMUNION:
                     return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
@@ -8309,7 +8306,7 @@ namespace
     }
 
     // Mind Blast's Sermon: every acolyte casts its own Mind Blast at the target (Dissonance: each at another enemy
-    // with the Hero's Shadow Word: Pain, the target first; Accusation: a scream along the line through it), one
+    // with a damage over time of the Hero's, the target first; Accusation: a scream along the line through it), one
     // after another (Unison: together, 25% more); their time starts over. Litany, Procession.
     void HollowSermon(Player* player, Unit* target)
     {
@@ -8320,10 +8317,7 @@ namespace
         std::vector<Unit*> victims;
         if (HasHollowMarker(player, MOD_DISSONANCE))
         {
-            auto pained = [player](Unit* enemy)
-            {
-                return enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()) != nullptr;
-            };
+            auto pained = [player](Unit* enemy) { return HollowDotsOn(player, enemy) > 0; };
             if (pained(target))
                 victims.push_back(target);
             for (Unit* enemy : EnemiesAround(player, player, HOLLOW_RANGE))
