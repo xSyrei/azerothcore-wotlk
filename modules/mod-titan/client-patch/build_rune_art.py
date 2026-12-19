@@ -2890,27 +2890,29 @@ BUILT.update({
         'asks': ['What calls the spirits', "What the spirits' echoes do", 'What the Triad does'],
         'texts': [
             'Your spirits stay 20 sec instead of 15.',
-            'Rising Sun Kick also calls the Earth spirit.',
-            'Tiger Palm also calls the Fire spirit.',
-            'Storm, Earth, and Fire calls all three spirits at once and sets off a Triad.',
-            'Spinning Crane Kick at 5 combo points also calls one spirit that is away: the Fire spirit first, else '
-            'the Earth spirit.',
+            'Calling a spirit that is already at your side renews every spirit at your side to full time.',
+            'A Fists of Fury that runs its full channel also calls the Earth spirit.',
+            'Whirling Dragon Punch calls all three spirits at once and sets off a Triad. This can happen once every '
+            '60 sec.',
+            'Spinning Crane Kick that hits 3 or more enemies also calls one spirit that is away: the Fire spirit '
+            'first, else the Earth spirit. This can happen once every 10 sec.',
             "Your spirits' echoes deal 30% more.",
             "Each Fire spirit echo also burns its enemy for 50% of the echo's damage over 6 sec.",
-            'Your spirits also echo Tiger Palm, Blackout Kick and Rising Sun Kick, for half as much (5.5% of the '
-            'damage).',
+            'While all three spirits are at your side, each echo also strikes up to 2 other enemies within 8 yards '
+            'for half its damage.',
             "The Storm spirit's echoes deal twice as much.",
             'Fists of Fury, Spinning Crane Kick and Whirling Dragon Punch deal 4% more for each spirit at your side '
             '(12% with all three).',
             'The Triad deals 60% more.',
             "For 8 sec after a Triad, your spirits' echoes deal 50% more.",
             "Each Triad takes 10 sec off Fists of Fury's cooldown.",
-            'Each Triad gives you 5 combo points.',
+            'Each Triad renews your spirits to full time, and your next Spinning Crane Kick within 10 sec deals 50% '
+            'more.',
             '3 sec after a Triad, it bursts again for half its damage.',
         ],
-        'abilities': ['Longer', 'Rising Sun Kick', 'Tiger Palm', 'Storm, Earth, and Fire', 'Spinning Crane Kick',
-                      'Stronger', 'Burn', 'Tiger Palm', 'Storm', 'Resonance', 'Stronger', 'Harmony',
-                      'Fists of Fury', 'Combo points', 'Again'],
+        'abilities': ['Longer', 'Tether', 'Fists of Fury', 'Whirling Dragon Punch', 'Spinning Crane Kick',
+                      'Stronger', 'Burn', 'Resound', 'Storm', 'Resonance', 'Stronger', 'Harmony',
+                      'Fists of Fury', 'Spinning Crane Kick', 'Again'],
         'icons': [],
     },
     83: {
@@ -2951,14 +2953,15 @@ BUILT.update({
         'core': '**Chain Lightning** and **Lightning Bolt** add a **Magma** (up to **10**) for each enemy they hit '
                 'that burns with your **Flame Shock**. **Lava Burst** on a Flame Shocked enemy erupts: **40%** of '
                 'your Fire spell power plus **18% per Magma** to enemies within **8 yards**, leaving a **Lava Pool** '
-                'for **8 sec** that burns them and spreads Flame Shock.',
+                'for **8 sec** that burns them and spreads Flame Shock. After **3 sec** out of combat the Heart fills '
+                'to **10** for the pull.',
         'slots': ['Overload', 'Eruption', 'Pool'],
         'asks': ['What adds more Magma', 'What the eruption does', 'What the Lava Pool does'],
         'texts': [
             'A critical Chain Lightning or Lightning Bolt hit on a Flame Shocked enemy adds 3 Magma instead of 1.',
             'Your Flame Shock adds a Magma each time it deals its damage over time, at most once a second.',
-            'Earth Shock on an enemy burning with your Flame Shock adds 3 Magma.',
-            'Thunderstorm fills the Heart to 10 Magma.',
+            'A Chain Lightning that hits 3 or more enemies burning with your Flame Shock adds 2 more Magma.',
+            'Flame Shock fills the Heart to 10 Magma. This can happen once every 45 sec.',
             'Lightning Bolt on a Flame Shocked enemy adds 2 Magma instead of 1.',
             'The eruption deals 30% more.',
             "The eruption deals 60% more to Lava Burst's target.",
@@ -2974,8 +2977,8 @@ BUILT.update({
         'abilities': [
             'Crits',
             'Flame Shock',
-            'Earth Shock',
-            'Thunderstorm',
+            'Chain Lightning',
+            'Flame Shock',
             'Lightning Bolt',
             'Stronger',
             'Lava Burst',
@@ -2999,11 +3002,11 @@ BUILT.update({
         'asks': ['What calls more imps', 'What the implosion does', 'What your imps do while out'],
         'texts': [
             'A critical Shadow Bolt or Incinerate calls 1 more imp.',
-            'Searing Pain calls an imp, at most once every 6 sec.',
+            'Every 3rd Shadow Bolt or Incinerate that hits calls 1 more imp.',
             'Your imps stay 20 sec instead of 15, and up to 8 can be out instead of 6.',
             'Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it strikes its enemy and every other '
             'enemy within 5 yards for 22% of your Fire spell power.',
-            'Immolate calls 2 imps.',
+            'A Shadow Bolt or Incinerate that hits an enemy below 35% health calls 2 imps instead of 1.',
             "Each imp's implosion deals 35% more.",
             'The implosion hits the other enemies for 80% of its damage instead of 35%.',
             'Soul Fire deals 12% more for each imp it implodes.',
@@ -3012,17 +3015,17 @@ BUILT.update({
             'and every other enemy within 5 yards for 22% of your Fire spell power.',
             'Each imp out raises your Fire and Shadow damage by 2%.',
             'Each Fel Firebolt also burns its enemy for 40% of its damage over 6 sec.',
-            'Fel Firebolts deal 25% more to an enemy with your Corruption.',
+            "Each Incinerate that hits marks its target for 8 sec: your imps' Fel Firebolts deal 25% more to it.",
             'Your imps hurl a Fel Firebolt every 1.5 sec instead of 2.',
-            'Demonic Empowerment calls 3 imps at your target, and for 6 sec your imps and Felguards attack twice as '
-            'fast.',
+            'When your 6th imp is out at once, for 6 sec your imps and Felguards attack twice as fast. This can '
+            'happen once every 30 sec.',
         ],
         'abilities': [
             'Crits',
-            'Searing Pain',
+            'Every third',
             'Longer',
             'Felguard',
-            'Immolate',
+            'Below 35%',
             'Stronger',
             'Splash',
             'Soul Fire',
@@ -3030,9 +3033,9 @@ BUILT.update({
             'Felguard',
             'Damage',
             'Burn',
-            'Corruption',
+            'Incinerate',
             'Faster',
-            'Demonic Empowerment',
+            'Frenzy',
         ],
         'icons': [],
     },
@@ -3046,8 +3049,8 @@ BUILT.update({
         'texts': [
             'A critical Smite on the Penitent enemy adds 2 Fervor instead of 1.',
             'The Flame holds up to 8 Fervor instead of 5.',
-            'Mind Blast on the Penitent enemy adds 2 Fervor.',
-            'Each time your Shadow Word: Pain deals damage to the Penitent enemy, it adds a Fervor.',
+            'A Penance channel on the Penitent enemy that runs its full length adds 2 more Fervor when it ends.',
+            "Each time the Flame's burn critically strikes, it adds a Fervor.",
             "Holy Fire's own burn on the Penitent enemy adds a Fervor, at most once every 2 sec.",
             'The absolution deals 35% more to the Penitent enemy.',
             'The absolution hits the other enemies for 60% of its damage instead of 25%.',
@@ -3064,8 +3067,8 @@ BUILT.update({
         'abilities': [
             'Crits',
             'Eight',
-            'Mind Blast',
-            'Shadow Word: Pain',
+            'Penance',
+            'Burn crits',
             'Holy Fire',
             'Stronger',
             'Splash',
@@ -3086,61 +3089,62 @@ BUILT.update({
     79: {
         'core': 'Each tick of your **Corruption** or **Unstable Affliction** harvests a **Soul Fragment** (up to '
                 '**10**). Each tick of **Drain Soul** reaps up to **4**: a **Soul Reap** of **31%** of your Shadow '
-                'spell power per Fragment on its target, and **15%** of that to every other enemy near it. **Haunt** '
-                'harvests **2**.',
+                'spell power per Fragment on its target, and **15%** of that to every other enemy near it.',
         'slots': ['Harvest', 'Reaping', 'Soulbound'],
         'asks': ['What harvests more Fragments', 'What the Soul Reap does', 'What reaping gives you'],
         'texts': [
             'Each tick of your Corruption harvests 2 Fragments instead of 1.',
-            'Every second tick of your Curse of Agony harvests a Fragment.',
-            'Each tick of your Drain Life harvests 2 Fragments.',
+            'A tick on an enemy that has both your Corruption and your Unstable Affliction harvests 1 more Fragment, '
+            'at most once every 3 sec for each enemy.',
+            'Each tick of your Drain Soul harvests 1 Fragment after it reaps.',
             'Each tick of your Unstable Affliction harvests 2 Fragments instead of 1.',
-            'Haunt harvests 5 Fragments instead of 2.',
+            'A critical tick of your Corruption or Unstable Affliction harvests 3 Fragments instead of 1.',
             'Your Soul Reaps deal 30% more.',
             'Your Soul Reaps hit the other enemies for 45% of their damage instead of 15%.',
             'Your Soul Reaps deal twice as much to an enemy below 35% health.',
-            'Haunt reaps every Fragment you hold, each 30% stronger, instead of harvesting any (this replaces Haunted '
-            'Harvest).',
-            'Shadow Bolt also reaps up to 2 Fragments on its target.',
+            'While you hold 10 Fragments, your next Drain Soul tick reaps all 10 instead of up to 4, each 30% '
+            'stronger.',
+            'Casting Corruption or Unstable Affliction on an enemy reaps up to 2 Fragments on it.',
             'Each Fragment you reap raises your Shadow damage by 1% for 12 sec, up to 10%.',
             'Each Soul Reap hits its target again 2 sec later for 35% of its damage.',
             'Every 5th Fragment you reap makes the souls wail: 30% of your Shadow spell power as Shadow damage to '
             'every enemy within 10 yards of the target.',
             "Each Soul Reap's target also burns for 30% of the reap's damage over 6 sec.",
-            'Every 3 Fragments you reap make your next Shadow Bolt within 15 sec instant and 50% stronger.',
+            'Every 4 Fragments you reap make your next Unstable Affliction within 15 sec instant, and its ticks deal '
+            '30% more.',
         ],
         'abilities': [
             'Corruption',
-            'Curse of Agony',
-            'Drain Life',
+            'Twin',
+            'Drain Soul',
             'Unstable Affliction',
-            'Haunt',
+            'Critical',
             'Stronger',
             'Splash',
             'Execute',
-            'Haunt',
-            'Shadow Bolt',
+            'Flood',
+            'Corruption',
             'Shadow damage',
             'Echo',
             'Wail',
             'Burn',
-            'Shadow Bolt',
+            'Unstable Affliction',
         ],
         'icons': [],
     },
     80: {
         'core': '**Throw Glaive** (**3 sec** cooldown) leaves a **Fel Glaive** over its target for **8 sec** (up to '
                 '**4**). Every second each drops a **fel bolt**: **4.3%** of your attack power as Shadow damage, half '
-                'to enemies near it, and **1 Rage**. **Eye Beam** and **Fel Barrage** overcharge them: a bolt every '
-                '**0.25 sec**, and their time renewed.',
+                'to enemies near it, and **1 Rage**. **Eye Beam** overcharges them: a bolt every **0.25 sec**, and '
+                'their time renewed.',
         'slots': ['Glaives', 'Barrage', 'Overcharge'],
         'asks': ['What hangs more Fel Glaives', 'What the fel bolts do', 'What the overcharge does'],
         'texts': [
             'Your Fel Glaives stay 10 sec instead of 8.',
             "Throw Glaive's cooldown is 2.5 sec instead of 3.",
             'Every enemy Throw Glaive hits gets a Fel Glaive, not only the first, and up to 5 hang instead of 4.',
-            'During Metamorphosis, your Fel Glaives drop a bolt every 0.5 sec instead of every second.',
-            'Vengeful Retreat leaves 2 Fel Glaives over your target, if it is within 30 yards.',
+            'While 4 Fel Glaives hang at once, each drops a bolt every 0.75 sec instead of every second.',
+            'Every third Throw Glaive leaves 2 Fel Glaives over its enemy.',
             'Fel bolts hit the other enemies for 75% of their damage instead of half.',
             'Each fel bolt also burns its enemy for 25% of its damage over 4 sec.',
             'A fel bolt deals 30% more to an enemy with no other enemy within 6 yards of it.',
@@ -3149,16 +3153,16 @@ BUILT.update({
             'Each tick of Eye Beam (every 0.2 sec) deals an extra 8% of your attack power.',
             "Eye Beam's overcharge lasts 2 sec longer: 4 sec in all.",
             "Eye Beam's cooldown is 20 sec instead of 30.",
-            'Fel Barrage also hangs a Fel Glaive over every enemy within 30 yards.',
-            'For 5 sec after Fel Rush, your fel bolts deal 30% more.',
+            'Eye Beam hangs a Fel Glaive over every enemy it hits, up to your glaive limit.',
+            'For 5 sec after an overcharge ends, your fel bolts deal 30% more.',
             'Enemies hit by your Eye Beam take 20% more from your fel bolts for 8 sec.',
         ],
         'abilities': [
             'Longer',
             'Faster throws',
             'Ricochet',
-            'Metamorphosis',
-            'Vengeful Retreat',
+            'Storm',
+            'Split',
             'Wider',
             'Burn',
             'Alone',
@@ -3166,8 +3170,8 @@ BUILT.update({
             'Eye Beam',
             'Longer',
             'Eye Beam',
-            'Fel Barrage',
-            'Fel Rush',
+            'Eye Beam',
+            'Afterglow',
             'Eye Beam',
         ],
         'icons': [],
@@ -3176,14 +3180,15 @@ BUILT.update({
         'core': '**Bind Spell School** binds one of your **damage spells** to your weapons: your **Bound Spell**. '
                 'Every melee hit adds a **Spellstrike** of its school (**14%** of your blade power). Each melee '
                 'ability adds a **Spellbound** stack (up to **15**); the Bound Spell spends them to cast faster and '
-                'hit harder. At **15** it is **Unleashed**: instant, free, **100% more**. Your other abilities of its '
-                'school deal **25% more**.',
+                'hit harder. At **15** it is **Unleashed**: instant, free, **100% more**. Your Bound Spell deals '
+                '**25% more** to an enemy you struck in melee in the last **5 sec**.',
         'slots': ['Steel', 'Spell', 'Bond'],
         'asks': ['What adds more stacks', 'How your Bound Spell hits', 'What spending stacks gives you'],
         'texts': [
             'A melee ability that lands as a critical hit adds 2 Spellbound stacks instead of 1.',
             'Each auto attack that lands has a 30% chance to add a Spellbound stack.',
-            'Blink, Charge, Intercept, Shadowstep and Fel Rush each add 3 Spellbound stacks (you need one of them).',
+            'The first melee ability that lands on a new target adds 3 Spellbound stacks. This can happen once every '
+            '15 sec.',
             'Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec instead of 0.75 at 10 or more stacks).',
             'Your Spellbound stacks last 40 sec instead of 20, and Unleashed leaves you 3 stacks instead of none.',
             'A Bound Spell that spends stacks deals extra damage equal to 100% of your attack power (140% for an '
@@ -3203,7 +3208,7 @@ BUILT.update({
         'abilities': [
             'Crits',
             'Auto attacks',
-            'Movement',
+            'New target',
             'Stored time',
             'Long hold',
             'Attack power',
@@ -3221,7 +3226,8 @@ BUILT.update({
     },
     67: {
         'core': 'Your **poisons** and **Mutilate** add **Toxin** to an enemy (up to **12**). **Envenom** bursts it: '
-                '**31%** of your attack power as Nature damage and **3 Energy** back for each Toxin, and nearby '
+                '**31%** of your attack power as Nature damage (**10%** more at **5** Deadly Poison doses) and '
+                '**3 Energy** back for each Toxin, and nearby '
                 "enemies' Toxin bursts at 10%. A **Venom Cloud** then gives the enemies around a dose of your "
                 '**Deadly Poison**. Also: **Venom Burst**, **Poison Bomb**, **Lethal Dosage**.',
         'slots': ['Venom', 'Burst', 'Recovery'],
@@ -3229,7 +3235,7 @@ BUILT.update({
         'texts': [
             'Each Deadly Poison dose adds 2 Toxin instead of 1.',
             'Mutilate adds 2 Toxin instead of 1.',
-            'Shiv adds 5 Toxin to its target.',
+            'Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 30 sec instead of 45.',
             'Your Deadly Poison also adds 1 Toxin each time it deals damage over time (every 3 sec).',
             'Each Toxin on an enemy makes your Nature damage to it 1.5% higher (18% at 12 Toxin).',
             'The Toxin Burst deals 15% more.',
@@ -3240,40 +3246,40 @@ BUILT.update({
             'The Toxin Burst gives 5 Energy back for each Toxin instead of 3.',
             'The Toxin Burst heals you for 10% of the damage it deals.',
             'The Toxin Burst leaves 1 combo point on its target for every 6 Toxin it burst.',
-            "Each Envenom takes 15 sec off Cold Blood's cooldown, and Envenom used under Cold Blood bursts the Toxin "
-            'for 100% more.',
+            "Each Envenom takes 3 sec off Poison Bomb's cooldown and 10 sec off Lethal Dosage's.",
             'After each Envenom, your poisons have a 15% higher chance to apply for 6 sec.',
         ],
-        'abilities': ['Deadly Poison', 'Mutilate', 'Shiv', 'Seeping', 'Nature', 'Stronger', 'Cloud', 'Pandemic',
-                      'Pack', "Assassin's Edge", 'Energy', 'Heal', 'Combo', 'Cold Blood', 'Poisons'],
+        'abilities': ['Deadly Poison', 'Mutilate', 'Lethal Dosage', 'Seeping', 'Nature', 'Stronger', 'Cloud',
+                      'Pandemic', 'Pack', "Assassin's Edge", 'Energy', 'Heal', 'Combo', 'Poison Bomb', 'Poisons'],
         'icons': [],
     },
     68: {
         'core': '**Ambush** becomes **Shadow Ambush**: usable in combat for **3 Shades**. **Backstab** gives **2 '
                 'Shades**, **Hemorrhage 1** (up to 5). Every Ambush calls a **Shadow Clone** for **8 sec** (up to 3) '
-                'that repeats the Ambush for **240%**, then your swings, Backstabs, Hemorrhages and Eviscerates for '
-                '**85%**. From **Stealth** or **Vanish**, two clones.',
+                'that repeats the Ambush for **240%**, then your swings, Backstabs, Hemorrhages and Shadow Ambushes '
+                'for **85%**. From **Stealth** or **Vanish**, two clones.',
         'slots': ['Shade', 'Clone', 'Mantle'],
         'asks': ['What gives more Shades', 'What your clones do', 'What fading clones give back'],
         'texts': [
             'You hold up to 8 Shades instead of 5, and they last 60 sec instead of 30.',
             'Backstab gives 3 Shades instead of 2.',
-            'You gain 1 Shade each time your Rupture deals damage (every 2 sec).',
-            'Shadowstep makes your next Shadow Ambush cost no Shades.',
+            'Hemorrhage gives 1 more Shade for each clone standing.',
+            'Every 3rd Backstab makes your next Shadow Ambush cost no Shades.',
             'Backstab no longer needs you behind your target, but costs 75 Energy instead of 60.',
             'Each Ambush calls two clones instead of one, but each stays 6 sec instead of 8.',
             'Clones stay 11 sec instead of 8.',
-            'Clones repeat your auto attacks, Backstabs and Hemorrhages for 130% of their damage instead of 85%.',
+            'Clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes for 130% of their damage '
+            'instead of 85%.',
             'Each clone strike hits the other enemies for 35% instead of 25%.',
-            'Shadow Dance lasts 2 sec longer, and each Shadow Ambush during it calls two clones.',
+            'A Shadow Ambush made while 2 or more clones stand calls two clones.',
             'Each clone called gives you 7 Energy.',
             "Ambush deals 40% more, and so does its clone's repeat.",
             "Each clone that fades takes 30 sec off Vanish's cooldown.",
             'Each clone that fades gives you 1 Shade.',
-            'Clones repeat your Eviscerate for 200% of its damage instead of 85%.',
+            'Clones repeat your Backstabs for 150% of their damage instead of 85% against an enemy below 35% health.',
         ],
-        'abilities': ['Deeper', 'Backstab', 'Rupture', 'Shadowstep', 'All Five', 'Two', 'Lasting', 'Mirror',
-                      'Pack', 'Shadow Dance', 'Energy', 'Ambush', 'Vanish', 'Shade', 'Eviscerate'],
+        'abilities': ['Deeper', 'Backstab', 'Hemorrhage', 'Surge', 'All Five', 'Two', 'Lasting', 'Mirror',
+                      'Pack', 'Chorus', 'Energy', 'Ambush', 'Vanish', 'Shade', 'Execute'],
         'icons': [],
     },
     69: {

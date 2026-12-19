@@ -772,6 +772,7 @@ namespace
         SPELL_BURNING_SPIRIT            = 94474,    // its tick 94475
         SPELL_BURNING_SPIRIT_TICK       = 94475,
         SPELL_TRIAD_HARMONY             = 94476,
+        SPELL_TRIAD_RENEWAL             = 96500,    // the next Spinning Crane Kick 50% more
         // The Void Knight.
         SPELL_RUNE_VOID_KNIGHT          = 94480,    // its proc: the Hero's swings that land
         SPELL_KNIGHT_MODIFIER_FIRST     = 94481,
@@ -831,15 +832,9 @@ namespace
         SPELL_WOUND_POISON              = 13218,
         SPELL_CRIPPLING_POISON          = 3409,
         SPELL_MIND_NUMBING_POISON       = 5760,
-        SPELL_SHIV                      = 5938,
         SPELL_FAN_OF_KNIVES             = 51723,
-        SPELL_GARROTE                   = 703,
-        SPELL_RUPTURE                   = 1943,
-        SPELL_COLD_BLOOD                = 14177,
         SPELL_HUNGER_FOR_BLOOD          = 51662,
         SPELL_AMBUSH                    = 8676,
-        SPELL_SHADOWSTEP                = 36554,
-        SPELL_SHADOW_DANCE              = 51713,
         SPELL_VANISH                    = 1856,
         SPELL_SUNDER_ARMOR              = 7386,
         // Their classes' own abilities (first ranks).
@@ -994,7 +989,8 @@ namespace
         SPELL_DEMONIC_PACT              = 94231,    // the Hero's: 2% more Fire and Shadow damage a stack
         SPELL_BURNING_LEGION            = 94232,    // its tick 94233
         SPELL_BURNING_LEGION_TICK       = 94233,
-        SPELL_EMPOWERED_LEGION          = 94234,
+        SPELL_EMPOWERED_LEGION          = 94234,    // Fel Frenzy's: the legion twice as fast
+        SPELL_SEARED_MARK               = 96501,    // on Incinerate's enemy: the Fel Firebolts 25% more
         // The Penitent Flame (94240 on).
         SPELL_RUNE_PENITENT_FLAME       = 94240,
         SPELL_PENITENT_MODIFIER_FIRST   = 94241,
@@ -1007,9 +1003,6 @@ namespace
         SPELL_SURGING_FLAME             = 94262,    // the next Smite instant
         SPELL_MARTYRS_MARK              = 94263,    // the enemy takes 10% more of the Hero's Holy damage
         // The abilities they answer (first ranks).
-        SPELL_THUNDERSTORM              = 51490,
-        SPELL_ELEMENTAL_MASTERY         = 16166,
-        SPELL_DEMONIC_EMPOWERMENT       = 47193,
         SPELL_SMITE                     = 585,
         SPELL_HOLY_FIRE                 = 14914,
         SPELL_PENANCE_BOLT              = 47666,    // the harmful channel's bolts (its ranks 52998-53000)
@@ -1025,7 +1018,7 @@ namespace
         SPELL_TORMENTED_SOULS           = 94382,    // its tick 94383
         SPELL_TORMENTED_SOULS_TICK      = 94383,
         SPELL_GATHERED_SOULS            = 94384,    // Shadow damage done (its amount the server's)
-        SPELL_SOUL_TRANCE               = 94385,    // the next Shadow Bolt instant and 50% stronger
+        SPELL_SOUL_TRANCE               = 94385,    // the next Unstable Affliction instant, its ticks 30% stronger
         // The Fel Barrage (94390 on).
         SPELL_RUNE_FEL_BARRAGE          = 94390,
         SPELL_BARRAGE_MODIFIER_FIRST    = 94391,
@@ -1035,7 +1028,7 @@ namespace
         SPELL_SEARING_BOLTS             = 94409,    // its tick 94410
         SPELL_SEARING_BOLTS_TICK        = 94410,
         SPELL_BURNING_GAZE              = 94411,    // the enemy takes more from the Hero's Fel Glaives
-        SPELL_FEL_MOMENTUM              = 94412,
+        SPELL_FEL_MOMENTUM              = 94412,    // Overcharged Afterglow: the bolts 30% more
         SPELL_FEL_OVERCHARGE            = 94413,    // the Hero's: the overcharge's look while it lasts
         SPELL_FEL_BARRAGE_BALL          = 90123,    // Fel Barrage's falling fel ball (a look)
         // The Spellblade (94420 on).
@@ -2136,20 +2129,20 @@ namespace
     // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice.
     enum VenomModifier : uint8
     {
-        MOD_VENOM_VIRULENT, MOD_VENOM_MUTILATING, MOD_VENOM_SHIVVED, MOD_VENOM_SEEPING, MOD_VENOM_CRUEL,
+        MOD_VENOM_VIRULENT, MOD_VENOM_MUTILATING, MOD_VENOM_CONCENTRATED, MOD_VENOM_SEEPING, MOD_VENOM_CRUEL,
         MOD_VENOM_LETHAL, MOD_VENOM_CLINGING, MOD_VENOM_PANDEMIC, MOD_VENOM_SPREADING, MOD_VENOM_HUNGERING,
-        MOD_VENOM_RUSH, MOD_VENOM_LEECHING, MOD_VENOM_RELENTLESS, MOD_VENOM_COLD, MOD_VENOM_BLADES,
+        MOD_VENOM_RUSH, MOD_VENOM_LEECHING, MOD_VENOM_RELENTLESS, MOD_VENOM_CYCLE, MOD_VENOM_BLADES,
     };
 
     // The Venomweaver's tuning: each poison of the Hero's landing on an enemy (an Instant Poison hit, a Deadly Poison
     // dose, a Wound Poison) and each Mutilate adds a Toxin to it, 12 at most (20 sec, renewed). Envenom bursts its
     // target's (the Toxin Burst): 31% of attack power a Toxin as Nature, 3 Energy back a Toxin; every other enemy
     // within 8 yards of it has its own burst at 10%; a Venom Cloud rises there for 3 sec and as it settles coats every
-    // other enemy within 8 yards of it with a dose of the Hero's Deadly Poison. Garrote's ticks add a Toxin each; a
-    // Rupture of the Hero's on the target bursts it 10% more.
-    constexpr uint8 TOXIN_MOST = 12;
+    // other enemy within 8 yards of it with a dose of the Hero's Deadly Poison. The Hero's Deadly Poison at 5 doses on
+    // the target bursts it 10% more.
+    constexpr uint8 TOXIN_MOST = 12, VENOM_DOSED_AT = 5;
     constexpr int32 TOXIN_MS = 20000, VENOM_CLOUD_MS = 3000;
-    constexpr float VENOM_BURST_AP = 0.31f, VENOM_OTHERS = 0.1f, VENOM_RANGE = 8.0f, VENOM_RUPTURE = 1.1f;
+    constexpr float VENOM_BURST_AP = 0.31f, VENOM_OTHERS = 0.1f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
     constexpr uint32 VENOM_BURST_ENERGY = 3;
     // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 10% of attack
     // power as Nature, 2 Toxin and both weapons' poisons. Poison Bomb: an 8 yard cloud for 6 sec where it lands, each
@@ -2161,19 +2154,21 @@ namespace
     constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
     constexpr uint32 POISON_BOMB_MS = 6000, POISON_BOMB_TICK_MS = 1000;
     constexpr std::size_t VENOM_STRIKE_TARGETS = UNCAPPED, POISON_BOMB_TARGETS = UNCAPPED;
-    // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Shivved Venom (Shiv 5),
-    // Seeping Venom (Deadly Poison's ticks 1 each), Cruel Venom (1.5% more Nature damage from the Hero a Toxin);
-    // Lethal Dose (15% more), Clinging Cloud (the cloud coats its own target too), Pandemic (half the Toxin burst,
-    // rounded down, to every other enemy in the cloud), Spreading Venom (the others' burst at 25%), Hungering Venom
-    // (100% more in Assassin's Edge); Venom Rush (5 Energy a Toxin), Leeching Venom (10% of the burst healed),
-    // Relentless Venom (a combo point a 6 Toxin), Cold Venom (a burst 15 sec off Cold Blood; under Cold Blood 100%
-    // more), Envenomed Blades (the poisons 15% likelier for 6 sec).
-    constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, SHIVVED_TOXIN = 5, RELENTLESS_TOXIN = 6;
-    constexpr float CRUEL_VENOM_PCT = 1.5f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 2.0f, COLD_VENOM = 2.0f;
+    // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Concentrated Dose (Lethal
+    // Dosage adds 3 before it doubles, its cooldown 30 sec: 15 off as it is used), Seeping Venom (Deadly Poison's ticks
+    // 1 each), Cruel Venom (1.5% more Nature damage from the Hero a Toxin); Lethal Dose (15% more), Clinging Cloud (the
+    // cloud coats its own target too), Pandemic (half the Toxin burst, rounded down, to every other enemy in the
+    // cloud), Spreading Venom (the others' burst at 25%), Hungering Venom (100% more in Assassin's Edge); Venom Rush (5
+    // Energy a Toxin), Leeching Venom (10% of the burst healed), Relentless Venom (a combo point a 6 Toxin), Venom
+    // Cycle (a burst 3 sec off Poison Bomb, 10 off Lethal Dosage), Envenomed Blades (the poisons 15% likelier for 6
+    // sec).
+    constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, CONCENTRATED_TOXIN = 3, RELENTLESS_TOXIN = 6;
+    constexpr float CRUEL_VENOM_PCT = 1.5f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 2.0f;
     constexpr float SPREADING_VENOM = 0.25f;
     constexpr float LEECHING_SHARE = 0.1f * RUNE_THIRD, VENOM_DAMAGE_POWER = 2.0f;     // the burst as dealt: x2
     constexpr uint32 VENOM_RUSH_ENERGY = 5;
-    constexpr int32 COLD_VENOM_SOONER_MS = 15000, ENVENOMED_BLADES_MS = 6000;
+    constexpr int32 CONCENTRATED_SOONER_MS = 15000, CYCLE_BOMB_SOONER_MS = 3000, CYCLE_DOSAGE_SOONER_MS = 10000;
+    constexpr int32 ENVENOMED_BLADES_MS = 6000;
     constexpr std::size_t VENOM_CLOUD_TARGETS = UNCAPPED;
     // Deadly Poison's damage over time, by rank: the cloud's dose (the best for the Hero's level).
     constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
@@ -2182,40 +2177,40 @@ namespace
     // The Nightmantle's modifiers: slot (0 Shade, 1 Clone, 2 Mantle) x 5 + choice.
     enum NightModifier : uint8
     {
-        MOD_NIGHT_DEEP, MOD_NIGHT_QUICK, MOD_NIGHT_BLEEDING, MOD_NIGHT_STEPPING, MOD_NIGHT_UNSEEN,
-        MOD_NIGHT_TWIN, MOD_NIGHT_LASTING, MOD_NIGHT_MIRROR_EDGE, MOD_NIGHT_UMBRAL, MOD_NIGHT_DANCE,
+        MOD_NIGHT_DEEP, MOD_NIGHT_QUICK, MOD_NIGHT_GATHERING, MOD_NIGHT_SURGE, MOD_NIGHT_UNSEEN,
+        MOD_NIGHT_TWIN, MOD_NIGHT_LASTING, MOD_NIGHT_MIRROR_EDGE, MOD_NIGHT_UMBRAL, MOD_NIGHT_CHORUS,
         MOD_NIGHT_FUEL, MOD_NIGHT_EDGE, MOD_NIGHT_FADING, MOD_NIGHT_GIFT, MOD_NIGHT_EXECUTIONER,
     };
 
     // The Nightmantle's tuning: Backstab (2) and Hemorrhage (1) gather Shades on the Hero, 5 at most (30 sec). The
     // rune teaches Shadow Ambush in Ambush's place: the Hero's own Ambush (best rank: its damage, talents and combo
-    // points) in combat, out of stealth, for 3 Shades; in Stealth, Vanish or Shadow Dance it costs none. (It was a
-    // Nightmantle of 6 sec at 5 Shades, the only way to Ambush in combat but Vanish: an Ambush once a fight.) Each
-    // Ambush calls a Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first
-    // called mirrors the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs,
-    // Hemorrhages and Eviscerates on its enemy for 85%, and cuts every other enemy within 5 yards of it for 25% of
-    // that, as Shadow. An Ambush from Stealth or Vanish calls two; Shadowstep gathers 2 Shades and the clones step to
-    // its target.
-    constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, SHADOWSTEP_SHADES = 2, AMBUSH_SHADES = 3;
+    // points) in combat, out of stealth, for 3 Shades; in Stealth or Vanish it costs none. (It was a Nightmantle of 6
+    // sec at 5 Shades, the only way to Ambush in combat but Vanish: an Ambush once a fight.) Each Ambush calls a
+    // Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first called mirrors
+    // the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs, Hemorrhages
+    // and Shadow Ambushes on its enemy for 85%, and cuts every other enemy within 5 yards of it for 25% of that, as
+    // Shadow. An Ambush from Stealth or Vanish calls two.
+    constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, AMBUSH_SHADES = 3;
     constexpr int32 SHADE_MS = 30000, CLONE_MS = 8000;
     constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = UNCAPPED;
     constexpr float CLONE_AMBUSH = 2.4f, CLONE_SHARE = 0.85f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
     constexpr float CLONE_BEHIND = 1.5f;
     constexpr uint32 NPC_SHADOW_CLONE = 913680;
-    // Its options: Deep Shadows (8 Shades, 60 sec), Quick Shades (Backstab 3), Bleeding Shades (Rupture's ticks 1
-    // each), Stepping Shades (Shadowstep: the next Shadow Ambush free), Unseen Blade (Backstab from any side, for 75
-    // Energy: its client spell's +15 cost on Backstab, FreesBackstab its position; it took Premeditated Dark's place,
-    // the weakest option in every simulation); Twin
-    // Shadows (two an Ambush, 6 sec each), Lasting Clones (11 sec), Mirror Edge (130%), Umbral Sweep (4 others for
-    // 35%), Dance of Shadows (Shadow Dance 2 sec longer, its Shadow Ambushes two); Shadow's Fuel (7 Energy a clone),
-    // Night's Edge (Ambush 40% more), Fading Strike (a clone fading 30 sec off Vanish), Clone's Gift (a clone fading
-    // a Shade), Executioner's Shade (Eviscerate mirrored at 200%).
-    constexpr int32 DEEP_SHADE_MS = 60000, TWIN_CLONE_MS = 6000, LASTING_CLONE_MS = 11000, DANCE_MORE_MS = 2000;
-    constexpr uint8 DEEP_SHADES = 8;
+    // Its options: Deep Shadows (8 Shades, 60 sec), Quick Shades (Backstab 3), Gathering Shades (Hemorrhage 1 more a
+    // clone standing), Shade Surge (every 3rd Backstab: the next Shadow Ambush free), Unseen Blade (Backstab from any
+    // side, for 75 Energy: its client spell's +15 cost on Backstab, FreesBackstab its position; it took Premeditated
+    // Dark's place, the weakest option in every simulation); Twin Shadows (two an Ambush, 6 sec each), Lasting Clones
+    // (11 sec), Mirror Edge (130%), Umbral Sweep (4 others for 35%), Shadow Chorus (a Shadow Ambush with 2 or more
+    // clones standing calls two); Shadow's Fuel (7 Energy a clone), Night's Edge (Ambush 40% more), Fading Strike (a
+    // clone fading 30 sec off Vanish), Clone's Gift (a clone fading a Shade), Executioner's Shade (Backstab mirrored at
+    // 150% on an enemy below 35% health).
+    constexpr int32 DEEP_SHADE_MS = 60000, TWIN_CLONE_MS = 6000, LASTING_CLONE_MS = 11000;
+    constexpr uint8 DEEP_SHADES = 8, SURGE_BACKSTABS = 3, CHORUS_CLONES = 2;
     constexpr int32 FADING_SOONER_MS = 30000;
     constexpr uint8 QUICK_SHADES = 3;
     constexpr std::size_t UMBRAL_TARGETS = UNCAPPED;
-    constexpr float MIRROR_EDGE = 1.3f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 2.0f;
+    constexpr float MIRROR_EDGE = 1.3f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 1.5f;
+    constexpr float EXECUTIONERS_BELOW = 35.0f;
     constexpr uint32 SHADOWS_FUEL_ENERGY = 7;
 
     // The Tempest of Steel's modifiers: slot (0 Gale, 1 Edge, 2 Wind) x 5 + choice.
@@ -2399,9 +2394,9 @@ namespace
     // The Spirit Triad's modifiers: slot (0 Call, 1 Echo, 2 Triad) x 5 + choice.
     enum TriadModifier : uint8
     {
-        MOD_TRIAD_LASTING, MOD_TRIAD_RISING_EARTH, MOD_TRIAD_KINDLED_PALM, MOD_TRIAD_EMBODIED, MOD_TRIAD_CRANES_CALL,
-        MOD_TRIAD_FIERCE, MOD_TRIAD_BURNING, MOD_TRIAD_SPIRIT_FISTS, MOD_TRIAD_RAGING_STORM, MOD_TRIAD_RESONANCE,
-        MOD_TRIAD_GREATER, MOD_TRIAD_HARMONY, MOD_TRIAD_FLOW, MOD_TRIAD_CRANE, MOD_TRIAD_ECHO,
+        MOD_TRIAD_LASTING, MOD_TRIAD_TETHER, MOD_TRIAD_EARTHEN_FISTS, MOD_TRIAD_SUMMONS, MOD_TRIAD_CRANES_CALL,
+        MOD_TRIAD_FIERCE, MOD_TRIAD_BURNING, MOD_TRIAD_RESOUNDING, MOD_TRIAD_RAGING_STORM, MOD_TRIAD_RESONANCE,
+        MOD_TRIAD_GREATER, MOD_TRIAD_HARMONY, MOD_TRIAD_FLOW, MOD_TRIAD_RENEWAL, MOD_TRIAD_ECHO,
     };
 
     // The Spirit Triad's tuning: Fists of Fury calls the Fire spirit, Spinning Crane Kick the Storm spirit, Whirling
@@ -2411,18 +2406,22 @@ namespace
     constexpr int32 SPIRIT_MS = 15000, LASTING_SPIRIT_MS = 20000;
     constexpr int32 SPIRIT_ECHO_PCT = 11;
     constexpr float TRIAD_AP = 0.30f, TRIAD_RANGE = 8.0f;
-    // Its options: Lasting Spirits (20 sec), Rising Earth (Rising Sun Kick calls Earth), Kindled Palm (Tiger Palm
-    // Fire), Spirits Embodied (Storm, Earth, and Fire calls all three: a Triad), Crane's Call (a 5-point Spinning Crane
-    // Kick calls an away spirit, Fire first); Fierce Spirits (echoes 30% more), Burning Spirit (Fire's echoes burn 50%
-    // of them over 6 sec), Spirit Fists (Tiger Palm, Blackout Kick and Rising Sun Kick echoed at half), Raging Storm
+    // Its options: Lasting Spirits (20 sec), Spirit Tether (a call of a spirit already there renews them all), Earthen
+    // Fists (a full Fists of Fury channel calls Earth), Dragon's Summons (Whirling Dragon Punch calls all three: a
+    // Triad; once a minute), Crane's Call (a Spinning Crane Kick strike hitting 3 calls an away spirit, Fire first;
+    // once every 10 sec); Fierce Spirits (echoes 30% more), Burning Spirit (Fire's echoes burn 50% of them over 6 sec),
+    // Resounding Echo (with all three out, each echo strikes 2 other enemies within 8 yards for half), Raging Storm
     // (Storm's echoes double), Earthen Resonance (the AoE strikes 4% more a spirit); Greater Triad (60% more), Triad
-    // Harmony (echoes 50% more for 8 sec), Triad Flow (10 sec off Fists of Fury), Crane Triad (5 combo points), Triad
-    // Echo (again for half 3 sec later).
-    constexpr float FIERCE_SPIRITS = 1.3f, BURNING_SPIRIT_SHARE = 0.5f, SPIRIT_FISTS_SHARE = 0.5f, RAGING_STORM = 2.0f;
+    // Harmony (echoes 50% more for 8 sec), Triad Flow (10 sec off Fists of Fury), Triad Renewal (the spirits renewed;
+    // the next Spinning Crane Kick within 10 sec 50% more), Triad Echo (again for half 3 sec later).
+    constexpr float FIERCE_SPIRITS = 1.3f, BURNING_SPIRIT_SHARE = 0.5f, RAGING_STORM = 2.0f;
+    constexpr float RESOUNDING_SHARE = 0.5f, RESOUNDING_RANGE = 8.0f;
+    constexpr uint8 RESOUNDING_OTHERS = 2, CRANES_CALL_HITS = 3;
     constexpr float RESONANCE_PER_SPIRIT = 0.04f, GREATER_TRIAD = 1.6f, TRIAD_HARMONY = 1.5f, TRIAD_ECHO_SHARE = 0.5f;
+    constexpr float TRIAD_RENEWAL = 1.5f;
     constexpr int32 BURNING_SPIRIT_MS = 6000, TRIAD_HARMONY_MS = 8000, TRIAD_FLOW_SOONER_MS = 10000;
-    constexpr int8 CRANE_TRIAD_POINTS = 5;
-    constexpr uint32 TRIAD_ECHO_MS = 3000;
+    constexpr int32 TRIAD_RENEWAL_MS = 10000;
+    constexpr uint32 TRIAD_ECHO_MS = 3000, DRAGONS_SUMMONS_MS = 60000, CRANES_CALL_MS = 10000;
 
     // The Void Knight's modifiers: slot (0 Edge, 1 Rend, 2 Pain) x 5 + choice.
     enum KnightModifier : uint8
@@ -2537,29 +2536,31 @@ namespace
     // The Soul Harvest's modifiers: slot (0 Harvest, 1 Reaping, 2 Soulbound) x 5 + choice.
     enum HarvestModifier : uint8
     {
-        MOD_BOUNTIFUL_HARVEST, MOD_AGONIZED_SOULS, MOD_SIPHONING_HARVEST, MOD_UNSTABLE_HARVEST, MOD_HAUNTED_HARVEST,
-        MOD_RAVENOUS_REAPING, MOD_SOUL_REND, MOD_FINAL_HARVEST, MOD_HAUNTING_REAP, MOD_SHADOW_REAPING,
+        MOD_BOUNTIFUL_HARVEST, MOD_TWIN_AFFLICTIONS, MOD_SOUL_SIPHON, MOD_UNSTABLE_HARVEST, MOD_WAILING_HARVEST,
+        MOD_RAVENOUS_REAPING, MOD_SOUL_REND, MOD_FINAL_HARVEST, MOD_SOUL_FLOOD, MOD_CORRUPTING_REAP,
         MOD_GATHERED_SOULS, MOD_SOUL_ECHO, MOD_WAILING_SOULS, MOD_TORMENTED_SOULS, MOD_SOUL_TRANCE,
     };
 
     // The Soul Harvest's tuning (79_SoulHarvest.md). Every tick of the Hero's Corruption or Unstable Affliction on
     // any enemy harvests a Soul Fragment (10 at most, on the Hero); each tick of their Drain Soul reaps up to 4: a
     // Soul Reap each on its target, 31% of their Shadow spell power, and 15% of it to the others within 8 yards.
-    // Haunt harvests 2.
-    constexpr uint8 SOULS_MOST = 10, DRAIN_REAP = 4, HAUNT_HARVEST = 2;
+    constexpr uint8 SOULS_MOST = 10, DRAIN_REAP = 4;
     constexpr float SOUL_REAP_POWER = 0.31f, SOUL_REAP_SPLASH = 0.15f, SOUL_REAP_RANGE = 8.0f;
     constexpr std::size_t SOUL_REAP_OTHERS = UNCAPPED;
-    // Its options: Bountiful Harvest (Corruption's ticks 2), Agonized Souls (every other Curse of Agony tick 1),
-    // Siphoning Harvest (Drain Life's ticks 2), Unstable Harvest (Unstable Affliction's ticks 2), Haunted Harvest
-    // (Haunt 5); Ravenous Reaping (30% more), Soul Rend (the others 45%), Final Harvest (twice below 35% health),
-    // Haunting Reap (Haunt reaps them all, 30% more each), Shadow Reaping (Shadow Bolt reaps 2); Gathered Souls (1%
-    // more Shadow damage a Fragment reaped for 12 sec, 10% at most), Soul Echo (again 2 sec on at 35%), Wailing Souls
-    // (every 5th reaped: 30% of spell power to all within 10 yards), Tormented Souls (30% more over 6 sec),
-    // Soul Trance (every 3 reaped: the next Shadow Bolt instant and 50% stronger).
-    constexpr uint8 BOUNTIFUL_HARVEST = 2, SIPHONING_HARVEST = 2, UNSTABLE_HARVEST = 2, HAUNTED_HARVEST = 5;
-    constexpr uint8 SHADOW_REAP = 2, WAILING_EVERY = 5, TRANCE_EVERY = 3;
+    // Its options: Bountiful Harvest (Corruption's ticks 2), Twin Afflictions (a tick on an enemy with both 1 more,
+    // once every 3 sec an enemy), Soul Siphon (Drain Soul's ticks harvest 1 after they reap), Unstable Harvest
+    // (Unstable Affliction's ticks 2), Wailing Harvest (their critical ticks 3); Ravenous Reaping (30% more), Soul
+    // Rend (the others 45%), Final Harvest (twice below 35% health), Soul Flood (holding 10: the next Drain Soul tick
+    // reaps them all, 30% more each), Corrupting Reap (Corruption or Unstable Affliction cast on an enemy reaps 2);
+    // Gathered Souls (1% more Shadow damage a Fragment reaped for 12 sec, 10% at most), Soul Echo (again 2 sec on at
+    // 35%), Wailing Souls (every 5th reaped: 30% of spell power to all within 10 yards), Tormented Souls (30% more
+    // over 6 sec), Soul Trance (every 4 reaped: the next Unstable Affliction within 15 sec instant, its ticks 30%
+    // stronger; its spell modifiers, the client's and the server's).
+    constexpr uint8 BOUNTIFUL_HARVEST = 2, SOUL_SIPHON = 1, UNSTABLE_HARVEST = 2, WAILING_HARVEST = 3;
+    constexpr uint8 CORRUPTING_REAP = 2, WAILING_EVERY = 5, TRANCE_EVERY = 4;
+    constexpr uint32 TWIN_AFFLICTIONS_MS = 3000;
     constexpr float RAVENOUS_MORE = 1.3f, SOUL_REND_SPLASH = 0.45f, FINAL_HARVEST_BELOW = 35.0f;
-    constexpr float FINAL_HARVEST_MORE = 2.0f, HAUNTING_REAP_MORE = 1.3f, GATHERED_PER_SOUL = 1.0f;
+    constexpr float FINAL_HARVEST_MORE = 2.0f, SOUL_FLOOD_MORE = 1.3f, GATHERED_PER_SOUL = 1.0f;
     constexpr float GATHERED_MOST = 10.0f, SOUL_ECHO_SHARE = 0.35f, WAILING_POWER = 0.3f, WAILING_RANGE = 10.0f;
     constexpr float TORMENTED_SHARE = 0.3f;
     constexpr int32 TORMENTED_MS = 6000;
@@ -2569,43 +2570,43 @@ namespace
     // The Fel Barrage's modifiers: slot (0 Glaives, 1 Barrage, 2 Overcharge) x 5 + choice.
     enum BarrageModifier : uint8
     {
-        MOD_LINGERING_GLAIVES, MOD_GLAIVE_LEGION, MOD_RICOCHET_GLAIVES, MOD_DEMONIC_GLAIVES, MOD_VENGEFUL_GLAIVES,
+        MOD_LINGERING_GLAIVES, MOD_GLAIVE_LEGION, MOD_RICOCHET_GLAIVES, MOD_GLAIVE_STORM, MOD_SPLITTING_GLAIVE,
         MOD_FEL_BOMBARDMENT, MOD_SEARING_BOLTS, MOD_FOCUSED_FIRE, MOD_VOLATILE_GLAIVES, MOD_SEARING_GAZE,
-        MOD_LASTING_OVERCHARGE, MOD_CHAOS_GAZE, MOD_BARRAGE_GLAIVES, MOD_FEL_MOMENTUM, MOD_BURNING_GAZE,
+        MOD_LASTING_OVERCHARGE, MOD_CHAOS_GAZE, MOD_GAZE_GLAIVES, MOD_OVERCHARGED_AFTERGLOW, MOD_BURNING_GAZE,
     };
 
     // The Fel Barrage's tuning (80_FelBarrage.md). Throw Glaive's cooldown is 3 sec (6 off its 9), and its glaive
     // stays over its first target as a Fel Glaive for 8 sec (4 at most; a fifth replaces the oldest). Every second
     // each fires a bolt at its enemy: 4.3% of attack power as Shadow (a melee-class strike) and half of it to up to 4
-    // others within 6 yards; 1 Rage a bolt. Eye Beam (and Fel Barrage) overcharges them: a bolt every 0.25 sec while
-    // it lasts, and each renewed.
+    // others within 6 yards; 1 Rage a bolt. Eye Beam overcharges them: a bolt every 0.25 sec while it lasts, and
+    // each renewed.
     constexpr uint8 FEL_GLAIVES_MOST = 4;
     constexpr int32 THROW_CUT_MS = 6000, BOLT_RAGE = 10;       // Rage in tenths
     constexpr uint32 FEL_GLAIVE_MS = 8000, FEL_BOLT_MS = 1000, FEL_OVERCHARGED_MS = 250, FEL_BALL_FALL_MS = 400;
-    constexpr uint32 EYE_BEAM_MS = 2000, FEL_BARRAGE_MS = 3000;
+    constexpr uint32 EYE_BEAM_MS = 2000;
     constexpr float FEL_BOLT_AP = 0.043f, FEL_BURST_SHARE = 0.5f, FEL_BURST_RANGE = 6.0f;
     constexpr std::size_t FEL_BURST_OTHERS = UNCAPPED;
     // Its options: Lingering Glaives (10 sec), Glaive Legion (Throw Glaive 2.5 sec), Ricochet Glaives (the ricochet
-    // target's too, 5 at most), Demonic Glaives (twice as fast in Metamorphosis), Vengeful Glaives (Vengeful Retreat
-    // leaves 2 over the target); Fel Bombardment (the others 75%), Searing Bolts (25% more over 4 sec), Focused Fire
-    // (30% more on an enemy alone), Volatile Glaives (a glaive running out: 15% of attack power within 8 yards),
-    // Searing Gaze (Eye Beam's ticks 8% of attack power more); Lasting Overcharge (2 sec longer), Chaos Gaze (Eye
-    // Beam 20 sec), Barrage Glaives (Fel Barrage throws one at each enemy within 30 yards), Momentum (after Fel
-    // Rush the bolts 30% more for 5 sec), Burning Gaze (Eye Beam's enemies take 20% more from them for 8 sec).
-    constexpr uint8 RICOCHET_GLAIVES_MOST = 5, VENGEFUL_GLAIVES = 2;
-    constexpr uint32 LINGERING_GLAIVE_MS = 10000, DEMONIC_BOLT_MS = 500, LASTING_OVERCHARGE_MS = 2000;
+    // target's too, 5 at most), Glaive Storm (with 4 hanging, a bolt every 0.75 sec), Splitting Glaive (every third
+    // Throw Glaive leaves 2 over its enemy); Fel Bombardment (the others 75%), Searing Bolts (25% more over 4 sec),
+    // Focused Fire (30% more on an enemy alone), Volatile Glaives (a glaive running out: 15% of attack power within 8
+    // yards), Searing Gaze (Eye Beam's ticks 8% of attack power more); Lasting Overcharge (2 sec longer), Chaos Gaze
+    // (Eye Beam 20 sec), Gaze Glaives (Eye Beam hangs one over each enemy it hits, up to the glaive limit),
+    // Overcharged Afterglow (an overcharge ending: the bolts 30% more for 5 sec), Burning Gaze (Eye Beam's enemies
+    // take 20% more from them for 8 sec).
+    constexpr uint8 RICOCHET_GLAIVES_MOST = 5, GLAIVE_STORM_AT = 4, SPLITTING_EVERY = 3;
+    constexpr uint32 LINGERING_GLAIVE_MS = 10000, GLAIVE_STORM_BOLT_MS = 750, LASTING_OVERCHARGE_MS = 2000;
+    constexpr int32 OVERCHARGED_AFTERGLOW_MS = 5000;
     constexpr int32 LEGION_CUT_MS = 6500;
     constexpr float BOMBARDMENT_SHARE = 0.75f, SEARING_BOLTS_SHARE = 0.25f, FOCUSED_FIRE_MORE = 1.3f;
     constexpr float VOLATILE_GLAIVE_AP = 0.15f, VOLATILE_RANGE = 8.0f, SEARING_GAZE_AP = 0.08f;
-    constexpr float FEL_MOMENTUM_MORE = 1.3f;
-    constexpr float BURNING_GAZE_MORE = 1.2f, BARRAGE_GLAIVES_RANGE = 30.0f;
+    constexpr float OVERCHARGED_AFTERGLOW_MORE = 1.3f, BURNING_GAZE_MORE = 1.2f;
     constexpr int32 SEARING_BOLTS_MS = 4000;
-    constexpr std::size_t BARRAGE_GLAIVES = UNCAPPED;
 
     // The Spellblade's modifiers: slot (0 Steel, 1 Spell, 2 Bond) x 5 + choice.
     enum SpellbladeModifier : uint8
     {
-        MOD_CRITICAL_EDGE, MOD_BLADE_FLURRY, MOD_BLINKSTEP, MOD_TEMPERED_STORE, MOD_LINGERING_CHARGE,
+        MOD_CRITICAL_EDGE, MOD_BLADE_FLURRY, MOD_BOUND_RUSH, MOD_TEMPERED_STORE, MOD_LINGERING_CHARGE,
         MOD_STEELCASTER, MOD_SPELL_ECHO, MOD_REBIND, MOD_SPELLCLEAVE, MOD_SPELLWEAVER,
         MOD_BATTLE_TEMPO, MOD_SPELLSURGE, MOD_ELEMENTAL_RHYTHM, MOD_WARDING_STEEL, MOD_SIPHONING_EDGE,
     };
@@ -2629,9 +2630,9 @@ namespace
     constexpr float UNLEASHED_BURST = 2.5f, BLADE_NEAR = 8.0f;
     // Stored power: a Bound Spell that spends stacks (not Unleashed) deals 35% of the blade's power more a stack spent.
     constexpr float STORED_POWER = 0.35f;
-    // The bound school: the Hero's other spells and abilities of the Bound Spell's school (Frostbolt bound: Frost
-    // Strike, Howling Blast, Frost Fever's ticks) deal 25% more; not the Bound Spell, nor the blade's own spells.
-    constexpr float BOUND_SCHOOL_MORE = 1.25f;
+    // The Bound Spell (its hits and ticks) deals 25% more to an enemy the Hero struck in melee in the last 5 sec.
+    constexpr float BOUND_STRUCK_MORE = 1.25f;
+    constexpr uint32 BOUND_STRUCK_MS = 5000;
     constexpr int32 STACK_MS = 500, STEEL_STACK_MS = 750, SPELLBOUND_MS = 20000, BLADE_TAG_MS = 3000;
     constexpr uint32 BIND_OPEN_MS = 60000;
     // Attuned: Fire burns 30% of the strike over 4 sec (3 burns at most), Frost slows 30% for 4 sec, Arcane's
@@ -2648,15 +2649,17 @@ namespace
     constexpr uint8 SPELLCATCH_STACKS = 5, SPELLSTORM_HITS = 3;
     constexpr float SPELLSTORM_MORE = 1.5f, IMAGE_SHARE = 0.25f, SIGIL_REACH = 60.0f;
     // Its options. Steel: Critical Edge (a critical melee ability 2 stacks), Flurry (an auto attack 30%: a stack),
-    // Blinkstep (movement abilities 3), Tempered Store (0.75 sec a stack, 1 at 10 or more), Lingering Charge (40
-    // sec; Unleashed leaves 5). Spell: Steelcaster (a Bound Spell that spends stacks, 100% of the attack power
-    // more), Spell Echo (Unleashed again 1 sec later at 50%), Rebind (Unleashed resets Bind Spell School; another
-    // school bound: 2 stacks), Spellcleave (the Spellstrikes 30% to all within 8 yards), Spellweaver (a Bound
-    // Spell that spends stacks, as if the spell power were 75% more). Both by the cast's own multipliers.
-    // Bond: Battle Tempo (a spend: swings 20% faster for 6 sec), Spellsurge (a stack spent: the Spellstrikes 4%
-    // stronger for 10 sec, 40% at most), Elemental Rhythm (Unleashed in another school than the last: 30% more),
-    // Warding Steel (Unleashed shields 30% of its damage for 10 sec), Siphoning Edge (the Spellstrikes heal 10%).
-    constexpr uint8 CRITICAL_EDGE_STACKS = 2, BLINKSTEP_STACKS = 3, LINGERING_LEFT = 3, REBIND_STACKS = 2;
+    // Bound Rush (the first melee ability landing on a new target 3, once every 15 sec), Tempered Store (0.75 sec a
+    // stack, 1 at 10 or more), Lingering Charge (40 sec; Unleashed leaves 5). Spell: Steelcaster (a Bound Spell that
+    // spends stacks, 100% of the attack power more), Spell Echo (Unleashed again 1 sec later at 50%), Rebind (Unleashed
+    // resets Bind Spell School; another school bound: 2 stacks), Spellcleave (the Spellstrikes 30% to all within 8
+    // yards), Spellweaver (a Bound Spell that spends stacks, as if the spell power were 75% more). Both by the cast's
+    // own multipliers. Bond: Battle Tempo (a spend: swings 20% faster for 6 sec), Spellsurge (a stack spent: the
+    // Spellstrikes 4% stronger for 10 sec, 40% at most), Elemental Rhythm (Unleashed in another school than the last:
+    // 30% more), Warding Steel (Unleashed shields 30% of its damage for 10 sec), Siphoning Edge (the Spellstrikes heal
+    // 10%).
+    constexpr uint8 CRITICAL_EDGE_STACKS = 2, BOUND_RUSH_STACKS = 3, LINGERING_LEFT = 3, REBIND_STACKS = 2;
+    constexpr uint32 BOUND_RUSH_MS = 15000;
     constexpr uint32 FLURRY_CHANCE = 30;
     constexpr int32 TEMPERED_STACK_MS = 1000, TEMPERED_STEEL_MS = 1250, LINGERING_STACKS_MS = 40000;
     constexpr float STEELCASTER_AP = 1.0f, SPELLWEAVER_SP = 0.75f, ECHO_SHARE = 0.5f, SPELLCLEAVE_SHARE = 0.2f;
@@ -2874,7 +2877,7 @@ namespace
     // The Magma Heart's modifiers: slot (0 Overload, 1 Eruption, 2 Pool) x 5 + choice.
     enum MagmaModifier : uint8
     {
-        MOD_MAGMA_OVERCHARGE, MOD_MAGMA_SMOLDERING, MOD_MAGMA_EARTHEN, MOD_MAGMA_THUNDEROUS, MOD_MAGMA_FULGURITE,
+        MOD_MAGMA_OVERCHARGE, MOD_MAGMA_SMOLDERING, MOD_MAGMA_CHAIN_REACTION, MOD_MAGMA_KINDLED, MOD_MAGMA_FULGURITE,
         MOD_MAGMA_VIOLENT, MOD_MAGMA_MOLTEN_CORE, MOD_MAGMA_SURGING, MOD_MAGMA_AFTERSHOCK, MOD_MAGMA_FLOWING,
         MOD_MAGMA_SEARING_POOL, MOD_MAGMA_OBSIDIAN, MOD_MAGMA_SHOCKING, MOD_MAGMA_CONDUCTIVE, MOD_MAGMA_HEARTFIRE,
     };
@@ -2883,69 +2886,72 @@ namespace
     // strike that burns with the Hero's Flame Shock (10 at most, the buff's stacks, 30 sec from the last). Lava Burst
     // on a Flame Shocked enemy erupts: 40% of the Hero's Fire spell power and 18% a Magma to every enemy within 8
     // yards of it (8 at most), the Magma spent, and a Lava Pool there for 8 sec (one: the next moves it): 5% of spell
-    // power a second to every enemy in it (8 yards, 8 at most), and the Hero's Flame Shock on those without it.
+    // power a second to every enemy in it (8 yards, 8 at most), and the Hero's Flame Shock on those without it. Its
+    // opener (OPENER_MAGMA): 3 sec out of combat fill the Heart; not erupted in the first 15 sec of a pull, it is lost.
     constexpr uint8 MAGMA_MOST = 10;
     constexpr float MAGMA_ERUPT_BASE = 0.4f, MAGMA_ERUPT_PER = 0.18f, HEART_RANGE = 8.0f, LAVA_POOL_POWER = 0.05f;
     constexpr int32 MAGMA_MS = 30000;
     constexpr uint32 LAVA_POOL_MS = 8000, LAVA_POOL_TICK_MS = 1000;
     constexpr std::size_t HEART_TARGETS = UNCAPPED;
     // Its options: Overcharge (a critical Chain Lightning or Lightning Bolt 3), Smoldering Core (their Flame Shock's
-    // ticks, 1 a second at most), Earthen Core (Earth Shock on a Flame Shocked enemy 3), Thunderous Heart
-    // (Thunderstorm fills it), Fulgurite (Lightning Bolt 2); Violent Eruption (30% more), Molten Core (60% more to
-    // Lava Burst's target), Surging Magma (the next 2 Chain Lightnings or Lightning Bolts instant), Aftershock (2 sec
-    // later 35% again), Flowing Lava (Lava Burst 3 sec sooner: its marker's own); Searing Pool (twice as hard),
-    // Obsidian Pool (10% more of the Hero's Fire damage taken there), Shocking Pool (their Flame Shock 60% more
-    // there), Conductive Pool (Chain Lightning jumps uncapped while it burns: the buff's own), Heartfire Pool (every 2
-    // sec it burns 2 or more, a Magma).
-    constexpr uint8 OVERCHARGE_MAGMA = 3, EARTHEN_MAGMA = 3, FULGURITE_MAGMA = 2, HEARTFIRE_AT = 2, HEARTFIRE_EVERY = 2;
+    // ticks, 1 a second at most), Chain Reaction (a Chain Lightning striking 3 Flame Shocked enemies 2 more), Kindled
+    // Heart (Flame Shock fills it, once every 45 sec), Fulgurite (Lightning Bolt 2); Violent Eruption (30% more),
+    // Molten Core (60% more to Lava Burst's target), Surging Magma (the next 2 Chain Lightnings or Lightning Bolts
+    // instant), Aftershock (2 sec later 35% again), Flowing Lava (Lava Burst 3 sec sooner: its marker's own); Searing
+    // Pool (twice as hard), Obsidian Pool (10% more of the Hero's Fire damage taken there), Shocking Pool (their Flame
+    // Shock 60% more there), Conductive Pool (Chain Lightning jumps uncapped while it burns: the buff's own), Heartfire
+    // Pool (every 2 sec it burns 2 or more, a Magma).
+    constexpr uint8 OVERCHARGE_MAGMA = 3, FULGURITE_MAGMA = 2, HEARTFIRE_AT = 2, HEARTFIRE_EVERY = 2;
+    constexpr uint8 CHAIN_REACTION_AT = 3, CHAIN_REACTION_MAGMA = 2;
     constexpr float VIOLENT_ERUPTION = 1.3f, MOLTEN_CORE_MORE = 1.6f, MAGMA_AFTERSHOCK_SHARE = 0.35f;
     constexpr float SEARING_POOL_MORE = 2.0f, OBSIDIAN_MORE = 1.1f, SHOCKING_POOL_MORE = 1.6f;
-    constexpr uint32 SMOLDERING_CORE_MS = 1000, MAGMA_AFTERSHOCK_MS = 2000;
+    constexpr uint32 SMOLDERING_CORE_MS = 1000, MAGMA_AFTERSHOCK_MS = 2000, KINDLED_HEART_MS = 45000;
     constexpr int32 OBSIDIAN_MS = 2000;
 
     // The Infernal Legion's modifiers: slot (0 Summoning, 1 Command, 2 Pact) x 5 + choice.
     enum LegionModifier : uint8
     {
-        MOD_LEGION_TWIN, MOD_LEGION_SEARING, MOD_LEGION_REACH, MOD_LEGION_VANGUARD, MOD_LEGION_BRAND,
+        MOD_LEGION_TWIN, MOD_LEGION_BROOD_CALL, MOD_LEGION_REACH, MOD_LEGION_VANGUARD, MOD_LEGION_CULLING,
         MOD_LEGION_VIOLENT, MOD_LEGION_WIDE, MOD_LEGION_HARVEST, MOD_LEGION_RISING, MOD_LEGION_ARRIVAL,
-        MOD_LEGION_PACT, MOD_LEGION_BURNING, MOD_LEGION_CORRUPTED, MOD_LEGION_FRENZIED, MOD_LEGION_EMPOWERED,
+        MOD_LEGION_PACT, MOD_LEGION_BURNING, MOD_LEGION_SEARED_MARK, MOD_LEGION_FRENZIED, MOD_LEGION_FEL_FRENZY,
     };
 
     // The Infernal Legion's tuning (74_InfernalLegion.md). Each Shadow Bolt or Incinerate that hits calls a Wild Imp
     // by its enemy for 15 sec (6 out at most: a new one sends the oldest home); every 2 sec each throws a Fel
     // Firebolt at the Hero's target (its own enemy when they have none) for 11% of their Fire spell power. Soul Fire
     // casts 1 sec faster an imp out (5 at most), and as it lands every imp implodes on its target for 55% of spell
-    // power, 35% of that to every other enemy within 8 yards; the imps gone. Chaos Bolt calls 2; in
-    // Metamorphosis, Shadow Bolt and Incinerate 2.
+    // power, 35% of that to every other enemy within 8 yards; the imps gone.
     constexpr uint32 NPC_WILD_IMP = 913740, NPC_LEGION_FELGUARD = 913741;
-    constexpr uint8 LEGION_MOST = 6, CHAOS_IMPS = 2;
+    constexpr uint8 LEGION_MOST = 6;
     constexpr float FEL_FIREBOLT_POWER = 0.11f, IMPLOSION_POWER = 0.55f, IMPLOSION_SPLASH = 0.35f;
     constexpr float IMPLOSION_RANGE = 8.0f;
     constexpr uint32 WILD_IMP_MS = 15000, FEL_FIREBOLT_MS = 2000;
     constexpr int32 SOUL_FIRE_CUT_MS = 1000, SOUL_FIRE_CUT_MOST = 5;
     constexpr std::size_t IMPLOSION_OTHERS = UNCAPPED;
-    // Its options: Twin Summons (a critical Shadow Bolt or Incinerate 2), Searing Summons (Searing Pain one, once
-    // every 6 sec), Legion's Reach (20 sec, 8 out), Felguard Vanguard (every 4th imp brings a Felguard for 12 sec: its
-    // swing every 2 sec strikes its enemy and the 2 nearest within 5 yards for 22% of spell power), Infernal Brand
-    // (Immolate 2); Violent Implosion (35% more), Wide Implosion (the others 80%), Soul Harvest (Soul Fire 12% more an
-    // imp it implodes), Rising Legion (a fresh imp after it), Felguard's Arrival (5 imploded or more: a Felguard for
-    // 10 sec); Demonic Pact (2% more Fire and Shadow damage an imp out), Burning Legion (40% of a bolt again over 6
-    // sec), Corrupted Legion (25% more on an enemy with their Corruption), Frenzied Imps (every 1.5 sec), Empowered
-    // Legion (Demonic Empowerment calls 3, the legion twice as fast for 6 sec).
-    constexpr uint8 TWIN_IMPS = 2, BRAND_IMPS = 2, REACH_MOST = 8, VANGUARD_EVERY = 4, ARRIVAL_AT = 5;
-    constexpr uint8 EMPOWERED_IMPS = 3;
+    // Its options: Twin Summons (a critical Shadow Bolt or Incinerate 2), Brood Call (every 3rd Shadow Bolt or
+    // Incinerate that hits 1 more), Legion's Reach (20 sec, 8 out), Felguard Vanguard (every 4th imp brings a Felguard
+    // for 12 sec: its swing every 2 sec strikes its enemy and the 2 nearest within 5 yards for 22% of spell power),
+    // Culling Brood (one on an enemy below 35% health 2); Violent Implosion (35% more), Wide Implosion (the others
+    // 80%), Soul Harvest (Soul Fire 12% more an imp it implodes), Rising Legion (a fresh imp after it), Felguard's
+    // Arrival (5 imploded or more: a Felguard for 10 sec); Demonic Pact (2% more Fire and Shadow damage an imp out),
+    // Burning Legion (40% of a bolt again over 6 sec), Seared Mark (Incinerate marks its enemy for 8 sec: the bolts 25%
+    // more on it), Frenzied Imps (every 1.5 sec), Fel Frenzy (the 6th imp out at once: the legion twice as fast for 6
+    // sec, once every 30 sec).
+    constexpr uint8 TWIN_IMPS = 2, CULLING_IMPS = 2, REACH_MOST = 8, VANGUARD_EVERY = 4, ARRIVAL_AT = 5;
+    constexpr uint8 BROOD_CALL_EVERY = 3, FEL_FRENZY_AT = 6;
+    constexpr float CULLING_BELOW_PCT = 35.0f;
     constexpr float FELGUARD_POWER = 0.22f, FELGUARD_CLEAVE_RANGE = 5.0f, VIOLENT_IMPLOSION = 1.35f;
     constexpr float WIDE_IMPLOSION = 0.8f, SOUL_HARVEST_PER = 0.12f, BURNING_LEGION_SHARE = 0.4f;
-    constexpr float CORRUPTED_LEGION = 1.25f, EMPOWERED_FASTER = 2.0f;
-    constexpr int32 DEMONIC_PACT_PER = 2, BURNING_LEGION_MS = 6000, EMPOWERED_LEGION_MS = 6000;
-    constexpr uint32 SEARING_SUMMONS_MS = 6000, REACH_IMP_MS = 20000, VANGUARD_MS = 12000, ARRIVAL_MS = 10000;
+    constexpr float SEARED_MARK_MORE = 1.25f, EMPOWERED_FASTER = 2.0f;
+    constexpr int32 DEMONIC_PACT_PER = 2, BURNING_LEGION_MS = 6000, EMPOWERED_LEGION_MS = 6000, SEARED_MARK_MS = 8000;
+    constexpr uint32 FEL_FRENZY_MS = 30000, REACH_IMP_MS = 20000, VANGUARD_MS = 12000, ARRIVAL_MS = 10000;
     constexpr uint32 FELGUARD_SWING_MS = 2000, FRENZIED_BOLT_MS = 1500;
     constexpr std::size_t FELGUARD_CLEAVE = UNCAPPED;
 
     // The Penitent Flame's modifiers: slot (0 Fervor, 1 Absolution, 2 Radiance) x 5 + choice.
     enum PenitentModifier : uint8
     {
-        MOD_PENITENT_ZEALOUS, MOD_PENITENT_DEEP, MOD_PENITENT_MIND, MOD_PENITENT_PAIN, MOD_PENITENT_KINDLING,
+        MOD_PENITENT_ZEALOUS, MOD_PENITENT_DEEP, MOD_PENITENT_LITANY, MOD_PENITENT_CONSUMING, MOD_PENITENT_KINDLING,
         MOD_PENITENT_WRATH, MOD_PENITENT_SPREADING, MOD_PENITENT_LINGERING, MOD_PENITENT_CENSER, MOD_PENITENT_LASHING,
         MOD_PENITENT_SEARING, MOD_PENITENT_SMOLDERING, MOD_PENITENT_SACRED, MOD_PENITENT_SURGING, MOD_PENITENT_MARTYR,
     };
@@ -2961,14 +2967,15 @@ namespace
     constexpr int32 PENITENT_MS = 12000;
     constexpr uint32 PENITENT_BURN_MS = 1000;
     constexpr std::size_t ABSOLVE_OTHERS = UNCAPPED;
-    // Its options: Zealous Fire (a critical Smite 2), Deep Penitence (8), Mind's Fervor (Mind Blast 2), Painful
-    // Penitence (a Shadow Word: Pain tick there 1), Sacred Kindling (Holy Fire's burn there, one every 2 sec); Wrath
+    // Its options: Zealous Fire (a critical Smite 2), Deep Penitence (8), Penitent's Litany (a Penance channel there
+    // run to its end 2), Consuming Flame (a critical burn 1), Sacred Kindling (Holy Fire's burn there, one every 2
+    // sec); Wrath
     // of the Light (35% more to it), Spreading Penance (the others 60%), Lingering Zeal (2 kept), Kindled Censer (Holy
     // Fire 4 sec sooner: its marker's own), Lashing Penance (Penance's end there absolves it at 50%, the Fervor kept);
     // Searing Brand (50% hotter), Smoldering Penance (35% of the absolution again over 6 sec on each struck), Sacred
     // Fire (Smite and Holy Fire 20% more there), Surging Flame (a critical Smite there: the next instant), Martyr's
     // Mark (an absolution's enemy takes 10% more of their Holy damage for 10 sec).
-    constexpr uint8 ZEALOUS_FERVOR = 2, DEEP_FERVOR_MOST = 8, MIND_FERVOR = 2, LINGERING_FERVOR = 2;
+    constexpr uint8 ZEALOUS_FERVOR = 2, DEEP_FERVOR_MOST = 8, LITANY_FERVOR = 2, LINGERING_FERVOR = 2;
     constexpr float WRATH_OF_THE_LIGHT = 1.35f, SPREADING_PENANCE = 0.6f, LASHING_PENANCE = 0.5f;
     constexpr float SEARING_BRAND = 1.5f, SMOLDERING_PENANCE_SHARE = 0.35f, SACRED_FIRE = 1.2f, MARTYRS_MORE = 1.1f;
     constexpr int32 SMOLDERING_PENANCE_MS = 6000, MARTYRS_MARK_MS = 10000;
@@ -4696,20 +4703,16 @@ namespace
         if (rune == RUNE_VENOMWEAVER)
             switch (modifier)
             {
-                case MOD_VENOM_SHIVVED: return { { SPELL_SHIV } };
                 case MOD_VENOM_HUNGERING: return { { SPELL_HUNGER_FOR_BLOOD } };
-                case MOD_VENOM_COLD: return { { SPELL_COLD_BLOOD } };
                 default: return {};
             }
         if (rune == RUNE_NIGHTMANTLE)
             switch (modifier)
             {
-                case MOD_NIGHT_BLEEDING: return { { SPELL_RUPTURE } };
-                case MOD_NIGHT_STEPPING: return { { SPELL_SHADOWSTEP } };
-                case MOD_NIGHT_DANCE: return { { SPELL_SHADOW_DANCE } };
                 case MOD_NIGHT_FADING: return { { SPELL_VANISH } };
-                case MOD_NIGHT_QUICK: case MOD_NIGHT_UNSEEN: return { { SPELL_BACKSTAB } };
-                case MOD_NIGHT_EXECUTIONER: return { { SPELL_EVISCERATE } };
+                case MOD_NIGHT_QUICK: case MOD_NIGHT_SURGE: case MOD_NIGHT_UNSEEN: case MOD_NIGHT_EXECUTIONER:
+                    return { { SPELL_BACKSTAB } };
+                case MOD_NIGHT_GATHERING: return { { SPELL_HEMORRHAGE } };
                 default: return {};
             }
         if (rune == RUNE_TEMPEST_OF_STEEL)
@@ -4791,16 +4794,6 @@ namespace
                 case MOD_DEATHLY_SILENCE: return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
             }
-        if (rune == RUNE_SPIRIT_TRIAD)
-            switch (modifier)
-            {
-                case MOD_TRIAD_RISING_EARTH: return { { SPELL_RISING_SUN_KICK } };
-                case MOD_TRIAD_KINDLED_PALM: return { { SPELL_TIGER_PALM } };
-                case MOD_TRIAD_EMBODIED: return { { SPELL_STORM_EARTH_AND_FIRE } };
-                case MOD_TRIAD_SPIRIT_FISTS:
-                    return { { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK, SPELL_RISING_SUN_KICK } };
-                default: return {};
-            }
         if (rune == RUNE_VOID_KNIGHT)
             switch (modifier)
             {
@@ -4825,53 +4818,27 @@ namespace
         if (rune == RUNE_MAGMA_HEART)
             switch (modifier)
             {
-                case MOD_MAGMA_EARTHEN: return { { TankRunes::SPELL_EARTH_SHOCK } };
-                case MOD_MAGMA_THUNDEROUS: return { { SPELL_THUNDERSTORM } };
-                case MOD_MAGMA_CONDUCTIVE: return { { SPELL_CHAIN_LIGHTNING } };
+                case MOD_MAGMA_CHAIN_REACTION: case MOD_MAGMA_CONDUCTIVE: return { { SPELL_CHAIN_LIGHTNING } };
                 case MOD_MAGMA_FULGURITE: return { { SPELL_LIGHTNING_BOLT } };
                 default: return {};
             }
         if (rune == RUNE_INFERNAL_LEGION)
             switch (modifier)
             {
-                case MOD_LEGION_SEARING: return { { TankRunes::SPELL_SEARING_PAIN } };
-                case MOD_LEGION_BRAND: return { { SPELL_IMMOLATE } };
-                case MOD_LEGION_CORRUPTED: return { { SPELL_CORRUPTION } };
-                case MOD_LEGION_EMPOWERED: return { { SPELL_DEMONIC_EMPOWERMENT } };
+                case MOD_LEGION_SEARED_MARK: return { { SPELL_INCINERATE } };
                 default: return {};
             }
         if (rune == RUNE_PENITENT_FLAME)
             switch (modifier)
             {
-                case MOD_PENITENT_MIND: return { { SPELL_MIND_BLAST } };
-                case MOD_PENITENT_PAIN: return { { SPELL_SHADOW_WORD_PAIN } };
-                case MOD_PENITENT_LASHING: return { { SPELL_PENANCE } };
+                case MOD_PENITENT_LITANY: case MOD_PENITENT_LASHING: return { { SPELL_PENANCE } };
                 default: return {};
             }
         if (rune == RUNE_SOUL_HARVEST)
             switch (modifier)
             {
-                case MOD_AGONIZED_SOULS: return { { SPELL_CURSE_OF_AGONY } };
-                case MOD_SIPHONING_HARVEST: return { { TankRunes::SPELL_DRAIN_LIFE } };
-                case MOD_UNSTABLE_HARVEST: return { { SPELL_UNSTABLE_AFFLICTION } };
-                case MOD_HAUNTED_HARVEST: case MOD_HAUNTING_REAP: return { { SPELL_HAUNT } };
-                case MOD_SHADOW_REAPING: case MOD_SOUL_TRANCE: return { { SPELL_SHADOW_BOLT } };
-                default: return {};
-            }
-        if (rune == RUNE_FEL_BARRAGE)
-            switch (modifier)
-            {
-                case MOD_DEMONIC_GLAIVES: return { { SPELL_METAMORPHOSIS_DH } };
-                case MOD_VENGEFUL_GLAIVES: return { { SPELL_VENGEFUL_RETREAT } };
-                case MOD_BARRAGE_GLAIVES: return { { SPELL_FEL_BARRAGE } };
-                case MOD_FEL_MOMENTUM: return { { SPELL_FEL_RUSH } };
-                default: return {};
-            }
-        if (rune == RUNE_SPELLBLADE)
-            switch (modifier)
-            {
-                case MOD_BLINKSTEP:
-                    return { { SPELL_BLINK, SPELL_CHARGE, SPELL_INTERCEPT, SPELL_SHADOWSTEP, SPELL_FEL_RUSH } };
+                case MOD_TWIN_AFFLICTIONS: case MOD_UNSTABLE_HARVEST: case MOD_SOUL_TRANCE:
+                    return { { SPELL_UNSTABLE_AFFLICTION } };
                 default: return {};
             }
         if (rune == RUNE_EXORCIST)
@@ -5443,7 +5410,8 @@ namespace
             uint32 Until = 0;
         };
         std::vector<Clone> NightClones;
-        bool NightFreeAmbush = false;               // Stepping Shades: the next Shadow Ambush costs no Shades
+        bool NightFreeAmbush = false;               // Shade Surge: the next Shadow Ambush costs no Shades
+        uint8 NightBackstabs = 0;                   // Shade Surge's count
         // The Tempest of Steel: its Steel Cyclones (oldest first): their ends, next cuts (game ms), whips and what
         // Gathering Storm has grown; Storm Rage's second and the Rage it has given in it.
         struct Cyclone
@@ -5488,6 +5456,10 @@ namespace
         bool VerdictSealing = false;
         // The Rising Dragon: the last Windwalker strike (a first rank); Serpent's Wake's spin (game ms).
         uint32 DragonLast = 0, SerpentUntil = 0;
+        // The Spirit Triad: Dragon's Summons' and Crane's Call's last (game ms); a Spinning Crane Kick under Triad
+        // Renewal (its channel's strikes 50% more).
+        uint32 TriadSummonsAt = 0, TriadCraneAt = 0;
+        bool TriadRenewedSpin = false;
         // The Void Knight: its Vampiric Touch's and Devouring Plague's ticks (Vampiric Edge's, Devouring Edge's count).
         uint8 KnightTouchTicks = 0, KnightPlagueTicks = 0;
 
@@ -5532,27 +5504,28 @@ namespace
         float Radiance = 0.0f;
         uint32 PresenceTimer = 0;
         uint8 SeraphLook = 0;
-        // The Magma Heart: the Lava Pool (its spot, map, end, second, seconds burnt), Smoldering Core's last Magma
-        // (game ms; the Magma itself is its buff's stacks).
+        // The Magma Heart: the Lava Pool (its spot, map, end, second, seconds burnt), Smoldering Core's and Kindled
+        // Heart's last Magma (game ms; the Magma itself is its buff's stacks).
         Position PoolAt;
-        uint32 PoolUntil = 0, PoolMap = 0, PoolTimer = 0, PoolTicks = 0, SmolderAt = 0;
+        uint32 PoolUntil = 0, PoolMap = 0, PoolTimer = 0, PoolTicks = 0, SmolderAt = 0, KindledAt = 0;
         // The Infernal Legion: the Wild Imps out (oldest first) and the Felguards, each with its enemy, its end and its
-        // next blow (game ms); the imps called (Felguard Vanguard's count), Searing Summons' last, Empowered Legion's
-        // end.
+        // next blow (game ms); the imps called (Felguard Vanguard's count), the bolts landed (Brood Call's count), Fel
+        // Frenzy's end and its last.
         struct LegionDemon
         {
             ObjectGuid Body, Enemy;
             uint32 Until = 0, NextAt = 0;
         };
         std::vector<LegionDemon> LegionImps, LegionGuards;
-        uint32 LegionCalled = 0, SearingSummonAt = 0, EmpoweredUntil = 0;
+        uint32 LegionCalled = 0, LegionBolts = 0, EmpoweredUntil = 0, FelFrenzyAt = 0;
         // The Penitent Flame: its enemy, its Fervor, the burn's timer, Sacred Kindling's last (game ms).
         ObjectGuid PenitentHost;
         uint8 Fervor = 0;
         uint32 PenitentTimer = 0, KindlingAt = 0;
         // The Soul Harvest: the Fragments reaped (Wailing Souls' and Soul Trance's count); those held are the stacks
-        // of the Hero's Soul Fragments.
+        // of the Hero's Soul Fragments. Twin Afflictions' last harvest on each enemy (game ms).
         uint32 SoulsReaped = 0;
+        std::unordered_map<ObjectGuid, uint32> TwinHarvestAt;
         // The Fel Barrage: the Fel Glaives (each its enemy and its end, game ms; oldest first), the bolts' clock, the
         // overcharge's end.
         struct FelGlaive
@@ -5562,11 +5535,16 @@ namespace
         };
         std::vector<FelGlaive> FelGlaives;
         uint32 FelClock = 0, FelOverchargeUntil = 0;
+        // Splitting Glaive's count of Throw Glaives; the enemies the Eye Beam under way hung a glaive over (Gaze
+        // Glaives).
+        uint8 FelThrows = 0;
+        std::set<ObjectGuid> GazeGlaived;
         // The Spellblade: the Bound Spell (its first rank) and its school, read from the Hero's settings once; Bind
         // Spell School's window open until (game ms); the cast-time and cost modifiers on the Bound Spell
         // (BladeMods); the stacks they were last made for; the melee ability last counted (its cast, its hits:
         // Spellstorm); the spend waiting for its damage (BladeTag); Spellsurge's share and end; the last Unleashed's
-        // school (Elemental Rhythm); the Sigil-bound enemies.
+        // school (Elemental Rhythm); the Sigil-bound enemies; the enemies last struck in melee (game ms: the Bound
+        // Spell's 25%); the last melee ability's enemy and Bound Rush's last (game ms).
         struct BladeTag
         {
             std::vector<uint32> Firsts;             // the spell's first rank and what it triggers
@@ -5588,6 +5566,9 @@ namespace
         uint32 BladeSurgeUntil = 0, BladeSyncTimer = 0;
         uint8 BladeLastSchool = BLADE_NONE;
         std::vector<ObjectGuid> SigilBound;
+        std::unordered_map<ObjectGuid, uint32> BladeStruckAt;
+        ObjectGuid BladeLastVictim;
+        uint32 BladeRushAt = 0;
         // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), the Consecration's burn on it (its end,
         // the second's timer, Sanctified Consecration's), Zealous Exorcism's casts left.
         Position HallowedAt;
@@ -5838,12 +5819,13 @@ namespace
     // hallows with full Sanctity. Infernal Legion: 4 more Wild Imps. Hollow Congregation: Mind Flay calls 3 echoes.
     // Deathcaller: 5 Wraiths. Elune's Guardian: the first Starfire calls 3 owls. Hungering Rift: Shadow Bolt opens a
     // Rift (no Corruption needed) that lashes at once. Thousand Whispers: the first Whisper lands 8. Astral
-    // Convergence: the first Starfire collides without Sunlight. Soul Harvest: Fragments refill out of combat.
+    // Convergence: the first Starfire collides without Sunlight. Soul Harvest: Fragments refill out of combat. Magma
+    // Heart: the Heart fills to 10 Magma (lost if the first eruption is not in the window).
     enum OpenerFlag : uint16
     {
         OPENER_FLAME = 0x001, OPENER_HALLOW = 0x002, OPENER_LEGION = 0x004, OPENER_ECHOES = 0x008,
         OPENER_WRAITHS = 0x010, OPENER_OWLS = 0x020, OPENER_RIFT = 0x040, OPENER_WHISPERS = 0x080,
-        OPENER_COLLISION = 0x100, OPENER_ALL = 0x1FF
+        OPENER_COLLISION = 0x100, OPENER_MAGMA = 0x200, OPENER_ALL = 0x3FF
     };
     constexpr uint32 OPENER_REST_MS = 3000, OPENER_WINDOW_MS = 15000, OPENER_OWL_SPACING_MS = 300;
     constexpr uint8 OPENER_IMPS = 4;
@@ -11982,6 +11964,7 @@ namespace
     void ClearSoulHarvest(Player* player)
     {
         StateOf(player).SoulsReaped = 0;
+        StateOf(player).TwinHarvestAt.clear();
         for (uint32 spell : { SPELL_HARVESTED_SOULS, SPELL_GATHERED_SOULS, SPELL_SOUL_TRANCE })
             player->RemoveAurasDueToSpell(spell);
     }
@@ -11998,7 +11981,7 @@ namespace
         Trace(player, Acore::StringFormat("Soul Harvest: {} Fragment(s), {} held", now - held, now));
     }
 
-    // Up to most Fragments reaped into the target (more: Haunting Reap's 30%): a Soul Reap each, 31% of the Hero's
+    // Up to most Fragments reaped into the target (more: Soul Flood's 30%): a Soul Reap each, 31% of the Hero's
     // Shadow spell power, 15% of it (Soul Rend 45%) to the others within 8 yards; then the Soulbound options.
     void ReapSouls(Player* player, Unit* target, uint8 most, float more = 1.0f)
     {
@@ -12063,8 +12046,9 @@ namespace
     }
 
     // A tick of the Hero's damage over time with the Soul Harvest (its first rank): Corruption and Unstable
-    // Affliction harvest (Curse of Agony and Drain Life with their options), Drain Soul reaps. Done just after the
-    // tick (not inside the enemy's aura update).
+    // Affliction harvest (Twin Afflictions and Wailing Harvest with their options), Drain Soul reaps (Soul Flood, Soul
+    // Siphon). Done just after the tick (not inside the enemy's aura update). The tick's own crit is rolled after this
+    // hook: Wailing Harvest rolls the aura's crit chance itself.
     void HarvestTick(Player* player, Unit* target, uint32 firstRank)
     {
         uint8 harvest = 0;
@@ -12072,21 +12056,27 @@ namespace
         switch (firstRank)
         {
             case SPELL_CORRUPTION:
-                harvest = HasHarvestMarker(player, MOD_BOUNTIFUL_HARVEST) ? BOUNTIFUL_HARVEST : 1;
-                break;
             case SPELL_UNSTABLE_AFFLICTION:
-                harvest = HasHarvestMarker(player, MOD_UNSTABLE_HARVEST) ? UNSTABLE_HARVEST : 1;
+            {
+                bool corruption = firstRank == SPELL_CORRUPTION;
+                harvest = corruption ? (HasHarvestMarker(player, MOD_BOUNTIFUL_HARVEST) ? BOUNTIFUL_HARVEST : 1)
+                    : (HasHarvestMarker(player, MOD_UNSTABLE_HARVEST) ? UNSTABLE_HARVEST : 1);
+                if (HasHarvestMarker(player, MOD_WAILING_HARVEST))
+                    if (AuraEffect* dot = RankedEffect(target, firstRank, player->GetGUID());
+                        dot && roll_chance_f(dot->GetCritChance()))
+                        harvest = std::max(harvest, WAILING_HARVEST);
+                uint32 other = corruption ? SPELL_UNSTABLE_AFFLICTION : SPELL_CORRUPTION;
+                if (HasHarvestMarker(player, MOD_TWIN_AFFLICTIONS) && RankedEffect(target, other, player->GetGUID()))
+                {
+                    uint32& at = StateOf(player).TwinHarvestAt[target->GetGUID()];
+                    if (!at || Now() - at >= TWIN_AFFLICTIONS_MS)
+                    {
+                        at = Now();
+                        ++harvest;
+                    }
+                }
                 break;
-            case SPELL_CURSE_OF_AGONY:
-                if (HasHarvestMarker(player, MOD_AGONIZED_SOULS))
-                    if (AuraEffect* agony = RankedEffect(target, SPELL_CURSE_OF_AGONY, player->GetGUID());
-                        agony && agony->GetTickNumber() % 2 == 0)
-                        harvest = 1;
-                break;
-            case TankRunes::SPELL_DRAIN_LIFE:
-                if (HasHarvestMarker(player, MOD_SIPHONING_HARVEST))
-                    harvest = SIPHONING_HARVEST;
-                break;
+            }
             case SPELL_DRAIN_SOUL:
                 reap = true;
                 break;
@@ -12105,9 +12095,29 @@ namespace
                 return;
             if (harvest)
                 HarvestSouls(player, unit, harvest);
-            if (reap && Hostile(player, unit))     // a tick that killed it: reaped about it still
-                ReapSouls(player, unit, DRAIN_REAP);
+            if (!reap)
+                return;
+            if (Hostile(player, unit))     // a tick that killed it: reaped about it still
+            {
+                if (HasHarvestMarker(player, MOD_SOUL_FLOOD) && HeldSouls(player) >= SOULS_MOST)
+                    ReapSouls(player, unit, SOULS_MOST, SOUL_FLOOD_MORE);
+                else
+                    ReapSouls(player, unit, DRAIN_REAP);
+            }
+            if (HasHarvestMarker(player, MOD_SOUL_SIPHON))
+                HarvestSouls(player, unit, SOUL_SIPHON);
         }, 1ms);
+    }
+
+    // Corrupting Reap: the Hero's Corruption or Unstable Affliction cast on an enemy reaps up to 2 Fragments on it.
+    void HarvestCast(Player* player, Spell* spell)
+    {
+        uint32 first = spell->GetSpellInfo()->GetFirstRankSpell()->Id;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if ((first != SPELL_CORRUPTION && first != SPELL_UNSTABLE_AFFLICTION) || !target || target == player
+            || !HasHarvestMarker(player, MOD_CORRUPTING_REAP) || !player->IsValidAttackTarget(target))
+            return;
+        ReapSouls(player, target, CORRUPTING_REAP);
     }
 
     // ---- The Fel Barrage ---------------------------------------------------------------------------------------
@@ -12152,6 +12162,8 @@ namespace
                 unit->RemoveAurasDueToSpell(SPELL_FEL_GLAIVE, player->GetGUID());
         state.FelClock = 0;
         state.FelOverchargeUntil = 0;
+        state.FelThrows = 0;
+        state.GazeGlaived.clear();
         for (uint32 spell : { SPELL_FEL_MOMENTUM, SPELL_FEL_OVERCHARGE })
             player->RemoveAurasDueToSpell(spell);
     }
@@ -12172,7 +12184,7 @@ namespace
         Trace(player, Acore::StringFormat("Fel Glaive over {}, {} hanging", host->GetName(), state.FelGlaives.size()));
     }
 
-    // Eye Beam's or Fel Barrage's overcharge: a bolt every 0.25 sec for ms, every glaive renewed.
+    // Eye Beam's overcharge: a bolt every 0.25 sec for ms, every glaive renewed.
     void FelOvercharge(Player* player, uint32 ms)
     {
         State& state = StateOf(player);
@@ -12191,15 +12203,15 @@ namespace
     }
 
     // A glaive's bolt: its fel ball falls on the enemy, then 4.3% of attack power as Shadow to it (Focused Fire 30%
-    // more if alone) and half (Fel Bombardment 75%) to the others within 6 yards; Momentum and Burning Gaze
-    // raise it, Searing Bolts burns its enemy; a Rage.
+    // more if alone) and half (Fel Bombardment 75%) to the others within 6 yards; Overcharged Afterglow and Burning
+    // Gaze raise it, Searing Bolts burns its enemy; a Rage.
     void FelBolt(Player* player, Unit* host)
     {
         host->CastSpell(host->GetPositionX(), host->GetPositionY(), host->GetPositionZ(), SPELL_FEL_BARRAGE_BALL, true);
         float bolt = player->GetTotalAttackPowerValue(BASE_ATTACK) * FEL_BOLT_AP
             * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
         if (player->HasAura(SPELL_FEL_MOMENTUM))
-            bolt *= FEL_MOMENTUM_MORE;
+            bolt *= OVERCHARGED_AFTERGLOW_MORE;
         std::vector<ObjectGuid> others;
         for (Unit* enemy : EnemiesAround(player, host, FEL_BURST_RANGE))
             if (enemy != host && others.size() < FEL_BURST_OTHERS)
@@ -12231,8 +12243,9 @@ namespace
         }, Milliseconds(FEL_BALL_FALL_MS));
     }
 
-    // The glaives' clock: a bolt from each every second (overcharged every 0.25 sec, Demonic Glaives' 0.5 in
-    // Metamorphosis); glaives run out or go with their enemy (Volatile Glaives' burst either way, about its body).
+    // The glaives' clock: a bolt from each every second (overcharged every 0.25 sec, Glaive Storm's 0.75 with 4
+    // hanging); glaives run out or go with their enemy (Volatile Glaives' burst either way, about its body). An
+    // overcharge ending: Overcharged Afterglow.
     void FelGlaiveTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -12242,11 +12255,17 @@ namespace
             return;
         }
         uint32 now = Now();
+        if (state.FelOverchargeUntil && now >= state.FelOverchargeUntil)
+        {
+            state.FelOverchargeUntil = 0;
+            if (HasBarrageMarker(player, MOD_OVERCHARGED_AFTERGLOW))
+                Lasting(player, player, SPELL_FEL_MOMENTUM, OVERCHARGED_AFTERGLOW_MS);
+        }
         uint32 period = FEL_BOLT_MS;
         if (now < state.FelOverchargeUntil)
             period = FEL_OVERCHARGED_MS;
-        else if (HasBarrageMarker(player, MOD_DEMONIC_GLAIVES) && player->HasAura(SPELL_METAMORPHOSIS_DH))
-            period = DEMONIC_BOLT_MS;
+        else if (HasBarrageMarker(player, MOD_GLAIVE_STORM) && state.FelGlaives.size() >= GLAIVE_STORM_AT)
+            period = GLAIVE_STORM_BOLT_MS;
         state.FelClock += diff;
         if (state.FelClock < period)
             return;
@@ -12654,13 +12673,18 @@ namespace
         }
     }
 
-    // A melee hit of the Hero's that landed (the rune aura's proc): a Spellstrike of the Bound Spell's school,
-    // Attuned's effect, Spellcleave, Siphoning Edge; a melee ability's stack (Critical Edge 2 on a crit, Attuned
-    // Arcane 1 more; a spin's third enemy 1 more), an auto attack's with Flurry. cast only tells one cast's hits
-    // from the next (never read).
+    // A melee hit of the Hero's that landed (the rune aura's proc): the enemy struck (the Bound Spell's 25%); a
+    // Spellstrike of the Bound Spell's school, Attuned's effect, Spellcleave, Siphoning Edge; a melee ability's stack
+    // (Critical Edge 2 on a crit, Attuned Arcane 1 more; a spin's third enemy 1 more; Bound Rush 3 on a new target),
+    // an auto attack's with Flurry. cast only tells one cast's hits from the next (never read).
     void BladeSwing(Player* player, Unit* victim, bool crit, uint32 ability, bool triggered, Spell const* cast)
     {
         State& state = StateOf(player);
+        uint32 now = Now();
+        if (state.BladeStruckAt.size() > 32)
+            for (auto itr = state.BladeStruckAt.begin(); itr != state.BladeStruckAt.end();)
+                itr = now - itr->second > BOUND_STRUCK_MS ? state.BladeStruckAt.erase(itr) : std::next(itr);
+        state.BladeStruckAt[victim->GetGUID()] = now;
         LoadBound(player);
         uint8 school = state.BladeSchool;
         if (school == BLADE_NONE)
@@ -12702,6 +12726,13 @@ namespace
                 add = crit && HasSpellbladeMarker(player, MOD_CRITICAL_EDGE) ? CRITICAL_EDGE_STACKS : 1;
                 if (crit && school == BLADE_ARCANE && stacks >= BLADE_ATTUNED)
                     ++add;
+                if (state.BladeLastVictim != victim->GetGUID() && HasSpellbladeMarker(player, MOD_BOUND_RUSH)
+                    && (!state.BladeRushAt || now - state.BladeRushAt >= BOUND_RUSH_MS))
+                {
+                    state.BladeRushAt = now;
+                    add += BOUND_RUSH_STACKS;
+                }
+                state.BladeLastVictim = victim->GetGUID();
             }
             else if (++state.BladeHits == SPELLSTORM_HITS && storm)
                 add = 1;
@@ -12770,20 +12801,22 @@ namespace
         return spellId == SPELL_BLADE_BURN || spellId == SPELL_BLADE_BURN_TICK;
     }
 
-    // The bound school: a hit (or a tick) of another of the Hero's spells of the Bound Spell's school, 25% more.
-    void BoundSchoolHit(Player* player, float& damage, SpellInfo const* info)
+    // The Bound Spell's hit (or tick) on an enemy the Hero struck in melee in the last 5 sec: 25% more.
+    void BoundStruckHit(Player* player, Unit* target, float& damage, SpellInfo const* info)
     {
         LoadBound(player);
         State const& state = StateOf(player);
-        if (state.BladeSchool == BLADE_NONE || !(info->GetSchoolMask() & BladeMask(state.BladeSchool))
-            || BladeOwnDamage(info->Id))
+        if (state.BladeSchool == BLADE_NONE || BladeOwnDamage(info->Id))
+            return;
+        auto struck = state.BladeStruckAt.find(target->GetGUID());
+        if (struck == state.BladeStruckAt.end() || Now() - struck->second > BOUND_STRUCK_MS)
             return;
         SpellInfo const* bound = sSpellMgr->GetSpellInfo(state.BladeSpell);
         if (!bound)
             return;
         std::vector<uint32> const firsts = DamageFirsts(bound);
-        if (std::find(firsts.begin(), firsts.end(), info->GetFirstRankSpell()->Id) == firsts.end())
-            damage *= BOUND_SCHOOL_MORE;
+        if (std::find(firsts.begin(), firsts.end(), info->GetFirstRankSpell()->Id) != firsts.end())
+            damage *= BOUND_STRUCK_MORE;
     }
 
     // A hit (or a tick) of the Hero's spells: the Bound Spell's spend raises it, and its first one lands the rest.
@@ -12919,7 +12952,7 @@ namespace
     }
 
     // A spell of the Hero's as it goes off, with the rune: the Bound Spell's spend; an interrupt that stops a cast
-    // (Spellcatch); a movement ability with Blinkstep.
+    // (Spellcatch).
     void BladeSpellCast(Player* player, Spell* spell)
     {
         SpellInfo const* info = spell->GetSpellInfo();
@@ -12946,10 +12979,6 @@ namespace
                 }
                 break;
             }
-            case SPELL_BLINK: case SPELL_CHARGE: case SPELL_INTERCEPT: case SPELL_SHADOWSTEP: case SPELL_FEL_RUSH:
-                if (HasSpellbladeMarker(player, MOD_BLINKSTEP))
-                    AddBladeStacks(player, BLINKSTEP_STACKS);
-                break;
             default:
                 break;
         }
@@ -14087,6 +14116,7 @@ namespace
         float main = each * (HasMagmaMarker(player, MOD_MAGMA_MOLTEN_CORE) ? MOLTEN_CORE_MORE : 1.0f);
         MagmaBurst(player, host, SPELL_MAGMA_ERUPTION, main, each);
         player->RemoveAurasDueToSpell(SPELL_MAGMA);
+        TakeOpener(player, OPENER_MAGMA);           // the opener's Magma used
         state.PoolAt = host->GetPosition();
         state.PoolMap = player->GetMapId();
         state.PoolUntil = Now() + LAVA_POOL_MS;
@@ -14146,10 +14176,11 @@ namespace
     }
 
     // A spell of the Hero's landing with the Magma Heart (its first rank; crit: a critical hit): Chain Lightning and
-    // Lightning Bolt on a Flame Shocked enemy a Magma (Overcharge's crit 2 more, Fulgurite's Lightning Bolt 2), Earthen
-    // Core's Earth Shock 3, Lava Burst there the eruption. shocked: the enemy wore the Hero's Flame Shock as the spell
-    // struck (one that killed it: gone with it, and the hit still counts).
-    void MagmaHit(Player* player, Unit* target, uint32 firstRank, bool crit, bool shocked)
+    // Lightning Bolt on a Flame Shocked enemy a Magma (Overcharge's crit 2 more, Fulgurite's Lightning Bolt 2, Chain
+    // Reaction's third Flame Shocked enemy of a Chain Lightning 2 more: shockedHits, the cast's count), Lava Burst
+    // there the eruption. shocked: the enemy wore the Hero's Flame Shock as the spell struck (one that killed it: gone
+    // with it, and the hit still counts).
+    void MagmaHit(Player* player, Unit* target, uint32 firstRank, bool crit, bool shocked, uint8& shockedHits)
     {
         switch (firstRank)
         {
@@ -14162,13 +14193,12 @@ namespace
                     ? FULGURITE_MAGMA : 1;
                 if (crit && HasMagmaMarker(player, MOD_MAGMA_OVERCHARGE))
                     magma += OVERCHARGE_MAGMA - 1;
+                if (firstRank == SPELL_CHAIN_LIGHTNING && ++shockedHits == CHAIN_REACTION_AT
+                    && HasMagmaMarker(player, MOD_MAGMA_CHAIN_REACTION))
+                    magma += CHAIN_REACTION_MAGMA;
                 AddMagma(player, magma);
                 break;
             }
-            case TankRunes::SPELL_EARTH_SHOCK:
-                if (shocked && HasMagmaMarker(player, MOD_MAGMA_EARTHEN))
-                    AddMagma(player, EARTHEN_MAGMA);
-                break;
             case SPELL_LAVA_BURST:
                 if (shocked)
                     MagmaErupt(player, target);
@@ -14178,12 +14208,15 @@ namespace
         }
     }
 
-    // A cast of the Hero's: Elemental Mastery, and Thunderous Heart's Thunderstorm, fill the Heart.
-    void MagmaCast(Player* player, uint32 firstRank)
+    // Kindled Heart: Flame Shock landing fills the Heart (once every 45 sec).
+    void MagmaKindle(Player* player)
     {
-        if (firstRank == SPELL_ELEMENTAL_MASTERY
-            || (firstRank == SPELL_THUNDERSTORM && HasMagmaMarker(player, MOD_MAGMA_THUNDEROUS)))
-            AddMagma(player, MAGMA_MOST);
+        State& state = StateOf(player);
+        if (!HasMagmaMarker(player, MOD_MAGMA_KINDLED)
+            || (state.KindledAt && Now() - state.KindledAt < KINDLED_HEART_MS))
+            return;
+        state.KindledAt = Now();
+        AddMagma(player, MAGMA_MOST);
     }
 
     // ---- The Infernal Legion -----------------------------------------------------------------------------------
@@ -14297,6 +14330,15 @@ namespace
             state.LegionImps.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, Now() + 500 });
             if (HasLegionMarker(player, MOD_LEGION_VANGUARD) && ++state.LegionCalled % VANGUARD_EVERY == 0)
                 CallFelguard(player, enemy, VANGUARD_MS);
+            // Fel Frenzy: the 6th imp out at once, the legion twice as fast for 6 sec (once every 30 sec).
+            if (state.LegionImps.size() == FEL_FRENZY_AT && HasLegionMarker(player, MOD_LEGION_FEL_FRENZY)
+                && (!state.FelFrenzyAt || Now() - state.FelFrenzyAt >= FEL_FRENZY_MS))
+            {
+                state.FelFrenzyAt = Now();
+                state.EmpoweredUntil = Now() + EMPOWERED_LEGION_MS;
+                Renew(player, SPELL_EMPOWERED_LEGION);
+                Trace(player, "Fel Frenzy");
+            }
         }
         ShowLegion(player);
         Trace(player, Acore::StringFormat("Wild Imps: {}", state.LegionImps.size()));
@@ -14312,14 +14354,14 @@ namespace
         return Valid(player, own) ? own : nullptr;
     }
 
-    // A blow's pace: Empowered Legion's 6 sec twice as fast.
+    // A blow's pace: Fel Frenzy's 6 sec twice as fast.
     uint32 LegionPace(Player* player, uint32 ms)
     {
         return StateOf(player).EmpoweredUntil > Now() ? uint32(float(ms) / EMPOWERED_FASTER) : ms;
     }
 
     // The legion's blows: each imp's Fel Firebolt every 2 sec (Frenzied Imps 1.5), 11% of Fire spell power
-    // (Corrupted Legion 25% more on an enemy with their Corruption; Burning Legion 40% of it again over 6 sec); each
+    // (Seared Mark 25% more on an enemy wearing the mark; Burning Legion 40% of it again over 6 sec); each
     // Felguard's swing every 2 sec on its enemy and the 2 nearest within 5 yards (22%). A demon whose time is up, or
     // with nothing to strike, goes home.
     void LegionTick(Player* player)
@@ -14346,9 +14388,9 @@ namespace
             if (now >= itr->NextAt)
             {
                 float bolt = power * FEL_FIREBOLT_POWER;
-                if (HasLegionMarker(player, MOD_LEGION_CORRUPTED)
-                    && target->GetAuraOfRankedSpell(SPELL_CORRUPTION, player->GetGUID()))
-                    bolt *= CORRUPTED_LEGION;
+                if (HasLegionMarker(player, MOD_LEGION_SEARED_MARK)
+                    && target->HasAura(SPELL_SEARED_MARK, player->GetGUID()))
+                    bolt *= SEARED_MARK_MORE;
                 body->SetFacingToObject(target);
                 body->CastSpell(target, SPELL_FEL_FIREBOLT_LOOK, true);
                 Strike(player, target, SPELL_FEL_FIREBOLT, bolt);
@@ -14444,26 +14486,20 @@ namespace
             case SPELL_SHADOW_BOLT:
             case SPELL_INCINERATE:
             {
-                uint8 count = player->HasAura(SPELL_METAMORPHOSIS_WARLOCK) ? 2 : 1;
+                // Culling Brood: 2 on an enemy below 35% health; Twin Summons: a crit 1 more; Brood Call: every 3rd
+                // bolt 1 more. Seared Mark: Incinerate marks its enemy.
+                uint8 count = HasLegionMarker(player, MOD_LEGION_CULLING) && target->HealthBelowPct(CULLING_BELOW_PCT)
+                    ? CULLING_IMPS : 1;
                 if (crit && HasLegionMarker(player, MOD_LEGION_TWIN))
                     count += TWIN_IMPS - 1;
+                if (HasLegionMarker(player, MOD_LEGION_BROOD_CALL) && ++state.LegionBolts % BROOD_CALL_EVERY == 0)
+                    ++count;
+                if (firstRank == SPELL_INCINERATE && HasLegionMarker(player, MOD_LEGION_SEARED_MARK)
+                    && target->IsAlive())
+                    Lasting(player, target, SPELL_SEARED_MARK, SEARED_MARK_MS);
                 CallImps(player, target, count);
                 break;
             }
-            case SPELL_CHAOS_BOLT:
-                CallImps(player, target, CHAOS_IMPS);
-                break;
-            case TankRunes::SPELL_SEARING_PAIN:
-                if (HasLegionMarker(player, MOD_LEGION_SEARING) && Ready(state.SearingSummonAt, SEARING_SUMMONS_MS))
-                {
-                    state.SearingSummonAt = Now();
-                    CallImps(player, target, 1);
-                }
-                break;
-            case SPELL_IMMOLATE:
-                if (HasLegionMarker(player, MOD_LEGION_BRAND))
-                    CallImps(player, target, BRAND_IMPS);
-                break;
             case SPELL_SOUL_FIRE:
                 // Its target fallen to it: the imps implode about it while another enemy is there (else kept).
                 if (target->IsAlive() || !EnemiesAround(player, target, IMPLOSION_RANGE).empty())
@@ -14472,19 +14508,6 @@ namespace
             default:
                 break;
         }
-    }
-
-    // A cast of the Hero's: Empowered Legion's Demonic Empowerment (3 imps at their target, the legion twice as fast
-    // for 6 sec).
-    void LegionCast(Player* player, uint32 firstRank)
-    {
-        if (firstRank != SPELL_DEMONIC_EMPOWERMENT || !HasLegionMarker(player, MOD_LEGION_EMPOWERED))
-            return;
-        State& state = StateOf(player);
-        state.EmpoweredUntil = Now() + EMPOWERED_LEGION_MS;
-        Renew(player, SPELL_EMPOWERED_LEGION);
-        if (Unit* target = LegionTarget(player, ObjectGuid::Empty))
-            CallImps(player, target, EMPOWERED_IMPS);
     }
 
     // ---- The Penitent Flame ------------------------------------------------------------------------------------
@@ -14578,8 +14601,24 @@ namespace
         Trace(player, Acore::StringFormat("Absolution: {} Fervor, {:.0f}", fervor, main));
     }
 
-    // The Flame's burn every second: 4% of Holy spell power and 4% a Fervor (Searing Brand 50% hotter); the Flame
-    // gone with its debuff.
+    bool HitCrit(Spell* spell, Unit* target);
+
+    // A rune's hit on the target, as Strike: whether it struck critically.
+    bool StrikeCrit(Player* player, Unit* target, uint32 spellId, float amount)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        if (!info || !target->IsAlive())
+            return false;
+        Spell* spell = new Spell(player, info, TRIGGERED_FULL_MASK);
+        spell->SetSpellValue(SPELLVALUE_BASE_POINT0, std::max<int32>(1, int32(amount)));
+        SpellCastTargets targets;
+        targets.SetUnitTarget(target);
+        // Cast at once (triggered, instant); the spell is freed by its event later, its targets read still.
+        return spell->prepare(&targets) == SPELL_CAST_OK && HitCrit(spell, target);
+    }
+
+    // The Flame's burn every second: 4% of Holy spell power and 4% a Fervor (Searing Brand 50% hotter; Consuming
+    // Flame: a critical burn a Fervor); the Flame gone with its debuff.
     void PenitentTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -14596,12 +14635,13 @@ namespace
             * (PENITENT_BURN + PENITENT_BURN_PER * float(state.Fervor));
         if (HasPenitentMarker(player, MOD_PENITENT_SEARING))
             burn *= SEARING_BRAND;
-        Strike(player, host, SPELL_PENITENT_BURN, burn);
+        if (StrikeCrit(player, host, SPELL_PENITENT_BURN, burn) && HasPenitentMarker(player, MOD_PENITENT_CONSUMING))
+            AddFervor(player, host, 1, false);
     }
 
     // A spell of the Hero's landing with the Penitent Flame (its first rank; crit: a critical hit): Holy Fire absolves
     // the Penitent enemy and lights the Flame (moves it); on the Penitent enemy Smite a Fervor (Zealous Fire's crit 2;
-    // Surging Flame's crit the next Smite instant), Mind's Fervor's Mind Blast 2, a Penance bolt 1.
+    // Surging Flame's crit the next Smite instant), a Penance bolt 1.
     void PenitentHit(Player* player, Unit* target, uint32 firstRank, bool crit)
     {
         if (firstRank == SPELL_HOLY_FIRE)
@@ -14630,10 +14670,6 @@ namespace
                 if (crit && HasPenitentMarker(player, MOD_PENITENT_SURGING))
                     Renew(player, SPELL_SURGING_FLAME);
                 break;
-            case SPELL_MIND_BLAST:
-                if (HasPenitentMarker(player, MOD_PENITENT_MIND))
-                    AddFervor(player, target, MIND_FERVOR, false);
-                break;
             case SPELL_PENANCE_BOLT:
                 AddFervor(player, target, 1, false);
                 break;
@@ -14642,11 +14678,15 @@ namespace
         }
     }
 
-    // Penance's channel on the Penitent enemy run to its end: Lashing Penance absolves it at half, its Fervor kept.
+    // Penance's channel on the Penitent enemy run to its end: Penitent's Litany 2 Fervor, then Lashing Penance
+    // absolves it at half, its Fervor kept.
     void PenanceEnded(Player* player, Unit* target)
     {
-        if (player->HasAura(SPELL_RUNE_PENITENT_FLAME) && HasPenitentMarker(player, MOD_PENITENT_LASHING)
-            && PenitentOf(player) == target)
+        if (!player->HasAura(SPELL_RUNE_PENITENT_FLAME) || PenitentOf(player) != target)
+            return;
+        if (HasPenitentMarker(player, MOD_PENITENT_LITANY))
+            AddFervor(player, target, LITANY_FERVOR, false);
+        if (HasPenitentMarker(player, MOD_PENITENT_LASHING))
             Absolve(player, target, LASHING_PENANCE, true);
     }
 
@@ -15413,13 +15453,11 @@ namespace
                 && InLavaPool(player, target))
                 damage = uint32(float(damage) * OBSIDIAN_MORE);
         }
-        // The Penitent Flame: Painful Penitence's Fervor from Shadow Word: Pain, Sacred Kindling's from Holy Fire's
-        // burn (once every 2 sec), Sacred Fire's 20% more Holy Fire there; Martyr's Mark's 10% more Holy.
+        // The Penitent Flame: Sacred Kindling's Fervor from Holy Fire's burn (once every 2 sec), Sacred Fire's 20% more
+        // Holy Fire there; Martyr's Mark's 10% more Holy.
         if (player->HasAura(SPELL_RUNE_PENITENT_FLAME) && PenitentOf(player) == target)
         {
             State& state = StateOf(player);
-            if (first == SPELL_SHADOW_WORD_PAIN && HasPenitentMarker(player, MOD_PENITENT_PAIN))
-                AddFervor(player, target, 1, false);
             if (first == SPELL_HOLY_FIRE && HasPenitentMarker(player, MOD_PENITENT_KINDLING)
                 && Ready(state.KindlingAt, SACRED_KINDLING_MS))
             {
@@ -16128,7 +16166,12 @@ namespace
         {
             state.OpenerTimer = 0;
             if (state.Primed && (state.OpenerCombatMs += diff) >= OPENER_WINDOW_MS)
+            {
+                // The Magma Heart's opener not erupted in time: its Magma lost.
+                if ((state.Primed & OPENER_MAGMA) && player->HasAura(SPELL_RUNE_MAGMA_HEART))
+                    player->RemoveAurasDueToSpell(SPELL_MAGMA);
                 state.Primed = 0;
+            }
             return;
         }
         state.OpenerCombatMs = 0;
@@ -16145,6 +16188,8 @@ namespace
         state.Primed = OPENER_ALL;
         if (player->HasAura(SPELL_RUNE_SOUL_HARVEST))
             SetHeroStacks(player, player, SPELL_HARVESTED_SOULS, SOULS_MOST);
+        if (player->HasAura(SPELL_RUNE_MAGMA_HEART))
+            AddMagma(player, MAGMA_MOST);
     }
 
     // Frozen Field: each second for 6 sec, every enemy within 8 yards of where the full crown struck takes 6% of
@@ -20186,8 +20231,9 @@ namespace
     }
 
     // Envenom's hit: its target's Toxin Burst (31% of attack power a Toxin as Nature, 3 Energy back a Toxin), every
-    // other enemy's within 8 yards at 10% (Spreading Venom 25%), the cloud, the options.
-    void ToxinBurst(Player* player, Unit* target, bool cold)
+    // other enemy's within 8 yards at 10% (Spreading Venom 25%), the cloud, the options. dosed: 5 Deadly Poison doses
+    // on the target as Envenom began (10% more).
+    void ToxinBurst(Player* player, Unit* target, bool dosed)
     {
         ObjectGuid me = player->GetGUID();
         uint8 toxin = ToxinOn(player, target);
@@ -20196,14 +20242,12 @@ namespace
             more *= LETHAL_DOSE;
         if (HasVenomMarker(player, MOD_VENOM_HUNGERING) && player->HasAura(SPELL_ASSASSINS_EDGE))
             more *= HUNGERING_VENOM;
-        if (cold && HasVenomMarker(player, MOD_VENOM_COLD))
-            more *= COLD_VENOM;
         float per = AttackPower(player) * VENOM_BURST_AP * more;
         if (toxin)
         {
             float amount = per * float(toxin);
-            if (target->GetAuraOfRankedSpell(SPELL_RUPTURE, me))
-                amount *= VENOM_RUPTURE;
+            if (dosed)
+                amount *= VENOM_DOSED;
             Strike(player, target, SPELL_TOXIN_BURST, amount);  // Cruel Venom reads the Toxin as it lands
             target->RemoveAurasDueToSpell(SPELL_TOXIN, me);
             uint32 energy = HasVenomMarker(player, MOD_VENOM_RUSH) ? VENOM_RUSH_ENERGY : VENOM_BURST_ENERGY;
@@ -20237,12 +20281,15 @@ namespace
             }
             VenomAdd(player, enemy, jump);
         }
-        if (HasVenomMarker(player, MOD_VENOM_COLD))
-            Sooner(player, SPELL_COLD_BLOOD, COLD_VENOM_SOONER_MS);
+        if (HasVenomMarker(player, MOD_VENOM_CYCLE))
+        {
+            Sooner(player, SPELL_POISON_BOMB, CYCLE_BOMB_SOONER_MS);
+            Sooner(player, SPELL_LETHAL_DOSAGE, CYCLE_DOSAGE_SOONER_MS);
+        }
         if (HasVenomMarker(player, MOD_VENOM_BLADES))
             Lasting(player, player, SPELL_ENVENOMED_BLADES, ENVENOMED_BLADES_MS);
         VenomCloud(player, target);
-        Trace(player, Acore::StringFormat("Toxin Burst: {} Toxin{}", toxin, cold ? " (Cold Blood)" : ""));
+        Trace(player, Acore::StringFormat("Toxin Burst: {} Toxin", toxin));
     }
 
     // The best rank of a poison for the Hero's level (0: none yet).
@@ -20340,10 +20387,16 @@ namespace
         }
     }
 
-    // Lethal Dosage: its target's Toxin doubled (12 at most), the Hero's Deadly Poison there at 5 doses (laid, the best
-    // rank they know for their level, if it was not).
+    // Lethal Dosage: its target's Toxin doubled (12 at most; Concentrated Dose: 3 more first, and 15 sec off its
+    // cooldown), the Hero's Deadly Poison there at 5 doses (laid, the best rank they know for their level, if it was
+    // not).
     void LethalDosage(Player* player, Unit* target)
     {
+        if (HasVenomMarker(player, MOD_VENOM_CONCENTRATED))
+        {
+            VenomAdd(player, target, CONCENTRATED_TOXIN);
+            Sooner(player, SPELL_LETHAL_DOSAGE, CONCENTRATED_SOONER_MS);
+        }
         uint8 toxin = ToxinOn(player, target);
         VenomAdd(player, target, toxin);
         Aura* deadly = target->GetAuraOfRankedSpell(SPELL_DEADLY_POISON, player->GetGUID());
@@ -20495,26 +20548,6 @@ namespace
         if (two)
             count = std::max<uint8>(count, 2);
         NightCall(player, target, count, ms, dealt);
-    }
-
-    // Shadowstep: 2 Shades (Stepping Shades: the next Shadow Ambush free too), and the clones step with the Hero to its
-    // target.
-    void NightStep(Player* player, Unit* target)
-    {
-        if (HasNightMarker(player, MOD_NIGHT_STEPPING))
-            StateOf(player).NightFreeAmbush = true;
-        NightGather(player, SHADOWSTEP_SHADES);
-        if (!target)
-            return;
-        for (State::Clone& clone : StateOf(player).NightClones)
-            if (Creature* body = ObjectAccessor::GetCreature(*player, clone.Body))
-            {
-                float angle = frand(0.0f, 2.0f * float(M_PI));
-                body->NearTeleportTo(target->GetPositionX() + CLONE_BEHIND * std::cos(angle),
-                    target->GetPositionY() + CLONE_BEHIND * std::sin(angle), target->GetPositionZ(),
-                    angle + float(M_PI));
-                clone.Enemy = target->GetGUID();
-            }
     }
 
     // The clones' time (the update loop): those gone fade.
@@ -20754,6 +20787,7 @@ namespace
             Dismiss(player, clone.Body);
         state.NightClones.clear();
         state.NightFreeAmbush = false;
+        state.NightBackstabs = 0;
         player->RemoveAurasDueToSpell(SPELL_NIGHTMANTLE);
         player->RemoveAurasDueToSpell(SPELL_SHADE);
     }
@@ -20774,18 +20808,17 @@ namespace
         return best;
     }
 
-    // Shadow Ambush's cost: none in Stealth, Vanish or Shadow Dance, or after Stepping Shades' Shadowstep; else 3
-    // Shades.
+    // Shadow Ambush's cost: none in Stealth or Vanish, or after Shade Surge's third Backstab; else 3 Shades.
     bool NightAmbushFree(Player* player)
     {
-        return player->HasStealthAura() || player->HasAura(SPELL_SHADOW_DANCE) || StateOf(player).NightFreeAmbush;
+        return player->HasStealthAura() || StateOf(player).NightFreeAmbush;
     }
 
     // Set while a Shadow Ambush's Ambush lands: it calls two clones.
     thread_local bool nightTwoClones = false;
 
     // Shadow Ambush: the Hero's own Ambush on the target (counted as theirs: the rune's hooks, Night's Edge), out of
-    // stealth. Two clones from Stealth or Vanish, or in Shadow Dance with Dance of Shadows.
+    // stealth. Two clones from Stealth or Vanish, or with 2 clones standing with Shadow Chorus.
     void ShadowAmbush(Player* player, Unit* target)
     {
         uint32 ambush = BestAmbush(player);
@@ -20793,8 +20826,8 @@ namespace
             return;
         State& state = StateOf(player);
         bool stealthed = player->HasStealthAura();
-        bool danced = player->HasAura(SPELL_SHADOW_DANCE);
-        bool two = stealthed || (danced && HasNightMarker(player, MOD_NIGHT_DANCE));
+        bool two = stealthed
+            || (HasNightMarker(player, MOD_NIGHT_CHORUS) && state.NightClones.size() >= CHORUS_CLONES);
         if (!NightAmbushFree(player))
         {
             uint8 shades = uint8(StacksOf(player, player, SPELL_SHADE));
@@ -20804,7 +20837,7 @@ namespace
             else
                 player->RemoveAurasDueToSpell(SPELL_SHADE);
         }
-        else if (!stealthed && !danced)
+        else if (!stealthed)
             state.NightFreeAmbush = false;
         nightTwoClones = two;
         LegendaryRunes::CountHitAs(ambush, SPELL_AMBUSH);
@@ -21917,11 +21950,10 @@ namespace
         return Marked(unit, SPELL_TRIAD_MODIFIER_FIRST, modifier);
     }
 
-    // A spirit at the Monk's side: its own, or (Earth, Fire) Storm, Earth, and Fire's spirits out.
+    // A spirit at the Monk's side.
     bool SpiritOut(Player* player, uint32 spirit)
     {
-        return player->HasAura(spirit)
-            || (spirit != SPELL_STORM_SPIRIT && player->HasAura(SPELL_STORM_EARTH_AND_FIRE));
+        return player->HasAura(spirit);
     }
 
     uint8 SpiritsOut(Player* player)
@@ -21930,6 +21962,20 @@ namespace
         for (uint32 spirit : { SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT })
             out += SpiritOut(player, spirit) ? 1 : 0;
         return out;
+    }
+
+    int32 SpiritMs(Player* player)
+    {
+        return HasTriadMarker(player, MOD_TRIAD_LASTING) ? LASTING_SPIRIT_MS : SPIRIT_MS;
+    }
+
+    // Every spirit at the Monk's side back to its full time (Spirit Tether, Triad Renewal).
+    void RenewSpirits(Player* player)
+    {
+        int32 ms = SpiritMs(player);
+        for (uint32 spirit : { SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT })
+            if (SpiritOut(player, spirit))
+                Lasting(player, player, spirit, ms);
     }
 
     // The three together: a burst on every enemy within 8 yards of the Monk (share: Triad Echo's half).
@@ -21951,9 +21997,12 @@ namespace
             Lasting(player, player, SPELL_TRIAD_HARMONY, TRIAD_HARMONY_MS);
         if (HasTriadMarker(player, MOD_TRIAD_FLOW))
             Sooner(player, SPELL_FISTS_OF_FURY, TRIAD_FLOW_SOONER_MS);
-        if (HasTriadMarker(player, MOD_TRIAD_CRANE))
-            if (Unit* victim = player->GetVictim() ? player->GetVictim() : player->GetSelectedUnit())
-                player->AddComboPoints(victim, CRANE_TRIAD_POINTS);
+        // Triad Renewal: the spirits back to full time; the next Spinning Crane Kick within 10 sec 50% more.
+        if (HasTriadMarker(player, MOD_TRIAD_RENEWAL))
+        {
+            RenewSpirits(player);
+            Lasting(player, player, SPELL_TRIAD_RENEWAL, TRIAD_RENEWAL_MS);
+        }
         if (HasTriadMarker(player, MOD_TRIAD_ECHO))
         {
             ObjectGuid guid = player->GetGUID();
@@ -21966,30 +22015,40 @@ namespace
         Trace(player, "Triad");
     }
 
-    // Spirits called to the Monk's side (renewed if there). One that was away bringing the third: the Triad.
+    // Spirits called to the Monk's side (renewed if there). One that was away bringing the third: the Triad. Spirit
+    // Tether: a call of a spirit already there renews every spirit at the Monk's side.
     void TriadCall(Player* player, std::initializer_list<uint32> spirits)
     {
-        int32 ms = HasTriadMarker(player, MOD_TRIAD_LASTING) ? LASTING_SPIRIT_MS : SPIRIT_MS;
-        bool arrived = false;
+        int32 ms = SpiritMs(player);
+        bool arrived = false, renewed = false;
         for (uint32 spirit : spirits)
         {
-            arrived |= !SpiritOut(player, spirit);
+            bool out = SpiritOut(player, spirit);
+            arrived |= !out;
+            renewed |= out;
             Lasting(player, player, spirit, ms);
         }
+        if (renewed && HasTriadMarker(player, MOD_TRIAD_TETHER))
+            RenewSpirits(player);
         Trace(player, Acore::StringFormat("Spirits at your side: {}", SpiritsOut(player)));
         if (arrived && SpiritsOut(player) == 3)
             TriadBurst(player);
     }
 
-    // A hit of the Monk's AoE strikes (Spirit Fists: their single-target strikes too, half) echoed by each spirit at
-    // their side, on the same enemy: a share of the hit as dealt.
-    void TriadEcho(Player* player, Unit* target, float damage, bool aoe)
+    // A hit of the Monk's AoE strikes echoed by each spirit at their side, on the same enemy: a share of the hit as
+    // dealt. Resounding Echo: with all three out, each echo also strikes up to 2 other enemies near it for half.
+    void TriadEcho(Player* player, Unit* target, float damage)
     {
-        float share = float(SPIRIT_ECHO_PCT) / 100.0f * (aoe ? 1.0f : SPIRIT_FISTS_SHARE);
+        float share = float(SPIRIT_ECHO_PCT) / 100.0f;
         if (HasTriadMarker(player, MOD_TRIAD_FIERCE))
             share *= FIERCE_SPIRITS;
         if (player->HasAura(SPELL_TRIAD_HARMONY))
             share *= TRIAD_HARMONY;
+        std::vector<Unit*> others;
+        if (HasTriadMarker(player, MOD_TRIAD_RESOUNDING) && SpiritsOut(player) == 3)
+            for (Unit* enemy : EnemiesAround(player, target, RESOUNDING_RANGE))
+                if (enemy != target && others.size() < RESOUNDING_OTHERS)
+                    others.push_back(enemy);
         struct Echo
         {
             uint32 Spirit, Strike;
@@ -22006,6 +22065,9 @@ namespace
             Strike(player, target, echo.Strike, amount);
             if (echo.Spirit == SPELL_FIRE_SPIRIT && HasTriadMarker(player, MOD_TRIAD_BURNING) && target->IsAlive())
                 AddDot(player, target, SPELL_BURNING_SPIRIT, amount * BURNING_SPIRIT_SHARE, BURNING_SPIRIT_MS);
+            for (Unit* other : others)
+                if (Valid(player, other))
+                    Strike(player, other, echo.Strike, amount * RESOUNDING_SHARE);
         }
     }
 
@@ -22015,46 +22077,63 @@ namespace
             || spellId == SPELL_WHIRLING_DRAGON_STRIKE;
     }
 
-    // A cast of the Monk's (AfterCast, an original one): the spirits it calls.
-    void TriadCast(Player* player, uint32 first)
+    // The channel's last tick (its aura all but run out): the channel ran its full length.
+    bool LastChannelTick(Player* player, uint32 channel)
     {
+        Aura* aura = player->GetAura(channel, player->GetGUID());
+        AuraEffect const* effect = aura ? aura->GetEffect(EFFECT_0) : nullptr;
+        return effect && effect->GetAmplitude() > 0 && aura->GetDuration() <= effect->GetAmplitude() / 2;
+    }
+
+    // A Spinning Crane Kick strike that hit its third enemy (Crane's Call, once every 10 sec): one spirit that is away
+    // called, the Fire spirit first, else the Earth spirit.
+    void TriadCraneCall(Player* player)
+    {
+        uint32 away = !SpiritOut(player, SPELL_FIRE_SPIRIT) ? uint32(SPELL_FIRE_SPIRIT)
+            : !SpiritOut(player, SPELL_EARTH_SPIRIT) ? uint32(SPELL_EARTH_SPIRIT) : 0;
+        State& state = StateOf(player);
+        if (!away || (state.TriadCraneAt && Now() - state.TriadCraneAt < CRANES_CALL_MS))
+            return;
+        state.TriadCraneAt = Now();
+        TriadCall(player, { away });
+    }
+
+    // A cast of the Monk's (AfterCast): the spirits it calls. Original: one the Monk cast (else a triggered strike).
+    void TriadCast(Player* player, uint32 first, bool original)
+    {
+        State& state = StateOf(player);
+        if (!original)
+        {
+            // Earthen Fists: a Fists of Fury channel run to its last strike calls the Earth spirit.
+            if (first == SPELL_FISTS_OF_FURY_STRIKE && HasTriadMarker(player, MOD_TRIAD_EARTHEN_FISTS)
+                && LastChannelTick(player, SPELL_FISTS_OF_FURY))
+                TriadCall(player, { SPELL_EARTH_SPIRIT });
+            return;
+        }
         switch (first)
         {
             case SPELL_FISTS_OF_FURY:
                 TriadCall(player, { SPELL_FIRE_SPIRIT });
                 break;
             case SPELL_WHIRLING_DRAGON_PUNCH:
-                TriadCall(player, { SPELL_EARTH_SPIRIT });
-                break;
-            case SPELL_SPINNING_CRANE_KICK:
-            {
-                AuraEffect const* points = player->GetAuraEffect(SPELL_SPINNING_CRANE_KICK, EFFECT_0);
-                bool full = points && points->GetAmount() >= 5;
-                uint32 away = !SpiritOut(player, SPELL_FIRE_SPIRIT) ? uint32(SPELL_FIRE_SPIRIT)
-                    : !SpiritOut(player, SPELL_EARTH_SPIRIT) ? uint32(SPELL_EARTH_SPIRIT) : 0;
-                if (full && away && HasTriadMarker(player, MOD_TRIAD_CRANES_CALL))
-                    TriadCall(player, { SPELL_STORM_SPIRIT, away });
-                else
-                    TriadCall(player, { SPELL_STORM_SPIRIT });
-                break;
-            }
-            case SPELL_RISING_SUN_KICK:
-                if (HasTriadMarker(player, MOD_TRIAD_RISING_EARTH))
-                    TriadCall(player, { SPELL_EARTH_SPIRIT });
-                break;
-            case SPELL_TIGER_PALM:
-                if (HasTriadMarker(player, MOD_TRIAD_KINDLED_PALM))
-                    TriadCall(player, { SPELL_FIRE_SPIRIT });
-                break;
-            case SPELL_STORM_EARTH_AND_FIRE:
-                // Spirits Embodied: all three called at once, and the Triad.
-                if (HasTriadMarker(player, MOD_TRIAD_EMBODIED))
+                // Dragon's Summons: all three called at once, and the Triad (once a minute).
+                if (HasTriadMarker(player, MOD_TRIAD_SUMMONS)
+                    && (!state.TriadSummonsAt || Now() - state.TriadSummonsAt >= DRAGONS_SUMMONS_MS))
                 {
-                    int32 ms = HasTriadMarker(player, MOD_TRIAD_LASTING) ? LASTING_SPIRIT_MS : SPIRIT_MS;
+                    state.TriadSummonsAt = Now();
+                    int32 ms = SpiritMs(player);
                     for (uint32 spirit : { SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT })
                         Lasting(player, player, spirit, ms);
                     TriadBurst(player);
                 }
+                else
+                    TriadCall(player, { SPELL_EARTH_SPIRIT });
+                break;
+            case SPELL_SPINNING_CRANE_KICK:
+                // Triad Renewal: this spin takes the empowerment (before its own call can set off a new Triad).
+                state.TriadRenewedSpin = player->HasAura(SPELL_TRIAD_RENEWAL);
+                player->RemoveAurasDueToSpell(SPELL_TRIAD_RENEWAL);
+                TriadCall(player, { SPELL_STORM_SPIRIT });
                 break;
             default:
                 break;
@@ -22245,13 +22324,14 @@ namespace
     struct StrikerSpell
     {
         bool Crescendo = false, Dragon = false, Spent = false, Carved = false;
-        bool Cold = false;                          // the Venomweaver: Envenom under Cold Blood
+        bool Dosed = false;                         // the Venomweaver: Envenom begun on 5 Deadly Poison doses
         bool Stealthed = false;                     // the Nightmantle: Ambush begun in Stealth or Vanish
         bool Whipped = false;                       // the Tempest of Steel: the cast has whipped the cyclones
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
         uint8 Stormed = 0;                          // the Radiant Blade: the enemies a Divine Storm struck, their hits
         float Storm = 0.0f;
         uint8 Spun = 0;                             // the Crane's Teachings: the enemies a spin struck
+        uint8 TriadHits = 0;                        // the Spirit Triad: the enemies a Spinning Crane Kick strike hit
         float Kick = 0.0f;                          // the Crane's Teachings: Blackout Kick's hit before armor
         int32 Rage = -1;                            // Executioner's Crescendo: the Rage before its free Execute
     };
@@ -22288,16 +22368,18 @@ namespace
         if (IsTriadStrike(info->Id) && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
             && HasTriadMarker(player, MOD_TRIAD_RESONANCE))
             more *= 1.0f + RESONANCE_PER_SPIRIT * float(SpiritsOut(player));
-        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && first == SPELL_ENVENOM && original)
-            cast.Cold = player->HasAura(SPELL_COLD_BLOOD);
+        // Triad Renewal: the Spinning Crane Kick cast under it, every strike of its channel 50% more.
+        if (info->Id == SPELL_SPINNING_CRANE_STRIKE && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
+            && StateOf(player).TriadRenewedSpin && player->HasAura(SPELL_SPINNING_CRANE_KICK))
+            more *= TRIAD_RENEWAL;
         if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && first == SPELL_AMBUSH && original
             && HasNightMarker(player, MOD_NIGHT_EDGE))
             more *= NIGHTS_EDGE;
         return more;
     }
 
-    // The Venomweaver on a hit of the Hero's: the poisons' Toxin (Virulent Coating's Deadly Poison 2), Shiv's
-    // (Shivved Venom), Envenom's burst.
+    // The Venomweaver on a hit of the Hero's: the poisons' Toxin (Virulent Coating's Deadly Poison 2), Envenom's
+    // burst.
     void VenomHit(Player* player, Unit* target, uint32 first, bool original, StrikerSpell& cast)
     {
         switch (first)
@@ -22309,15 +22391,11 @@ namespace
             case SPELL_DEADLY_POISON:
                 VenomAdd(player, target, HasVenomMarker(player, MOD_VENOM_VIRULENT) ? VIRULENT_TOXIN : 1);
                 break;
-            case SPELL_SHIV:
-                if (original && HasVenomMarker(player, MOD_VENOM_SHIVVED))
-                    VenomAdd(player, target, SHIVVED_TOXIN);
-                break;
             case SPELL_ENVENOM:
                 if (original && !cast.Spent)
                 {
                     cast.Spent = true;
-                    ToxinBurst(player, target, cast.Cold);
+                    ToxinBurst(player, target, cast.Dosed);
                 }
                 break;
             default:
@@ -22325,29 +22403,37 @@ namespace
         }
     }
 
-    // The Nightmantle on a hit of the Hero's: Backstab and Hemorrhage mirrored and gathering Shades, Eviscerate
-    // mirrored, Ambush calling the clones.
+    // The Nightmantle on a hit of the Hero's: Backstab and Hemorrhage mirrored and gathering Shades (Gathering
+    // Shades, Shade Surge, Executioner's Shade), Ambush mirrored and calling the clones.
     void NightHit(Player* player, Unit* target, uint32 first, float damage, StrikerSpell& cast)
     {
         float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
         switch (first)
         {
             case SPELL_BACKSTAB:
-                NightMirror(player, target, damage, share);
+            {
+                bool executing = HasNightMarker(player, MOD_NIGHT_EXECUTIONER)
+                    && target->HealthBelowPct(int32(EXECUTIONERS_BELOW));
+                NightMirror(player, target, damage, executing ? EXECUTIONERS_SHADE : share);
                 NightGather(player, HasNightMarker(player, MOD_NIGHT_QUICK) ? QUICK_SHADES : BACKSTAB_SHADES);
+                State& state = StateOf(player);
+                if (HasNightMarker(player, MOD_NIGHT_SURGE) && ++state.NightBackstabs >= SURGE_BACKSTABS)
+                {
+                    state.NightBackstabs = 0;
+                    state.NightFreeAmbush = true;
+                }
                 break;
+            }
             case SPELL_HEMORRHAGE:
                 NightMirror(player, target, damage, share);
-                NightGather(player, HEMORRHAGE_SHADES);
-                break;
-            case SPELL_EVISCERATE:
-                NightMirror(player, target, damage,
-                    HasNightMarker(player, MOD_NIGHT_EXECUTIONER) ? EXECUTIONERS_SHADE : CLONE_SHARE);
+                NightGather(player, HEMORRHAGE_SHADES + (HasNightMarker(player, MOD_NIGHT_GATHERING)
+                    ? uint8(StateOf(player).NightClones.size()) : 0));
                 break;
             case SPELL_AMBUSH:
                 if (!cast.Spent)
                 {
                     cast.Spent = true;
+                    NightMirror(player, target, damage, share);     // the clones standing, before the new ones
                     NightAmbush(player, target, damage, cast.Stealthed || nightTwoClones);
                 }
                 break;
@@ -22456,12 +22542,12 @@ namespace
             cast.Spent = true;                      // the kick spent the Coils: it adds none
             DragonRise(player, target);
         }
-        if (player->HasAura(SPELL_RUNE_SPIRIT_TRIAD) && damage > 0.0f)
+        if (player->HasAura(SPELL_RUNE_SPIRIT_TRIAD) && damage > 0.0f && IsTriadStrike(info->Id))
         {
-            bool aoe = IsTriadStrike(info->Id);
-            if (aoe || (original && HasTriadMarker(player, MOD_TRIAD_SPIRIT_FISTS) && (first == SPELL_TIGER_PALM
-                || first == SPELL_BLACKOUT_KICK || first == SPELL_RISING_SUN_KICK)))
-                TriadEcho(player, target, damage, aoe);
+            TriadEcho(player, target, damage);
+            if (info->Id == SPELL_SPINNING_CRANE_STRIKE && ++cast.TriadHits == CRANES_CALL_HITS
+                && HasTriadMarker(player, MOD_TRIAD_CRANES_CALL))
+                TriadCraneCall(player);
         }
         if (player->HasAura(SPELL_RUNE_VENOMWEAVER))
             VenomHit(player, target, first, original, cast);
@@ -22535,17 +22621,6 @@ namespace
         }
         if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && original && first == SPELL_MUTILATE && target)
             VenomAdd(player, target, HasVenomMarker(player, MOD_VENOM_MUTILATING) ? MUTILATING_TOXIN : 1);
-        if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && original)
-        {
-            if (first == SPELL_SHADOWSTEP)
-                NightStep(player, target);
-            else if (first == SPELL_SHADOW_DANCE && HasNightMarker(player, MOD_NIGHT_DANCE))
-                if (Aura* dance = player->GetAura(SPELL_SHADOW_DANCE))
-                {
-                    dance->SetMaxDuration(dance->GetMaxDuration() + DANCE_MORE_MS);
-                    dance->SetDuration(dance->GetDuration() + DANCE_MORE_MS);
-                }
-        }
         if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original)
         {
             if (first == SPELL_WHIRLWIND)
@@ -22587,8 +22662,8 @@ namespace
                         break;
                 }
         }
-        if (player->HasAura(SPELL_RUNE_SPIRIT_TRIAD) && original)
-            TriadCast(player, first);
+        if (player->HasAura(SPELL_RUNE_SPIRIT_TRIAD))
+            TriadCast(player, first, original);
     }
 
     // A cast being checked (OnCheckCast): Executioner's Crescendo's free Execute (its Rage kept); the Festering
@@ -22603,6 +22678,13 @@ namespace
             cast.Rage = int32(player->GetPower(POWER_RAGE));
         if (first == SPELL_AMBUSH && player->HasAura(SPELL_RUNE_NIGHTMANTLE))
             cast.Stealthed = player->HasStealthAura();
+        // Envenom eats Deadly Poison's doses as it strikes: those on its target as it begins.
+        if (first == SPELL_ENVENOM && player->HasAura(SPELL_RUNE_VENOMWEAVER))
+            if (Unit* target = spell->m_targets.GetUnitTarget())
+            {
+                Aura* deadly = target->GetAuraOfRankedSpell(SPELL_DEADLY_POISON, player->GetGUID());
+                cast.Dosed = deadly && deadly->GetStackAmount() >= VENOM_DOSED_AT;
+            }
         if (first == SPELL_ARMY_OF_THE_DEAD && player->HasAura(SPELL_RUNE_FESTERING_HOST))
             return HostArmy(player, spell->GetSpellInfo());
         return false;
@@ -22642,7 +22724,8 @@ namespace
         for (uint32 spell : { SPELL_TEMPO_BEAT, SPELL_EXECUTIONERS_CRESCENDO, SPELL_ZEAL, SPELL_CRUSADER_VERDICT,
                               SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE,
                               SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT, SPELL_TRIAD_HARMONY,
-                              SPELL_VOID_EDGE, SPELL_VOID_CHARGE, SPELL_WEAVE, SPELL_ASSASSINS_EDGE })
+                              SPELL_TRIAD_RENEWAL, SPELL_VOID_EDGE, SPELL_VOID_CHARGE, SPELL_WEAVE,
+                              SPELL_ASSASSINS_EDGE })
             player->RemoveAurasDueToSpell(spell);
         ClosePoisonBomb(player);
         if (Unit* condemned = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr)
@@ -22657,6 +22740,7 @@ namespace
         ClearNight(player);
         ClearTempest(player);
         state.DragonLast = state.SerpentUntil = 0;
+        state.TriadRenewedSpin = false;
         state.KnightTouchTicks = state.KnightPlagueTicks = 0;
         state.VerdictSeals = 0;
     }
@@ -29089,8 +29173,7 @@ class spell_titan_rune_death_pact : public SpellScript
 
 // The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it; Rending Cuts on Rend),
 // Ebon Plague (their Shadow), the Final Verdict's Sentence (their Holy), Rending Beat (Rend in the Tempo), Cruel
-// Venom (their Nature, a Toxin's 1.5%). Their ticks: Seeping Venom's Deadly Poison and Garrote add Toxin, Bleeding
-// Shades' Rupture gathers Shades.
+// Venom (their Nature, a Toxin's 1.5%). Their ticks: Seeping Venom's Deadly Poison adds Toxin.
 class titan_runes_striker_unit : public UnitScript
 {
 public:
@@ -29145,12 +29228,9 @@ public:
         if (!player || !target || !spellInfo || target == player)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        if (player->HasAura(SPELL_RUNE_VENOMWEAVER)
-            && (first == SPELL_GARROTE || (first == SPELL_DEADLY_POISON && HasVenomMarker(player, MOD_VENOM_SEEPING))))
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && first == SPELL_DEADLY_POISON
+            && HasVenomMarker(player, MOD_VENOM_SEEPING))
             VenomAdd(player, target, 1);
-        if (first == SPELL_RUPTURE && player->HasAura(SPELL_RUNE_NIGHTMANTLE)
-            && HasNightMarker(player, MOD_NIGHT_BLEEDING))
-            NightGather(player, 1);
     }
 };
 
@@ -29223,8 +29303,8 @@ class spell_titan_rune_venomweaver : public SpellScript
     }
 };
 
-// Shadow Ambush (the Nightmantle's, in Ambush's place): needs 3 Shades out of Stealth, Vanish and Shadow Dance, then
-// casts the Hero's own Ambush on the target.
+// Shadow Ambush (the Nightmantle's, in Ambush's place): needs 3 Shades out of Stealth and Vanish (or after Shade
+// Surge), then casts the Hero's own Ambush on the target.
 class spell_titan_rune_shadow_ambush : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_shadow_ambush);
@@ -29426,8 +29506,7 @@ class spell_titan_rune_ashen_pyre_crit : public AuraScript
     }
 };
 
-// The Magma Heart: Chain Lightning, Lightning Bolt, Earth Shock and Lava Burst landing (MagmaHit); Thunderstorm's and
-// Elemental Mastery's casts (MagmaCast).
+// The Magma Heart: Chain Lightning, Lightning Bolt and Lava Burst landing (MagmaHit).
 class spell_titan_rune_magma_heart : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_magma_heart);
@@ -29440,7 +29519,7 @@ class spell_titan_rune_magma_heart : public SpellScript
             return;
         // Ball Lightning's and Storm Lance's main hits count as Lightning Bolt and Earth Shock.
         MagmaHit(player, target, LegendaryRunes::CountsAs(GetSpellInfo()), HitCrit(GetSpell(), target),
-            target->IsAlive() ? Shocked(player, target) : _shocked);
+            target->IsAlive() ? Shocked(player, target) : _shocked, _shockedHits);
     }
 
     // Its Flame Shock as the spell strikes (a hit that kills: gone by the after-hit).
@@ -29450,25 +29529,17 @@ class spell_titan_rune_magma_heart : public SpellScript
         _shocked = player && Shocked(player, GetHitUnit());
     }
 
-    void Cast()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && player->HasAura(SPELL_RUNE_MAGMA_HEART))
-            MagmaCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
-    }
-
     void Register() override
     {
         OnHit += SpellHitFn(spell_titan_rune_magma_heart::Struck);
         AfterHit += SpellHitFn(spell_titan_rune_magma_heart::Hit);
-        AfterCast += SpellCastFn(spell_titan_rune_magma_heart::Cast);
     }
 
     bool _shocked = false;
+    uint8 _shockedHits = 0;                         // Chain Reaction: the Flame Shocked enemies this cast struck
 };
 
-// The Infernal Legion: Shadow Bolt, Incinerate, Chaos Bolt, Searing Pain, Immolate and Soul Fire landing (LegionHit);
-// Demonic Empowerment's cast (LegionCast).
+// The Infernal Legion: Shadow Bolt, Incinerate and Soul Fire landing (LegionHit).
 class spell_titan_rune_infernal_legion : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_infernal_legion);
@@ -29483,21 +29554,13 @@ class spell_titan_rune_infernal_legion : public SpellScript
         LegionHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
     }
 
-    void Cast()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && player->HasAura(SPELL_RUNE_INFERNAL_LEGION))
-            LegionCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
-    }
-
     void Register() override
     {
         AfterHit += SpellHitFn(spell_titan_rune_infernal_legion::Hit);
-        AfterCast += SpellCastFn(spell_titan_rune_infernal_legion::Cast);
     }
 };
 
-// The Penitent Flame: Holy Fire, Smite, Mind Blast and Penance's bolts landing (PenitentHit).
+// The Penitent Flame: Holy Fire, Smite and Penance's bolts landing (PenitentHit).
 class spell_titan_rune_penitent_flame : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_penitent_flame);
@@ -29517,7 +29580,8 @@ class spell_titan_rune_penitent_flame : public SpellScript
     }
 };
 
-// Penance's harmful channel on an enemy (every rank) run to its end: Lashing Penance's absolution (PenanceEnded).
+// Penance's harmful channel on an enemy (every rank) run to its end: Penitent's Litany's Fervor, Lashing Penance's
+// absolution (PenanceEnded).
 class spell_titan_rune_penitent_penance : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_penitent_penance);
@@ -29536,41 +29600,9 @@ class spell_titan_rune_penitent_penance : public AuraScript
     }
 };
 
-// The Soul Harvest: Haunt (it harvests 2, Haunted Harvest 5; Haunting Reap: it reaps them all) and Shadow Bolt
-// (Shadow Reaping: it reaps 2) landing on an enemy.
-class spell_titan_rune_soul_harvest : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_soul_harvest);
-
-    void Hit()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SOUL_HARVEST)
-            || !Hostile(player, target))           // a killing blow counts: what it reaps strikes about it
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_HAUNT)
-        {
-            if (HasHarvestMarker(player, MOD_HAUNTING_REAP))
-                ReapSouls(player, target, SOULS_MOST, HAUNTING_REAP_MORE);
-            else
-                HarvestSouls(player, target, HasHarvestMarker(player, MOD_HAUNTED_HARVEST) ? HAUNTED_HARVEST
-                    : HAUNT_HARVEST);
-        }
-        else if (first == SPELL_SHADOW_BOLT && HasHarvestMarker(player, MOD_SHADOW_REAPING))
-            ReapSouls(player, target, SHADOW_REAP);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_soul_harvest::Hit);
-    }
-};
-
 // The Fel Barrage: Throw Glaive hangs a Fel Glaive over its first target (Ricochet Glaives: its ricochet's too) and
-// comes back in 3 sec; Eye Beam and Fel Barrage overcharge them (Chaos Gaze, Barrage Glaives); Eye Beam's ticks
-// (Searing Gaze's share, Burning Gaze's mark); Vengeful Retreat (Vengeful Glaives) and Fel Rush (Momentum).
+// comes back in 3 sec (Splitting Glaive: every third leaves 2); Eye Beam overcharges them (Chaos Gaze); Eye Beam's
+// ticks (Searing Gaze's share, Burning Gaze's mark, Gaze Glaives).
 class spell_titan_rune_fel_barrage : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_fel_barrage);
@@ -29600,10 +29632,28 @@ class spell_titan_rune_fel_barrage : public SpellScript
             return;
         if (GetSpellInfo()->Id == SPELL_THROW_GLAIVE && !GetSpell()->IsTriggered()
             && (target == GetExplTargetUnit() || HasBarrageMarker(player, MOD_RICOCHET_GLAIVES)))
+        {
             AddFelGlaive(player, target);
-        else if (GetSpellInfo()->Id == SPELL_EYE_BEAM_TICK && HasBarrageMarker(player, MOD_BURNING_GAZE))
-            if (Aura* gaze = player->AddAura(SPELL_BURNING_GAZE, target))
-                gaze->RefreshDuration();
+            State& state = StateOf(player);
+            if (target == GetExplTargetUnit() && HasBarrageMarker(player, MOD_SPLITTING_GLAIVE)
+                && ++state.FelThrows >= SPLITTING_EVERY)
+            {
+                state.FelThrows = 0;
+                AddFelGlaive(player, target);
+            }
+        }
+        else if (GetSpellInfo()->Id == SPELL_EYE_BEAM_TICK)
+        {
+            if (HasBarrageMarker(player, MOD_BURNING_GAZE))
+                if (Aura* gaze = player->AddAura(SPELL_BURNING_GAZE, target))
+                    gaze->RefreshDuration();
+            State& state = StateOf(player);
+            std::size_t most = HasBarrageMarker(player, MOD_RICOCHET_GLAIVES) ? RICOCHET_GLAIVES_MOST
+                : FEL_GLAIVES_MOST;
+            if (HasBarrageMarker(player, MOD_GAZE_GLAIVES) && state.GazeGlaived.size() < most
+                && state.GazeGlaived.insert(target->GetGUID()).second)
+                AddFelGlaive(player, target);
+        }
     }
 
     void Cast()
@@ -29618,36 +29668,10 @@ class spell_titan_rune_fel_barrage : public SpellScript
                     HasBarrageMarker(player, MOD_GLAIVE_LEGION) ? LEGION_CUT_MS : THROW_CUT_MS);
                 break;
             case SPELL_EYE_BEAM:
+                StateOf(player).GazeGlaived.clear();
                 FelOvercharge(player, EYE_BEAM_MS
                     + (HasBarrageMarker(player, MOD_LASTING_OVERCHARGE) ? LASTING_OVERCHARGE_MS : 0));
                 // Chaos Gaze's 10 sec off Eye Beam is the marker's own cooldown modifier (the client's button too).
-                break;
-            case SPELL_FEL_BARRAGE:
-                if (HasBarrageMarker(player, MOD_BARRAGE_GLAIVES))
-                {
-                    Unit* around = GetExplTargetUnit() ? GetExplTargetUnit() : player->GetSelectedUnit();
-                    std::size_t thrown = 0;
-                    for (Unit* enemy : EnemiesAround(player, around ? around : player, BARRAGE_GLAIVES_RANGE))
-                        if (thrown++ < BARRAGE_GLAIVES && player->IsWithinDistInMap(enemy, BARRAGE_GLAIVES_RANGE))
-                            AddFelGlaive(player, enemy);
-                }
-                FelOvercharge(player, FEL_BARRAGE_MS);
-                break;
-            case SPELL_VENGEFUL_RETREAT:
-                if (HasBarrageMarker(player, MOD_VENGEFUL_GLAIVES))
-                {
-                    Unit* target = player->GetSelectedUnit();
-                    if (!target || !player->IsValidAttackTarget(target))
-                        target = player->GetVictim();
-                    if (target && target->IsAlive() && player->IsValidAttackTarget(target)
-                        && player->IsWithinDistInMap(target, BARRAGE_GLAIVES_RANGE))
-                        for (uint8 i = 0; i < VENGEFUL_GLAIVES; ++i)
-                            AddFelGlaive(player, target);
-                }
-                break;
-            case SPELL_FEL_RUSH:
-                if (HasBarrageMarker(player, MOD_FEL_MOMENTUM))
-                    Renew(player, SPELL_FEL_MOMENTUM);
                 break;
             default:
                 break;
@@ -30839,6 +30863,9 @@ class spell_titan_rune_cat_shock : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !GetHitUnit())
             return;
+        // The Magma Heart's Kindled Heart: Flame Shock fills the Heart.
+        if (Fire() && player->HasAura(SPELL_RUNE_MAGMA_HEART) && LegendaryRunes::IsOriginal(GetSpell()))
+            MagmaKindle(player);
         if (Fire() && player->HasAura(SPELL_RUNE_EMBERS_WRATH))
             RenewFor(player, SPELL_KINDLED, EMPOWER_MS);
         else if (!Fire() && player->HasAura(SPELL_RUNE_WHITEFANG))
@@ -30923,8 +30950,8 @@ class spell_titan_rune_whitefang_icy_touch : public SpellScript
     }
 };
 
-// The Spellblade: the Hero's casts with the rune (the Bound Spell's spend, Spellcatch, Blinkstep); the Bound Spell's
-// modifiers kept with the stacks (its aura running out, a rank learned).
+// The Spellblade: the Hero's casts with the rune (the Bound Spell's spend, Spellcatch); the Bound Spell's
+// modifiers kept with the stacks (its aura running out, a rank learned). The Soul Harvest's Corrupting Reap.
 class titan_runes_spellblade_player : public PlayerScript
 {
 public:
@@ -30937,6 +30964,8 @@ public:
             BladeSpellCast(player, spell);
         if (!spell->IsTriggered() && player->HasAura(SPELL_RUNE_SHATTERED_SUN))
             SunCast(player, spell);
+        if (!spell->IsTriggered() && player->HasAura(SPELL_RUNE_SOUL_HARVEST))
+            HarvestCast(player, spell);
         // .runedebug: every cast of a Hero with the Fel Tempest, scripted or not (which spell the storms miss).
         if (player->HasAura(SPELL_RUNE_FEL_TEMPEST))
             Trace(player, Acore::StringFormat("cast {} ({}), triggered flags {:#x}", spell->GetSpellInfo()->Id,
@@ -30958,7 +30987,8 @@ public:
     }
 };
 
-// The Spellblade: the bound school's bonus (BoundSchoolHit) and the Bound Spell's spends (BladeHit) on hits and ticks.
+// The Spellblade: the Bound Spell's 25% on an enemy struck (BoundStruckHit) and its spends (BladeHit) on hits and
+// ticks.
 class titan_runes_spellblade_unit : public UnitScript
 {
 public:
@@ -30971,7 +31001,7 @@ public:
         if (!player || !target || damage <= 0 || !spellInfo || !player->HasAura(SPELL_RUNE_SPELLBLADE))
             return;
         float amount = float(damage);
-        BoundSchoolHit(player, amount, spellInfo);
+        BoundStruckHit(player, target, amount, spellInfo);
         BladeHit(player, target, amount, spellInfo);
         damage = int32(amount);
     }
@@ -30983,7 +31013,7 @@ public:
         if (!player || !target || !damage || !spellInfo || !player->HasAura(SPELL_RUNE_SPELLBLADE))
             return;
         float amount = float(damage);
-        BoundSchoolHit(player, amount, spellInfo);
+        BoundStruckHit(player, target, amount, spellInfo);
         BladeHit(player, target, amount, spellInfo);
         damage = uint32(amount);
     }
@@ -31818,7 +31848,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_infernal_bastion);
     RegisterSpellScript(spell_titan_rune_bastion_ability);
     RegisterSpellScript(spell_titan_rune_infernal_brand);
-    RegisterSpellScript(spell_titan_rune_soul_harvest);
     RegisterSpellScript(spell_titan_rune_fel_barrage);
     RegisterSpellScript(spell_titan_rune_spellblade);
     RegisterSpellScript(spell_titan_rune_spellblade_swing);

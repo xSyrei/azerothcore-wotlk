@@ -4015,9 +4015,9 @@ MIND_FLAY_HIT_FLAGS = (0x800000, 0, 0)  # Mind Flay's damage (58381): the talent
 SHADOW_WORD_DEATH = 32379
 RANGE_MELEE = 2                          # SpellRange: combat range
 SECOND_BATCH_MODIFIERS = [
-    (94451, TRIAD_ICON, [('Lasting Spirits', 'Rising Earth', 'Kindled Palm', 'Spirits Embodied', "Crane's Call"),
-                         ('Fierce Spirits', 'Burning Spirit', 'Spirit Fists', 'Raging Storm', 'Earthen Resonance'),
-                         ('Greater Triad', 'Triad Harmony', 'Triad Flow', 'Crane Triad', 'Triad Echo')]),
+    (94451, TRIAD_ICON, [('Lasting Spirits', 'Spirit Tether', 'Earthen Fists', "Dragon's Summons", "Crane's Call"),
+                         ('Fierce Spirits', 'Burning Spirit', 'Resounding Echo', 'Raging Storm', 'Earthen Resonance'),
+                         ('Greater Triad', 'Triad Harmony', 'Triad Flow', 'Triad Renewal', 'Triad Echo')]),
     (94481, KNIGHT_ICON, [('Keen Edge', 'Twin Edge', 'Deep Charge', 'Vampiric Edge', 'Devouring Edge'),
                           ('Greater Rend', 'Lingering Void', 'Void Cleave', "Death's Rend", 'Collapsing Void'),
                           ('Unending Pain', 'Plague Spread', 'Unbroken Weave', 'Void Shroud', 'Tormented Wound')]),
@@ -4047,6 +4047,8 @@ SECOND_BATCH_SPELLS += [
     dot(94474, 'Burning Spirit', 'Spell_Fire_FlameShock', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94475, 'Burning Spirit', 'Spell_Fire_FlameShock', FIRE),
     buff(94476, 'Triad Harmony', TRIAD_ICON, "Your spirits' echoes deal 50% more.", DURATION_8S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(96500, 'Triad Renewal', TRIAD_ICON, 'Your next Spinning Crane Kick deals 50% more.', DURATION_10S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Void Knight.
     buff(94480, 'Rune of the Void Knight', KNIGHT_ICON,
@@ -4137,14 +4139,15 @@ CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS, LAVA_BURST_FLAGS = (0x2, 0, 0), (0x
 SOUL_FIRE_FLAGS, SMITE_FLAGS, HOLY_FIRE_FLAGS = (0, 0x80, 0), (0x80, 0, 0), (0x100000, 0, 0)
 FIRE_AND_SHADOW = FIRE | SHADOW
 SECOND_BATCH_MODIFIERS = [
-    (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Earthen Core', 'Thunderous Heart', 'Fulgurite'),
+    (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'),
                          ('Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
                          ('Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool')]),
-    (94211, LEGION_ICON, [('Twin Summons', 'Searing Summons', "Legion's Reach", 'Felguard Vanguard', 'Infernal Brand'),
+    (94211, LEGION_ICON, [('Twin Summons', 'Brood Call', "Legion's Reach", 'Felguard Vanguard', 'Culling Brood'),
                           ('Violent Implosion', 'Wide Implosion', 'Soul Harvest', 'Rising Legion',
                            "Felguard's Arrival"),
-                          ('Demonic Pact', 'Burning Legion', 'Corrupted Legion', 'Frenzied Imps', 'Empowered Legion')]),
-    (94241, PENITENT_ICON, [('Zealous Fire', 'Deep Penitence', "Mind's Fervor", 'Painful Penitence', 'Sacred Kindling'),
+                          ('Demonic Pact', 'Burning Legion', 'Seared Mark', 'Frenzied Imps', 'Fel Frenzy')]),
+    (94241, PENITENT_ICON, [('Zealous Fire', 'Deep Penitence', "Penitent's Litany", 'Consuming Flame',
+                             'Sacred Kindling'),
                             ('Wrath of the Light', 'Spreading Penance', 'Lingering Zeal', 'Kindled Censer',
                              'Lashing Penance'),
                             ('Searing Brand', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame', "Martyr's Mark")]),
@@ -4166,8 +4169,8 @@ SECOND_BATCH += [
     # The Magma Heart.
     buff(94180, 'Rune of the Magma Heart', MAGMA_ICON,
          'Chain Lightning and Lightning Bolt add Magma for each Flame Shocked enemy they hit (up to 10). Lava Burst '
-         'on a Flame Shocked enemy erupts it all as Fire damage around it and leaves a Lava Pool for 8 '
-         'sec.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'on a Flame Shocked enemy erupts it all as Fire damage around it and leaves a Lava Pool for 8 sec. After 3 '
+         'sec out of combat the Heart fills to 10 for the next pull.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94196, 'Magma', 'Spell_Fire_MoltenBlood',
          'Magma in your Heart. Lava Burst on an enemy burning with your Flame Shock erupts it all.', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
@@ -4202,8 +4205,10 @@ SECOND_BATCH += [
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FIRE_AND_SHADOW)}, stacks=8),
     dot(94232, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94233, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE),
-    buff(94234, 'Empowered Legion', 'Ability_Warlock_DemonicEmpowerment', 'Your Wild Imps throw twice as fast.',
-         DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94234, 'Fel Frenzy', 'Ability_Warlock_DemonicEmpowerment',
+         'Your Wild Imps and Felguards attack twice as fast.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+    harmful(96501, 'Seared Mark', 'Spell_Fire_Incinerate', "Takes 25% more from the warlock's Fel Firebolts.",
+            DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
     # The Penitent Flame.
     harmful(94256, 'Penitent Flame', 'Spell_Holy_SearingLight',
             "Burns harder for each Fervor; the priest's next Holy Fire absolves it.", DURATION_12S,
@@ -4241,7 +4246,7 @@ for _spell in SECOND_BATCH:
 # on the instant casts; Demonic Empowerment's glow on the legion's buffs; Holy Fire's flames on the Penitent Flame;
 # the marks' glow on the pool's and the Martyr's marks).
 for _visual, _ids in ((290, (94196,)), (10383, (94199,)), (2736, (94202, 94203, 94262)),
-                      (13422, (94226, 94231, 94234)), (3400, (94256, 94260)), (785, (94204, 94263))):
+                      (13422, (94226, 94231, 94234)), (3400, (94256, 94260)), (785, (94204, 94263, 96501))):
     for _spell in SECOND_BATCH:
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
@@ -4258,19 +4263,21 @@ ICONS += [MAGMA_ICON, LEGION_ICON, PENITENT_ICON, 'Spell_Fire_MoltenBlood', 'Spe
 # Blizzard's for now (the rune art comes later).
 HARVEST_ICON, FEL_BARRAGE_ICON, SPELLBLADE_ICON = 'Spell_Shadow_SoulLeech_3', 'INV_FelBarrage', 'Spell_Fire_FlameBlades'
 ARCANE_SCHOOL = 0x40
-SHADOW_BOLT_FLAGS = (0x1, 0, 0)                     # the Warlock's Shadow Bolt
+UNSTABLE_AFFLICTION_FLAGS = (0, 0x100, 0)           # the Warlock's Unstable Affliction
+SPELLMOD_DOT = 22
 MAGE_SPELLS = (0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)  # every Mage spell
 BATCH2_MODIFIERS = [
-    (94361, HARVEST_ICON, [('Bountiful Harvest', 'Agonized Souls', 'Siphoning Harvest', 'Unstable Harvest',
-                            'Haunted Harvest'),
-                           ('Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Haunting Reap', 'Shadow Reaping'),
+    (94361, HARVEST_ICON, [('Bountiful Harvest', 'Twin Afflictions', 'Soul Siphon', 'Unstable Harvest',
+                            'Wailing Harvest'),
+                           ('Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Soul Flood', 'Corrupting Reap'),
                            ('Gathered Souls', 'Soul Echo', 'Wailing Souls', 'Tormented Souls', 'Soul Trance')]),
-    (94391, FEL_BARRAGE_ICON, [('Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Demonic Glaives',
-                                'Vengeful Glaives'),
+    (94391, FEL_BARRAGE_ICON, [('Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Glaive Storm',
+                                'Splitting Glaive'),
                                ('Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives',
                                 'Searing Gaze'),
-                               ('Lasting Overcharge', 'Chaos Gaze', 'Barrage Glaives', 'Momentum', 'Burning Gaze')]),
-    (94421, SPELLBLADE_ICON, [('Critical Edge', 'Flurry', 'Blinkstep', 'Tempered Store', 'Lingering Charge'),
+                               ('Lasting Overcharge', 'Chaos Gaze', 'Gaze Glaives', 'Overcharged Afterglow',
+                                'Burning Gaze')]),
+    (94421, SPELLBLADE_ICON, [('Critical Edge', 'Flurry', 'Bound Rush', 'Tempered Store', 'Lingering Charge'),
                               ('Steelcaster', 'Spell Echo', 'Rebind', 'Spellcleave', 'Spellweaver'),
                               ('Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel',
                                'Siphoning Edge')]),
@@ -4298,13 +4305,14 @@ BATCH2_SPELLS += [
     strike(94383, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW),
     buff(94384, 'Gathered Souls', 'Spell_Shadow_Haunting', 'Shadow damage increased.', DURATION_12S,
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 1, SHADOW)}),
-    buff(94385, 'Soul Trance', 'Spell_Shadow_Twilight', 'Your next Shadow Bolt is instant and deals 50% more.',
-         DURATION_15S, {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': SHADOW_BOLT_FLAGS},
-                        2: {**aura(AURA_ADD_PCT_MODIFIER, 50, SPELLMOD_DAMAGE), 'Mask': SHADOW_BOLT_FLAGS}}),
+    buff(94385, 'Soul Trance', 'Spell_Shadow_Twilight',
+         'Your next Unstable Affliction is instant and its ticks deal 30% more.', DURATION_15S,
+         {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': UNSTABLE_AFFLICTION_FLAGS},
+          2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DOT), 'Mask': UNSTABLE_AFFLICTION_FLAGS}}),
     # The Fel Barrage.
     buff(94390, 'Rune of the Fel Barrage', FEL_BARRAGE_ICON,
          'Throw Glaive leaves a Fel Glaive over its target that drops a fel bolt every second (up to 4 glaives). Eye '
-         'Beam and Fel Barrage overcharge them: a bolt every 0.25 sec, and their time renewed.',
+         'Beam overcharges them: a bolt every 0.25 sec, and their time renewed.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94406, 'Fel Glaive', FEL_BARRAGE_ICON, 'A Fel Glaive hangs overhead, raining fel bolts; a stack a glaive.',
             DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
@@ -4314,7 +4322,7 @@ BATCH2_SPELLS += [
     strike(94410, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW),
     harmful(94411, 'Burning Gaze', 'Ability_DemonHunter_EyeBeam', "Takes 20% more from the Demon Hunter's Fel Glaives.",
             DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
-    buff(94412, 'Momentum', 'Ability_DemonHunter_FelRush', 'Your Fel Glaives deal 30% more.', DURATION_5S,
+    buff(94412, 'Overcharged Afterglow', FEL_BARRAGE_ICON, 'Your Fel Glaives deal 30% more.', DURATION_5S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94413, 'Overcharge', FEL_BARRAGE_ICON, 'Your Fel Glaives fire four times as fast.', DURATION_3S,
          {1: aura(AURA_DUMMY, 1, 0)}),
@@ -4322,8 +4330,8 @@ BATCH2_SPELLS += [
     buff(94420, 'Rune of the Spellblade', SPELLBLADE_ICON,
          'Bind a damage spell to your weapons: every melee hit adds a Spellstrike of its school, and each melee '
          'ability adds a Spellbound stack (up to 15). Your Bound Spell spends the stacks to cast faster and hit '
-         'harder; at 15 it is Unleashed: instant, free and 100% stronger. Your other abilities of its school deal 25% '
-         'more.', DURATION_INFINITE,
+         'harder; at 15 it is Unleashed: instant, free and 100% stronger. Your Bound Spell deals 25% more to an enemy '
+         'you have struck in melee in the last 5 sec.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94436, 'Spellbound', SPELLBLADE_ICON,
          'Each stack makes your next Bound Spell cast faster and hit harder. At 10, your Spellstrikes deal 50% more; '
@@ -4376,7 +4384,7 @@ for _spell in BATCH2_SPELLS:
     if _id == 94420:                                # the melee hits that land (spell_proc has its rules)
         _spell['set'] = {**_spell['set'], 'ProcFlags': PROC_DONE_MELEE_AUTO_ATTACK | PROC_DONE_MELEE_SPELL,
                          'ProcChance': 101}
-    if _id == 94385:                                # Soul Trance: the Warlock's family, one Shadow Bolt
+    if _id == 94385:                                # Soul Trance: the Warlock's family, one Unstable Affliction
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': WARLOCK_FAMILY, 'ProcCharges': 1}
     if 94975 <= _id <= 94989:                       # the Crown Volley's Icicles, each from its place in the ring
         _spell['set'] = {**_spell['set'], 'Speed': 30.0}
@@ -4448,18 +4456,19 @@ SPELL_CLASSES.update({94021: 'ROGUE', 94023: 'ROGUE', 94026: 'ROGUE', 94027: 'RO
 # (its damage, talents and combo points).
 SHADOW_AMBUSH = action(94049, 'Shadow Ambush', 'Ability_Rogue_Ambush',
                        'Ambush your target from the shadows, in or out of stealth: your Ambush, for 3 Shades (none in '
-                       'Stealth, Vanish or Shadow Dance). Each calls a Shadow Clone.', 0,
+                       'Stealth or Vanish). Each calls a Shadow Clone.', 0,
                        target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_MELEE)
 SHADOW_AMBUSH['set'] = {**SHADOW_AMBUSH['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 40,
                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 SHADOW_AMBUSH['tooltip'] = SHADOW_AMBUSH['description']
 BACKSTAB_FLAG, UNSEEN_BLADE_COST = 0x4, 15
 BATCH2_MODIFIERS = [
-    (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Shivved Venom', 'Seeping Venom', 'Cruel Venom'),
+    (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Concentrated Dose', 'Seeping Venom',
+                          'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
-                         ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Cold Venom', 'Envenomed Blades')]),
-    (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Unseen Blade'),
-                         ('Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Dance of Shadows'),
+                         ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Venom Cycle', 'Envenomed Blades')]),
+    (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Gathering Shades', 'Shade Surge', 'Unseen Blade'),
+                         ('Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Shadow Chorus'),
                          ("Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade")]),
     (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Rending Gale', 'Mortal Gale'),
                            ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Sunder Steel', 'Executing Steel'),
@@ -4473,8 +4482,7 @@ BATCH2_SPELLS += [
     # The Venomweaver.
     buff(94000, 'Rune of the Venomweaver', VENOM_ICON,
          'Your poisons and Mutilate add Toxin to enemies, up to 12. Envenom bursts it for Nature damage and Energy '
-         'back, and a Venom Cloud spreads your Deadly Poison to enemies nearby. A weapon can hold your poison and a '
-         "Shaman's imbue at once.",
+         'back, and a Venom Cloud spreads your Deadly Poison to enemies nearby.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94016, 'Toxin', 'Ability_Rogue_DualWeild', 'Toxin gathers here; Envenom bursts it.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),

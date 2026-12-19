@@ -3,12 +3,12 @@
 
 The rune (reworked: the 6 sec Nightmantle at 5 Shades left Ambush to once a fight): Backstab (2) and Hemorrhage (1)
 gather Shades on the Hero, up to 5. Ambush becomes Shadow Ambush: the Hero's Ambush in combat, out of stealth, for 40
-Energy and 3 Shades (none in Stealth, Vanish or Shadow Dance). Each Ambush calls a Shadow Clone out of the dark
+Energy and 3 Shades (none in Stealth or Vanish). Each Ambush calls a Shadow Clone out of the dark
 behind its target (3 at most, 8 sec each): the first called
 mirrors the Ambush for 240% of its damage as Shadow damage (a rune strike); while they stand, every clone mirrors the
-Hero's swings, Backstabs and Hemorrhages on its enemy for 85% of theirs (Eviscerate too: the interaction). Each of a
-clone's strikes also cuts up to 2 other enemies within 5 yards of its target for 25% of it. Interactions: an Ambush
-from Stealth or Vanish calls two clones; Shadowstep gives 2 Shades.
+Hero's swings, Backstabs, Hemorrhages and Shadow Ambushes on its enemy for 85% of theirs. Each of a clone's strikes
+also cuts up to 2 other enemies within 5 yards of its target for 25% of it. An Ambush from Stealth or Vanish calls
+two clones.
 
 The Hero (level 60, Subtlety): daggers in both hands (Backstab and Ambush need a dagger; spectral_blade.py's copy of
 the profile's weapon at 1.8 sec), from behind. Backstab 25300 (60 Energy: 150% of the dagger's normalized hit +
@@ -22,9 +22,9 @@ behind): only its 15 more Energy counts.
 
 Approximations: hits and procs are expected values; combo points and Energy deterministic. Clones mirror what is
 dealt (after armor and crits) as Shadow: no armor, no crit, rune power's x2 on it. The pack: 5 enemies close
-together (a clone's 5 yards find 2 others). Options' spells (Shadowstep, Shadow Dance, Vanish,
-Rupture) only when picked, their own damage counted; Vanish is used on cooldown for its stealth Ambush when its
-option is picked. """
+together (a clone's 5 yards find 2 others). The enemy's health falls evenly over the fight (below 35% the last 35%).
+Vanish only when picked (Fading Strike): used on cooldown for its stealth Ambush. Gathering Shades: Hemorrhage in
+Backstab's place while a clone stands. """
 
 import dataclasses
 
@@ -33,8 +33,8 @@ from profiles import MELEE
 
 RUNE, NAME, ROLE, PROFILE = 68, 'Nightmantle', 'damage', 'striker'
 SLOTS = [
-    ['Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Unseen Blade'],
-    ['Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Dance of Shadows'],
+    ['Deep Shadows', 'Quick Shades', 'Gathering Shades', 'Shade Surge', 'Unseen Blade'],
+    ['Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Shadow Chorus'],
     ["Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade"],
 ]
 
@@ -50,44 +50,39 @@ BACKSTAB_SHADES, HEMORRHAGE_SHADES = 2, 1
 AMBUSH_SHADES = 3               # Shadow Ambush out of stealth: Shades spent
 SHADOW_AMBUSH_ENERGY = 40       # its Energy (Ambush's own is 60)
 CLONE_AMBUSH = 2.40             # a clone's mirror of its Ambush
-CLONE_SHARE = 0.85              # its mirror of Backstab and Hemorrhage (and Eviscerate: the interaction)
+CLONE_SHARE = 0.85              # its mirror of Backstab, Hemorrhage and Shadow Ambush
 SWING_SHARE = 0.85              # and of the Hero's swings
 CLONE_S, CLONES = 8.0, 3
 SWEEP_SHARE, SWEEP_TARGETS = 0.25, 1000
-STEALTH_CLONES = 2              # interaction: an Ambush from Stealth or Vanish
-SHADOWSTEP_SHADES = 2           # interaction
+STEALTH_CLONES = 2              # an Ambush from Stealth or Vanish
 # Slot 1
 DEEP_SHADES = 8                 # Deep Shadows: Shades held at most (60 sec)
 QUICK_BACKSTAB_SHADES = 3
-BLEEDING_SHADE = 1              # a Rupture tick (2 sec)
-STEP_EVERY = 30.0               # Stepping Shades: Shadowstep makes the next Shadow Ambush free (its cooldown 30 sec)
+GATHERING_PER_CLONE = 1         # Gathering Shades: Hemorrhage 1 more a clone standing
+SURGE_BACKSTABS = 3             # Shade Surge: every 3rd Backstab makes the next Shadow Ambush free
 UNSEEN_BLADE_ENERGY = 15        # Unseen Blade: Backstab from any side, for 15 more Energy (75)
 # Slot 2
 TWIN_CLONES, TWIN_S = 2, 6.0    # Twin Shadows: two clones an Ambush, each 6 sec
 LASTING_S = 11.0
 MIRROR_EDGE = 1.30              # Mirror Edge: the clones' mirrors (swings, Backstab, Hemorrhage)
 UMBRAL_SHARE, UMBRAL_TARGETS = 0.35, 1000
-DANCE_MORE_S = 2.0              # Dance of Shadows: Shadow Dance 2 sec longer, its Shadow Ambushes two clones
+CHORUS_CLONES = 2               # Shadow Chorus: a Shadow Ambush with 2 clones standing calls two
 # Slot 3
 FUEL_ENERGY = 7                # Shadow's Fuel: a clone called
 EDGE_MORE = 0.40                # Night's Edge: Ambush 40% more (its mirror with it)
 FADING_SOONER = 30.0            # a clone fading, off Vanish's cooldown
 GIFT_SHADES = 1
-EXECUTIONER_SHARE = 2.00
+EXECUTIONER_SHARE, EXECUTIONER_BELOW = 1.50, 0.35   # Backstab mirrored at 150% below 35% health
 
 # ---- the kit -------------------------------------------------------------------------------------------------------
 BS, HEMO, AMBUSH, EVIS, SND = (D.rank_at(53), D.rank_at(16511), D.rank_at(8676), D.rank_at(2098), D.rank_at(5171))
-RUPTURE = D.rank_at(1943)
 ENERGY = {'Backstab': D.row(BS)[D.F['ManaCost']], 'Hemorrhage': D.row(HEMO)[D.F['ManaCost']],
           'Ambush': D.row(AMBUSH)[D.F['ManaCost']], 'Eviscerate': D.row(EVIS)[D.F['ManaCost']],
-          'Slice and Dice': D.row(SND)[D.F['ManaCost']], 'Rupture': D.row(RUPTURE)[D.F['ManaCost']],
-          'Shadowstep': 10}
+          'Slice and Dice': D.row(SND)[D.F['ManaCost']]}
 SND_HASTE = D.effect(SND, 1) / 100.0
 EVIS_PER_POINT = D._float(D.row(EVIS)[D.E['ComboPoints']])
 EVIS_AP = 0.07
-SHADOWSTEP_CD, SHADOW_DANCE_CD, VANISH_CD = 30.0, 60.0, D.cooldown(1856)
-SHADOW_DANCE_S = 6.0
-RUPTURE_PER_POINT = D._float(D.row(RUPTURE)[D.E['ComboPoints']])
+VANISH_CD = D.cooldown(1856)
 
 
 def simulate(sim, picks):
@@ -99,8 +94,7 @@ def simulate(sim, picks):
     n = sim.target.count
     others = n - 1
     ap = p.attack_power
-    st.update(cp=0, snd_until=-1.0, shades=0, dance_until=-1.0, stealth=True, clones=[], rupture_until=-1.0,
-              step_free=False)
+    st.update(cp=0, snd_until=-1.0, shades=0, stealth=True, clones=[], step_free=False, backstabs=0)
     sim.resource('energy', 100, 100, 10)
     shade_cap = DEEP_SHADES if pick(0, 'Deep Shadows') else SHADES
     ambush_at = AMBUSH_SHADES
@@ -164,11 +158,8 @@ def simulate(sim, picks):
         if rune:
             st['shades'] = min(shade_cap, st['shades'] + count)
 
-    def in_dance():
-        return sim.t < st['dance_until']
-
     def ambush_free():
-        return st['stealth'] or in_dance() or st['step_free']
+        return st['stealth'] or st['step_free']
 
     # ---- the kit -----------------------------------------------------------------------------------------------
     def dagger():
@@ -191,19 +182,25 @@ def simulate(sim, picks):
                 dealt = sim.hit('Backstab', (dagger() * D.effect(BS, 1) / 100.0 + D.effect(BS, 0)) * ROGUE_SHARE,
                                 'physical', 'melee')
                 st['cp'] = min(5, st['cp'] + 1)
-                mirrored(dealt)
+                executing = pick(2, "Executioner's Shade") and 1.0 - sim.t / sim.duration < EXECUTIONER_BELOW
+                mirrored(dealt, EXECUTIONER_SHARE if executing else None)
                 gather(QUICK_BACKSTAB_SHADES if pick(0, 'Quick Shades') else BACKSTAB_SHADES)
+                if pick(0, 'Shade Surge'):
+                    st['backstabs'] += 1
+                    if st['backstabs'] >= SURGE_BACKSTABS:
+                        st['backstabs'] = 0
+                        st['step_free'] = True
             elif name == 'Hemorrhage':
                 dealt = sim.hit('Hemorrhage', dagger() * D.effect(HEMO, 1) / 100.0 * 1.5 * ROGUE_SHARE, 'physical',
                                 'melee')
                 st['cp'] = min(5, st['cp'] + 1)
                 mirrored(dealt)
-                gather(HEMORRHAGE_SHADES)
+                gather(HEMORRHAGE_SHADES + (GATHERING_PER_CLONE * len(live()) if pick(0, 'Gathering Shades') else 0))
             else:
                 stealthed = st['stealth']
                 if rune and not ambush_free():
                     st['shades'] -= AMBUSH_SHADES
-                elif rune and not stealthed and not in_dance():
+                elif rune and not stealthed:
                     st['step_free'] = False
                 st['stealth'] = False
                 edge = 1.0 + (EDGE_MORE if pick(2, "Night's Edge") else 0.0)
@@ -211,10 +208,12 @@ def simulate(sim, picks):
                                 * ROGUE_SHARE * edge, 'physical', 'melee')
                 st['cp'] = min(5, st['cp'] + 2)
                 if rune:
+                    standing = len(live())
+                    mirrored(dealt)                     # the clones standing repeat it, before the new ones
                     count, lasts = 1, clone_s
                     if pick(1, 'Twin Shadows'):
                         count, lasts = TWIN_CLONES, TWIN_S
-                    if stealthed or (pick(1, 'Dance of Shadows') and in_dance()):
+                    if stealthed or (pick(1, 'Shadow Chorus') and standing >= CHORUS_CLONES):
                         count = max(count, STEALTH_CLONES)
                     call_clones(count, dealt, lasts)
             sim.use(name, gcd=1.0)
@@ -227,10 +226,8 @@ def simulate(sim, picks):
         def go():
             sim.spend('energy', ENERGY['Eviscerate'])
             cp, st['cp'] = st['cp'], 0
-            dealt = sim.hit('Eviscerate', (D.effect(EVIS, 0) + EVIS_PER_POINT * cp + EVIS_AP * ap * cp)
-                            * ROGUE_SHARE, 'physical', 'melee')
-            if rune:
-                mirrored(dealt, EXECUTIONER_SHARE if pick(2, "Executioner's Shade") else CLONE_SHARE)
+            sim.hit('Eviscerate', (D.effect(EVIS, 0) + EVIS_PER_POINT * cp + EVIS_AP * ap * cp) * ROGUE_SHARE,
+                    'physical', 'melee')
             sim.use('Eviscerate', gcd=1.0)
         return go
 
@@ -245,39 +242,6 @@ def simulate(sim, picks):
             sim.use('Slice and Dice', gcd=1.0)
         return go
 
-    def rupture():
-        if not sim.has('energy', ENERGY['Rupture']):
-            return None
-
-        def go():
-            sim.spend('energy', ENERGY['Rupture'])
-            cp, st['cp'] = st['cp'], 0
-            ticks = 3 + cp
-            st['rupture_until'] = sim.t + 2.0 * ticks
-            tick = (D.effect(RUPTURE, 0) + RUPTURE_PER_POINT * cp) + ap * [0, 0.015, 0.024, 0.03, 0.03428571,
-                                                                         0.0375][cp]
-            until = st['rupture_until']
-            for i in range(1, ticks + 1):
-                def land(sim, until=until):
-                    if abs(st['rupture_until'] - until) < 1e-6:
-                        sim.hit('Rupture', tick * ROGUE_SHARE, 'bleed', 'dot')
-                        gather(BLEEDING_SHADE)
-                sim.at(2.0 * i, land)
-            st['last'] = 'Rupture'
-            sim.use('Rupture', gcd=1.0)
-        return go
-
-    def shadowstep():
-        def go():
-            sim.spend('energy', ENERGY['Shadowstep'])
-            sim.start_cooldown('Shadowstep', SHADOWSTEP_CD)
-            if pick(0, 'Stepping Shades'):
-                st['step_free'] = True
-            gather(SHADOWSTEP_SHADES)
-            sim.use('Shadowstep', gcd=0.0)
-            sim.busy_until = sim.t
-        return go
-
     def rotation(sim):
         t = sim.t
         if st['stealth']:
@@ -289,29 +253,14 @@ def simulate(sim, picks):
                 sim.use('Vanish', gcd=0.0)
                 sim.busy_until = sim.t
             return vanish
-        if pick(1, 'Dance of Shadows') and sim.ready('Shadow Dance') and sim.has('energy', 80):
-            def dance():
-                sim.start_cooldown('Shadow Dance', SHADOW_DANCE_CD)
-                st['dance_until'] = sim.t + SHADOW_DANCE_S + DANCE_MORE_S
-                sim.use('Shadow Dance', gcd=0.0)
-                sim.busy_until = sim.t
-            return dance
-        if pick(0, 'Stepping Shades') and sim.ready('Shadowstep') and not st['step_free'] \
-                and sim.has('energy', ENERGY['Shadowstep'] + SHADOW_AMBUSH_ENERGY):
-            return shadowstep()
         if rune and st['cp'] < 4 and (ambush_free() or st['shades'] >= ambush_at):
             return builder('Ambush')
-        if in_dance() and not rune:
-            if st['cp'] >= 5:
-                return eviscerate()
-            return builder('Ambush')
-        if pick(0, 'Bleeding Shades') and st['cp'] >= 5 and st['rupture_until'] <= t and st.get('last') != 'Rupture':
-            return rupture()
         if st['cp'] >= 5:
             if not rune and st['snd_until'] <= t + 2.0:
                 return slice_and_dice()
-            st['last'] = 'Eviscerate'
             return eviscerate()
+        if pick(0, 'Gathering Shades') and live():
+            return builder('Hemorrhage')
         return builder('Backstab')
 
     sim.run(rotation)

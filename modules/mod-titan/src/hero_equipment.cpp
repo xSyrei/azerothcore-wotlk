@@ -492,19 +492,12 @@ class spell_titan_envenom : public SpellScript
     }
 };
 
-// Poisons and a Shaman's weapon imbues on one weapon, for the Venomweaver (94000). A weapon has one temporary
-// enchantment: the poison keeps it (shown, timed, as the game does it), and the imbue (Windfury, Flametongue,
-// Frostbrand, Earthliving) takes a spare enchantment slot of the weapon's: a random property slot it does not use,
-// else its socket bonus slot if it has no sockets. Not the prismatic socket's: the core takes anything there for a
-// socket added to the item. Its 30 min run there and its procs are the enchantment's, from any slot (the core's).
-// - A poison on a weapon whose temporary enchantment is an imbue: the imbue moves aside first, its time kept.
-// - An imbue on a weapon whose temporary enchantment is a poison: the imbue goes aside (replacing one there).
-// - Without the rune: one temporary enchantment, as the game does it; an imbue left aside goes as a weapon is coated.
-// (A poison the first version put in the prismatic socket's slot goes too.)
+// Poisons and a Shaman's weapon imbues: one temporary enchantment on a weapon, as the game does it. The Venomweaver
+// once let a weapon hold both (the imbue aside in a spare enchantment slot: a random property slot, else the socket
+// bonus's); what it left aside goes as a weapon is coated or imbued (a poison the first version put in the prismatic
+// socket's slot too).
 namespace VenomCoats
 {
-    constexpr uint32 SPELL_RUNE_VENOMWEAVER = 94000;
-
     constexpr uint32 POISON_SPELLS[] = { 2823, 2824, 3408, 5761, 8679, 8686, 8688, 11338, 11339, 11340, 11355,
         11356, 13219, 13225, 13226, 13227, 25351, 26785, 26891, 26967, 27186, 27188, 57967, 57968, 57972, 57973,
         57977, 57978, 57982 };
@@ -513,8 +506,7 @@ namespace VenomCoats
         16355, 16356, 16362, 25489, 25500, 25505, 35886, 51730, 51988, 51991, 51992, 51993, 51994, 58785, 58789,
         58790, 58794, 58795, 58796, 58801, 58803, 58804 };
 
-    // Where an imbue may go aside: a random property slot the weapon does not use, then (no sockets) the socket
-    // bonus's.
+    // Where an imbue may have been put aside: a random property slot, then the socket bonus's.
     constexpr EnchantmentSlot ASIDE[] = { PROP_ENCHANTMENT_SLOT_4, PROP_ENCHANTMENT_SLOT_3, PROP_ENCHANTMENT_SLOT_2,
         PROP_ENCHANTMENT_SLOT_1, PROP_ENCHANTMENT_SLOT_0, BONUS_ENCHANTMENT_SLOT };
 
@@ -548,32 +540,7 @@ namespace VenomCoats
         item->ClearEnchantment(slot);
     }
 
-    // The slot an imbue is aside in, else a free one for it, else MAX_ENCHANTMENT_SLOT.
-    EnchantmentSlot AsideSlot(Item* item)
-    {
-        for (EnchantmentSlot slot : ASIDE)
-            if (IsImbue(item->GetEnchantmentId(slot)))
-                return slot;
-        for (EnchantmentSlot slot : ASIDE)
-            if (!item->GetEnchantmentId(slot) && (slot != BONUS_ENCHANTMENT_SLOT || !item->HasSocket()))
-                return slot;
-        return MAX_ENCHANTMENT_SLOT;
-    }
-
-    // An imbue aside (enchantment, time left in ms, charges, caster).
-    bool PutAside(Player* owner, Item* item, uint32 enchantId, uint32 ms, uint32 charges, ObjectGuid caster)
-    {
-        EnchantmentSlot slot = AsideSlot(item);
-        if (slot == MAX_ENCHANTMENT_SLOT)
-            return false;
-        if (item->GetEnchantmentId(slot))
-            Clear(owner, item, slot);
-        item->SetEnchantment(slot, enchantId, ms, charges, caster);
-        owner->ApplyEnchantment(item, slot, true);
-        return true;
-    }
-
-    // Without the rune: what the Venomweaver's coats left aside goes.
+    // What the Venomweaver's coats left aside goes.
     void ClearAside(Player* owner, Item* item)
     {
         for (EnchantmentSlot slot : ASIDE)
@@ -584,8 +551,8 @@ namespace VenomCoats
     }
 }
 
-// A poison coating a weapon: the imbue there moves aside first (the Venomweaver); the poison then takes the weapon's
-// temporary enchantment as the game does it.
+// A poison coating a weapon: what the Venomweaver left aside goes; the poison then takes the weapon's temporary
+// enchantment as the game does it.
 class spell_titan_venomweaver_poison : public SpellScript
 {
     PrepareSpellScript(spell_titan_venomweaver_poison);
@@ -597,20 +564,7 @@ class spell_titan_venomweaver_poison : public SpellScript
         Player* owner = item ? item->GetOwner() : nullptr;
         if (!player || !owner)
             return;
-        if (VenomCoats::IsPoison(item->GetEnchantmentId(PRISMATIC_ENCHANTMENT_SLOT)))
-            VenomCoats::Clear(owner, item, PRISMATIC_ENCHANTMENT_SLOT);
-        if (!player->HasAura(VenomCoats::SPELL_RUNE_VENOMWEAVER))
-        {
-            VenomCoats::ClearAside(owner, item);
-            return;
-        }
-        uint32 temp = item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
-        if (!VenomCoats::IsImbue(temp))
-            return;
-        uint32 ms = item->GetEnchantmentDuration(TEMP_ENCHANTMENT_SLOT);
-        uint32 charges = item->GetEnchantmentCharges(TEMP_ENCHANTMENT_SLOT);
-        VenomCoats::Clear(owner, item, TEMP_ENCHANTMENT_SLOT);
-        VenomCoats::PutAside(owner, item, temp, ms, charges, owner->GetGUID());
+        VenomCoats::ClearAside(owner, item);
     }
 
     void Register() override
@@ -620,32 +574,20 @@ class spell_titan_venomweaver_poison : public SpellScript
     }
 };
 
-// A Shaman's imbue on a weapon: on a Venomweaver's weapon coated with a poison, it goes aside (the poison stays);
-// otherwise as the game does it.
+// A Shaman's imbue on a weapon: what the Venomweaver left aside goes; the imbue then takes the weapon's temporary
+// enchantment as the game does it.
 class spell_titan_venomweaver_imbue : public SpellScript
 {
     PrepareSpellScript(spell_titan_venomweaver_imbue);
 
-    static constexpr uint32 IMBUE_MS = 30 * MINUTE * IN_MILLISECONDS;   // the core's, a Shaman's imbue
-
-    void Imbue(SpellEffIndex effIndex)
+    void Imbue(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
         Item* item = GetHitItem();
         Player* owner = item ? item->GetOwner() : nullptr;
         if (!player || !owner)
             return;
-        if (!player->HasAura(VenomCoats::SPELL_RUNE_VENOMWEAVER))
-        {
-            VenomCoats::ClearAside(owner, item);
-            return;
-        }
-        uint32 enchantId = uint32(GetSpellInfo()->Effects[effIndex].MiscValue);
-        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
-        if (!enchant || !VenomCoats::IsPoison(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
-            return;
-        if (VenomCoats::PutAside(owner, item, enchantId, IMBUE_MS, enchant->charges, player->GetGUID()))
-            PreventHitDefaultEffect(effIndex);
+        VenomCoats::ClearAside(owner, item);
     }
 
     void Register() override

@@ -8,7 +8,6 @@ The design (src/runes.cpp's Soul Harvest section has the same constants):
   to MOST (a stacking buff on the Hero, a wisp flying from the enemy to them).
 - Each tick of the Hero's Drain Soul reaps up to REAP_EACH Fragments: each one a Soul Reap on Drain Soul's target,
   REAP_POWER of spell power as Shadow damage (a rune strike: rune power, crits).
-- Haunt harvests HAUNT_HARVEST Fragments as it lands (the interaction; Haunt is a capstone).
 
 The kit (no rune): Corruption, Unstable Affliction (talent, level 50: rank 2 at 60) and Curse of Agony kept up, Shadow
 Bolt the filler, Drain Soul below 25% health (four times as strong there, as the core does). Haunt (the ranged
@@ -26,6 +25,7 @@ Approximations:
 - Drain Soul is channelled a tick at a time and clipped between ticks when a DoT needs renewing (the game lets a
   channel be broken and cast again).
 - Pack: 5 enemies within 8 yards of each other.
+- Wailing Harvest: a tick crits at the profile's spell crit (the game's periodic crit needs Pandemic: assumed known).
 """
 
 import os
@@ -35,39 +35,39 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 79, 'Soul Harvest', 'damage', 'equal'
 SLOTS = [
-    ['Bountiful Harvest', 'Agonized Souls', 'Siphoning Harvest', 'Unstable Harvest', 'Haunted Harvest'],
-    ['Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Haunting Reap', 'Shadow Reaping'],
+    ['Bountiful Harvest', 'Twin Afflictions', 'Soul Siphon', 'Unstable Harvest', 'Wailing Harvest'],
+    ['Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Soul Flood', 'Corrupting Reap'],
     ['Gathered Souls', 'Soul Echo', 'Wailing Souls', 'Tormented Souls', 'Soul Trance'],
 ]
 HAUNT = os.environ.get('TITAN_SIM_HAUNT', '1') != '0'
 
 # ---- the core -------------------------------------------------------------------------------------------------
 MOST, REAP_EACH, REAP_POWER = 10, 4, 0.31       # Fragments held; reaped a Drain Soul tick; each reap's spell power
-HAUNT_HARVEST = 2
 SPLASH, SPLASH_TARGETS = 0.15, 4                 # each reap's share on up to 4 others within 8 yards
 # ---- slot 1: Harvest ------------------------------------------------------------------------------------------
 BOUNTIFUL = 2                                    # Corruption's ticks harvest 2
-AGONY_EVERY = 2                                  # every other Curse of Agony tick harvests 1
-SIPHON_HARVEST = 2                               # Drain Life's ticks harvest 2
+TWIN_MORE, TWIN_SEC = 1, 3.0                     # a tick on an enemy with both: 1 more, once every 3 sec an enemy
+SIPHON_HARVEST = 1                               # Drain Soul's ticks harvest 1 after they reap
 UNSTABLE_HARVEST = 2                             # Unstable Affliction's ticks harvest 2
-HAUNTED_HARVEST = 5                              # Haunt harvests 5 (not 2)
+WAILING_HARVEST = 3                              # a critical Corruption or Unstable Affliction tick harvests 3
 # ---- slot 2: Reaping ------------------------------------------------------------------------------------------
 RAVENOUS = 1.3
 REND_SHARE = 0.45                                # Soul Rend: the others' share 45% (not 15%)
 FINAL_BELOW, FINAL_MORE = 0.35, 2.0
-HAUNTING_MORE = 1.3                              # Haunt reaps every Fragment held (not harvesting), 30% more each
-SHADOW_REAP = 2                                  # Shadow Bolt reaps up to 2
+FLOOD_MORE = 1.3                                 # holding 10: the next Drain Soul tick reaps all, 30% more each
+CORRUPTING_REAP = 2                              # Corruption or Unstable Affliction cast reaps up to 2
 # ---- slot 3: Soulbound ----------------------------------------------------------------------------------------
 GATHERED_PER, GATHERED_MOST, GATHERED_SEC = 0.01, 0.10, 12.0
 ECHO_SHARE, ECHO_SEC = 0.35, 2.0                 # each reap again 2 sec later at 35%
 WAILING_EVERY, WAILING_POWER, WAILING_TARGETS = 5, 0.3, 5
 TORMENT_SHARE, TORMENT_SEC = 0.3, 6.0
-TRANCE_EVERY, TRANCE_MORE = 3, 1.5               # every 3 reaped: the next Shadow Bolt instant, 50% more
+TRANCE_EVERY, TRANCE_MORE, TRANCE_SEC = 4, 1.3, 15.0   # every 4 reaped: the next Unstable Affliction instant,
+#                                                        its ticks 30% more
 
 HAUNT_DOTS = 1.2
 TRAVEL = 1.0
 CORRUPTION, UNSTABLE, AGONY = D.rank_at(172), D.rank_at(30108), D.rank_at(980)
-DRAIN_SOUL, DRAIN_LIFE, SHADOW_BOLT, HAUNT_SPELL = D.rank_at(1120), D.rank_at(689), D.rank_at(686), D.rank_at(48181)
+DRAIN_SOUL, SHADOW_BOLT, HAUNT_SPELL = D.rank_at(1120), D.rank_at(686), D.rank_at(48181)
 
 
 def coef(spell_id, kind='direct'):
@@ -76,16 +76,10 @@ def coef(spell_id, kind='direct'):
 
 
 def candidates(picks, count):
-    names = {SLOTS[s][picks[s]] for s in range(3)} if picks is not None else set()
     out = []
     for filler in (('drain', 'bolt') if picks is not None else ('bolt',)):
-        if 'Siphoning Harvest' in names:
-            filler_set = (filler, 'life') if filler == 'drain' else (filler,)
-        else:
-            filler_set = (filler,)
-        for f in filler_set:
-            for spread in ((False, True) if count > 1 else (False,)):
-                out.append({'filler': f, 'spread': spread})
+        for spread in ((False, True) if count > 1 else (False,)):
+            out.append({'filler': filler, 'spread': spread})
     return out
 
 
@@ -104,11 +98,11 @@ def play(sim, picks, policy):
     has = names.__contains__
     sp = sim.p.spell_power
     enemies = list(range(sim.target.count))
-    dots, haunted = {}, {}
+    dots, haunted, twin_at = {}, {}, {}
     most, reap_each = MOST, REAP_EACH
     st = {'souls': float(MOST),  # the caster's opener: Fragments refill out of combat
-           'opening': True, 'reaped': 0.0, 'gathered': 0.0, 'gathered_until': -1.0, 'trance': False}
-    haunt_on = HAUNT or has('Haunted Harvest') or has('Haunting Reap')
+           'opening': True, 'reaped': 0.0, 'gathered': 0.0, 'gathered_until': -1.0, 'trance_until': -1.0}
+    haunt_on = HAUNT
 
     def health():
         return 1.0 - sim.t / sim.duration
@@ -132,21 +126,22 @@ def play(sim, picks, policy):
         d = dots.get((name, e))
         return max(0.0, d['until'] - sim.t) if d else 0.0
 
-    def dot_apply(name, e, spell, harvests):
+    def dot_apply(name, e, spell, harvests, more_ticks=1.0):
         tick = D.effect(spell, 0) + coef(spell, 'dot') * sp
         period = D.amplitude(spell, 0) / 1000.0
         d = dots.get((name, e))
         if d and d['until'] > sim.t + 1e-9:
             d['until'] = sim.t + D.duration(spell)
             d['ext'] = 0.0
+            d['more'] = more_ticks
             return
-        d = {'until': sim.t + D.duration(spell), 'ext': 0.0}
+        d = {'until': sim.t + D.duration(spell), 'ext': 0.0, 'more': more_ticks}
         dots[(name, e)] = d
 
         def tick_fn(s):
             if dots.get((name, e)) is not d or s.t > d['until'] + 1e-6:
                 return
-            more = HAUNT_DOTS if is_haunted(e) else 1.0
+            more = (HAUNT_DOTS if is_haunted(e) else 1.0) * d['more']
             s.hit(name, tick * more * shadow_more(), 'shadow', 'dot')
             d['ticks'] = d.get('ticks', 0) + 1
             n = harvests(d['ticks']) if callable(harvests) else harvests
@@ -154,8 +149,17 @@ def play(sim, picks, policy):
             s.at(period, tick_fn)
         sim.at(period, tick_fn)
 
-    def corruption_harvest():
-        return BOUNTIFUL if has('Bountiful Harvest') else 1
+    def affliction_harvest(name, e, base):
+        def harvests(_tick):
+            n = float(base)
+            if has('Wailing Harvest'):
+                n += (max(base, WAILING_HARVEST) - base) * sim.p.spell_crit
+            other = 'Unstable Affliction' if name == 'Corruption' else 'Corruption'
+            if has('Twin Afflictions') and dot_left(other, e) > 0 and twin_at.get(e, -99.0) + TWIN_SEC <= sim.t + 1e-9:
+                twin_at[e] = sim.t
+                n += TWIN_MORE
+            return n
+        return harvests
 
     # ---- the reap --------------------------------------------------------------------------------------------------
     def reap(count, share=1.0):
@@ -187,7 +191,7 @@ def play(sim, picks, policy):
             for _ in range(int(st['reaped'] // WAILING_EVERY) - int(before // WAILING_EVERY)):
                 strike('Wailing Souls', sp * WAILING_POWER, min(WAILING_TARGETS, len(enemies)))
         if has('Soul Trance') and int(st['reaped'] // TRANCE_EVERY) > int(before // TRANCE_EVERY):
-            st['trance'] = True
+            st['trance_until'] = sim.t + TRANCE_SEC
 
     # ---- the Hero's spells -------------------------------------------------------------------------------------------
     def drain_soul_tick(s):
@@ -196,35 +200,32 @@ def play(sim, picks, policy):
             amount *= 4.0
         more = HAUNT_DOTS if is_haunted(0) else 1.0
         s.hit('Drain Soul', amount * more * shadow_more(), 'shadow', 'dot')
-        reap(reap_each)
-
-    def drain_life_tick(s):
-        amount = D.effect(DRAIN_LIFE, 0) + coef(DRAIN_LIFE, 'dot') * sp
-        more = HAUNT_DOTS if is_haunted(0) else 1.0
-        s.hit('Drain Life', amount * more * shadow_more(), 'shadow', 'dot')
-        harvest(SIPHON_HARVEST)
+        if has('Soul Flood') and st['souls'] >= most - 1e-9:
+            reap(most, FLOOD_MORE)
+        else:
+            reap(reap_each)
+        if has('Soul Siphon'):
+            harvest(SIPHON_HARVEST)
 
     def shadow_bolt(s, more=1.0):
         s.hit('Shadow Bolt', (D.effect(SHADOW_BOLT, 0) + coef(SHADOW_BOLT) * sp) * shadow_more() * more, 'shadow',
               'spell')
-        if has('Shadow Reaping'):
-            reap(SHADOW_REAP)
 
     def haunt(s):
         s.hit('Haunt', (D.effect(HAUNT_SPELL, 0) + coef(HAUNT_SPELL) * sp) * shadow_more(), 'shadow', 'spell')
         haunted[0] = s.t + D.duration(HAUNT_SPELL)
-        if has('Haunting Reap'):
-            reap(most, HAUNTING_MORE)
-        else:
-            harvest(HAUNTED_HARVEST if has('Haunted Harvest') else HAUNT_HARVEST)
+
+    def afflict(name, e, spell, base, more_ticks=1.0):
+        def land(s):
+            if has('Corrupting Reap'):
+                reap(CORRUPTING_REAP)
+            dot_apply(name, e, spell, affliction_harvest(name, e, base), more_ticks)
+        return land
 
     # ---- the rotation -----------------------------------------------------------------------------------------------
     def rotation(sim):
         ua_cast = sim.hasted(D.cast_time(UNSTABLE))
         if rune and st['opening'] and st['souls'] >= reap_each:   # the caster's opener: reap the full Fragments
-            if has('Haunting Reap') and sim.ready('Haunt'):
-                return lambda: sim.use('Haunt', lambda s: s.at(TRAVEL, haunt), cast=D.cast_time(HAUNT_SPELL),
-                                       cooldown=D.cooldown(HAUNT_SPELL))
             drain_tick = sim.hasted(D.amplitude(DRAIN_SOUL, 1) / 1000.0)
 
             def open_drain():
@@ -234,38 +235,29 @@ def play(sim, picks, policy):
             return open_drain
         st['opening'] = False
         targets = enemies if policy['spread'] else [0]
+        corruption_base = BOUNTIFUL if has('Bountiful Harvest') else 1
+        unstable_base = UNSTABLE_HARVEST if has('Unstable Harvest') else 1
         for e in targets:
             if dot_left('Corruption', e) < 0.1:
-                return lambda e=e: sim.use('Corruption', lambda s: dot_apply('Corruption', e, CORRUPTION,
-                                                                          corruption_harvest()))
+                return lambda e=e: sim.use('Corruption', afflict('Corruption', e, CORRUPTION, corruption_base))
+        trance = st['trance_until'] > sim.t + 1e-9
         for e in targets:
-            if dot_left('Unstable Affliction', e) < ua_cast + 0.1:
-                return lambda e=e: sim.use('Unstable Affliction',
-                                           lambda s: dot_apply('Unstable Affliction', e, UNSTABLE,
-                                                               UNSTABLE_HARVEST if has('Unstable Harvest') else 1),
-                                           cast=D.cast_time(UNSTABLE))
+            # Soul Trance: the instant, stronger Unstable Affliction renews it early (within the last 6 sec)
+            if dot_left('Unstable Affliction', e) < (6.0 if trance else ua_cast + 0.1):
+                if trance:
+                    st['trance_until'] = -1.0
+                    return lambda e=e: sim.use('Unstable Affliction', afflict(
+                        'Unstable Affliction', e, UNSTABLE, unstable_base, TRANCE_MORE))
+                return lambda e=e: sim.use('Unstable Affliction', afflict(
+                    'Unstable Affliction', e, UNSTABLE, unstable_base), cast=D.cast_time(UNSTABLE))
         for e in targets:
             if dot_left('Curse of Agony', e) < 0.1:
-                return lambda e=e: sim.use('Curse of Agony', lambda s: dot_apply(
-                    'Curse of Agony', e, AGONY,
-                    (lambda n: 1 if n % AGONY_EVERY == 0 else 0) if has('Agonized Souls') else 0))
+                return lambda e=e: sim.use('Curse of Agony', lambda s: dot_apply('Curse of Agony', e, AGONY, 0))
         if haunt_on and sim.ready('Haunt'):
             return lambda: sim.use('Haunt', lambda s: s.at(TRAVEL, haunt), cast=D.cast_time(HAUNT_SPELL),
                                    cooldown=D.cooldown(HAUNT_SPELL))
-        if st['trance']:
-            st['trance'] = False
-            return lambda: sim.use('Shadow Bolt', lambda s: s.at(TRAVEL, shadow_bolt, TRANCE_MORE))
         tick = sim.hasted(D.amplitude(DRAIN_SOUL, 1) / 1000.0)
-        if policy['filler'] == 'life' and st['souls'] < reap_each and health() > 0.25:
-            life_tick = sim.hasted(D.amplitude(DRAIN_LIFE, 0) / 1000.0)
-
-            def life():
-                sim.busy_until = sim.t + max(life_tick * 2, sim.gcd())
-                sim.counts['Drain Life (ticks)'] += 2
-                sim.at(life_tick, drain_life_tick)
-                sim.at(life_tick * 2, drain_life_tick)
-            return life
-        if health() <= 0.25 or policy['filler'] in ('drain', 'life'):
+        if health() <= 0.25 or policy['filler'] == 'drain':
             def drain():
                 sim.busy_until = sim.t + max(tick, sim.gcd())
                 sim.counts['Drain Soul (ticks)'] += 1

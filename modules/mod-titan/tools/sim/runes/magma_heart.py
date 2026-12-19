@@ -11,21 +11,22 @@ The rune (src/runes.cpp, the Magma Heart's section; MAGMA_* there):
   there for POOL_SEC: POOL_POWER of spell power a second to every enemy in it; every enemy in it without the Hero's
   Flame Shock catches it (the aura only, its full 18 sec).
 - Lava Burst crits a Flame Shocked enemy (Unit.cpp: 100%), rune or not.
+- The opener: 3 sec out of combat fill the Heart (MAGMA_MOST), the pull's first eruption spends it (15 sec window).
 
 The kit (no rune): Flame Shock kept up, Lava Burst on cooldown, Chain Lightning on cooldown, Lightning Bolt the
 filler; in the pack it may also keep Flame Shock on every enemy (the shock's 6 sec cooldown): the best of those is
-played. Earth Shock and Thunderstorm when an option needs them (rune or not: the same Hero).
+played.
 
 Data (data.py, the patched Spell.dbc at 60): Flame Shock 29228 (309 + 21.4%; 86 + 10% a tick, 6 ticks of 3 sec; 6 sec
 shock cooldown), Lava Burst 51505 (a Hero's first rank from 55: 1151 + 57.1%, 2 sec, 8 sec), Chain Lightning 10605
 (534 + 57.1%, 2 sec, 6 sec, 3 targets, 70% a jump), Lightning Bolt 15208 (452 + 71.4%, 2.5 sec), Earth Shock 10414
-(531 + 38.6%, the shocks' 6 sec), Thunderstorm 51490 (the ranged capstone: 590, 45 sec, every enemy within 10 yards).
+(531 + 38.6%, the shocks' 6 sec).
 
 Approximations:
 - Expected values; bolts land as their cast ends; the rune's strikes land at once.
 - Pack: 5 enemies within 8 yards of each other (every eruption and pool holds all five); Lava Burst on enemy 0.
 - Rune power: the eruption, the pool and Aftershock are rune strikes (x2, crit, always land); the Hero's spells x1.3.
-- Elemental Mastery (a talent: the Heart filled) is not in the kit.
+- Elemental Mastery is not in the kit (the rune no longer answers it).
 """
 
 import data as D
@@ -33,7 +34,7 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 73, 'The Magma Heart', 'damage', 'healer'
 SLOTS = [
-    ['Overcharge', 'Smoldering Core', 'Earthen Core', 'Thunderous Heart', 'Fulgurite'],
+    ['Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'],
     ['Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'],
     ['Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool'],
 ]
@@ -45,8 +46,8 @@ POOL_SEC, POOL_POWER, POOL_TARGETS = 8.0, 0.05, 8         # a second, every enem
 # ---- slot 1: Overload -----------------------------------------------------------------------------------------
 OVERCHARGE_CRIT = 3                    # a critical Chain Lightning or Lightning Bolt hit adds 3
 SMOLDER_EVERY = 1.0                    # Flame Shock's ticks: a Magma, at most 1 a second
-EARTHEN_MAGMA = 3                      # Earth Shock on a Flame Shocked enemy
-THUNDER_FILLS = True                   # Thunderstorm fills the Heart
+CHAIN_REACTION_AT, CHAIN_REACTION_MAGMA = 3, 2    # a Chain Lightning on 3 Flame Shocked enemies: 2 more
+KINDLED_EVERY = 45.0                   # Flame Shock fills the Heart, once every 45 sec
 FULGURITE_MAGMA = 2                    # Lightning Bolt adds 2
 # ---- slot 2: Eruption -----------------------------------------------------------------------------------------
 VIOLENT_MORE = 1.30
@@ -62,7 +63,7 @@ CONDUCTIVE_JUMPS = 2                   # Chain Lightning on an enemy in a pool: 
 HEARTFIRE_AT, HEARTFIRE_EVERY = 2, 2   # every 2 sec the pool burns 2 or more: a Magma
 
 FLAME_SHOCK, LAVA_BURST, CHAIN = D.rank_at(8050), D.rank_at(51505), D.rank_at(421)
-BOLT, EARTH_SHOCK, THUNDERSTORM = D.rank_at(403), D.rank_at(8042), D.rank_at(51490)
+BOLT = D.rank_at(403)
 CHAIN_TARGETS = D.row(CHAIN)[D.E['ChainTarget']] or 3
 CHAIN_JUMP = 0.7
 SHOCK_SEC = D.cooldown(FLAME_SHOCK)
@@ -94,7 +95,8 @@ def play(sim, picks, policy):
     crit = sim.p.spell_crit
     enemies = list(range(sim.target.count))
     shock = {}                                  # enemy -> its Flame Shock {'until', 'tick'}
-    st = {'magma': 0.0, 'pools': [], 'smolder_at': -9.0, 'surge': 0}
+    st = {'magma': float(MAGMA_MOST) if rune else 0.0, 'pools': [], 'smolder_at': -9.0, 'surge': 0,
+          'kindled_at': -KINDLED_EVERY}      # the opener: the Heart full at the pull
 
     def obsidian():
         return OBSIDIAN_MORE if has('Obsidian Pool') and pooled() else 1.0
@@ -117,6 +119,9 @@ def play(sim, picks, policy):
     def apply_shock(e, direct):
         if direct:
             sim.hit('Flame Shock', D.effect(FLAME_SHOCK, 0) + coef(FLAME_SHOCK) * sp, 'fire', 'spell')
+            if has('Kindled Heart') and sim.t - st['kindled_at'] >= KINDLED_EVERY - 1e-6:
+                st['kindled_at'] = sim.t
+                add_magma(MAGMA_MOST)
         d = {'until': sim.t + D.duration(FLAME_SHOCK), 'tick': D.effect(FLAME_SHOCK, 1) + coef(FLAME_SHOCK, 'dot') * sp}
         shock[e] = d
 
@@ -187,26 +192,20 @@ def play(sim, picks, policy):
     def chain(s):
         jumps = CHAIN_TARGETS + (CONDUCTIVE_JUMPS if has('Conductive Pool') and pooled() else 0)   # while it burns
         base = D.effect(CHAIN, 0) + coef(CHAIN) * sp
+        lit = 0
         for n, e in enumerate(enemies[:jumps]):
             s.hit('Chain Lightning', base * CHAIN_JUMP ** n, 'nature', 'spell')
             if shocked(e):
+                lit += 1
                 add_magma(1 + (OVERCHARGE_CRIT - 1) * crit if has('Overcharge') else 1)
+                if lit == CHAIN_REACTION_AT and has('Chain Reaction'):
+                    add_magma(CHAIN_REACTION_MAGMA)
 
     def bolt(s):
         s.hit('Lightning Bolt', D.effect(BOLT, 0) + coef(BOLT) * sp, 'nature', 'spell')
         if shocked(0):
             n = FULGURITE_MAGMA if has('Fulgurite') else 1
             add_magma(n + (OVERCHARGE_CRIT - 1) * crit if has('Overcharge') else n)
-
-    def earth_shock(s):
-        s.hit('Earth Shock', D.effect(EARTH_SHOCK, 1) + coef(EARTH_SHOCK) * sp, 'nature', 'spell')
-        if shocked(0):
-            add_magma(EARTHEN_MAGMA)
-
-    def thunderstorm(s):
-        s.hit('Thunderstorm', D.effect(THUNDERSTORM, 0) + coef(THUNDERSTORM) * sp, 'nature', 'spell',
-              targets=len(enemies))
-        add_magma(MAGMA_MOST)
 
     def surged(seconds):
         if st['surge']:
@@ -217,8 +216,6 @@ def play(sim, picks, policy):
     def rotation(sim):
         if sim.ready('Shock') and (not shocked(0) or shock[0]['until'] - sim.t < 2.0):
             return cast_shock(0)
-        if has('Thunderous Heart') and sim.ready('Thunderstorm'):
-            return lambda: sim.use('Thunderstorm', thunderstorm, cooldown=D.cooldown(THUNDERSTORM))
         if sim.ready('Lava Burst') and shocked(0):
             return lambda: sim.use('Lava Burst', lava_burst, cast=D.cast_time(LAVA_BURST),
                                    cooldown=D.cooldown(LAVA_BURST) - (FLOWING_CUT if has('Flowing Lava') else 0.0))
@@ -229,11 +226,6 @@ def play(sim, picks, policy):
             for e in enemies[1:]:
                 if not shocked(e):
                     return cast_shock(e)
-        if has('Earthen Core') and sim.ready('Shock') and shocked(0):
-            def act():
-                sim.use('Earth Shock', earth_shock)
-                sim.start_cooldown('Shock', SHOCK_SEC)
-            return act
         return lambda: sim.use('Lightning Bolt', bolt, cast=surged(D.cast_time(BOLT)))
 
     sim.run(rotation)
