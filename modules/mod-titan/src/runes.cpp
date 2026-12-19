@@ -1129,7 +1129,6 @@ namespace
         SPELL_HURRICANE_TICK            = 42231,    // ranks 1-3: 42231, 42232, 42233
         SPELL_HURRICANE_TICK_RANK_2     = 42232,
         SPELL_HURRICANE_TICK_RANK_3     = 42233,
-        SPELL_TYPHOON                   = 50516,
         // The abilities they answer (first ranks).
         SPELL_CONFLAGRATE               = 17962,
         SPELL_CHAOS_BOLT                = 50796,
@@ -3071,7 +3070,7 @@ namespace
     // The Thornstorm's modifiers: slot (0 Thorns, 1 Storm, 2 Bramble) x 5 + choice.
     enum ThornstormModifier : uint8
     {
-        MOD_MOONTHORN, MOD_SWARMING_THORNS, MOD_INTO_THE_THICKET, MOD_BRIAR_WARD, MOD_THORNED_TYPHOON,
+        MOD_MOONTHORN, MOD_SWARMING_THORNS, MOD_INTO_THE_THICKET, MOD_OVERGROWTH, MOD_REBOUNDING_BRIARS,
         MOD_RAGING_STORM, MOD_GALE_OF_THORNS, MOD_GATHERING_STORM, MOD_CYCLONE_OF_THORNS, MOD_BARBED_GALE,
         MOD_FESTERING_THORNS, MOD_LINGERING_BARBS, MOD_LUNAR_THORNS, MOD_BURSTING_BRAMBLE, MOD_NATURES_FURY,
     };
@@ -3086,16 +3085,18 @@ namespace
     constexpr int32 THORN_MS = 20000;
     constexpr uint32 STORM_FIRST_TICK_MS = 1200;    // a Hurricane tick this soon after the cast is its first
     // Its options: Moonthorn (Moonfire 3), Swarming Thorns (Insect Swarm 2 on the enemy it was cast on), Into the
-    // Thicket (the first tick 2 in each enemy it pulls), Briar Ward (while their Thorns is on them, 25% more), Thorned
-    // Typhoon (Typhoon 3 in each enemy it strikes); Raging Storm (30% more), Gale of Thorns (Hurricane's own ticks 80%
+    // Thicket (the first tick 2 in each enemy it pulls), Overgrowth (a Thorn past an enemy's 5 roots in the nearest
+    // enemy within 10 yards with room), Rebounding Briars (a tick tearing 3 or more leaves 1); Raging Storm (30% more), Gale of Thorns (Hurricane's own ticks 80%
     // more on enemies with Thorns), Gathering Storm (each tick 5% more than the last), Cyclone of Thorns (50% of a
     // tick's to one other enemy within 10 yards), Barbed Gale (the first tick tears them twice); Festering Thorns (10%
     // more of their Nature damage taken, 8 sec), Lingering Barbs (40% again over 6 sec), Lunar Thorns (40% more from an
     // enemy with their Moonfire), Bursting Bramble (every 15th torn: 30% to every enemy within 10 yards), Nature's Fury
     // (1% Nature damage a Thorn torn, 10% at most, 10 sec).
-    constexpr uint8 MOONTHORN_THORNS = 3, SWARMING_THORNS = 2, THICKET_THORNS = 2, TYPHOON_THORNS = 3;
+    constexpr uint8 MOONTHORN_THORNS = 3, SWARMING_THORNS = 2, THICKET_THORNS = 2;
+    constexpr uint8 REBOUNDING_FROM = 3, REBOUNDING_LEFT = 1;
+    constexpr float THORN_OVERGROWTH_RANGE = 10.0f;
     constexpr uint8 BRAMBLE_EVERY = 15, NATURES_FURY_MOST = 10;
-    constexpr float BRIAR_WARD_MORE = 1.25f, RAGING_STORM_MORE = 1.3f, GALE_OF_THORNS_MORE = 1.8f;
+    constexpr float RAGING_STORM_MORE = 1.3f, GALE_OF_THORNS_MORE = 1.8f;
     constexpr float GATHERING_STORM_PER = 0.05f, CYCLONE_SHARE = 0.5f, CYCLONE_RANGE = 10.0f, BARBED_GALE = 2.0f;
     constexpr float FESTERING_THORNS_MORE = 1.1f, LINGERING_BARBS_SHARE = 0.4f, LUNAR_THORNS_MORE = 1.4f;
     constexpr float BRAMBLE_POWER = 0.3f, BRAMBLE_RANGE = 10.0f;
@@ -4891,8 +4892,6 @@ namespace
             {
                 case MOD_MOONTHORN: case MOD_LUNAR_THORNS: return { { SPELL_MOONFIRE } };
                 case MOD_SWARMING_THORNS: return { { SPELL_INSECT_SWARM } };
-                case MOD_BRIAR_WARD: return { { SPELL_THORNS } };
-                case MOD_THORNED_TYPHOON: return { { SPELL_TYPHOON } };
                 default: return {};
             }
         if (rune == RUNE_WILDFIRE_TRAPPER)
@@ -15162,12 +15161,26 @@ namespace
         return aura ? aura->GetStackAmount() : 0;
     }
 
+    // count Thorns in the enemy (5 at most; Overgrowth: those past 5 root in the nearest enemy within 10 yards that
+    // has room).
     void PlantThorns(Player* player, Unit* enemy, uint8 count)
     {
         if (!count || !Valid(player, enemy) || !player->HasAura(SPELL_RUNE_THORNSTORM))
             return;
-        SetHeroStacks(player, enemy, SPELL_THORN, std::min<uint32>(THORNS_MOST, ThornsOn(player, enemy) + count),
-            THORN_MS);
+        uint32 held = ThornsOn(player, enemy);
+        SetHeroStacks(player, enemy, SPELL_THORN, std::min<uint32>(THORNS_MOST, held + count), THORN_MS);
+        if (held + count <= THORNS_MOST || !HasThornMarker(player, MOD_OVERGROWTH))
+            return;
+        uint32 over = held + count - THORNS_MOST;
+        for (Unit* other : EnemiesAround(player, enemy, THORN_OVERGROWTH_RANGE))
+        {
+            uint32 there = other == enemy ? THORNS_MOST : ThornsOn(player, other);
+            if (there >= THORNS_MOST)
+                continue;
+            SetHeroStacks(player, other, SPELL_THORN, std::min<uint32>(THORNS_MOST, there + over), THORN_MS);
+            Trace(player, "Overgrowth: a Thorn takes root nearby");
+            return;
+        }
     }
 
     // The swarm spreads: the Hero's Insect Swarm on the enemy laid, for its time left, on the nearest enemy in combat
@@ -15266,13 +15279,13 @@ namespace
             per *= 1.0f + GATHERING_STORM_PER * float((Now() - state.StormAt) / IN_MILLISECONDS);
         if (HasThornMarker(player, MOD_RAGING_STORM))
             per *= RAGING_STORM_MORE;
-        if (HasThornMarker(player, MOD_BRIAR_WARD) && player->GetAuraOfRankedSpell(SPELL_THORNS))
-            per *= BRIAR_WARD_MORE;
         if (HasThornMarker(player, MOD_LUNAR_THORNS) && enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, player->GetGUID()))
             per *= LUNAR_THORNS_MORE;
         float amount = per * float(thorns) * (first && HasThornMarker(player, MOD_BARBED_GALE) ? BARBED_GALE : 1.0f);
         SetHeroStacks(player, enemy, SPELL_THORN, 0);
         Strike(player, enemy, SPELL_TORN_THORNS, amount);
+        if (thorns >= REBOUNDING_FROM && HasThornMarker(player, MOD_REBOUNDING_BRIARS) && enemy->IsAlive())
+            PlantThorns(player, enemy, REBOUNDING_LEFT);
         if (HasThornMarker(player, MOD_CYCLONE_OF_THORNS))
             for (Unit* other : EnemiesAround(player, enemy, CYCLONE_RANGE))
                 if (other != enemy)
@@ -29998,7 +30011,7 @@ class spell_titan_rune_deathcaller_plague : public SpellScript
 };
 
 // The Thornstorm: Hurricane's cast (its first tick known) and its ticks (Gale of Thorns and Gathering Storm on their
-// own damage; the Thorns torn), Insect Swarm's cast target (Swarming Thorns), Typhoon's hits (Thorned Typhoon).
+// own damage; the Thorns torn) and Insect Swarm's cast target (Swarming Thorns).
 class spell_titan_rune_thornstorm : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_thornstorm);
@@ -30042,9 +30055,6 @@ class spell_titan_rune_thornstorm : public SpellScript
             TearThorns(player, target);
         else if (info->GetFirstRankSpell()->Id == SPELL_INSECT_SWARM)
             StateOf(player).SwarmTarget = target->GetGUID();
-        else if (info->SpellFamilyName == SPELLFAMILY_DRUID && info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE)
-            && HasThornMarker(player, MOD_THORNED_TYPHOON))
-            PlantThorns(player, target, TYPHOON_THORNS);
     }
 
     void Cast()

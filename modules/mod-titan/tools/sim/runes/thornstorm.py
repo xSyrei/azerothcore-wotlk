@@ -12,7 +12,8 @@ The design:
 - Hurricane tears the Thorns out: each of its ticks tears every Thorn from the enemies it strikes, THORN_POWER of
   spell power as Nature damage each (a rune strike). Its first tick pulls the enemies within 15 yards of its middle
   in (not modelled: the pack is in it).
-- Interactions: Thorns (the buff) and Typhoon are options; Wrath and Starfire are the single-target filler.
+- Every option plays on the rune's own kit (Moonfire, Insect Swarm, Hurricane, the Thorns); Starfire is the
+  single-target filler.
 
 The kit (no rune; the same Hero): Moonfire (9835: 211.6 + 13% direct, 96 + 13% a tick, 4 of 3 sec) and Insect Swarm
 (talent; 24977: 124 + 20% a tick, 6 of 2 sec) kept up on the target, Starfire (25298: 755 + 100%, 3.5 sec) the filler
@@ -31,7 +32,7 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 78, 'The Thornstorm', 'damage', 'healer'
 SLOTS = [
-    ['Moonthorn', 'Swarming Thorns', 'Into the Thicket', 'Briar Ward', 'Thorned Typhoon'],
+    ['Moonthorn', 'Swarming Thorns', 'Into the Thicket', 'Overgrowth', 'Rebounding Briars'],
     ['Raging Storm', 'Gale of Thorns', 'Gathering Storm', 'Cyclone of Thorns', 'Barbed Gale'],
     ['Festering Thorns', 'Lingering Barbs', 'Lunar Thorns', 'Bursting Bramble', "Nature's Fury"],
 ]
@@ -44,8 +45,8 @@ THORN_POWER = 0.25             # of spell power, each Thorn torn
 MOONTHORN_THORNS = 3              # Moonfire's ticks plant 3
 SWARMING_THORNS = 2            # Insect Swarm's ticks plant 2 in the Hero's target (its spread copies 1)
 THICKET_THORNS = 2             # Hurricane's first tick plants 2 in every enemy it pulls in
-BRIAR_MORE = 1.25              # while the Hero wears Thorns: torn Thorns 25% more
-TYPHOON_THORNS = 3             # Typhoon plants 3 in every enemy it strikes
+# Overgrowth: a Thorn past an enemy's 5 roots in the nearest enemy (within 10 yards) with room
+REBOUND_FROM, REBOUND_LEFT = 3, 1   # Rebounding Briars: a tick tearing 3 or more leaves 1 behind
 # ---- slot 2: Storm --------------------------------------------------------------------------------------------
 RAGING_MORE = 1.30
 GALE_MORE = 1.80               # Hurricane's own ticks on enemies with Thorns
@@ -60,9 +61,8 @@ BRAMBLE_EVERY, BRAMBLE_POWER = 15, 0.30
 FURY_PER, FURY_MOST, FURY_SEC = 0.01, 0.10, 10.0
 
 MOONFIRE, SWARM, HURRICANE = D.rank_at(8921), D.rank_at(5570), D.rank_at(16914)
-STARFIRE, TYPHOON = D.rank_at(2912), D.rank_at(50516)
+STARFIRE = D.rank_at(2912)
 HURRICANE_TICK = 42233
-TYPHOON_POWER = 0.193
 
 
 def coef(spell_id, kind='direct'):
@@ -110,8 +110,15 @@ def play(sim, picks, policy):
             sim.hit(source, amount * nature_more(e), 'nature', 'spell', targets=targets, rune=True, landed=1.0)
 
     def plant(e, count):
-        if rune and count > 0:
-            st['thorns'][e] = min(THORNS_MOST, st['thorns'][e] + count)
+        if not rune or count <= 0:
+            return
+        over = st['thorns'][e] + count - THORNS_MOST
+        st['thorns'][e] = min(THORNS_MOST, st['thorns'][e] + count)
+        if over > 1e-9 and has('Overgrowth'):
+            for o in sorted(range(n), key=lambda x: abs(x - e)):   # the nearest with room
+                if o != e and st['thorns'][o] < THORNS_MOST - 1e-9:
+                    st['thorns'][o] = min(THORNS_MOST, st['thorns'][o] + over)
+                    break
 
     # ---- damage over time ---------------------------------------------------------------------------------------
     def active(name, e):
@@ -172,8 +179,6 @@ def play(sim, picks, policy):
             per = sp * THORN_POWER * gathering
             if has('Raging Storm'):
                 per *= RAGING_MORE
-            if has('Briar Ward'):
-                per *= BRIAR_MORE
             if has('Lunar Thorns') and active('Moonfire (over time)', e):
                 per *= LUNAR_MORE
             times = BARBED_FIRST if (has('Barbed Gale') and st['first']) else 1.0
@@ -195,7 +200,7 @@ def play(sim, picks, policy):
                 while st['bramble'] >= BRAMBLE_EVERY - 1e-9:
                     st['bramble'] -= BRAMBLE_EVERY
                     strike('Bursting Bramble', sp * BRAMBLE_POWER, e, targets=n)
-            st['thorns'][e] = 0.0
+            st['thorns'][e] = REBOUND_LEFT if (has('Rebounding Briars') and thorns >= REBOUND_FROM - 1e-9) else 0.0
         st['first'] = False
 
     def hurricane():
@@ -205,11 +210,6 @@ def play(sim, picks, policy):
 
     def starfire(s):
         s.hit('Starfire', D.effect(STARFIRE, 0) + coef(STARFIRE) * sp, 'arcane', 'spell')
-
-    def typhoon(s):
-        s.hit('Typhoon', (D.effect(TYPHOON, 1) + TYPHOON_POWER * sp) * nature_more(0), 'nature', 'spell', targets=n)
-        for e in range(n):
-            plant(e, TYPHOON_THORNS)
 
     def rotation(sim):
         if not active('Moonfire (over time)', 0) or left('Moonfire (over time)', 0) < 1.0:
@@ -222,8 +222,6 @@ def play(sim, picks, policy):
                     return lambda e=e: sim.use('Insect Swarm', swarm(e))
                 if left('Moonfire (over time)', e) < 1.0:
                     return lambda e=e: sim.use('Moonfire', moonfire(e))
-        if has('Thorned Typhoon') and sim.ready('Typhoon'):
-            return lambda: sim.use('Typhoon', typhoon, cooldown=D.cooldown(TYPHOON))
         if policy['storm']:
             return hurricane
         return lambda: sim.use('Starfire', starfire, cast=D.cast_time(STARFIRE))
