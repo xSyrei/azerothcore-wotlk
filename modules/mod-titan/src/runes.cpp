@@ -3341,8 +3341,10 @@ namespace
     // The Fel Tempest's modifiers: slot (0 Storm, 1 Fury, 2 Wake) x 5 + choice.
     enum FelTempestModifier : uint8
     {
-        MOD_FEL_TEMPEST_HURRICANE, MOD_FEL_TEMPEST_GAZE, MOD_FEL_TEMPEST_IMMOLATION, MOD_FEL_TEMPEST_FEL_RUSH, MOD_FEL_TEMPEST_BARRAGE,
-        MOD_FEL_TEMPEST_RAGING, MOD_FEL_TEMPEST_WIDE_GALE, MOD_FEL_TEMPEST_CHAOS_WINDS, MOD_FEL_TEMPEST_SEARING, MOD_FEL_TEMPEST_DEMON_WINDS,
+        MOD_FEL_TEMPEST_HURRICANE, MOD_FEL_TEMPEST_GAZE, MOD_FEL_TEMPEST_TWIN_DANCE, MOD_FEL_TEMPEST_STORM_CHASER,
+        MOD_FEL_TEMPEST_EYE_OF_CHAOS,
+        MOD_FEL_TEMPEST_RAGING, MOD_FEL_TEMPEST_WIDE_GALE, MOD_FEL_TEMPEST_DANCING_WINDS, MOD_FEL_TEMPEST_SEARING,
+        MOD_FEL_TEMPEST_FEL_SURGE,
         MOD_FEL_TEMPEST_FEL_BRAND, MOD_FEL_TEMPEST_EYE, MOD_FEL_TEMPEST_DANCING, MOD_FEL_TEMPEST_FEL_SCAR, MOD_FEL_TEMPEST_GATHERING,
     };
 
@@ -3358,19 +3360,21 @@ namespace
     constexpr std::size_t STORMS_MOST = 3;
     constexpr uint32 STORM_MS = 6000, GREATER_STORM_MS = 12000, STORM_EVERY_MS = 1000;
     // Its options: Hurricane (5 at a time, Blade Dance's 10 sec), Gaze of the Tempest (Eye Beam's 20 sec),
-    // Immolation Tempest (Immolation Aura spins one up), Fel Rush Gale (one where Fel Rush ends), Barrage Storm (each
-    // Fel Barrage pulse: every storm strikes at once); Raging Winds (30% more), Wide Gale (8 yards, the greater 10),
-    // Chaos Winds (Chaos Strike within 8 yards of a storm: it strikes at once and lasts 1 sec longer), Searing Winds
-    // (40% of a strike again over 6 sec), Demon Winds (Metamorphosis tears open a Greater storm; twice a second while
-    // it lasts); Fel Brand (8% more damage from the Hero for 3 sec on those struck), Eye in the Storm (a storm fading:
+    // Twin Dance (Blade Dance spins a second one up at its target for 4 sec), Storm Chaser (a storm whirls to enemies
+    // within 20 yards; none about it: it follows the Hero), Eye of Chaos (Eye Beam: every storm up strikes at once and
+    // grows by 1); Raging Winds (30% more), Wide Gale (8 yards, the greater 10), Dancing Winds (Blade Dance within 8
+    // yards of a storm: the nearest strikes at once and lasts 2 sec longer), Searing Winds (40% of a strike again over
+    // 6 sec), Fel Surge (a Greater storm strikes and whirls twice a second for its first 4 sec); Fel Brand (8% more damage from the Hero for 3 sec on those struck), Eye in the Storm (a storm fading:
     // 6 sec off Eye Beam), Dancing Tempest (a strike: 0.3 sec off Blade Dance), Fel Scar (a storm fading: 3% of attack
     // power a different enemy it struck, to every enemy within 8 yards), Gathering Storm (grown full: 50%
     // more).
     constexpr std::size_t HURRICANE_STORMS = 5;
-    constexpr uint32 HURRICANE_MS = 10000, GAZE_MS = 20000, DEMON_WINDS_EVERY_MS = 500, CHAOS_WINDS_MS = 1000;
+    constexpr uint32 HURRICANE_MS = 10000, GAZE_MS = 20000, TWIN_DANCE_MS = 4000, DANCING_WINDS_MS = 2000;
+    constexpr uint32 FEL_SURGE_MS = 4000, FEL_SURGE_EVERY_MS = 500;
+    constexpr uint8 EYE_OF_CHAOS_GROW = 1;
     constexpr int32 FEL_BRAND_MS = 3000, SEARING_WINDS_MS = 6000, EYE_IN_THE_STORM_MS = 6000, FEL_DANCING_TEMPEST_MS = 300;
     constexpr float RAGING_WINDS_MORE = 1.3f, FEL_WIDE_GALE_REACH = 8.0f, FEL_WIDE_GALE_GREATER_REACH = 10.0f;
-    constexpr float CHAOS_WINDS_RANGE = 8.0f, SEARING_WINDS_SHARE = 0.4f, FEL_SCAR_AP = 0.03f, FEL_SCAR_RANGE = 8.0f;
+    constexpr float DANCING_WINDS_RANGE = 8.0f, STORM_CHASER_RANGE = 20.0f, SEARING_WINDS_SHARE = 0.4f, FEL_SCAR_AP = 0.03f, FEL_SCAR_RANGE = 8.0f;
     constexpr float GATHERING_MORE = 1.5f;
 
     // ---- The Rune of Arctic Ascension (84; .agents/plans/arctic-ascension): its spells (94610 on), its modifiers
@@ -4904,16 +4908,6 @@ namespace
                     return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
                 default: return {};
             }
-        if (rune == RUNE_FEL_TEMPEST)
-            switch (modifier)
-            {
-                case MOD_FEL_TEMPEST_IMMOLATION: return { { SPELL_IMMOLATION_AURA } };
-                case MOD_FEL_TEMPEST_FEL_RUSH: return { { SPELL_FEL_RUSH } };
-                case MOD_FEL_TEMPEST_BARRAGE: return { { SPELL_FEL_BARRAGE } };
-                case MOD_FEL_TEMPEST_CHAOS_WINDS: return { { SPELL_CHAOS_STRIKE } };
-                case MOD_FEL_TEMPEST_DEMON_WINDS: return { { SPELL_METAMORPHOSIS_DH } };
-                default: return {};
-            }
         if (rune == RUNE_PLAGUEFIELD)
             switch (modifier)
             {
@@ -5773,8 +5767,10 @@ namespace
             ObjectGuid Creature, On;
             std::set<ObjectGuid> Struck;
             Position At;                            // where it stands (its body's place, each strike)
-            uint32 Map = 0, Until = 0, Longest = 0, NextStrike = 0;     // Longest: Chaos Winds' twice its time
+            uint32 Map = 0, Until = 0, Longest = 0, NextStrike = 0;     // Longest: Dancing Winds' twice its time
             uint32 Strikes = 0;                     // strikes that found an enemy (its growth: these or Struck)
+            uint32 SurgeUntil = 0;                  // Fel Surge: twice a second until then
+            uint8 Grown = 0;                        // Eye of Chaos: growth on top of the above
             bool Greater = false;
         };
         std::deque<FelStorm> Storms;
@@ -23652,23 +23648,25 @@ namespace
         return greater ? GREATER_STORM_REACH : STORM_REACH;
     }
 
-    // A second, or half of one in Metamorphosis with Demon Winds.
-    uint32 StormEvery(Player* player)
+    // A second, or half of one for a Greater storm's first 4 sec with Fel Surge.
+    uint32 StormEvery(State::FelStorm const& storm)
     {
-        return HasFelTempestMarker(player, MOD_FEL_TEMPEST_DEMON_WINDS) && player->HasAura(SPELL_METAMORPHOSIS_DH)
-            ? DEMON_WINDS_EVERY_MS : STORM_EVERY_MS;
+        return Now() < storm.SurgeUntil ? FEL_SURGE_EVERY_MS : STORM_EVERY_MS;
     }
 
-    // The storm whirls on: to the enemy within 10 yards of it nearest it that it is not on, one it has not struck
-    // first; none: it stays.
+    // The storm whirls on: to the enemy within 10 yards of it (Storm Chaser 20) nearest it that it is not on, one it
+    // has not struck first; none: it stays (Storm Chaser, no enemy about it at all: it follows the Hero).
     void FelTempestWhirl(Player* player, State::FelStorm& storm)
     {
         Creature* body = StormBody(player, storm);
         if (!body)
             return;
+        bool chaser = HasFelTempestMarker(player, MOD_FEL_TEMPEST_STORM_CHASER);
         Unit* next = nullptr;
-        for (Unit* enemy : EnemiesAround(player, body, STORM_WHIRL_RANGE))
+        bool any = false;
+        for (Unit* enemy : EnemiesAround(player, body, chaser ? STORM_CHASER_RANGE : STORM_WHIRL_RANGE))
         {
+            any = true;
             if (enemy->GetGUID() == storm.On)
                 continue;
             if (!next)
@@ -23680,7 +23678,15 @@ namespace
             }
         }
         if (!next)
+        {
+            if (chaser && !any && player->IsInMap(body))
+            {
+                storm.On.Clear();
+                body->GetMotionMaster()->MovePoint(0, player->GetPositionX(), player->GetPositionY(),
+                    player->GetPositionZ());
+            }
             return;
+        }
         storm.On = next->GetGUID();
         body->GetMotionMaster()->MovePoint(0, next->GetPositionX(), next->GetPositionY(), next->GetPositionZ());
     }
@@ -23699,7 +23705,7 @@ namespace
             storm.Struck.insert(enemy->GetGUID());
         ++storm.Strikes;
         std::size_t grown = std::min<std::size_t>(STORM_GROW_MOST, std::max<std::size_t>(storm.Struck.size(),
-            storm.Strikes));
+            storm.Strikes) + storm.Grown);
         float amount = AttackPower(player) * FEL_STORM_AP * (1.0f + STORM_GROW * float(grown))
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
         if (storm.Greater)
@@ -23743,9 +23749,9 @@ namespace
         Trace(player, Acore::StringFormat("Fel Storm fades, {} struck", storm.Struck.size()));
     }
 
-    // A storm spun up at the spot: Blade Dance's (6 sec; Hurricane 10) or Eye Beam's Greater (12; Gaze 20); 3 at a
-    // time (Hurricane 5), the oldest fading.
-    void FelTempestRaise(Player* player, Position const& at, bool greater)
+    // A storm spun up at the spot: Blade Dance's (6 sec; Hurricane 10) or Eye Beam's Greater (12; Gaze 20), or for
+    // the time given (Twin Dance's); 3 at a time (Hurricane 5), the oldest fading.
+    void FelTempestRaise(Player* player, Position const& at, bool greater, uint32 time = 0)
     {
         State& state = StateOf(player);
         std::size_t most = HasFelTempestMarker(player, MOD_FEL_TEMPEST_HURRICANE) ? HURRICANE_STORMS : STORMS_MOST;
@@ -23757,13 +23763,17 @@ namespace
         }
         uint32 ms = greater ? (HasFelTempestMarker(player, MOD_FEL_TEMPEST_GAZE) ? GAZE_MS : GREATER_STORM_MS)
             : (HasFelTempestMarker(player, MOD_FEL_TEMPEST_HURRICANE) ? HURRICANE_MS : STORM_MS);
+        if (time)
+            ms = time;
         State::FelStorm storm;
         storm.At = at;
         storm.Map = player->GetMapId();
         storm.Until = Now() + ms;
         storm.Longest = Now() + 2 * ms;
-        storm.NextStrike = Now() + StormEvery(player);
         storm.Greater = greater;
+        if (greater && HasFelTempestMarker(player, MOD_FEL_TEMPEST_FEL_SURGE))
+            storm.SurgeUntil = Now() + FEL_SURGE_MS;
+        storm.NextStrike = Now() + StormEvery(storm);
         if (TempSummon* body = player->GetMap()->SummonCreature(NPC_FEL_STORM, at, nullptr, 2 * ms + 1000, player))
         {
             body->SetFaction(player->GetFaction());
@@ -23778,7 +23788,7 @@ namespace
             state.Storms.size()));
     }
 
-    // Each storm's second (half in Metamorphosis with Demon Winds): strike, then whirl on; storms ended fade.
+    // Each storm's second (half in a Greater storm's surge, Fel Surge): strike, then whirl on; storms ended fade.
     void FelTempestTick(Player* player)
     {
         State& state = StateOf(player);
@@ -23795,7 +23805,7 @@ namespace
             }
             if (now >= it->NextStrike)
             {
-                it->NextStrike = now + StormEvery(player);
+                it->NextStrike = now + StormEvery(*it);
                 FelTempestStrike(player, *it);
                 FelTempestWhirl(player, *it);
             }
@@ -23810,17 +23820,17 @@ namespace
         }
     }
 
-    // The storm nearest the enemy within 8 yards of it (Chaos Winds), else nullptr.
-    State::FelStorm* StormNear(Player* player, Unit* enemy)
+    // The storm nearest the Hero within 8 yards of them (Dancing Winds), else nullptr.
+    State::FelStorm* StormNear(Player* player)
     {
         State::FelStorm* nearest = nullptr;
-        float best = CHAOS_WINDS_RANGE;
+        float best = DANCING_WINDS_RANGE;
         for (State::FelStorm& storm : StateOf(player).Storms)
         {
             if (Creature* body = StormBody(player, storm))
                 storm.At = body->GetPosition();
-            float distance = enemy->GetExactDist2d(&storm.At);
-            if (storm.Map == enemy->GetMapId() && distance <= best)
+            float distance = player->GetExactDist2d(&storm.At);
+            if (storm.Map == player->GetMapId() && distance <= best)
             {
                 best = distance;
                 nearest = &storm;
@@ -23830,64 +23840,40 @@ namespace
     }
 
     // A spell of the Demon Hunter's with the Fel Tempest (its first rank; target: its explicit one): Blade Dance's
-    // storm, Eye Beam's Greater one; Immolation Tempest, Fel Rush Gale (where the dash ends), Demon Winds; Barrage
-    // Storm's pulses.
-    void FelTempestCast(Player* player, uint32 first, Unit* target, bool original)
+    // storm (Dancing Winds first, Twin Dance's at its target after), Eye Beam's Greater one (Eye of Chaos first).
+    void FelTempestCast(Player* player, uint32 first, Unit* target)
     {
-        if (!original && first != SPELL_FEL_BARRAGE_PULSE)
-            return;
         switch (first)
         {
             case SPELL_FEL_TEMPEST_BLADE_DANCE:
+            {
+                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_DANCING_WINDS))
+                    if (State::FelStorm* storm = StormNear(player))
+                    {
+                        storm->Until = std::min(storm->Longest, storm->Until + DANCING_WINDS_MS);
+                        FelTempestStrike(player, *storm);
+                    }
                 FelTempestRaise(player, player->GetPosition(), false);
+                Unit* at = target && target != player ? target : player->GetVictim();
+                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_TWIN_DANCE) && Valid(player, at))
+                    FelTempestRaise(player, at->GetPosition(), false, TWIN_DANCE_MS);
                 break;
+            }
             case SPELL_EYE_BEAM:
             {
+                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_EYE_OF_CHAOS))
+                    for (State::FelStorm& storm : StateOf(player).Storms)
+                    {
+                        FelTempestStrike(player, storm);
+                        storm.Grown = uint8(storm.Grown + EYE_OF_CHAOS_GROW);
+                    }
                 Unit* at = target && target != player ? target : player->GetVictim();
                 FelTempestRaise(player, at && at->IsInMap(player) ? at->GetPosition()
                     : Toward(player->GetPosition(), player->GetOrientation(), STORM_REACH), true);
                 break;
             }
-            case SPELL_IMMOLATION_AURA:
-                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_IMMOLATION))
-                    FelTempestRaise(player, player->GetPosition(), false);
-                break;
-            case SPELL_METAMORPHOSIS_DH:
-                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_DEMON_WINDS))
-                    FelTempestRaise(player, player->GetPosition(), true);
-                break;
-            case SPELL_FEL_RUSH:
-                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_FEL_RUSH))
-                {
-                    ObjectGuid guid = player->GetGUID();
-                    player->m_Events.AddEventAtOffset([player, guid]()
-                    {
-                        if (player->IsInWorld() && player->GetGUID() == guid
-                            && player->HasAura(SPELL_RUNE_FEL_TEMPEST))
-                            FelTempestRaise(player, player->GetPosition(), false);
-                    }, Milliseconds(FEL_RUSH_DASH_MS));
-                }
-                break;
-            case SPELL_FEL_BARRAGE_PULSE:
-                if (HasFelTempestMarker(player, MOD_FEL_TEMPEST_BARRAGE))
-                    for (State::FelStorm& storm : StateOf(player).Storms)
-                        FelTempestStrike(player, storm);
-                break;
             default:
                 break;
-        }
-    }
-
-    // Chaos Strike landed (Chaos Winds): the storm nearest its enemy strikes at once and lasts 1 sec longer (twice
-    // its own time at most).
-    void FelTempestChaos(Player* player, Unit* target)
-    {
-        if (!HasFelTempestMarker(player, MOD_FEL_TEMPEST_CHAOS_WINDS))
-            return;
-        if (State::FelStorm* storm = StormNear(player, target))
-        {
-            storm->Until = std::min(storm->Longest, storm->Until + CHAOS_WINDS_MS);
-            FelTempestStrike(player, *storm);
         }
     }
 
@@ -28350,8 +28336,7 @@ class spell_titan_rune_light_sear : public SpellScript
     }
 };
 
-// The Fel Tempest: Blade Dance and Eye Beam spin up the storms; Immolation Aura, Fel Rush, Metamorphosis and Fel
-// Barrage's pulses with their options (cast); Chaos Strike with Chaos Winds (landed).
+// The Fel Tempest: Blade Dance and Eye Beam spin up the storms (cast).
 class spell_titan_rune_fel_tempest : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_fel_tempest);
@@ -28359,27 +28344,14 @@ class spell_titan_rune_fel_tempest : public SpellScript
     void Cast()
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        if (!player || !player->HasAura(SPELL_RUNE_FEL_TEMPEST))
+        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_FEL_TEMPEST))
             return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        Trace(player, Acore::StringFormat("Fel Tempest saw {} (first rank {}), triggered flags {:#x}",
-            GetSpellInfo()->Id, first, uint32(GetSpell()->GetTriggeredCastFlags())));
-        FelTempestCast(player, first, GetExplTargetUnit(), !GetSpell()->IsTriggered());
-    }
-
-    void Hit()
-    {
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        Unit* target = GetHitUnit();
-        if (player && target && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_FEL_TEMPEST)
-            && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_CHAOS_STRIKE && player->IsValidAttackTarget(target))
-            FelTempestChaos(player, target);
+        FelTempestCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetUnit());
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_titan_rune_fel_tempest::Cast);
-        AfterHit += SpellHitFn(spell_titan_rune_fel_tempest::Hit);
     }
 };
 

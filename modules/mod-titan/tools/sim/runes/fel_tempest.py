@@ -22,7 +22,8 @@ Rage and a 2 sec channel); with the rune it is cast on cooldown.
 Approximations: expected values. The pack: 5 enemies close together; a storm's first strike finds REACH_HITS of them
 (5 yards: 3, the greater's 7: 4, Wide Gale's 8 and 10: 5), and it has struck 2 more different enemies with each
 whirl after (all 5 by its third strike). One enemy: the storm stays on it (struck by every strike, one enemy: GROW
-once). Fel Rush (Fel Rush Gale) costs the walk back into melee (WALK_BACK).
+once). Storm Chaser changes nothing here (the pack stands together). Dancing Winds: the Hero dances within 8 yards
+of the newest storm (it whirls about the pack they fight in). Twin Dance's storm counts toward the cap like the others.
 """
 
 import dataclasses
@@ -32,8 +33,8 @@ from profiles import MELEE as STRIKER
 
 RUNE, NAME, ROLE, PROFILE = 71, 'Fel Tempest', 'damage', 'striker'
 SLOTS = [
-    ['Hurricane', 'Gaze of the Tempest', 'Immolation Tempest', 'Fel Rush Gale', 'Barrage Storm'],
-    ['Raging Winds', 'Wide Gale', 'Chaos Winds', 'Searing Winds', 'Demon Winds'],
+    ['Hurricane', 'Gaze of the Tempest', 'Twin Dance', 'Storm Chaser', 'Eye of Chaos'],
+    ['Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'],
     ['Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm'],
 ]
 
@@ -45,11 +46,14 @@ REACH_HITS = {5: 3, 7: 4, 8: 5, 10: 5}               # a storm's reach (yards): 
 # ---- slot 1: Storm --------------------------------------------------------------------------------------------
 HURRICANE_STORMS, HURRICANE_SEC = 5, 10.0
 GAZE_SEC = 20.0
-FEL_RUSH_STORM = True
+TWIN_SEC = 4.0                                     # TWIN_DANCE_MS
+EYE_OF_CHAOS_GROW = 1                              # EYE_OF_CHAOS_GROW
 # ---- slot 2: Fury ---------------------------------------------------------------------------------------------
 RAGING_MORE = 1.30
 WIDE_REACH, WIDE_GREATER_REACH = 8, 10
 SEARING_SHARE, SEARING_SEC = 0.40, 6.0
+DANCING_WINDS_SEC = 2.0                            # DANCING_WINDS_MS
+SURGE_SEC, SURGE_EVERY = 4.0, 0.5                  # FEL_SURGE_MS, FEL_SURGE_EVERY_MS
 # ---- slot 3: Wake ---------------------------------------------------------------------------------------------
 BRAND_MORE, BRAND_SEC = 1.08, 3.0                  # enemies a storm struck: 6% more from the Hero for 3 sec
 EYE_CUT = 6.0                                      # a storm ending: 4 sec off Eye Beam
@@ -66,7 +70,7 @@ NORMALIZED_1H = 2.4
 
 BITE, CHAOS, DANCE, GLAIVE = D.rank_at(90100), 90101, 90102, 90111
 IMMOLATION, IMMOLATION_PULSE, FELBLADE, BARRAGE, BARRAGE_PULSE = 90119, 90120, 90117, 90121, 90122
-META, NOVA, EYE_BEAM, EYE_TICK, FEL_RUSH, RUSH_HIT = 90116, 90112, 90105, 90106, 90103, 90104
+META, NOVA, EYE_BEAM, EYE_TICK = 90116, 90112, 90105, 90106
 DH_STRIKE_SHARE, DANCE_SHARE = 0.75, 0.85                  # hero_resources.cpp:610 (and 605)
 BITE_RAGE = D.effect(BITE, 1) / 10.0
 CHAOS_RAGE = D.row(CHAOS)[D.F['ManaCost']] / 10.0
@@ -77,7 +81,6 @@ BARRAGE_RAGE, BARRAGE_DRAIN, BARRAGE_PULSES = D.row(BARRAGE)[D.F['ManaCost']] / 
 IMMOLATION_RAGE = D.effect(IMMOLATION, 1) / 10.0
 FELBLADE_RAGE = D.effect(FELBLADE, 2) / 10.0
 META_HASTE, META_MORE, META_SECONDS = 0.25, 1.2, D.duration(META)
-WALK_BACK = 1.0
 
 
 def simulate(sim, picks):
@@ -129,18 +132,22 @@ def simulate(sim, picks):
             return WIDE_GREATER_REACH if greater else WIDE_REACH
         return 7 if greater else 5
 
-    def raise_storm(sim, greater):
+    def raise_storm(sim, greater, seconds=None):
         if not rune:
             return
-        seconds = (GAZE_SEC if has('Gaze of the Tempest') else GREATER_SEC) if greater \
-            else (HURRICANE_SEC if has('Hurricane') else STORM_SEC)
+        if seconds is None:
+            seconds = (GAZE_SEC if has('Gaze of the Tempest') else GREATER_SEC) if greater \
+                else (HURRICANE_SEC if has('Hurricane') else STORM_SEC)
         st['gen'] += 1
         storm = {'id': st['gen'], 'until': sim.t + seconds, 'longest': sim.t + 2 * seconds, 'greater': greater,
-                 'strikes': 0, 'struck': 0}
+                 'strikes': 0, 'struck': 0, 'grown': 0,
+                 'surge': sim.t + SURGE_SEC if greater and has('Fel Surge') else -1.0}
         st['storms'].append(storm)
         while len(st['storms']) > most:
             fade(sim, st['storms'].pop(0))
-        every = 0.5 if has('Demon Winds') and st['meta_until'] > sim.t else 1.0
+
+        def every():
+            return SURGE_EVERY if sim.t < storm['surge'] - 1e-9 else 1.0
 
         def tick(sim):
             if storm not in st['storms']:
@@ -150,22 +157,22 @@ def simulate(sim, picks):
                 fade(sim, storm)
                 return
             strike(sim, storm)
-            nxt = 0.5 if has('Demon Winds') and st['meta_until'] > sim.t else 1.0
-            sim.at(nxt, tick)
-        sim.at(every, tick)
+            sim.at(every(), tick)
+        sim.at(every(), tick)
 
     def strike(sim, storm, share=1.0):
         """A storm whirls on and strikes everything in its reach (more for each different enemy it has struck)."""
         hits = 1 if n == 1 else min(n, REACH_HITS[reach(storm['greater'])])
         storm['strikes'] += 1
         storm['struck'] = 1 if n == 1 else min(n, hits + 2 * (storm['strikes'] - 1))
-        grown = 1.0 + GROW * min(GROW_MOST, max(storm['struck'], storm['strikes']))     # a strike grows it too
+        size = max(storm['struck'], storm['strikes']) + storm['grown']                   # a strike grows it too
+        grown = 1.0 + GROW * min(GROW_MOST, size)
         amount = ap * STORM_AP * grown * share
         if storm['greater']:
             amount *= GREATER_MORE
         if has('Raging Winds'):
             amount *= RAGING_MORE
-        if has('Gathering Storm') and max(storm['struck'], storm['strikes']) >= 5:
+        if has('Gathering Storm') and size >= 5:
             amount *= GATHERING_MORE
         hit('Fel Storm', amount, 'fire', 'melee', targets=hits, rune_hit=True, landed=1.0)
         if has('Searing Winds'):
@@ -186,10 +193,6 @@ def simulate(sim, picks):
             hit('Fel Scar', ap * SCAR_AP * storm['struck'], 'fire', 'melee', targets=storm['struck'] if n > 1 else 1,
                 rune_hit=True, landed=1.0)
 
-    def storms_strike(sim):
-        for storm in list(st['storms']):
-            strike(sim, storm)
-
     # ---- the kit ------------------------------------------------------------------------------------------------
     def demons_bite(sim):
         hit("Demon's Bite", (sim.normalized(speed=NORMALIZED_1H) + D.effect(BITE, 0)) * DH_STRIKE_SHARE, 'physical',
@@ -198,24 +201,24 @@ def simulate(sim, picks):
 
     def chaos_strike(sim):
         hit('Chaos Strike', sim.weapon() * D.effect(CHAOS, 0) / 100.0 * DH_STRIKE_SHARE, 'shadow', 'melee')
-        if has('Chaos Winds') and st['storms']:
-            storm = st['storms'][-1]
-            storm['until'] = min(storm['longest'], storm['until'] + 1.0)      # twice its own time at most
-            strike(sim, storm)
 
     def blade_dance(sim):
         for i, share in enumerate((0.2475, 0.2475, 0.2475, 0.742)):
             sim.at(0.25 * (i + 1), lambda s, a=share: hit('Blade Dance', ap * a * DANCE_SHARE, 'physical', 'melee',
                                                            targets=n))
+        if has('Dancing Winds') and st['storms']:
+            storm = st['storms'][-1]
+            storm['until'] = min(storm['longest'], storm['until'] + DANCING_WINDS_SEC)    # twice its time at most
+            strike(sim, storm)
         raise_storm(sim, False)
+        if has('Twin Dance'):
+            raise_storm(sim, False, TWIN_SEC)
 
     def immolation(sim):
         sim.gain('rage', IMMOLATION_RAGE)
         pulse = ap * D.coefficient(IMMOLATION_PULSE, 'ap')
         for i in range(7):
             sim.at(float(i), lambda s: hit('Immolation Aura', pulse, 'fire', 'spell', targets=n))
-        if has('Immolation Tempest'):
-            raise_storm(sim, False)
 
     def felblade(sim):
         hit('Felblade', ap * D.coefficient(FELBLADE, 'ap'), 'fire', 'melee')
@@ -233,8 +236,6 @@ def simulate(sim, picks):
                 return
             s.spend('rage', BARRAGE_DRAIN)
             hit('Fel Barrage', pulse, 'shadow', 'spell', targets=n)
-            if has('Barrage Storm'):
-                storms_strike(s)
         for i in range(1, BARRAGE_PULSES + 1):
             sim.at(0.25 * i, tick)
 
@@ -247,17 +248,14 @@ def simulate(sim, picks):
         sim.channel('Eye Beam', D.duration(EYE_BEAM), 10,
                     lambda s: hit('Eye Beam', D.effect(EYE_TICK, 0), 'shadow', 'spell', targets=n),
                     cooldown=D.cooldown(EYE_BEAM))
+        if has('Eye of Chaos'):
+            for storm in list(st['storms']):
+                strike(sim, storm)
+                storm['grown'] += EYE_OF_CHAOS_GROW
         raise_storm(sim, True)
-
-    def fel_rush(sim):
-        hit('Fel Rush', D.effect(RUSH_HIT, 0), 'shadow', 'spell', targets=n)
-        raise_storm(sim, False)
-        sim.busy_until = sim.t + max(sim.gcd(), WALK_BACK + 0.5)
 
     def meta(sim):
         st['meta_until'] = sim.t + META_SECONDS
-        if has('Demon Winds'):
-            raise_storm(sim, True)
 
     use_nova = n > 1
 
@@ -273,8 +271,6 @@ def simulate(sim, picks):
                 sim.spend('rage', DANCE_RAGE)
                 sim.use('Blade Dance', blade_dance, cooldown=D.cooldown(DANCE))
             return dance
-        if has('Fel Rush Gale') and sim.ready('Fel Rush'):
-            return lambda: sim.use('Fel Rush', fel_rush, cooldown=D.cooldown(FEL_RUSH))
         if use_nova and sim.ready('Chaos Nova') and sim.has('rage', NOVA_RAGE):
             return lambda: sim.use('Chaos Nova', nova, cooldown=D.cooldown(NOVA))
         if sim.ready('Immolation Aura'):
