@@ -926,20 +926,17 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Arcane)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ArcaneMind",
-      keywords = "mage arcane blast missiles barrage explosion evocation mana pressure unbound echo burst",
+      keywords = "mage arcane blast missiles evocation mana pressure unbound echo burst ripple",
       slots = { "Pressure", "Steering", "Unbound" },
       builtFrom = "Arcane Blast",
       spentWith = "Arcane Missiles",
       resource = "Pressure, up to 60% (your mana spent)",
       core = "Pressure raises your Arcane damage by up to 60% as your mana falls: none at full mana, all of it at " ..
           "20% mana or less (the buff shows the bonus as its stacks). Arcane Blast burns 4% of your maximum " ..
-          "mana, 1.5% more for each of its own stacks, and can't be cast without it; Arcane Explosion burns 2% " ..
-          "and deals 150% more. Arcane Missiles costs no mana and is your spell for the bottom: at 20% mana or " ..
-          "less it deals 30% more and each missile gives 3% of your maximum mana back, never lifting you above " ..
-          "20% (so Pressure stays whole); above 20% it gives nothing back. " ..
-          "Arcane Barrage spends 15% (whatever is left, at most) and clears Arcane Blast's stacks. " ..
-          "Arcane Blast, Arcane Missiles and Arcane Barrage deal 15% more. " ..
-          "Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
+          "mana, 1.5% more for each of its own stacks, and can't be cast without it. Arcane Missiles costs no " ..
+          "mana and is your spell for the bottom: at 20% mana or less it deals 30% more and each missile gives " ..
+          "3% of your maximum mana back, never lifting you above 20% (so Pressure stays whole); above 20% it " ..
+          "gives nothing back. Arcane Blast and Arcane Missiles deal 20% more. Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
           "Arcane spells cost nothing, Arcane Blast is instant, echoes for 100% of its damage and strikes every " ..
           "other enemy within 10 yards of its target for 50%, and Pressure holds at 60%.",
       loop = "Arcane Blast until you are at the bottom (20% mana), then Arcane Missiles while you stay there: " ..
@@ -954,20 +951,20 @@ EmberforgeRunesCatalog = {
           text = "At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health " ..
               "instead (not below 35% health)." },
         { name = "Last Reserve",
-          text = "Falling to 20% mana or less fires a free Arcane Barrage at your target that spends no mana. Once " ..
-              "every 20 sec." },
+          text = "Falling to 20% mana or less fires a free 5-missile Arcane Missiles volley at your target, with " ..
+              "the bottom's bonus and mana return. Once every 20 sec." },
         { name = "Deep Focus",
           text = "Below 50% mana, Arcane Blast casts 20% faster." },
         { name = "Splitting Missiles",
           text = "Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage." },
-        { name = "Echoing Barrage",
-          text = "Arcane Barrage also hits every other enemy within 8 yards of its target for 50% of its " ..
-              "damage." },
-        { name = "Siphoning Explosion",
-          text = "Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% " ..
-              "at most)." },
-        { name = "Deep Barrage",
-          text = "Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more." },
+        { name = "Arcane Ripple",
+          text = "At 3 or more stacks, Arcane Blast also strikes every other enemy within 8 yards of its target for " ..
+              "35% of its damage." },
+        { name = "Downward Spiral",
+          text = "Above 20% mana, Arcane Missiles deals 15% more and each missile burns 2% of your maximum mana." },
+        { name = "Heavy Blast",
+          text = "Arcane Blast burns 2% more of your maximum mana for each of its own stacks (3.5% in all) and " ..
+              "deals 8% more for each of them." },
         { name = "Restful Missiles",
           text = "At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%." },
         { name = "Long Unbound",
@@ -981,15 +978,18 @@ EmberforgeRunesCatalog = {
           text = "As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to " ..
               "it and every enemy within 10 yards." },
         { name = "Mind Rush",
-          text = "Each Arcane Barrage takes 5 sec off Mind Unbound's cooldown." },
+          text = "Each Arcane Missiles channel you finish at 20% mana or less takes 5 sec off Mind Unbound's " ..
+              "cooldown." },
       },
       builds = {
-        { name = "The Brink", mods = { "Overdraw", "Deep Barrage", "Long Unbound" },
-          text = "Live at the bottom of your mana: Arcane Blasts paid in health, deep Barrages, a long Mind Unbound." },
-        { name = "The Storm", mods = { "Steep Descent", "Deep Barrage", "Collapse" },
-          text = "Full Pressure from 40% mana for Arcane Explosion, and Mind Unbound ends in a collapse on the pack." },
-        { name = "The Rush", mods = { "Brink", "Echoing Barrage", "Mind Rush" },
-          text = "Barrages that echo and bring Mind Unbound back sooner, with Brink's extra Pressure near empty." },
+        { name = "The Brink", mods = { "Overdraw", "Heavy Blast", "Long Unbound" },
+          text = "Live at the bottom of your mana: heavy Arcane Blasts paid in health, a long Mind Unbound." },
+        { name = "The Storm", mods = { "Steep Descent", "Arcane Ripple", "Collapse" },
+          text = "Full Pressure from 40% mana for rippling Arcane Blasts, and Mind Unbound ends in a collapse on the " ..
+              "pack." },
+        { name = "The Rush", mods = { "Brink", "Downward Spiral", "Mind Rush" },
+          text = "Missiles that drive you down fast and bring Mind Unbound back sooner, with Brink's extra Pressure " ..
+              "near empty." },
       },
     },
     { id = 35,

@@ -81,7 +81,7 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
 - five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Pressure 91201, Mind
   Echo 91202, Overdraw 91203, Collapse 91204, Mind Unbound 91205 and its action 91207, Deep Focus 91206, Splitting
-  Missiles 91208, Echoing Barrage 91209),
+  Missiles 91208, Arcane Ripple 91209),
   the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
   91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
   Wake 91240 (v4: the Phoenix's dive 91242, the phoenix's aura 91243, Phoenix Wake 91248 and its look 91259, Fire
@@ -1144,9 +1144,8 @@ SPELLS += [
     # Arcane Mind (its third rework).
     buff(91200, 'Rune of Arcane Mind', MIND_ICON,
          'Pressure: up to 60% more Arcane damage as your mana falls, all of it at 20% or less. Arcane Blast '
-         'burns 4% of maximum mana, 1.5% more a stack; Arcane Explosion burns 2%, deals 150% more. Arcane '
-         'Missiles is free; at 20% or less it deals 30% more, each missile 3% back (not above 20%). Barrage '
-         "spends 15%, clears Blast's stacks. Blast, Missiles and Barrage deal 15% more. Evocation becomes Mind "
+         'burns 4% of maximum mana, 1.5% more a stack. Arcane Missiles is free; at 20% or less it deals 30% '
+         'more, each missile 3% back (not above 20%). Blast and Missiles deal 20% more. Evocation becomes Mind '
          'Unbound (1 min): all mana back; for 10 sec Arcane spells are free, Blast instant, echoes for 100% and '
          'hits enemies within 10 yards for 50%, Pressure at 60%.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0),
@@ -1170,7 +1169,7 @@ SPELLS += [
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
     # 91207: Mind Unbound, the action (below, after the global cooldown's category).
     strike(91208, 'Splitting Missiles', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91209, 'Echoing Barrage', 'Spell_Arcane_StarFire', ARCANE, VISUAL_ARCANE_HIT),
+    strike(91209, 'Arcane Ripple', 'Spell_Arcane_StarFire', ARCANE, VISUAL_ARCANE_HIT),
     # The Splintered Crown.
     buff(91220, 'Rune of the Splintered Crown', CROWN_ICON,
          'A Frostbolt that hits looses 2 Icicles at its target and adds 2 Splinters to your crown, 4 on a critical '
@@ -2019,7 +2018,7 @@ EXTENDED_MODIFIERS = [
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
     (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
-                        ('Splitting Missiles', 'Echoing Barrage', 'Siphoning Explosion', 'Deep Barrage',
+                        ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
                         ('Long Unbound', 'Perfect Echo', 'Unbidden Mind', 'Collapse', 'Mind Rush')]),
     (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Earthen Star', 'Moonlit Star'),

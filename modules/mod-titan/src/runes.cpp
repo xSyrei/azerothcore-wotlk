@@ -357,7 +357,7 @@ namespace
         SPELL_DEEP_FOCUS                = 91206,    // Deep Focus: Arcane Blast 20% faster
         SPELL_MIND_UNBOUND_CAST         = 91207,    // Mind Unbound (in Evocation's place)
         SPELL_SPLITTING_MISSILE         = 91208,
-        SPELL_ECHOING_BARRAGE           = 91209,
+        SPELL_ARCANE_RIPPLE             = 91209,    // Arcane Ripple's strike (Echoing Barrage's, retired)
         // 91210-91218: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_SPLINTERED_CROWN     = 91220,
@@ -3723,42 +3723,45 @@ namespace
     enum MindModifier : uint8
     {
         MOD_STEEP_DESCENT, MOD_BRINK, MOD_OVERDRAW, MOD_LAST_RESERVE, MOD_DEEP_FOCUS,
-        MOD_SPLITTING_MISSILES, MOD_ECHOING_BARRAGE, MOD_SIPHONING_EXPLOSION, MOD_DEEP_BARRAGE, MOD_RESTFUL_MISSILES,
+        MOD_SPLITTING_MISSILES, MOD_MIND_ARCANE_RIPPLE, MOD_MIND_DOWNWARD_SPIRAL, MOD_MIND_HEAVY_BLAST,
+        MOD_RESTFUL_MISSILES,
         MOD_LONG_UNBOUND, MOD_PERFECT_ECHO, MOD_UNBIDDEN_MIND, MOD_COLLAPSE, MOD_MIND_RUSH,
     };
 
-    // Arcane Mind's tuning (its third rework): Pressure, the Hero's Arcane damage up to 60% more as their mana
-    // falls (all of it at 20% or less); Arcane Blast burns 4% of maximum mana, 1.5% more a stack of its own (it needs
-    // it), Arcane Explosion 2% (and deals 150% more); Arcane Missiles is free and, at the bottom (Pressure whole),
-    // deals 30% more and gives 3% back a missile, never past the bottom (above it, nothing); Arcane Barrage spends
-    // 15% and clears Arcane Blast's stacks; Mind Unbound (in Evocation's place, 1 min) gives it all
-    // back and 10 sec of free Arcane spells, instant Arcane Blasts (each echoed for 100%) and Pressure held at 60%.
+    // Arcane Mind's tuning (its third rework; its own-kit rework): Pressure, the Hero's Arcane damage up to 60% more
+    // as their mana falls (all of it at 20% or less); Arcane Blast burns 4% of maximum mana, 1.5% more a stack of
+    // its own (it needs it); Arcane Missiles is free and, at the bottom (Pressure whole), deals 30% more and gives 3%
+    // back a missile, never past the bottom (above it, nothing); Mind Unbound (in Evocation's place, 1 min) gives it
+    // all back and 10 sec of free Arcane spells, instant Arcane Blasts (each echoed for 100%) and Pressure held at
+    // 60%.
     constexpr float PRESSURE_MOST = 0.6f, PRESSURE_FULL_AT = 0.2f, MIND_ECHO_SHARE = 1.0f;
-    constexpr float BLAST_BURN_PCT = 4.0f, BLAST_BURN_STEP_PCT = 1.5f, EXPLOSION_BURN_PCT = 2.0f;
-    constexpr float EXPLOSION_MORE = 2.5f;
-    constexpr float MISSILE_MANA_PCT = 3.0f, BARRAGE_MANA_PCT = 15.0f, MISSILE_BOTTOM_MORE = 1.3f;
+    constexpr float BLAST_BURN_PCT = 4.0f, BLAST_BURN_STEP_PCT = 1.5f;
+    constexpr float MISSILE_MANA_PCT = 3.0f, MISSILE_BOTTOM_MORE = 1.3f;
     constexpr int32 UNBOUND_MS = 10000;
     constexpr uint32 MIND_UNBOUND_COOLDOWN_MS = 60000;
     // Its options: Steep Descent (all of it at 40%), Brink (10% or less: 20% more on top), Overdraw (10% or less:
-    // Arcane Blast free, 4% of health instead), Last Reserve (falling to 20%: a free Arcane Barrage, 20 sec apart),
-    // Deep Focus (below 50%: Arcane Blast 20% faster); Splitting Missiles (an enemy within 8 yards for 40%), Echoing
-    // Barrage (2 within 8 yards for 50%), Siphoning Explosion (1% mana an enemy, 5% at most; 25% more), Deep Barrage
-    // (25% spent, 40% more), Restful Missiles (4% a missile); Long Unbound (15 sec), Perfect Echo (150%), Unbidden Mind
-    // (10% or less, off cooldown: it unleashes itself), Collapse (as it ends, 150% of spell power on the target and
-    // within 10 yards), Mind Rush (an Arcane Barrage 5 sec off its cooldown).
+    // Arcane Blast free, 4% of health instead), Last Reserve (falling to 20%: a free 5-missile Arcane Missiles
+    // volley, 20 sec apart), Deep Focus (below 50%: Arcane Blast 20% faster); Splitting Missiles (an enemy within 8
+    // yards for 40%), Arcane Ripple (at 3 stacks or more: Arcane Blast every other enemy within 8 yards for 35%),
+    // Downward Spiral (above the bottom: Arcane Missiles 15% more, 2% of maximum mana burnt a missile), Heavy Blast
+    // (Arcane Blast 2% more burnt a stack, 3.5% in all, and 8% more damage a stack), Restful Missiles (4% a
+    // missile); Long Unbound (15 sec), Perfect Echo (150%), Unbidden Mind (10% or less, off cooldown: it unleashes
+    // itself), Collapse (as it ends, 150% of spell power on the target and within 10 yards), Mind Rush (an Arcane
+    // Missiles channel finished at the bottom: 5 sec off its cooldown).
     constexpr float STEEP_FULL_AT = 0.4f, BRINK_AT = 0.1f, BRINK_MORE = 0.2f, OVERDRAW_AT = 0.1f;
     constexpr float OVERDRAW_HEALTH_PCT = 4.0f, LAST_RESERVE_AT = 0.2f, DEEP_FOCUS_AT = 0.5f, UNBIDDEN_AT = 0.1f;
-    constexpr float SPLITTING_SHARE = 0.4f, SPLITTING_RADIUS = 8.0f, ECHOING_BARRAGE_SHARE = 0.5f;
-    constexpr float ECHOING_RADIUS = 8.0f;
-    constexpr float SIPHON_MANA_PCT = 1.0f, DEEP_BARRAGE_MANA_PCT = 25.0f, DEEP_BARRAGE_MORE = 1.4f;
+    constexpr float SPLITTING_SHARE = 0.4f, SPLITTING_RADIUS = 8.0f, ARCANE_RIPPLE_SHARE = 0.35f;
+    constexpr float ARCANE_RIPPLE_RADIUS = 8.0f, SPIRAL_MORE = 1.15f, SPIRAL_BURN_PCT = 2.0f;
+    constexpr float HEAVY_BLAST_STEP_PCT = 2.0f, HEAVY_BLAST_MORE = 0.08f;
     constexpr float RESTFUL_MANA_PCT = 4.0f, MIND_COLLAPSE_POWER = 1.5f, MIND_COLLAPSE_RADIUS = 10.0f;
-    constexpr float SIPHON_MORE = 1.25f, PERFECT_ECHO_SHARE = 1.5f, OVERDRAW_HEALTH_FLOOR = 35.0f;
+    constexpr float PERFECT_ECHO_SHARE = 1.5f, OVERDRAW_HEALTH_FLOOR = 35.0f;
     constexpr int32 LONG_UNBOUND_MS = 15000;
-    constexpr uint32 LAST_RESERVE_EVERY_MS = 20000, MIND_RUSH_MS = 5000, SIPHON_MOST = 5;
-    // Its single target: Arcane Blast, Arcane Missiles' missiles and Arcane Barrage (Place Star's strike) 15% more.
-    // In Mind Unbound an Arcane Blast also strikes every other enemy within 10 yards of its target for 50% of it.
-    constexpr float MIND_FOCUS_MORE = 1.15f, UNBOUND_SPLASH_SHARE = 0.5f, UNBOUND_SPLASH_RADIUS = 10.0f;
-    constexpr std::size_t ECHOING_TARGETS = UNCAPPED;
+    constexpr uint32 LAST_RESERVE_EVERY_MS = 20000, MIND_RUSH_MS = 5000, LAST_RESERVE_MISSILES = 5;
+    constexpr uint32 LAST_RESERVE_SPACING_MS = 200;
+    constexpr uint8 ARCANE_RIPPLE_STACKS = 3;
+    // Its single target: Arcane Blast and Arcane Missiles' missiles 20% more. In Mind Unbound an Arcane Blast also
+    // strikes every other enemy within 10 yards of its target for 50% of it.
+    constexpr float MIND_FOCUS_MORE = 1.2f, UNBOUND_SPLASH_SHARE = 0.5f, UNBOUND_SPLASH_RADIUS = 10.0f;
 
     // The Splintered Crown's modifiers (its third rework kept the second's, Brittle become Shatter): slot (0 Formation,
     // 1 Winter, 2 Arctic Force) x 5 + choice.
@@ -5066,14 +5069,6 @@ namespace
             return { { SPELL_FLASH_HEAL } };
         if (rune == RUNE_ELUNES_GUARDIAN && modifier == MOD_TWILIGHT_HUNT)
             return { { SPELL_WRATH } };
-        if (rune == RUNE_ARCANE_MIND)
-            switch (modifier)
-            {
-                case MOD_ECHOING_BARRAGE: case MOD_DEEP_BARRAGE: case MOD_MIND_RUSH:
-                    return { { SPELL_ARCANE_BARRAGE } };
-                case MOD_SIPHONING_EXPLOSION: return { { SPELL_ARCANE_EXPLOSION } };
-                default: break;
-            }
         if (rune == RUNE_PHOENIX_WAKE)
             return modifier == MOD_FIRESTARTER ? std::vector<std::vector<uint32>>{ { SPELL_FIREBALL } }
                 : std::vector<std::vector<uint32>>{};
@@ -15568,7 +15563,7 @@ namespace
     }
 
     // Pressure on a hit or a tick of the Hero's Arcane damage (the shares of hits it already raised left out: Mind
-    // Echo, Splitting Missiles, Echoing Barrage; Astral Horizon's cleave, Ricochet, Starburst and Star Field).
+    // Echo, Splitting Missiles, Arcane Ripple; Astral Horizon's cleave, Ricochet, Starburst and Star Field).
     void MindPressure(Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -15576,12 +15571,12 @@ namespace
             || !player->HasAura(SPELL_RUNE_ARCANE_MIND))
             return;
         uint32 id = spellInfo->Id;
-        if (id == SPELL_MIND_ECHO || id == SPELL_SPLITTING_MISSILE || id == SPELL_ECHOING_BARRAGE
+        if (id == SPELL_MIND_ECHO || id == SPELL_SPLITTING_MISSILE || id == SPELL_ARCANE_RIPPLE
             || id == SPELL_ASTRAL_CLEAVE || id == SPELL_STAR_BOLT || id == SPELL_STARBURST
             || id == SPELL_STAR_FIELD_TICK)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        bool single = first == SPELL_ARCANE_BLAST || first == SPELL_ARCANE_MISSILE || first == SPELL_ARCANE_BARRAGE;
+        bool single = first == SPELL_ARCANE_BLAST || first == SPELL_ARCANE_MISSILE;
         damage *= (1.0f + Pressure(player)) * (single ? MIND_FOCUS_MORE : 1.0f);
     }
 
@@ -15631,6 +15626,31 @@ namespace
             Strike(player, enemy, SPELL_MIND_COLLAPSE, burst);
     }
 
+    // The missile of the Hero's known rank of Arcane Missiles (the spell its channel fires).
+    uint32 MindMissileRank(Player* player)
+    {
+        if (SpellInfo const* channel = sSpellMgr->GetSpellInfo(KnownRank(player, SPELL_ARCANE_MISSILES)))
+            for (SpellEffectInfo const& effect : channel->Effects)
+                if (effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL && effect.TriggerSpell)
+                    return effect.TriggerSpell;
+        return SPELL_ARCANE_MISSILE;
+    }
+
+    // Last Reserve: a free volley of 5 of Arcane Missiles' own missiles at the target, 0.2 sec apart (each a missile
+    // as the channel's: the bottom's 30% and its mana back).
+    void LastReserveVolley(Player* player, Unit* target)
+    {
+        uint32 missile = MindMissileRank(player);
+        ObjectGuid guid = target->GetGUID();
+        for (uint32 i = 0; i < LAST_RESERVE_MISSILES; ++i)
+            player->m_Events.AddEventAtOffset([player, guid, missile]()
+            {
+                Unit* unit = ObjectAccessor::GetUnit(*player, guid);
+                if (player->IsInWorld() && player->IsAlive() && Valid(player, unit))
+                    player->CastSpell(unit, missile, true);
+            }, Milliseconds(i * LAST_RESERVE_SPACING_MS));
+    }
+
     // Arcane Mind's own: Pressure shown (its stacks the percentage), Overdraw and Deep Focus on while their mana
     // holds, Last Reserve as the mana falls to 20%, Unbidden Mind at 10%, Collapse as Mind Unbound ends.
     void MindTick(Player* player)
@@ -15664,8 +15684,7 @@ namespace
             if (Unit* target = MindTarget(player))
             {
                 state.LastReserveAt = Now();
-                uint32 barrage = KnownRank(player, SPELL_ARCANE_BARRAGE);
-                player->CastSpell(target, barrage ? barrage : uint32(SPELL_ARCANE_BARRAGE), true);
+                LastReserveVolley(player, target);
             }
         state.MindLow = low;
         if (mana <= UNBIDDEN_AT && !unbound && HasMindMarker(player, MOD_UNBIDDEN_MIND)
@@ -15687,30 +15706,52 @@ namespace
         StateOf(player).UnboundUntil = 0;
     }
 
-    // What an Arcane Blast (blast) or Arcane Explosion of the Hero's burns: 4% of their maximum mana, 1.5% more a
-    // stack of Arcane Blast's own; an Explosion 2%. None in Mind Unbound, nor an Arcane Blast in Overdraw.
-    int32 MindBurn(Player* player, bool blast)
+    // Arcane Blast's own stacks on the Hero.
+    uint8 MindBlastStacks(Player* player)
     {
-        if (player->HasAura(SPELL_MIND_UNBOUND) || (blast && player->HasAura(SPELL_OVERDRAW)))
+        Aura* stacks = player->GetAura(SPELL_ARCANE_BLAST_STACKS);
+        return stacks ? stacks->GetStackAmount() : 0;
+    }
+
+    // What an Arcane Blast of the Hero's burns: 4% of their maximum mana, 1.5% more a stack of Arcane Blast's own
+    // (Heavy Blast: 3.5%). None in Mind Unbound, nor in Overdraw.
+    int32 MindBurn(Player* player)
+    {
+        if (player->HasAura(SPELL_MIND_UNBOUND) || player->HasAura(SPELL_OVERDRAW))
             return 0;
-        Aura* stacks = blast ? player->GetAura(SPELL_ARCANE_BLAST_STACKS) : nullptr;
-        float pct = blast ? BLAST_BURN_PCT + BLAST_BURN_STEP_PCT * float(stacks ? stacks->GetStackAmount() : 0)
-            : EXPLOSION_BURN_PCT;
+        float step = BLAST_BURN_STEP_PCT + (HasMindMarker(player, MOD_MIND_HEAVY_BLAST) ? HEAVY_BLAST_STEP_PCT : 0.0f);
+        float pct = BLAST_BURN_PCT + step * float(MindBlastStacks(player));
         return int32(float(player->GetMaxPower(POWER_MANA)) * pct / 100.0f);
     }
 
-    // An Arcane Blast or Arcane Explosion of the Hero's cast: its burn; Overdraw's Arcane Blast 4% of their health
-    // instead.
-    void MindCast(Player* player, bool blast)
+    // An Arcane Blast of the Hero's cast: its burn; Overdraw's 4% of their health instead.
+    void MindCast(Player* player)
     {
-        if (int32 burn = MindBurn(player, blast))
+        if (int32 burn = MindBurn(player))
             player->ModifyPower(POWER_MANA, -std::min(burn, int32(player->GetPower(POWER_MANA))));
-        else if (blast && player->HasAura(SPELL_OVERDRAW))
+        else if (player->HasAura(SPELL_OVERDRAW))
         {
             uint32 cost = uint32(float(player->GetMaxHealth()) * OVERDRAW_HEALTH_PCT / 100.0f);
             uint32 health = player->GetHealth();
             player->SetHealth(health > cost ? health - cost : 1);
         }
+    }
+
+    // Heavy Blast: an Arcane Blast 8% more for each of its own stacks (as it was cast).
+    float MindBlastMore(Player* player, uint8 stacks)
+    {
+        return HasMindMarker(player, MOD_MIND_HEAVY_BLAST) ? 1.0f + HEAVY_BLAST_MORE * float(stacks) : 1.0f;
+    }
+
+    // Arcane Ripple: an Arcane Blast cast at 3 stacks or more also strikes every other enemy within 8 yards of its
+    // target for 35% of it.
+    void MindRipple(Player* player, Unit* target, float hit, uint8 stacks)
+    {
+        if (!HasMindMarker(player, MOD_MIND_ARCANE_RIPPLE) || stacks < ARCANE_RIPPLE_STACKS || hit <= 0.0f)
+            return;
+        for (Unit* enemy : EnemiesAround(player, target, ARCANE_RIPPLE_RADIUS))
+            if (enemy != target)
+                Strike(player, enemy, SPELL_ARCANE_RIPPLE, hit * ARCANE_RIPPLE_SHARE);
     }
 
     // A direct Arcane Blast hit in Mind Unbound: its Mind Echo, 100% of it (Perfect Echo 150%), and every other
@@ -15732,16 +15773,23 @@ namespace
         return HasMindMarker(player, MOD_STEEP_DESCENT) ? STEEP_FULL_AT : PRESSURE_FULL_AT;
     }
 
-    // Arcane Missiles' missiles at the bottom (or in Mind Unbound): 30% more.
+    // Whether Arcane Missiles' missiles are at the bottom: the mana there, or Mind Unbound.
+    bool MindAtBottom(Player* player)
+    {
+        return player->HasAura(SPELL_MIND_UNBOUND) || ManaShare(player) <= MindBottom(player);
+    }
+
+    // Arcane Missiles' missiles at the bottom: 30% more; above it, Downward Spiral's 15%.
     float MindMissileMore(Player* player)
     {
-        return player->HasAura(SPELL_MIND_UNBOUND) || ManaShare(player) <= MindBottom(player) ? MISSILE_BOTTOM_MORE
-            : 1.0f;
+        if (MindAtBottom(player))
+            return MISSILE_BOTTOM_MORE;
+        return HasMindMarker(player, MOD_MIND_DOWNWARD_SPIRAL) ? SPIRAL_MORE : 1.0f;
     }
 
     // One of Arcane Missiles' own missiles: at the bottom, 3% of maximum mana back (Restful Missiles 4%), never past
-    // the bottom (Pressure kept whole); above it, none. Splitting Missiles, an enemy within 8 yards of its target
-    // struck for 40% of it.
+    // the bottom (Pressure kept whole); above it, none (Downward Spiral: 2% of maximum mana burnt). Splitting
+    // Missiles, an enemy within 8 yards of its target struck for 40% of it.
     void MindMissile(Player* player, Unit* target, float hit)
     {
         float bottom = MindBottom(player);
@@ -15750,6 +15798,9 @@ namespace
             MindMana(player, SPELL_RUNE_ARCANE_MIND, std::min(
                 HasMindMarker(player, MOD_RESTFUL_MISSILES) ? RESTFUL_MANA_PCT : MISSILE_MANA_PCT,
                 (bottom - mana) * 100.0f));
+        else if (!player->HasAura(SPELL_MIND_UNBOUND) && HasMindMarker(player, MOD_MIND_DOWNWARD_SPIRAL))
+            player->ModifyPower(POWER_MANA, -std::min(int32(player->GetPower(POWER_MANA)),
+                int32(float(player->GetMaxPower(POWER_MANA)) * SPIRAL_BURN_PCT / 100.0f)));
         if (!HasMindMarker(player, MOD_SPLITTING_MISSILES) || hit <= 0.0f)
             return;
         for (Unit* enemy : EnemiesAround(player, target, SPLITTING_RADIUS))
@@ -15760,48 +15811,12 @@ namespace
             }
     }
 
-    // An Arcane Explosion's hit: 150% more (Siphoning Explosion 25% more again): its multiplier.
-    float MindExplosionMore(Player* player)
+    // An Arcane Missiles channel run to its end: Mind Rush, at the bottom, Mind Unbound's cooldown 5 sec shorter.
+    void MindMissilesDone(Player* player)
     {
-        return EXPLOSION_MORE * (HasMindMarker(player, MOD_SIPHONING_EXPLOSION) ? SIPHON_MORE : 1.0f);
-    }
-
-    // An Arcane Explosion cast: Siphoning Explosion, 1% of maximum mana back for each enemy it hit (5 at most).
-    void MindExplosion(Player* player, uint32 hits)
-    {
-        if (hits && HasMindMarker(player, MOD_SIPHONING_EXPLOSION))
-            MindMana(player, SPELL_RUNE_ARCANE_MIND, SIPHON_MANA_PCT * float(std::min(hits, SIPHON_MOST)));
-    }
-
-    // An Arcane Barrage cast (not one Last Reserve fired): 15% of maximum mana spent (Deep Barrage 25%; none in Mind
-    // Unbound), Arcane Blast's stacks gone; Mind Rush, Mind Unbound's cooldown 5 sec shorter.
-    void MindBarrage(Player* player, bool triggered)
-    {
-        if (!triggered && !player->HasAura(SPELL_MIND_UNBOUND))
-        {
-            float pct = HasMindMarker(player, MOD_DEEP_BARRAGE) ? DEEP_BARRAGE_MANA_PCT : BARRAGE_MANA_PCT;
-            int32 spend = std::min<int32>(int32(player->GetPower(POWER_MANA)),
-                int32(float(player->GetMaxPower(POWER_MANA)) * pct / 100.0f));
-            if (spend > 0)
-                player->ModifyPower(POWER_MANA, -spend);
-        }
-        player->RemoveAurasDueToSpell(SPELL_ARCANE_BLAST_STACKS);
-        if (HasMindMarker(player, MOD_MIND_RUSH) && player->GetSpellCooldownDelay(SPELL_MIND_UNBOUND_CAST))
+        if (HasMindMarker(player, MOD_MIND_RUSH) && ManaShare(player) <= MindBottom(player)
+            && player->GetSpellCooldownDelay(SPELL_MIND_UNBOUND_CAST))
             player->ModifySpellCooldown(SPELL_MIND_UNBOUND_CAST, -int32(MIND_RUSH_MS));
-    }
-
-    // An Arcane Barrage hit: Echoing Barrage, every other enemy within 8 yards of its target struck for 50% of it.
-    void MindBarrageHit(Player* player, Unit* target, float hit)
-    {
-        if (!HasMindMarker(player, MOD_ECHOING_BARRAGE) || hit <= 0.0f)
-            return;
-        std::size_t count = ECHOING_TARGETS;
-        for (Unit* enemy : EnemiesAround(player, target, ECHOING_RADIUS))
-            if (enemy != target && count)
-            {
-                Strike(player, enemy, SPELL_ECHOING_BARRAGE, hit * ECHOING_BARRAGE_SHARE);
-                --count;
-            }
     }
 
     // ---- The Splintered Crown ----------------------------------------------------------------------------------
@@ -27763,8 +27778,8 @@ public:
     }
 };
 
-// Arcane Blast (every rank): Arcane Mind's burn (Overdraw's health instead) and Mind Unbound's echo; Astral
-// Horizon, a charge (Overcharged Blast: 20% more at full charge).
+// Arcane Blast (every rank): Arcane Mind's burn (Overdraw's health instead), Heavy Blast, Arcane Ripple and Mind
+// Unbound's echo; Astral Horizon, a charge (Overcharged Blast: 20% more at full charge).
 class spell_titan_rune_arcane_blast : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_blast);
@@ -27774,7 +27789,7 @@ class spell_titan_rune_arcane_blast : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_ARCANE_MIND)
-            && MindBurn(player, true) > int32(player->GetPower(POWER_MANA)))
+            && MindBurn(player) > int32(player->GetPower(POWER_MANA)))
             return SPELL_FAILED_NO_POWER;
         return SPELL_CAST_OK;
     }
@@ -27782,15 +27797,22 @@ class spell_titan_rune_arcane_blast : public SpellScript
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindCast(player, true);
+        if (!player || !player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            return;
+        _stacks = MindBlastStacks(player);
+        MindCast(player);
     }
 
     void More()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (player && GetHitUnit() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            SetHitDamage(int32(float(GetHitDamage()) * HorizonBlastMore(player)));
+        if (!player || !GetHitUnit() || GetHitDamage() <= 0)
+            return;
+        float more = player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) ? HorizonBlastMore(player) : 1.0f;
+        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            more *= MindBlastMore(player, _stacks);
+        if (more != 1.0f)
+            SetHitDamage(int32(float(GetHitDamage()) * more));
     }
 
     void Hit()
@@ -27800,7 +27822,10 @@ class spell_titan_rune_arcane_blast : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+        {
             MindBlast(player, target, HitDamage(this));
+            MindRipple(player, target, HitDamage(this), _stacks);
+        }
         if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
             HorizonBlast(player);
     }
@@ -27812,65 +27837,12 @@ class spell_titan_rune_arcane_blast : public SpellScript
         OnHit += SpellHitFn(spell_titan_rune_arcane_blast::More);
         AfterHit += SpellHitFn(spell_titan_rune_arcane_blast::Hit);
     }
-};
 
-// Arcane Explosion (every rank): Arcane Mind's burn, its hits 150% more, Siphoning Explosion once a cast.
-class spell_titan_rune_arcane_explosion : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_arcane_explosion);
-
-    SpellCastResult Check()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && player->HasAura(SPELL_RUNE_ARCANE_MIND)
-            && MindBurn(player, false) > int32(player->GetPower(POWER_MANA)))
-            return SPELL_FAILED_NO_POWER;
-        return SPELL_CAST_OK;
-    }
-
-    void Cast()
-    {
-        if (Player* player = GetCaster()->ToPlayer())
-            if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
-                MindCast(player, false);
-    }
-
-    void More()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && GetHitUnit() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            SetHitDamage(int32(float(GetHitDamage()) * MindExplosionMore(player)));
-    }
-
-    void Hit()
-    {
-        if (GetHitUnit())
-            ++_hits;
-    }
-
-    void Done()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player)
-            return;
-        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindExplosion(player, _hits);
-    }
-
-    void Register() override
-    {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_arcane_explosion::Check);
-        OnCast += SpellCastFn(spell_titan_rune_arcane_explosion::Cast);
-        OnHit += SpellHitFn(spell_titan_rune_arcane_explosion::More);
-        AfterHit += SpellHitFn(spell_titan_rune_arcane_explosion::Hit);
-        AfterCast += SpellCastFn(spell_titan_rune_arcane_explosion::Done);
-    }
-
-    uint32 _hits = 0;
+    uint8 _stacks = 0;
 };
 
 // Arcane Missiles' own missile (every rank): Arcane Mind's, 30% more at the bottom of the Hero's mana and its mana
-// back there (and Splitting Missiles).
+// back there (above it, Downward Spiral), and Splitting Missiles.
 class spell_titan_rune_arcane_missile : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_missile);
@@ -27899,7 +27871,7 @@ class spell_titan_rune_arcane_missile : public SpellScript
     }
 };
 
-// Arcane Missiles' channel (every rank), run to its end: Astral Horizon's charge.
+// Arcane Missiles' channel (every rank), run to its end: Astral Horizon's charge, Arcane Mind's Mind Rush.
 class spell_titan_rune_arcane_missiles_channel : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_arcane_missiles_channel);
@@ -27907,9 +27879,12 @@ class spell_titan_rune_arcane_missiles_channel : public AuraScript
     void Done(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
     {
         Player* player = GetTarget()->ToPlayer();
-        if (player && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE
-            && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
+        if (!player || GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
             HorizonMissiles(player);
+        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            MindMissilesDone(player);
     }
 
     void Register() override
@@ -28068,9 +28043,8 @@ class spell_titan_rune_rise_of_the_phoenix : public SpellScript
     }
 };
 
-// Arcane Barrage (every rank): Arcane Mind's mana spent (Deep Barrage: more of it, 40% more damage), Arcane Blast's
-// stacks gone, Echoing Barrage, Mind Rush; Astral Horizon, its Astral Charge spent (taken as it is cast, the hit
-// coming later): 25% more a charge, its cleave, Starburst and the options'.
+// Arcane Barrage (every rank): Astral Horizon, its Astral Charge spent (taken as it is cast, the hit coming later):
+// 25% more a charge, its cleave, Starburst and the options'.
 class spell_titan_rune_arcane_barrage : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_barrage);
@@ -28086,12 +28060,8 @@ class spell_titan_rune_arcane_barrage : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !GetHitUnit() || GetHitDamage() <= 0)
             return;
-        float more = player->HasAura(SPELL_RUNE_ARCANE_MIND) && HasMindMarker(player, MOD_DEEP_BARRAGE)
-            ? DEEP_BARRAGE_MORE : 1.0f;
         if (_spent)
-            more *= BarrageMore(player, _spent);
-        if (more != 1.0f)
-            SetHitDamage(int32(float(GetHitDamage()) * more));
+            SetHitDamage(int32(float(GetHitDamage()) * BarrageMore(player, _spent)));
     }
 
     void Hit()
@@ -28100,8 +28070,6 @@ class spell_titan_rune_arcane_barrage : public SpellScript
         Unit* target = GetHitUnit();
         if (!player || !target)
             return;
-        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindBarrageHit(player, target, HitDamage(this));
         if (_spent)
             HorizonBarrageHit(player, target, HitDamage(this), _spent);
     }
@@ -28109,11 +28077,7 @@ class spell_titan_rune_arcane_barrage : public SpellScript
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
-        if (!player)
-            return;
-        if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
-            MindBarrage(player, GetSpell()->IsTriggered());
-        if (player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
+        if (player && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
             HorizonBarrageCast(player, _spent, GetSpell()->GetPowerCost());
     }
 
@@ -31840,7 +31804,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_kill_command);
     RegisterSpellScript(spell_titan_rune_bestial_wrath);
     RegisterSpellScript(spell_titan_rune_arcane_blast);
-    RegisterSpellScript(spell_titan_rune_arcane_explosion);
     RegisterSpellScript(spell_titan_rune_arcane_missile);
     RegisterSpellScript(spell_titan_rune_arcane_missiles_channel);
     RegisterSpellScript(spell_titan_rune_frostbolt_icicle);

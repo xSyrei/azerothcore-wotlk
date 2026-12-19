@@ -1077,26 +1077,26 @@ BUILT = {
     34: {
         'core': '**Pressure**: your Arcane damage is up to **60%** higher as your mana falls, all of it at **20%** '
                 'mana or less. **Arcane Blast** burns **4%** of your maximum mana, **1.5%** more for each of its '
-                'stacks; **Arcane Explosion** burns **2%** and deals **150%** more. **Arcane Missiles** is free; at '
-                '**20%** or less it deals **30%** more and each missile gives **3%** back (never above 20%); **Arcane '
-                'Barrage** spends **15%**. Evocation becomes **Mind '
-                'Unbound** (1 min): all your mana back, **10 sec** of free Arcane spells and instant Arcane Blasts '
-                'that echo for **100%**.',
+                'stacks. **Arcane Missiles** is free; at **20%** or less it deals **30%** more and each missile '
+                'gives **3%** back (never above 20%). Arcane Blast and Arcane Missiles deal **20%** more. Evocation '
+                'becomes **Mind Unbound** (1 min): all your mana back, **10 sec** of free Arcane spells and instant '
+                'Arcane Blasts that echo for **100%**.',
         'slots': ['Pressure', 'Steering', 'Unbound'],
         'asks': ['How Pressure builds', 'How you steer your mana', 'What Mind Unbound does'],
         'texts': [
             'Pressure reaches its full 60% at 40% mana instead of 20%.',
             'At 10% mana or less, Pressure gives 20% more on top (80% in all).',
-            'At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health instead '
-            '(not below 35% health).',
-            'Falling to 20% mana or less fires a free Arcane Barrage at your target that spends no mana. Once every 20 '
-            'sec.',
+            'At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health instead (not '
+            'below 35% health).',
+            'Falling to 20% mana or less fires a free 5-missile Arcane Missiles volley at your target, with the '
+            "bottom's bonus and mana return. Once every 20 sec.",
             'Below 50% mana, Arcane Blast casts 20% faster.',
             'Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage.',
-            'Arcane Barrage also hits every other enemy within 8 yards of its target for 50% of its damage.',
-            'Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% at '
-            'most).',
-            'Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more.',
+            'At 3 or more stacks, Arcane Blast also strikes every other enemy within 8 yards of its target for 35% '
+            'of its damage.',
+            'Above 20% mana, Arcane Missiles deals 15% more and each missile burns 2% of your maximum mana.',
+            'Arcane Blast burns 2% more of your maximum mana for each of its own stacks (3.5% in all) and deals 8% '
+            'more for each of them.',
             'At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%.',
             'Mind Unbound lasts 15 sec instead of 10.',
             "Mind Unbound's echoes deal 150% of Arcane Blast's damage instead of 100%.",
@@ -1104,7 +1104,7 @@ BUILT = {
             'starts).',
             'As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to it and '
             'every enemy within 10 yards.',
-            "Each Arcane Barrage takes 5 sec off Mind Unbound's cooldown.",
+            "Each Arcane Missiles channel you finish at 20% mana or less takes 5 sec off Mind Unbound's cooldown.",
         ],
         'abilities': [
             'Descent',
@@ -1113,9 +1113,9 @@ BUILT = {
             'Reserve',
             'Focus',
             'Split',
-            'Echo',
-            'Siphon',
-            'Deep',
+            'Ripple',
+            'Spiral',
+            'Heavy',
             'Rest',
             'Long',
             'Perfect',
