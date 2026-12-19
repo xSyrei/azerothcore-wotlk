@@ -1386,7 +1386,7 @@ namespace
     // yards for 10% of power every 0.5 sec on its way, then bursting for 38% on its target and half that on the
     // others within 8 yards; 2 charges), Overload (25%: the bolt again at half, a charge more), Forked Conduit
     // (Lightning Bolt 20% more; 2 arcs, 40% each), Supercharge (Chain Lightning 1 more charge an enemy it hits),
-    // Maelstrom Conduit (Lightning Bolt 2 charges, and one for each Maelstrom Weapon stack it spends). The Shield:
+    // Maelstrom Conduit (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits). The Shield:
     // Static Field (6 charges or more: a zap at an enemy within 10 yards every 2 sec in combat, 30% of power,
     // nothing spent), Reflux (each charge gained past full released at once at the Hero's target, 40% of power),
     // Lightning Rod (Earth Shock or Storm Lance marks its target 6 sec: Lightning Bolts at it 1 charge more),
@@ -1405,7 +1405,7 @@ namespace
     constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000, STORM_BATTERY_MS = 3000;
     constexpr int32 LIGHTNING_ROD_MS = 6000, CONDUIT_AFTERSHOCK_MS = 6000;
     constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 1, MAELSTROM_CONDUIT_CHARGES = 2, LIGHTNING_ROD_CHARGES = 1;
-    constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
+    constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5, MAELSTROM_CONDUIT_CRIT_CHARGES = 1;
     // The runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
     constexpr std::size_t UNCAPPED = 1000;
     constexpr std::size_t FORKED_ARCS = UNCAPPED;
@@ -5311,9 +5311,8 @@ namespace
         std::vector<std::pair<Position, uint32>> Trail;             // footsteps: where, when
         std::unordered_map<ObjectGuid, uint8> Weighed;              // enemy -> damaging ticks in a row
 
-        // The Stormbound Conduit: Static Field's timer; the Maelstrom Weapon stacks a bolt began with; its orbs.
+        // The Stormbound Conduit: Static Field's timer; its orbs.
         uint32 StaticFieldTimer = 0, BatteryTimer = 0;  // Static Field's zap, Storm Battery's charge
-        uint8 MaelstromBefore = 0;
         struct Ball
         {
             ObjectGuid Orb, Victim;
@@ -18513,21 +18512,12 @@ namespace
         Strike(player, enemy, spellId, damage);
     }
 
-    // Lightning Bolt's (or Ball Lightning's) start: the Maelstrom Weapon stacks it begins with.
-    void ConduitWatch(Player* player)
-    {
-        Aura* maelstrom = player->GetAura(SPELL_MAELSTROM_WEAPON);
-        StateOf(player).MaelstromBefore = maelstrom ? maelstrom->GetStackAmount() : 0;
-    }
-
     // Lightning Bolt cast (or Ball Lightning): its charges (Maelstrom Conduit: a Lightning Bolt's 2; Lightning Rod:
-    // one more at a rodded target), twice as many cast instantly; Maelstrom Conduit, one more for each Maelstrom
-    // Weapon stack it spent.
+    // one more at a rodded target), twice as many cast instantly.
     void ConduitCast(Player* player, Spell const* spell, uint8 charges)
     {
-        State& state = StateOf(player);
-        bool maelstrom = HasStormMarker(player, MOD_MAELSTROM_CONDUIT);
-        if (maelstrom && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
+        if (HasStormMarker(player, MOD_MAELSTROM_CONDUIT)
+            && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
             charges = MAELSTROM_CONDUIT_CHARGES;
         Unit* target = spell->m_targets.GetUnitTarget();
         if (target && HasStormMarker(player, MOD_LIGHTNING_ROD)
@@ -18535,21 +18525,15 @@ namespace
             charges += LIGHTNING_ROD_CHARGES;
         if (!spell->GetCastTime())
             charges *= 2;
-        if (maelstrom)
-        {
-            Aura* stacks = player->GetAura(SPELL_MAELSTROM_WEAPON);
-            uint8 left = stacks ? stacks->GetStackAmount() : 0;
-            if (left < state.MaelstromBefore)
-                charges += state.MaelstromBefore - left;
-        }
-        state.MaelstromBefore = 0;
         AddCharges(player, charges);
     }
 
     // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: all at 40%),
-    // Overload.
-    void ConduitBolt(Player* player, Unit* target, float hit)
+    // Overload; Maelstrom Conduit, a charge more for a critical bolt.
+    void ConduitBolt(Player* player, Unit* target, float hit, bool crit)
     {
+        if (crit && HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
+            AddCharges(player, MAELSTROM_CONDUIT_CRIT_CHARGES);
         bool forked = HasStormMarker(player, MOD_FORKED_CONDUIT);
         std::size_t count = forked ? FORKED_ARCS : 1;
         for (Unit* enemy : EnemiesAround(player, target, ARC_RANGE))
@@ -18735,12 +18719,12 @@ namespace
     // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Chain Lightning (Supercharge, a charge
     // an enemy it hits; its own 2 come as it is cast), Earth Shock (Lightning Rod, Fulmination). A hit that killed
     // its target counts: the arcs and the chain go on from the body.
-    void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage)
+    void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage, bool crit)
     {
         if (!Hostile(player, target))
             return;
         if (firstRank == SPELL_LIGHTNING_BOLT && damage > 0.0f)
-            ConduitBolt(player, target, damage);
+            ConduitBolt(player, target, damage, crit);
         else if (firstRank == SPELL_CHAIN_LIGHTNING && HasStormMarker(player, MOD_SUPERCHARGE))
             AddCharges(player, SUPERCHARGE_CHARGES);
         else if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
@@ -28641,7 +28625,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         // Fulmination is in its own hit.
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
             && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
-            ConduitHit(player, target, first, HitDamage(this));
+            ConduitHit(player, target, first, HitDamage(this), HitCrit(GetSpell(), target));
         if ((first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
             && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
             DawnAbility(player, target, first);
@@ -28817,9 +28801,6 @@ class spell_titan_rune_extended_hit : public SpellScript
                 TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_CAST_DIRECTLY));
             return SPELL_FAILED_DONT_REPORT;
         }
-        if (Player* player = GetCaster()->ToPlayer(); player && first == SPELL_LIGHTNING_BOLT
-            && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            ConduitWatch(player);
         if (Player* player = GetCaster()->ToPlayer(); player && StrikerCheck(player, GetSpell(), _striker))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
@@ -31293,13 +31274,6 @@ class spell_titan_rune_ball_lightning : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_ball_lightning);
 
-    SpellCastResult Watch()
-    {
-        if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            ConduitWatch(player);
-        return SPELL_CAST_OK;
-    }
-
     void Loose(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster()->ToPlayer();
@@ -31316,7 +31290,6 @@ class spell_titan_rune_ball_lightning : public SpellScript
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_ball_lightning::Watch);
         OnEffectHitTarget += SpellEffectFn(spell_titan_rune_ball_lightning::Loose, EFFECT_0, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_titan_rune_ball_lightning::Charge);
     }

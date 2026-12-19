@@ -138,8 +138,8 @@ EmberforgeRunesCatalog = {
         { name = "Supercharge",
           text = "Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2." },
         { name = "Maelstrom Conduit",
-          text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly), plus 1 more for each Maelstrom " ..
-              "Weapon stack it uses up." },
+          text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits " ..
+              "adds 1 more." },
         { name = "Static Field",
           text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
               "every 2 sec for 30% of your power. It uses up no charges." },
@@ -177,8 +177,8 @@ EmberforgeRunesCatalog = {
           text = "Fill the shield fast with Overload, hit harder while it is full, and get an instant bolt after " ..
               "each big release." },
         { name = "The Stormblade", mods = { "Maelstrom Conduit", "Storm Battery", "Chain Fulmination" },
-          text = "For melee shamans: Maelstrom Weapon and time in combat fill the shield, and Fulmination arcs to " ..
-              "more enemies." },
+          text = "For melee shamans: every Lightning Bolt and time in combat fill the shield, and Fulmination arcs " ..
+              "to more enemies." },
       },
     },
     { id = 24,

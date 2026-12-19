@@ -414,8 +414,8 @@ BUILT = {
             'Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 40% of its damage '
             'each, instead of one for 20%.',
             'Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2.',
-            'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly), plus 1 more for each Maelstrom Weapon '
-            'stack it uses up.',
+            'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits adds 1 '
+            'more.',
             'While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you every 2 sec '
             'for 30% of your power. It uses up no charges.',
             'Each charge you gain while your shield is already full strikes your target at once for 40% of your power '
@@ -440,7 +440,7 @@ BUILT = {
             '25%',
             '2 arcs',
             'Chain Lightning',
-            'Maelstrom',
+            'Crits',
             '6 charges',
             'Full',
             'Rod',
