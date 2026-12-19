@@ -3444,22 +3444,19 @@ EXTENDED_MODIFIERS_REWORK = [
                             ('Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'),
                             ('Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence',
                              'Echoing Madness')]),
-    (93931, SERAPH_ICON, [('Searing Halo', 'Circle of Radiance', 'Verdant Radiance', 'Mending Feathers',
-                           'Swift Ascent'),
-                          ('Wide Wings', 'Ancestral Seraph', 'Renewing Blessing', 'Verdant Wings', 'Radiant Presence'),
-                          ('Blinding Flare', 'Ascension', 'Guardian Flare', 'Rejuvenating Flare', 'Prayer of Light')]),
+    (93931, SERAPH_ICON, [('Searing Halo', 'Radiant Surge', 'Afterglow', 'Gathering Feathers',
+                           'Ascending Light'),
+                          ('Wide Wings', "Guardian's Grace", 'Blessed Echo', 'Sheltering Wings', 'Radiant Presence'),
+                          ('Blinding Flare', 'Ascension', 'Guardian Flare', 'Lingering Flare', 'Radiant Cascade')]),
 ]
 SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                 hidden=True)
            for first, icon, modifiers in EXTENDED_MODIFIERS_REWORK
            for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
 # The markers that carry what they do to the class's own spells (their family: the client honours it too): Searing
-# Halo (the Priest's heals 5% more crit; the Druid's half, 93959), Verdant Radiance (Rejuvenation's ticks crit),
-# Swift Ascent (Swiftmend always crits).
+# Halo (the Priest's heals 5% more crit; the Druid's half, 93959).
 for _spell in SPELLS:
-    _effect = {93931: (PRIEST_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 5, PRIEST_HEALS),
-               93933: (DRUID_FAMILY, AURA_ABILITY_PERIODIC_CRIT, 0, 1, (0x10, 0, 0)),
-               93935: (DRUID_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 100, (0, 0x2, 0))}
+    _effect = {93931: (PRIEST_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 5, PRIEST_HEALS)}
     _effect = _effect.get(_spell['id'])
     if _effect:
         _family, _aura, _op, _value, _mask = _effect
@@ -3591,12 +3588,27 @@ SPELLS += [
          hidden=True),
     {**buff(93959, 'Searing Halo', SERAPH_ICON, '', DURATION_INFINITE,
             {1: {**aura(AURA_ADD_FLAT_MODIFIER, 5, SPELLMOD_CRITICAL_CHANCE), 'Mask': DRUID_HEALS}}, hidden=True)},
+    # Its options' own (96403 on): Afterglow, Blessed Echo and Lingering Flare (their ticks set by the script; the
+    # Flare's lasts 9 sec there), Guardian's Grace's shield, Ascending Light's next critical heal (the Priest's heals,
+    # the Druid's).
+    periodic_heal(96403, 'Afterglow', 'Spell_Holy_GuardianSpirit', 'The seraph\'s light lingers.', DURATION_6S),
+    periodic_heal(96404, 'Blessed Echo', 'Spell_Shaman_AncestralAwakening', 'The seraph\'s blessing lingers.',
+                  DURATION_6S),
+    periodic_heal(96405, 'Lingering Flare', 'Spell_Holy_CircleOfRenewal', 'The Seraphic Flare lingers.',
+                  DURATION_10S),
+    absorb(96406, "Guardian's Grace", 'Spell_Holy_GuardianSpirit', DURATION_6S),
+    buff(96407, 'Ascending Light', SERAPH_ICON, 'Your next heal is a critical heal.', DURATION_INFINITE,
+         {1: {**aura(AURA_ADD_FLAT_MODIFIER, 100, SPELLMOD_CRITICAL_CHANCE), 'Mask': PRIEST_HEALS}}),
+    buff(96408, 'Ascending Light', SERAPH_ICON, 'Your next heal is a critical heal.', DURATION_INFINITE,
+         {1: {**aura(AURA_ADD_FLAT_MODIFIER, 100, SPELLMOD_CRITICAL_CHANCE), 'Mask': DRUID_HEALS}}),
 ]
 SPELL_CLASSES.update({93946: 'PRIEST', 93953: 'DRUID'})
 for _spell in SPELLS:
     _id = _spell['id']
-    if _id == 93959:
+    if _id in (93959, 96408):
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': DRUID_FAMILY}
+    if _id == 96407:
+        _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY}
     # The runes' procs: the Sworn Aegis what its Hero takes, the Ashen Pyre the Hero's harmful spells (Dry Tinder's
     # crits), the Seraphic Form the Hero's heals and their ticks (its crits).
     _procs = {93750: PROC_TAKEN_HITS, 93780: PROC_DONE_MAGIC_SPELL_NEGATIVE, 93930: PROC_DONE_HEALS}.get(_id)
