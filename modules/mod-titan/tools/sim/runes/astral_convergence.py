@@ -9,22 +9,22 @@ spell power is too low for a spell damage rune.
 The Hero plays a Balance kit at 60: Moonfire and Insect Swarm kept up, Starfire the filler (the baseline: the same,
 no rune). With the rune: Wrath leaves Sunlight, Starfire on it collides (80% of spell power) and leaves Moonlight,
 Wrath on that flares (40%) and leaves Sunlight again; the rotation alternates them on the main target (or, in the
-pack, Wraths on 3 or 5 enemies then a Starfire on each: whichever deals more). Options that need another kit's spell
-(Flame Shock, Frostbolt, Lightning Bolt) are played only when they gain: each combination is run with every candidate
-rotation and the best kept.
+pack, Wraths on 3 or 5 enemies then a Starfire on each: whichever deals more): each combination is run with every
+candidate rotation and the best kept. Every option works on the rune's own kit (the own-kit pass).
 
 Approximations:
-- Rune power: Lunar Collision (91323), Solar Flare (91324), Astral Rupture's tick (91326), Eventide (91339) and
-  Flame Eclipse (91615) are on rune_power.h's damage list: doubled; they cannot crit (patch_runes.py:1479, 2874) and
-  always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER (1.3, rune_power.cpp:34): engine.hit
-  applies both. ConvergencePower: spell power (2681, above Starfire's average).
+- Rune power: Lunar Collision (91323), Solar Flare (91324), Astral Rupture's tick (91326), Eventide (91339),
+  Starfall Shards (91615) and Solar Scorch's tick (96201) are on rune_power.h's damage list: doubled; they cannot
+  crit (patch_runes.py:1479, 2874) and always hit. The Hero's own spells take rune_power.cpp's PLAYER_DAMAGE_POWER
+  (1.3, rune_power.cpp:34): engine.hit applies both. ConvergencePower: spell power (2681, above Starfire's average).
 - A Wrath or Starfire that misses leaves no mark: the rune's damage is scaled by the chance to land, the marks are
   not.
 - Distance 25 yards: Wrath and Lightning Bolt 1.25 sec in flight, Frostbolt 0.89; Starfire hits as it is cast.
 - Pack: all 5 within 6 yards of each other (Converging Skies, Crossed Horizons, Eventide, the Moonfire echo).
 - Eventide's field ticks 4 times: its timer gets the update's diff in the same update the flare opens it
   (EventideTick after the spell's hit), so the 4th tick comes one update before the 4 sec end.
-- Astral Ward (an absorb in Barkskin) does nothing for damage. Starfall and Hurricane are not played.
+- Starfall Shards: the Arcane crit chance as an expected share of each collision. Shared Light (a mark jumping on a
+  death) does nothing here: nobody dies. Starfall and Hurricane are not played.
 """
 
 import data as D
@@ -32,10 +32,14 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 40, 'Astral Convergence', 'damage', 'healer'
 SLOTS = [
-    ['Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse', 'Lunar Aftershock'],
-    ['Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'],
-    ['Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse'],
+    ['Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Starfall Shards', 'Lunar Aftershock'],
+    ['Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Dawn Chorus', 'Shared Light'],
+    ['Solar Return', 'Lunar Dominance', 'Eventide', 'Solar Scorch', 'Total Eclipse'],
 ]
+# The own-kit options (Flame Eclipse, Tidal Flare, Twin Moons and Insect Renewal went: they needed another kit).
+SHARD_COUNT, SHARD_SHARE = 3, 0.2                       # Starfall Shards: a collision that crits, 3 shards of 20%
+DAWN_CHORUS_SEC, DAWN_CHORUS_EVERY, MARK_CAP = 9.0, 6.0, 5   # Dawn Chorus: Sunlight on another, once every 6 sec
+SCORCH_SHARE, SCORCH_SEC = 0.5, 6.0                     # Solar Scorch: 50% of each flare over 6 sec
 
 MARK_SEC, LONG_TWILIGHT_SEC, RUPTURE_SEC = 18.0, 22.0, 6.0              # runes.cpp:1737
 SWARM_EXTEND, SWARM_EXTEND_MOST = 2.0, 6.0             # runes.cpp:1738
@@ -57,20 +61,17 @@ FLAME_ECLIPSE_POWER = 0.45                              # CHANGED: every enemy t
 TWILIGHT_STEP_SEC, TWILIGHT_MOST = 1.0, 0.25            # CHANGED: 5% a second of Sunlight (2 sec today), 25% at most
 CROSSED_MOON_SEC, CROSSED = 6.0, 1.8                    # CHANGED: splash leaves Moonlight; flare splash on it x1.8
 STEADY_SPEED = 0.4                                      # CHANGED: Steady Orbit 40% faster (instant today)
-TIDAL_BOLT_FLARE = 1.0                                  # CHANGED: Lightning Bolt's flare 100%, leaves Sunlight
 LUNAR_DOMINANCE_SPEED = 0.5                             # CHANGED (20% today)
-INSECT_RENEWAL = 1.4                                    # CHANGED: flares on Insect Swarm targets 40% more, it spreads
 SOLAR_RETURN = 1.8                                      # CHANGED (60% today)
 AFTERSHOCK_SEC, AFTERSHOCK_SHARE, AFTERSHOCK_TARGETS = 2.0, 0.3, 5   # NEW (replaces Frozen Eclipse)
 TOTAL_ECLIPSE_EVERY = 3                                 # NEW: every third flare also collides (replaces Astral Ward)
 
 EVENTIDE_TICKS = 4                                      # EventideTick (runes.cpp:9434): see the docstring
-BUFF_SEC, FROZEN_SEC = 5.0, 12.0                        # patch_runes.py:1450-1453, 2095-2097
-LUNAR_DOMINANCE_SPEED, INSECT_RENEWAL_SPEED = 0.20, 0.15  # patch_runes.py:1452, 2097
+BUFF_SEC = 5.0                                          # patch_runes.py:1450-1453
+LUNAR_DOMINANCE_SPEED = 0.20                            # patch_runes.py:1452
 
 DISTANCE = 25.0
 STARFIRE, WRATH, MOONFIRE, SWARM = D.rank_at(2912), D.rank_at(5176), D.rank_at(8921), D.rank_at(5570)
-FROSTBOLT, LIGHTNING_BOLT, FLAME_SHOCK = D.rank_at(116), D.rank_at(403), D.rank_at(8050)
 
 
 def travel(spell_id):
@@ -92,11 +93,7 @@ def candidates(picks, count):
     out = []
     for m in spread:
         for batch in ((1, 3, 5) if count > 1 else (1,)):
-            for frost in ((False, True) if 'Frozen Eclipse' in names else (False,)):
-                for flame in ((False, True) if 'Flame Eclipse' in names else (False,)):
-                    for bolt in ((False, True) if 'Tidal Flare' in names else (False,)):
-                        out.append({'moonfire_all': m[0], 'swarm_all': m[1], 'batch': batch, 'frost': frost,
-                                    'flame': flame, 'bolt': bolt})
+            out.append({'moonfire_all': m[0], 'swarm_all': m[1], 'batch': batch})
     return out
 
 
@@ -161,12 +158,12 @@ def play(sim, picks, policy):
             d['until'] += more
         return True
 
-    def rune_dot(name, enemy, fresh, seconds):
+    def rune_dot(name, enemy, fresh, seconds, school='arcane'):
         """AddDot (runes.cpp:7290): what is left kept, up to twice a fresh one; a tick a second."""
         d = dots.get((name, enemy))
         left = d['tick'] * int(dot_left(name, enemy) + 1e-6) if d and dot_active(name, enemy) else 0.0
         total = min(left + fresh, 2.0 * fresh)
-        dot_apply(name, enemy, total / seconds, 1.0, seconds, 'arcane', rune_dot=True)
+        dot_apply(name, enemy, total / seconds, 1.0, seconds, school, rune_dot=True)
 
     # ---- hits -----------------------------------------------------------------------------------------------------
     def core(source, amount, school='arcane'):
@@ -191,12 +188,6 @@ def play(sim, picks, policy):
             tick = (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp)
             dot_apply('Insect Swarm', enemy, tick, D.amplitude(SWARM, 0) / 1000.0, D.duration(SWARM), 'nature')
         return effect
-
-    def flame_shock(s):
-        core('Flame Shock', D.effect(FLAME_SHOCK, 0) + coef(FLAME_SHOCK) * sp, 'fire')
-        tick = (D.effect(FLAME_SHOCK, 1) + coef(FLAME_SHOCK, 'dot') * sp)
-        dot_apply('Flame Shock (over time)', 0, tick, D.amplitude(FLAME_SHOCK, 1) / 1000.0, D.duration(FLAME_SHOCK),
-                  'fire')
 
     # ---- the rune -------------------------------------------------------------------------------------------------
     def mark_ms():
@@ -225,9 +216,9 @@ def play(sim, picks, policy):
     def solar_flare(e, scale, bolt):
         marks[e]['moon'] = -1.0
         flare = sp * FLARE_POWER * scale * (SOLAR_RETURN if has('Solar Return') else 1.0)
-        if has('Insect Renewal') and dot_active('Insect Swarm', e):
-            flare *= INSECT_RENEWAL
         rune_strike('Solar Flare', flare * land, 'nature')
+        if has('Solar Scorch'):
+            rune_dot('Solar Scorch', e, flare * land * SCORCH_SHARE, SCORCH_SEC, 'nature')
         fshare = FLARE_SPLASH * (CONVERGING if has('Converging Skies') else 1.0)
         for o in others(e)[:FLARE_TARGETS]:
             boost = CROSSED if has('Crossed Horizons') and marks[o]['moon'] > sim.t + 1e-9 else 1.0
@@ -238,12 +229,6 @@ def play(sim, picks, policy):
             st['flares'] = st.get('flares', 0) + 1
             if st['flares'] % TOTAL_ECLIPSE_EVERY == 0:
                 collide(e, marks_change=False)
-        if has('Insect Renewal') and dot_active('Insect Swarm', e):
-            left = dot_left('Insect Swarm', e)
-            for o in others(e)[:4]:
-                if not dot_active('Insect Swarm', o):
-                    dot_apply('Insect Swarm', o, (D.effect(SWARM, 0) + coef(SWARM, 'dot') * sp),
-                              D.amplitude(SWARM, 0) / 1000.0, left, 'nature')
         extend('Insect Swarm', e, SWARM_EXTEND, SWARM_EXTEND_MOST)
         advance_rupture(e)
         if has('Lunar Dominance'):
@@ -263,21 +248,12 @@ def play(sim, picks, policy):
         if moonlit(e):
             solar_flare(e, 1.0, False)
         mark_sun(e)
-
-    def bolt_lands(s, e):
-        core('Lightning Bolt', D.effect(LIGHTNING_BOLT, 0) + coef(LIGHTNING_BOLT) * sp, 'nature')
-        if not moonlit(e) or sim.t - st['bolt_at'].get(e, -99.0) < BOLT_FLARE_EVERY - 1e-9:
-            return
-        st['bolt_at'][e] = sim.t
-        solar_flare(e, TIDAL_BOLT_FLARE if has('Tidal Flare') else BOLT_FLARE, True)
-        if has('Tidal Flare'):
-            mark_sun(e)
-
-    def frostbolt_lands(s, e):
-        core('Frostbolt', D.effect(FROSTBOLT, 1) + coef(FROSTBOLT) * sp, 'frost')
-        if has('Frozen Eclipse') and sunlit(e) and e not in st['frozen_used']:
-            st['frozen_used'].add(e)
-            sim.apply('Frozen Eclipse', FROZEN_SEC)
+        if has('Dawn Chorus') and sim.t - st.get('chorus_at', -99.0) >= DAWN_CHORUS_EVERY - 1e-9:
+            marked = sum(1 for o in enemies if sunlit(o) or moonlit(o))
+            bare = [o for o in others(e) if not sunlit(o) and not moonlit(o)]
+            if bare and marked < MARK_CAP:
+                st['chorus_at'] = sim.t
+                marks[bare[0]].update(sun=sim.t + DAWN_CHORUS_SEC, sun_start=sim.t)
 
     def collide(e, marks_change=True):
         bonus = 1.0
@@ -306,17 +282,11 @@ def play(sim, picks, policy):
         if dot_active('Moonfire (over time)', e):
             if others(e):
                 rune_strike('Lunar Collision (Moonfire echo)', collision * MOONFIRE_SHARE)
-            if has('Twin Moons'):                       # CHANGED: to every enemy splashed, no 8 sec wait
-                left = dot_left('Moonfire (over time)', e)
-                for o in splashed:
-                    if not dot_active('Moonfire (over time)', o):
-                        dot_apply('Moonfire (over time)', o, moonfire_tick(), D.amplitude(MOONFIRE, 0) / 1000.0,
-                                  left, 'arcane')
         if has('Lunar Aftershock'):
             sim.at(AFTERSHOCK_SEC, lambda s2, c=collision: rune_strike('Lunar Aftershock', c * AFTERSHOCK_SHARE,
                                                                      targets=min(AFTERSHOCK_TARGETS, len(enemies))))
-        if has('Flame Eclipse') and dot_active('Flame Shock (over time)', e):
-            rune_strike('Flame Eclipse', sp * FLAME_ECLIPSE_POWER * land, 'fire', targets=1 + len(splashed))
+        if has('Starfall Shards'):                      # expected value: the Arcane crit chance, 3 shards of 20%
+            rune_strike('Starfall Shards', collision * SHARD_SHARE * SHARD_COUNT * sim.p.spell_crit)
         if marks_change:
             marks[e]['moon'] = sim.t + mark_ms()
 
@@ -333,15 +303,13 @@ def play(sim, picks, policy):
 
     # ---- the rotation ----------------------------------------------------------------------------------------------
     def instant(spell):
-        """Steady Orbit (the next Wrath or Starfire instant), Lunar Dominance (Starfire 20% faster), Insect Renewal
-        (Wrath 15% faster): spent as the cast begins."""
+        """Steady Orbit (the next Wrath or Starfire 40% faster), Lunar Dominance (Starfire faster): spent as the cast
+        begins."""
         base = D.cast_time(STARFIRE if spell == 'Starfire' else WRATH)
         if sim.aura('Steady Orbit'):
             return base * (1 - STEADY_SPEED), 'Steady Orbit'
         if spell == 'Starfire' and sim.aura('Lunar Dominance'):
             return base * (1 - LUNAR_DOMINANCE_SPEED), 'Lunar Dominance'
-        if spell == 'Wrath' and sim.aura('Insect Renewal'):
-            return base * (1 - INSECT_RENEWAL_SPEED), 'Insect Renewal'
         return base, None
 
     def cast_wrath(e):
@@ -369,8 +337,6 @@ def play(sim, picks, policy):
                 return lambda e=enemy: sim.use('Insect Swarm', swarm(e))
         if not rune:
             return lambda: sim.use('Starfire', starfire(0), cast=D.cast_time(STARFIRE))
-        if policy.get('flame') and dot_left('Flame Shock (over time)', 0) < 1.0 and sim.ready('Flame Shock'):
-            return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
         if st['opener']:                                # the caster's opener: Starfire first, colliding unlit
             cast, _ = instant('Starfire')
             return lambda: sim.use('Starfire', starfire(0), cast=cast)
@@ -382,18 +348,12 @@ def play(sim, picks, policy):
             st['phase'] = 'W'
         if st['phase'] == 'W':
             e = next(e for e in batch if e not in lit)
-            if policy.get('bolt') and moonlit(e) and sim.t - st['bolt_at'].get(e, -99.0) >= BOLT_FLARE_EVERY:
-                return lambda: sim.use('Lightning Bolt', lambda s: s.at(travel(LIGHTNING_BOLT), bolt_lands, e),
-                                       cast=D.cast_time(LIGHTNING_BOLT))
             return cast_wrath(e)
         cast, _ = instant('Starfire')
         ready = [e for e in lit if sunlit(e) or (marks[e]['sun_at'] or 0.0) <= sim.t + sim.hasted(cast)]
         if not ready:
             return None
         e = ready[0]
-        if policy.get('frost') and sunlit(e) and e not in st['frozen_used'] and not sim.aura('Frozen Eclipse'):
-            return lambda: sim.use('Frostbolt', lambda s: s.at(travel(FROSTBOLT), frostbolt_lands, e),
-                                   cast=D.cast_time(FROSTBOLT))
         return cast_starfire(e)
 
     sim.run(rotation)

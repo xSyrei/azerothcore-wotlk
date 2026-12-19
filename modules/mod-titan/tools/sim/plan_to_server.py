@@ -43,6 +43,21 @@ SPELL_NAME, SPELL_FAMILY = 136, 208
 ALIASES = {'Shadow Ambush': 'Ambush'}
 FIREFORGED = range(93500, 93600)
 
+# The own-kit rework's new spells (96000-96699, outside every rune's id block): each one's rune, by its plan name.
+OWN_KIT = {
+    96000: 'Rising Tide', 96001: "Crane's Teachings", 96002: "Crane's Teachings", 96003: "Crane's Teachings",
+    96004: 'Dawnbound Crusader',
+    96100: 'Splintered Crown', 96101: 'Splintered Crown', 96102: 'Flame Speaker', 96104: 'Guiding Light',
+    96300: 'Howling North', 96301: 'Scarlet Benediction', 96302: 'Scarlet Benediction', 96303: 'Evergrove',
+    96304: 'Evergrove', 96305: 'Iron Reckoning', 96306: 'Iron Reckoning', 96307: 'Festering Host',
+    96308: 'Returning Glaive', 96309: 'Returning Glaive',
+    96400: 'Rising Dragon', 96401: 'Rising Dragon', 96402: 'Sworn Aegis', 96403: 'Seraphic Form',
+    96404: 'Seraphic Form', 96405: 'Seraphic Form', 96406: 'Seraphic Form', 96407: 'Seraphic Form',
+    96408: 'Seraphic Form',
+    96500: 'Spirit Triad', 96501: 'Infernal Legion',
+    96600: 'Raptor Pack',
+}
+
 
 def markers():
     found = {}
@@ -156,7 +171,8 @@ def main():
         index = len(entries)
         entries.append((marker, ROLES[p['role']], p['rune_scale'], p['amplify'], p['kit_bonus'], rune))
         owned += [(i, index) for i in rune_output
-                  if (rune in named[i] if i in named else owner(i, starts) == marker)]
+                  if (norm(OWN_KIT[i]) == norm(rune) if i in OWN_KIT
+                      else rune in named[i] if i in named else owner(i, starts) == marker)]
         for source in p.get('amplified') or []:
             ids = names.get(ALIASES.get(base_name(source), base_name(source)).lower())
             if ids:

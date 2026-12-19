@@ -1468,8 +1468,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Druid, Balance)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralConvergence",
-      keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight moonfire insect swarm " ..
-          "lightning bolt flame shock splash aftershock eclipse",
+      keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight splash aftershock " ..
+          "shards scorch",
       slots = { "Collision", "Alignment", "Flare" },
       builtFrom = "Wrath",
       spentWith = "Starfire, then Wrath",
@@ -1479,10 +1479,8 @@ EmberforgeRunesCatalog = {
           "within 8 yards. It then leaves Moonlight on the target for 18 sec. Your Wrath on an enemy with Moonlight " ..
           "flares: 40% of your Nature spell power to it and 75% of that to every other enemy within 8 yards, " ..
           "then leaves fresh Sunlight, so the cycle starts again. Up to 5 enemies can carry your Sunlight or " ..
-          "Moonlight at once (the oldest loses it). A collision on your Moonfire target also hits the nearest other " ..
-          "enemy within 8 yards for 40% of it. Each flare on your Insect Swarm target makes it last 2 sec longer, " ..
-          "up to 6 sec more for each cast. Lightning Bolt on an enemy with Moonlight also flares, for 75% of a " ..
-          "normal flare, but leaves no Sunlight; once every 6 sec per enemy. " ..
+          "Moonlight at once (the oldest loses it). A collision with no other enemy within 8 yards of its target " ..
+          "deals 30% more to that target, so the cycle still pays off on a lone enemy. " ..
           "Opener: after 3 sec out of combat, your first Starfire of the next pull on an enemy without " ..
           "Sunlight still makes a Lunar Collision. An opener not used in the first 15 sec of the pull is " ..
           "lost.",
@@ -1497,9 +1495,9 @@ EmberforgeRunesCatalog = {
           text = "Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit " ..
               "over 6 sec. A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the " ..
               "rupture's next second of damage at once." },
-        { name = "Flame Eclipse",
-          text = "A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to " ..
-              "every enemy the collision strikes." },
+        { name = "Starfall Shards",
+          text = "A collision that crits also fires 3 shards at random enemies within 12 yards, each for 20% of " ..
+              "the collision's damage." },
         { name = "Lunar Aftershock",
           text = "2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% " ..
               "of the collision's damage." },
@@ -1511,11 +1509,12 @@ EmberforgeRunesCatalog = {
               "flare's hit on a nearby enemy with Moonlight deals 80% more and uses up that Moonlight." },
         { name = "Steady Orbit",
           text = "Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster." },
-        { name = "Tidal Flare",
-          text = "Lightning Bolt's flare deals 100% of a normal flare instead of 75%, and leaves Sunlight." },
-        { name = "Twin Moons",
-          text = "A collision on your Moonfire target spreads that Moonfire, with the time it has left, to every " ..
-              "nearby enemy the collision hits that does not have it." },
+        { name = "Dawn Chorus",
+          text = "When Wrath leaves Sunlight, it also lays Sunlight for 9 sec on the nearest unmarked enemy " ..
+              "within 8 yards, once every 6 sec. It still counts toward the 5-mark cap." },
+        { name = "Shared Light",
+          text = "When an enemy with your Sunlight or Moonlight dies, its mark jumps, with the time it had left, " ..
+              "to the nearest unmarked enemy within 10 yards." },
         { name = "Solar Return",
           text = "The flare deals 80% more: 72% of your Nature spell power." },
         { name = "Lunar Dominance",
@@ -1523,9 +1522,9 @@ EmberforgeRunesCatalog = {
         { name = "Eventide",
           text = "Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 12% " ..
               "of your Arcane spell power. Up to 4 fields can be out at once." },
-        { name = "Insect Renewal",
-          text = "Flares on your Insect Swarm target deal 40% more and spread that Insect Swarm, with the time it " ..
-              "has left, to every enemy within 8 yards that lacks it." },
+        { name = "Solar Scorch",
+          text = "Each flare scorches its target for 50% of the flare's damage as Nature damage over 6 sec. A new " ..
+              "scorch adds to what is left of the last." },
         { name = "Total Eclipse",
           text = "Every third flare also sets off a collision on its target (nearby hits included), without using " ..
               "up or leaving Sunlight or Moonlight." },
@@ -1537,8 +1536,8 @@ EmberforgeRunesCatalog = {
           text = "Spread Moonlight across the pack so your flares hit every marked enemy harder." },
         { name = "The Wanderer", mods = { "Astral Rupture", "Steady Orbit", "Eventide" },
           text = "Collisions that burn over time, faster casts, and fields of damage where you flare." },
-        { name = "The Swarm", mods = { "Astral Rupture", "Twin Moons", "Insect Renewal" },
-          text = "Collisions that burn over time while Moonfire and Insect Swarm spread through the pack." },
+        { name = "The Wildfire", mods = { "Astral Rupture", "Shared Light", "Solar Scorch" },
+          text = "Collisions and flares that burn over time while your marks jump from the fallen to the pack." },
       },
     },
     { id = 41,
@@ -1546,22 +1545,22 @@ EmberforgeRunesCatalog = {
       role = "Tank (Druid, Guardian)",
       roles = { "TANK" },
       icon = "Ability_Rune_UrsocsChampion",
-      keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mangle swipe earth shock earth shield " ..
-          "thunder clap regrowth rejuvenation impact",
+      keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mark swing impact bleed quake",
       slots = { "Impact", "Guard", "Resolve" },
       builtFrom = "Barkskin, in Bear Form",
       spentWith = "Maul",
       resource = "Ursoc's Guard, 16 sec",
       core = "Barkskin cast in Bear Form also raises Ursoc's Guard for 16 sec: a shield that absorbs damage worth " ..
           "48% of your maximum health. That Barkskin comes back 30 sec sooner, and each main-hand swing in Bear " ..
-          "Form (Maul included) brings it back 3 sec sooner. Your first Swipe during the guard adds 9% of your " ..
-          "maximum health to it. Maul during the guard releases the impact, once per guard: every enemy in a " ..
-          "10-yard cone in front of you takes 75% of your attack power plus all the damage the guard has absorbed " ..
-          "so far (that part at most 40% of your maximum health). The guard stays up afterwards until it is used up " ..
-          "or runs out; leaving Bear Form ends it. Mangle marks its target for 6 sec: it deals you 5% less damage, " ..
-          "and an impact that hits it also deals 20% of your attack power, with extra threat, to every enemy within " ..
-          "8 yards of it. Earth Shock during the guard makes your next impact deal 15% more, half as Nature damage.",
-      loop = "Barkskin in Bear Form, Mangle and Swipe while the guard soaks, then Maul for the impact.",
+          "Form (Maul included) brings it back 3 sec sooner. Each main-hand swing during the guard (Maul included) " ..
+          "adds 1.5% of your maximum health to it, up to 9% per guard. Maul during the guard releases the impact, " ..
+          "once per guard: every enemy in a 10-yard cone in front of you takes 75% of your attack power plus all " ..
+          "the damage the guard has absorbed so far (that part at most 40% of your maximum health). The guard stays " ..
+          "up afterwards until it is used up or runs out; leaving Bear Form ends it. The impact leaves Ursoc's Mark " ..
+          "on every enemy it strikes for 6 sec: each deals you 5% less damage, and your Maul on a marked enemy also " ..
+          "deals 20% of your attack power, with extra threat, to every enemy within 8 yards of it.",
+      loop = "Barkskin in Bear Form, swing while the guard soaks and grows, then Maul for the impact and Maul the " ..
+          "marked.",
       mods = {
         { name = "Crushing Champion",
           text = "The impact deals 30% more damage." },
@@ -1570,42 +1569,43 @@ EmberforgeRunesCatalog = {
         { name = "Unbroken Champion",
           text = "Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, " ..
               "deals 25% more, and counts everything the guard absorbed." },
-        { name = "Stoneguard",
-          text = "If your Earth Shield heals you during the guard, the impact deals 20% more. No extra Earth Shield " ..
-              "charge is used." },
-        { name = "Thunderbear",
-          text = "Thunder Clap during the guard makes the impact also deal 20% of your attack power as Nature " ..
-              "damage to each enemy it hits." },
+        { name = "Heavy Paws",
+          text = "Each main-hand swing during the guard (Maul included) makes the impact deal 4% more, up to 24%." },
+        { name = "Ursine Quake",
+          text = "The impact leaves the ground shaking in its cone for 4 sec: each second, enemies there take 10% " ..
+              "of your attack power and are slowed by 30%." },
         { name = "Rolling Guard",
-          text = "Swipe adds its 9% of your maximum health to the guard up to 3 times per guard instead of once." },
+          text = "Main-hand swings during the guard add 3% of your maximum health to it instead of 1.5%, up to 27% " ..
+              "per guard." },
         { name = "Earthen Hide",
           text = "The guard absorbs 20% more when raised: 57.6% of your maximum health." },
         { name = "Ursoc's Challenge",
-          text = "An enemy with Mangle's mark deals you 11% less damage instead of 5%." },
+          text = "An enemy with Ursoc's Mark deals you 11% less damage instead of 5%." },
         { name = "Rending Maul",
-          text = "The impact makes each enemy it hits that has your Mangle bleed for 30% of the impact's damage " ..
-              "over 6 sec." },
-        { name = "Earthshock Roar",
-          text = "Earth Shock during the guard adds 12% of your maximum health to it, once per guard." },
+          text = "The impact makes each enemy it hits bleed for 30% of the impact's damage over 6 sec. Maul on a " ..
+              "bleeding enemy refreshes its bleed." },
+        { name = "Bark Mantle",
+          text = "The first time a guard is used up before it runs out, it reforms at 12% of your maximum health " ..
+              "for 6 sec." },
         { name = "Defiant Roar",
           text = "The impact causes 50% more threat." },
         { name = "Restoring Force",
           text = "The impact heals you for 30% of the damage the impact deals, up to 9% of your maximum health." },
         { name = "Bear's Momentum",
           text = "After the impact, your next Maul within 6 sec deals 20% more damage." },
-        { name = "Lifebloom Hide",
-          text = "An impact while your Regrowth is on you heals you for 180% of your Nature spell power, up to 18% " ..
-              "of your maximum health." },
-        { name = "Shielding Roots",
-          text = "Barkskin in Bear Form while your Rejuvenation is on you also shields you for 18% of your maximum " ..
-              "health for 4 sec." },
+        { name = "Hibernating Heart",
+          text = "When the guard ends, you heal for 30% of everything it absorbed over 6 sec, up to 18% of your " ..
+              "maximum health." },
+        { name = "Rooted Stance",
+          text = "While the guard is up, standing still for 2 sec makes you take 8% less damage until you move or " ..
+              "the guard ends." },
       },
       builds = {
         { name = "The Bulwark", mods = { "Packbreaker", "Earthen Hide", "Defiant Roar" },
           text = "Hold a whole pack: a bigger guard, and an impact that hits harder the more it hits and grabs " ..
               "their attention." },
         { name = "The Breaker", mods = { "Crushing Champion", "Rolling Guard", "Bear's Momentum" },
-          text = "Grow the guard with every Swipe, then hit hard with the impact and the Maul after it." },
+          text = "Grow the guard with every swing, then hit hard with the impact and the Maul after it." },
         { name = "The Stoneheart", mods = { "Unbroken Champion", "Ursoc's Challenge", "Restoring Force" },
           text = "Let the guard break on its own for a bigger impact, take less damage, and heal from it." },
       },
@@ -1616,7 +1616,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Duelist",
       keywords = "rogue combat sinister strike sabre slash pistol shot broadside gun explosion combo point energy " ..
-          "eviscerate fire blast lightning shield hunters mark icy touch renew arcane shot powder",
+          "rapid fire arcane shot powder ricochet execute riposte dodge parry",
       slots = { "Pistol", "Powder", "Footwork" },
       builtFrom = "Sabre Slash (Sinister Strike)",
       spentWith = "Pistol Shot (Arcane Shot) and Broadside (Rapid Fire)",
@@ -1626,14 +1626,13 @@ EmberforgeRunesCatalog = {
           "replaces. Every third Sabre Slash that hits readies Opening Shot for 8 sec (you can hold only one). " ..
           "Pistol Shot needs Opening Shot: 10 Energy, 6 sec cooldown, an enemy within 20 yards, 110% of your attack " ..
           "power as Physical damage and 1 combo point. After a Pistol Shot, your next Sabre Slash within 6 sec " ..
-          "deals 15% more and also hits one other enemy within 5 yards for 40% of its damage. Eviscerate while " ..
-          "Opening Shot is ready makes your next Pistol Shot deal 10% more per combo point spent (up to 50%). A " ..
-          "Fire Blast hit makes your next Pistol Shot within 8 sec explode for 20% of your attack power plus 20% of " ..
-          "your Fire spell power on every enemy within 8 yards of its target. Broadside is a finishing move (35 " ..
-          "Energy, 12 sec cooldown): three blasts, each dealing 45% of your attack power plus 7% per combo point as " ..
-          "Fire damage to its target and every other enemy within 8 yards.",
-      loop = "Sabre Slash until Opening Shot is ready, Eviscerate, then Pistol Shot; Broadside spends points on " ..
-          "packs.",
+          "deals 15% more and also hits one other enemy within 5 yards for 40% of its damage. Broadside is a " ..
+          "finishing move (35 Energy, 12 sec cooldown): three blasts, each dealing 45% of your attack power plus 7% " ..
+          "per combo point as Fire damage to its target and every other enemy within 8 yards. Broadside while " ..
+          "Opening Shot is ready makes your next Pistol Shot deal 10% more per combo point spent (up to 50%). " ..
+          "Broadside loads powder: your next Pistol Shot within 8 sec explodes for 35% of your attack power as Fire " ..
+          "damage on every enemy within 8 yards of its target.",
+      loop = "Sabre Slash until Opening Shot is ready, Broadside to load the powder, then Pistol Shot.",
       mods = {
         { name = "Heavy Caliber",
           text = "Pistol Shot deals 40% more damage." },
@@ -1644,33 +1643,31 @@ EmberforgeRunesCatalog = {
           text = "Pistol Shot spreads in a cone: every other enemy in front of you, as far as 10 yards past its " ..
               "target, take half its damage." },
         { name = "Flame Pistol",
-          text = "Fire Blast's powder explosion deals 60% more." },
-        { name = "Storm Pistol",
-          text = "Pistol Shot while your Lightning Shield is up also deals 25% of your Nature spell power as Nature " ..
-              "damage to its target." },
+          text = "The powder explosion Broadside loads deals 60% more." },
+        { name = "Ricochet",
+          text = "A Pistol Shot that crits ricochets to one other enemy within 10 yards for 60% of its damage." },
         { name = "Powder and Steel",
           text = "The Sabre Slash after a Pistol Shot deals 30% more instead of 15%." },
         { name = "Between the Eyes",
-          text = "Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point " ..
+          text = "Broadside while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point " ..
               "instead of 10% (up to 75%)." },
         { name = "Loaded Powder",
-          text = "A Fire Blast hit loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each " ..
-              "of your next 2 Pistol Shots explodes." },
-        { name = "Marked Shot",
-          text = "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash within 6 sec deal 25% more " ..
-              "damage." },
-        { name = "Frozen Powder",
-          text = "Pistol Shot on an enemy with your Frost Fever bursts for 20% of your attack power as Frost damage " ..
-              "on every enemy within 6 yards of it. Once every 8 sec." },
+          text = "Broadside loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each of your " ..
+              "next 2 Pistol Shots explodes." },
+        { name = "Coup de Grâce",
+          text = "Pistol Shot on an enemy below 35% health deals 40% more and makes your next Sabre Slash within 6 " ..
+              "sec deal 15% more." },
+        { name = "Fourth Blast",
+          text = "Broadside spent with 5 combo points fires a fourth blast." },
         { name = "Quick Draw",
           text = "Every second Sabre Slash that hits readies Opening Shot, instead of every third." },
         { name = "Cut and Run",
           text = "Pistol Shot makes you move 25% faster for 4 sec." },
         { name = "Efficient Duelist",
           text = "Pistol Shot gives back its 10 Energy, once every 6 sec." },
-        { name = "Healing Powder",
-          text = "Pistol Shot while your Renew is on you heals you for 90% of your Holy spell power. Once every 10 " ..
-              "sec." },
+        { name = "Riposte Draw",
+          text = "After you dodge or parry, your next Pistol Shot within 6 sec needs no Opening Shot and heals you " ..
+              "for 4% of your maximum health. Once every 10 sec." },
         { name = "Arcane Powder",
           text = "Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more damage." },
       },
@@ -1678,9 +1675,9 @@ EmberforgeRunesCatalog = {
         { name = "The Gunslinger", mods = { "Gunslinger", "Powder and Steel", "Quick Draw" },
           text = "Ready Pistol Shot every other Sabre Slash, fire it twice, and follow with a stronger slash." },
         { name = "The Executioner", mods = { "Heavy Caliber", "Between the Eyes", "Efficient Duelist" },
-          text = "Eviscerate to load one huge Pistol Shot, and get its Energy back." },
+          text = "Broadside to load one huge Pistol Shot, and get its Energy back." },
         { name = "The Scatterer", mods = { "Scattershot", "Loaded Powder", "Cut and Run" },
-          text = "Pistol Shots that spray the pack and explode after a Fire Blast, then speed you away." },
+          text = "Pistol Shots that spray the pack and explode after a Broadside, then speed you away." },
       },
     },
     { id = 43,
@@ -1688,29 +1685,29 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Shaman, Enhancement)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Stormreaver",
-      keywords = "shaman enhancement stormstrike lava lash lightning shield storm thunder nature melee flame shock " ..
-          "windfury maelstrom weapon thunderbomb magma breaker reset",
+      keywords = "shaman enhancement stormstrike lava lash storm thunder nature melee discharge magma surge " ..
+          "windfury thunderhead thunderbomb magma breaker reset",
       slots = { "Stormstrike", "Lava Lash", "Storm" },
       builtFrom = "Stormstrike (and your swings)",
       spentWith = "Lava Lash",
       resource = "Molten Charge, 8 sec; resets",
       core = "Stormbringer: each of your melee swings that hits (Windfury's included) has a 20% chance to finish " ..
           "Stormstrike's cooldown and make your next Stormstrike within 10 sec cost no mana. Molten Charge: " ..
-          "Stormstrike makes your next Lava Lash within 8 sec deal 40% more. Each time your Flame Shock deals its " ..
-          "damage over time, it has a 25% chance to finish Lava Lash's cooldown (at most once every 1.5 sec). " ..
-          "Eruption: Lava Lash on an enemy you hit with Stormstrike in the last 8 sec deals 55% of your attack " ..
-          "power as Nature damage to every enemy within 8 yards of it. Discharge: while your Lightning Shield " ..
-          "is up, your melee abilities also strike their target with it, once a second: its usual damage plus a " ..
-          "third of your Nature spell power plus 10% of your attack power. The shield keeps its charges.",
-      loop = "Stormstrike, then Lava Lash the same enemy; your swings and Flame Shock keep resetting both.",
+          "Stormstrike makes your next Lava Lash within 8 sec deal 40% more. Magma Surge: each of your melee swings " ..
+          "that hits an enemy you hit with Stormstrike in the last 8 sec has a 10% chance to finish Lava Lash's " ..
+          "cooldown (at most once every 1.5 sec). Eruption: Lava Lash on an enemy you hit with Stormstrike in the " ..
+          "last 8 sec deals 55% of your attack power as Nature damage to every enemy within 8 yards of it. " ..
+          "Discharge: Stormstrike charges you for 10 sec; meanwhile your melee abilities also strike their target " ..
+          "with a discharge, once a second, for 25% of your attack power plus a third of your Nature spell power " ..
+          "as Nature damage.",
+      loop = "Stormstrike, then Lava Lash the same enemy; your swings keep resetting both.",
       mods = {
         { name = "Thunderbomb",
           text = "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 " ..
               "sec later for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Each " ..
               "enemy hit counts as hit by Stormstrike, and Stormbringer resets it." },
         { name = "Static Strikes",
-          text = "Stormstrike uses up to 3 of your Lightning Shield charges, never the last one, each striking its " ..
-              "target with a discharge." },
+          text = "Stormstrike unleashes 3 discharges on its target at once, outside the once-a-second limit." },
         { name = "Eye of the Tempest",
           text = "Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target." },
         { name = "Echoing Strike",
@@ -1720,16 +1717,16 @@ EmberforgeRunesCatalog = {
           text = "Stormbringer's chance is 45% instead of 20%." },
         { name = "Magma Breaker",
           text = "Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to every enemy in a " ..
-              "10-yard cone in front of you, and your Flame Shock on any of them spreads to all of them." },
-        { name = "Molten Spread",
-          text = "Lava Lash spreads your Flame Shock from its target to every enemy within 8 yards that lacks " ..
-              "it." },
+              "10-yard cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit " ..
+              "with Stormstrike in the last 8 sec." },
+        { name = "Molten Brand",
+          text = "Eruption brands every enemy it hits as hit by Stormstrike for 8 sec, so your next Lava Lash on " ..
+              "any of them erupts again." },
         { name = "White-Hot",
           text = "Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other " ..
               "enemy its Eruption hits for a quarter of that. A new burn adds to what is left of the last." },
         { name = "Hot Hand",
-          text = "Flame Shock finishes Lava Lash's cooldown 60% of the time instead of 25%, and a Lava Lash reset " ..
-              "this way deals 60% more." },
+          text = "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 60% more." },
         { name = "Cinder Echo",
           text = "Lava Lash deals your last Stormstrike's damage again as Fire damage to its target, and 40% of " ..
               "that to each other enemy its Eruption hits." },
@@ -1740,11 +1737,12 @@ EmberforgeRunesCatalog = {
           text = "Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack " ..
               "of Tempo for 10 sec: 4% more damage each, up to 5 stacks." },
         { name = "Ride the Lightning",
-          text = "Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, your melee attack speed " ..
+          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, your melee attack speed " ..
               "rises by 40% for 6 sec." },
-        { name = "Maelstrom",
-          text = "Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, you gain 3 stacks of " ..
-              "Maelstrom Weapon." },
+        { name = "Thunderhead",
+          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. " ..
+              "At 3, your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 60% of your " ..
+              "attack power as Nature damage." },
         { name = "Violent Grounding",
           text = "Each discharge also strikes every other enemy within 8 yards of its target for half its " ..
               "damage." },
@@ -1754,8 +1752,8 @@ EmberforgeRunesCatalog = {
           text = "Throw bombs and sweep cones of fire across the pack under a constant storm." },
         { name = "The Duelist", mods = { "Eye of the Tempest", "Cinder Echo", "Tempo" },
           text = "Double-damage Stormstrikes on a lone enemy, echoed by Lava Lash, with stacking damage." },
-        { name = "The Maelstrom", mods = { "Overcharge", "Hot Hand", "Maelstrom" },
-          text = "Reset Stormstrike and Lava Lash as often as possible and turn each reset into Maelstrom Weapon." },
+        { name = "The Thunderhead", mods = { "Overcharge", "Hot Hand", "Thunderhead" },
+          text = "Reset Stormstrike and Lava Lash as often as possible and turn the resets into thunder blasts." },
       },
     },
     { id = 44,
@@ -1763,9 +1761,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Druid, Feral)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_EmbersWrath",
-      keywords = "druid feral cat form fire blast rake rip ferocious bite swipe mangle cinder wound burn bleed fire " ..
-          "mage energy flame shock claw blazing strike fiery explosion shaman shred ferocious bite flame shock icy " ..
-          "touch pyroblast swipe rejuvenation rake spread",
+      keywords = "druid feral cat form fire blast rake rip swipe cinder wound burn bleed fire mage energy claw " ..
+          "blazing strike fiery explosion kindled flashpoint cauterize heal spread",
       slots = { "Ignition", "Claws", "Instinct" },
       builtFrom = "Rake or Rip",
       spentWith = "Fire Blast, in Cat Form too",
@@ -1773,27 +1770,29 @@ EmberforgeRunesCatalog = {
       core = "Fire Blast works in Cat Form, at its own mana cost and cooldown. Cast on an enemy bleeding from your " ..
           "own Rake, Rip or Blazing Bleed, it ignites Cinder Wound: 70% of your attack power plus 100% of your " ..
           "spell power as Fire damage over 6 sec, dealt every 2 sec. The bleed stays. A new Cinder Wound keeps what " ..
-          "the old one had left, up to twice a fresh one. Shred on an enemy with your Cinder Wound adds 10% of your " ..
-          "attack power as Fire damage, once every 3 sec for each enemy. Ferocious Bite on it makes the wound last " ..
-          "1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy with both " ..
-          "your Flame Shock and your Cinder Wound copies what is left of the wound to one more enemy within 8 yards " ..
-          "that has none, once every 8 sec. Flame Shock (usable in Cat Form) readies your next Claw or Swipe within " ..
-          "10 sec. Claw becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, and both take " ..
+          "the old one had left, up to twice a fresh one. Rake or Rip on an enemy with your Cinder Wound adds 25% " ..
+          "of your attack power as Fire damage at once, once every 6 sec for each enemy. Rip on it makes the wound " ..
+          "last 1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy that " ..
+          "already has your Cinder Wound copies what is left of the wound to one more enemy within 8 yards that has " ..
+          "none, once every 8 sec. Igniting a Cinder Wound readies your next Claw or Swipe within 10 sec. Claw " ..
+          "becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, and both take " ..
           "Blazing Bleed, 60% of your attack power over 6 sec. Swipe becomes Fiery Explosion: 55% of your attack " ..
           "power as Fire damage to every enemy within 8 yards, each left with a fresh Cinder Wound.",
-      loop = "Rake or Rip, Fire Blast to ignite Cinder Wound, Shred and Bite to feed it; Flame Shock, then Claw or " ..
+      loop = "Rake or Rip, Fire Blast to ignite Cinder Wound, Rake and Rip to feed it; then the kindled Claw or " ..
           "Swipe.",
       spells = {
         ["Fire Blast"] = "Usable in Cat Form. On an enemy bleeding from your own Rake or Rip, ignites Cinder " ..
-            "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec.",
-        ["Flame Shock"] = "Usable in Cat Form. Kindles your next Claw or Swipe within 10 sec: Claw becomes " ..
-            "Blazing Strike, Swipe becomes Fiery Explosion.",
-        ["Claw"] = "Kindled (after Flame Shock): becomes Blazing Strike, its hit again on a second enemy within 5 " ..
-            "yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites that bleed too.",
-        ["Swipe (Cat)"] = "Kindled (after Flame Shock): becomes Fiery Explosion, 55% of your attack power as " ..
-            "Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
-        ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy.",
-        ["Rip"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy.",
+            "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec, and kindles " ..
+            "your next Claw or Swipe within 10 sec.",
+        ["Claw"] = "Kindled (after igniting a Cinder Wound): becomes Blazing Strike, its hit again on a second " ..
+            "enemy within 5 yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites " ..
+            "that bleed too.",
+        ["Swipe (Cat)"] = "Kindled (after igniting a Cinder Wound): becomes Fiery Explosion, 55% of your attack " ..
+            "power as Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
+        ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
+            "attack power as Fire damage, once every 6 sec.",
+        ["Rip"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
+            "attack power as Fire damage (once every 6 sec) and makes it last 1 sec longer for each combo point.",
       },
       mods = {
         { name = "Cinderclaw",
@@ -1803,23 +1802,21 @@ EmberforgeRunesCatalog = {
               "its full damage. With no other enemy that close, its target takes 25% more." },
         { name = "Living Flame",
           text = "Cinder Wound deals 15% more damage." },
-        { name = "Flame Shock Claws",
-          text = "Blazing Strike on your Flame Shock target deals 25% more, as extra Fire damage." },
-        { name = "Frozen Embers",
-          text = "Fire Blast on your Frost Fever target also deals 20% of your attack power as Frost damage, once " ..
-              "every 6 sec." },
+        { name = "Kindled Claws",
+          text = "Blazing Strike on your Cinder Wound target makes the wound last 2 sec longer (up to 6 sec more " ..
+              "for each wound)." },
+        { name = "Flashpoint",
+          text = "A Fire Blast that crits ignites a Cinder Wound 50% stronger." },
         { name = "Ember Rush",
-          text = "Fire Blast makes you move 20% faster for 4 sec, and your next Shred within 6 sec gives you 10 " ..
-              "Energy back." },
-        { name = "Smoldering Bite",
-          text = "Ferocious Bite on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound " ..
-              "loses that hit, so it deals the same damage, sooner." },
+          text = "Fire Blast makes you move 20% faster for 4 sec, and your next Blazing Strike or Fiery Explosion " ..
+              "within 6 sec gives you 10 Energy back." },
+        { name = "Smoldering Rake",
+          text = "Rake on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that " ..
+              "hit, so it deals the same damage, sooner." },
         { name = "Firestorm Pounce",
-          text = "Fire Blast on your Flame Shock target copies its Cinder Wound to every enemy within 8 yards of it " ..
-              "instead of one." },
-        { name = "Phoenix Claws",
-          text = "Pyroblast works in Cat Form. Pyroblast on your Cinder Wound target bursts for 40% of your spell " ..
-              "power as Fire damage, once every 8 sec." },
+          text = "Fire Blast's wound copy reaches every enemy within 8 yards that has none, instead of one." },
+        { name = "Searing Rend",
+          text = "Fiery Explosion also leaves Blazing Bleed on every enemy it hits." },
         { name = "Wildfire Swipe",
           text = "Swipe with an enemy that has your Cinder Wound within 8 yards copies half of what is left of it " ..
               "to one more enemy within 8 yards of that one, once every 8 sec." },
@@ -1830,20 +1827,20 @@ EmberforgeRunesCatalog = {
         { name = "Phoenix Scar",
           text = "When a Cinder Wound runs out on a living enemy, it deals 20% of your attack power as Fire damage " ..
               "to it." },
-        { name = "Healing Flame",
-          text = "Fire Blast on a bleeding enemy while your Rejuvenation is on you heals you for 6% of your maximum " ..
-              "health, once every 10 sec." },
+        { name = "Cauterize",
+          text = "Each hit of your Cinder Wound heals you for 15% of its damage, up to 2% of your maximum health " ..
+              "per hit." },
         { name = "Burning Rake",
           text = "Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more " ..
               "damage, as extra Fire damage." },
       },
       builds = {
-        { name = "The Pyre", mods = { "Cinderclaw", "Smoldering Bite", "Phoenix Scar" },
-          text = "One enemy with a stronger Cinder Wound that Bite burns faster and that bursts when it ends." },
+        { name = "The Pyre", mods = { "Cinderclaw", "Smoldering Rake", "Phoenix Scar" },
+          text = "One enemy with a stronger Cinder Wound that Rake burns faster and that bursts when it ends." },
         { name = "The Wildfire", mods = { "Wildfire Claws", "Firestorm Pounce", "Flame-Tipped Claws" },
-          text = "Flame Shock, then Blazing Strikes that hit several enemies, harder." },
+          text = "Fire Blast spreads the wound through the pack, then Blazing Strikes hit several enemies, harder." },
         { name = "The Ember", mods = { "Living Flame", "Ember Rush", "Ashen Renewal" },
-          text = "Fire Blast and Shred keep your Energy up and your feet fast." },
+          text = "Fire Blast and the kindled strikes keep your Energy up and your feet fast." },
       },
     },
     { id = 45,
@@ -1851,35 +1848,36 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Druid, Feral)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Whitefang",
-      keywords = "druid feral cat form icy touch shred mangle ferocious bite frost frozen prey shatter death knight " ..
-          "energy frost shock claw frostfang glacial burst shaman rake ferocious bite frostbolt lightning shield " ..
-          "flame shock hunters mark moonfire rejuvenation",
+      keywords = "druid feral cat form icy touch shred mangle frost frozen prey shatter death knight energy claw " ..
+          "frostfang glacial burst frozen wound frost fever swipe heal",
       slots = { "Shatter", "Hunt", "Instinct" },
       builtFrom = "Icy Touch, in Cat Form too",
       spentWith = "Shred or Mangle",
       resource = "Frozen Prey, 16 sec",
       core = "Icy Touch, in Cat Form or not (its Frost rune, damage and Frost Fever as usual), lays Frozen Prey on " ..
           "its enemy for 16 sec. Your next Shred or Mangle on that enemy shatters it for 200% of your attack power " ..
-          "as Frost damage. Only one enemy carries your Frozen Prey at a time, and each shatter uses it up. If your " ..
-          "Rake is on the enemy, the shatter also leaves Frozen Wound: 25% of your attack power as Frost damage " ..
-          "over 6 sec, dealt every second. Ferocious Bite on your Frozen Wound deals its next second of damage at " ..
-          "once. A Frostbolt (cast out of Cat Form) that hits your Frozen Prey makes its shatter deal 15% more and " ..
-          "the Frozen Prey last 2 sec longer, once for each Frozen Prey. Frost Shock (usable in Cat Form) readies " ..
-          "your next Claw within 10 sec: it becomes Frostfang Strike, its hit lands again on a second enemy within " ..
-          "5 yards, and both take Frostbite, 100% of your attack power as Frost damage over 6 sec, and are slowed " ..
+          "as Frost damage. Only one enemy carries your Frozen Prey at a time, and each shatter uses it up. A " ..
+          "shatter from Mangle also leaves Frozen Wound: 25% of your attack power as Frost damage over 6 sec, " ..
+          "dealt every second (Shred hits harder up front; Mangle leaves the wound). Shred on your Frozen Wound " ..
+          "deals its next second of damage at once. A second Icy Touch on your Frozen Prey makes its shatter deal " ..
+          "15% more and the Frozen Prey last 2 sec longer, once for each Frozen Prey. Each shatter readies your " ..
+          "next Claw within 10 sec: it becomes Frostfang Strike, its hit lands again on a second enemy within 5 " ..
+          "yards, and both take Frostbite, 100% of your attack power as Frost damage over 6 sec, and are slowed " ..
           "by 30% for 6 sec.",
-      loop = "Icy Touch and Rake, then Shred or Mangle to shatter the Frozen Prey; Ferocious Bite the Frozen Wound.",
+      loop = "Icy Touch, then Mangle to shatter the Frozen Prey and leave Frozen Wound; Shred the wound, then the " ..
+          "Frostfang Strike.",
       spells = {
         ["Icy Touch"] = "Usable in Cat Form. Lays Frozen Prey on the enemy for 16 sec; your next Shred or Mangle " ..
-            "on it shatters it for 200% of your attack power as Frost damage.",
-        ["Frost Shock"] = "Usable in Cat Form. Chills your next Claw within 10 sec: it becomes Frostfang Strike " ..
-            "(with Glacial Burst, your next Swipe becomes Glacial Burst).",
-        ["Claw"] = "Frostbitten (after Frost Shock): becomes Frostfang Strike, its hit again on a second enemy " ..
+            "on it shatters it for 200% of your attack power as Frost damage. A second one on your Frozen Prey " ..
+            "makes the shatter deal 15% more.",
+        ["Claw"] = "Frostbitten (after a shatter): becomes Frostfang Strike, its hit again on a second enemy " ..
             "within 5 yards, and both frostbitten for 100% of your attack power over 6 sec and 30% slower.",
-        ["Swipe (Cat)"] = "With Glacial Burst, frostbitten (after Frost Shock): becomes Glacial Burst, 100% of " ..
+        ["Swipe (Cat)"] = "With Glacial Burst, frostbitten (after a shatter): becomes Glacial Burst, 100% of " ..
             "your attack power as Frost damage to every enemy within 8 yards, each slowed 50% for 4 sec.",
-        ["Shred"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage.",
-        ["Mangle (Cat)"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage.",
+        ["Shred"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost damage. On " ..
+            "your Frozen Wound, deals its next second of damage at once.",
+        ["Mangle (Cat)"] = "Shatters your Frozen Prey on this enemy for 200% of your attack power as Frost " ..
+            "damage, and leaves Frozen Wound.",
       },
       mods = {
         { name = "Predator's Fang",
@@ -1888,28 +1886,27 @@ EmberforgeRunesCatalog = {
           text = "The shatter deals 45% more to an enemy below 35% health." },
         { name = "Glacial Claws",
           text = "The shatter also hits every other enemy within 8 yards of its target for 40% of its damage." },
-        { name = "Stormfang",
-          text = "A shatter while your Lightning Shield is on you also deals 20% of your spell power as Nature " ..
-              "damage." },
-        { name = "Flamefang",
-          text = "Flame Shock works in Cat Form. A shatter on your Flame Shock target also deals 20% of your spell " ..
-              "power as Fire damage." },
+        { name = "Brittle Bones",
+          text = "A shatter uses up your Frost Fever on its enemy and deals all the damage it had left at once, " ..
+              "plus 30%." },
+        { name = "Winter's Echo",
+          text = "3 sec after a shatter, a second shatter hits the same enemy for 30% of the first." },
         { name = "Frozen Wound",
           text = "Frozen Wound deals 100% more damage: 50% of your attack power over 6 sec." },
         { name = "Cold Blood",
-          text = "Ferocious Bite on your Frozen Wound also deals 20% of your attack power as Frost damage for each " ..
-              "combo point." },
-        { name = "Predator's Chill",
-          text = "Frostbolt works in Cat Form, and a Frostbolt on your Frozen Prey makes the shatter deal 20% more " ..
-              "instead of 15%." },
-        { name = "Marked Prey",
-          text = "A shatter on your Hunter's Mark target also hits one other enemy within 8 yards for half its " ..
-              "damage." },
-        { name = "Moonfrost",
-          text = "Moonfire works in Cat Form. A shatter on your Moonfire target makes that Moonfire last 2 sec " ..
-              "longer, up to 6 sec more for each cast." },
+          text = "Shred on your Frozen Wound also deals 20% of your attack power as Frost damage, once every 3 " ..
+              "sec." },
+        { name = "Stalking Chill",
+          text = "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on its enemy adds 5% to its " ..
+              "shatter (up to 20%)." },
+        { name = "Pack Prey",
+          text = "When a shatter uses up Frozen Prey, the nearest other enemy within 8 yards gets Frozen Prey for " ..
+              "8 sec, once every 12 sec." },
+        { name = "Rime Trail",
+          text = "A shatter spreads your Frost Fever, with the time it has left, to every enemy within 8 yards " ..
+              "that lacks it." },
         { name = "Glacial Burst",
-          text = "Frost Shock also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes " ..
+          text = "A shatter also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes " ..
               "Glacial Burst, 100% of your attack power as Frost damage to every enemy within 8 yards, each " ..
               "slowed by 50% for 4 sec. It does not shatter Frozen Prey." },
         { name = "Winter's Recovery",
@@ -1917,20 +1914,20 @@ EmberforgeRunesCatalog = {
         { name = "Lingering Frost",
           text = "Shattering slows the enemy by 30% for 3 sec, and your next Shred within 10 sec deals 30% more " ..
               "damage." },
-        { name = "Mending Fang",
-          text = "Shattering while your Rejuvenation is on you heals you for 6% of your maximum health, once every " ..
-              "10 sec." },
-        { name = "Clawing Cold",
-          text = "Frostbolt works in Cat Form. Shattering a Frozen Prey your Frostbolt hit makes your next Shred " ..
-              "within 6 sec cost 5 less Energy." },
+        { name = "Feast of Winter",
+          text = "Shattering heals you for 30% of the shatter's damage, up to 6% of your maximum health, once " ..
+              "every 10 sec." },
+        { name = "Cold Pursuit",
+          text = "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or Mangle within 6 sec costs " ..
+              "5 less Energy." },
       },
       builds = {
         { name = "The Fang", mods = { "Predator's Fang", "Frozen Wound", "Winter's Recovery" },
           text = "One enemy: a bigger shatter, a deadlier Frozen Wound, and Energy back." },
-        { name = "The Pack", mods = { "Glacial Claws", "Marked Prey", "Glacial Burst" },
-          text = "Each shatter also hits the enemies around your target, and Swipe freezes the pack." },
-        { name = "The Frostcaller", mods = { "Stormfang", "Predator's Chill", "Clawing Cold" },
-          text = "Frostbolt the Frozen Prey first, then shatter it for more." },
+        { name = "The Pack", mods = { "Glacial Claws", "Pack Prey", "Glacial Burst" },
+          text = "Each shatter hits the enemies around your target and marks the next, and Swipe freezes the pack." },
+        { name = "The Stalker", mods = { "Brittle Bones", "Stalking Chill", "Feast of Winter" },
+          text = "Let the Frozen Prey ripen, then shatter it with your Frost Fever for a big heal." },
       },
     },
     { id = 46,
@@ -1939,7 +1936,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_RedCommunion",
       keywords = "death knight blood boil blood strike link tether crimson communion sanguine recall absorb shadow " ..
-          "warlock affliction tank heal corruption mangle rend earth shield death coil holy shock",
+          "warlock affliction tank heal rage tithe chain bulwark burst",
       slots = { "Communion", "Reclamation", "Recall" },
       builtFrom = "Blood Boil (Crimson Communion)",
       spentWith = "Blood Strike and Sanguine Recall (Death Strike)",
@@ -1949,8 +1946,8 @@ EmberforgeRunesCatalog = {
           "you deal to linked enemies heals you, gathered and healed once a second (at most 9% of your maximum " ..
           "health each second). Blood Strike on a linked enemy also deals Crimson Strike to it, 55% of your attack " ..
           "power as Shadow damage, and, once every 2 sec, sends a Communion Pulse: 30% of your attack power as " ..
-          "Shadow damage to every other linked enemy within 20 yards. Blood Strike on a linked enemy with your " ..
-          "Corruption makes it last 1 sec longer (up to 4 sec more), once every 2 sec. Death Strike becomes " ..
+          "Shadow damage to every other linked enemy within 20 yards. Blood Strike on a linked enemy renews its " ..
+          "link to the full duration, once every 2 sec. Death Strike becomes " ..
           "Sanguine Recall (18 sec cooldown, free, off the global cooldown; needs a linked enemy within 20 yards): " ..
           "each linked enemy in range takes 30% of your attack power as Shadow damage, and you get an absorb of 9% " ..
           "of your maximum health, plus 1.5% for each linked enemy past the first (15% at most), for 5 sec. NPC " ..
@@ -1962,7 +1959,8 @@ EmberforgeRunesCatalog = {
         ["Blood Boil"] = "Crimson Communion: links every enemy it hits to you for 10 sec. Costs 20 Rage and " ..
             "has a 6 sec cooldown instead of its Blood rune.",
         ["Blood Strike"] = "On a linked enemy: Crimson Strike, 55% of your attack power as Shadow damage, and a " ..
-            "pulse of 30% of your attack power as Shadow damage to the other links, once every 2 sec.",
+            "pulse of 30% of your attack power as Shadow damage to the other links, once every 2 sec, " ..
+            "and it renews that enemy's link to the full duration.",
       },
       mods = {
         { name = "Sovereign Bond",
@@ -1972,12 +1970,12 @@ EmberforgeRunesCatalog = {
         { name = "Long Veins",
           text = "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and Crimson Strike deals 80% of " ..
               "your attack power instead of 55%." },
-        { name = "Corrupt Communion",
-          text = "Crimson Communion also puts your Corruption on one enemy it links (your selected enemy first), " ..
-              "once every 18 sec." },
-        { name = "Thorned Communion",
-          text = "Mangle (Bear) on a linked enemy also deals Crimson Strike and sends a Communion Pulse, as Blood " ..
-              "Strike does (sharing its once every 2 sec)." },
+        { name = "Crimson Tithe",
+          text = "Crimson Communion deals 25% of your attack power as Shadow damage to every enemy it links, and " ..
+              "each enemy past the first gives you 3 Rage (12 at most)." },
+        { name = "Blood Chain",
+          text = "When a linked enemy dies, its link jumps, with the time it had left, to every unlinked enemy " ..
+              "within 8 yards of it." },
         { name = "Crimson Feast",
           text = "Blood Reclamation heals you for 27% of the damage instead of 22.5%." },
         { name = "Arterial Echo",
@@ -1985,12 +1983,12 @@ EmberforgeRunesCatalog = {
               "sec. A new one adds what the last had left, up to twice a fresh one." },
         { name = "Shared Weakness",
           text = "Enemies hit by your Communion Pulse deal you 8% less magic damage for 4 sec." },
-        { name = "Rending Communion",
-          text = "When Blood Strike on a linked enemy sends a Communion Pulse, that enemy also takes 25% of your " ..
-              "attack power as Physical damage if it has your Rend." },
-        { name = "Earthbound Blood",
-          text = "When Blood Strike on a linked enemy sends a Communion Pulse while your Earth Shield is on you, " ..
-              "you get an absorb of 3% of your maximum health for 4 sec, once every 6 sec." },
+        { name = "Overflowing Veins",
+          text = "Blood Reclamation healing past your maximum health becomes an absorb for 6 sec, up to 6% of your " ..
+              "maximum health." },
+        { name = "Pulse Ward",
+          text = "When Blood Strike sends a Communion Pulse, you get an absorb of 1% of your maximum health for " ..
+              "each enemy it hits (4% at most) for 4 sec, once every 6 sec." },
         { name = "Coagulated Throne",
           text = "Sanguine Recall's absorb starts at 15% of your maximum health instead of 9%, up to 21% instead of " ..
               "15%." },
@@ -1999,11 +1997,11 @@ EmberforgeRunesCatalog = {
         { name = "Blood for Blood",
           text = "Sanguine Recall deals 45% of your attack power to each link instead of 30%, and heals you for 6% " ..
               "of your maximum health." },
-        { name = "Death's Recall",
-          text = "Death Coil on a linked enemy takes 2 sec off Sanguine Recall's cooldown, once every 8 sec." },
-        { name = "Holy Communion",
-          text = "Your Holy Shock healing you while you have a linked enemy gives you an absorb of 6% of your " ..
-              "maximum health for 4 sec, once every 10 sec." },
+        { name = "Bloodburst",
+          text = "When Sanguine Recall's absorb is used up, it bursts for 25% of your attack power as Shadow damage " ..
+              "to every linked enemy within 20 yards." },
+        { name = "Crimson Bulwark",
+          text = "Sanguine Recall also makes each linked enemy it hits deal you 8% less damage for 6 sec." },
       },
       builds = {
         { name = "Boss Anchor", mods = { "Sovereign Bond", "Crimson Feast", "Coagulated Throne" },
@@ -2020,8 +2018,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_PrimalWorldwarden",
       keywords = "shaman enhancement earth shock flame shock frost shock stormstrike lava lash magma totem " ..
-          "worldheart shield druid guardian tank blood strike judgment consecration earth shield thunder clap death " ..
-          "coil",
+          "worldheart shield druid guardian tank place worldheart surge ripple echo heartstone emberline",
       slots = { "Shockcraft", "Worldheart", "Enhancement" },
       builtFrom = "Earth, Flame or Frost Shock",
       spentWith = "Stormstrike and Lava Lash (Magma Lash)",
@@ -2060,11 +2057,11 @@ EmberforgeRunesCatalog = {
         { name = "Winter Command",
           text = "The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% for each enemy held) and " ..
               "slows them by 45% instead of 35%. A repeat gives 60% of that." },
-        { name = "Bloodstone Command",
-          text = "Blood Strike within 6 sec of Earth Shock's command gives you an absorb of 6% of your maximum " ..
-              "health for 4 sec, once for each command." },
-        { name = "Judgment of the Elements",
-          text = "Judgment repeats your last command (if given within 10 sec) at half strength, once every 8 sec." },
+        { name = "Rippling Commands",
+          text = "A command of a different Shock than your last one, given within 6 sec of it, is 25% stronger." },
+        { name = "Echoing Totem",
+          text = "Place Worldheart repeats your last command (if given within 10 sec) at half strength where the " ..
+              "totem lands, once every 8 sec." },
         { name = "Deepstone Heart",
           text = "Worldguard reduces damage taken by 11% instead of 8%. It still needs a shield equipped." },
         { name = "Wide Communion",
@@ -2073,12 +2070,12 @@ EmberforgeRunesCatalog = {
         { name = "Striding Heart",
           text = "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% " ..
               "faster for 3 sec; meanwhile enemies in your Frost hold deal you 10% less." },
-        { name = "Consecrated Heart",
-          text = "Standing in your Consecration while Worldguard is up gives you an absorb of 6% of your maximum " ..
-              "health for 4 sec, once every 8 sec." },
-        { name = "Earthen Communion",
-          text = "Your Earth Shield healing you while Worldguard is up makes your next Shock's command within 6 sec " ..
-              "20% stronger, once every 8 sec." },
+        { name = "Heartstone Ward",
+          text = "Standing within 8 yards of your placed Worldheart while Worldguard is up gives you an absorb of " ..
+              "6% of your maximum health for 4 sec, once every 8 sec." },
+        { name = "Worldguard Surge",
+          text = "Taking a hit worth more than 10% of your maximum health while Worldguard is up makes your next " ..
+              "Shock's command within 6 sec 20% stronger, once every 8 sec." },
         { name = "Resonant Strikes",
           text = "Lava Lash also repeats your last command at 60% strength, and repeats from Stormstrike and Lava " ..
               "Lash can come once every 4 sec instead of 6." },
@@ -2087,12 +2084,12 @@ EmberforgeRunesCatalog = {
               "instead of 3." },
         { name = "Stoneblood Lash",
           text = "Lava Lash heals you for 4.5% of your maximum health, once every 4 sec." },
-        { name = "Thunderheart",
-          text = "Thunder Clap repeats your last command (if given within 10 sec) at half strength, once every 8 " ..
-              "sec." },
-        { name = "Runic Renewal",
-          text = "Death Coil while Worldguard is up heals you for 90% of your spell power (at most 6% of your " ..
-              "maximum health), once every 8 sec." },
+        { name = "Totemic Surge",
+          text = "Stormstrike with the totem within 8 yards of you repeats your last command at 80% strength " ..
+              "instead of 60%." },
+        { name = "Emberline Ward",
+          text = "Each second your magma line hits at least one enemy, you get an absorb of 1.5% of your maximum " ..
+              "health for 4 sec, added to what is left, up to 6%." },
       },
       builds = {
         { name = "Earth Bulwark", mods = { "Earthen Command", "Deepstone Heart", "Resonant Strikes" },
@@ -2110,8 +2107,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_BlackCovenant",
       keywords = "warlock voidwalker searing pain drain life covenant armor bind voidwalker shadowflame soul siphon " ..
-          "intercession curse of weakness curse of tongues demon tank blood strike earth shield corruption icy " ..
-          "touch frost fever judgment blood boil",
+          "intercession scar demon tank void shell ablative rebuke petition hollow",
       slots = { "Covenant Armor", "Siphon", "Intercession" },
       builtFrom = "Bind: Voidwalker (in Summon Voidwalker's place)",
       spentWith = "Covenant Lash, Soul Siphon and Dark Intercession",
@@ -2127,21 +2123,18 @@ EmberforgeRunesCatalog = {
           "second, 45% of your spell power as Shadow damage and a heal of 3.75% of your maximum health. Its target " ..
           "is Hollowed for 15 sec: it deals you 16% less damage. Shadow Ward becomes Dark Intercession (30 sec " ..
           "cooldown): 15% less damage taken for 6 sec, and meanwhile Covenant Lash also hits every other enemy " ..
-          "within 6 yards of its target for 50% of its damage. Your Curse of Weakness makes its target deal you 6% " ..
-          "less physical damage, your Curse of Tongues 6% less magic damage. NPC attacks never critically strike " ..
-          "you.",
+          "within 6 yards of its target for 50% of its damage. Covenant Lash scars its target for 8 sec: it deals " ..
+          "you 6% less damage. NPC attacks never critically strike you.",
       loop = "Bind your Voidwalker; Covenant Lash for threat, Soul Siphon to heal; Dark Intercession before a big " ..
           "hit.",
       spells = {
         ["Shadow Ward"] = "Becomes Dark Intercession.",
         ["Summon Voidwalker"] = "Becomes Bind: Voidwalker: a Voidwalker binds to you as Covenant Armor.",
         ["Searing Pain"] = "While bound: Covenant Lash, an instant 10-yard lash for 80% of your spell power as " ..
-            "Shadowflame damage with 100% more threat.",
+            "Shadowflame damage with 100% more threat; it scars its target (6% less damage to you) for 8 sec.",
         ["Drain Life"] = "While bound: Soul Siphon, a 3 sec channel you can move in (70% speed): 45% of your " ..
             "spell power and 1.25% of your maximum health back each second; its victim Hollowed (16% less damage " ..
             "to you) for 15 sec.",
-        ["Curse of Weakness"] = "Its victim deals 6% less Physical damage to you.",
-        ["Curse of Tongues"] = "Its victim deals 6% less magic damage to you.",
       },
       mods = {
         { name = "Abyssal Plate",
@@ -2152,12 +2145,12 @@ EmberforgeRunesCatalog = {
         { name = "Hungry Covenant",
           text = "Covenant Lash gives you back 1% of your base mana and heals you for 1.5% of your maximum health, " ..
               "once every 2 sec." },
-        { name = "Blood Pact",
-          text = "While bound, Blood Strike gives you an absorb of 6% of your maximum health for 4 sec, once every " ..
-              "8 sec." },
-        { name = "Earthen Pact",
-          text = "While bound, your own Earth Shield healing you also gives you an absorb of 3% of your maximum " ..
-              "health for 4 sec, once every 8 sec." },
+        { name = "Void Shell",
+          text = "While bound, falling below 50% health gives you an absorb of 15% of your maximum health for 6 " ..
+              "sec, once every 45 sec." },
+        { name = "Ablative Void",
+          text = "While bound, each melee hit you take adds 50 armor for 10 sec, up to 10 times, feeding armor past " ..
+              "the cap." },
         { name = "Deep Extraction",
           text = "Soul Siphon heals you for 6.75% of your maximum health each second instead of 3.75%." },
         { name = "Siphoning Ward",
@@ -2166,12 +2159,12 @@ EmberforgeRunesCatalog = {
         { name = "Unfettered Drain",
           text = "Soul Siphon no longer slows you and reaches 30 yards instead of 20, and its target deals you 20% " ..
               "less instead of 16%." },
-        { name = "Corrupted Drain",
-          text = "Soul Siphon on your Corruption target deals 15% more, heals 1.5% more each second, and makes that " ..
-              "Corruption last 1 sec longer each second (up to 6 sec more)." },
-        { name = "Frostbound Siphon",
-          text = "Soul Siphon on your Frost Fever target also deals 10% of your spell power as Frost damage and " ..
-              "heals 0.75% more each second." },
+        { name = "Deepening Drain",
+          text = "Each second of Soul Siphon deals 15% more than the last and heals 0.75% more of your maximum " ..
+              "health than the last." },
+        { name = "Hollow Hunger",
+          text = "Covenant Lash on a Hollowed enemy takes 3 sec off Soul Siphon's cooldown and heals you for 1.5% " ..
+              "of your maximum health, once every 3 sec." },
         { name = "Guardian Manifest",
           text = "Dark Intercession reduces damage taken by 22% instead of 15%." },
         { name = "Legion's Rebuke",
@@ -2180,12 +2173,12 @@ EmberforgeRunesCatalog = {
         { name = "Frequent Petition",
           text = "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you for 6% of your maximum " ..
               "health." },
-        { name = "Judgment of the Void",
-          text = "While bound, Judgment during Dark Intercession lashes its target for 25% of your spell power as " ..
-              "Shadowflame damage, with extra threat, once every 6 sec." },
-        { name = "Blood Intercession",
-          text = "While bound, Blood Boil takes 2 sec off Dark Intercession's cooldown and gives you an absorb of " ..
-              "3% of your maximum health for 4 sec, once every 8 sec." },
+        { name = "Void Rebuke",
+          text = "During Dark Intercession, each enemy that hits you in melee is lashed for 15% of your spell power " ..
+              "as Shadowflame damage, with extra threat, once every 2 sec per enemy." },
+        { name = "Petitioner's Lash",
+          text = "Covenant Lash takes 1 sec off Dark Intercession's cooldown, once every 4 sec. During Dark " ..
+              "Intercession it gives you an absorb of 2% of your maximum health for 4 sec instead." },
       },
       builds = {
         { name = "Physical Pact", mods = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
@@ -2202,8 +2195,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Warlock, Affliction)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HungeringRift",
-      keywords = "warlock affliction shadow bolt corruption rift lash damage over time drain soul death coil " ..
-          "immolate haunt shadow word pain seed of corruption curse of agony aoe pack",
+      keywords = "warlock affliction shadow bolt corruption rift lash damage over time execute seed of corruption " ..
+          "aoe pack",
       slots = { "Maw", "Anchor", "Appetite" },
       builtFrom = "Shadow Bolt on your Corruption target, Seed of Corruption",
       spentWith = "The Rifts' lashes (automatic)",
@@ -2213,11 +2206,10 @@ EmberforgeRunesCatalog = {
           "sec each Rift lashes: its host takes 25% of your Shadow spell power as Shadow damage, and every other " ..
           "enemy with your Corruption within 8 yards of it takes 30% of that. A lash deals 5% more to an enemy for " ..
           "each of your damage over time effects on it (up to 5, so 25% more). A 6 sec Rift lashes 3 times. Shadow " ..
-          "Bolt on a Rift's host renews the Rift and makes its next lash deal 20% more. Death Coil that hits your " ..
-          "Corruption target opens or renews a Rift there. Seed of Corruption's explosion opens or renews a Rift on " ..
-          "the enemy you seeded, and puts your Corruption on every enemy it hits that lacks it. While you channel " ..
-          "Drain Soul on a Rift's host, that Rift lashes every 1.5 sec. " ..
-          "Opener: after 3 sec out of combat, your first Shadow Bolt or Death Coil of the next pull opens a " ..
+          "Bolt on a Rift's host renews the Rift and makes its next lash deal 20% more. Seed of Corruption's " ..
+          "explosion opens or renews a Rift on the enemy you seeded, and puts your Corruption on every enemy it " ..
+          "hits that lacks it. A Rift whose host is below 25% health lashes every 1.5 sec. " ..
+          "Opener: after 3 sec out of combat, your first Shadow Bolt of the next pull opens a " ..
           "Rift on an enemy without one, even without your Corruption, and it lashes at once. An opener not " ..
           "used in the first 15 sec of the pull is lost.",
       loop = "Corruption and your other damage over time, Shadow Bolt to open a Rift; in a pack, Seed of " ..
@@ -2231,12 +2223,11 @@ EmberforgeRunesCatalog = {
         { name = "Brood Maw",
           text = "Seed of Corruption exploding on an enemy that already hosts your Rift makes that Rift lash at " ..
               "once, as an extra lash; its 2 sec rhythm goes on." },
-        { name = "Hellmaw",
-          text = "Each enemy a lash hits that carries your Immolate also takes 20% of your Fire spell power as Fire " ..
-              "damage." },
-        { name = "Haunted Maw",
-          text = "Lashes deal 60% more to a host carrying your Haunt and make that Haunt last 1 sec longer (up to 4 " ..
-              "sec more for each Haunt)." },
+        { name = "Rending Maw",
+          text = "A lash that crits also strikes the nearest enemy within 8 yards of its host that lacks your " ..
+              "Corruption, for 30% of the host's damage, and puts your Corruption on it." },
+        { name = "Starving Maw",
+          text = "Lashes deal 50% more to a host below 35% health." },
         { name = "Lingering Rift",
           text = "Rifts last 8 sec instead of 6, so each lashes 4 times." },
         { name = "Open Wound",
@@ -2244,8 +2235,9 @@ EmberforgeRunesCatalog = {
               "spot. Each lash in a row deals 15% more than the last (45% more at most)." },
         { name = "Fourth Mouth",
           text = "Up to 4 Rifts can be open at once instead of 3." },
-        { name = "Painful Anchoring",
-          text = "Lashes deal 30% more to enemies carrying your Shadow Word: Pain." },
+        { name = "Corrupt Anchor",
+          text = "Each lash makes your Corruption on every enemy it hits last 1 sec longer (up to 6 sec more for " ..
+              "each Corruption)." },
         { name = "Seeded Ground",
           text = "A new Rift that Seed of Corruption opens lashes at once." },
         { name = "Lingering Torment",
@@ -2256,9 +2248,9 @@ EmberforgeRunesCatalog = {
         { name = "Endless Appetite",
           text = "Each lash makes its Rift last 1 sec longer (up to 4 sec more for each Rift). When the host dies, " ..
               "the Rift moves to another of your Corruption targets within 15 yards." },
-        { name = "Doom Echo",
-          text = "Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it " ..
-              "hits that carries your Curse of Agony." },
+        { name = "Glutton's Echo",
+          text = "Every third lash of a Rift also deals 40% of your spell power as Shadow damage to each enemy it " ..
+              "hits that carries your Corruption." },
         { name = "Collapsing Rift",
           text = "When a Rift closes because it runs out or a new one replaces it, it collapses for 27% of your " ..
               "spell power on its host and on every Corruption target within 8 yards." },

@@ -244,7 +244,7 @@ check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 15 and #ByI
 -- Astral Convergence, the first rune with its Extended Options: 15 options (5 a slot), the old three first in each.
 local convergence, convergenceArt = ById(40), EmberforgeRunesArt.runes[40]
 check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceArt.abilities == 15
-    and convergence.mods[1].name == "Perfect Alignment" and convergence.mods[4].name == "Flame Eclipse"
+    and convergence.mods[1].name == "Perfect Alignment" and convergence.mods[4].name == "Starfall Shards"
     and convergence.mods[6].name == "Long Twilight" and convergence.mods[11].name == "Solar Return"
     and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
@@ -751,17 +751,17 @@ check(#retired == 1 and hidden and #debug.browse.list == 69 and debug.browser.co
     "retired runes are not listed, nor counted")
 frame:Hide()
 
--- A bound rune's line on the spells it reaches into: Flame Shock with Ember's Wrath, Frost Shock with Whitefang.
+-- A bound rune's line on the spells it reaches into: Fire Blast with Ember's Wrath, Icy Touch with Whitefang.
 local function SpellTooltip(name)
     tooltipLines, tooltipSpell = {}, name
     GameTooltip.scripts.OnTooltipSetSpell(GameTooltip)
     return table.concat(tooltipLines, " | ")
 end
 server("S,40,10,1,44,1,1,1,-,0,45,1,1,1,30")
-check(SpellTooltip("Flame Shock"):find("Rune of Ember's Wrath") and SpellTooltip("Flame Shock"):find("Blazing Strike"),
-    "Flame Shock's tooltip tells what Ember's Wrath adds")
-check(SpellTooltip("Frost Shock"):find("Rune of Whitefang") and SpellTooltip("Frost Shock"):find("Glacial Burst"),
-    "Frost Shock's tooltip tells what Whitefang adds")
+check(SpellTooltip("Fire Blast"):find("Rune of Ember's Wrath") and SpellTooltip("Fire Blast"):find("Claw or Swipe"),
+    "Fire Blast's tooltip tells what Ember's Wrath adds")
+check(SpellTooltip("Icy Touch"):find("Rune of Whitefang") and SpellTooltip("Icy Touch"):find("Frozen Prey"),
+    "Icy Touch's tooltip tells what Whitefang adds")
 local claw = SpellTooltip("Claw")
 check(claw:find("Blazing Strike") and claw:find("Frostfang Strike"), "Claw tells both runes' strikes")
 check(SpellTooltip("Fireball") == "", "a spell no bound rune reaches into gets no line")

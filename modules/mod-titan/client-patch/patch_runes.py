@@ -1568,7 +1568,7 @@ PISTOL_SHOT['unset'] = {'Attributes': 0x10000}      # Evasion's "not while shape
 BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
                    'Finishing move: three pistol blasts explode on an enemy within 20 yards, each dealing Fire damage '
                    '(45% of your attack power, plus 7% per combo point) to it and every other enemy within 8 '
-                   'yards. A blast deals:\r\n'
+                   'yards. It loads powder: your next Pistol Shot within 8 sec explodes. A blast deals:\r\n'
                    '   1 point  : ${$AP*52/100} damage\r\n'
                    '   2 points: ${$AP*59/100} damage\r\n'
                    '   3 points: ${$AP*66/100} damage\r\n'
@@ -1612,9 +1612,9 @@ SPELLS += [
     {**strike(91399, 'Sabre Slash', 'Ability_Rogue_SabreSlash', PHYSICAL), 'visual': 'SabreSlashHit'},
     # The Stormreaver.
     buff(91400, 'Rune of the Stormreaver', STORMREAVER_ICON,
-         'Your swings can reset Stormstrike, and your Flame Shock can reset Lava Lash. Stormstrike makes your next '
-         'Lava Lash deal 40% more, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it. Your '
-         'melee abilities also strike with Lightning Shield.',
+         'Your swings can reset Stormstrike, and your swings on an enemy you Stormstruck can reset Lava Lash. '
+         'Stormstrike makes your next Lava Lash deal 40% more and charges you, so your melee abilities discharge '
+         'lightning, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(91401, 'Stormfront', 'Spell_Shaman_ThunderStorm',
             'A storm strikes the enemies around you.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -1624,7 +1624,7 @@ SPELLS += [
     strike(91404, 'Echoing Strike', 'Ability_Shaman_Stormstrike', NATURE, VISUAL_THUNDER_HIT),
     dot(91405, 'White-Hot', 'Spell_Fire_Immolation', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91406, 'White-Hot', 'Spell_Fire_Immolation', FIRE),
-    strike(91407, 'Lightning Shield', 'Spell_Nature_LightningShield', NATURE, VISUAL_THUNDER_HIT),
+    strike(91407, 'Discharge', 'Spell_Nature_LightningShield', NATURE, VISUAL_THUNDER_HIT),
     {**buff(91408, 'Ride the Lightning', 'Spell_Nature_Lightning', 'Melee attack speed increased by 40%.',
             DURATION_6S, {1: aura(AURA_MOD_MELEE_HASTE, 40, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
@@ -1634,7 +1634,7 @@ for _spell in SPELLS:
         _spell['set'] = {**_spell['set'], 'Speed': 60.0}
     if _spell['id'] in (91372, 91383, 91385, 91399, 91402, 91403, 91404, 91406, 91407):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-# Its procs: every melee ability that hits; the script discharges the shield (once a second).
+# Its procs: every melee ability that hits; the script discharges while charged (once a second).
 for _spell in SPELLS:
     if _spell['id'] == 91400:
         _spell['set'] = {**_spell['set'], 'ProcFlags': PROC_DONE_MELEE_SPELL, 'ProcChance': 101}
@@ -1662,22 +1662,23 @@ SPELLS += [
     {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
-    {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Your next Shred gives 10 Energy back.',
-            DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
+    {**buff(91428, 'Ember Rush', 'Spell_Fire_BurningSpeed',
+            'Your next Blazing Strike or Fiery Explosion gives 10 Energy back.', DURATION_6S,
+            {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
          'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
-         'your attack power plus 100% of your spell power as Fire damage over 6 sec. Flame Shock turns your next Claw '
-         'into Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
+         'your attack power plus 100% of your spell power as Fire damage over 6 sec, and turns your next Claw into '
+         'Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
             DURATION_16S, aura(AURA_DUMMY, 1, 0), FROST),
     strike(91443, 'Shatter', 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
     dot(91444, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(91445, 'Winter Wound', 'Spell_Frost_ChainsOfIce', FROST),
-    {**buff(91446, 'Swift Hunt', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 20%.', DURATION_3S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
+    {**buff(91446, 'Cold Pursuit', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 30%.', DURATION_4S,
+            {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
+     'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
     harmful(91447, 'Snowblind', 'Spell_Frost_FrostNova', 'Movement slowed by 30%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
     {**buff(91448, 'Snowblind', 'Spell_Frost_FrostNova', 'Dodge chance increased by 15%.', DURATION_3S,
@@ -1685,7 +1686,7 @@ SPELLS += [
      'set': {**SHOWN, 'DurationIndex': DURATION_3S}},
     buff(91450, 'Rune of Whitefang', WHITEFANG_ICON,
          'Icy Touch, in Cat Form too, lays Frozen Prey on its enemy: your next Shred or Mangle on it shatters it for '
-         '200% of your attack power as Frost damage. Frost Shock turns your next Claw into Frostfang '
+         '200% of your attack power as Frost damage, and turns your next Claw into Frostfang '
          'Strike.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91460, 'Frozen Trail', 'Spell_Frost_FrostNova', FROST),
 ]
@@ -1892,7 +1893,8 @@ SPELLS += [
           3: aura(AURA_MOD_RESISTANCE, 0, 1)},          # the pact's 2,500 armor at 60 (the script's amount)
          hidden=True),
     tank_action(91523, 'Covenant Lash', LASH_ICON,
-                'An instant lash: 80% of your spell power as Shadowflame damage, with 100% more threat.', 0,
+                'An instant lash: 80% of your spell power as Shadowflame damage, with 100% more threat. Its '
+                'victim is scarred for 8 sec, dealing you 6% less damage.', 0,
                 gcd=True, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_10),
     strike(91524, 'Covenant Lash', LASH_ICON, SHADOWFLAME, VISUAL_SHADOW_BOLT_HIT),
     {'id': 91525, 'copy': DRAIN_LIFE, 'name': 'Soul Siphon', 'icon': SIPHON_ICON,
@@ -1968,6 +1970,7 @@ VISUALS['CovenantBound'] = {'copy': 3619, 'id': 16808, 'kits': {
 
 AURA_ADD_FLAT_MODIFIER = 107
 SHRED_FLAG, MAUL_FLAG = 0x8000, 0x800
+MANGLE_CAT_FLAG1 = 0x400                            # SpellFamilyFlags1: Mangle (Cat)
 SINISTER_STRIKE_FLAG = 0x2
 BUILDER_FLAGS = 0x2 | 0x4 | 0x2000000 | 0x4000000    # Sinister Strike, Backstab, Hemorrhage, Ghostly Strike
 EVISCERATE_FLAG = 0x20000                              # Eviscerate (SpellEffects.cpp's own test)
@@ -2005,10 +2008,10 @@ EXTENDED_MODIFIERS = [
                         ('Retaliation', 'Shaking Ground', 'Stored Force', 'Echoing Slam', 'Rending Impact'),
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
-    (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse',
+    (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Starfall Shards',
                                 'Lunar Aftershock'),
-                               ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'),
-                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse')]),
+                               ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Dawn Chorus', 'Shared Light'),
+                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Solar Scorch', 'Total Eclipse')]),
     (91620, PHOENIX_ICON, [('Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'),
                            ('Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'),
                            ('Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm')]),
@@ -2033,39 +2036,42 @@ EXTENDED_MODIFIERS = [
     (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
-    (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
-                           ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Marked Shot', 'Frozen Powder'),
-                           ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Healing Powder', 'Arcane Powder')]),
-    (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Stormfang', 'Flamefang'),
-                             ('Frozen Wound', 'Cold Blood', "Predator's Chill", 'Marked Prey', 'Moonfrost'),
-                             ('Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Mending Fang',
-                              'Clawing Cold')]),
-    (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Stoneguard', 'Thunderbear'),
-                         ('Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'),
-                         ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Lifebloom Hide', 'Shielding Roots')]),
-    (93000, COMMUNION_ICON, [('Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Corrupt Communion',
-                              'Thorned Communion'),
-                             ('Crimson Feast', 'Arterial Echo', 'Shared Weakness', 'Rending Communion',
-                              'Earthbound Blood'),
-                             ('Coagulated Throne', 'Rapid Recall', 'Blood for Blood', "Death's Recall",
-                              'Holy Communion')]),
-    (93025, WORLDWARDEN_ICON, [('Earthen Command', 'Flame Dominion', 'Winter Command', 'Bloodstone Command',
-                                'Judgment of the Elements'),
-                               ('Deepstone Heart', 'Wide Communion', 'Striding Heart', 'Consecrated Heart',
-                                'Earthen Communion'),
-                               ('Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Thunderheart',
-                                'Runic Renewal')]),
+    (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Ricochet'),
+                           ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Coup de Gr\u00e2ce',
+                            'Fourth Blast'),
+                           ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
+    (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Brittle Bones',
+                              "Winter's Echo"),
+                             ('Frozen Wound', 'Cold Blood', 'Stalking Chill', 'Pack Prey', 'Rime Trail'),
+                             ('Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Feast of Winter',
+                              'Cold Pursuit')]),
+    (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Heavy Paws', 'Ursine Quake'),
+                         ('Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Bark Mantle'),
+                         ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Hibernating Heart',
+                          'Rooted Stance')]),
+    (93000, COMMUNION_ICON, [('Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Crimson Tithe',
+                              'Blood Chain'),
+                             ('Crimson Feast', 'Arterial Echo', 'Shared Weakness', 'Overflowing Veins',
+                              'Pulse Ward'),
+                             ('Coagulated Throne', 'Rapid Recall', 'Blood for Blood', 'Bloodburst',
+                              'Crimson Bulwark')]),
+    (93025, WORLDWARDEN_ICON, [('Earthen Command', 'Flame Dominion', 'Winter Command', 'Rippling Commands',
+                                'Echoing Totem'),
+                               ('Deepstone Heart', 'Wide Communion', 'Striding Heart', 'Heartstone Ward',
+                                'Worldguard Surge'),
+                               ('Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Totemic Surge',
+                                'Emberline Ward')]),
     (93050, PARAGON_ICON, [('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon', 'Rekindled Presence',
                             'Tithe of the Throng'),
                            ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon', 'Radiant Pulse',
                             "Paragon's Mercy"),
                            ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
                             "Paragon's Aegis")]),
-    (93100, COVENANT_ICON, [('Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'),
-                            ('Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Corrupted Drain',
-                             'Frostbound Siphon'),
-                            ('Guardian Manifest', "Legion's Rebuke", 'Frequent Petition', 'Judgment of the Void',
-                             'Blood Intercession')]),
+    (93100, COVENANT_ICON, [('Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Void Shell', 'Ablative Void'),
+                            ('Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Deepening Drain',
+                             'Hollow Hunger'),
+                            ('Guardian Manifest', "Legion's Rebuke", 'Frequent Petition', 'Void Rebuke',
+                             "Petitioner's Lash")]),
     (93125, MIST_ICON, [('Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Clinging Mist', 'Rippling Mist'),
                         ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Surging Thread',
                          'Deepening Channel'),
@@ -2091,9 +2097,9 @@ EXTENDED_MODIFIERS = [
     (93250, SUN_ICON, [('Kindling Dawn', 'Blazing Dawn', 'Wildfire Dawn', 'Warm Dawn', 'Midsummer'),
                        ('Deep Dusk', 'Howling Dusk', 'Shattering Dusk', 'Twilight Ward', 'Midwinter'),
                        ('Long Eclipse', 'Burning Ice', 'Total Eclipse', 'Orbiting Shards', 'Frostfire Eclipse')]),
-    (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Hellmaw', 'Haunted Maw'),
-                        ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
-                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
+    (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Rending Maw', 'Starving Maw'),
+                        ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Corrupt Anchor', 'Seeded Ground'),
+                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', "Glutton's Echo", 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
                          ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
@@ -2105,11 +2111,11 @@ EXTENDED_MODIFIERS = [
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
-                               ('Magma Breaker', 'Molten Spread', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
-                               ('Stormfront', 'Tempo', 'Ride the Lightning', 'Maelstrom', 'Violent Grounding')]),
-    (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Flame Shock Claws', 'Frozen Embers'),
-                          ('Ember Rush', 'Smoldering Bite', 'Firestorm Pounce', 'Phoenix Claws', 'Wildfire Swipe'),
-                          ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Healing Flame', 'Burning Rake')]),
+                               ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
+                               ('Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding')]),
+    (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'),
+                          ('Ember Rush', 'Smoldering Rake', 'Firestorm Pounce', 'Searing Rend', 'Wildfire Swipe'),
+                          ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Cauterize', 'Burning Rake')]),
     (91770, HOLLOW_ICON, [('Swelling Choir', 'Zealots', 'Fervor', 'Twin Shadows', 'Haunted Ground'),
                           ('Unison', 'Dissonance', 'Accusation', 'Litany', 'Procession'),
                           ('Last Word', 'Martyrdom', 'Rising Again', 'Unholy Detonation', 'Void Communion')]),
@@ -2126,10 +2132,13 @@ _volley['effects'] = {**_volley['effects'],
                       2: {**aura(AURA_ADD_FLAT_MODIFIER, 20, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
-    # Astral Convergence.
-    strike(91615, 'Flame Eclipse', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, now Starfall Shards').
+    strike(91615, 'Starfall Shards', 'Spell_Nature_StarFall', ARCANE, VISUAL_STARFALL_STAR),
     # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
     strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
+    # Solar Scorch (the own-kit pass): its burn, and its tick.
+    dot(96200, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(96201, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE),
     # Phoenix Wake: Blazing Talon's burn (v4).
     dot(91635, 'Blazing Talon', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91636, 'Blazing Talon', 'Spell_Fire_Fire', FIRE),
@@ -2238,57 +2247,64 @@ SPELLS += [
     buff(91836, 'Loaded Powder', 'Spell_Fire_Fireball', 'Your next Pistol Shot explodes (a stack each).', DURATION_8S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(91837, 'Powder Blast', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
-    strike(91838, 'Storm Pistol', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
-    buff(91839, 'Marked Shot', 'Ability_Hunter_SniperShot', 'Your next Sabre Slash deals 25% more damage.',
+    # 91838, 91839, 91842: Storm Pistol's, Marked Shot's and Healing Powder's until the own-kit pass; 91840 (Frozen
+    # Powder's strike) retired by it.
+    strike(91838, 'Ricochet', PISTOL_ICON, PHYSICAL, VISUAL_GUNSHOT),
+    buff(91839, 'Coup de Gr\u00e2ce', 'Ability_Hunter_SniperShot', 'Your next Sabre Slash deals 15% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
-    strike(91840, 'Frozen Powder', 'Spell_Frost_FrostShock', FROST, VISUAL_ICE_LANCE),
     {**buff(91841, 'Cut and Run', 'Ability_Rogue_Sprint', 'Movement speed increased by 25%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 25, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
-    heal(91842, 'Healing Powder', 'Spell_Holy_Renew', 'Your powder mends you.'),
+    heal(91842, 'Riposte Draw', PISTOL_ICON, 'The riposte mends you.'),
     buff(91843, 'Arcane Powder', 'Spell_Arcane_StarFire', 'Your next Pistol Shot deals 25% more damage.',
          DURATION_12S, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(91844, 'Dead Aim', PISTOL_ICON, 'Your next Pistol Shot deals 5% more damage a stack.', DURATION_8S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
     # Ember's Wrath.
-    strike(91860, 'Searing Shred', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
-    strike(91861, 'Frozen Embers', 'Spell_Frost_FrostShock', FROST, VISUAL_ICE_LANCE),
-    strike(91862, 'Phoenix Claws', 'Spell_Fire_Burnout', FIRE, VISUAL_FIRE_BLAST),
+    strike(91860, 'Searing Wound', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
+    # 91861 and 91862: Frozen Embers and Phoenix Claws, retired.
     strike(91863, 'Phoenix Scar', 'Spell_Fire_SelfDestruct', FIRE, VISUAL_SCORCH),
-    heal(91864, 'Healing Flame', 'Spell_Nature_Rejuvenation', 'The flame mends you.'),
+    heal(91864, 'Cauterize', 'Spell_Fire_Incinerate', 'The wound cauterizes yours.'),
     buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 30% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Whitefang.
-    strike(91885, 'Stormfang', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
-    strike(91886, 'Flamefang', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    strike(91885, 'Brittle Bones', 'Spell_DeathKnight_FrostFever', FROST, VISUAL_ICE_LANCE),
+    strike(91886, "Winter's Echo", 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
     family_mod(91887, 'Lingering Frost', 'Spell_Frost_ArcticWinds', 'Your next Shred deals 30% more damage.',
                DURATION_10S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 30),
-    family_mod(91888, 'Clawing Cold', 'Spell_Frost_ChillingBlast', 'Your next Shred costs 5 less Energy.',
-               DURATION_6S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -5),
-    heal(91889, 'Mending Fang', 'Spell_Nature_Rejuvenation', 'The hunt mends you.'),
+    family_mod(91888, 'Cold Pursuit', 'Spell_Frost_ChillingBlast', 'Your next Shred or Mangle costs 5 less Energy.',
+               DURATION_6S, DRUID_FAMILY, (SHRED_FLAG, MANGLE_CAT_FLAG1, 0), AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST,
+               -5),
+    heal(91889, 'Feast of Winter', 'Spell_Frost_FrostBlast', 'The hunt mends you.'),
     # Ursoc's Champion.
     harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2',
-            'Deals the druid 5% less damage; Ursoc\'s impact here strikes those near it too.',
+            "Deals the druid 5% less damage; the druid's Maul here strikes those near it too.",
             DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
     dot(91911, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(91912, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL),
-    buff(91913, 'Earthen Fury', 'Spell_Nature_EarthShock', "Your next impact deals 15% more, half of it Nature.",
-         DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
-    strike(91914, 'Thunderbear', 'Spell_Nature_ThunderClap', NATURE, VISUAL_THUNDER_HIT),
+    # 91913 (Earthen Fury, Earth Shock's) and 91919 (the impact's Nature half): retired by the own-kit pass.
+    strike(91914, 'Ursine Quake', 'Spell_Nature_ThunderClap', PHYSICAL, VISUAL_THUNDER_HIT),
     family_mod(91915, "Bear's Momentum", URSOC_ICON, 'Your next Maul deals 20% more damage.', DURATION_6S,
                DRUID_FAMILY, MAUL_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
     heal(91916, "Ursoc's Mend", URSOC_ICON, 'The impact mends you.'),
-    absorb(91917, 'Shielding Roots', 'Spell_Nature_StoneClawTotem', DURATION_4S),
+    # 91917: Rooted Stance (Shielding Roots' absorb before the own-kit pass); held on by the script.
+    buff(91917, 'Rooted Stance', 'Spell_Nature_StoneClawTotem', 'Damage taken reduced by 8%.', DURATION_INFINITE,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -8, ALL_SCHOOLS)}),
     # 91918 (Ursoc's Challenge's -15% damage done) went: the mark's own cut is the script's.
-    strike(91919, "Ursoc's Impact", URSOC_ICON, NATURE),
-    # Red Communion.
-    strike(93015, 'Rending Communion', 'Ability_Gouge', PHYSICAL),
-    absorb(93016, 'Earthbound Blood', 'Spell_Nature_SkinofEarth', DURATION_4S),
-    absorb(93017, 'Holy Communion', 'Spell_Holy_SearingLight', DURATION_4S),
-    # The Primal Worldwarden.
-    absorb(93040, 'Bloodstone Command', 'Spell_Deathknight_BloodPresence', DURATION_4S),
-    absorb(93041, 'Consecrated Heart', 'Spell_Holy_InnerFire', DURATION_4S),
-    heal(93042, 'Runic Renewal', 'Spell_Shadow_DeathCoil', 'The Worldheart renews you.'),
+    # Ursine Quake's slow, Hibernating Heart's heal over time (the own-kit pass).
+    harmful(96202, 'Ursine Quake', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 30%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -30, 0), PHYSICAL),
+    periodic_heal(96203, 'Hibernating Heart', URSOC_ICON, 'The guard\'s strength flows back.', DURATION_6S),
+    # Red Communion (Bloodburst and Crimson Bulwark: the own-kit pass).
+    strike(93015, 'Crimson Tithe', 'Spell_DeathKnight_BloodBoil', SHADOW, VISUAL_SHADOW_BOLT_HIT),
+    absorb(93016, 'Overflowing Veins', 'Spell_DeathKnight_DeathStrike', DURATION_6S),
+    absorb(93017, 'Pulse Ward', 'Spell_Deathknight_BloodPresence', DURATION_4S),
+    strike(96207, 'Bloodburst', COMMUNION_ICON, SHADOW, VISUAL_SHADOW_BOLT_HIT),
+    harmful(96208, 'Crimson Bulwark', 'Spell_Deathknight_BloodPresence', 'Damage dealt to the warden reduced by 8%.',
+            DURATION_6S, aura(AURA_DUMMY, 1, 0), SHADOW),
+    # The Primal Worldwarden (93042, Runic Renewal, retired).
+    absorb(93040, 'Emberline Ward', 'Ability_Shaman_LavaLash', DURATION_4S),
+    absorb(93041, 'Heartstone Ward', 'Spell_Nature_StoneClawTotem', DURATION_4S),
     # The Sanctified Paragon.
     strike(93065, 'Sanctified Burst', 'Spell_Holy_RighteousFury', HOLY, VISUAL_HOLY_SHOCK),
     heal(93066, "Paragon's Mercy", 'Spell_Holy_SearingLight', 'The aura mends you.'),
@@ -2305,11 +2321,21 @@ SPELLS += [
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, 127)}, stacks=5),
     strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),
     {**look(93098, 'Thunderbomb', THUNDERBOMB_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'ThunderbombBurst'},
-    # The Black Covenant.
-    absorb(93115, 'Blood Pact', 'Spell_Deathknight_BloodPresence', DURATION_4S),
-    absorb(93116, 'Earthen Pact', 'Spell_Nature_SkinofEarth', DURATION_4S),
-    strike(93117, 'Frostbound Siphon', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    absorb(93118, 'Blood Intercession', 'Spell_Shadow_AntiShadow', DURATION_4S),
+    buff(96204, 'Charged', 'Spell_Nature_LightningShield',
+         'Your melee abilities discharge lightning at their target, once a second.', DURATION_10S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(96205, 'Thunderhead', 'Spell_Nature_StormReach',
+         'At 3, your next Stormstrike or Lava Lash blasts every enemy within 8 yards.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
+    strike(96206, 'Thunderhead', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST),
+    # The Black Covenant (93116 and 93117, Earthen Pact and Frostbound Siphon, retired; Covenant Scar and Ablative
+    # Void: the own-kit pass).
+    absorb(93115, 'Void Shell', 'Spell_Shadow_SummonVoidWalker', DURATION_6S),
+    absorb(93118, "Petitioner's Lash", 'Spell_Shadow_AntiShadow', DURATION_4S),
+    harmful(96209, 'Covenant Scar', LASH_ICON, 'Damage dealt to the warlock reduced by 6%.', DURATION_8S,
+            aura(AURA_DUMMY, 1, 0), SHADOW),
+    buff(96210, 'Ablative Void', COVENANT_ICON, 'Armor increased by 50 a stack.', DURATION_10S,
+         {1: aura(AURA_MOD_RESISTANCE, 50, 1)}, stacks=10),
     harmful(93119, 'Hollowed', SIPHON_ICON, 'Damage dealt to the warlock reduced.', DURATION_15S,
             aura(AURA_DUMMY, 1, 0), SHADOW),
     # The Wandering Mist.
@@ -2402,8 +2428,8 @@ SPELLS += [
     dot(93318, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(93319, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW),
     strike(93320, 'Last Gasp', 'Spell_Shadow_AbominationExplosion', SHADOW),
-    strike(93321, 'Hellmaw', 'Spell_Fire_Immolation', FIRE),
-    strike(93322, 'Doom Echo', 'Spell_Shadow_ShadowWordPain', SHADOW),
+    strike(93321, 'Rending Maw', RIFT_ICON, SHADOW),
+    strike(93322, "Glutton's Echo", 'Spell_Shadow_ShadowWordPain', SHADOW),
     # 93323: Siphon Conduit's heal, retired by the rework.
     strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
@@ -2574,7 +2600,8 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          {'RangeIndex': RANGE_20, 'Speed': THUNDERBOMB_SPEED}, TARGET_UNIT_TARGET_ENEMY),
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
          'Break the ground before you: 35% of your weapon damage as Fire damage to every enemy in a 10 yard '
-         'cone, spreading your Flame Shock to every one of them.', (0, 0, 0x4),
+         'cone. Molten Charge and Eruption apply to every one of them you hit with Stormstrike in the last '
+         '8 sec.', (0, 0, 0x4),
          {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,
           'EquippedItemInventoryTypeMask': 0}, TARGET_UNIT_CASTER),
         (93241, LIGHTNING_BOLT, 'Ball Lightning', 'Spell_Nature_StormReach',
@@ -3727,7 +3754,7 @@ for _spell in SPELLS:                               # the runes' procs (spell_pr
     if 'procs' in _spell:
         _spell['set'] = {**_spell['set'], 'ProcFlags': _spell.pop('procs'), 'ProcChance': 101}
 for _spell in SPELLS:
-    if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
+    if _spell['id'] in (91885, 91886, 91912, 91914, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
     if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91736, 91737,
@@ -3779,8 +3806,8 @@ BORROWED_VISUALS.update({
     11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
-                      (12328, (93346, 93351)), (143, (93321,)), (3179, (93381,)),
+for _visual, _ids in ((3057, (93317, 93320, 93321, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
+                      (12328, (93346, 93351)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):
