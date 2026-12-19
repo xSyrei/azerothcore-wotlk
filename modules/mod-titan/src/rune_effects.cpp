@@ -621,13 +621,6 @@ public:
             case SPELL_KILL_SHOT:
                 spellInfo->TargetAuraState = 0;
                 break;
-            // Ghoul Frenzy (63560): the Festering Host's Ghouls frenzy without Raise Dead's ghoul out, so no pet target
-            // (spell_titan_rune_ghoul_frenzy puts it on the ghoul, and asks for one without the rune).
-            case 63560:
-                for (SpellEffectInfo& effect : spellInfo->Effects)
-                    if (effect.TargetA.GetTarget() == TARGET_UNIT_PET)
-                        effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
-                break;
             // Windfury Attack, main hand (25504) and off hand (33750): their weapon requirement, checked even on
             // the imbue's triggered cast, left out swords, two-handed swords and polearms in the main hand and every
             // two-hander in the off hand, so with Titan's Grip (or such a weapon) Windfury never struck. Any melee

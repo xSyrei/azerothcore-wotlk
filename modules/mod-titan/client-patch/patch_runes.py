@@ -3801,8 +3801,8 @@ STRIKER_MODIFIERS = [
                           'Rolling Thunder', 'Overpowering Crescendo'),
                          ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence')]),
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
-                        ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'),
-                        ('Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Restless Legion')]),
+                        ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
+                        ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Ghoul Brute')]),
     (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Demonic Anchor', 'Felblade Anchor'),
                           ('Wide Recall', 'Rending Recall', 'Fel Rush Recall', 'Nova Recall', 'Eye of the Glaive'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Vengeful Catch',
@@ -3865,8 +3865,8 @@ STRIKER_SPELLS += [
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
          'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
          'Festering Ghoul that attacks that enemy, with no limit. Death Coil and Blood Boil each consume up to 5 '
-         'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). Ghoul Frenzy speeds them '
-         'up; Army of the Dead raises 10 Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley of 3.',
+         'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). With 8 or more out, they '
+         'frenzy; a Death Coil that consumes 5 flies as a volley of 3.',
          DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Ghoul', HOST_ICON, SHADOW, modifiers=True),
@@ -3887,6 +3887,7 @@ STRIKER_SPELLS += [
     strike(93657, 'Gargoyle Strike', HOST_ICON, NATURE, modifiers=True),
     buff(93658, 'Frenzied Host', 'Spell_Shadow_UnholyFrenzy', 'Your Festering Ghouls attack 150% faster.',
          DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
+    heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
          'Throw Glaive buries your glaive in its target; Chaos Strike, Blade Dance and Eye Beam on that enemy add '

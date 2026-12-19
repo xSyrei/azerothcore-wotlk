@@ -1,21 +1,20 @@
 """Rune of the Festering Host (56), melee damage (its rework: a horde of Ghouls fed to Death Coil and Blood Boil):
-src/runes.cpp RaiseHusk, HostTick, HostDiseaseTick, HostFeast, HostCoil, HostHit, HostFrenzy, HostArmy, ServantsTick;
-constants at the HostModifier enum; spell scripts spell_titan_rune_extended_hit and spell_titan_rune_ghoul_frenzy.
+src/runes.cpp RaiseHusk, HostTick, HostDiseaseTick, HostFeast, HostCoil, HostVolleyHit, HostHit, HostFrenzy;
+constants at the HostModifier enum; spell script spell_titan_rune_extended_hit.
 
 The rune: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a
 Festering Ghoul (no cap): 15 sec, a swing every 2 sec for 16% of attack power as Shadow (a rune strike). Death Coil
-and Blood Boil each consume up to 5 Ghouls for 25% more damage a Ghoul. Ghoul Frenzy: the Ghouls swing 150% faster
-for 5 sec. Army of the Dead (instant with the rune): 10 Ghouls, 5 Liches (30% of attack power every 2.5 sec) and 5
-Gargoyles (20% every 2 sec) for 30 sec; meanwhile Death Coil is a volley of 3 coils (each a disease).
+and Blood Boil each consume up to 5 Ghouls for 25% more damage a Ghoul. A full feast (5 Ghouls) turns Death Coil
+into a volley of 3 coils (each a disease). With 8 or more Ghouls standing they frenzy (once every 30 sec): they swing
+150% faster for 5 sec.
 
 The Hero (level 60, Unholy): six runes (two of each, 10 sec each), Runic Power as Rage (hero_resources.cpp). The kit:
 Icy Touch (F, Frost Fever), Plague Strike (U, Blood Plague), Scourge Strike (F+U), Blood Strike (B), Blood Boil (B),
-Death Coil (40 Rage), Ghoul Frenzy (U, 10 sec), Army of the Dead (BFU, 10 min: once in a 180 sec fight). Bone Shield
-only with Bone Feast. The global cooldown 1.5 sec, not hasted.
+Death Coil (40 Rage). The global cooldown 1.5 sec, not hasted.
 
 Approximations: expected values; the pack's 5 enemies close together (the diseases spread to them once Blood Boil or
-a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Restless Legion is the Army's cooldown
-(4 min; 2 min with Night of the Dead).
+a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Grave Feast heals (not counted as
+damage). A Ghoul Brute counts as 3 Ghouls for the feast (the full feast at a weighted 5).
 """
 
 import data as D
@@ -24,16 +23,15 @@ from engine import Sim
 RUNE, NAME, ROLE, PROFILE = 56, 'Festering Host', 'damage', 'striker'
 SLOTS = [
     ['Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'],
-    ['Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'],
-    ['Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Restless Legion'],
+    ['Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'],
+    ['Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Ghoul Brute'],
 ]
 
 # ---- the rune's numbers (src/runes.cpp) ------------------------------------------------------------------------
 HUSK_S, ENDURING_S, HUSK_SWING_S, HUSK_SWING_AP, TICKS_PER_HUSK = 15.0, 25.0, 2.0, 0.16, 2
 FEAST, GLUTTONY, FEAST_PER, FRENZIED_PER = 5, 8, 0.25, 0.40
-FRENZY_S, ENDLESS_S, FRENZY_RATE, ENDLESS_HUSKS = 5.0, 10.0, 2.5, 3
-ARMY_S, GRAND_S, GRAND_MORE, ARMY_GHOULS = 30.0, 40.0, 1.3, 10
-LICHES, LICH_AP, LICH_S, GARGOYLES, GARGOYLE_AP, GARGOYLE_S = 5, 0.30, 2.5, 5, 0.20, 2.0
+FRENZY_S, ENDLESS_S, FRENZY_RATE, ENDLESS_HUSKS, FRENZY_AT, FRENZY_EVERY = 5.0, 10.0, 2.5, 3, 8, 30.0
+VOLLEY_MORE, VOLLEY_HUSKS, BRUTE_EVERY, BRUTE_S, BRUTE_HARDER, BRUTE_COUNTS = 1.3, 2, 10, 30.0, 3.0, 3
 SWOLLEN, HORDE, ECHO_CHANCE, BURST_AP, BURST_SPLASH, RUNIC_AT = 0.40, 2, 0.20, 0.25, 0.40, 3
 EBON_MORE, EBON_S, GNAWING_S = 0.15, 8.0, 1.0
 GUARD = 40  # the server's guard on standing Ghouls (HUSKS_GUARD), not a design cap
@@ -42,15 +40,14 @@ GUARD = 40  # the server's guard on standing Ghouls (HUSKS_GUARD), not a design 
 SCOURGE, PLAGUE_STRIKE, BLOOD_STRIKE = D.rank_at(55090), D.rank_at(45462), D.rank_at(45902)
 ICY_TOUCH, DEATH_COIL, DND = D.rank_at(45477), D.rank_at(47541), D.rank_at(43265)
 CORPSE_EXPLOSION, CE_DAMAGE, GARGOYLE, GARGOYLE_STRIKE = D.rank_at(49158), 50444, D.rank_at(49206), 51963
-RAISE_DEAD, BONE_SHIELD, AMS = D.rank_at(46584), D.rank_at(49222), D.rank_at(48707)
+RAISE_DEAD, AMS = D.rank_at(46584), D.rank_at(48707)
 FROST_FEVER, BLOOD_PLAGUE, DND_TICK = 55095, 55078, 52212
 RUNE_CD, GCD = 10.0, 1.5
-BLOOD_BOIL, GHOUL_FRENZY, ARMY = D.rank_at(48721), D.rank_at(63560), D.rank_at(42650)
-GAIN = {'Death and Decay': 15, 'Blood Boil': 10, 'Ghoul Frenzy': 10, 'Army of the Dead': 15, 'Scourge Strike': 15,
-        'Icy Touch': 10, 'Plague Strike': 10, 'Blood Strike': 10, 'Pestilence': 10, 'Bone Shield': 10}
-COST = {'Death and Decay': 'BFU', 'Blood Boil': 'B', 'Ghoul Frenzy': 'U', 'Army of the Dead': 'BFU',
-        'Scourge Strike': 'FU', 'Icy Touch': 'F', 'Plague Strike': 'U', 'Blood Strike': 'B', 'Pestilence': 'B',
-        'Bone Shield': 'U'}
+BLOOD_BOIL = D.rank_at(48721)
+GAIN = {'Death and Decay': 15, 'Blood Boil': 10, 'Scourge Strike': 15, 'Icy Touch': 10, 'Plague Strike': 10,
+        'Blood Strike': 10, 'Pestilence': 10}
+COST = {'Death and Decay': 'BFU', 'Blood Boil': 'B', 'Scourge Strike': 'FU', 'Icy Touch': 'F', 'Plague Strike': 'U',
+        'Blood Strike': 'B', 'Pestilence': 'B'}
 RAGE = {'Death Coil': D.row(DEATH_COIL)[42] / 10.0, 'Corpse Explosion': D.row(CORPSE_EXPLOSION)[42] / 10.0,
         'Summon Gargoyle': D.row(GARGOYLE)[42] / 10.0, 'Anti-Magic Shell': D.row(AMS)[42] / 10.0}
 SCOURGE_SHADOW = D.effect(SCOURGE, 2) / 100.0                           # a disease
@@ -58,7 +55,6 @@ DEATH_COIL_AP = 0.15
 DND_HERO = 0.85                                                         # hero_resources.cpp:578
 UNHOLY_BLIGHT = 0.10
 GARGOYLE_POWER = 0.4                                                    # its spell power: the Hero's attack power
-BONE_SHIELD_MORE = D.effect(BONE_SHIELD, 1) / 100.0
 GHOUL_DPS, CLAW_EVERY = 220.0, 4.0
 
 
@@ -69,7 +65,8 @@ def _play(sim, picks, feast_at):
     ap = p.attack_power
     st = sim.state
     st.update(runes={'B': [0.0, 0.0], 'F': [0.0, 0.0], 'U': [0.0, 0.0]}, ff=-1.0, bp=-1.0, husks=[], ebon=-1.0,
-              bone=-1.0, frenzy=-1.0, army=-1.0, ticks=0, husk_id=0, echo=0.0, spread_ff=1, spread_bp=1)
+              frenzy=-1.0, frenzy_at=-FRENZY_EVERY, volley=False, raised=0, ticks=0, husk_id=0, echo=0.0,
+              spread_ff=1, spread_bp=1)
     sim.resource('rage', 0, 100, 0)
     life = ENDURING_S if pick(0, 'Enduring Ghouls') else HUSK_S
     most = GLUTTONY if pick(1, 'Gluttonous Feast') else FEAST
@@ -100,8 +97,6 @@ def _play(sim, picks, feast_at):
 
     def more(school):
         m = 1.0
-        if sim.t < st['bone']:
-            m *= 1.0 + BONE_SHIELD_MORE
         if school == 'shadow' and sim.t < st['ebon']:
             m *= 1.0 + EBON_MORE
         return m
@@ -117,12 +112,16 @@ def _play(sim, picks, feast_at):
         return (sim.normalized() + D.effect(spell_id, bonus_index)) * D.effect(spell_id, share_index) / 100.0
 
     # ---- Ghouls --------------------------------------------------------------------------------------------------
-    def raise_husk(until=None):
+    def raise_husk():
         if len(live_husks()) >= GUARD:
             return
         st['husk_id'] += 1
         hid = st['husk_id']
-        st['husks'].append({'id': hid, 'until': until or sim.t + life})
+        st['raised'] += 1
+        brute = pick(2, 'Ghoul Brute') and st['raised'] % BRUTE_EVERY == 0
+        st['husks'].append({'id': hid, 'until': sim.t + (BRUTE_S if brute else life), 'brute': brute})
+        if len(st['husks']) >= FRENZY_AT and sim.t >= st['frenzy_at'] + FRENZY_EVERY - 1e-9:
+            frenzy()
 
         def swing(sim):
             husk = next((h for h in st['husks'] if h['id'] == hid), None)
@@ -130,7 +129,7 @@ def _play(sim, picks, feast_at):
                 if husk:
                     st['husks'].remove(husk)
                 return
-            m = 1.0 + (SWOLLEN if pick(0, 'Swollen Ghouls') else 0.0)
+            m = (1.0 + (SWOLLEN if pick(0, 'Swollen Ghouls') else 0.0)) * (BRUTE_HARDER if husk['brute'] else 1.0)
             deal('Festering Ghoul', HUSK_SWING_AP * ap * m, 'shadow', 'spell', rune_spell=True)
             if pick(0, 'Gnawing Ghouls'):
                 for key in ('ff', 'bp'):
@@ -175,14 +174,17 @@ def _play(sim, picks, feast_at):
         st['spread_ff'] = st['spread_bp'] = n
 
     def feast():
-        """Up to 5 (8) Ghouls consumed: 25% (40% frenzied) more a Ghoul, and the options."""
-        husks = sorted(live_husks(), key=lambda h: h['until'])
-        eaten = husks[:most]
-        for h in eaten:
+        """Up to 5 (8) Ghouls consumed (a Brute counts 3): 25% (40% frenzied) more a Ghoul, and the options."""
+        k = 0
+        st['volley'] = False
+        for h in sorted(live_husks(), key=lambda h: h['until']):
+            if k >= most:
+                break
             st['husks'].remove(h)
-        k = len(eaten)
+            k = min(k + (BRUTE_COUNTS if h['brute'] else 1), most)
         if not k:
             return 1.0
+        st['volley'] = k >= FEAST
         if pick(1, 'Bursting Feast'):
             deal('Bursting Feast', BURST_AP * ap * k, 'shadow', 'spell', rune_spell=True)
             if n > 1:
@@ -199,8 +201,6 @@ def _play(sim, picks, feast_at):
             if spent:
                 _, kind, i = min(spent)
                 st['runes'][kind][i] = sim.t
-        if pick(1, 'Bone Feast'):
-            st['bone'] = max(st['bone'], sim.t + 20.0)
         if pick(2, 'Ebon Plague'):
             st['ebon'] = sim.t + EBON_S
         per = FRENZIED_PER if pick(2, 'Frenzied Feast') and sim.t < st['frenzy'] else FEAST_PER
@@ -227,9 +227,6 @@ def _play(sim, picks, feast_at):
     def blood_strike(sim):
         deal('Blood Strike', weapon_strike(BLOOD_STRIKE) * (1 + D.effect(BLOOD_STRIKE, 2) / 200.0 * diseases()),
              'physical', 'melee')
-        if pick(0, 'Shambling Horde') and diseases():
-            for _ in range(HORDE):
-                raise_husk()
 
     def coil_damage():
         return D.effect(DEATH_COIL, 0) + DEATH_COIL_AP * ap
@@ -237,34 +234,29 @@ def _play(sim, picks, feast_at):
     def death_coil(sim):
         m = feast() if rune else 1.0
         deal('Death Coil', coil_damage() * m, 'shadow', 'spell')
-        if rune and sim.t < st['army']:
-            deal('Death Coil (volley)', coil_damage() * m, 'shadow', 'spell', targets=2)
+        if rune and st['volley']:
+            more_ = VOLLEY_MORE if pick(2, 'Plague Volley') else 1.0
+            deal('Death Coil (volley)', coil_damage() * m * more_, 'shadow', 'spell', targets=2)
+            if pick(2, 'Plague Volley'):
+                for _ in range(2 * VOLLEY_HUSKS):
+                    raise_husk()
             if n > 1:
                 spread()
+            st['volley'] = False
 
     def blood_boil(sim):
         m = feast() if rune else 1.0
         deal('Blood Boil', (D.effect(BLOOD_BOIL, 0) + D.coefficient(BLOOD_BOIL, 'ap') * ap) * m, 'shadow', 'spell',
              targets=n)
 
-    def ghoul_frenzy(sim):
+    def frenzy():
+        """8+ Ghouls standing: they frenzy (once every 30 sec); Endless Frenzy 10 sec and 3 more Ghouls."""
         endless = pick(2, 'Endless Frenzy')
+        st['frenzy_at'] = sim.t
         st['frenzy'] = sim.t + (ENDLESS_S if endless else FRENZY_S)
         if endless:
             for _ in range(ENDLESS_HUSKS):
                 raise_husk()
-
-    def army(sim):
-        grand = pick(2, 'Grand Army')
-        span = GRAND_S if grand else ARMY_S
-        st['army'] = sim.t + span
-        for _ in range(ARMY_GHOULS):
-            raise_husk(sim.t + span)
-        m = GRAND_MORE if grand else 1.0
-        sim.every(LICH_S, lambda s: s.t < st['army'] and deal('Risen Lich', LICH_AP * ap * m * LICHES, 'shadow',
-                                                                    'spell', rune_spell=True))
-        sim.every(GARGOYLE_S, lambda s: s.t < st['army'] and deal('Host Gargoyle', GARGOYLE_AP * ap * m * GARGOYLES,
-                                                                        'nature', 'spell', rune_spell=True))
 
     # ---- swings and Rage ----------------------------------------------------------------------------------------
     level = p.level
@@ -284,18 +276,10 @@ def _play(sim, picks, feast_at):
     # ---- the rotation -----------------------------------------------------------------------------------------
     def rotation(sim):
         husks = len(live_husks()) if rune else 0
-        if rune and sim.ready('Army of the Dead') and can('Army of the Dead'):
-            return lambda: act('Army of the Dead', army, cooldown=D.cooldown(ARMY))
-        if pick(1, 'Bone Feast') and sim.ready('Bone Shield') and can('Bone Shield'):
-            def bone(sim):
-                st['bone'] = sim.t + D.duration(BONE_SHIELD)
-            return lambda: act('Bone Shield', bone, cooldown=D.cooldown(BONE_SHIELD))
         if sim.t >= st['ff'] - 0.5 and can('Icy Touch'):
             return lambda: act('Icy Touch', icy_touch)
         if sim.t >= st['bp'] - 0.5 and can('Plague Strike'):
             return lambda: act('Plague Strike', plague_strike)
-        if rune and husks >= 3 and sim.ready('Ghoul Frenzy') and can('Ghoul Frenzy'):
-            return lambda: act('Ghoul Frenzy', ghoul_frenzy, cooldown=D.cooldown(GHOUL_FRENZY))
         if can('Scourge Strike'):
             return lambda: act('Scourge Strike', scourge_strike)
         coil = sim.has('rage', RAGE['Death Coil'])
