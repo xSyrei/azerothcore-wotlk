@@ -4775,8 +4775,8 @@ ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Shadow_Creepi
 TRAPPER_ICON, TEMPEST_ICON, PLAGUEFIELD_ICON = ('Spell_Fire_SelfDestruct', 'Ability_DemonHunter_GlaiveTempest',
                                                 'Spell_Shadow_PlagueCloud')
 WILD_MODIFIERS = [
-    (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Serpent Powder', 'Clipped Fuse', 'Primed Shells'),
-                           ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Serpent Bomb'),
+    (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'),
+                           ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'),
                            ('Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites')]),
     (94121, TEMPEST_ICON, [('Hurricane', 'Gaze of the Tempest', 'Immolation Tempest', 'Fel Rush Gale',
                             'Barrage Storm'),
@@ -4799,7 +4799,7 @@ WILD_SPELLS += [
          'and every Bomb that bursts brings your traps and Black Arrow back 1 sec '
          'sooner.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94106, 'Wildfire Bombs', 'INV_Misc_Bomb_05', 'A Wildfire Bomb a stack. Your next Raptor Strike throws them '
-         'all.', DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
+         'all.', DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
     melee_strike(94107, 'Wildfire Bomb', 'INV_Misc_Bomb_05', FIRE),
     dot(94108, 'Shrapnel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(94109, 'Shrapnel', 'Ability_Gouge', PHYSICAL),

@@ -46,8 +46,8 @@ EXPLOSIVE_SHOT = False
 
 RUNE, NAME, ROLE, PROFILE = 70, 'Wildfire Trapper', 'damage', 'striker'
 SLOTS = [
-    ['Packed Powder', 'Black Powder', 'Serpent Powder', 'Clipped Fuse', 'Primed Shells'],
-    ['Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Serpent Bomb'],
+    ['Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'],
+    ['Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'],
     ['Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites'],
 ]
 
@@ -58,9 +58,9 @@ CHAIN_CUT = 1.0
 # ---- slot 1: Satchel ------------------------------------------------------------------------------------------
 PACKED_FIRE = 3
 BLACK_POWDER_MORE = 1.50                           # Bombs on the enemy carrying the Hero's Black Arrow
-SERPENT_POWDER_LOAD = 1
-CLIPPED_EVERY = 12.0
-PRIMED_LOAD, PRIMED_EVERY = 1, 12.0
+DEEP_SATCHEL = 6                                   # Deep Satchel: 6 Bombs (45 sec: never runs out here)
+LIVE_FUSE_EVERY = 10.0                             # Live Fuse: a throw with none loaded loads 1, once every 10 sec
+TRIPWIRE_LOAD = 1                                  # Tripwire: a trap going off loads 1
 # ---- slot 2: Blast --------------------------------------------------------------------------------------------
 SHRAPNEL_SHARE, SHRAPNEL_SEC = 0.30, 6.0
 HEAVY_MORE = 1.25
@@ -72,7 +72,7 @@ CLUSTER_PER = 0.20                                 # each Bomb 10% more for each
 AMBUSH_SHARE = 0.50                                # a trap springing: a Bomb's burst at 60%
 KEG_FROM = 3                                       # a volley of 3 or more: one more Bomb in it
 LAST_RITES_MORE, LAST_RITES_BELOW = 1.5, 0.35
-SERPENT_BOMB_MORE = 1.15
+KINDLING_MORE, KINDLING_SEC = 1.20, 6.0            # Kindling: 20% more on the burning; a volley's burn 6 sec
 
 TRAP_SPRING = 2.0
 BOW = 2.8
@@ -111,7 +111,8 @@ def play(sim, picks, policy):
     n = sim.target.count
     st = sim.state
     st.update(bombs=0, sting=-1.0, arrow=-1.0, raptor_queued=False, guerrilla_until=-1.0, napalm_gen=0,
-              sting_gen=0, clipped=-99.0, primed=-99.0, pack_gen=0)
+              sting_gen=0, fuse=-99.0, burn=-1.0, burn_gen=0)
+    satchel = DEEP_SATCHEL if has('Deep Satchel') else SATCHEL
     bow = (p.ranged[0] + p.ranged[1]) / 2.0
     cut = CHAIN_REACTION_CUT if has('Chain Reaction') else CHAIN_CUT
 
@@ -124,7 +125,7 @@ def play(sim, picks, policy):
     # ---- the satchel ---------------------------------------------------------------------------------------
     def load(k):
         if rune:
-            st['bombs'] = min(SATCHEL, st['bombs'] + k)
+            st['bombs'] = min(satchel, st['bombs'] + k)
 
     def trap_load(fire):
         load((PACKED_FIRE if has('Packed Powder') else LOAD_FIRE) if fire else LOAD_OTHER)
@@ -137,9 +138,9 @@ def play(sim, picks, policy):
             amount *= 1.0 + CLUSTER_PER * (volley - 1)
         if has('Last Rites') and sim.t >= sim.duration * (1 - LAST_RITES_BELOW):
             amount *= LAST_RITES_MORE
+        if has('Kindling') and sim.t < st['burn']:
+            amount *= KINDLING_MORE
         main = amount * (HEAVY_MORE if has('Heavy Charge') else 1.0)
-        if has('Serpent Bomb') and sim.t < st['sting']:
-            main *= SERPENT_BOMB_MORE
         if has('Black Powder') and sim.t < st['arrow']:
             main *= BLACK_POWDER_MORE
         splash = amount * (WIDE_SPLASH if has('Wide Blast') else SPLASH)
@@ -157,6 +158,10 @@ def play(sim, picks, policy):
     def volley(sim, execute=False):
         """Every loaded Bomb thrown at once (Powder Keg: one more in a volley of 2 or more)."""
         count = st['bombs']
+        if rune and count <= 0 and has('Live Fuse') and sim.t - st['fuse'] >= LIVE_FUSE_EVERY:
+            st['fuse'] = sim.t
+            load(1)
+            return
         if not rune or count <= 0:
             return
         st['bombs'] = 0
@@ -164,15 +169,15 @@ def play(sim, picks, policy):
             count += 1
         for _ in range(count):
             burst(sim, count, execute)
-        if has('Serpent Bomb'):
-            serpent(sim)                            # the venom renews the sting (and lays it on every enemy struck)
-            others = min(n - 1, OTHERS)
-            if others:
-                st['pack_gen'] += 1
-                gen = st['pack_gen']
-                for i in range(1, 6):
-                    sim.at(3.0 * i, lambda s: st['pack_gen'] == gen and deal(
-                        'Serpent Sting (others)', sting_tick, 'nature', 'dot', targets=others))
+        if has('Kindling'):                         # Immolation Trap's burn on the target and every enemy near it
+            st['burn'] = sim.t + KINDLING_SEC
+            st['burn_gen'] += 1
+            gen = st['burn_gen']
+            period = D.amplitude(IMMOLATION_TRAP, 0) / 1000.0
+            tick = D.effect(IMMOLATION_TRAP, 0) + D.coefficient(IMMOLATION_TRAP, 'ap_dot') * rap
+            for i in range(1, int(KINDLING_SEC / period + 1e-6) + 1):
+                sim.at(period * i, lambda s: st['burn_gen'] == gen and deal(
+                    'Immolation Trap (Kindling)', tick, 'fire', 'dot', targets=min(n, OTHERS + 1)))
         if has('Napalm'):
             st['napalm_gen'] += 1
             gen = st['napalm_gen']
@@ -215,10 +220,7 @@ def play(sim, picks, policy):
             sim.at(3.0 * i, lambda s: st['sting_gen'] == gen and deal('Serpent Sting', sting_tick, 'nature', 'dot'))
 
     def sting(sim):
-        fresh = sim.t >= st['sting']
         serpent(sim)
-        if has('Serpent Powder') and fresh:
-            load(SERPENT_POWDER_LOAD)
 
     def black_arrow(sim):
         st['arrow'] = sim.t + D.duration(BLACK_ARROW)
@@ -230,6 +232,8 @@ def play(sim, picks, policy):
     def ambush(sim):
         if has("Trapper's Ambush"):
             sim.at(TRAP_SPRING, lambda s: burst(s, 1, share=AMBUSH_SHARE))
+        if has('Tripwire'):
+            sim.at(TRAP_SPRING, lambda s: load(TRIPWIRE_LOAD))
 
     def explosive_trap(sim):
         trap_load(True)
@@ -252,9 +256,6 @@ def play(sim, picks, policy):
 
     def arcane_shot(sim):
         deal('Arcane Shot', D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * rap, 'arcane', 'ranged')
-        if has('Primed Shells') and sim.t - st['primed'] >= PRIMED_EVERY:
-            st['primed'] = sim.t
-            load(PRIMED_LOAD)
 
     def multi(sim):
         deal('Multi-Shot', bow + D.effect(MULTI, 0) + D.coefficient(MULTI, 'ap') * rap, 'physical', 'ranged',
@@ -262,10 +263,6 @@ def play(sim, picks, policy):
 
     def steady(sim):
         deal('Steady Shot', bow + D.effect(STEADY, 0) + D.coefficient(STEADY, 'ap') * rap, 'physical', 'ranged')
-
-    def wing_clip(sim):
-        st['clipped'] = sim.t
-        load(1)
 
     def kill_shot(sim):
         deal('Kill Shot', bow * 2.0 + 0.4 * rap + 410, 'physical', 'ranged')
@@ -292,8 +289,6 @@ def play(sim, picks, policy):
             for name in ('Frost Trap', 'Snake Trap'):
                 if sim.ready(name):
                     return lambda nm=name: sim.use(nm, other_trap, cooldown=30.0)
-        if has('Clipped Fuse') and t - st['clipped'] >= CLIPPED_EVERY:
-            return lambda: sim.use('Wing Clip', wing_clip)
         if n > 1 and sim.ready('Multi-Shot'):
             return lambda: sim.use('Multi-Shot', multi, cooldown=D.cooldown(MULTI))
         return lambda: sim.use('Steady Shot', steady, cast=D.cast_time(STEADY))
