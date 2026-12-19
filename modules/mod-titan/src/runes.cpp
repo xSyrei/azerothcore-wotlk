@@ -2814,7 +2814,7 @@ namespace
     // The Thousand Whispers's modifiers: slot (0 Whispers, 1 Tide, 2 Madness) x 5 + choice.
     enum WhisperModifier : uint8
     {
-        MOD_RESTLESS_WHISPERS, MOD_VAMPIRIC_WHISPERS, MOD_PLAGUE_WHISPERS, MOD_SEARING_WHISPERS, MOD_INSIDIOUS_WHISPERS,
+        MOD_RESTLESS_WHISPERS, MOD_ECHOING_PAIN, MOD_DEEP_FLAY, MOD_SEARING_WHISPERS, MOD_INSIDIOUS_WHISPERS,
         MOD_CRASHING_TIDE, MOD_RISING_TIDE, MOD_TIDE_OF_PAIN, MOD_UNDERTOW, MOD_WIDE_TIDE,
         MOD_CONTAGION, MOD_LINGERING_MADNESS, MOD_SHADOWY_APPARITIONS, MOD_DEATHLY_SILENCE, MOD_ECHOING_MADNESS,
     };
@@ -2830,17 +2830,17 @@ namespace
     constexpr float WHISPER_STEP = 0.03f, BREAK_POWER = 1.25f, SHATTER_SPLASH = 0.1f, BREAK_RANGE = 10.0f;
     constexpr float TIDE_PER_WHISPER = 0.06f, TIDE_CENTER = 2.0f, TIDE_RANGE = 10.0f, FINAL_PER_WHISPER = 0.35f;
     constexpr int32 BROKEN_MIND_MS = 12000;
-    // Its options: Restless Whispers (Break at 15, Shatter 20% more), Vampiric Whispers (a Vampiric Touch tick one
-    // to every enemy within 10 yards of its enemy), Plague Whispers (a Devouring Plague tick 2, its ticks 25% more),
-    // Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there), Insidious
+    // Its options: Restless Whispers (Break at 15, Shatter 20% more), Echoing Pain (a Shadow Word: Pain tick one more
+    // on another enemy within 10 yards of its enemy, one without the Hero's Shadow Word: Pain first), Deep Flay (a Mind
+    // Flay tick 2, 15% more), Searing Whispers (Mind Sear also strikes its own target for half a tick, and a Whisper there), Insidious
     // Whispers (4% a Whisper); Crashing Tide (30% more), Rising Tide (0.5 sec off Mind Blast an enemy struck, 2.5 at
     // most), Tide of Pain (renews their Shadow Word: Pain on each, 2 more Whispers), Undertow (struck: 10% more of the
     // Hero's Shadow damage for 8 sec), Wide Tide (20 yards); Contagion (5 leap, 15 yards), Lingering Madness (40% of
     // a Break's hits again over 6 sec), Shadowy Apparitions (a Break looses 3, 30% of spell power each), Deathly
     // Silence (Final Whisper 50% more; at 10 or more a Break too), Echoing Madness (2 sec on: the Shatter again, 30%).
-    constexpr uint8 RESTLESS_MOST = 15, PLAGUE_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 5;
+    constexpr uint8 RESTLESS_MOST = 15, DEEP_FLAY_WHISPERS = 2, PAIN_TIDE_MORE = 2, CONTAGION_WHISPERS = 5;
     constexpr uint8 APPARITIONS = 3;
-    constexpr float RESTLESS_SHATTER = 1.2f, INSIDIOUS_STEP = 0.04f, PLAGUE_MORE = 1.25f, SEARING_HALF = 0.5f;
+    constexpr float RESTLESS_SHATTER = 1.2f, INSIDIOUS_STEP = 0.04f, DEEP_FLAY_MORE = 1.15f, SEARING_HALF = 0.5f;
     constexpr float CRASHING_TIDE = 1.3f, UNDERTOW_MORE = 1.1f, WIDE_TIDE_RANGE = 20.0f, CONTAGION_RANGE = 15.0f;
     constexpr float LINGERING_MADNESS_SHARE = 0.4f, APPARITION_POWER = 0.3f, APPARITION_RANGE = 20.0f;
     constexpr float DEATHLY_SILENCE = 1.5f, ECHOING_MADNESS_SHARE = 0.3f;
@@ -4767,8 +4767,6 @@ namespace
         if (rune == RUNE_THOUSAND_WHISPERS)
             switch (modifier)
             {
-                case MOD_VAMPIRIC_WHISPERS: return { { SPELL_VAMPIRIC_TOUCH } };
-                case MOD_PLAGUE_WHISPERS: return { { SPELL_DEVOURING_PLAGUE } };
                 case MOD_SEARING_WHISPERS: return { { SPELL_MIND_SEAR } };
                 case MOD_DEATHLY_SILENCE: return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
@@ -13823,27 +13821,30 @@ namespace
             PsychicShatter(player, target);
     }
 
-    // A tick of the Hero's damage over time with the Thousand Whispers: Shadow Word: Pain a Whisper on its enemy,
-    // Vampiric Touch (Vampiric Whispers) one on every enemy within 10 yards of it, Devouring Plague (Plague Whispers) 2
-    // and 25% more.
-    void WhisperTick(Player* player, Unit* target, uint32 firstRank, uint32& damage)
+    // A tick of the Hero's damage over time with the Thousand Whispers: Shadow Word: Pain a Whisper on its enemy
+    // (Echoing Pain: one more on another enemy within 10 yards of it, one without the Hero's Shadow Word: Pain first).
+    void WhisperTick(Player* player, Unit* target, uint32 firstRank)
     {
-        if (firstRank == SPELL_SHADOW_WORD_PAIN)
-            AddWhispers(player, target, 1);
-        else if (firstRank == SPELL_VAMPIRIC_TOUCH && HasWhisperMarker(player, MOD_VAMPIRIC_WHISPERS))
+        if (firstRank != SPELL_SHADOW_WORD_PAIN)
+            return;
+        AddWhispers(player, target, 1);
+        if (!HasWhisperMarker(player, MOD_ECHOING_PAIN) || !target->IsInWorld())
+            return;
+        Unit* echo = nullptr;
+        for (Unit* enemy : EnemiesAround(player, target, TIDE_RANGE))
         {
-            std::vector<ObjectGuid> near;
-            for (Unit* enemy : EnemiesAround(player, target, TIDE_RANGE))
-                near.push_back(enemy->GetGUID());
-            for (ObjectGuid guid : near)
-                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid))
-                    AddWhispers(player, enemy, 1);
+            if (enemy == target)
+                continue;
+            if (!enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()))
+            {
+                echo = enemy;
+                break;
+            }
+            if (!echo)
+                echo = enemy;
         }
-        else if (firstRank == SPELL_DEVOURING_PLAGUE && HasWhisperMarker(player, MOD_PLAGUE_WHISPERS))
-        {
-            damage = uint32(float(damage) * PLAGUE_MORE);
-            AddWhispers(player, target, PLAGUE_WHISPERS);
-        }
+        if (echo)
+            AddWhispers(player, echo, 1);
     }
 
     // ---- The Seraphic Form -------------------------------------------------------------------------------------
@@ -15440,7 +15441,7 @@ namespace
         {
             if (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW)    // its Whispers before this tick's
                 damage = uint32(float(damage) * WhisperTaken(player, target));
-            WhisperTick(player, target, first, damage);
+            WhisperTick(player, target, first);
         }
         if (player->HasAura(SPELL_RUNE_VOID_KNIGHT))
             KnightTick(player, target, first, damage);
@@ -15498,8 +15499,9 @@ namespace
             damage = uint32(float(damage) * more);
     }
 
-    // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow, Ashen Brand's 40%
-    // more Immolate and Conflagrate on the Pyre, Branded Harvest; on a Hero, Humbling Aegis' 8% or 12% less.
+    // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow (Deep
+    // Flay's 15% more Mind Flay), Ashen Brand's 40% more Immolate and Conflagrate on the Pyre; on a Hero, Humbling
+    // Aegis' 8% or 12% less.
     void ReworkedHit(Unit* target, Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         if (!target || !attacker || damage <= 0.0f)
@@ -15512,6 +15514,9 @@ namespace
             return;
         if (spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
             damage *= WhisperTaken(player, target);
+        if (spellInfo && spellInfo->Id == SPELL_MIND_FLAY_DAMAGE && player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS)
+            && HasWhisperMarker(player, MOD_DEEP_FLAY))
+            damage *= DEEP_FLAY_MORE;
         if (spellInfo && player->HasAura(SPELL_RUNE_DEATHCALLER)
             && DeathcallerKitSpell(spellInfo->GetFirstRankSpell()->Id))
             damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
@@ -29846,7 +29851,7 @@ class spell_titan_rune_thousand_whispers : public SpellScript
                     _tick = HitDamage(this);
                 break;
             case SPELL_MIND_FLAY_DAMAGE:
-                AddWhispers(player, target, 1);
+                AddWhispers(player, target, HasWhisperMarker(player, MOD_DEEP_FLAY) ? DEEP_FLAY_WHISPERS : 1);
                 break;
             default:
                 break;

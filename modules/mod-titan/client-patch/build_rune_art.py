@@ -2807,8 +2807,9 @@ BUILT.update({
         'texts': [
             'Up to 15 Whispers gather on an enemy and it Breaks at 15 instead of 10. Psychic Shatter deals 20% more '
             'damage.',
-            'Each tick of your Vampiric Touch adds a Whisper to its target and to every enemy within 10 yards of it.',
-            'Each tick of your Devouring Plague adds 2 Whispers to its target and deals 25% more damage.',
+            'Each tick of your Shadow Word: Pain also adds a Whisper to one other enemy within 10 yards of its target, '
+            'preferring one without your Shadow Word: Pain.',
+            'Each tick of your Mind Flay adds 2 Whispers instead of 1 and deals 15% more damage.',
             "Each Mind Sear tick also hits the enemy you channel it on for half that tick's damage, and adds a "
             'Whisper to it.',
             'Each Whisper makes its enemy take 4% more of your Shadow damage instead of 3%.',
@@ -2827,8 +2828,8 @@ BUILT.update({
         ],
         'abilities': [
             'Fifteen',
-            'Vampiric Touch',
-            'Devouring Plague',
+            'Echo',
+            'Mind Flay',
             'Mind Sear',
             'Insidious',
             'Stronger',

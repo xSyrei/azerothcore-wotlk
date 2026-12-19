@@ -3439,7 +3439,7 @@ EXTENDED_MODIFIERS_REWORK = [
                              ('Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Full Reliquary',
                               'Soul Shroud'),
                              ('Gorge', 'Lingering Feast', 'Volatile Souls', 'Bulwark of Souls', 'Spiked Feast')]),
-    (93901, WHISPERS_ICON, [('Restless Whispers', 'Vampiric Whispers', 'Plague Whispers', 'Searing Whispers',
+    (93901, WHISPERS_ICON, [('Restless Whispers', 'Echoing Pain', 'Deep Flay', 'Searing Whispers',
                              'Insidious Whispers'),
                             ('Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'),
                             ('Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence',

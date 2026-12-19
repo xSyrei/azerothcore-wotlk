@@ -3519,8 +3519,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Priest, Shadow)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ThousandWhispers",
-      keywords = "priest shadow shadow word: pain mind sear mind blast mind flay shadow word: death vampiric touch " ..
-          "devouring plague whispers psychic tide shatter break madness contagion aoe thousand whispers",
+      keywords = "priest shadow shadow word: pain mind sear mind blast mind flay shadow word: death whispers " ..
+          "psychic tide shatter break madness contagion aoe thousand whispers echoing pain deep flay",
       slots = { "Whispers", "Tide", "Madness" },
       builtFrom = "Shadow Word: Pain, Mind Flay and Mind Sear ticks",
       spentWith = "Breaks, Mind Blast and Shadow Word: Death",
@@ -3542,11 +3542,11 @@ EmberforgeRunesCatalog = {
         { name = "Restless Whispers",
           text = "Up to 15 Whispers gather on an enemy and it Breaks at 15 instead of 10. Psychic Shatter deals 20% " ..
               "more damage." },
-        { name = "Vampiric Whispers",
-          text = "Each tick of your Vampiric Touch adds a Whisper to its target and to every enemy within 10 yards " ..
-              "of it." },
-        { name = "Plague Whispers",
-          text = "Each tick of your Devouring Plague adds 2 Whispers to its target and deals 25% more damage." },
+        { name = "Echoing Pain",
+          text = "Each tick of your Shadow Word: Pain also adds a Whisper to one other enemy within 10 yards of its " ..
+              "target, preferring one without your Shadow Word: Pain." },
+        { name = "Deep Flay",
+          text = "Each tick of your Mind Flay adds 2 Whispers instead of 1 and deals 15% more damage." },
         { name = "Searing Whispers",
           text = "Each Mind Sear tick also hits the enemy you channel it on for half that tick's damage, and adds a " ..
               "Whisper to it." },
@@ -3582,8 +3582,8 @@ EmberforgeRunesCatalog = {
         { name = "The Silence", mods = { "Insidious Whispers", "Undertow", "Deathly Silence" },
           text = "Single target: every Whisper hurts more, and Shadow Word: Death cashes them in and Breaks the " ..
               "mind." },
-        { name = "The Echoing Mind", mods = { "Vampiric Whispers", "Crashing Tide", "Echoing Madness" },
-          text = "Vampiric Touch whispers to the whole pack, the Tide hits harder, and every Break strikes twice." },
+        { name = "The Echoing Mind", mods = { "Echoing Pain", "Crashing Tide", "Echoing Madness" },
+          text = "Shadow Word: Pain whispers to its neighbours, the Tide hits harder, and every Break strikes twice." },
       },
     },
     { id = 66,
