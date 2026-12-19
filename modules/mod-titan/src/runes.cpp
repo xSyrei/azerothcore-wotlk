@@ -1710,16 +1710,17 @@ namespace
     constexpr float DAWN_POWER = 1.4f, DAWN_STRIKE = 0.15f, DAWN_REACH = 10.0f, DAWN_STRIKE_REACH = 20.0f;
     constexpr int32 DAWN_MARK_MS = 10000;
     constexpr uint32 DAWN_EVERY_MS = 3000;
-    // Its options: Mercy (heals 155%), Retribution (strikes 100%, heals 105%), Communion (by turns a 155% heal with
-    // the 15% strike, then a 90% heal with a 100% strike), Aegis (heals 120% and shields the vow for 25%, 4 sec),
-    // Sunfire (strikes 80%, each strike burning the mark for 50% as Fire over 6 sec; heals 105%); Dawnwave (from the vow toward the marked enemy: up to 3 on the way, 70% each, allies healed and
-    // enemies struck), Sunburst (2 more allies near the vow, 25% each), Sacred Ground (4 yards at the vow, 4 sec: one
-    // injured ally healed for 10% a second), Dawnfire (the strike 50% more, and the most injured ally near the vow
-    // healed for what that dealt), Reaffirmation (Dawn Vow again on the vowed ally: the next echo one more ally for
-    // 40%, 6 sec); Steadfast (Holy Shock: the vow's afterimage, 6 sec: their next echo again at 30%), Passing the
-    // Torch (a new vow healed for 30%), Shared Pilgrimage (the Hero or the vow 8 yards on: the next echo one more for
-    // 40%), Lasting Dawn (every echo striking the mark: its Dawn Mark 2 sec longer, 6 sec a mark), Searing Vow (the
-    // first Judgment, Crusader Strike or Holy Shock on an unmarked enemy echoes past the 3 sec, 6 sec apart).
+    // Its options: Mercy (heals 155%), Retribution (strikes 100%, heals 105%), Communion (by turns a 155% heal with the
+    // 15% strike, then a 90% heal with a 100% strike), Aegis (heals 120% and shields the vow for 25%, 4 sec), Sunfire
+    // (strikes 80%, each strike burning the mark for 50% as Fire over 6 sec; heals 105%); Dawnwave (from the vow toward
+    // the marked enemy: up to 3 on the way, 70% each, allies healed and enemies struck), Sunburst (2 more allies near
+    // the vow, 25% each), Sacred Ground (4 yards at the vow, 4 sec: one injured ally healed for 10% a second), Dawnfire
+    // (the strike 50% more, and the most injured ally near the vow healed for what that dealt), Reaffirmation (Dawn Vow
+    // again on the vowed ally: the next echo one more ally for 40%, 6 sec); Steadfast (Holy Shock: the vow's
+    // afterimage, 6 sec: their next echo again at 30%), Passing the Torch (a new vow healed for 30%), Shared Pilgrimage
+    // (the Hero or the vow 8 yards on: the next echo one more for 40%), Lasting Dawn (every echo striking the mark: its
+    // Dawn Mark 2 sec longer, 6 sec a mark), Searing Vow (the first Judgment, Crusader Strike or Holy Shock on an
+    // unmarked enemy echoes past the 3 sec, 6 sec apart).
     constexpr float MERCY_POWER = 1.55f, RETRIBUTION_POWER = 1.0f, RETRIBUTION_HEAL = 1.05f, COMMUNION_HEAL = 1.55f;
     constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, DAWN_AEGIS_POWER = 1.2f;
     constexpr float DAWN_AEGIS_WARD = 0.25f;
