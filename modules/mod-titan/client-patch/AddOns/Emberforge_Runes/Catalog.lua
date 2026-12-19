@@ -786,8 +786,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Rogue)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SpectralBlade",
-      keywords = "rogue phantom shadow assassin finisher combo points eviscerate bleed physical backstab sinister " ..
-          "strike shadow word pain icy touch flame shock hunters mark corruption renew rend",
+      keywords = "rogue phantom shadow assassin finisher combo points eviscerate bleed physical mark twin " ..
+          "execute energy heal",
       slots = { "Execution Style", "Timing", "Aftermath" },
       builtFrom = "Your combo points",
       spentWith = "Eviscerate",
@@ -796,9 +796,9 @@ EmberforgeRunesCatalog = {
           "for 290% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 30% of its " ..
           "strike. It cannot land critical hits and does not trigger your other effects, poisons included. More " ..
           "combo points mean a bigger Eviscerate, so a bigger phantom. Each phantom strike makes your Energy " ..
-          "regenerate 100% faster for 8 sec, and your next Sinister Strike within 6 sec costs 10 less Energy. " ..
-          "Backstab marks its target for 6 sec: the phantom uses up the mark to deal 25% more. On an enemy with " ..
-          "your Shadow Word: Pain, the phantom also leaves Phantom Wound: 20% of its damage over 6 sec.",
+          "regenerate 100% faster for 8 sec, and your next ability that gives a combo point within 6 sec costs " ..
+          "10 less Energy. Reaching 5 combo points marks your target for 6 sec: the phantom uses up the mark to " ..
+          "deal 25% more.",
       loop = "Build combo points, then Eviscerate: your blow first, the phantom's a moment later.",
       mods = {
         { name = "Executioner",
@@ -809,43 +809,41 @@ EmberforgeRunesCatalog = {
         { name = "Shadow Cleave",
           text = "The phantom's sweep hits the other enemies for 40% of its strike (116% of Eviscerate's damage " ..
               "each) instead of 30%." },
-        { name = "Frost Phantom",
-          text = "The phantom's strike on an enemy with your Frost Fever also deals 20% of your attack power as " ..
-              "Frost damage." },
-        { name = "Flame Phantom",
-          text = "The phantom's strike on an enemy with your Flame Shock also deals 20% of your spell power as Fire " ..
-              "damage." },
+        { name = "Shadow Twin",
+          text = "A 5-combo-point Eviscerate calls a second phantom at another enemy within 10 yards. It strikes " ..
+              "0.6 sec later for 60% of the first phantom's strike and sweeps too." },
+        { name = "Coup de Grace",
+          text = "The phantom deals 50% more to an enemy below 35% health." },
         { name = "Fatal Opening",
-          text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your next Sinister Strike, " ..
-              "Backstab, Hemorrhage or Ghostly Strike within 6 sec costs 10 less Energy." },
+          text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its Energy surge lasts 12 sec " ..
+              "instead of 8." },
         { name = "Perfect Ambush",
           text = "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% of Eviscerate's damage." },
         { name = "Open Wound",
           text = "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's damage over 4 sec, on its " ..
               "sweep targets too. A new bleed refreshes the old one rather than stacking." },
-        { name = "Marked Execution",
-          text = "The phantom's strike on an enemy with your Hunter's Mark also hits one other enemy within 8 yards " ..
-              "for half its damage." },
-        { name = "Corrupted Blade",
-          text = "The phantom's strike on an enemy with your Corruption also deals 25% of its damage as Shadow " ..
-              "damage over 6 sec." },
+        { name = "Second Shadow",
+          text = "3 sec after its strike, the phantom strikes its target once more for 40% of its first strike, " ..
+              "without the sweep." },
+        { name = "Cutthroat Tempo",
+          text = "A phantom strike makes your next ability that gives a combo point within 6 sec give 1 more." },
         { name = "Death Follows",
           text = "If its target dies before the phantom strikes, it strikes the nearest enemy within 10 yards " ..
               "instead." },
         { name = "Vanishing Act",
           text = "Each phantom strike gives you 30% more movement speed for 3 sec." },
         { name = "Marked for Murder",
-          text = "Backstab's mark makes the phantom deal 40% more damage instead of 25%." },
-        { name = "Restoring Phantom",
-          text = "A phantom strike while your Renew is on you heals you for 90% of your spell power, once every 10 " ..
-              "sec." },
-        { name = "Bleeding Follow-Through",
-          text = "The phantom's strike on an enemy with your Rend makes your next Sinister Strike within 6 sec deal " ..
-              "20% more damage." },
+          text = "Your 5-combo-point mark makes the phantom deal 40% more instead of 25%, and lasts 10 sec instead " ..
+              "of 6." },
+        { name = "Blood Price",
+          text = "A phantom strike heals you for 3% of your maximum health for each enemy it hits, 12% at most. " ..
+              "Once every 6 sec." },
+        { name = "Lingering Edge",
+          text = "A phantom strike makes your next Eviscerate within 6 sec deal 20% more, and so its phantom too." },
       },
       builds = {
         { name = "The Headsman", mods = { "Executioner", "Perfect Ambush", "Marked for Murder" },
-          text = "One enemy: Backstab to mark it, then a slower, much bigger phantom strike." },
+          text = "One enemy: reach 5 combo points to mark it, then a slower, much bigger phantom strike." },
         { name = "The Shadow Dance", mods = { "Shadow Cleave", "Fatal Opening", "Death Follows" },
           text = "The phantom strikes at once, sweeps the pack, and moves on if its target dies." },
         { name = "The Bleeding Edge", mods = { "Thousand Cuts", "Open Wound", "Vanishing Act" },
@@ -857,8 +855,8 @@ EmberforgeRunesCatalog = {
       role = "DPS (Hunter, with a pet)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_WildHunt",
-      keywords = "hunter pet beast spectral wolf companion summon kill command multi-shot bleed physical hunter's " ..
-          "mark arcane shot icy touch frost fever lightning bolt mend pet",
+      keywords = "hunter pet beast spectral wolf companion summon kill command multi-shot bestial wrath bleed " ..
+          "physical pack pounce",
       slots = { "Spectral Beast", "The Hunt", "Final Attack" },
       builtFrom = "Your pet",
       spentWith = "Kill Command, Bestial Wrath, Multi-Shot",
@@ -869,8 +867,8 @@ EmberforgeRunesCatalog = {
           "power and tears every other enemy within 5 yards of it for 90% as much. Up to 8 hunt at once; a new " ..
           "one sends the oldest away. When its prey dies, a beast hunts on: your target, else the nearest enemy. " ..
           "Beasts need a living pet. During Bestial Wrath, Kill Command's cooldown drops to 5 sec, and a beast that " ..
-          "hunts for 4 sec joins every second. A beast's bite deals 15% more to an enemy with your Hunter's Mark. " ..
-          "Arcane Shot on a beast's prey makes the next bite on it within 6 sec deal 20% more.",
+          "hunts for 4 sec joins every second. A beast's bite deals 15% more to your pet's enemy. Multi-Shot " ..
+          "hitting a beast's prey makes the next bite on it within 6 sec deal 20% more.",
       loop = "Multi-Shot and Kill Command whenever they are ready; Bestial Wrath to unleash the whole pack.",
       mods = {
         { name = "Alpha Predator",
@@ -881,11 +879,10 @@ EmberforgeRunesCatalog = {
         { name = "Ghostfang",
           text = "Each bite and tear also makes its enemy bleed for 10% of it every second for 4 sec. A new bleed " ..
               "refreshes the old one rather than stacking." },
-        { name = "Marked Alpha",
-          text = "A beast's bite deals 50% more to an enemy with your Hunter's Mark instead of 15%." },
-        { name = "Frostfang",
-          text = "Each bite on an enemy with your Frost Fever also deals 2.5% of your ranged attack power as Frost " ..
-              "damage." },
+        { name = "Pack Leader",
+          text = "A beast's bite deals 50% more to your pet's enemy instead of 15%." },
+        { name = "Pack Tactics",
+          text = "Each other Spectral Beast hunting the same enemy makes a beast bite it 5% harder, 25% at most." },
         { name = "Fixed Prey",
           text = "Spectral Beasts bite the first enemy they were sent at 20% harder (they still hunt on when it " ..
               "dies)." },
@@ -893,11 +890,11 @@ EmberforgeRunesCatalog = {
           text = "Spectral Beasts hunt for 14 sec instead of 10, and Bestial Wrath's beasts for 6 sec instead of 4." },
         { name = "Scattering Volley",
           text = "Multi-Shot hits every enemy, sending a beast at each." },
-        { name = "Arcane Hunt",
-          text = "Arcane Shot's stronger next bite deals 80% more instead of 20%." },
-        { name = "Storm Hunt",
-          text = "Lightning Bolt sends all your beasts to its target, and the next beast bite within 6 sec adds 20% " ..
-              "of your spell power as Nature damage. Once every 6 sec." },
+        { name = "Volley Hunt",
+          text = "Multi-Shot's stronger next bite deals 80% more instead of 20%." },
+        { name = "Call of the Pack",
+          text = "Kill Command sends all your beasts to your pet's enemy, and each one's next bite there deals 30% " ..
+              "more. Once every 6 sec." },
         { name = "Final Pounce",
           text = "As a Spectral Beast's time runs out, it pounces for 150% of a bite, tearing nearby enemies too." },
         { name = "Frenzied Farewell",
@@ -905,12 +902,12 @@ EmberforgeRunesCatalog = {
               "each tearing too." },
         { name = "Parting Howl",
           text = "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 sec." },
-        { name = "Marked Finale",
-          text = "As a Spectral Beast's time runs out, it pounces on the enemy with your Hunter's Mark for 45% of " ..
-              "your ranged attack power, and every other enemy within 5 yards of it for half that." },
-        { name = "Healing Companion",
-          text = "As a Spectral Beast's time runs out with your Mend Pet on your pet, it heals your pet for 15% of " ..
-              "its maximum health and bites its prey for 40% of your ranged attack power, tearing too." },
+        { name = "Return to Master",
+          text = "As a Spectral Beast's time runs out, it pounces on your pet's enemy for 45% of your ranged attack " ..
+              "power, and every other enemy within 5 yards of it for half that." },
+        { name = "Spirit Bond",
+          text = "As a Spectral Beast's time runs out, it melts into your pet: your pet heals 8% of its maximum " ..
+              "health and deals 10% more damage for 6 sec, stacking up to 3 times." },
       },
       builds = {
         { name = "The Alpha", mods = { "Alpha Predator", "Fixed Prey", "Final Pounce" },
@@ -926,20 +923,18 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Arcane)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ArcaneMind",
-      keywords = "mage arcane blast missiles barrage explosion evocation mana pressure unbound echo burst",
+      keywords = "mage arcane blast missiles evocation mana pressure unbound echo burst ripple",
       slots = { "Pressure", "Steering", "Unbound" },
       builtFrom = "Arcane Blast",
       spentWith = "Arcane Missiles",
       resource = "Pressure, up to 60% (your mana spent)",
       core = "Pressure raises your Arcane damage by up to 60% as your mana falls: none at full mana, all of it at " ..
           "20% mana or less (the buff shows the bonus as its stacks). Arcane Blast burns 4% of your maximum " ..
-          "mana, 1.5% more for each of its own stacks, and can't be cast without it; Arcane Explosion burns 2% " ..
-          "and deals 150% more. Arcane Missiles costs no mana and is your spell for the bottom: at 20% mana or " ..
-          "less it deals 30% more and each missile gives 3% of your maximum mana back, never lifting you above " ..
-          "20% (so Pressure stays whole); above 20% it gives nothing back. " ..
-          "Arcane Barrage spends 15% (whatever is left, at most) and clears Arcane Blast's stacks. " ..
-          "Arcane Blast, Arcane Missiles and Arcane Barrage deal 15% more. " ..
-          "Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
+          "mana, 1.5% more for each of its own stacks, and can't be cast without it. Arcane Missiles costs no " ..
+          "mana and is your spell for the bottom: at 20% mana or less it deals 30% more and each missile gives " ..
+          "3% of your maximum mana back, never lifting you above 20% (so Pressure stays whole); above 20% it " ..
+          "gives nothing back. Arcane Blast and Arcane Missiles deal 20% more. Evocation becomes Mind Unbound " ..
+          "(1 min cooldown): it restores all your mana, and for 10 sec your " ..
           "Arcane spells cost nothing, Arcane Blast is instant, echoes for 100% of its damage and strikes every " ..
           "other enemy within 10 yards of its target for 50%, and Pressure holds at 60%.",
       loop = "Arcane Blast until you are at the bottom (20% mana), then Arcane Missiles while you stay there: " ..
@@ -954,20 +949,20 @@ EmberforgeRunesCatalog = {
           text = "At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health " ..
               "instead (not below 35% health)." },
         { name = "Last Reserve",
-          text = "Falling to 20% mana or less fires a free Arcane Barrage at your target that spends no mana. Once " ..
-              "every 20 sec." },
+          text = "Falling to 20% mana or less fires a free 5-missile Arcane Missiles volley at your target, with " ..
+              "the bottom's bonus and mana return. Once every 20 sec." },
         { name = "Deep Focus",
           text = "Below 50% mana, Arcane Blast casts 20% faster." },
         { name = "Splitting Missiles",
           text = "Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage." },
-        { name = "Echoing Barrage",
-          text = "Arcane Barrage also hits every other enemy within 8 yards of its target for 50% of its " ..
-              "damage." },
-        { name = "Siphoning Explosion",
-          text = "Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% " ..
-              "at most)." },
-        { name = "Deep Barrage",
-          text = "Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more." },
+        { name = "Arcane Ripple",
+          text = "At 3 or more stacks, Arcane Blast also strikes every other enemy within 8 yards of its target for " ..
+              "35% of its damage." },
+        { name = "Downward Spiral",
+          text = "Above 20% mana, Arcane Missiles deals 15% more and each missile burns 2% of your maximum mana." },
+        { name = "Heavy Blast",
+          text = "Arcane Blast burns 2% more of your maximum mana for each of its own stacks (3.5% in all) and " ..
+              "deals 8% more for each of them." },
         { name = "Restful Missiles",
           text = "At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%." },
         { name = "Long Unbound",
@@ -981,15 +976,18 @@ EmberforgeRunesCatalog = {
           text = "As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to " ..
               "it and every enemy within 10 yards." },
         { name = "Mind Rush",
-          text = "Each Arcane Barrage takes 5 sec off Mind Unbound's cooldown." },
+          text = "Each Arcane Missiles channel you finish at 20% mana or less takes 5 sec off Mind Unbound's " ..
+              "cooldown." },
       },
       builds = {
-        { name = "The Brink", mods = { "Overdraw", "Deep Barrage", "Long Unbound" },
-          text = "Live at the bottom of your mana: Arcane Blasts paid in health, deep Barrages, a long Mind Unbound." },
-        { name = "The Storm", mods = { "Steep Descent", "Deep Barrage", "Collapse" },
-          text = "Full Pressure from 40% mana for Arcane Explosion, and Mind Unbound ends in a collapse on the pack." },
-        { name = "The Rush", mods = { "Brink", "Echoing Barrage", "Mind Rush" },
-          text = "Barrages that echo and bring Mind Unbound back sooner, with Brink's extra Pressure near empty." },
+        { name = "The Brink", mods = { "Overdraw", "Heavy Blast", "Long Unbound" },
+          text = "Live at the bottom of your mana: heavy Arcane Blasts paid in health, a long Mind Unbound." },
+        { name = "The Storm", mods = { "Steep Descent", "Arcane Ripple", "Collapse" },
+          text = "Full Pressure from 40% mana for rippling Arcane Blasts, and Mind Unbound ends in a collapse on " ..
+              "the pack." },
+        { name = "The Rush", mods = { "Brink", "Downward Spiral", "Mind Rush" },
+          text = "Missiles that drive you down fast and bring Mind Unbound back sooner, with Brink's extra Pressure " ..
+              "near empty." },
       },
     },
     { id = 35,
@@ -997,8 +995,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SplinteredCrown",
-      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance cone of cold blizzard " ..
-          "hailstorm frostbite howling blast icy touch frost shock slow frozen field avalanche cold front",
+      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance volley echo crystal " ..
+          "splitting swift freeze frostbite slow frozen field avalanche cold front",
       slots = { "Formation", "Winter", "Arctic Force" },
       builtFrom = "Frostbolt",
       spentWith = "Ice Lance",
@@ -1011,24 +1009,21 @@ EmberforgeRunesCatalog = {
           "Frostbolt: the average of its recent hits, so every talent and critical strike that grows Frostbolt " ..
           "grows the crown (never less than an untalented Frostbolt). Loosing a full crown makes your next " ..
           "Frostbolt instant, and it " ..
-          "adds 4 Splinters. Each second of Blizzard's channel adds 2 Splinters, and out of combat the crown " ..
-          "refills itself in 3 sec, so every fight opens with it full.",
+          "adds 4 Splinters. Out of combat the crown refills itself in 3 sec, so every fight opens with it full.",
       loop = "Frostbolt fills the crown and powers it; Ice Lance looses it all into one enemy.",
       mods = {
-        { name = "Howling Icicles",
-          text = "Howling Blast looses an Icicle at each enemy it hits (up to 5), 6% of your power each, and each " ..
-              "adds a Splinter." },
-        { name = "Icy Grasp",
-          text = "Icy Touch works as a Frostbolt: it forms 2 Icicles above you that strike its target 1 sec later " ..
-              "for 20% of your power each, and adds 2 Splinters (4 on a critical strike)." },
-        { name = "Frost Shards",
-          text = "Frost Shock looses 2 Icicles at its target, 20% of your power each, and each adds a Splinter." },
-        { name = "Hailstorm",
-          text = "Blizzard adds 3 Splinters a second instead of 2, and each second it looses an Icicle at the enemy " ..
-              "it damaged with the most health, 6% of your power." },
-        { name = "Cone of Icicles",
-          text = "Cone of Cold looses an Icicle at each enemy it hits (up to 5), 6% of your power each, and each " ..
-              "adds a Splinter." },
+        { name = "Shard Volley",
+          text = "Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 " ..
+              "Icicles at its target, 10% of your power each." },
+        { name = "Frozen Echo",
+          text = "Each Icicle a Frostbolt forms adds a Splinter when it strikes." },
+        { name = "Crystal Burst",
+          text = "A critical Frostbolt forms 4 Icicles instead of 2." },
+        { name = "Splitting Bolt",
+          text = "A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it " ..
+              "strikes that enemy for 20% of the Frostbolt's damage and adds a Splinter." },
+        { name = "Swift Formation",
+          text = "Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15)." },
         { name = "Glacial Spear",
           text = "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each." },
         { name = "Splintering Ice",
@@ -1040,8 +1035,8 @@ EmberforgeRunesCatalog = {
           text = "Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal " ..
               "10% more to that enemy for each stack (50% more at 5)." },
         { name = "Shatter",
-          text = "Your Icicles and shatters deal double damage to a rooted or frozen enemy (Frost Nova, Freeze), " ..
-              "and 50% more to one below 35% health." },
+          text = "A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your " ..
+              "Icicles and shatters deal double damage to a frozen enemy, and 50% more to one below 35% health." },
         { name = "Avalanche",
           text = "The crown's Icicles deal 50% more: about 40% of your power each." },
         { name = "Shatterpoint",
@@ -1055,12 +1050,12 @@ EmberforgeRunesCatalog = {
           text = "Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters." },
       },
       builds = {
-        { name = "The Avalanche", mods = { "Cone of Icicles", "Splintering Ice", "Shatterpoint" },
-          text = "Cone of Cold to fill the crown, then shatter it across the whole pack." },
-        { name = "The Spear", mods = { "Frost Shards", "Deepening Frostbite", "Cold Front" },
+        { name = "The Avalanche", mods = { "Splitting Bolt", "Splintering Ice", "Shatterpoint" },
+          text = "Frostbolts split across the pack fill the crown, then shatter it across them all." },
+        { name = "The Spear", mods = { "Crystal Burst", "Deepening Frostbite", "Cold Front" },
           text = "One enemy: Frostbolt, Ice Lance, three instant Frostbolts, again." },
-        { name = "The Blizzard", mods = { "Hailstorm", "Shatter", "Frozen Field" },
-          text = "Blizzard to fill the crown, Frost Nova, then Ice Lance onto the frozen pack." },
+        { name = "The Deep Freeze", mods = { "Frozen Echo", "Shatter", "Frozen Field" },
+          text = "Critical Frostbolts freeze the pack's front; loose the crown onto the frozen enemies." },
       },
     },
     { id = 84,
@@ -1135,8 +1130,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Fire: AoE)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FlameSpeaker",
-      keywords = "mage fire flamestrike blast wave dragon's breath living bomb word of flame eruption inferno " ..
-          "sermon ground sigil aoe pack",
+      keywords = "mage fire flamestrike blast wave dragon's breath word of flame eruption brand inferno " ..
+          "sermon ash ground sigil aoe pack",
       slots = { "Word", "Eruption", "Sermon" },
       builtFrom = "Flamestrike (a Word of Flame each)",
       spentWith = "Blast Wave (every Word erupts)",
@@ -1144,12 +1139,11 @@ EmberforgeRunesCatalog = {
       core = "Flamestrike lays a Word of Flame where it lands: a burning sigil 8 yards across that lasts 12 sec, " ..
           "up to 3 at once (a 4th takes the oldest's place). Every second it deals 4.5% of your Fire spell power " ..
           "as Fire damage to every enemy in it. Blast Wave speaks them: every Word within 30 yards erupts for 60% " ..
-          "of your spell power to every enemy in it and grows 2 yards (3 times at most); the Words stay. A Living " ..
-          "Bomb exploding inside a Word plants a fresh Living Bomb on another enemy within 10 yards without one " ..
-          "(6 of yours at most). Dragon's Breath becomes the Inferno Sermon (1.5 min), taught even without " ..
+          "of your spell power to every enemy in it and grows 2 yards (3 times at most); the Words stay. " ..
+          "Dragon's Breath becomes the Inferno Sermon (1.5 min), taught even without " ..
           "Dragon's Breath: a cone of fire 12 yards ahead for 100% of your spell power to every enemy in it, and " ..
           "a Word under them at once. For 10 sec your Flamestrike is instant and your Words burn twice as fast.",
-      loop = "Keep 3 Words under the pack with Flamestrike and Living Bomb in them, Blast Wave to make them " ..
+      loop = "Keep 3 Words under the pack with Flamestrike, Blast Wave to make them " ..
           "erupt, and the Inferno Sermon to flood the ground with instant Flamestrikes.",
       mods = {
         { name = "Wide Words",
@@ -1168,8 +1162,9 @@ EmberforgeRunesCatalog = {
           text = "Eruptions deal 30% more damage." },
         { name = "Echoing Speech",
           text = "Blast Wave's cooldown is 30% shorter." },
-        { name = "Bomb Litany",
-          text = "An eruption plants your Living Bomb on the healthiest enemy in the Word without one." },
+        { name = "Searing Brand",
+          text = "An eruption brands the healthiest enemy in the Word: it burns for 50% of the eruption over 6 " ..
+              "sec. A new brand refreshes the old one rather than stacking." },
         { name = "Pillar of Flame",
           text = "An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every " ..
               "enemy within 4 yards." },
@@ -1177,8 +1172,9 @@ EmberforgeRunesCatalog = {
           text = "The Inferno Sermon lasts 15 sec instead of 10." },
         { name = "Dragon Tongue",
           text = "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec." },
-        { name = "Fire and Brimstone",
-          text = "During the Sermon, each Living Bomb that explodes lays a small Word under it (5 yards, 6 sec)." },
+        { name = "Ashen Litany",
+          text = "During the Sermon, each enemy that dies in one of your Words lays a small Word under it (5 " ..
+              "yards, 6 sec) that does not count toward your limit." },
         { name = "Final Word",
           text = "As the Sermon ends, every Word erupts twice." },
         { name = "Sermon of Ash",
@@ -1189,8 +1185,8 @@ EmberforgeRunesCatalog = {
           text = "Four Words, spoken often, and a double eruption to close the Sermon." },
         { name = "The Firebrand", mods = { "Last Words", "Pillar of Flame", "Long Sermon" },
           text = "Words that erupt on their way out and pillars after every eruption." },
-        { name = "The Bombardier", mods = { "Kindled Ground", "Bomb Litany", "Fire and Brimstone" },
-          text = "Living Bombs on every enemy, and more Words wherever they burst." },
+        { name = "The Ashbringer", mods = { "Kindled Ground", "Searing Brand", "Ashen Litany" },
+          text = "Brands on the toughest enemies, and more Words wherever the pack falls." },
       },
     },
     { id = 36,
@@ -1276,9 +1272,8 @@ EmberforgeRunesCatalog = {
           "least one, it also deals 50% of its damage to every other enemy within 8 yards of its target. A " ..
           "Barrage that spends 5 leaves a Star on its target that follows it and bursts 2 sec later for 25% of " ..
           "the Barrage's damage to every enemy within 10 yards. While Arcane Power is up, Arcane Barrage counts " ..
-          "as fully charged and spends nothing; the rune teaches you Arcane Power if you don't have it. With " ..
-          "Arcane Mind bound too: Arcane Barrage gives 2% of your maximum mana back for each charge it spends, " ..
-          "Mind Unbound counts as Arcane Power, and each Arcane Blast in it gives 2 charges.",
+          "as fully charged and spends nothing; the rune teaches you Arcane Power if you don't have it. Arcane " ..
+          "Barrage gives 2% of your maximum mana back for each charge it spends.",
       loop = "Arcane Blast five times, then Arcane Barrage: a big hit, a cleave and a Starburst on the pack. " ..
           "In Arcane Power, every Barrage is a full one, so weave one in after each Blast.",
       mods = {
@@ -1330,8 +1325,8 @@ EmberforgeRunesCatalog = {
       role = "Healer (Priest)",
       roles = { "HEALER" },
       icon = "Ability_Rune_GuidingLight",
-      keywords = "priest holy heal healer tank prayer of mending flash heal greater heal star shield renew earth " ..
-          "shield rejuvenation chain heal holy shock riptide",
+      keywords = "priest holy heal healer tank prayer of mending greater heal star shield glow trail desperate " ..
+          "farewell starburst",
       slots = { "Radiance", "Guidance", "Farewell" },
       builtFrom = "Prayer of Mending",
       spentWith = "Greater Heal",
@@ -1342,8 +1337,7 @@ EmberforgeRunesCatalog = {
           "star on that same ally keeps this growth. Only Greater Heal moves the star: Greater Heal on anyone else " ..
           "in your party or raid (yourself included) sends it to them, at most once every 3 sec. The move starts " ..
           "the growth over and shields the new bearer for 75% of a star heal for 6 sec. The star only heals a " ..
-          "bearer within 40 yards of you. Star heals on your Renew target heal 15% more. When the star arrives on " ..
-          "your Earth Shield target, it also heals one injured ally within 10 yards of them for 75% of a star heal.",
+          "bearer within 40 yards of you. Greater Heal on the star's bearer heals 15% more.",
       loop = "Prayer of Mending on the tank and let the star grow; Greater Heal someone else only to move it.",
       mods = {
         { name = "Steady Light",
@@ -1354,24 +1348,25 @@ EmberforgeRunesCatalog = {
         { name = "Sheltering Light",
           text = "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that " ..
               "heal for 6 sec." },
-        { name = "Earthen Star",
-          text = "Each star heal on your Earth Shield target also heals one injured ally within 10 yards of them " ..
-              "for 62.5% of a star heal (before growth). No Earth Shield charge is used." },
-        { name = "Moonlit Star",
-          text = "Star heals on your Rejuvenation target heal 35% more, and each makes that Rejuvenation last 1 sec " ..
-              "longer, up to 4 sec more for each cast." },
+        { name = "Desperate Light",
+          text = "Star heals on a bearer below 35% health heal 40% more." },
+        { name = "Lingering Light",
+          text = "Each star heal also leaves a glow on its bearer that heals 20% of it over 4 sec. The next star " ..
+              "heal refreshes the glow rather than stacking." },
         { name = "Rising Star",
           text = "The star's growth goes up to 60% instead of 30% (six heals in a row)." },
         { name = "Quickened Light",
-          text = "Flash Heal on the star's bearer makes the star heal them at once, without delaying its next " ..
-              "regular heal. Once every 4 sec." },
+          text = "Greater Heal on the star's current bearer makes the star heal them at once, without delaying " ..
+              "its next regular heal. Once every 4 sec." },
         { name = "Seeking Light",
           text = "Every third star heal also heals the most injured ally within 15 yards of the bearer for the same " ..
               "amount. If the bearer dies, the star moves to that ally instead of fading." },
-        { name = "Chain Guidance",
-          text = "Chain Heal cast on the star's bearer also heals each ally it jumps to for 75% of a star heal." },
-        { name = "Holy Passage",
-          text = "Holy Shock on the star's bearer makes the star heal them at once for 90% of a star heal." },
+        { name = "Trail of Light",
+          text = "When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies " ..
+              "within 10 yards of the old bearer for 50% of a star heal." },
+        { name = "Steady Passage",
+          text = "Moving the star keeps its growth instead of starting it over, and the move's shield is 25% " ..
+              "stronger." },
         { name = "Final Benediction",
           text = "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown " ..
               "size." },
@@ -1381,17 +1376,17 @@ EmberforgeRunesCatalog = {
         { name = "Parting Grace",
           text = "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, " ..
               "for 6 sec, and they move 30% faster for 3 sec." },
-        { name = "Tidal Farewell",
-          text = "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and " ..
-              "refreshes your Riptide on them to its full time (or places it, if you know Riptide)." },
-        { name = "Renewed Farewell",
-          text = "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and " ..
-              "refreshes your Renew on them to its full time (or places it, if you know Renew)." },
+        { name = "Starburst Farewell",
+          text = "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 " ..
+              "yards of them for 1 star heal each, at its grown size." },
+        { name = "Greater Farewell",
+          text = "When the star's 12 sec run out, it heals its bearer for 1.5 star heals, at their grown size, and " ..
+              "your next Greater Heal within 8 sec is instant and heals 30% more." },
       },
       builds = {
         { name = "The Beacon", mods = { "Steady Light", "Rising Star", "Final Benediction" },
           text = "Keep one ally under a star that grows twice as far and ends with a big heal." },
-        { name = "The Guardian", mods = { "Shared Light", "Chain Guidance", "Afterglow" },
+        { name = "The Guardian", mods = { "Shared Light", "Trail of Light", "Afterglow" },
           text = "The tank's star heals spill onto the group and end with a heal over time." },
         { name = "The Seeker", mods = { "Sheltering Light", "Seeking Light", "Parting Grace" },
           text = "A grown star shields the tank, every third heal finds the most hurt ally, and the end shields and " ..
@@ -1403,22 +1398,19 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Druid, Balance)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ElunesGuardian",
-      keywords = "druid balance moonkin starfire wrath owl moon lunar arcane wrath moonfire hunters mark frostbolt " ..
-          "arcane shot aimed shot steady shot prey sentinel",
+      keywords = "druid balance moonkin starfire owl moon lunar arcane prey sentinel",
       slots = { "Guardian", "Descent", "Blessing" },
       builtFrom = "Starfire",
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
       core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 75% of that " ..
           "Starfire's damage, strikes every other enemy within 6 yards for 30% of that, and marks its target " ..
-          "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. Your " ..
-          "Wrath on an enemy with Moonlit Prey calls the owl back through it: this return strike deals 30% of your " ..
-          "Nature spell power and uses up the Prey. An owl diving on your Moonfire target makes that Moonfire last " ..
-          "2 sec longer, up to 6 sec more for each cast. Owls dive 20% harder on your Hunter's Mark target, and " ..
-          "there the return strike also hits one other enemy within 8 yards for half. " ..
+          "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. " ..
+          "Starfire hitting an enemy with Moonlit Prey also calls the owl back through it: this return strike " ..
+          "deals 30% of your Arcane spell power and uses up the Prey (the new owl lays fresh Prey when it dives). " ..
           "Opener: after 3 sec out of combat, your first Starfire of the next pull calls 3 owls at once. An " ..
           "opener not used in the first 15 sec of the pull is lost.",
-      loop = "Starfire to send owls diving; Wrath the enemies they mark to call them back.",
+      loop = "Starfire to send owls diving; Starfire the enemies they mark again to call them back.",
       mods = {
         { name = "Moonpiercer",
           text = "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby " ..
@@ -1429,26 +1421,22 @@ EmberforgeRunesCatalog = {
           text = "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike " ..
               "hits nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 " ..
               "sec cost 20% less mana." },
-        { name = "Sentinel of the Hunt",
-          text = "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead of an owl: it strikes your " ..
-              "marked target at once, after 3 sec and after 6 sec, each for 45% of an owl's damage, following the " ..
-              "mark. While it hunts, Starfire calls owls as usual." },
-        { name = "Frostfeather",
-          text = "Half of each dive is Frost damage, and 1 sec later the owl strikes again for 20% of the dive as " ..
-              "Frost. A Frostbolt hit on an enemy an owl is about to dive on bursts for 25% of your Frost spell " ..
-              "power on it and up to 2 others within 6 yards (once per owl)." },
+        { name = "Elder Sentinel",
+          text = "Every fourth Starfire calls a Sentinel instead of an owl: it strikes that enemy at once, after 3 " ..
+              "sec and after 6 sec, each for 45% of an owl's damage, following it." },
+        { name = "Watchful Owl",
+          text = "An owl whose target dies before it dives does not fade: it dives on the nearest enemy within 10 " ..
+              "yards instead, 20% harder." },
         { name = "Swift Judgment",
           text = "Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec " ..
               "cast 10% faster." },
         { name = "Patient Vigil",
           text = "Owls wait 3 sec instead of 1, then dive for 20% more damage." },
-        { name = "Lunar Guidance",
-          text = "Owls dive 15% harder on your Moonfire target and make that Moonfire last 4 sec longer instead of " ..
-              "2, up to 8 sec more for each cast." },
-        { name = "Command the Hunt",
-          text = "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a " ..
-              "Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 " ..
-              "sec." },
+        { name = "Gathering Flight",
+          text = "Your owls hold until 3 are waiting, or 4 sec after the first, then dive together, each 20% " ..
+              "harder." },
+        { name = "Talons of Night",
+          text = "An owl's dive deals 40% more to an enemy below 35% health." },
         { name = "Sun and Moon",
           text = "The return strike also deals 15% of your Nature spell power to every other enemy within 6 " ..
               "yards." },
@@ -1457,13 +1445,12 @@ EmberforgeRunesCatalog = {
               "what is left of the last." },
         { name = "Guiding Wings",
           text = "Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec." },
-        { name = "Twilight Hunt",
-          text = "Your Wrath on Moonlit Prey also calls an owl that dives for 65% of that Wrath's damage, and the " ..
-              "return strike makes your next Wrath on that enemy within 5 sec deal 25% more." },
-        { name = "Hunter's Pursuit",
-          text = "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once " ..
-              "every 4 sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or " ..
-              "Steady Shot on it deals an extra 50% of your Arcane spell power." },
+        { name = "Twin Moons",
+          text = "The return strike also calls an owl that dives on that enemy for 50% of the Starfire's damage, " ..
+              "and makes your next Starfire on it within 5 sec deal 15% more." },
+        { name = "Hunted by Moonlight",
+          text = "Moonlit Prey also makes its enemy take 10% more damage from your Starfire and your owls until it " ..
+              "is used up." },
         { name = "Elune's Chosen",
           text = "Every second owl dives twice: a second full dive 0.5 sec after the first." },
       },
@@ -1472,8 +1459,8 @@ EmberforgeRunesCatalog = {
           text = "Owls that dive almost at once, hit their target harder, and leave a wound." },
         { name = "The Flock", mods = { "Silver Wings", "Patient Vigil", "Guiding Wings" },
           text = "Owls that wait, then hit whole packs, while your Starfire turns instant on the move." },
-        { name = "The Watcher", mods = { "Lunar Flock", "Sun and Moon", "Twilight Hunt" },
-          text = "Owls that strike three times, and Wrath that calls more owls and hits harder." },
+        { name = "The Watcher", mods = { "Lunar Flock", "Sun and Moon", "Twin Moons" },
+          text = "Owls that strike three times, and a return strike that calls more owls and hits harder." },
       },
     },
     { id = 40,

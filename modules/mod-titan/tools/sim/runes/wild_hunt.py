@@ -1,12 +1,12 @@
 """Rune of the Wild Hunt (33), hunter with a pet: src/runes.cpp Unleash, HuntMultiShot, KillCommand, BestialWrath,
-WrathTick, HuntArcane, HuntStorm; npc_titan_rune_spectral_beast (Bite, Tear, Prey, Farewell); its constants (the Wild
-Hunt's tuning). The baseline (picks None) is the kit alone.
+WrathTick, CallOfThePack, HuntCharge; npc_titan_rune_spectral_beast (Bite, Tear, Prey, Farewell); its constants
+(the Wild Hunt's tuning). The baseline (picks None) is the kit alone.
 
 A Spectral Beast bites every 1.5 sec for 11% of the Hero's ranged attack power, and each bite also tears up to 2
 other enemies within 5 yards for 90% as much. Multi-Shot looses a beast at each enemy it hits (3 at most; 10 sec
 each), as do Kill Command (10 sec) and Bestial Wrath (one a second, 4 sec each); up to 8 hunt at once (the oldest
-goes). A beast whose prey dies hunts on (the Hero's target, else the nearest enemy). Hunter's Mark: 15% more there;
-Arcane Shot on a beast's target: the next bite there 20% more.
+goes). A beast whose prey dies hunts on (the Hero's target, else the nearest enemy). The pet's enemy (prey 0, the
+main target): 15% more there; Multi-Shot hitting a beast's prey: the next bite there 20% more.
 
 The Hero: the profile with a 2.8 sec bow, ranged attack power = attack power; the pet as before (its own swings and
 Claw count in both runs). Kill Command at 46 (wildcard.cpp Reachable).
@@ -14,8 +14,7 @@ Approximations: hits are expected values; a bite lands as a creature's spell (4%
 armor, then rune power (the beast's strike on the server always lands and cannot crit: about 1.5% less here). The
 target never dies (hunting on is not modelled: it only keeps beasts busy).
 Pack: 5 enemies within 5 yards of each other: Multi-Shot's 3 beasts on 3 of them, the tear always finds 2 more.
-Enablers kept up only when their option is picked: Icy Touch for Frost Fever (Frostfang), Lightning Bolt (Storm
-Hunt), Mend Pet (Healing Companion): their own damage counted ('(enabler)').
+Spirit Bond: the pet's swings and Claw raised by its stacks (its heal not counted).
 """
 
 import dataclasses
@@ -25,9 +24,9 @@ from profiles import MELEE_HYBRID as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 33, 'Wild Hunt', 'damage', 'dixecups'
 SLOTS = [
-    ['Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Marked Alpha', 'Frostfang'],
-    ['Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Arcane Hunt', 'Storm Hunt'],
-    ['Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion'],
+    ['Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'],
+    ['Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'],
+    ['Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond'],
 ]
 KILL_COMMAND = True             # trainer level 66, a Hero's from 46 (wildcard.cpp:843, Reachable)
 
@@ -47,30 +46,29 @@ MAX_BEASTS, BITE_EVERY, FIRST_BITE, FAREWELL_SPACING, FAREWELL_BITES = 8, 1.5, 0
 BITE_RAP = 0.11                                 # a bite: 11% of ranged attack power
 CLEAVE_SHARE, CLEAVE_TARGETS = 0.9, 1000           # the core's tear (Pack Ravager's today)
 MULTI_BEASTS = 3                                # Multi-Shot: a beast at each enemy it hits
-HUNT_MARK, ARCANE_CHARGE, HUNT_CHARGE_SECONDS = 1.15, 1.2, 6.0
+PET_ENEMY_BITE, VOLLEY_CHARGE, HUNT_CHARGE_SECONDS = 1.15, 1.2, 6.0
 # Slot 1
 ALPHA_PREDATOR = 1.25
 RAVAGER_SHARE, RAVAGER_TARGETS = 1.0, 1000         # Pack Ravager: the tear reaches 3
 GHOSTFANG_SHARE, GHOSTFANG_SECONDS = 0.1, 4.0   # a bleed of 10% of the bite a second, 4 sec (one a target)
-MARKED_ALPHA = 1.5                              # the marked target 50% more instead of 15%
-FROSTFANG_RAP = 0.025                           # Frost Fever target: 2.5% of ranged attack power as Frost a bite
+PACK_LEADER = 1.5                               # the pet's enemy 50% more instead of 15%
+PACK_TACTICS_EACH, PACK_TACTICS_MOST = 0.05, 0.25   # 5% a bite for each other beast on its prey
 # Slot 2
 FIXED_PREY = 1.2
 LONG_HUNT_SECONDS, LONG_WRATH_SECONDS = 14.0, 6.0
 VOLLEY_TARGETS = 1000                              # Scattering Volley: Multi-Shot on every enemy (a beast at each)
-ARCANE_HUNT = 1.8                               # Arcane Shot: the next bite there 80% more
-STORM_HUNT_SP, STORM_HUNT_EVERY = 0.2, 6.0      # spell power: nothing on striker
+VOLLEY_HUNT = 1.8                               # Multi-Shot: the next bite there 80% more
+CALL_OF_THE_PACK, CALL_EVERY = 1.3, 6.0         # Kill Command: every beast on the pet's enemy, next bite 30% more
 # Slot 3
 POUNCE = 1.5                                    # Final Pounce: 150% of a bite, its tear too
 FAREWELL_SHARE = 0.4                            # Frenzied Farewell: 4 bites of 40% (tear too)
 PARTING_MULTI_CUT = 1.0                         # Parting Howl: Multi-Shot 1 sec sooner as a beast fades
-MARKED_FINALE_RAP, MARKED_FINALE_SHARE = 0.45, 0.5
-COMPANION_RAP = 0.4
+RETURN_RAP, RETURN_SHARE = 0.45, 0.5            # Return to Master: on the pet's enemy, half to the others near
+SPIRIT_BOND, SPIRIT_BOND_SECONDS, SPIRIT_BOND_STACKS = 0.1, 6.0, 3
 BITE_CRIT = 0.05                                # a creature's spell crit (approximation)
 
 ARCANE, STEADY, MULTI, SERPENT = D.rank_at(3044), D.rank_at(56641), D.rank_at(2643), D.rank_at(1978)
-BESTIAL_WRATH, RAPID_FIRE, LIGHTNING_BOLT, IT, FROST_FEVER = (D.rank_at(19574), D.rank_at(3045), D.rank_at(403),
-                                                              D.rank_at(45477), 55095)
+BESTIAL_WRATH, RAPID_FIRE = D.rank_at(19574), D.rank_at(3045)
 SERPENT_TICK_RAP = D.coefficient(SERPENT, 'ap_dot')       # spell_bonus_data 1978: 0.04
 
 
@@ -81,9 +79,8 @@ def simulate(sim, picks):
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
-    st.update(sting_until=-1.0, rapid_until=-1.0, wrath_until=-1.0, howl_until=-1.0, charge_until=-1.0,
-              storm_charge=-1.0, storm_at=-99.0, ff_until=-1.0, mend_until=-1.0, beasts=[], ghost_until=-1.0,
-              ghost_tick=0.0, ghost_running=False, sting_gen=0, ff_gen=0, charged=set())
+    st.update(sting_until=-1.0, rapid_until=-1.0, wrath_until=-1.0, howl_until=-1.0, call_at=-99.0, beasts=[],
+              ghost_until=-1.0, ghost_tick=0.0, ghost_running=False, sting_gen=0, charged={}, bond=[])
     sim.resource('focus', 100, 100, PET_FOCUS_REGEN)
     others = sim.target.count - 1
     weapon = (p.ranged[0] + p.ranged[1]) / 2.0
@@ -94,7 +91,8 @@ def simulate(sim, picks):
     pet_swing = (pet_weapon + pet_ap / 14.0 * PET_SPEED) * PET_HAPPY
 
     def pet_mult():
-        return 1.5 if st['wrath_until'] > sim.t else 1.0
+        bond = len([u for u in st['bond'] if u > sim.t])
+        return (1.5 if st['wrath_until'] > sim.t else 1.0) * (1.0 + SPIRIT_BOND * bond)
 
     def pet_auto(sim):
         sim.hit('Pet', pet_swing * pet_mult(), 'physical', 'auto')
@@ -140,20 +138,20 @@ def simulate(sim, picks):
         bite_hit(sim, amount * share, 'Spectral Tear', targets=min(most, others))
 
     def bite(sim, beast, share, source='Spectral Bite'):
-        marked = beast['prey'] == 0
+        pets = beast['prey'] == 0
         amount = rap * BITE_RAP * share * (ALPHA_PREDATOR if pick(0, 'Alpha Predator') else 1.0) \
-            * (FIXED_PREY if pick(1, 'Fixed Prey') else 1.0)
-        prey_amount = amount * ((MARKED_ALPHA if pick(0, 'Marked Alpha') else HUNT_MARK) if marked else 1.0)
-        if st['charge_until'] > sim.t and beast['prey'] in st['charged']:
-            st['charged'].discard(beast['prey'])
-            prey_amount *= ARCANE_HUNT if pick(1, 'Arcane Hunt') else ARCANE_CHARGE
+            * (FIXED_PREY if pick(1, 'Fixed Prey') and beast['prey'] == beast['first'] else 1.0)
+        prey_amount = amount * ((PACK_LEADER if pick(0, 'Pack Leader') else PET_ENEMY_BITE) if pets else 1.0)
+        if st['charged'].pop(beast['prey'], -1.0) > sim.t:
+            prey_amount *= VOLLEY_HUNT if pick(1, 'Volley Hunt') else VOLLEY_CHARGE
+        if pick(0, 'Pack Tactics'):
+            mates = len([b for b in st['beasts'] if b['alive'] and b is not beast and b['prey'] == beast['prey']])
+            prey_amount *= 1.0 + min(PACK_TACTICS_MOST, PACK_TACTICS_EACH * mates)
+        if beast.get('called') == beast['prey']:
+            beast['called'] = None
+            prey_amount *= CALL_OF_THE_PACK
         bite_hit(sim, prey_amount, source)
         tear(sim, amount)
-        if st['storm_charge'] > sim.t:
-            st['storm_charge'] = -1.0
-            sim.hit('Storm Hunt', p.spell_power * STORM_HUNT_SP, 'nature', 'spell', rune=True, crit=BITE_CRIT)
-        if pick(0, 'Frostfang') and st['ff_until'] > sim.t and marked:
-            sim.hit('Frostfang', rap * FROSTFANG_RAP, 'frost', 'spell', rune=True, crit=BITE_CRIT)
         if pick(0, 'Ghostfang'):
             ghostfang(sim, beast['prey'], prey_amount * GHOSTFANG_SHARE)
             if others:
@@ -162,15 +160,15 @@ def simulate(sim, picks):
     def farewell(sim, beast):
         if pick(2, 'Parting Howl'):
             sim.reduce_cooldown('Multi-Shot', PARTING_MULTI_CUT)
-        elif pick(2, 'Marked Finale'):
-            pounce = rap * MARKED_FINALE_RAP
+        elif pick(2, 'Return to Master'):
+            pounce = rap * RETURN_RAP
             bite_hit(sim, pounce, 'Final Pounce')
             if others:
-                bite_hit(sim, pounce * MARKED_FINALE_SHARE, 'Final Pounce', targets=min(2, others))
-        elif pick(2, 'Healing Companion'):
-            if st['mend_until'] > sim.t:
-                bite_hit(sim, rap * COMPANION_RAP, 'Final Pounce')
-                tear(sim, rap * COMPANION_RAP)
+                bite_hit(sim, pounce * RETURN_SHARE, 'Final Pounce', targets=others)
+        elif pick(2, 'Spirit Bond'):
+            live = sorted(u for u in st['bond'] if u > sim.t)
+            st['bond'] = (live + [sim.t + SPIRIT_BOND_SECONDS])[-SPIRIT_BOND_STACKS:]
+            st['bond'] = [sim.t + SPIRIT_BOND_SECONDS] * len(st['bond'])    # a new stack refreshes them all
         elif pick(2, 'Final Pounce'):
             bite(sim, beast, POUNCE, 'Final Pounce')
         elif pick(2, 'Frenzied Farewell'):
@@ -184,7 +182,7 @@ def simulate(sim, picks):
         if len(live) >= MAX_BEASTS:
             live[0]['alive'] = False                    # the oldest goes, no farewell
             live = live[1:]
-        beast = {'alive': True, 'prey': prey}
+        beast = {'alive': True, 'prey': prey, 'first': prey, 'called': None}
         st['beasts'] = live + [beast]
         sim.counts['Spectral Beast'] += 1
         end = sim.t + seconds
@@ -200,9 +198,6 @@ def simulate(sim, picks):
             beast['alive'] = False
         sim.at(seconds, gone)
 
-    def any_beast():
-        return any(b['alive'] for b in st['beasts'])
-
     # ---- the Hero ----------------------------------------------------------------------------------------------
     sting_tick = D.effect(SERPENT, 0) + SERPENT_TICK_RAP * rap
 
@@ -215,9 +210,6 @@ def simulate(sim, picks):
 
     def arcane(sim):
         sim.hit('Arcane Shot', D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * rap, 'arcane', 'ranged')
-        if rune and any(b['alive'] and b['prey'] == 0 for b in st['beasts']):
-            st['charge_until'] = sim.t + HUNT_CHARGE_SECONDS
-            st['charged'] = {0}
 
     def multi(sim):
         most = VOLLEY_TARGETS if pick(1, 'Scattering Volley') else MULTI_BEASTS
@@ -225,6 +217,8 @@ def simulate(sim, picks):
                 targets=most)
         if rune:
             for i in range(min(most, sim.target.count)):
+                if any(b['alive'] and b['prey'] == i for b in st['beasts']):
+                    st['charged'][i] = sim.t + HUNT_CHARGE_SECONDS
                 unleash(sim, BEAST_SECONDS, prey=i)
 
     def steady(sim):
@@ -241,27 +235,13 @@ def simulate(sim, picks):
     def kill_command(sim):
         if rune:
             unleash(sim, BEAST_SECONDS)
+            if pick(1, 'Call of the Pack') and sim.t - st['call_at'] >= CALL_EVERY:
+                st['call_at'] = sim.t
+                for b in st['beasts']:
+                    if b['alive']:
+                        b['prey'] = b['called'] = 0
             if st['wrath_until'] > sim.t:
                 sim.start_cooldown('Kill Command', WRATH_KILL_COMMAND)
-
-    def lightning_bolt(sim):
-        sim.hit('Lightning Bolt (enabler)', D.effect(LIGHTNING_BOLT, 0) + D.coefficient(LIGHTNING_BOLT) * p.spell_power,
-                'nature', 'spell')
-        if any_beast() and sim.t - st['storm_at'] >= STORM_HUNT_EVERY:
-            st['storm_at'] = sim.t
-            st['storm_charge'] = sim.t + STORM_HUNT_EVERY
-
-    def icy_touch(sim):
-        st['ff_until'] = sim.t + D.duration(FROST_FEVER)
-        sim.hit('Icy Touch (enabler)', D.effect(IT, 0) + D.coefficient(IT, 'ap') * p.attack_power, 'frost', 'spell')
-        st['ff_gen'] += 1
-        gen = st['ff_gen']
-        tick = D.effect(FROST_FEVER, 0) + 0.06325 * p.attack_power      # spell_bonus_data 55095
-        for i in range(1, 6):
-            sim.at(3.0 * i, lambda s: st['ff_gen'] == gen and s.hit('Frost Fever (enabler)', tick, 'frost', 'dot'))
-
-    def mend_pet(sim):
-        st['mend_until'] = sim.t + D.duration(D.rank_at(136))
 
     def rotation(sim):
         t = sim.t
@@ -269,17 +249,11 @@ def simulate(sim, picks):
             st['rapid_until'] = t + D.duration(RAPID_FIRE)
             return lambda: sim.use('Rapid Fire', cooldown=D.cooldown(RAPID_FIRE), gcd=0)
         if sim.ready('Bestial Wrath'):
-            if pick(2, 'Healing Companion') and st['mend_until'] < t + D.duration(BESTIAL_WRATH):
-                return lambda: sim.use('Mend Pet', mend_pet)
             return lambda: sim.use('Bestial Wrath', bestial_wrath, cooldown=D.cooldown(BESTIAL_WRATH), gcd=0)
         if KILL_COMMAND and sim.ready('Kill Command'):
             return lambda: sim.use('Kill Command', kill_command, cooldown=D.cooldown(34026), gcd=0)
         if st['sting_until'] <= t:
             return lambda: sim.use('Serpent Sting', serpent)
-        if pick(0, 'Frostfang') and st['ff_until'] <= t:
-            return lambda: sim.use('Icy Touch', icy_touch)
-        if pick(1, 'Storm Hunt') and any_beast() and t - st['storm_at'] >= STORM_HUNT_EVERY:
-            return lambda: sim.use('Lightning Bolt', lightning_bolt, cast=D.cast_time(LIGHTNING_BOLT))
         if sim.ready('Arcane Shot'):
             return lambda: sim.use('Arcane Shot', arcane, cooldown=D.cooldown(ARCANE))
         if sim.ready('Multi-Shot'):

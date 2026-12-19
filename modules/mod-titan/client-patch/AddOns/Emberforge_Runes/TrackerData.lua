@@ -91,7 +91,7 @@ T.CATALOG = {
     [82] = { { name = "Spirits", color = { 0.9, 0.7, 0.4 } } },
     [83] = { { name = "Weave", color = SHADOW } },
     [84] = { { name = "Frostbite", color = FROST }, { name = "Glacial Storms", color = { 0.55, 0.85, 1 } } },
-    [85] = { { name = "Words of Flame", color = FIRE }, { name = "Living Bombs", color = { 1, 0.55, 0.2 } } },
+    [85] = { { name = "Words of Flame", color = FIRE } },
 }
 
 function T.Info(id)

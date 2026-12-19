@@ -81,9 +81,10 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
 - five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Pressure 91201, Mind
   Echo 91202, Overdraw 91203, Collapse 91204, Mind Unbound 91205 and its action 91207, Deep Focus 91206, Splitting
-  Missiles 91208, Echoing Barrage 91209),
+  Missiles 91208, Arcane Ripple 91209),
   the Splintered Crown 91220 (Icicle 91221, the Splinters 91222, the Crown Volley's Icicle 91223, Frozen Field
-  91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228; the ring of Icicles 94960-94974), Phoenix
+  91224-91225, Permafrost 91226, Cold Front 91227, Ice Splinter 91228, Swift Formation 96100, Shatter's freeze
+  96101; the ring of Icicles 94960-94974), Phoenix
   Wake 91240 (v4: the Phoenix's dive 91242, the phoenix's aura 91243, Phoenix Wake 91248 and its look 91259, Fire
   Blast's charges 91251, Kindling 91252, Rise of the Phoenix 91253 (the form) and 91255 (the button), Searing Talon
   91256, Cinder Storm 91258; v3's Phoenix Strike 91250 and Phoenix Flight 91254 kept only to take them back; 91241,
@@ -1144,9 +1145,8 @@ SPELLS += [
     # Arcane Mind (its third rework).
     buff(91200, 'Rune of Arcane Mind', MIND_ICON,
          'Pressure: up to 60% more Arcane damage as your mana falls, all of it at 20% or less. Arcane Blast '
-         'burns 4% of maximum mana, 1.5% more a stack; Arcane Explosion burns 2%, deals 150% more. Arcane '
-         'Missiles is free; at 20% or less it deals 30% more, each missile 3% back (not above 20%). Barrage '
-         "spends 15%, clears Blast's stacks. Blast, Missiles and Barrage deal 15% more. Evocation becomes Mind "
+         'burns 4% of maximum mana, 1.5% more a stack. Arcane Missiles is free; at 20% or less it deals 30% '
+         'more, each missile 3% back (not above 20%). Blast and Missiles deal 20% more. Evocation becomes Mind '
          'Unbound (1 min): all mana back; for 10 sec Arcane spells are free, Blast instant, echoes for 100% and '
          'hits enemies within 10 yards for 50%, Pressure at 60%.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0),
@@ -1170,13 +1170,13 @@ SPELLS += [
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
     # 91207: Mind Unbound, the action (below, after the global cooldown's category).
     strike(91208, 'Splitting Missiles', 'Spell_Nature_StarFall', ARCANE, VISUAL_ARCANE_HIT),
-    strike(91209, 'Echoing Barrage', 'Spell_Arcane_StarFire', ARCANE, VISUAL_ARCANE_HIT),
+    strike(91209, 'Arcane Ripple', 'Spell_Arcane_StarFire', ARCANE, VISUAL_ARCANE_HIT),
     # The Splintered Crown.
     buff(91220, 'Rune of the Splintered Crown', CROWN_ICON,
          'A Frostbolt that hits looses 2 Icicles at its target and adds 2 Splinters to your crown, 4 on a critical '
          'strike; with the crown full, it looses 2 more Icicles instead. Ice Lance looses the crown: an Icicle for '
          'each Splinter, each shattering onto every enemy near its target. A full crown makes your next Frostbolt '
-         'instant. Blizzard refills the crown, and it refills itself out of combat.', DURATION_INFINITE,
+         'instant. The crown refills itself out of combat.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     missile(91221, 'Icicle', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE, 30.0),
     shown(91222, 'Splintered Crown', CROWN_ICON,
@@ -1224,8 +1224,8 @@ SPELLS += [
          'Arcane Blast gives an Astral Charge (5 at most), a finished Arcane Missiles 1; they fade after 20 sec. '
          'Arcane Barrage spends them: 25% more damage each, and 50% of its damage to every other enemy within 8 '
          'yards. At 5, it leaves a Star on the target that bursts 2 sec later for 25% within 10 yards. In Arcane '
-         'Power (taught if you lack it), Barrage is fully charged and spends nothing. With Arcane Mind: 2% mana '
-         'back a charge spent; Mind Unbound counts as Arcane Power, and its Blasts give 2.', DURATION_INFINITE,
+         'Power (taught if you lack it), Barrage is fully charged and spends nothing. Barrage gives 2% of your '
+         'maximum mana back for each charge it spends.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**shown(91261, 'Star', HORIZON_ICON, '', DURATION_INFINITE,
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
@@ -1447,7 +1447,7 @@ SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
          "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire's "
-         'damage and every other enemy nearby for 30% of that. Wrath on its prey calls it back. Up to 3 wait at '
+         'damage and every other enemy nearby for 30% of that. Starfire on its prey calls it back. Up to 3 wait at '
          'once.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
@@ -1462,8 +1462,8 @@ SPELLS += [
     {**buff(91307, 'Guiding Wings', 'Ability_Druid_Dash', 'Movement speed increased by 20%.', DURATION_5S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
-    harmful(91308, 'Twilight Hunt', 'Ability_Druid_TwilightsWrath',
-            'Your next Wrath on this target deals 25% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
+    harmful(91308, 'Twin Moons', 'Ability_Druid_TwilightsWrath',
+            'Your next Starfire on this target deals 15% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
          'Wrath leaves Sunlight. Starfire on Sunlight collides for 100% of your Arcane spell power, and 90% of that '
@@ -1970,6 +1970,7 @@ AURA_ADD_FLAT_MODIFIER = 107
 SHRED_FLAG, MAUL_FLAG = 0x8000, 0x800
 SINISTER_STRIKE_FLAG = 0x2
 BUILDER_FLAGS = 0x2 | 0x4 | 0x2000000 | 0x4000000    # Sinister Strike, Backstab, Hemorrhage, Ghostly Strike
+EVISCERATE_FLAG = 0x20000                              # Eviscerate (SpellEffects.cpp's own test)
 
 
 def family_mod(spell_id, name, icon, text, duration, family, flag, aura_type, op, value):
@@ -2018,21 +2019,21 @@ EXTENDED_MODIFIERS = [
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
     (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
-                        ('Splitting Missiles', 'Echoing Barrage', 'Siphoning Explosion', 'Deep Barrage',
+                        ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
                         ('Long Unbound', 'Perfect Echo', 'Unbidden Mind', 'Collapse', 'Mind Rush')]),
-    (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Earthen Star', 'Moonlit Star'),
-                           ('Rising Star', 'Quickened Light', 'Seeking Light', 'Chain Guidance', 'Holy Passage'),
-                           ('Final Benediction', 'Afterglow', 'Parting Grace', 'Tidal Farewell',
-                            'Renewed Farewell')]),
-    (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Frost Phantom', 'Flame Phantom'),
-                         ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Marked Execution', 'Corrupted Blade'),
-                         ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Restoring Phantom',
-                          'Bleeding Follow-Through')]),
-    (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
-                         ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
-                         ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
-    (91795, CROWN_ICON, [('Howling Icicles', 'Icy Grasp', 'Frost Shards', 'Hailstorm', 'Cone of Icicles'),
+    (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Desperate Light',
+                            'Lingering Light'),
+                           ('Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'),
+                           ('Final Benediction', 'Afterglow', 'Parting Grace', 'Starburst Farewell',
+                            'Greater Farewell')]),
+    (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
+                         ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
+                         ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
+    (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'),
+                         ('Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'),
+                         ('Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen")]),
+    (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
     (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
@@ -2073,9 +2074,9 @@ EXTENDED_MODIFIERS = [
                          'Deepening Channel'),
                         ('Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Enveloped Breath',
                          'Earthen Cocoon')]),
-    (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Marked Alpha', 'Frostfang'),
-                        ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Arcane Hunt', 'Storm Hunt'),
-                        ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion')]),
+    (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'),
+                        ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'),
+                        ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond')]),
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Bursting Spring',
                                 'Undying Tide'),
                                ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow',
@@ -2194,32 +2195,29 @@ SPELLS += [
     # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
     # retired by its third rework.
     # Guiding Light.
-    periodic_heal(91710, 'Guiding Trail', 'Spell_Holy_Renew', 'Healing every 2 sec.', DURATION_6S),
+    # Lingering Light's glow (91710, Guiding Trail's heal over time before the own-kit rework).
+    periodic_heal(91710, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_4S),
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
-    # The Spectral Blade.
-    dot(91735, 'Phantom Wound', 'Ability_Rogue_FindWeakness', SHADOW, DURATION_6S, 'Shadow damage every second.'),
-    strike(91736, 'Phantom Wound', 'Ability_Rogue_FindWeakness', SHADOW),
-    strike(91737, 'Frost Phantom', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    strike(91738, 'Flame Phantom', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
-    dot(91739, 'Corrupted Blade', 'Spell_Shadow_AbominationExplosion', SHADOW, DURATION_6S,
-        'Shadow damage every second.'),
-    strike(91740, 'Corrupted Blade', 'Spell_Shadow_AbominationExplosion', SHADOW),
-    heal(91741, 'Restoring Phantom', 'Spell_Holy_Renew', 'The phantom restores you.'),
-    family_mod(91742, 'Phantom Opening', BLADE_ICON, 'Your next Sinister Strike costs 10 less Energy.', DURATION_6S,
-               ROGUE_FAMILY, SINISTER_STRIKE_FLAG, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
-    family_mod(91743, 'Fatal Opening', BLADE_ICON, 'Your next combo point builder costs 10 less Energy.',
+    # Greater Farewell: the next Greater Heal instant and 30% more (a priest's modifiers, one charge).
+    {**buff(96104, 'Greater Farewell', 'Spell_Holy_GreaterHeal',
+            'Your next Greater Heal is instant and heals 30% more.', DURATION_8S,
+            {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': 0x1000},
+             2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DAMAGE), 'Mask': 0x1000}})},
+    # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
+    # its tick, retired by its own-kit rework).
+    heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
+    family_mod(91742, 'Phantom Opening', BLADE_ICON, 'Your next combo point builder costs 10 less Energy.',
                DURATION_6S, ROGUE_FAMILY, BUILDER_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
-    family_mod(91744, 'Bleeding Follow-Through', 'Ability_Gouge', 'Your next Sinister Strike deals 20% more damage.',
-               DURATION_6S, ROGUE_FAMILY, SINISTER_STRIKE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
+    family_mod(91743, 'Lingering Edge', 'Ability_Rogue_Eviscerate',
+               'Your next Eviscerate deals 20% more damage, and so its phantom too.', DURATION_6S, ROGUE_FAMILY,
+               EVISCERATE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
+    buff(91744, 'Cutthroat Tempo', 'Ability_Rogue_SliceDice',
+         'Your next ability that gives a combo point gives 1 more.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Elune's Guardian.
-    harmful(91760, 'Moonlit Prey', 'Spell_Nature_Moonglow', 'Your Wrath on this target calls the owl back.',
+    harmful(91760, 'Moonlit Prey', 'Spell_Nature_Moonglow', 'Your Starfire on this target calls the owl back.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), ARCANE),
-    strike(91761, "Owl's Return", 'Ability_Hunter_Pet_Owl', NATURE, VISUAL_SOLAR_ECLIPSE),
-    strike(91762, 'Frostfeather', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
-    # 91763: Winter's Blessing's Moonfrost, retired.
-    harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot',
-            'Your next Starfire or shot on this target spends it.',
-            DURATION_6S, aura(AURA_DUMMY, 1, 0), ARCANE),
+    strike(91761, "Owl's Return", 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_SOLAR_ECLIPSE),
+    # 91762-91764: Frostfeather, Winter's Blessing's Moonfrost and Exposed Prey, retired.
     # The Hollow Congregation.
     ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_4S),
     strike(91786, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', SHADOW),
@@ -2231,6 +2229,12 @@ SPELLS += [
             DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
     harmful(91811, 'Frozen Field', 'Spell_Frost_FrostShock', 'Movement speed reduced by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
+    # Swift Formation: Frostbolt 0.1 sec faster a stack (a stack every 3 Splinters, 5 at most; a family 3 modifier).
+    buff(96100, 'Swift Formation', 'Spell_Frost_FrostBolt02', 'Frostbolt casts 0.1 sec faster for each application.',
+         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': FROSTBOLT_FLAG}},
+         stacks=5),
+    harmful(96101, 'Shatter', 'Spell_Frost_FrostNova', 'Frozen in place.', DURATION_2S, aura(AURA_MOD_ROOT, 0, 0),
+            FROST),
     # The Duelist.
     buff(91835, 'Loaded Steel', 'Ability_Rogue_SabreSlash',
          'Your next Sabre Slash deals 15% more and strikes one more enemy.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -2316,10 +2320,10 @@ SPELLS += [
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
     periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
-    # The Wild Hunt.
-    strike(93165, 'Frostfang', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    strike(93166, 'Storm Hunt', 'Spell_Nature_Lightning', NATURE, VISUAL_LIGHTNING_BOLT),
-    heal(93167, 'Healing Companion', HUNT_ICON, 'The spectral beast mends your pet.'),
+    # The Wild Hunt (93165: Frostfang's strike, retired by its own-kit rework).
+    buff(93166, 'Spirit Bond', HUNT_ICON, 'Damage dealt increased by 10% for each stack.', DURATION_6S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 10, ALL_SCHOOLS)}, stacks=3),
+    heal(93167, 'Spirit Bond', HUNT_ICON, 'A fading spectral beast melts into your pet.'),
     # The Wellspring.
     {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater',
              "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
@@ -2478,6 +2482,12 @@ for _spell in SPELLS:
 next(spell for spell in SPELLS if spell['id'] == 93384)['set']['ProcCharges'] = 2
 # Frostbite stacks (the Splintered Crown's Deepening Frostbite: up to 5).
 next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 5
+# Swift Formation is a mage's modifier (the engine makes the client honour it); Shatter's freeze shows Freeze's ice
+# (8058) and is a root (mechanic 7).
+next(spell for spell in SPELLS if spell['id'] == 96100)['set']['SpellFamilyName'] = MAGE_FAMILY
+next(spell for spell in SPELLS if spell['id'] == 96101)['set'].update({'SpellVisual': 8058, 'SpellMechanic': 7})
+# Greater Farewell: a priest's modifiers (Greater Heal's family bit 0x1000), spent by the Greater Heal.
+next(spell for spell in SPELLS if spell['id'] == 96104)['set'].update({'SpellFamilyName': 6, 'ProcCharges': 1})
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
 # Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
 # rune's shot (93382).
@@ -3698,7 +3708,7 @@ for _spell in BASTION_SPELLS:
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += BASTION_SPELLS
 for _spell in SPELLS:
-    if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93291,
+    if _spell['id'] in (93015, 93065, 93117, 93216, 93217, 93219, 93220, 93291,
                         93292):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:                               # the runes' procs (spell_proc has their rules)
@@ -3712,9 +3722,6 @@ for _spell in SPELLS:
                         91738, 91740, 91761, 91762, 91786, 91787, 91788, 91837, 91838, 91840, 91860, 91861, 91862,
                         91863):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-    if _spell['id'] == 91710:
-        _spell['effects'][1]['Amplitude'] = 2000
-        _spell['tooltip'] = 'Healing every 2 sec.'
 # Blizzard's own looks for the runes' spells that had none (SpellVisual ids of existing spells; no new art):
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {
@@ -5114,8 +5121,8 @@ VISUALS.update({
 # Flame Speaker (the rune) and the burning book (the Sermon).
 SPEAKER_ICON, SERMON_ICON = 'Ability_Rune_FlameSpeaker', 'Ability_Mage_InfernoSermon'
 SPEAKER_MODIFIERS = [('Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'),
-                     ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Bomb Litany', 'Pillar of Flame'),
-                     ('Long Sermon', 'Dragon Tongue', 'Fire and Brimstone', 'Final Word', 'Sermon of Ash')]
+                     ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Searing Brand', 'Pillar of Flame'),
+                     ('Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Sermon of Ash')]
 VISUAL_DRAGONS_BREATH, VISUAL_FLAMESTRIKE = 7860, 10383
 SPEAKER_SPELLS = [buff(94651 + slot * 5 + choice, name, SPEAKER_ICON, '', DURATION_INFINITE,
                        {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -5131,8 +5138,8 @@ SPELL_CLASSES[94666] = 'MAGE'
 SPEAKER_SPELLS += [
     buff(94650, 'Rune of the Flame Speaker', SPEAKER_ICON,
          'Flamestrike lays a Word of Flame that burns every enemy in it for 12 sec, 3 at once. Blast Wave makes '
-         'every Word within 30 yards erupt and grow, and a Living Bomb exploding in a Word spreads to another '
-         'enemy. Dragon\'s Breath becomes the Inferno Sermon.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'every Word within 30 yards erupt and grow. Dragon\'s Breath becomes the Inferno Sermon.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}),
     INFERNO_SERMON,
     {**quickening(94667, 'Inferno Sermon', SERMON_ICON,
                   'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_15S,
@@ -5149,6 +5156,9 @@ SPEAKER_SPELLS += [
     dot(94675, 'Dragon Tongue', SERMON_ICON, FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94676, 'Dragon Tongue', SERMON_ICON, FIRE),
     look(94677, 'Eruption', SPEAKER_ICON, VISUAL_BLAST_WAVE),
+    # Searing Brand on the enemy (the server burns it, as Word of Flame's seconds, 94669).
+    harmful(96102, 'Searing Brand', 'Spell_Fire_Incinerate', 'Burning: Fire damage every second.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), FIRE),
 ]
 for _spell in SPEAKER_SPELLS:
     if _spell.get('visual', 1) is None:

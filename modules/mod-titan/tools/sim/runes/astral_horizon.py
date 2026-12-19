@@ -16,7 +16,7 @@ The rune:
   within 8 yards (rune strikes, a share of the hit); at 5 a Starburst: 2 sec later 25% of the hit on every enemy
   within 10 yards of the target.
 - In Arcane Power Barrage is fully charged and spends nothing.
-Options: SLOTS below. Mana is not modelled (Free Power scores as nothing; Arcane Mind's refunds belong to it).
+Options: SLOTS below. Mana is not modelled (Free Power and Barrage's 2% a charge back score as nothing).
 
 Approximations: one boss, or 5 enemies within about 5 yards of the target (all of them in the cleave, the Starburst
 and Star Field's ground).

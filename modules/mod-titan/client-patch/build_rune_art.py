@@ -948,9 +948,9 @@ BUILT = {
     },
     32: {
         'core': '**Eviscerate** calls a **phantom assassin**: **0.6 sec** later it strikes for **290%** of '
-                "Eviscerate's damage and sweeps up to **2** other enemies for 30% of that. Each strike makes your "
-                '**Energy** regenerate **100%** faster for 8 sec. **Backstab** marks its target so the phantom deals '
-                '**25%** more.',
+                "Eviscerate's damage and sweeps every other enemy within 8 yards for 30% of that. Each strike makes "
+                'your **Energy** regenerate **100%** faster for 8 sec and your next **combo point** ability cheaper. '
+                'Reaching **5 combo points** marks your target so the phantom deals **25%** more.',
         'slots': ['Execution Style', 'Timing', 'Aftermath'],
         'asks': ['How the phantom strikes', 'When the phantom strikes', 'What follows its strike'],
         'texts': [
@@ -959,42 +959,40 @@ BUILT = {
             'nearby enemies too.',
             "The phantom's sweep hits the other enemies for 40% of its strike (116% of Eviscerate's damage each) "
             'instead of 30%.',
-            "The phantom's strike on an enemy with your Frost Fever also deals 20% of your attack power as Frost "
-            'damage.',
-            "The phantom's strike on an enemy with your Flame Shock also deals 20% of your spell power as Fire "
-            'damage.',
-            'The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and your next Sinister Strike, Backstab, '
-            'Hemorrhage or Ghostly Strike within 6 sec costs 10 less Energy.',
+            'A 5-combo-point Eviscerate calls a second phantom at another enemy within 10 yards. It strikes 0.6 sec '
+            "later for 60% of the first phantom's strike and sweeps too.",
+            'The phantom deals 50% more to an enemy below 35% health.',
+            'The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its Energy surge lasts 12 sec instead '
+            'of 8.',
             "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% of Eviscerate's damage.",
             "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's damage over 4 sec, on its sweep "
             'targets too. A new bleed refreshes the old one rather than stacking.',
-            "The phantom's strike on an enemy with your Hunter's Mark also hits one other enemy within 8 yards for "
-            'half its damage.',
-            "The phantom's strike on an enemy with your Corruption also deals 25% of its damage as Shadow damage over "
-            '6 sec.',
+            '3 sec after its strike, the phantom strikes its target once more for 40% of its first strike, without '
+            'the sweep.',
+            'A phantom strike makes your next ability that gives a combo point within 6 sec give 1 more.',
             'If its target dies before the phantom strikes, it strikes the nearest enemy within 10 yards instead.',
             'Each phantom strike gives you 30% more movement speed for 3 sec.',
-            "Backstab's mark makes the phantom deal 40% more damage instead of 25%.",
-            'A phantom strike while your Renew is on you heals you for 90% of your spell power, once every 10 sec.',
-            "The phantom's strike on an enemy with your Rend makes your next Sinister Strike within 6 sec deal 20% "
-            'more damage.',
+            'Your 5-combo-point mark makes the phantom deal 40% more instead of 25%, and lasts 10 sec instead of 6.',
+            'A phantom strike heals you for 3% of your maximum health for each enemy it hits, 12% at most. Once '
+            'every 6 sec.',
+            'A phantom strike makes your next Eviscerate within 6 sec deal 20% more, and so its phantom too.',
         ],
         'abilities': [
             'Execute',
             'Cuts',
             'Cleave',
-            'Icy Touch',
-            'Flame Shock',
+            'Twin',
+            'Low health',
             'Fatal',
             'Ambush',
             'Bleed',
-            "Hunter's Mark",
-            'Corruption',
+            'Again',
+            'Tempo',
             'Follow',
             'Speed',
-            'Backstab',
-            'Renew',
-            'Rend',
+            '5 points',
+            'Heal',
+            'Eviscerate',
         ],
         'icons': [
             'M4 20 20 4M14 4h6v6',
@@ -1026,39 +1024,39 @@ BUILT = {
             "A beast's tear reaches enemies within 8 yards instead of 5 and deals 100% of its bite instead of 90%.",
             'Each bite and tear also makes its enemy bleed for 10% of it every second for 4 sec. A new bleed '
             'refreshes the old one rather than stacking.',
-            "A beast's bite deals 50% more to an enemy with your Hunter's Mark instead of 15%.",
-            'Each bite on an enemy with your Frost Fever also deals 2.5% of your ranged attack power as Frost damage.',
+            "A beast's bite deals 50% more to your pet's enemy instead of 15%.",
+            'Each other Spectral Beast hunting the same enemy makes a beast bite it 5% harder, 25% at most.',
             'Spectral Beasts bite the first enemy they were sent at 20% harder (they still hunt on when it dies).',
             "Spectral Beasts hunt for 14 sec instead of 10, and Bestial Wrath's beasts for 6 sec instead of 4.",
             'Multi-Shot hits every enemy, sending a beast at each.',
-            "Arcane Shot's stronger next bite deals 80% more instead of 20%.",
-            'Lightning Bolt sends all your beasts to its target, and the next beast bite within 6 sec adds 20% of '
-            'your spell power as Nature damage. Once every 6 sec.',
+            "Multi-Shot's stronger next bite deals 80% more instead of 20%.",
+            "Kill Command sends all your beasts to your pet's enemy, and each one's next bite there deals 30% more. "
+            'Once every 6 sec.',
             "As a Spectral Beast's time runs out, it pounces for 150% of a bite, tearing nearby enemies too.",
             "As a Spectral Beast's time runs out, it bites 4 times in a quick flurry, each 40% of a bite and each "
             'tearing too.',
             "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 sec.",
-            "As a Spectral Beast's time runs out, it pounces on the enemy with your Hunter's Mark for 45% of your "
-            'ranged attack power, and every other enemy within 5 yards of it for half that.',
-            "As a Spectral Beast's time runs out with your Mend Pet on your pet, it heals your pet for 15% of its "
-            'maximum health and bites its prey for 40% of your ranged attack power, tearing too.',
+            "As a Spectral Beast's time runs out, it pounces on your pet's enemy for 45% of your ranged attack "
+            'power, and every other enemy within 5 yards of it for half that.',
+            "As a Spectral Beast's time runs out, it melts into your pet: your pet heals 8% of its maximum health "
+            'and deals 10% more damage for 6 sec, stacking up to 3 times.',
         ],
         'abilities': [
             'Alpha',
             'Ravage',
             'Bleed',
-            "Hunter's Mark",
-            'Icy Touch',
+            "Pet's enemy",
+            'Pack',
             'Fixed',
             'Long Hunt',
             'Multi-Shot',
-            'Arcane Shot',
-            'Lightning Bolt',
+            'Multi-Shot',
+            'Kill Command',
             'Pounce',
             'Flurry',
             'Multi-Shot',
-            "Hunter's Mark",
-            'Mend Pet',
+            "Pet's enemy",
+            'Your pet',
         ],
         'icons': [
             'M12 3l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1Z',
@@ -1081,26 +1079,26 @@ BUILT = {
     34: {
         'core': '**Pressure**: your Arcane damage is up to **60%** higher as your mana falls, all of it at **20%** '
                 'mana or less. **Arcane Blast** burns **4%** of your maximum mana, **1.5%** more for each of its '
-                'stacks; **Arcane Explosion** burns **2%** and deals **150%** more. **Arcane Missiles** is free; at '
-                '**20%** or less it deals **30%** more and each missile gives **3%** back (never above 20%); **Arcane '
-                'Barrage** spends **15%**. Evocation becomes **Mind '
-                'Unbound** (1 min): all your mana back, **10 sec** of free Arcane spells and instant Arcane Blasts '
-                'that echo for **100%**.',
+                'stacks. **Arcane Missiles** is free; at **20%** or less it deals **30%** more and each missile '
+                'gives **3%** back (never above 20%). Arcane Blast and Arcane Missiles deal **20%** more. Evocation '
+                'becomes **Mind Unbound** (1 min): all your mana back, **10 sec** of free Arcane spells and instant '
+                'Arcane Blasts that echo for **100%**.',
         'slots': ['Pressure', 'Steering', 'Unbound'],
         'asks': ['How Pressure builds', 'How you steer your mana', 'What Mind Unbound does'],
         'texts': [
             'Pressure reaches its full 60% at 40% mana instead of 20%.',
             'At 10% mana or less, Pressure gives 20% more on top (80% in all).',
-            'At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health instead '
-            '(not below 35% health).',
-            'Falling to 20% mana or less fires a free Arcane Barrage at your target that spends no mana. Once every 20 '
-            'sec.',
+            'At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health instead (not '
+            'below 35% health).',
+            'Falling to 20% mana or less fires a free 5-missile Arcane Missiles volley at your target, with the '
+            "bottom's bonus and mana return. Once every 20 sec.",
             'Below 50% mana, Arcane Blast casts 20% faster.',
             'Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage.',
-            'Arcane Barrage also hits every other enemy within 8 yards of its target for 50% of its damage.',
-            'Arcane Explosion deals 25% more and gives 1% of your maximum mana back for each enemy it hits (5% at '
-            'most).',
-            'Arcane Barrage spends 25% of your maximum mana instead of 15% and deals 40% more.',
+            'At 3 or more stacks, Arcane Blast also strikes every other enemy within 8 yards of its target for 35% '
+            'of its damage.',
+            'Above 20% mana, Arcane Missiles deals 15% more and each missile burns 2% of your maximum mana.',
+            'Arcane Blast burns 2% more of your maximum mana for each of its own stacks (3.5% in all) and deals 8% '
+            'more for each of them.',
             'At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%.',
             'Mind Unbound lasts 15 sec instead of 10.',
             "Mind Unbound's echoes deal 150% of Arcane Blast's damage instead of 100%.",
@@ -1108,7 +1106,7 @@ BUILT = {
             'starts).',
             'As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to it and '
             'every enemy within 10 yards.',
-            "Each Arcane Barrage takes 5 sec off Mind Unbound's cooldown.",
+            "Each Arcane Missiles channel you finish at 20% mana or less takes 5 sec off Mind Unbound's cooldown.",
         ],
         'abilities': [
             'Descent',
@@ -1117,9 +1115,9 @@ BUILT = {
             'Reserve',
             'Focus',
             'Split',
-            'Echo',
-            'Siphon',
-            'Deep',
+            'Ripple',
+            'Spiral',
+            'Heavy',
             'Rest',
             'Long',
             'Perfect',
@@ -1146,44 +1144,42 @@ BUILT = {
         ],
     },
     35: {
-        'core': '**Frostbolt** looses **2 Icicles** at its target and adds **2 Splinters** to your crown, **4** on '
-            'a critical strike; with the crown full, it looses **2 more Icicles** instead. **Ice Lance** looses'
-            ' the crown: an **Icicle** for each Splinter, **40%** of your power each, and each **shatters** '
-            'onto every enemy near its target. A full crown makes your next **Frostbolt instant**. **Blizzard**'
-            ' refills the crown, and it refills itself out of combat.',
+        'core': '**Frostbolt** looses **2 Icicles** at its target and adds **2 Splinters** to your crown, **4** on a '
+                'critical strike; with the crown full, it looses **2 more Icicles** instead. **Ice Lance** looses '
+                'the crown: an **Icicle** for each Splinter, **40%** of your power each, and each **shatters** onto '
+                'every enemy near its target. A full crown makes your next **Frostbolt instant**. The crown refills '
+                'itself out of combat.',
         'slots': ['Formation', 'Winter', 'Arctic Force'],
         'asks': ['What fills the crown', 'How your Icicles strike', 'What a full crown does'],
         'texts': [
-            'Howling Blast looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each '
-            'adds a Splinter.',
-            'Icy Touch works as a Frostbolt: 2 Icicles strike its target 1 sec later for 25% of your power '
-            'each, and it adds 2 Splinters (4 on a critical strike).',
-            'Frost Shock looses 2 Icicles at its target, 25% of your power each, and each adds a Splinter.',
-            'Blizzard adds 3 Splinters a second instead of 2, and each second it looses an Icicle at the enemy '
-            'it damaged with the most health, 15% of your power.',
-            'Cone of Cold looses an Icicle at each enemy it hits (up to 5), 15% of your power each, and each '
-            'adds a Splinter.',
+            'Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 Icicles at '
+            'its target, 10% of your power each.',
+            'Each Icicle a Frostbolt forms adds a Splinter when it strikes.',
+            'A critical Frostbolt forms 4 Icicles instead of 2.',
+            'A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it strikes '
+            "that enemy for 20% of the Frostbolt's damage and adds a Splinter.",
+            'Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15).',
             "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each.",
-            "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 "
-            "yards for 35% of its damage. With no other enemy that close, it deals 30% more instead.",
+            "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 yards "
+            'for 35% of its damage. With no other enemy that close, it deals 30% more instead.',
             'Your Icicles and shatters slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy.',
-            'Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal '
-            '10% more to that enemy for each stack (50% more at 5).',
-            'Your Icicles and shatters deal double damage to a rooted or frozen enemy (Frost Nova, Freeze), and'
-            ' 50% more to one below 35% health.',
+            'Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal 10% '
+            'more to that enemy for each stack (50% more at 5).',
+            'A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your Icicles and '
+            'shatters deal double damage to a frozen enemy, and 50% more to one below 35% health.',
             "The crown's Icicles deal 50% more: 60% of your power each.",
             "The crown's shatters deal 60% more: 19% of your power onto every enemy near the target.",
-            'Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take '
-            '15% of your power every second and are slowed by 50%.',
+            'Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take 15% of '
+            'your power every second and are slowed by 50%.',
             'After you loose a full crown, the next one starts with 5 Splinters.',
             'Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters.',
         ],
         'abilities': [
-            'Howling Blast',
-            'Icy Touch',
-            'Frost Shock',
-            'Blizzard',
-            'Cone of Cold',
+            'Ice Lance',
+            'Icicles',
+            'Frostbolt',
+            'Frostbolt',
+            'Frostbolt',
             'Frostbolt',
             'Icicles',
             'Icicles',
@@ -1278,9 +1274,9 @@ BUILT = {
     37: {
         'core': '**Arcane Blast** gives an **Astral Charge** (up to **5**), a finished **Arcane Missiles** 1, each a '
                 'small **Star** circling you. **Arcane Barrage** spends them: **25% more** damage each, and **50%** '
-                'of its damage to every other enemy within 8 yards. At **5**, it leaves a **Starburst** on its '
-                'target: **25%** to every enemy within 10 yards 2 sec later. In **Arcane Power** (taught if you '
-                'lack it), Barrage is **fully charged** and spends nothing.',
+                'of its damage to every other enemy within 8 yards, and **2%** of your maximum mana back each. At '
+                '**5**, it leaves a **Starburst** on its target: **25%** to every enemy within 10 yards 2 sec later. '
+                'In **Arcane Power** (taught if you lack it), Barrage is **fully charged** and spends nothing.',
         'slots': ['Charging', 'Barrage', 'Arcane Power'],
         'asks': ['How you charge', 'What Arcane Barrage does with them', 'What Arcane Power adds'],
         'texts': [
@@ -1296,7 +1292,7 @@ BUILT = {
             'its target for 25% of its damage.',
             "Arcane Barrage's cleave leaves a Star Field for 6 sec: each second, every enemy within 8 yards takes 6% "
             "of the Barrage's damage.",
-            'In Arcane Power, each Arcane Blast that hits resets Arcane Barrage\'s cooldown.',
+            "In Arcane Power, each Arcane Blast that hits resets Arcane Barrage's cooldown.",
             'When Arcane Power ends, you gain full Astral Charges.',
             "In Arcane Power, Arcane Barrage's cleave deals 100% of its damage.",
             "Each Arcane Barrage that spends 5 charges or more takes 5 sec off Arcane Power's cooldown.",
@@ -1340,7 +1336,8 @@ BUILT = {
     38: {
         'core': '**Prayer of Mending** places a **Guiding Star** on its target for **12 sec**: it heals them every '
                 '**2 sec** for **135%** of a Prayer of Mending, each heal **10%** stronger than the last (up to '
-                '**30%**). Only **Greater Heal** on another ally moves it there.',
+                '**30%**). Only **Greater Heal** on another ally moves it there; on the bearer it heals **15%** '
+                'more.',
         'slots': ['Radiance', 'Guidance', 'Farewell'],
         'asks': ["What the star's heals do",
                  'What your other heals do with the star',
@@ -1350,43 +1347,43 @@ BUILT = {
             'Each star heal also heals the most injured other ally within 10 yards of the bearer for 50% of it.',
             "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that heal "
             'for 6 sec.',
-            'Each star heal on your Earth Shield target also heals one injured ally within 10 yards of them for 62.5% '
-            'of a star heal (before growth). No Earth Shield charge is used.',
-            'Star heals on your Rejuvenation target heal 35% more, and each makes that Rejuvenation last 1 sec '
-            'longer, up to 4 sec more for each cast.',
+            'Star heals on a bearer below 35% health heal 40% more.',
+            'Each star heal also leaves a glow on its bearer that heals 20% of it over 4 sec. The next star heal '
+            'refreshes the glow rather than stacking.',
             "The star's growth goes up to 60% instead of 30% (six heals in a row).",
-            "Flash Heal on the star's bearer makes the star heal them at once, without delaying its next regular "
-            'heal. Once every 4 sec.',
+            "Greater Heal on the star's current bearer makes the star heal them at once, without delaying its next "
+            'regular heal. Once every 4 sec.',
             'Every third star heal also heals the most injured ally within 15 yards of the bearer for the same '
             'amount. If the bearer dies, the star moves to that ally instead of fading.',
-            "Chain Heal cast on the star's bearer also heals each ally it jumps to for 75% of a star heal.",
-            "Holy Shock on the star's bearer makes the star heal them at once for 90% of a star heal.",
+            'When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies within '
+            '10 yards of the old bearer for 50% of a star heal.',
+            "Moving the star keeps its growth instead of starting it over, and the move's shield is 25% stronger.",
             "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown size.",
-            "When the star's 12 sec run out, it leaves Afterglow on its bearer: 3.25 star heals, at their grown size, "
-            'spread over 8 sec.',
+            "When the star's 12 sec run out, it leaves Afterglow on its bearer: 3.25 star heals, at their grown "
+            'size, spread over 8 sec.',
             "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, for 6 "
             'sec, and they move 30% faster for 3 sec.',
-            "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and "
-            'refreshes your Riptide on them to its full time (or places it, if you know Riptide).',
-            "When the star's 12 sec run out, it heals its bearer for 2.5 star heals, at their grown size, and "
-            'refreshes your Renew on them to its full time (or places it, if you know Renew).',
+            "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 yards "
+            'of them for 1 star heal each, at its grown size.',
+            "When the star's 12 sec run out, it heals its bearer for 1.5 star heals, at their grown size, and your "
+            'next Greater Heal within 8 sec is instant and heals 30% more.',
         ],
         'abilities': [
             'Steady',
             'Shared',
             'Shelter',
-            'Earth Shield',
-            'Rejuvenation',
+            'Desperate',
+            'Lingering',
             'Rising',
-            'Flash Heal',
+            'Greater Heal',
             'Seeking',
-            'Chain Heal',
-            'Holy Shock',
+            'Trail',
+            'Passage',
             'Benediction',
             'Afterglow',
             'Grace',
-            'Riptide',
-            'Renew',
+            'Starburst',
+            'Greater Heal',
         ],
         'icons': [
             'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',
@@ -1407,57 +1404,52 @@ BUILT = {
         ],
     },
     39: {
-        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** of '
-                "the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
-                'Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of your spell power.',
+        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** '
+                "of the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
+                'Prey**. **Starfire** on Moonlit Prey calls the owl back for **30%** of your Arcane spell power.',
         'slots': ['Guardian', 'Descent', 'Blessing'],
         'asks': ['What kind of owl comes', 'When and where the owls strike', 'What the owls give you'],
         'texts': [
-            "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby enemies "
-            'are unchanged.',
+            "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby "
+            'enemies are unchanged.',
             'Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%.',
             'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike hits '
             'nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 sec cost '
             '20% less mana.',
-            "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead of an owl: it strikes your marked "
-            "target at once, after 3 sec and after 6 sec, each for 45% of an owl's damage, following the mark. While "
-            'it hunts, Starfire calls owls as usual.',
-            'Half of each dive is Frost damage, and 1 sec later the owl strikes again for 20% of the dive as Frost. A '
-            'Frostbolt hit on an enemy an owl is about to dive on bursts for 25% of your Frost spell power on it and '
-            'every other enemy within 6 yards (once per owl).',
+            'Every fourth Starfire calls a Sentinel instead of an owl: it strikes that enemy at once, after 3 sec '
+            "and after 6 sec, each for 45% of an owl's damage, following it.",
+            'An owl whose target dies before it dives does not fade: it dives on the nearest enemy within 10 yards '
+            'instead, 20% harder.',
             'Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec cast '
             '10% faster.',
             'Owls wait 3 sec instead of 1, then dive for 20% more damage.',
-            'Owls dive 15% harder on your Moonfire target and make that Moonfire last 4 sec longer instead of 2, up '
-            'to 8 sec more for each cast.',
-            "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a "
-            'Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 sec.',
+            'Your owls hold until 3 are waiting, or 4 sec after the first, then dive together, each 20% harder.',
+            "An owl's dive deals 40% more to an enemy below 35% health.",
             'The return strike also deals 15% of your Nature spell power to every other enemy within 6 yards.',
             'Each owl strike wounds its target for 60% of that strike again over 6 sec. A new wound adds to what is '
             'left of the last.',
             'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
-            "Your Wrath on Moonlit Prey also calls an owl that dives for 65% of that Wrath's damage, and the return "
-            'strike makes your next Wrath on that enemy within 5 sec deal 25% more.',
-            "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once every 4 "
-            'sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot on it '
-            'deals an extra 50% of your Arcane spell power.',
+            "The return strike also calls an owl that dives on that enemy for 50% of the Starfire's damage, and "
+            'makes your next Starfire on it within 5 sec deal 15% more.',
+            'Moonlit Prey also makes its enemy take 10% more damage from your Starfire and your owls until it is '
+            'used up.',
             'Every second owl dives twice: a second full dive 0.5 sec after the first.',
         ],
         'abilities': [
             'Pierce',
             'Wings',
             'Flock',
-            "Hunter's Mark",
-            'Feather',
+            'Sentinel',
+            'Watchful',
             'Swift',
             'Vigil',
-            'Moonfire',
-            'Arcane Shot',
-            'Wrath',
+            'Gather',
+            'Talons',
+            'Sun',
             'Wound',
             'Guide',
-            'Wrath',
-            "Hunter's Mark",
+            'Twin Moons',
+            'Hunted',
             'Chosen',
         ],
         'icons': [
@@ -3680,15 +3672,15 @@ BUILT.update({
 RUNES += [
     (85, (255, 110, 40), 'Fire · Flame Speaker',
      'Your Flamestrikes write burning Words; Blast Wave makes them erupt.',
-     "Flamestrike, Blast Wave, Dragon's Breath and Living Bomb",
+     "Flamestrike, Blast Wave and Dragon's Breath",
      'M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-4 3-6 5-9ZM5 21h14M8 18h8'),
 ]
 BUILT.update({
     85: {
         'core': '**Flamestrike** lays a **Word of Flame**: **12 sec**, **3** at once, **4.5%** of your Fire spell '
                 'power every second to every enemy in it. **Blast Wave** makes every Word **erupt** (**60%**) and '
-                "grow; a **Living Bomb** bursting in one spreads. **Dragon's Breath** becomes the **Inferno "
-                "Sermon**: a cone, a Word, and **10 sec** of instant Flamestrikes and Words burning twice as fast.",
+                "grow. **Dragon's Breath** becomes the **Inferno Sermon**: a cone, a Word, and **10 sec** of instant "
+                'Flamestrikes and Words burning twice as fast.',
         'slots': ['Word', 'Eruption', 'Sermon'],
         'asks': ['What your Words do', 'How they erupt', 'What the Sermon does'],
         'texts': [
@@ -3700,17 +3692,19 @@ BUILT.update({
             'An erupting Word sets off another Word within 10 yards of it once more, for half.',
             'Eruptions deal 30% more damage.',
             "Blast Wave's cooldown is 30% shorter.",
-            'An eruption plants your Living Bomb on the healthiest enemy in the Word without one.',
+            'An eruption brands the healthiest enemy in the Word: it burns for 50% of the eruption over 6 sec. A new '
+            'brand refreshes the old one rather than stacking.',
             'An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every enemy '
             'within 4 yards.',
             'The Inferno Sermon lasts 15 sec instead of 10.',
             "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec.",
-            'During the Sermon, each Living Bomb that explodes lays a small Word under it (5 yards, 6 sec).',
+            'During the Sermon, each enemy that dies in one of your Words lays a small Word under it (5 yards, 6 '
+            'sec) that does not count toward your limit.',
             'As the Sermon ends, every Word erupts twice.',
             'The Inferno Sermon makes Blast Wave ready again.',
         ],
-        'abilities': ['Wider', 'Last Words', 'Four', 'Searing', 'Kindled', 'Chain', 'Molten', 'Echo', 'Litany',
-                      'Pillar', 'Longer', 'Tongue', 'Brimstone', 'Final Word', 'Ash'],
+        'abilities': ['Wider', 'Last Words', 'Four', 'Searing', 'Kindled', 'Chain', 'Molten', 'Echo', 'Brand',
+                      'Pillar', 'Longer', 'Tongue', 'Ashen', 'Final Word', 'Ash'],
         'icons': [],
     },
 })

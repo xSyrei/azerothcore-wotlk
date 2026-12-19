@@ -1,6 +1,6 @@
 """Rune of the Flame Speaker (85), ranged spell damage, the Fire AoE rune (.agents/plans/phoenix-flame-speaker):
-src/runes.cpp LayWord, Erupt, SpeakWords, SpeakerFlamestrike, SpeakerBomb, InfernoSermon, EndSermon, WordBurn,
-PillarTick, SpeakerTick; spell scripts spell_titan_rune_speaker_word, spell_titan_rune_speaker_bomb and
+src/runes.cpp LayWord, Erupt, SpeakWords, SpeakerFlamestrike, SearingBrand, AshenLitany, InfernoSermon, EndSermon,
+WordBurn, PillarTick, BrandTick, SpeakerTick; spell scripts spell_titan_rune_speaker_word and
 spell_titan_rune_inferno_sermon. Constants at the SpeakerModifier enum.
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
@@ -15,20 +15,19 @@ The rune:
   of Fire spell power to every enemy in it (a rune strike that cannot crit).
 - Blast Wave speaks them: every Word within 30 yards erupts (60% of spell power to every enemy in it) and grows 2
   yards (3 times at most).
-- Living Bomb: an explosion inside a Word plants a fresh Living Bomb on another enemy within 10 yards without one
-  (6 at most).
 - The Inferno Sermon: a cone (100% of spell power to every enemy in it), a Word under them; for 10 sec Flamestrike
   is instant and the Words burn twice as fast.
 
 The rotation: Sermon on cooldown; Blast Wave on cooldown once a Word is down; Fire Blast on cooldown; Living Bomb
-on its target when it has none; Flamestrike while fewer Words than the most are down or the oldest has under 3
-sec left (in the Sermon: always, it is instant); Fireball the filler (Flamestrike as a filler would cost far more
+(the kit's, no part of the rune) on its target when it has none; Flamestrike while fewer Words than the most are
+down or the oldest has under 3 sec left (in the Sermon: always, it is instant); Fireball the filler (Flamestrike as a filler would cost far more
 mana than a Hero has). Without the rune, in a pack: Flamestrike kept
 burning, Blast Wave and Dragon's Breath on cooldown.
 
 Approximations: expected values. The pack: 5 enemies close together, every one in each Word, cone and eruption
-(Wide Words and the Words' growth add reach the sim does not need); a small Word (Fire and Brimstone's) and a
-pillar find 3. Living Bomb's spread: each bomb's explosion plants one on an enemy without one while a Word is down.
+(Wide Words and the Words' growth add reach the sim does not need); a small Word (Ashen Litany's) and a pillar
+find 3. Ashen Litany: in a pack the enemies die one by one, evenly over the fight, each in a Word; the brand always
+on the same enemy (the healthiest).
 """
 
 import data as D
@@ -37,8 +36,8 @@ from runes._batch_d_caster import RuneDot, core, flamestrike, periodic, power, r
 RUNE, NAME, ROLE, PROFILE = 85, 'Flame Speaker', 'damage', 'healer'
 SLOTS = [
     ['Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'],
-    ['Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Bomb Litany', 'Pillar of Flame'],
-    ['Long Sermon', 'Dragon Tongue', 'Fire and Brimstone', 'Final Word', 'Sermon of Ash'],
+    ['Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Searing Brand', 'Pillar of Flame'],
+    ['Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Sermon of Ash'],
 ]
 
 # ---- the core (runes.cpp, the Flame Speaker's tuning) --------------------------------------------------------------
@@ -50,6 +49,7 @@ LAST_WORDS_SHARE, FOURTH_WORDS_MOST, KINDLED_PER_SECOND, KINDLED_MOST = 0.5, 4, 
 CHAIN_SHARE, MOLTEN_MORE, ECHOING_CUT, PILLAR_S, PILLAR_POWER = 0.5, 1.3, 0.3, 3, 0.1
 LONG_SERMON_S, DRAGON_TONGUE_SHARE, DRAGON_TONGUE_S, SMALL_WORD_S, SMALL_WORDS_MOST = 15.0, 0.6, 6, 6.0, 6
 SMALL_FINDS = 3
+BRAND_SHARE, BRAND_S = 0.5, 6
 
 FIREBALL, FIRE_BLAST, FLAMESTRIKE = D.rank_at(133), D.rank_at(2136), D.rank_at(2120)
 BLAST_WAVE, DRAGONS_BREATH, LIVING_BOMB = D.rank_at(11113), D.rank_at(31661), D.rank_at(44457)
@@ -73,6 +73,7 @@ def play(sim, picks):
     sermon_s = LONG_SERMON_S if pick(2, 'Long Sermon') else SERMON_S
     st.update(words=[], sermon_until=0.0, bombs=[0.0] * n, fs=0.0)
     tongue = RuneDot(sim, 'Dragon Tongue', 'fire', can_crit=False)
+    brand = RuneDot(sim, 'Searing Brand', 'fire', can_crit=False)
 
     def sermon():
         return st['sermon_until'] > sim.t + 1e-9
@@ -115,11 +116,10 @@ def play(sim, picks):
                                             targets=min(n, SMALL_FINDS), can_crit=False))
 
     def erupt(word, share):
-        rune(sim, 'Eruption', sp * ERUPT_POWER * share * erupt_more, 'fire', targets=finds(word))
-        if pick(1, 'Bomb Litany'):
-            for i in range(finds(word)):
-                if plant(i):
-                    break
+        hit = sp * ERUPT_POWER * share * erupt_more
+        rune(sim, 'Eruption', hit, 'fire', targets=finds(word))
+        if pick(1, 'Searing Brand'):
+            brand.set('A', hit * BRAND_SHARE / BRAND_S, BRAND_S)
         if pick(1, 'Pillar of Flame'):
             pillar(sim)
 
@@ -151,15 +151,11 @@ def play(sim, picks):
     def explode(sim, i):
         blast = power(sim, D.effect(44461, 0), D.coefficient(44461))
         core(sim, 'Living Bomb (blast)', blast, 'fire', targets=n)
-        if not rune_on:
-            return
-        if sermon() and pick(2, 'Fire and Brimstone'):
+
+    # ---- Ashen Litany: an enemy dying in a Word in the Sermon lays a small one --------------------------------------
+    def dies(sim):
+        if sermon() and words():
             lay_word(True)
-        if not words():
-            return
-        for j in range(n):
-            if j != i and plant(j):
-                return
 
     # ---- the Sermon --------------------------------------------------------------------------------------------------
     def inferno_sermon(sim):
@@ -232,4 +228,7 @@ def play(sim, picks):
 
     if rune_on:
         sim.at(STEP_S, step)
+    if pick(2, 'Ashen Litany') and pack:
+        for k in range(1, n + 1):
+            sim.at(sim.duration * k / (n + 1), dies)
     sim.run(rotation)
