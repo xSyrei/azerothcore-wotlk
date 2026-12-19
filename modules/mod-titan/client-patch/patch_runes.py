@@ -2102,9 +2102,9 @@ EXTENDED_MODIFIERS = [
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
-    (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"),
-                        ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Chain of Grace'),
-                        ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Renewed Oath', 'Searing Vow')]),
+    (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
+                        ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
+                        ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Spread', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
@@ -2382,7 +2382,9 @@ SPELLS += [
     # The Dawnbound Crusader.
     harmful(93290, 'Dawn Mark', 'Spell_Holy_SearingLight', 'Marked by the dawn.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
-    strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),   # retired
+    harmful(96004, 'Sunfire', 'Spell_Fire_FlameShock', 'Fire damage every second.', DURATION_6S,
+            {**aura(AURA_PERIODIC_DAMAGE, 0, 0), 'Amplitude': 1000}, FIRE),
     strike(93292, 'Dawnfire', 'Spell_Holy_SearingLight', HOLY),
     {**shown(93293, 'Dawn Afterimage', 'Spell_Holy_SearingLight', 'Your next Dawn Echo goes off again.',
              DURATION_6S, key='DawnAfterimage'), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},

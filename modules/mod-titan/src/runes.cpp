@@ -292,7 +292,8 @@ namespace
         SPELL_RADIANT_WARD              = 90900,
         SPELL_DAWN_MODIFIER_FIRST       = 93275,    // + slot * 5 + choice (90910-90918 retired)
         SPELL_DAWN_MARK                 = 93290,    // Judgment's mark
-        SPELL_CRUSADERS_FLAME           = 93291,
+        SPELL_CRUSADERS_FLAME           = 93291,    // retired (Crusader's Flame's Fire hit)
+        SPELL_SUNFIRE                   = 96004,    // Sunfire: the mark's burn, 6 sec
         SPELL_DAWNFIRE                  = 93292,    // Frostfire Dawn's id, its strike Holy now
         SPELL_DAWN_AFTERIMAGE           = 93293,    // Steadfast, on the vowed ally
         SPELL_BEACON_OF_LIGHT           = 53563,
@@ -1694,9 +1695,9 @@ namespace
     // Frostfire Dawn's place, its picks reset).
     enum DawnModifier : uint8
     {
-        MOD_MERCY, MOD_RETRIBUTION, MOD_COMMUNION, MOD_EARTHEN_OATH, MOD_CRUSADERS_FLAME,
-        MOD_DAWNWAVE, MOD_SUNBURST, MOD_SACRED_GROUND, MOD_DAWNFIRE, MOD_CHAIN_OF_GRACE,
-        MOD_STEADFAST, MOD_PASSING_THE_TORCH, MOD_SHARED_PILGRIMAGE, MOD_RENEWED_OATH, MOD_SEARING_VOW,
+        MOD_MERCY, MOD_RETRIBUTION, MOD_COMMUNION, MOD_AEGIS, MOD_SUNFIRE,
+        MOD_DAWNWAVE, MOD_SUNBURST, MOD_SACRED_GROUND, MOD_DAWNFIRE, MOD_REAFFIRMATION,
+        MOD_STEADFAST, MOD_PASSING_THE_TORCH, MOD_SHARED_PILGRIMAGE, MOD_LASTING_DAWN, MOD_SEARING_VOW,
     };
 
     // The Dawnbound Crusader's tuning (its Extended Options, a redesign; the rework: every echo heals and strikes):
@@ -1710,20 +1711,19 @@ namespace
     constexpr int32 DAWN_MARK_MS = 10000;
     constexpr uint32 DAWN_EVERY_MS = 3000;
     // Its options: Mercy (heals 155%), Retribution (strikes 100%, heals 105%), Communion (by turns a 155% heal with
-    // the 15% strike, then a 90% heal with a 100% strike), Earthen Oath (their Earth Shield on the vow: heals 140%
-    // and shields the vow for 25%, 4 sec), Crusader's Flame (strikes 80%, their Flame Shock on it 50% as Fire too;
-    // heals 105%); Dawnwave (from the vow toward the marked enemy: up to 3 on the way, 70% each, allies healed and
+    // the 15% strike, then a 90% heal with a 100% strike), Aegis (heals 120% and shields the vow for 25%, 4 sec),
+    // Sunfire (strikes 80%, each strike burning the mark for 50% as Fire over 6 sec; heals 105%); Dawnwave (from the vow toward the marked enemy: up to 3 on the way, 70% each, allies healed and
     // enemies struck), Sunburst (2 more allies near the vow, 25% each), Sacred Ground (4 yards at the vow, 4 sec: one
     // injured ally healed for 10% a second), Dawnfire (the strike 50% more, and the most injured ally near the vow
-    // healed for what that dealt), Chain of Grace (Chain Heal on the vow: the next echo one more ally for 40%, 6
-    // sec); Steadfast (Holy Shock: the vow's afterimage, 6 sec: their next echo again at 30%), Passing the Torch (a
-    // new vow healed for 30%), Shared Pilgrimage (the Hero or the vow 8 yards on: the next echo one more for 40%),
-    // Renewed Oath (every echo with their Renew on the vow: 2 sec longer, 6 sec an application), Searing
-    // Vow (Lava Lash on the marked enemy sends an echo).
+    // healed for what that dealt), Reaffirmation (Dawn Vow again on the vowed ally: the next echo one more ally for
+    // 40%, 6 sec); Steadfast (Holy Shock: the vow's afterimage, 6 sec: their next echo again at 30%), Passing the
+    // Torch (a new vow healed for 30%), Shared Pilgrimage (the Hero or the vow 8 yards on: the next echo one more for
+    // 40%), Lasting Dawn (every echo striking the mark: its Dawn Mark 2 sec longer, 6 sec a mark), Searing Vow (the
+    // first Judgment, Crusader Strike or Holy Shock on an unmarked enemy echoes past the 3 sec, 6 sec apart).
     constexpr float MERCY_POWER = 1.55f, RETRIBUTION_POWER = 1.0f, RETRIBUTION_HEAL = 1.05f, COMMUNION_HEAL = 1.55f;
-    constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, EARTHEN_OATH_POWER = 1.4f;
-    constexpr float EARTHEN_OATH_WARD = 0.25f;
-    constexpr float CRUSADERS_FLAME_POWER = 0.8f, CRUSADERS_FIRE_POWER = 0.5f, FLAME_HEAL = 1.05f;
+    constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, DAWN_AEGIS_POWER = 1.2f;
+    constexpr float DAWN_AEGIS_WARD = 0.25f;
+    constexpr float SUNFIRE_POWER = 0.8f, SUNFIRE_BURN = 0.5f, SUNFIRE_HEAL = 1.05f;
     constexpr float DAWNWAVE_SHARE = 0.7f, DAWNWAVE_HALF_WIDTH = 3.0f, SUNBURST_SHARE = 0.25f;
     constexpr float SACRED_RADIUS = 4.0f, SACRED_POWER = 0.1f, DAWNFIRE_MORE = 0.5f, DAWNFIRE_SHARE = 1.0f;
     constexpr float DAWN_GRACE_SHARE = 0.4f, STEADFAST_SHARE = 0.3f, TORCH_POWER = 0.3f;
@@ -1732,8 +1732,9 @@ namespace
     // list (tripled), so it is stored as a third.
     constexpr float DAWNFIRE_DEALT = 2.0f;
     constexpr std::size_t DAWNWAVE_TARGETS = UNCAPPED, DAWNWAVE_ALLIES = 3, SUNBURST_TARGETS = 2;
-    constexpr int32 EARTHEN_OATH_MS = 4000, AFTERIMAGE_MS = 6000, OATH_MS = 2000, OATH_MOST_MS = 6000;
-    constexpr uint32 SACRED_MS = 4000, DAWN_CHARGE_MS = 6000;
+    constexpr int32 DAWN_AEGIS_MS = 4000, AFTERIMAGE_MS = 6000, LASTING_DAWN_MS = 2000, LASTING_DAWN_MOST_MS = 6000;
+    constexpr int32 SUNFIRE_MS = 6000;
+    constexpr uint32 SACRED_MS = 4000, DAWN_CHARGE_MS = 6000, SEARING_VOW_EVERY_MS = 6000;
 
     // The Hungering Rift's modifiers: slot (0 Maw, 1 Anchor, 2 Appetite) x 5 + choice.
     enum RiftModifier : uint8
@@ -5011,12 +5012,7 @@ namespace
         if (rune == RUNE_DAWNBOUND_CRUSADER)
             switch (modifier)
             {
-                case MOD_EARTHEN_OATH: return { { SPELL_EARTH_SHIELD } };
-                case MOD_CRUSADERS_FLAME: return { { SPELL_FLAME_SHOCK } };
-                case MOD_CHAIN_OF_GRACE: return { { SPELL_CHAIN_HEAL } };
                 case MOD_STEADFAST: return { { SPELL_HOLY_SHOCK } };
-                case MOD_RENEWED_OATH: return { { SPELL_RENEW } };
-                case MOD_SEARING_VOW: return { { SPELL_LAVA_LASH } };
                 default: break;
             }
         if (rune == RUNE_HOLLOW_CONGREGATION && modifier == MOD_DISSONANCE)
@@ -5581,7 +5577,7 @@ namespace
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
         ObjectGuid Vow, DawnMark;
-        uint32 DawnEchoAt = 0, GraceUntil = 0;
+        uint32 DawnEchoAt = 0, GraceUntil = 0, SearingVowAt = 0;
         bool CommunionStrike = false, PilgrimCharge = false;
         Position PilgrimHero, PilgrimVow;
         Position SacredAt;                          // Sacred Ground's patch (SacredUntil 0: none)
@@ -7919,10 +7915,13 @@ namespace
         return vow;
     }
 
-    // Dawn Vow on the ally (or the Hero): the last vow let go; Passing the Torch.
+    // Dawn Vow on the ally (or the Hero): the last vow let go; Passing the Torch; Reaffirmation (the vowed ally
+    // again: the next echo within 6 sec one more ally).
     void SwearVow(Player* player, Unit* ally)
     {
         State& state = StateOf(player);
+        if (VowOf(player) == ally && state.Vow == ally->GetGUID() && HasDawnMarker(player, MOD_REAFFIRMATION))
+            state.GraceUntil = Now() + DAWN_CHARGE_MS;
         if (Unit* old = state.Vow ? ObjectAccessor::GetUnit(*player, state.Vow) : nullptr)
             old->RemoveAurasDueToSpell(SPELL_DAWN_VOWED, player->GetGUID());
         bool moved = state.Vow != ally->GetGUID();
@@ -7949,7 +7948,8 @@ namespace
         return Valid(player, mark) && mark->GetAura(SPELL_DAWN_MARK, player->GetGUID()) ? mark : nullptr;
     }
 
-    // One echo's touch on a unit from the vow: a heal, or a strike (Crusader's Flame: Fire too on their Flame Shock).
+    // One echo's touch on a unit from the vow: a heal, or a strike (Sunfire: the marked enemy burns for 50% as Fire
+    // over 6 sec; Lasting Dawn: its Dawn Mark 2 sec longer).
     void DawnTouch(Player* player, Unit* from, Unit* unit, float amount, bool heal)
     {
         ObjectGuid me = player->GetGUID();
@@ -7960,9 +7960,17 @@ namespace
             return;
         }
         Strike(player, unit, SPELL_DAWN_ECHO_DAMAGE, amount * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY));
-        if (HasDawnMarker(player, MOD_CRUSADERS_FLAME) && unit->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-            Strike(player, unit, SPELL_CRUSADERS_FLAME, DawnPower(player) * CRUSADERS_FIRE_POWER
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
+        if (unit != DawnMarked(player))
+            return;
+        if (HasDawnMarker(player, MOD_SUNFIRE))
+        {
+            int32 tick = std::max<int32>(1, int32(DawnPower(player) * SUNFIRE_BURN
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE) / float(SUNFIRE_MS / 1000)));
+            Lasting(player, unit, SPELL_SUNFIRE, SUNFIRE_MS, &tick);
+        }
+        if (HasDawnMarker(player, MOD_LASTING_DAWN))
+            if (Aura* mark = unit->GetAura(SPELL_DAWN_MARK, me))
+                ExtendAura(mark, LASTING_DAWN_MS, LASTING_DAWN_MOST_MS);
     }
 
     // A Dawn Echo from the vow (scale: Steadfast's again): it heals the most injured ally within 10 yards of the vow
@@ -7986,18 +7994,18 @@ namespace
             healPart = striking ? COMMUNION_LOW : COMMUNION_HEAL;
             strikePart = striking ? COMMUNION_STRIKE : DAWN_STRIKE;
         }
-        else if (HasDawnMarker(player, MOD_EARTHEN_OATH) && vow->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, me))
+        else if (HasDawnMarker(player, MOD_AEGIS))
         {
-            healPart = EARTHEN_OATH_POWER;
-            Ward(player, vow, SPELL_RADIANT_WARD, power * EARTHEN_OATH_WARD);
+            healPart = DAWN_AEGIS_POWER;
+            Ward(player, vow, SPELL_RADIANT_WARD, power * DAWN_AEGIS_WARD);
             if (Aura* ward = vow->GetAura(SPELL_RADIANT_WARD, me))
             {
-                ward->SetMaxDuration(EARTHEN_OATH_MS);
-                ward->SetDuration(EARTHEN_OATH_MS);
+                ward->SetMaxDuration(DAWN_AEGIS_MS);
+                ward->SetDuration(DAWN_AEGIS_MS);
             }
         }
-        else if (HasDawnMarker(player, MOD_CRUSADERS_FLAME))
-            healPart = FLAME_HEAL, strikePart = CRUSADERS_FLAME_POWER;
+        else if (HasDawnMarker(player, MOD_SUNFIRE))
+            healPart = SUNFIRE_HEAL, strikePart = SUNFIRE_POWER;
         float heal = power * healPart, strike = power * strikePart;
         Unit* mark = DawnMarked(player);
         if (mark && !mark->IsWithinDistInMap(vow, DAWN_STRIKE_REACH))
@@ -8052,7 +8060,7 @@ namespace
         }
         if (dealt > 0.0f && !allies.empty())
             Mend(player, allies.front(), SPELL_DAWN_ECHO_HEAL, dealt * DAWNFIRE_SHARE * RUNE_THIRD);
-        // One more healed (Sunburst, Chain of Grace, Shared Pilgrimage): the next injured ally near the vow; none
+        // One more healed (Sunburst, Reaffirmation, Shared Pilgrimage): the next injured ally near the vow; none
         // left, the most injured again (the vow if no one is hurt), so the share is never lost.
         std::size_t next = healed;
         auto more = [&](float part)
@@ -8088,9 +8096,6 @@ namespace
             state.SacredTimer = 0;
             PlaceDecals(player, SPELL_SACRED_GROUND, { state.SacredAt });
         }
-        if (HasDawnMarker(player, MOD_RENEWED_OATH))
-            if (Aura* renew = OwnRenew(vow, me))
-                ExtendAura(renew, OATH_MS, OATH_MOST_MS);
         if (scale >= 1.0f && vow->GetAura(SPELL_DAWN_AFTERIMAGE, me))
         {
             vow->RemoveAurasDueToSpell(SPELL_DAWN_AFTERIMAGE, me);
@@ -8098,19 +8103,19 @@ namespace
         }
     }
 
-    // Judgment, Crusader Strike on the marked enemy, Holy Shock, Searing Vow's Lava Lash: an echo (3 sec apart).
-    void SendEcho(Player* player)
+    // Judgment, Crusader Strike, Holy Shock: an echo (3 sec apart; searing: Searing Vow's, past them).
+    void SendEcho(Player* player, bool searing = false)
     {
         State& state = StateOf(player);
-        if (!Ready(state.DawnEchoAt, DAWN_EVERY_MS))
+        if (!searing && !Ready(state.DawnEchoAt, DAWN_EVERY_MS))
             return;
         state.DawnEchoAt = Now();
         DawnEcho(player, 1.0f);
     }
 
     // The Dawnbound Crusader's other abilities (the Hero's own): Judgment, Crusader Strike and Holy Shock on an enemy
-    // mark it, and each echoes (Holy Shock then leaves Steadfast's afterimage for the next one); Lava Lash on the mark
-    // (Searing Vow) echoes; Chain Heal on the vow (Chain of Grace).
+    // mark it, and each echoes (Holy Shock then leaves Steadfast's afterimage for the next one). Searing Vow: the
+    // first of them on an enemy without the Hero's Dawn Mark echoes past the 3 sec (6 sec apart).
     void DawnAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -8118,26 +8123,28 @@ namespace
         bool judgment = firstRank == SPELL_JUDGEMENT_OF_LIGHT || firstRank == SPELL_JUDGEMENT_OF_WISDOM
             || firstRank == SPELL_JUDGEMENT_OF_JUSTICE;
         bool marking = judgment || firstRank == SPELL_CRUSADER_STRIKE || firstRank == SPELL_HOLY_SHOCK;
+        bool searing = false;
         if (marking && Valid(player, target))
         {
+            if (!target->GetAura(SPELL_DAWN_MARK, me) && HasDawnMarker(player, MOD_SEARING_VOW)
+                && Ready(state.SearingVowAt, SEARING_VOW_EVERY_MS))
+            {
+                state.SearingVowAt = Now();
+                searing = true;
+            }
             if (Unit* old = DawnMarked(player); old && old != target)
                 old->RemoveAurasDueToSpell(SPELL_DAWN_MARK, me);
             state.DawnMark = target->GetGUID();
             Lasting(player, target, SPELL_DAWN_MARK, DAWN_MARK_MS);
         }
-        Unit* mark = DawnMarked(player);
         if (judgment || firstRank == SPELL_CRUSADER_STRIKE)
-            SendEcho(player);
+            SendEcho(player, searing);
         else if (firstRank == SPELL_HOLY_SHOCK)
         {
-            SendEcho(player);
+            SendEcho(player, searing);
             if (HasDawnMarker(player, MOD_STEADFAST))
                 Lasting(player, VowOf(player), SPELL_DAWN_AFTERIMAGE, AFTERIMAGE_MS);
         }
-        else if (firstRank == SPELL_LAVA_LASH && target == mark && HasDawnMarker(player, MOD_SEARING_VOW))
-            SendEcho(player);
-        else if (firstRank == SPELL_CHAIN_HEAL && target == VowOf(player) && HasDawnMarker(player, MOD_CHAIN_OF_GRACE))
-            state.GraceUntil = Now() + DAWN_CHARGE_MS;
     }
 
     // Sacred Ground's ticks (one injured ally in it a second); Shared Pilgrimage's 8 yards.
@@ -28608,9 +28615,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
             && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
             ConduitHit(player, target, first, HitDamage(this), HitCrit(GetSpell(), target));
-        if ((first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
-            && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
-            DawnAbility(player, target, first);
         bool hostile = player->IsValidAttackTarget(target);
         if (first == SPELL_HORN_OF_WINTER && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
             NorthHorn(player);

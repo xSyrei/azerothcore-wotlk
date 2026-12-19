@@ -616,18 +616,18 @@ EmberforgeRunesArt = {
                 "Heal",
                 "Strike",
                 "Both",
-                "Earth Shield",
-                "Flame Shock",
+                "Aegis",
+                "Sunfire",
                 "Path",
                 "2 more",
                 "Ground",
                 "Dawnfire",
-                "Chain Heal",
+                "Vow again",
                 "Holy Shock",
                 "Vow",
                 "8 yards",
-                "Renew",
-                "Lava Lash",
+                "Longer mark",
+                "First strike",
             },
             texts = {
                 "The echo heals for 465% of your power instead of 420%. Its strike " ..
@@ -636,11 +636,12 @@ EmberforgeRunesArt = {
                         "15%, and heals for 315% instead of 420%.",
                 "Echoes take turns: one heals for 465% of your power and strikes for " ..
                         "15%, the next heals for 270% and strikes for 100%.",
-                "While your Earth Shield is on your vowed ally, each echo also shields " ..
-                        "them for 75% of your power for 4 sec. The heal stays at 420%.",
+                "Each echo also shields your vowed ally for 75% of your power for 4 " ..
+                        "sec, and heals for 360% of your power instead of 420%. Its strike " ..
+                        "stays at 15%.",
                 "The echo strikes your marked enemy for 80% of your power and heals for " ..
-                        "315%. If your Flame Shock is on that enemy, it also deals 50% of your " ..
-                        "power as Fire damage.",
+                        "315%. Each strike also burns the marked enemy for 50% of your power as " ..
+                        "Fire damage over 6 sec.",
                 "The echo runs in a line from your vowed ally to your marked enemy, " ..
                         "healing up to 3 allies and striking every enemy along it for 70% each. " ..
                         "A lone marked enemy takes the full strike.",
@@ -652,8 +653,8 @@ EmberforgeRunesArt = {
                 "The echo's strike deals 50% more as an extra Dawnfire hit, and the " ..
                         "most injured ally near your vow is healed for what that extra hit " ..
                         "dealt.",
-                "Chain Heal on your vowed ally makes your next echo within 6 sec heal " ..
-                        "one more ally for 40% of its heal.",
+                "Casting Dawn Vow again on the ally already vowed makes your next echo " ..
+                        "within 6 sec heal one more ally for 40% of its heal.",
                 "Holy Shock leaves an afterimage on your vowed ally for 6 sec: the next " ..
                         "echo after it goes off a second time at 30% strength.",
                 "Moving your Dawn Vow to a different ally heals them for 90% of your " ..
@@ -661,10 +662,11 @@ EmberforgeRunesArt = {
                 "Once you or your vowed ally have moved 8 yards since the last echo, " ..
                         "the next echo heals one more ally for 40% of its heal (the most " ..
                         "injured again if no one else is hurt).",
-                "Every echo while your Renew is on your vowed ally makes that Renew " ..
-                        "last 2 sec longer (up to 6 sec more per Renew).",
-                "Lava Lash on your marked enemy also sends an echo (still at most once " ..
-                        "every 3 sec).",
+                "Every echo that strikes your marked enemy makes its Dawn Mark last 2 " ..
+                        "sec longer (up to 6 sec more per mark).",
+                "The first Judgment, Crusader Strike or Holy Shock on an enemy without " ..
+                        "your Dawn Mark sends an echo even within the 3 sec limit, once every 6 " ..
+                        "sec.",
             },
             slots = {
                 "Doctrine",
