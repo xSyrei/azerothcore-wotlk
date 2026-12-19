@@ -2098,8 +2098,8 @@ EXTENDED_MODIFIERS = [
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
                          ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
-    (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
-                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
+    (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
+                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Chain of Grace'),
@@ -2435,14 +2435,17 @@ SPELLS += [
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
          'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot. Arcane Shot loads 3 arrows, a '
          'critical Steady Shot 2, and each Aimed Shot an empowered one. Trueshot replaces Rapid Fire and looses '
-         'every loaded arrow at your target in a quick volley.',
+         'every loaded arrow at your target in a quick volley and leaves Exposed Target on it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
-            'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
+            'Your next Arcane Shot here deals more damage and loads an arrow more.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0),
             PHYSICAL),
     strike(93379, 'Trueshot', TRUESHOT_ICON, PHYSICAL),
-    strike(93380, 'Silenced Payload', 'Ability_TheBlackArrow', ARCANE),
-    strike(93381, 'Venom Arrow', 'Ability_Hunter_Quickshot', NATURE),
+    strike(93380, 'Charged Payload', 'Ability_TheBlackArrow', ARCANE),
+    # Splintering Arrow (93381, once Venom Arrow): a share of an arrow that already rolled its crit (never again).
+    {**(_splinter := strike(93381, 'Splintering Arrow', 'Ability_Hunter_Quickshot', PHYSICAL)),
+     'set': {**_splinter['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}},
     # The shot itself (93382, once Concussive Pierce): Arcane Shot's copy, a ranged attack (the Hero's ranged crit,
     # armor applies; its amount the script's), Aimed Shot's arrow. It is Aimed Shot (its family), so the Hero's
     # talents for Aimed Shot raise it (Barrage, Improved Barrage, Marked for Death, Piercing Shots...), and their

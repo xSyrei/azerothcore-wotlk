@@ -2364,8 +2364,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Hunter, Marksmanship)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Trueshot",
-      keywords = "hunter marksmanship aimed shot trueshot aim arrows volley rapid fire hunters mark arcane shot " ..
-          "chimera shot silencing shot serpent sting steady shot execute single target",
+      keywords = "hunter marksmanship aimed shot trueshot aim arrows volley rapid fire arcane shot exposed target " ..
+          "steady shot splinter execute single target",
       slots = { "Shot", "Arrows", "Volley" },
       builtFrom = "Steady Shot and Arcane Shot (Aim, arrows); Aimed Shot (empowered arrows)",
       spentWith = "Trueshot (in Rapid Fire's place)",
@@ -2377,9 +2377,9 @@ EmberforgeRunesCatalog = {
           "weakest. Trueshot takes Rapid Fire's place: instant, with a 20 sec cooldown, it looses every " ..
           "loaded arrow at your target, 0.2 sec apart (with none loaded, one arrow). Each arrow deals 50% of your " ..
           "ranged weapon damage plus 35% of your ranged attack power, times its strength, as Physical damage (it " ..
-          "can critically strike; armor reduces it). On your Hunter's Mark target Trueshot leaves Exposed Target " ..
-          "for 6 sec: your next Arcane Shot or Chimera Shot on it deals 20% more. Silencing Shot makes your next " ..
-          "Trueshot within 8 sec also deal 30% of your ranged attack power as Arcane damage.",
+          "can critically strike; armor reduces it). Trueshot leaves Exposed Target on its target for 6 sec: your " ..
+          "next Arcane Shot on it deals 20% more and loads 1 more arrow. An Aimed Shot that uses 5 Aim charges " ..
+          "your next Trueshot within 8 sec: it also deals 30% of your ranged attack power as Arcane damage.",
       loop = "Arcane Shot on cooldown and Steady Shot for Aim and arrows; Aimed Shot on cooldown for an empowered " ..
           "arrow; Trueshot when it is ready.",
       mods = {
@@ -2392,18 +2392,18 @@ EmberforgeRunesCatalog = {
               "Aimed Shot, without spending it." },
         { name = "Rapid Reload",
           text = "Steady Shot takes 2 sec off Aimed Shot's cooldown instead of 1." },
-        { name = "Arcane Infusion",
-          text = "Silencing Shot also gives you 3 Aim." },
+        { name = "Overflowing Aim",
+          text = "Each Aim you would gain past your limit loads an arrow of strength 1 instead, once every 2 sec." },
         { name = "Perfect Shot",
           text = "Trueshot's arrows deal 25% more." },
         { name = "Marked Weakness",
-          text = "Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on that enemy, and each deals " ..
-              "60% more instead of 20%." },
+          text = "Exposed Target lasts for your next 2 Arcane Shots on that enemy, and each deals 60% more instead " ..
+              "of 20%." },
         { name = "Arcane Arrow",
-          text = "Silencing Shot's extra Arcane damage is 110% of your ranged attack power instead of 30%." },
-        { name = "Venom Arrow",
-          text = "Each Trueshot arrow on your Serpent Sting target also deals 10% of your ranged attack power as " ..
-              "Nature damage." },
+          text = "A charged Trueshot's extra Arcane damage is 110% of your ranged attack power instead of 30%." },
+        { name = "Splintering Arrow",
+          text = "Each Trueshot arrow that critically strikes splinters, dealing 30% of its damage to up to 2 other " ..
+              "enemies within 8 yards of your target." },
         { name = "Full Quiver",
           text = "You can load up to 7 arrows instead of 5." },
         { name = "Deadeye",
@@ -2424,8 +2424,8 @@ EmberforgeRunesCatalog = {
           text = "Heavily aimed arrows, a volley that hits harder and crits more with each arrow." },
         { name = "The Quickdraw", mods = { "Snap Shot", "Full Quiver", "Quick Recovery" },
           text = "Every quick arrow carries your Aim: a deep quiver, and Aimed Shot ready again after every volley." },
-        { name = "The Arcane Marksman", mods = { "Arcane Infusion", "Arcane Arrow", "Follow-Up Shot" },
-          text = "Silencing Shot before Trueshot for Aim and a big Arcane blast, then a hard Arcane Shot." },
+        { name = "The Arcane Marksman", mods = { "Overflowing Aim", "Arcane Arrow", "Follow-Up Shot" },
+          text = "A full-Aim Aimed Shot before Trueshot for a big Arcane blast, then a hard Arcane Shot." },
       },
     },
     { id = 89,
