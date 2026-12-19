@@ -2516,8 +2516,8 @@ EmberforgeRunesCatalog = {
           "Heal or Greater Heal releases every Echo you have within 40 yards: each Echoed ally is healed again for " ..
           "45% of that heal, and the Echo is gone. Each Echo released gives you a Benediction (30 sec, up to 5). " ..
           "With 5, your next of those heals also sets off a Crimson Burst, using all 5: up to 5 injured allies " ..
-          "within 15 yards of its target are healed for 120% of it. Holy Shock on an enemy places an Echo on the most " ..
-          "injured ally within 15 yards of you.",
+          "within 15 yards of its target are healed for 120% of it. Holy Shock on an enemy places an Echo on the " ..
+          "most injured ally within 15 yards of you.",
       loop = "Echo up to 4 allies with your instants, then one big heal releases them; at 5 Benediction, a Crimson " ..
           "Burst.",
       mods = {
@@ -2581,7 +2581,7 @@ EmberforgeRunesCatalog = {
       roles = { "HEALER" },
       icon = "Ability_Rune_Evergrove",
       keywords = "druid restoration healer rejuvenation stack stacking smart heal over time hot swiftmend " ..
-          "wild growth lifebloom nourish tranquility innervate thorns heartwood evergreen grove",
+          "seeking heartwood evergreen seed drift blooming ground verdant surge grove",
       slots = { "Grove", "Seeking", "Bloom" },
       builtFrom = "Rejuvenation (stacking)",
       spentWith = "Swiftmend",
@@ -2592,8 +2592,8 @@ EmberforgeRunesCatalog = {
           "the injured: cast on an ally at 90% health or more, the new stack goes instead to the most injured ally " ..
           "within 30 yards of them who has fewer than 3; cast on a full stack, it renews that stack and also adds a " ..
           "stack to that ally. Swiftmend heals 20% more for each extra Rejuvenation on its target, and the extra " ..
-          "ones stay (your own Rejuvenation is used up as usual). Wild Growth adds a stack to up to 2 of the allies " ..
-          "it heals who have your Rejuvenation.",
+          "ones stay (your own Rejuvenation is used up as usual). Swiftmend also sends a stack seeking: it adds " ..
+          "one to the most injured ally within 15 yards of its target who has your Rejuvenation and fewer than 3.",
       loop = "Stack Rejuvenation on whoever takes the hits, let it seek the injured, Swiftmend a full stack.",
       mods = {
         { name = "Deep Roots",
@@ -2602,21 +2602,20 @@ EmberforgeRunesCatalog = {
           text = "Rejuvenation stacks up to 4 times instead of 3 (a Fourth Rejuvenation)." },
         { name = "Heartwood",
           text = "Your own Rejuvenation heals 25% more for each extra Rejuvenation on its ally." },
-        { name = "Nourishing Grove",
-          text = "Nourish heals 8% more for each of your Rejuvenations on its target, and on a full stack it renews " ..
-              "them all, your own too." },
-        { name = "Thorned Grove",
-          text = "Extra Rejuvenations you add to an ally with your Thorns heal 25% more." },
-        { name = "Wild Seeding",
-          text = "Wild Growth adds a stack to up to 4 allies instead of 2." },
+        { name = "Tending Roots",
+          text = "Your extra Rejuvenations heal 30% more on an ally below 50% health." },
+        { name = "Barkwoven",
+          text = "An ally with a full stack takes 6% less damage." },
+        { name = "Far Seeking",
+          text = "Rejuvenation seeks the injured when its ally is at 80% health or more instead of 90%, within 40 " ..
+              "yards instead of 30, and a stack that seeks heals 20% more." },
         { name = "Evergreen",
           text = "Your Rejuvenations, your own and the extra ones, last 18 sec instead of 15." },
-        { name = "Lifebound",
-          text = "When your Lifebloom blooms, it renews a full stack on its ally (your own Rejuvenation too), or " ..
-              "else adds a stack, or puts your Rejuvenation on them if they have none." },
-        { name = "Tranquil Grove",
-          text = "Tranquility adds a stack to each ally it heals who has your Rejuvenation, once every 8 sec for " ..
-              "each ally." },
+        { name = "Seed Drift",
+          text = "When one of your extra Rejuvenations runs out, it drifts to the most injured ally within 20 yards " ..
+              "who has your Rejuvenation and fewer than 3, with 6 sec left." },
+        { name = "Swift Seeding",
+          text = "Swiftmend sends its seeking stack to 2 allies instead of 1." },
         { name = "Quickening Grove",
           text = "Swiftmend on a full stack does not use up your own Rejuvenation there." },
         { name = "Verdant Swiftmend",
@@ -2626,16 +2625,18 @@ EmberforgeRunesCatalog = {
         { name = "Grove Shelter",
           text = "When you fill an ally's stack or renew a full one, they get an absorb of 60% of your spell power " ..
               "for 6 sec, once every 12 sec for each ally." },
-        { name = "Wild Bloom",
-          text = "Wild Growth heals 15% more on an ally for each of your Rejuvenations on them." },
-        { name = "Innervating Grove",
-          text = "Innervate on an ally with your Rejuvenation fills their stack at once." },
+        { name = "Blooming Ground",
+          text = "Swiftmend on a full stack leaves blooms on the ground for 6 sec: each second, allies within 8 " ..
+              "yards are healed for 15% of your spell power." },
+        { name = "Verdant Surge",
+          text = "When you fill an ally's stack, your next Rejuvenation within 10 sec costs no mana and adds 2 " ..
+              "stacks, once every 12 sec." },
       },
       builds = {
         { name = "The Deep Grove", mods = { "Fourfold Grove", "Evergreen", "Verdant Swiftmend" },
           text = "Four Rejuvenations on each ally, lasting longer, then a big Swiftmend." },
-        { name = "The Wild Garden", mods = { "Deep Roots", "Wild Seeding", "Overgrowth" },
-          text = "Wild Growth spreads stacks, and Swiftmend splashes healing on allies nearby." },
+        { name = "The Wild Garden", mods = { "Deep Roots", "Swift Seeding", "Overgrowth" },
+          text = "Swiftmend spreads stacks to two allies and splashes healing on allies nearby." },
         { name = "The Patient Root", mods = { "Heartwood", "Quickening Grove", "Grove Shelter" },
           text = "Full stacks that heal more, survive Swiftmend and bring an absorb." },
       },

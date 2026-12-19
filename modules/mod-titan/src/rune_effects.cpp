@@ -41,9 +41,9 @@
 // - Lasting spell modifiers and auras (Mods, Auras): applied by rune_tiers.cpp while a rune is held and awake.
 // - Cooldowns cut just after the cast, server and client alike (TRIMS).
 // - Usability a rune lifts (Revenge without a block, Execute at 35%, Hammer of Wrath at any health, Deep Freeze on
-//   any target, Ambush out of Stealth, Backstab from the front): the server's copy of the spell loses the rule at load and titan_rune_effects_checks puts it
-//   back for everyone else. The client keeps aura state rules (AuraStateLifts tells a rune's holder they are met);
-//   the others it loses too (patch_spells.py rune_usability).
+//   any target, Ambush out of Stealth, Backstab from the front): the server's copy of the spell loses the rule at
+//   load and titan_rune_effects_checks puts it back for everyone else. The client keeps aura state rules
+//   (AuraStateLifts tells a rune's holder they are met); the others it loses too (patch_spells.py rune_usability).
 // - On-hit extras (spell_titan_rune_tier_hit, by each spell's first rank), auras that spread or break
 //   (spell_titan_rune_tier_spread, spell_titan_rune_tier_ward), and the hits, ticks and heals they change.
 // Extra hits and heals are the script's own spells (91171-91178), a share of the Hero's hit with its bonuses in it.

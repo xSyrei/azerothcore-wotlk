@@ -1997,9 +1997,9 @@ EXTENDED_MODIFIERS = [
     (93401, SCARLET_ICON, [('Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'),
                            ('Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'),
                            ('Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
-    (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Nourishing Grove', 'Thorned Grove'),
-                         ('Wild Seeding', 'Evergreen', 'Lifebound', 'Tranquil Grove', 'Quickening Grove'),
-                         ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Wild Bloom', 'Innervating Grove')]),
+    (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Tending Roots', 'Barkwoven'),
+                         ('Far Seeking', 'Evergreen', 'Seed Drift', 'Swift Seeding', 'Quickening Grove'),
+                         ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Blooming Ground', 'Verdant Surge')]),
     (93451, IRON_ICON, [('Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Shockwave Reckoning',
                          'Concussive Reckoning'),
                         ('Retaliation', 'Shaking Ground', 'Sundering Force', 'Vengeful Devastation',
@@ -2510,7 +2510,8 @@ SPELLS.append({'id': 95463, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRU
 SPELL_CLASSES[95463] = 'HUNTER'
 # ---- The Rune of the Coiled Serpent (94870 on; runes.cpp's Coiled Serpent section) --------------------------------
 # Its modifier markers (94871 + slot x 5 + choice), the Venom it builds, the bite Chimera Shot sets loose, Paralytic
-# Fang's weakness, Festering Bite's burn (94889, once Scorpid Venom's stand-in sting) and Spitting Cobra's spit. Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
+# Fang's weakness, Festering Bite's burn (94889, once Scorpid Venom's stand-in sting) and Spitting Cobra's spit.
+# Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
 COILED_ICON = 'Ability_Rune_CoiledSerpent'
 COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Lingering Toxin', 'Venom Splash'),
                     ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Rearming Fang', 'Festering Bite'),
@@ -3379,13 +3380,18 @@ SPELLS += [
     # The Evergrove: Rejuvenation's extra stacks, each its own heal over time.
     buff(93425, 'Rune of the Evergrove', GROVE_ICON,
          'Rejuvenation stacks up to 3 times on one ally. Cast on an ally at 90% health or more, or on a full stack, '
-         'it seeks the most injured ally nearby. Swiftmend heals more for each extra '
-         'Rejuvenation.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'it seeks the most injured ally nearby. Swiftmend heals more for each extra Rejuvenation and sends a stack '
+         'seeking.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
       for extra, name in enumerate(('Second', 'Third', 'Fourth'))],
     absorb(93444, 'Grove Shelter', 'Spell_Nature_ProtectionformNature', DURATION_6S),
     heal(93445, 'Overgrowth', 'Ability_Druid_Flourish', 'The grove overflows.'),
+    heal(96303, 'Blooming Ground', 'Ability_Druid_Flourish', 'The ground blooms.'),
+    # Verdant Surge: the next Rejuvenation free (1 charge; the server adds its second stack).
+    family_mod(96304, 'Verdant Surge', 'Spell_Nature_Rejuvenation',
+               'Your next Rejuvenation costs no mana and adds 2 stacks.', DURATION_10S, DRUID_FAMILY, (0x10, 0, 0),
+               AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
     # Iron Reckoning.
     {**buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
             'Shield Block raises an Iron Bulwark that absorbs damage, and each attack you block in it heals you. Your '

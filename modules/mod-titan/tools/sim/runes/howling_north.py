@@ -19,7 +19,8 @@ Strike with the Rage; Horn of Winter on cooldown. The baseline casts Howling Bla
 Approximations: the pack clumped (every marked enemy in the gale; Rimeblade's pierce finds 2 of the other 4, Rime
 Shards' chip one). Frozen Ground needs a death (none here: it scores nothing). Deepening Cold counts the seconds since
 the pack was first marked (Howling Blast keeps it marked). Rallying Gust's free Frost Strike: a pack of 3 or more.
-Winter's Mending (Death Strike's heal) and Northern Endurance's speed are not damage. The rotation is played three ways, the best kept.
+Winter's Mending (Death Strike's heal) and Northern Endurance's speed are not damage. The rotation is played three
+ways, the best kept.
 """
 
 import data as D
