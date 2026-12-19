@@ -936,7 +936,8 @@ EmberforgeRunesCatalog = {
           "mana, 1.5% more for each of its own stacks, and can't be cast without it. Arcane Missiles costs no " ..
           "mana and is your spell for the bottom: at 20% mana or less it deals 30% more and each missile gives " ..
           "3% of your maximum mana back, never lifting you above 20% (so Pressure stays whole); above 20% it " ..
-          "gives nothing back. Arcane Blast and Arcane Missiles deal 20% more. Evocation becomes Mind Unbound (1 min cooldown): it restores all your mana, and for 10 sec your " ..
+          "gives nothing back. Arcane Blast and Arcane Missiles deal 20% more. Evocation becomes Mind Unbound " ..
+          "(1 min cooldown): it restores all your mana, and for 10 sec your " ..
           "Arcane spells cost nothing, Arcane Blast is instant, echoes for 100% of its damage and strikes every " ..
           "other enemy within 10 yards of its target for 50%, and Pressure holds at 60%.",
       loop = "Arcane Blast until you are at the bottom (20% mana), then Arcane Missiles while you stay there: " ..
@@ -985,8 +986,8 @@ EmberforgeRunesCatalog = {
         { name = "The Brink", mods = { "Overdraw", "Heavy Blast", "Long Unbound" },
           text = "Live at the bottom of your mana: heavy Arcane Blasts paid in health, a long Mind Unbound." },
         { name = "The Storm", mods = { "Steep Descent", "Arcane Ripple", "Collapse" },
-          text = "Full Pressure from 40% mana for rippling Arcane Blasts, and Mind Unbound ends in a collapse on the " ..
-              "pack." },
+          text = "Full Pressure from 40% mana for rippling Arcane Blasts, and Mind Unbound ends in a collapse on " ..
+              "the pack." },
         { name = "The Rush", mods = { "Brink", "Downward Spiral", "Mind Rush" },
           text = "Missiles that drive you down fast and bring Mind Unbound back sooner, with Brink's extra Pressure " ..
               "near empty." },
