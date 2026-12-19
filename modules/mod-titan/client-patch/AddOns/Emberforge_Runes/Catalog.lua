@@ -4681,8 +4681,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Hunter, Survival: AoE)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_RaptorPack",
-      keywords = "hunter survival melee raptor raptors pack rake bleed rend ferocity mongoose bite strike wing clip " ..
-          "counterattack disengage deterrence monkey explosive frost trap kill command matriarch guardian aoe",
+      keywords = "hunter survival melee raptor raptors pack rake bleed rend ferocity mongoose bite strike pounce " ..
+          "marked prey dodge parry bloodlust matriarch guardian aoe",
       slots = { "Rake", "Pack", "Instinct" },
       builtFrom = "Raptor Strike (a Ferocity for each enemy it rakes)",
       spentWith = "Mongoose Bite",
@@ -4693,9 +4693,7 @@ EmberforgeRunesCatalog = {
           "Raptor is your guardian, not your pet, and stays 10 sec; you can have 5, and a new one sends the oldest " ..
           "away. Every 1.5 sec each Raptor leaps to a bleeding enemy within 15 yards, one it did not just hit if it " ..
           "can, and rakes it and every enemy within 4 yards of it for 16% of your attack power, renewing their " ..
-          "Raptor Rend. Raptors leap to enemies slowed by your Wing Clip first and rake them 20% harder. " ..
-          "Counterattack calls a Raptor without Ferocity. Enemies burned by your Explosive Trap count as bleeding. " ..
-          "Disengage leaves a Raptor where you leapt from, once every 20 sec. With the Rune of the Wildfire " ..
+          "Raptor Rend. With the Rune of the Wildfire " ..
           "Trapper also bound, Raptor Strike both rakes and throws your Bombs; Mongoose Bite throws them only " ..
           "when you hold fewer than 2 Ferocity, and calls Raptors instead when you hold more.",
       loop = "Raptor Strike into the pack to make it bleed and build Ferocity; Mongoose Bite at 2 or more to call " ..
@@ -4707,40 +4705,40 @@ EmberforgeRunesCatalog = {
           text = "Raptor Rend deals 25% of your attack power over 8 sec." },
         { name = "Blood Frenzy",
           text = "Ferocity stacks to 14, and each Ferocity you hold makes Raptor Strike deal 2% more." },
-        { name = "Clipped Wings",
-          text = "Wing Clip rakes too: every enemy within 5 yards of you is slowed by it, bleeds and gives you a " ..
-              "Ferocity." },
-        { name = "Monkey Rake",
-          text = "Each attack you dodge while Aspect of the Monkey is on gives you 2 Ferocity." },
+        { name = "Torn Flesh",
+          text = "Raptor Strike gives 2 Ferocity instead of 1 for each enemy it hits that is already bleeding from " ..
+              "Raptor Rend." },
+        { name = "Blood Scent",
+          text = "Each attack you dodge or parry gives you 1 Ferocity, at most once every 2 sec." },
         { name = "Matriarch",
           text = "The first Raptor of each call is a Matriarch, twice the size, and her rakes deal double." },
         { name = "Long Hunt",
           text = "Raptors stay 15 sec instead of 10." },
         { name = "Pack Tactics",
           text = "Raptors leap every 1 sec instead of every 1.5 sec." },
-        { name = "Raptor Command",
-          text = "Kill Command sends every Raptor leaping at once at your pet's target." },
-        { name = "Trapped Prey",
-          text = "Raptors rake enemies in your Frost Trap for 30% more." },
+        { name = "Pack Pounce",
+          text = "Mongoose Bite sends every Raptor already out leaping at once at its target." },
+        { name = "Marked Prey",
+          text = "Raptors leap first to the enemy you last hit with Raptor Strike and rake it 30% harder." },
         { name = "Feeding Frenzy",
           text = "Each Raptor rake heals you for 0.5% of your maximum health." },
         { name = "Primal Bond",
           text = "Each Raptor that leaves gives you a Ferocity." },
         { name = "Alpha Leap",
           text = "Mongoose Bite with 10 Ferocity leaps you to its target and stuns it for 1 sec." },
-        { name = "Pack Guard",
-          text = "Each attack you parry or deflect during Deterrence calls a Raptor, at most one a second." },
-        { name = "Scent of Blood",
-          text = "Each enemy your Explosive Trap's blast burns gives you a Ferocity." },
+        { name = "Circling Pack",
+          text = "While 3 or more Raptors are out, you take 10% less damage." },
+        { name = "Bloodlust",
+          text = "Each enemy that dies while bleeding from your Raptor Rend gives you 2 Ferocity." },
       },
       builds = {
         { name = "The Stampede", mods = { "Wide Rake", "Pack Tactics", "Primal Bond" },
           text = "Rake all around you, Raptors leap every second, and each one that leaves feeds the next call." },
         { name = "The Matriarch", mods = { "Deep Rend", "Matriarch", "Feeding Frenzy" },
           text = "Longer, deeper bleeds, a huge Matriarch leading every call, and each rake heals you." },
-        { name = "The Ambush", mods = { "Clipped Wings", "Trapped Prey", "Scent of Blood" },
-          text = "Wing Clip and Explosive Trap build Ferocity across the pack, and Raptors tear into your Frost " ..
-              "Trap." },
+        { name = "The Ambush", mods = { "Torn Flesh", "Marked Prey", "Bloodlust" },
+          text = "Raking bleeding enemies builds Ferocity fast, Raptors pile onto your Raptor Strike's target, and " ..
+              "every bleeding kill feeds the next call." },
       },
     },
     { id = 71,

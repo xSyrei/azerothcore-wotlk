@@ -3138,7 +3138,6 @@ namespace
         // The Hunter's (first ranks): what loads and throws the Bombs.
         SPELL_TRAPPER_RAPTOR_STRIKE     = 2973,
         SPELL_TRAPPER_MONGOOSE_BITE     = 1495,
-        SPELL_TRAPPER_WING_CLIP         = 2974,
         SPELL_TRAPPER_EXPLOSIVE_SHOT    = 53301,
         SPELL_TRAPPER_BLACK_ARROW       = 3674,
         SPELL_TRAPPER_IMMOLATION_TRAP   = 13795,
@@ -3213,13 +3212,8 @@ namespace
         SPELL_RAPTOR_LOOK               = 94931,    // worn by a Raptor: its red fury
         SPELL_ALPHA_LEAP                = 94932,    // Alpha Leap's stun
         SPELL_FEEDING_FRENZY            = 94933,
-        // The Hunter's (first ranks): what calls the Raptors and what they hunt.
-        SPELL_RAPTOR_COUNTERATTACK      = 19306,
-        SPELL_RAPTOR_DISENGAGE          = 781,
-        SPELL_RAPTOR_DETERRENCE         = 19263,
-        SPELL_RAPTOR_MONKEY             = 13163,    // Aspect of the Monkey
-        SPELL_RAPTOR_EXPLOSIVE_BURN     = 13812,    // Explosive Trap's own spell: its blast and burning ground
-        SPELL_RAPTOR_FROST_TRAP_AURA    = 13810,    // Frost Trap's ground
+        // Circling Pack: 10% less damage taken while 3 Raptors or more are out (group 6's own-kit range).
+        SPELL_CIRCLING_PACK             = 96600,
     };
 
     constexpr uint32 NPC_RAPTOR_PACK = 913900;      // 913000 + 90 x 10: a Ravasaur (the Matriarch the same, larger)
@@ -3227,12 +3221,12 @@ namespace
     // The Raptor Pack's modifiers: slot (0 Rake, 1 Pack, 2 Instinct) x 5 + choice.
     enum RaptorModifier : uint8
     {
-        MOD_RAPTOR_WIDE_RAKE, MOD_RAPTOR_DEEP_REND, MOD_RAPTOR_BLOOD_FRENZY, MOD_RAPTOR_CLIPPED_WINGS,
-        MOD_RAPTOR_MONKEY_RAKE,
-        MOD_RAPTOR_MATRIARCH, MOD_RAPTOR_LONG_HUNT, MOD_RAPTOR_PACK_TACTICS, MOD_RAPTOR_COMMAND,
-        MOD_RAPTOR_TRAPPED_PREY,
-        MOD_RAPTOR_FEEDING_FRENZY, MOD_RAPTOR_PRIMAL_BOND, MOD_RAPTOR_ALPHA_LEAP, MOD_RAPTOR_PACK_GUARD,
-        MOD_RAPTOR_SCENT_OF_BLOOD,
+        MOD_RAPTOR_WIDE_RAKE, MOD_RAPTOR_DEEP_REND, MOD_RAPTOR_BLOOD_FRENZY, MOD_RAPTOR_TORN_FLESH,
+        MOD_RAPTOR_BLOOD_SCENT,
+        MOD_RAPTOR_MATRIARCH, MOD_RAPTOR_LONG_HUNT, MOD_RAPTOR_PACK_TACTICS, MOD_RAPTOR_PACK_POUNCE,
+        MOD_RAPTOR_MARKED_PREY,
+        MOD_RAPTOR_FEEDING_FRENZY, MOD_RAPTOR_PRIMAL_BOND, MOD_RAPTOR_ALPHA_LEAP, MOD_RAPTOR_CIRCLING_PACK,
+        MOD_RAPTOR_BLOODLUST,
     };
 
     // The Raptor Pack's tuning (tools/sim/runes/raptor_pack.py plays the same numbers). Raptor Strike rakes: it hits
@@ -3253,25 +3247,22 @@ namespace
     constexpr float RAPTOR_RAKE_AP = 0.16f, RAPTOR_RAKE_RADIUS = 4.0f, RAPTOR_LEAP_RANGE = 15.0f;
     constexpr float RAPTOR_LEAP_SPEED = 25.0f, RAPTOR_LEAP_HEIGHT = 5.0f;
     constexpr float RAPTOR_CALL_NEAR = 1.5f, RAPTOR_CALL_FAR = 3.5f;
-    // Its interactions: Wing Clip (the Raptors leap to its slowed enemies first and rake them 20% harder),
-    // Counterattack (a Raptor, no Ferocity spent), Explosive Trap (its burned enemies count as bleeding), Disengage (a
-    // Raptor where the Hero leapt from, once every 20 sec).
-    constexpr float RAPTOR_CLIPPED_MORE = 1.2f;
-    constexpr uint32 RAPTOR_DISENGAGE_EVERY_MS = 20000, RAPTOR_BURNED_MS = 20000;
     // Its options. Rake: Wide Rake (a full circle), Deep Rend (25% over 8 sec), Blood Frenzy (14 Ferocity, each 2%
-    // more Raptor Strike), Clipped Wings (Wing Clip rakes too: every enemy within 5 yards slowed by it, bleeding,
-    // a Ferocity each), Monkey Rake (a dodge in Aspect of the Monkey: 2 Ferocity). Pack: Matriarch (each call's first
-    // Raptor 1.6 times the size, her rakes double), Long Hunt (15 sec), Pack Tactics (a leap every 1 sec), Raptor
-    // Command (Kill Command: every Raptor leaps at once at the pet's target), Trapped Prey (enemies in their Frost
-    // Trap raked 30% harder). Instinct: Feeding Frenzy (each rake heals the Hero 0.5% of their maximum health),
-    // Primal Bond (a Raptor leaving gives a Ferocity), Alpha Leap (Mongoose Bite with 10 Ferocity: a leap to its
-    // target and a 1 sec stun first), Pack Guard (in Deterrence, an attack parried or deflected calls a Raptor, once a
-    // second), Scent of Blood (Explosive Trap: a Ferocity for each enemy its blast burns).
-    constexpr uint8 FRENZY_FEROCITY_MOST = 14, MONKEY_RAKE_FEROCITY = 2, ALPHA_LEAP_FEROCITY = 10;
+    // more Raptor Strike), Torn Flesh (Raptor Strike 2 Ferocity for each enemy already bleeding from Raptor Rend),
+    // Blood Scent (an attack dodged or parried: a Ferocity, once every 2 sec). Pack: Matriarch (each call's first
+    // Raptor 1.6 times the size, her rakes double), Long Hunt (15 sec), Pack Tactics (a leap every 1 sec), Pack
+    // Pounce (Mongoose Bite: every Raptor out leaps at once at its target), Marked Prey (the Raptors leap first to the
+    // enemy the Hero last hit with Raptor Strike and rake it 30% harder). Instinct: Feeding Frenzy (each rake heals
+    // the Hero 0.5% of their maximum health), Primal Bond (a Raptor leaving gives a Ferocity), Alpha Leap (Mongoose
+    // Bite with 10 Ferocity: a leap to its target and a 1 sec stun first), Circling Pack (10% less damage taken
+    // while 3 Raptors or more are out: SPELL_CIRCLING_PACK), Bloodlust (an enemy dying while bleeding from their
+    // Raptor Rend: 2 Ferocity).
+    constexpr uint8 FRENZY_FEROCITY_MOST = 14, ALPHA_LEAP_FEROCITY = 10, BLOODLUST_FEROCITY = 2;
+    constexpr std::size_t CIRCLING_PACK_FROM = 3;
     constexpr int32 DEEP_REND_MS = 8000, ALPHA_LEAP_STUN_MS = 1000;
-    constexpr uint32 RAPTOR_LONG_HUNT_MS = 15000, PACK_TACTICS_LEAP_MS = 1000, PACK_GUARD_EVERY_MS = 1000;
-    constexpr float DEEP_REND_AP = 0.25f, BLOOD_FRENZY_PER = 0.02f, CLIPPED_WINGS_REACH = 5.0f;
-    constexpr float MATRIARCH_MORE = 2.0f, MATRIARCH_SCALE = 1.6f, TRAPPED_PREY_MORE = 1.3f;
+    constexpr uint32 RAPTOR_LONG_HUNT_MS = 15000, PACK_TACTICS_LEAP_MS = 1000, BLOOD_SCENT_EVERY_MS = 2000;
+    constexpr float DEEP_REND_AP = 0.25f, BLOOD_FRENZY_PER = 0.02f;
+    constexpr float MATRIARCH_MORE = 2.0f, MATRIARCH_SCALE = 1.6f, MARKED_PREY_MORE = 1.3f;
     constexpr float FEEDING_FRENZY_PCT = 0.5f;
 
     // ---- The Rune of the Radiant Blade (91; .agents/plans/radiant-blade): its spells (95470 on), its modifiers and
@@ -4905,17 +4896,6 @@ namespace
                 case MOD_TRAPPER_KINDLING: return { { SPELL_TRAPPER_IMMOLATION_TRAP } };
                 default: return {};
             }
-        if (rune == RUNE_RAPTOR_PACK)
-            switch (modifier)
-            {
-                case MOD_RAPTOR_CLIPPED_WINGS: return { { SPELL_TRAPPER_WING_CLIP } };
-                case MOD_RAPTOR_MONKEY_RAKE: return { { SPELL_RAPTOR_MONKEY } };
-                case MOD_RAPTOR_COMMAND: return { { SPELL_KILL_COMMAND } };
-                case MOD_RAPTOR_TRAPPED_PREY: return { { SPELL_TRAPPER_FROST_TRAP } };
-                case MOD_RAPTOR_PACK_GUARD: return { { SPELL_RAPTOR_DETERRENCE } };
-                case MOD_RAPTOR_SCENT_OF_BLOOD: return { { SPELL_TRAPPER_EXPLOSIVE_TRAP } };
-                default: return {};
-            }
         if (rune == RUNE_RADIANT_BLADE)
             switch (modifier)
             {
@@ -5767,8 +5747,7 @@ namespace
         uint32 LiveFuseAt = 0, NapalmUntil = 0, NapalmTimer = 0, NapalmMap = 0;
         Position NapalmAt;
         // The Raptor Pack: Ferocity held; its Raptors (oldest first), each with the enemy it last raked (Last) or is
-        // called at (Next); Disengage's and Pack Guard's last Raptors, the enemies its Explosive Trap burned (until,
-        // game ms).
+        // called at (Next); Blood Scent's last Ferocity (game ms); the enemy last hit by Raptor Strike (Marked Prey).
         struct Raptor
         {
             ObjectGuid Body, Last, Next;
@@ -5777,8 +5756,8 @@ namespace
         };
         uint8 Ferocity = 0;
         std::deque<Raptor> Raptors;
-        uint32 RaptorDisengageAt = 0, RaptorGuardAt = 0;
-        std::map<ObjectGuid, uint32> RaptorBurned;
+        uint32 RaptorScentAt = 0;
+        ObjectGuid RaptorMarked;
         // The Radiant Blade: Guidance held; the swings Guided Fervor counts; the last melee ability that gave a
         // Guidance (its spell, game ms: one a cast, however many it struck); Echoing Sear's readied Light Sear;
         // Scorched Ground (where, its strike, until and its next tick in game ms, its map).
@@ -22993,33 +22972,16 @@ namespace
         Lasting(player, enemy, SPELL_RAPTOR_REND, ms, &tick);
     }
 
-    // Slowed by the Hero's Wing Clip.
-    bool RaptorClipped(Player* player, Unit* enemy)
-    {
-        return enemy->HasAura(SPELL_TRAPPER_WING_CLIP, player->GetGUID());
-    }
-
-    // Burned by the Hero's Explosive Trap: on its burning ground, or caught in its blast in the last 20 sec.
-    bool RaptorBurnedBy(Player* player, Unit* enemy)
-    {
-        if (enemy->GetAuraOfRankedSpell(SPELL_RAPTOR_EXPLOSIVE_BURN, player->GetGUID()))
-            return true;
-        State const& state = StateOf(player);
-        auto burned = state.RaptorBurned.find(enemy->GetGUID());
-        return burned != state.RaptorBurned.end() && Now() < burned->second;
-    }
-
-    // Bleeding for the Raptors: the Hero's Raptor Rend on it, or their Explosive Trap's burn.
+    // Bleeding for the Raptors: the Hero's Raptor Rend on it.
     bool RaptorBleeding(Player* player, Unit* enemy)
     {
-        return enemy->HasAura(SPELL_RAPTOR_REND, player->GetGUID()) || RaptorBurnedBy(player, enemy);
+        return enemy->HasAura(SPELL_RAPTOR_REND, player->GetGUID());
     }
 
-    // In the Hero's Frost Trap (its ground, or its chill on the enemy).
-    bool InRaptorFrostTrap(Player* player, Unit* enemy)
+    // Marked Prey's mark: the enemy the Hero last hit with Raptor Strike.
+    bool RaptorMarkedPrey(Player* player, Unit* enemy)
     {
-        return InOwnGround(player, SPELL_RAPTOR_FROST_TRAP_AURA, enemy)
-            || enemy->HasAura(SPELL_RAPTOR_FROST_TRAP_AURA, player->GetGUID());
+        return HasRaptorMarker(player, MOD_RAPTOR_MARKED_PREY) && enemy->GetGUID() == StateOf(player).RaptorMarked;
     }
 
     Creature* RaptorBody(Player* player, State::Raptor const& raptor)
@@ -23088,9 +23050,9 @@ namespace
         Trace(player, Acore::StringFormat("Raptors called: {} ({} out)", count, state.Raptors.size()));
     }
 
-    // Where a Raptor leaps next, from where it stands (15 yards): an enemy slowed by the Hero's Wing Clip first, then
-    // a bleeding one, each one it did not just rake before one it did; none bleeding: the Hero's foe or an enemy in
-    // the fight with them, so a Raptor never pulls an enemy on its own.
+    // Where a Raptor leaps next, from where it stands (15 yards): Marked Prey's enemy first, then a bleeding one, each
+    // one it did not just rake before one it did; none bleeding: the Hero's foe or an enemy in the fight with them, so
+    // a Raptor never pulls an enemy on its own.
     Unit* RaptorPrey(Player* player, State::Raptor const& raptor, Creature* body)
     {
         Unit* best = nullptr;
@@ -23098,10 +23060,10 @@ namespace
         Unit* victim = player->GetVictim();
         for (Unit* enemy : EnemiesAround(player, body, RAPTOR_LEAP_RANGE))
         {
-            bool clipped = RaptorClipped(player, enemy), bleeding = RaptorBleeding(player, enemy);
-            if (!clipped && !bleeding && enemy != victim && !enemy->IsInCombatWith(player))
+            bool marked = RaptorMarkedPrey(player, enemy), bleeding = RaptorBleeding(player, enemy);
+            if (!marked && !bleeding && enemy != victim && !enemy->IsInCombatWith(player))
                 continue;
-            int32 score = (clipped ? 4 : 0) + (bleeding ? 2 : 0) + (enemy->GetGUID() != raptor.Last ? 1 : 0);
+            int32 score = (marked ? 4 : 0) + (bleeding ? 2 : 0) + (enemy->GetGUID() != raptor.Last ? 1 : 0);
             if (score > bestScore)
             {
                 best = enemy;
@@ -23112,22 +23074,19 @@ namespace
     }
 
     // A Raptor's rake on its prey and every enemy within 4 yards of it: 16% of attack power (the Hero's Physical
-    // bonuses in it; a Matriarch's double), 20% more on their Wing Clip's enemies, Trapped Prey's 30% in their Frost
-    // Trap; Raptor Rend renewed on each. Feeding Frenzy heals the Hero 0.5% of their health a rake.
+    // bonuses in it; a Matriarch's double), Marked Prey's 30% on its enemy; Raptor Rend renewed on each. Feeding
+    // Frenzy heals the Hero 0.5% of their health a rake.
     void RaptorRake(Player* player, Unit* prey, bool matriarch)
     {
         float amount = AttackPower(player) * RAPTOR_RAKE_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL)
             * (matriarch ? MATRIARCH_MORE : 1.0f);
-        bool trapped = HasRaptorMarker(player, MOD_RAPTOR_TRAPPED_PREY);
         std::vector<Unit*> raked = { prey };
         for (Unit* enemy : EnemiesAround(player, prey, RAPTOR_RAKE_RADIUS))
             if (enemy != prey)
                 raked.push_back(enemy);
         for (Unit* enemy : raked)
         {
-            float hit = amount * (RaptorClipped(player, enemy) ? RAPTOR_CLIPPED_MORE : 1.0f);
-            if (trapped && InRaptorFrostTrap(player, enemy))
-                hit *= TRAPPED_PREY_MORE;
+            float hit = amount * (RaptorMarkedPrey(player, enemy) ? MARKED_PREY_MORE : 1.0f);
             Strike(player, enemy, SPELL_RAPTOR_RAKE, hit);
             RaptorRend(player, enemy);
         }
@@ -23137,8 +23096,8 @@ namespace
         Trace(player, Acore::StringFormat("Raptor rakes {} enemies", raked.size()));
     }
 
-    // A Raptor leaps at its prey (forced: Raptor Command's; else the one it was called at, else RaptorPrey) and
-    // rakes as it lands.
+    // A Raptor leaps at its prey (forced: Pack Pounce's; else the one it was called at, else RaptorPrey) and rakes as
+    // it lands.
     void RaptorLeap(Player* player, State::Raptor& raptor, Unit* forced = nullptr)
     {
         Creature* body = RaptorBody(player, raptor);
@@ -23184,9 +23143,11 @@ namespace
     }
 
     // Raptor Strike landed (damage: its hit): the rake, every other enemy within 5 yards in front of the Hero (Wide
-    // Rake: about them) for 50% of it; every enemy it hit bleeds and gives a Ferocity.
+    // Rake: about them) for 50% of it; every enemy it hit bleeds and gives a Ferocity (Torn Flesh: 2 for one already
+    // bleeding from Raptor Rend). Its target is Marked Prey's.
     void RaptorStrikeRake(Player* player, Unit* target, float damage)
     {
+        StateOf(player).RaptorMarked = target->GetGUID();
         Shape shape = Circle(player->GetPosition(), RAKE_REACH);
         if (!HasRaptorMarker(player, MOD_RAPTOR_WIDE_RAKE))
         {
@@ -23200,28 +23161,29 @@ namespace
                 Strike(player, enemy, SPELL_RAPTOR_STRIKE_RAKE, damage * RAKE_SHARE);
                 struck.push_back(enemy);
             }
+        uint32 ferocity = uint32(struck.size());
+        bool torn = HasRaptorMarker(player, MOD_RAPTOR_TORN_FLESH);
         for (Unit* enemy : struck)
+        {
+            if (torn && RaptorBleeding(player, enemy))
+                ++ferocity;
             RaptorRend(player, enemy);
-        GainFerocity(player, uint32(struck.size()));
+        }
+        GainFerocity(player, ferocity);
         Trace(player, Acore::StringFormat("Raptor Strike rakes {} enemies", struck.size()));
     }
 
-    // Clipped Wings: Wing Clip rakes too: every enemy within 5 yards of the Hero slowed by it (their known rank),
-    // bleeding, a Ferocity each.
-    void RaptorClippedWings(Player* player, Unit* target)
+    // Pack Pounce: Mongoose Bite sends every Raptor already out leaping at once at its target.
+    void RaptorPounce(Player* player, Unit* target)
     {
-        uint32 clip = KnownRank(player, SPELL_TRAPPER_WING_CLIP);
-        std::vector<Unit*> struck = { target };
-        for (Unit* enemy : EnemiesAround(player, player, CLIPPED_WINGS_REACH))
-            if (enemy != target)
-            {
-                if (clip)
-                    player->CastSpell(enemy, clip, true);
-                struck.push_back(enemy);
-            }
-        for (Unit* enemy : struck)
-            RaptorRend(player, enemy);
-        GainFerocity(player, uint32(struck.size()));
+        if (!HasRaptorMarker(player, MOD_RAPTOR_PACK_POUNCE) || !Valid(player, target))
+            return;
+        uint32 next = Now() + RaptorEvery(player);
+        for (State::Raptor& raptor : StateOf(player).Raptors)
+        {
+            raptor.LeapAt = next;
+            RaptorLeap(player, raptor, target);
+        }
     }
 
     // Mongoose Bite landed: 2 Ferocity spent for each Raptor called (5 at most), the first leaping at its target.
@@ -23255,7 +23217,7 @@ namespace
     }
 
     // A spell of the Hero's landing with the Raptor Pack (its first rank; damage: its hit): Raptor Strike's rake,
-    // Mongoose Bite's call, Clipped Wings. True: Mongoose Bite called Raptors (the Trapper's Bombs stay).
+    // Mongoose Bite's call (Pack Pounce first). True: Mongoose Bite called Raptors (the Trapper's Bombs stay).
     bool RaptorHit(Player* player, Unit* target, uint32 first, float damage)
     {
         switch (first)
@@ -23264,77 +23226,44 @@ namespace
                 RaptorStrikeRake(player, target, damage);
                 return false;
             case SPELL_TRAPPER_MONGOOSE_BITE:
+                RaptorPounce(player, target);
                 return RaptorBite(player, target);
-            case SPELL_TRAPPER_WING_CLIP:
-                if (HasRaptorMarker(player, MOD_RAPTOR_CLIPPED_WINGS))
-                    RaptorClippedWings(player, target);
-                return false;
             default:
                 return false;
         }
     }
 
-    // Counterattack landed: a Raptor at its target, no Ferocity spent.
-    void RaptorCounterattack(Player* player, Unit* target)
-    {
-        CallRaptors(player, target, player->GetPosition(), 1);
-    }
-
-    // Disengage (before the leap): a Raptor where the Hero stands, once every 20 sec.
-    void RaptorDisengage(Player* player)
+    // An attack on the Hero they dodged or parried (hitMask: the proc's): Blood Scent's Ferocity, once every 2 sec.
+    void RaptorAvoided(Player* player, uint32 hitMask)
     {
         State& state = StateOf(player);
-        if (!Ready(state.RaptorDisengageAt, RAPTOR_DISENGAGE_EVERY_MS))
-            return;
-        state.RaptorDisengageAt = Now();
-        Unit* victim = player->GetVictim();
-        CallRaptors(player, Valid(player, victim) ? victim : nullptr, player->GetPosition(), 1);
-    }
-
-    // Raptor Command: Kill Command sends every Raptor leaping at once at the pet's target (else the Hero's).
-    void RaptorCommand(Player* player)
-    {
-        if (!HasRaptorMarker(player, MOD_RAPTOR_COMMAND))
-            return;
-        Pet* pet = player->GetPet();
-        Unit* target = pet && pet->IsAlive() ? pet->GetVictim() : nullptr;
-        if (!Valid(player, target))
-            target = player->GetVictim();
-        if (!Valid(player, target))
-            return;
-        uint32 next = Now() + RaptorEvery(player);
-        for (State::Raptor& raptor : StateOf(player).Raptors)
+        if ((hitMask & (PROC_HIT_DODGE | PROC_HIT_PARRY)) && HasRaptorMarker(player, MOD_RAPTOR_BLOOD_SCENT)
+            && Ready(state.RaptorScentAt, BLOOD_SCENT_EVERY_MS))
         {
-            raptor.LeapAt = next;
-            RaptorLeap(player, raptor, target);
-        }
-    }
-
-    // An attack on the Hero they avoided (hitMask: the proc's): Monkey Rake's 2 Ferocity for a dodge in Aspect of the
-    // Monkey; Pack Guard's Raptor for a parry or deflection in Deterrence (once a second).
-    void RaptorAvoided(Player* player, Unit* attacker, uint32 hitMask)
-    {
-        if ((hitMask & PROC_HIT_DODGE) && HasRaptorMarker(player, MOD_RAPTOR_MONKEY_RAKE)
-            && player->HasAura(SPELL_RAPTOR_MONKEY))
-            GainFerocity(player, MONKEY_RAKE_FEROCITY);
-        State& state = StateOf(player);
-        if ((hitMask & (PROC_HIT_PARRY | PROC_HIT_DEFLECT)) && HasRaptorMarker(player, MOD_RAPTOR_PACK_GUARD)
-            && player->HasAura(SPELL_RAPTOR_DETERRENCE) && Ready(state.RaptorGuardAt, PACK_GUARD_EVERY_MS))
-        {
-            state.RaptorGuardAt = Now();
-            CallRaptors(player, Valid(player, attacker) ? attacker : nullptr, player->GetPosition(), 1);
-        }
-    }
-
-    // The Hero's Explosive Trap's blast caught the enemy: it counts as bleeding for 20 sec; Scent of Blood's Ferocity.
-    void RaptorTrapBurned(Player* player, Unit* enemy)
-    {
-        StateOf(player).RaptorBurned[enemy->GetGUID()] = Now() + RAPTOR_BURNED_MS;
-        if (HasRaptorMarker(player, MOD_RAPTOR_SCENT_OF_BLOOD))
+            state.RaptorScentAt = Now();
             GainFerocity(player, 1);
+        }
     }
 
-    // Ferocity gone with its buff; each Raptor's leap, its end (Primal Bond); the blast's burns forgotten.
+    // Bloodlust: an enemy dying with the Hero's Raptor Rend on it gives them 2 Ferocity.
+    void RaptorPreyDied(Player* player)
+    {
+        if (player->HasAura(SPELL_RUNE_RAPTOR_PACK) && HasRaptorMarker(player, MOD_RAPTOR_BLOODLUST))
+            GainFerocity(player, BLOODLUST_FEROCITY);
+    }
+
+    // Circling Pack's ward while 3 Raptors or more are out (and the rune bound).
+    void RaptorCircling(Player* player, bool bound)
+    {
+        bool on = bound && HasRaptorMarker(player, MOD_RAPTOR_CIRCLING_PACK)
+            && StateOf(player).Raptors.size() >= CIRCLING_PACK_FROM;
+        if (on && !player->HasAura(SPELL_CIRCLING_PACK))
+            player->AddAura(SPELL_CIRCLING_PACK, player);
+        else if (!on && player->HasAura(SPELL_CIRCLING_PACK))
+            player->RemoveAurasDueToSpell(SPELL_CIRCLING_PACK);
+    }
+
+    // Ferocity gone with its buff; each Raptor's leap, its end (Primal Bond); Circling Pack's ward.
     void RaptorTick(Player* player)
     {
         State& state = StateOf(player);
@@ -23359,8 +23288,7 @@ namespace
             }
             ++it;
         }
-        for (auto it = state.RaptorBurned.begin(); it != state.RaptorBurned.end();)
-            it = now >= it->second ? state.RaptorBurned.erase(it) : std::next(it);
+        RaptorCircling(player, bound);
     }
 
     // The Raptors, the Ferocity and what the pack remembers gone (death, logout, the rune).
@@ -23371,9 +23299,10 @@ namespace
             Dismiss(player, raptor.Body);
         state.Raptors.clear();
         state.Ferocity = 0;
-        state.RaptorDisengageAt = state.RaptorGuardAt = 0;
-        state.RaptorBurned.clear();
+        state.RaptorScentAt = 0;
+        state.RaptorMarked.Clear();
         player->RemoveAurasDueToSpell(SPELL_FEROCITY);
+        player->RemoveAurasDueToSpell(SPELL_CIRCLING_PACK);
     }
 
     // ---- The Radiant Blade -------------------------------------------------------------------------------------
@@ -25036,7 +24965,7 @@ namespace
         State& state = StateOf(player);
         if (state.Bombs || state.NapalmUntil)
             TrapperTick(player, diff);
-        if (state.Ferocity || !state.Raptors.empty() || !state.RaptorBurned.empty())
+        if (state.Ferocity || !state.Raptors.empty() || player->HasAura(SPELL_CIRCLING_PACK))
             RaptorTick(player);
         if (state.Guidance || state.ScorchedUntil)
             RadiantTick(player);
@@ -28285,8 +28214,7 @@ class spell_titan_rune_wildfire_trapper : public SpellScript
 };
 
 // The Wildfire Trapper: a trap of the Hero's springing (its own spell, cast by the trap for its Hero at the enemy
-// that sprang it): Trapper's Ambush. Immolation Trap, Explosive Trap (every rank), Frost Trap, Snake Trap. The Raptor
-// Pack: an enemy Explosive Trap's blast burns counts as bleeding (Scent of Blood: a Ferocity for it).
+// that sprang it): Tripwire, Trapper's Ambush. Immolation Trap, Explosive Trap (every rank), Frost Trap, Snake Trap.
 class spell_titan_rune_wildfire_spring : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_wildfire_spring);
@@ -28304,58 +28232,22 @@ class spell_titan_rune_wildfire_spring : public SpellScript
             TrapperSprung(player, GetExplTargetUnit());
     }
 
-    void Hit()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_RAPTOR_PACK)
-            && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_RAPTOR_EXPLOSIVE_BURN && Hostile(player, target))
-            RaptorTrapBurned(player, target);
-    }
-
     void Register() override
     {
         AfterCast += SpellCastFn(spell_titan_rune_wildfire_spring::Cast);
-        AfterHit += SpellHitFn(spell_titan_rune_wildfire_spring::Hit);
     }
 };
 
-// The Raptor Pack: Counterattack calls a Raptor without Ferocity (landed); Disengage leaves one where the Hero leapt
-// from, once every 20 sec (before its cast). Every rank.
+// The Raptor Pack once answered Counterattack and Disengage here; neither plays a part now. Kept, empty, while the
+// world database still names it for those spells (spell_script_names), so the core finds the script it names.
 class spell_titan_rune_raptor_pack : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_raptor_pack);
 
-    Player* Hero()
-    {
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        return player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_RAPTOR_PACK) ? player : nullptr;
-    }
-
-    void Leave()
-    {
-        if (Player* player = Hero(); player && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_RAPTOR_DISENGAGE)
-            RaptorDisengage(player);
-    }
-
-    void Hit()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (player && target && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_RAPTOR_COUNTERATTACK
-            && Hostile(player, target))
-            RaptorCounterattack(player, target);
-    }
-
-    void Register() override
-    {
-        BeforeCast += SpellCastFn(spell_titan_rune_raptor_pack::Leave);
-        AfterHit += SpellHitFn(spell_titan_rune_raptor_pack::Hit);
-    }
+    void Register() override { }
 };
 
-// The Rune of the Raptor Pack's aura (94910): a dodge in Aspect of the Monkey (Monkey Rake) gives Ferocity, an attack
-// deflected in Deterrence (Pack Guard) calls a Raptor.
+// The Rune of the Raptor Pack's aura (94910): an attack on the Hero dodged or parried (Blood Scent) gives Ferocity.
 class spell_titan_rune_raptor_pack_aura : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_raptor_pack_aura);
@@ -28367,11 +28259,9 @@ class spell_titan_rune_raptor_pack_aura : public AuraScript
         uint32 hitMask = eventInfo.GetHitMask();
         if (player && actor && eventInfo.GetActionTarget() == player)
         {
-            ObjectGuid attacker = actor->GetGUID();
-            AfterProcs(player, [attacker, hitMask](Player* hero)
+            AfterProcs(player, [hitMask](Player* hero)
             {
-                if (Unit* enemy = ObjectAccessor::GetUnit(*hero, attacker))
-                    RaptorAvoided(hero, enemy, hitMask);
+                RaptorAvoided(hero, hitMask);
             });
         }
         return false;                               // answered after the procs; nothing else to proc
@@ -28380,6 +28270,23 @@ class spell_titan_rune_raptor_pack_aura : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_raptor_pack_aura::CheckProc);
+    }
+};
+
+// The Raptor Pack's Bloodlust: an enemy dying with a Hero's Raptor Rend on it (the bleed taken off by the death)
+// gives that Hero 2 Ferocity.
+class titan_runes_raptor_bloodlust : public UnitScript
+{
+public:
+    titan_runes_raptor_bloodlust() : UnitScript("titan_runes_raptor_bloodlust", true, { UNITHOOK_ON_AURA_REMOVE }) { }
+
+    void OnAuraRemove(Unit* /*unit*/, AuraApplication* aurApp, AuraRemoveMode mode) override
+    {
+        if (mode != AURA_REMOVE_BY_DEATH || !aurApp || aurApp->GetBase()->GetId() != SPELL_RAPTOR_REND)
+            return;
+        if (Unit* caster = aurApp->GetBase()->GetCaster())
+            if (Player* player = caster->ToPlayer())
+                RaptorPreyDied(player);
     }
 };
 
@@ -31546,7 +31453,7 @@ class spell_titan_rune_bestial_wrath : public SpellScript
     }
 };
 
-// Kill Command with the Wild Hunt: a Spectral Beast. With the Raptor Pack's Raptor Command: every Raptor leaps.
+// Kill Command with the Wild Hunt: a Spectral Beast.
 class spell_titan_rune_kill_command : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_kill_command);
@@ -31556,8 +31463,6 @@ class spell_titan_rune_kill_command : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_WILD_HUNT))
             KillCommand(player);
-        if (player && player->HasAura(SPELL_RUNE_RAPTOR_PACK))
-            RaptorCommand(player);
     }
 
     void Register() override
@@ -31922,6 +31827,7 @@ void AddSC_runes()
     RegisterCreatureAI(npc_titan_rune_spectral_beast);
     RegisterSpellScript(spell_titan_rune_wildfire_trapper);
     RegisterSpellScript(spell_titan_rune_raptor_pack);
+    new titan_runes_raptor_bloodlust();
     RegisterSpellScript(spell_titan_rune_raptor_pack_aura);
     RegisterSpellScript(spell_titan_rune_radiant_blade_aura);
     RegisterSpellScript(spell_titan_rune_light_sear);

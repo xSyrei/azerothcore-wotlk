@@ -14,8 +14,7 @@ The design:
   RAPTOR_SEC; RAPTORS_MOST out at once, a new one sending the oldest away.
 - A Raptor leaps RAPTOR_FIRST_LEAP sec after it is called (+0.1 sec for each before it in the call), then every
   RAPTOR_LEAP sec, to a bleeding enemy within 15 yards, and rakes it and every enemy within 4 yards of it for
-  RAPTOR_RAKE_AP of attack power (94930: a melee blow, melee crit, armor), renewing their Raptor Rend; 20% more on
-  enemies slowed by the Hero's Wing Clip (they are leapt to first).
+  RAPTOR_RAKE_AP of attack power (94930: a melee blow, melee crit, armor), renewing their Raptor Rend.
 
 The kit (no rune): the Wildfire Trapper's (melee autos, Raptor Strike on cooldown on the next swing, Serpent Sting
 kept up, Black Arrow on cooldown (on packs Explosive Trap in its place when it is better), Arcane Shot on cooldown,
@@ -23,21 +22,18 @@ Multi-Shot on packs, Steady Shot the filler), with Mongoose Bite on cooldown (Wr
 CasterAuraState is 0 in Spell.dbc, so the baseline plays it too).
 
 Data (data.py, the patched Spell.dbc at 60): Raptor Strike 14266 (weapon + 140, 6 sec, next swing), Mongoose Bite
-14271 (115 + 20% of attack power, 5 sec), Wing Clip 2974 (no cooldown), Frost Trap 13809 (30 sec), Kill Command 34026
-(60 sec); the rest as runes/wildfire_trapper.py.
+14271 (115 + 20% of attack power, 5 sec); the rest as runes/wildfire_trapper.py.
 
 Approximations: expected values. The pack: 5 enemies close together; Raptor Strike's cone (120 degrees, 5 yards)
-finds CONE_OTHERS of the other 4, Wide Rake and Clipped Wings (5 yards about the Hero) find all 4, a Raptor's rake (4
-yards about its prey) finds RAKE_NEAR_OTHERS of them. A Raptor always finds bleeding prey (Raptor Strike opens the
-fight); its rake lands as it leaps (the leap's 0.3 sec flight not counted). Raptor Rend renewed keeps ticking (the
-aura's timer runs on: a renewed Rend loses nothing). The Hero fights from behind and is not attacked: Counterattack
-(needs a parry), Monkey Rake (dodges) and Pack Guard (Deterrence) give nothing here; Disengage is not played in a
-damage rotation; Alpha Leap's leap and stun and Feeding Frenzy's heal deal nothing. Trapped Prey: the Frost Trap is
-laid on the pack on cooldown (its ground lasts its 30 sec: the pack is in it from TRAP_SPRING on). Scent of Blood:
-Explosive Trap (on packs) burns every enemy. Raptor Command: Kill Command on cooldown sends every Raptor leaping at
-once (each then leaps RAPTOR_LEAP sec later). Clipped Wings makes Wing Clip a pack builder: played (on packs) when
-Mongoose Bite is ready within a global cooldown and the Hero holds too little Ferocity for a full call (once a
-Mongoose Bite: Wing Clip has no cooldown, its mana, not modelled, is what keeps it from being the filler).
+finds CONE_OTHERS of the other 4, Wide Rake (5 yards about the Hero) finds all 4, a Raptor's rake (4 yards about its
+prey) finds RAKE_NEAR_OTHERS of them. A Raptor always finds bleeding prey (Raptor Strike opens the fight); its rake
+lands as it leaps (the leap's 0.3 sec flight not counted). Raptor Rend renewed keeps ticking (the aura's timer runs
+on: a renewed Rend loses nothing). The Hero fights from behind and is not attacked: Blood Scent (dodges and parries)
+and Circling Pack (damage taken) give nothing here; the dummies never die, so Bloodlust gives nothing; Alpha Leap's
+leap and stun and Feeding Frenzy's heal deal nothing. Torn Flesh: an enemy Raptor Strike hits that still bleeds from
+Raptor Rend gives a second Ferocity. Pack Pounce: Mongoose Bite sends every Raptor out leaping at once (each then
+leaps its leap interval later), before the new ones are called. Marked Prey: Raptor Strike's target is the prey the
+Raptors leap to first, their rake on it 30% harder (the others in its reach as before).
 """
 
 import dataclasses
@@ -48,9 +44,9 @@ from profiles import MELEE as STRIKER
 
 RUNE, NAME, ROLE, PROFILE = 90, 'Raptor Pack', 'damage', 'striker'
 SLOTS = [
-    ['Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Clipped Wings', 'Monkey Rake'],
-    ['Matriarch', 'Long Hunt', 'Pack Tactics', 'Raptor Command', 'Trapped Prey'],
-    ['Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Pack Guard', 'Scent of Blood'],
+    ['Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'],
+    ['Matriarch', 'Long Hunt', 'Pack Tactics', 'Pack Pounce', 'Marked Prey'],
+    ['Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Circling Pack', 'Bloodlust'],
 ]
 
 # ---- the core (src/runes.cpp, the Raptor Pack's tuning) ---------------------------------------------------------
@@ -60,14 +56,13 @@ REND_AP, REND_SEC = 0.15, 6.0                       # RAPTOR_REND_AP, RAPTOR_REN
 RAPTOR_SEC, RAPTOR_LEAP, RAPTOR_FIRST_LEAP = 10.0, 1.5, 0.3     # RAPTOR_MS, RAPTOR_LEAP_MS, RAPTOR_FIRST_LEAP_MS
 RAKE_SHARE = 0.5                                    # RAKE_SHARE
 RAPTOR_RAKE_AP = 0.16                               # RAPTOR_RAKE_AP (the dossier's 0.12)
-CLIPPED_MORE = 1.2                                  # RAPTOR_CLIPPED_MORE
 # ---- the options ------------------------------------------------------------------------------------------------
 DEEP_REND_AP, DEEP_REND_SEC = 0.25, 8.0             # DEEP_REND_AP, DEEP_REND_MS
 FRENZY_MOST, FRENZY_PER = 14, 0.02                  # FRENZY_FEROCITY_MOST, BLOOD_FRENZY_PER
 MATRIARCH_MORE = 2.0                                # MATRIARCH_MORE
 LONG_HUNT_SEC = 15.0                                # RAPTOR_LONG_HUNT_MS
 PACK_TACTICS_LEAP = 1.0                             # PACK_TACTICS_LEAP_MS
-TRAPPED_MORE = 1.3                                  # TRAPPED_PREY_MORE
+MARKED_PREY_MORE = 1.3                              # MARKED_PREY_MORE
 # ---- the pack ---------------------------------------------------------------------------------------------------
 CONE_OTHERS, RAKE_NEAR_OTHERS = 3, 3
 TRAP_SPRING = 2.0
@@ -109,7 +104,7 @@ def play(sim, picks, policy):
     st = sim.state
     # rend[i]: when enemy i's Raptor Rend ends (0 the target); raptors: [until, matriarch] of each out.
     st.update(sting=-1.0, arrow=-1.0, raptor_queued=False, ferocity=0, ferocity_until=-1.0, rend=[-1.0] * n,
-              raptors=[], frost_from=99999.0, frost_until=-1.0, clipped_until=-1.0, gen=0)
+              raptors=[], gen=0)
     bow = (p.ranged[0] + p.ranged[1]) / 2.0
     most = FRENZY_MOST if has('Blood Frenzy') else FEROCITY_MOST
     rend_ap, rend_sec = (DEEP_REND_AP, DEEP_REND_SEC) if has('Deep Rend') else (REND_AP, REND_SEC)
@@ -166,20 +161,15 @@ def play(sim, picks, policy):
             per = each / max(1e-9, landed) / 1.3 * RAKE_SHARE
             deal('Raptor Strike (rake)', per * landed / more(), 'mitigated', 'melee', targets=others,
                  rune_hit=True, landed=1.0, can_crit=False)
-        rend(range(1 + others))
-        gain(round((1 + others) * landed, 3))
+        struck = range(1 + others)
+        torn = sum(1 for i in struck if sim.t <= st['rend'][i] + 1e-6) if has('Torn Flesh') else 0
+        rend(struck)
+        gain(round((1 + others + torn) * landed, 3))
 
     # ---- the Raptors ---------------------------------------------------------------------------------------
     def rake(sim, matriarch):
         amount = ap * RAPTOR_RAKE_AP * (MATRIARCH_MORE if matriarch else 1.0)
-        main, others = amount, amount
-        if sim.t < st['clipped_until']:
-            main *= CLIPPED_MORE
-            if has('Clipped Wings'):
-                others *= CLIPPED_MORE
-        if has('Trapped Prey') and st['frost_from'] <= sim.t < st['frost_until']:
-            main *= TRAPPED_MORE
-            others *= TRAPPED_MORE
+        main, others = amount * (MARKED_PREY_MORE if has('Marked Prey') else 1.0), amount
         # 94930: a melee blow of the rune's (always lands, melee crit, armor), rune power's.
         deal('Raptor Rake', main, 'physical', 'melee', rune_hit=True, landed=1.0)
         if near:
@@ -215,13 +205,15 @@ def play(sim, picks, policy):
     def mongoose(sim):
         deal('Mongoose Bite', mongoose_hit, 'physical', 'melee')
         if rune:
+            if has('Pack Pounce'):
+                pounce(sim)
             count = min(RAPTORS_A_CALL, int(ferocity() + 1e-6) // FEROCITY_PER_RAPTOR)
             if count:
                 st['ferocity'] -= count * FEROCITY_PER_RAPTOR
                 call(sim, count)
 
-    def kill_command(sim):
-        """Raptor Command: every Raptor leaps at once (its next leap RAPTOR_LEAP sec on)."""
+    def pounce(sim):
+        """Pack Pounce: every Raptor out leaps at once (its next leap its interval on)."""
         for raptor in list(st['raptors']):
             raptor['gen'] += 1
             leap(sim, raptor)
@@ -244,8 +236,6 @@ def play(sim, picks, policy):
             sim.counts['Raptor Strike'] += 1
 
     sim.every(0.1, raptor_ready, first=0.0)
-    if has('Raptor Command'):
-        sim.every(D.cooldown(D.rank_at(34026)), kill_command, first=1.0)
 
     # ---- the shots and traps ----------------------------------------------------------------------------------
     sting_tick = D.effect(SERPENT, 0) + D.coefficient(SERPENT, 'ap_dot') * rap
@@ -267,21 +257,10 @@ def play(sim, picks, policy):
         def blast(s):
             deal('Explosive Trap', D.effect(EXPLOSIVE_TRAP, 0) + D.coefficient(EXPLOSIVE_TRAP, 'ap') * rap, 'fire',
                  'ranged', targets=n)
-            if has('Scent of Blood'):
-                gain(n)
         sim.at(TRAP_SPRING, blast)
         tick = D.effect(EXPLOSIVE_TRAP, 1) + D.coefficient(EXPLOSIVE_TRAP, 'ap_dot') * rap
         for i in range(1, 11):
             sim.at(TRAP_SPRING + 2.0 * i, lambda s: deal('Explosive Trap', tick, 'fire', 'dot', targets=n))
-
-    def frost_trap(sim):
-        st['frost_from'], st['frost_until'] = sim.t + TRAP_SPRING, sim.t + TRAP_SPRING + 30.0
-
-    def wing_clip(sim):
-        st['clipped_until'] = sim.t + D.duration(D.rank_at(2974))
-        if has('Clipped Wings'):
-            rend(range(n))
-            gain(n)
 
     def arcane_shot(sim):
         deal('Arcane Shot', D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * rap, 'arcane', 'ranged')
@@ -294,7 +273,6 @@ def play(sim, picks, policy):
         deal('Steady Shot', bow + D.effect(STEADY, 0) + D.coefficient(STEADY, 'ap') * rap, 'physical', 'ranged')
 
     fire_trap = policy['fire']
-    clip_filler = has('Clipped Wings') and n > 1
 
     def rotation(sim):
         t = sim.t
@@ -302,16 +280,11 @@ def play(sim, picks, policy):
             return lambda: sim.use('Serpent Sting', sting)
         if sim.ready('Mongoose Bite') and (not rune or ferocity() >= FEROCITY_PER_RAPTOR):
             return lambda: sim.use('Mongoose Bite', mongoose, cooldown=D.cooldown(MONGOOSE))
-        if clip_filler and ferocity() < RAPTORS_A_CALL * FEROCITY_PER_RAPTOR \
-                and sim.cooldown_left('Mongoose Bite') <= sim.gcd():
-            return lambda: sim.use('Wing Clip', wing_clip)
         if sim.ready('Black Arrow'):
             if fire_trap == 'arrow':
                 return lambda: sim.use('Black Arrow', black_arrow, cooldown=30.0)
             return lambda: sim.use('Explosive Trap', explosive_trap, cooldown=30.0) or sim.start_cooldown(
                 'Black Arrow', 30.0)
-        if has('Trapped Prey') and sim.ready('Frost Trap'):
-            return lambda: sim.use('Frost Trap', frost_trap, cooldown=D.cooldown(D.rank_at(13809)))
         if sim.ready('Arcane Shot'):
             return lambda: sim.use('Arcane Shot', arcane_shot, cooldown=D.cooldown(ARCANE))
         if n > 1 and sim.ready('Multi-Shot'):

@@ -4859,11 +4859,12 @@ ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBo
 # ---- The Rune of the Raptor Pack (94910 on; runes.cpp's Raptor Pack section) -------------------------------------
 # Its modifier markers (94911 + slot x 5 + choice), its Ferocity, Raptor Rend and its tick, the rakes (Raptor
 # Strike's: a share of its hit, armor already in it, never critting again; the Raptors': a melee blow of their own),
-# the Raptors' red glow (Enrage's), Alpha Leap's stun and Feeding Frenzy's heal. The Raptors are creature 913900.
+# the Raptors' red glow (Enrage's), Alpha Leap's stun, Feeding Frenzy's heal and Circling Pack's ward (96600: group
+# 6's own-kit range). The Raptors are creature 913900.
 RAPTOR_ICON = 'Ability_Rune_RaptorPack'
-RAPTOR_MODIFIERS = [('Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Clipped Wings', 'Monkey Rake'),
-                    ('Matriarch', 'Long Hunt', 'Pack Tactics', 'Raptor Command', 'Trapped Prey'),
-                    ('Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Pack Guard', 'Scent of Blood')]
+RAPTOR_MODIFIERS = [('Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'),
+                    ('Matriarch', 'Long Hunt', 'Pack Tactics', 'Pack Pounce', 'Marked Prey'),
+                    ('Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Circling Pack', 'Bloodlust')]
 RAPTOR_SPELLS = [buff(94911 + slot * 5 + choice, name, RAPTOR_ICON, '', DURATION_INFINITE,
                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
                  for slot, names in enumerate(RAPTOR_MODIFIERS) for choice, name in enumerate(names)]
@@ -4888,6 +4889,8 @@ RAPTOR_SPELLS += [
          hidden=True),
     _alpha_leap,
     heal(94933, 'Feeding Frenzy', 'Ability_Druid_Disembowel', 'The pack feeds you.'),
+    buff(96600, 'Circling Pack', 'Ability_Hunter_Pet_Raptor', 'Your Raptors circle you: damage taken reduced by 10%.',
+         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -10, ALL_SCHOOLS)}),
 ]
 for _spell in RAPTOR_SPELLS:
     if _spell['id'] == 94910:                       # the rune's own aura: hidden, as every rune's; its procs: the
