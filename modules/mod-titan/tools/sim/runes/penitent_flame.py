@@ -12,12 +12,11 @@ The rune (src/runes.cpp, the Penitent Flame's section; PENITENT_* there):
   no Fervor.
 - Penance (a healer's capstone) on the Penitent enemy: each bolt adds a Fervor.
 
-The kit (no rune): Holy Fire on cooldown, Smite the filler; Shadow Word: Pain, Mind Blast and Penance when an option
-needs them (rune or not: the same Hero).
+The kit (no rune): Holy Fire on cooldown, Smite the filler; Penance when an option needs it (rune or not: the same
+Hero).
 
 Data (data.py, the patched Spell.dbc at 60): Smite 10934 (406 + 71.4%, 2.5 sec), Holy Fire 15261 (725 + 57.1%, 2 sec,
-10 sec; 18 + 5.3% a second for 7 sec), Mind Blast 10947 (522 + 42.9%, 1.5 sec, 8 sec), Shadow Word: Pain 10894
-(128 + 18.3% a tick, 6 of 3 sec), Penance 47540 / 47666 (3 bolts over 2 sec: 240 + 19.05% each, 12 sec).
+10 sec; 18 + 5.3% a second for 7 sec), Penance 47540 / 47666 (3 bolts over 2 sec: 240 + 19.05% each, 12 sec).
 
 Approximations:
 - Expected values; spells land as their cast ends; the Flame's burn and the absolution land at once.
@@ -31,7 +30,7 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 75, 'The Penitent Flame', 'damage', 'healer'
 SLOTS = [
-    ['Zealous Fire', 'Deep Penitence', "Mind's Fervor", 'Painful Penitence', 'Sacred Kindling'],
+    ['Zealous Fire', 'Deep Penitence', "Penitent's Litany", 'Consuming Flame', 'Sacred Kindling'],
     ['Wrath of the Light', 'Spreading Penance', 'Lingering Zeal', 'Kindled Censer', 'Lashing Penance'],
     ['Searing Brand', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame', "Martyr's Mark"],
 ]
@@ -44,8 +43,8 @@ PENANCE_FERVOR = 1                             # each Penance bolt on the Penite
 # ---- slot 1: Fervor -------------------------------------------------------------------------------------------
 ZEALOUS_CRIT = 2                               # a critical Smite adds 2
 DEEP_MOST = 8
-MIND_FERVOR = 2                                # Mind Blast on the Penitent enemy
-PAIN_FERVOR = 1                                # each Shadow Word: Pain tick there
+LITANY_FERVOR = 2                              # a full Penance channel there: 2 more as it ends
+CONSUMING_FERVOR = 1                           # a critical burn of the Flame
 KINDLING_EVERY = 2                             # Holy Fire's own burn there: a Fervor every 2nd tick
 # ---- slot 2: Absolution ---------------------------------------------------------------------------------------
 WRATH_MORE = 1.35
@@ -59,8 +58,8 @@ SMOLDER_SHARE, SMOLDER_SEC = 0.35, 6.0
 SACRED_MORE = 1.20
 MARTYR_MORE, MARTYR_SEC = 1.10, 10.0
 
-SMITE, HOLY_FIRE, MIND_BLAST = D.rank_at(585), D.rank_at(14914), D.rank_at(8092)
-PAIN, PENANCE, PENANCE_BOLT = D.rank_at(589), D.rank_at(47540), 47666
+SMITE, HOLY_FIRE = D.rank_at(585), D.rank_at(14914)
+PENANCE, PENANCE_BOLT = D.rank_at(47540), 47666
 
 
 def coef(spell_id, kind='direct'):
@@ -127,6 +126,8 @@ def play(sim, picks, policy):
         if lit():
             power = FLAME_POWER + FLAME_PER * st['fervor']
             strike('Penitent Flame', sp * power * (SEARING_MORE if has('Searing Brand') else 1.0))
+            if has('Consuming Flame'):
+                add_fervor(CONSUMING_FERVOR * crit)     # expected: a Fervor a critical burn
         s.at(1.0, burn)
 
     def absolve(share=1.0, keep=False):
@@ -180,21 +181,13 @@ def play(sim, picks, policy):
         dot_apply('Holy Fire', 0, (D.effect(HOLY_FIRE, 1) + coef(HOLY_FIRE, 'dot') * sp) * more, 1.0,
                   D.duration(HOLY_FIRE), 'holy', on_tick=kindle)
 
-    def mind_blast(s):
-        s.hit('Mind Blast', D.effect(MIND_BLAST, 0) + coef(MIND_BLAST) * sp, 'shadow', 'spell')
-        add_fervor(MIND_FERVOR)
-
-    def pain(s):
-        def tick(s2, d):
-            add_fervor(PAIN_FERVOR)
-        dot_apply('Shadow Word: Pain', 0, D.effect(PAIN, 0) + coef(PAIN, 'dot') * sp, 3.0, D.duration(PAIN),
-                  'shadow', on_tick=tick)
-
     def penance_bolt(s):
         s.hit('Penance', (D.effect(PENANCE_BOLT, 0) + coef(PENANCE_BOLT) * sp) * holy_more(), 'holy', 'spell')
         add_fervor(PENANCE_FERVOR)
 
     def penance_end(s):
+        if has("Penitent's Litany") and lit():
+            add_fervor(LITANY_FERVOR)
         if has('Lashing Penance'):
             absolve(LASHING_SHARE, keep=True)
 
@@ -206,16 +199,11 @@ def play(sim, picks, policy):
         if sim.ready('Holy Fire'):
             return lambda: sim.use('Holy Fire', holy_fire, cast=D.cast_time(HOLY_FIRE),
                                    cooldown=D.cooldown(HOLY_FIRE) - censer)
-        if has('Lashing Penance') and sim.ready('Penance') and st['fervor'] >= 3 - 1e-6:
+        if (has('Lashing Penance') and st['fervor'] >= 3 - 1e-6 or has("Penitent's Litany")) and sim.ready('Penance'):
             def act():
                 sim.channel('Penance', 2.0, 3, penance_bolt, cooldown=D.cooldown(PENANCE))
                 sim.at(sim.hasted(2.0), penance_end)
             return act
-        if has("Mind's Fervor") and sim.ready('Mind Blast'):
-            return lambda: sim.use('Mind Blast', mind_blast, cast=D.cast_time(MIND_BLAST),
-                                   cooldown=D.cooldown(MIND_BLAST))
-        if has('Painful Penitence') and dot_left('Shadow Word: Pain', 0) < 1.0:
-            return lambda: sim.use('Shadow Word: Pain', pain)
         cast = D.cast_time(SMITE)
         if has('Surging Flame') and st['surge'] >= 1.0:
             st['surge'] -= 1.0

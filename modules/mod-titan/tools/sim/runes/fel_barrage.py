@@ -12,17 +12,14 @@ The design (src/runes.cpp's Fel Barrage section has the same constants):
   and BURST_SHARE of that to every other enemy within 6 yards (up to 4). A melee-class rune strike: melee crit,
   crits doubling, rune power. Each bolt gives the Hero 1 Rage.
 - Eye Beam overcharges them: while the Hero channels it (2 sec), every Fel Glaive fires every OVERCHARGE_EVERY and is
-  renewed to its full time. Fel Barrage (the capstone, an interaction) overcharges them too while it lasts.
+  renewed to its full time.
 
 The kit (no rune; the same Hero at range): Throw Glaive on cooldown (45% of attack power, Physical, its ricochet on a
 second enemy), Fel Metamorphosis at the pull (20% more damage, 30 sec), Eye Beam when Rage allows (none at range
-without the rune: the kit has no Rage). Fel Barrage only where an option needs it (a melee capstone: a ranged Hero
-seldom has it).
+without the rune: the kit has no Rage).
 
 Data: Throw Glaive 90111 (spell_bonus_data 0.45 of attack power, 9 sec), Eye Beam 90105 (30 Rage, 30 sec, 2 sec: 10
-ticks of 90106, 130 flat each, no attack power share), Fel Barrage 90121 (90 sec, 10 Rage, 12 pulses of 15% within 8
-yards of the Hero, 5 Rage each: out of reach at range), Fel Rush 90103 (10 sec; 90104 157 flat), Vengeful Retreat
-90109 (25 sec), Fel Metamorphosis 90116 (180 sec).
+ticks of 90106, 130 flat each, no attack power share), Fel Metamorphosis 90116 (180 sec).
 
 Approximations:
 - Expected values; the throw flies 1 sec (25 yards); bolts land at once.
@@ -35,9 +32,9 @@ from profiles import MELEE as STRIKER  # noqa: F401  (the forced profile; this m
 
 RUNE, NAME, ROLE, PROFILE = 80, 'Fel Barrage', 'damage', 'striker'
 SLOTS = [
-    ['Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Demonic Glaives', 'Vengeful Glaives'],
+    ['Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Glaive Storm', 'Splitting Glaive'],
     ['Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives', 'Searing Gaze'],
-    ['Lasting Overcharge', 'Chaos Gaze', 'Barrage Glaives', 'Momentum', 'Burning Gaze'],
+    ['Lasting Overcharge', 'Chaos Gaze', 'Gaze Glaives', 'Overcharged Afterglow', 'Burning Gaze'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -48,9 +45,9 @@ OVERCHARGE_EVERY = 0.25
 # ---- slot 1: Glaives ------------------------------------------------------------------------------------------
 LINGERING_SEC = 10.0
 LEGION_CD = 2.5                              # Throw Glaive's cooldown 2.5 sec (not 3)
-DEMONIC_FASTER = 2.0                         # during Metamorphosis: twice as fast
+STORM_AT, STORM_EVERY = 4, 0.75             # with 4 hanging: a bolt every 0.75 sec
 RICOCHET_MOST = 5                            # Ricochet Glaives: up to 5
-VENGEFUL_GLAIVES = 2                         # Vengeful Retreat leaves 2 over the Hero's target
+SPLITTING_EVERY, SPLITTING_GLAIVES = 3, 2    # every third Throw Glaive leaves 2
 # ---- slot 2: Barrage ------------------------------------------------------------------------------------------
 BOMBARD_SHARE = 0.75                         # the others take 75% of the bolt (not 50%)
 SEARING_SHARE, SEARING_SEC = 0.25, 4.0       # the bolt's enemy burns for 25% of it over 4 sec
@@ -60,17 +57,14 @@ GAZE_AP = 0.08                               # Eye Beam's ticks: 8% of attack po
 # ---- slot 3: Overcharge ---------------------------------------------------------------------------------------
 LASTING_SEC = 2.0                            # the overcharge lasts 2 sec past the channel
 CHAOS_GAZE_CD = 20.0
-BARRAGE_GLAIVES = 3                          # Fel Barrage throws 3 Fel Glaives (at up to 3 enemies)
-MOMENTUM_MORE, MOMENTUM_SEC = 1.3, 5.0       # after Fel Rush: the bolts 30% more for 5 sec
+AFTERGLOW_MORE, AFTERGLOW_SEC = 1.3, 5.0     # an overcharge ending: the bolts 30% more for 5 sec
 BURNING_MORE, BURNING_SEC = 1.2, 8.0         # Eye Beam's enemies take 20% more from the glaives for 8 sec
 
 META_MORE = 1.2
 EYE_LANE = 3                                 # of a pack of 5
 TRAVEL = 1.0
-GLAIVE, EYE_BEAM, EYE_TICK, BARRAGE, BARRAGE_PULSE = 90111, 90105, 90106, 90121, 90122
-FEL_RUSH, RUSH_HIT, RETREAT, META = 90103, 90104, 90109, 90116
+GLAIVE, EYE_BEAM, EYE_TICK, META = 90111, 90105, 90106, 90116
 EYE_RAGE = D.row(EYE_BEAM)[D.F['ManaCost']] / 10.0
-BARRAGE_RAGE, BARRAGE_DRAIN, BARRAGE_PULSES = D.row(BARRAGE)[D.F['ManaCost']] / 10.0, 5.0, 12
 
 
 def simulate(sim, picks):
@@ -80,14 +74,13 @@ def simulate(sim, picks):
     has = names.__contains__
     n = sim.target.count
     ap = p.attack_power
-    st = {'meta_until': -1.0, 'over_until': -1.0, 'momentum_until': -1.0, 'burning_until': -1.0, 'barrage': -1.0}
+    st = {'meta_until': -1.0, 'over_until': -1.0, 'afterglow_until': -1.0, 'burning_until': -1.0, 'throws': 0}
     glaives = []                                         # each: its end (sim time)
     sim.resource('rage', 0, 100, 0)
     most = RICOCHET_MOST if has('Ricochet Glaives') else MOST
     glaive_sec = LINGERING_SEC if has('Lingering Glaives') else GLAIVE_SEC
     throw_cd = (LEGION_CD if has('Glaive Legion') else THROW_CD) if rune else D.cooldown(GLAIVE)
     eye_cd = CHAOS_GAZE_CD if has('Chaos Gaze') else D.cooldown(EYE_BEAM)
-    barrage_known = has('Barrage Glaives')
 
     def mult():
         return META_MORE if st['meta_until'] > sim.t + 1e-9 else 1.0
@@ -113,8 +106,8 @@ def simulate(sim, picks):
 
     def bolt(s):
         more = mult()
-        if st['momentum_until'] > s.t + 1e-9:
-            more *= MOMENTUM_MORE
+        if st['afterglow_until'] > s.t + 1e-9:
+            more *= AFTERGLOW_MORE
         if st['burning_until'] > s.t + 1e-9:
             more *= BURNING_MORE
         amount = ap * BOLT_AP * more
@@ -131,8 +124,8 @@ def simulate(sim, picks):
     def fire_every():
         if st['over_until'] > sim.t + 1e-9:
             return OVERCHARGE_EVERY
-        if has('Demonic Glaives') and st['meta_until'] > sim.t + 1e-9:
-            return BOLT_EVERY / DEMONIC_FASTER
+        if has('Glaive Storm') and len(up()) >= STORM_AT:
+            return STORM_EVERY
         return BOLT_EVERY
 
     # One clock for the glaives: each live one fires at the current pace.
@@ -147,12 +140,22 @@ def simulate(sim, picks):
         s.hit('Throw Glaive', ap * D.coefficient(GLAIVE, 'ap') * mult(), 'physical', 'ranged', targets=min(n, 2))
         if rune:
             add_glaive(2 if has('Ricochet Glaives') and n > 1 else 1)
+            if has('Splitting Glaive'):
+                st['throws'] += 1
+                if st['throws'] >= SPLITTING_EVERY:
+                    st['throws'] = 0
+                    add_glaive(SPLITTING_GLAIVES - 1)
 
     def overcharge(seconds):
         st['over_until'] = max(st['over_until'], sim.t + seconds)
         glaives[:] = [sim.t + glaive_sec for _ in up()]
         if has('Volatile Glaives'):
             sim.at(glaive_sec, lambda s, e=sim.t + glaive_sec: volatile(s, e))
+
+        def ended(s):
+            if has('Overcharged Afterglow') and st['over_until'] <= s.t + 1e-6:
+                st['afterglow_until'] = s.t + AFTERGLOW_SEC
+        sim.at(st['over_until'] - sim.t, ended)
 
     def eye_beam():
         sim.spend('rage', EYE_RAGE)
@@ -162,18 +165,10 @@ def simulate(sim, picks):
                     lambda s: s.hit('Eye Beam', tick * mult(), 'shadow', 'spell', targets=lane), cooldown=eye_cd)
         if rune:
             overcharge(sim.hasted(D.duration(EYE_BEAM)) + (LASTING_SEC if has('Lasting Overcharge') else 0.0))
+            if has('Gaze Glaives'):
+                add_glaive(min(lane, most))
             if has('Burning Gaze'):
                 st['burning_until'] = sim.t + BURNING_SEC
-
-    def barrage():
-        sim.spend('rage', BARRAGE_RAGE)
-        if has('Barrage Glaives'):
-            add_glaive(BARRAGE_GLAIVES)
-        st['barrage'] = sim.t + 3.0
-        overcharge(3.0)
-        sim.busy_until = sim.t + sim.gcd()
-        sim.start_cooldown('Fel Barrage', D.cooldown(BARRAGE))
-        sim.counts['Fel Barrage'] += 1
 
     def meta(s):
         st['meta_until'] = s.t + D.duration(META)
@@ -181,20 +176,10 @@ def simulate(sim, picks):
     def rotation(sim):
         if sim.ready('Metamorphosis'):
             return lambda: sim.use('Metamorphosis', meta, cooldown=D.cooldown(META), gcd=0)
-        if barrage_known and sim.ready('Fel Barrage') and sim.has('rage', BARRAGE_RAGE) and up():
-            return barrage
         if sim.ready('Throw Glaive'):
             return lambda: sim.use('Throw Glaive', lambda s: s.at(TRAVEL, throw), cooldown=throw_cd)
         if sim.ready('Eye Beam') and sim.has('rage', EYE_RAGE) and (not rune or len(up()) >= min(most, 3)):
             return eye_beam
-        if has('Vengeful Glaives') and sim.ready('Vengeful Retreat'):
-            return lambda: sim.use('Vengeful Retreat', lambda s: add_glaive(VENGEFUL_GLAIVES),
-                                   cooldown=D.cooldown(RETREAT))
-        if has('Momentum') and sim.ready('Fel Rush'):
-            def rush(s):
-                s.hit('Fel Rush', D.effect(RUSH_HIT, 0) * mult(), 'shadow', 'spell', targets=n)
-                st['momentum_until'] = s.t + MOMENTUM_SEC
-            return lambda: sim.use('Fel Rush', rush, cooldown=D.cooldown(FEL_RUSH))
         return None
 
     sim.run(rotation)

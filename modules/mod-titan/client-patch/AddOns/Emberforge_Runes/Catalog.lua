@@ -3661,7 +3661,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SpiritTriad",
       keywords = "monk windwalker spirit triad fire storm earth fists of fury spinning crane kick whirling dragon " ..
-          "punch rising sun kick tiger palm blackout kick storm earth and fire echo aoe pack nature",
+          "punch echo aoe pack nature",
       slots = { "Call", "Echo", "Triad" },
       builtFrom = "Fists of Fury, Spinning Crane Kick and Whirling Dragon Punch (the spirits)",
       spentWith = "The third spirit to arrive (the Triad)",
@@ -3672,29 +3672,29 @@ EmberforgeRunesCatalog = {
           "that enemy again for 11% of the damage dealt (an echo): the Fire spirit as Fire damage, the Storm and " ..
           "Earth spirits as Nature damage. When a call brings the third spirit (it was away while the other two " ..
           "were at your side), the Triad bursts: 30% of your attack power as Nature damage to every enemy within 8 " ..
-          "yards of you; it can critically strike. While Storm, Earth, and Fire is active, its Earth and Fire " ..
-          "spirits count as yours.",
+          "yards of you; it can critically strike.",
       loop = "Use Fists of Fury, Spinning Crane Kick and Whirling Dragon Punch in turn; the third spirit sets off " ..
           "the Triad.",
       mods = {
         { name = "Lasting Spirits",
           text = "Your spirits stay 20 sec instead of 15." },
-        { name = "Rising Earth",
-          text = "Rising Sun Kick also calls the Earth spirit." },
-        { name = "Kindled Palm",
-          text = "Tiger Palm also calls the Fire spirit." },
-        { name = "Spirits Embodied",
-          text = "Storm, Earth, and Fire calls all three spirits at once and sets off a Triad." },
+        { name = "Spirit Tether",
+          text = "Calling a spirit that is already at your side renews every spirit at your side to full time." },
+        { name = "Earthen Fists",
+          text = "A Fists of Fury that runs its full channel also calls the Earth spirit." },
+        { name = "Dragon's Summons",
+          text = "Whirling Dragon Punch calls all three spirits at once and sets off a Triad. This can happen once " ..
+              "every 60 sec." },
         { name = "Crane's Call",
-          text = "Spinning Crane Kick at 5 combo points also calls one spirit that is away: the Fire spirit first, " ..
-              "else the Earth spirit." },
+          text = "Spinning Crane Kick that hits 3 or more enemies also calls one spirit that is away: the Fire " ..
+              "spirit first, else the Earth spirit. This can happen once every 10 sec." },
         { name = "Fierce Spirits",
           text = "Your spirits' echoes deal 30% more." },
         { name = "Burning Spirit",
           text = "Each Fire spirit echo also burns its enemy for 50% of the echo's damage over 6 sec." },
-        { name = "Spirit Fists",
-          text = "Your spirits also echo Tiger Palm, Blackout Kick and Rising Sun Kick, for half as much (5.5% of " ..
-              "the damage)." },
+        { name = "Resounding Echo",
+          text = "While all three spirits are at your side, each echo also strikes up to 2 other enemies within 8 " ..
+              "yards for half its damage." },
         { name = "Raging Storm",
           text = "The Storm spirit's echoes deal twice as much." },
         { name = "Earthen Resonance",
@@ -3706,20 +3706,20 @@ EmberforgeRunesCatalog = {
           text = "For 8 sec after a Triad, your spirits' echoes deal 50% more." },
         { name = "Triad Flow",
           text = "Each Triad takes 10 sec off Fists of Fury's cooldown." },
-        { name = "Crane Triad",
-          text = "Each Triad gives you 5 combo points." },
+        { name = "Triad Renewal",
+          text = "Each Triad renews your spirits to full time, and your next Spinning Crane Kick within 10 sec " ..
+              "deals 50% more." },
         { name = "Triad Echo",
           text = "3 sec after a Triad, it bursts again for half its damage." },
       },
       builds = {
-        { name = "The Gathering", mods = { "Spirits Embodied", "Fierce Spirits", "Greater Triad" },
-          text = "Storm, Earth, and Fire calls every spirit at once, with stronger echoes and a stronger Triad." },
-        { name = "The Crane", mods = { "Crane's Call", "Raging Storm", "Crane Triad" },
-          text = "Spinning Crane Kick at 5 combo points calls two spirits, and each Triad refills your combo points " ..
-              "for the next one." },
-        { name = "The Open Hand", mods = { "Rising Earth", "Spirit Fists", "Triad Harmony" },
-          text = "Your single-target kicks and palms are echoed too, and each Triad makes every echo stronger for 8 " ..
-              "sec." },
+        { name = "The Gathering", mods = { "Dragon's Summons", "Fierce Spirits", "Greater Triad" },
+          text = "Whirling Dragon Punch calls every spirit at once, with stronger echoes and a stronger Triad." },
+        { name = "The Crane", mods = { "Crane's Call", "Raging Storm", "Triad Renewal" },
+          text = "Spinning Crane Kick into a pack calls two spirits, and each Triad empowers the next spin." },
+        { name = "The Resounding Hand", mods = { "Spirit Tether", "Resounding Echo", "Triad Harmony" },
+          text = "Keep all three spirits at your side: every echo spreads to the pack, and each Triad makes every " ..
+              "echo stronger for 8 sec." },
       },
     },
     { id = 83,
@@ -3796,8 +3796,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Shaman, Elemental)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_MagmaHeart",
-      keywords = "shaman elemental fire nature flame shock lava burst chain lightning lightning bolt earth shock " ..
-          "thunderstorm elemental mastery magma heart eruption lava pool aoe",
+      keywords = "shaman elemental fire nature flame shock lava burst chain lightning lightning bolt magma heart " ..
+          "eruption lava pool opener aoe",
       slots = { "Overload", "Eruption", "Pool" },
       builtFrom = "Chain Lightning and Lightning Bolt on Flame Shocked enemies",
       spentWith = "Lava Burst",
@@ -3808,7 +3808,8 @@ EmberforgeRunesCatalog = {
           "18% per Magma as Fire damage to its target and every other enemy within 8 yards, which also catches " ..
           "your Flame Shock. The eruption leaves a Lava Pool there for 8 sec: every second it deals 5% of your Fire " ..
           "spell power as Fire damage to every enemy within 8 yards of it and puts your Flame Shock on those " ..
-          "without it. Elemental Mastery fills the Heart to 10.",
+          "without it. Opener: after 3 sec out of combat, your Heart fills to 10 Magma; if you do not erupt it in " ..
+          "the first 15 sec of the pull, it is lost.",
       loop = "Flame Shock, then Chain Lightning or Lightning Bolt to fill the Heart, then Lava Burst to erupt it.",
       mods = {
         { name = "Overcharge",
@@ -3816,10 +3817,10 @@ EmberforgeRunesCatalog = {
               "1." },
         { name = "Smoldering Core",
           text = "Your Flame Shock adds a Magma each time it deals its damage over time, at most once a second." },
-        { name = "Earthen Core",
-          text = "Earth Shock on an enemy burning with your Flame Shock adds 3 Magma." },
-        { name = "Thunderous Heart",
-          text = "Thunderstorm fills the Heart to 10 Magma." },
+        { name = "Chain Reaction",
+          text = "A Chain Lightning that hits 3 or more enemies burning with your Flame Shock adds 2 more Magma." },
+        { name = "Kindled Heart",
+          text = "Flame Shock fills the Heart to 10 Magma. This can happen once every 45 sec." },
         { name = "Fulgurite",
           text = "Lightning Bolt on a Flame Shocked enemy adds 2 Magma instead of 1." },
         { name = "Violent Eruption",
@@ -3846,12 +3847,12 @@ EmberforgeRunesCatalog = {
       builds = {
         { name = "The Caldera", mods = { "Smoldering Core", "Aftershock", "Heartfire Pool" },
           text = "Flame Shock and the Lava Pool keep adding Magma, and every eruption strikes twice." },
-        { name = "The Forge", mods = { "Earthen Core", "Molten Core", "Searing Pool" },
-          text = "Earth Shock fills the Heart fast, the eruption hits Lava Burst's target hardest, and the pool " ..
-              "burns twice as hard." },
-        { name = "The Storm Heart", mods = { "Thunderous Heart", "Surging Magma", "Conductive Pool" },
-          text = "Thunderstorm fills the Heart, eruptions make your lightning instant, and Chain Lightning reaches " ..
-              "more enemies near the pool." },
+        { name = "The Forge", mods = { "Kindled Heart", "Molten Core", "Searing Pool" },
+          text = "Flame Shock fills the Heart, the eruption hits Lava Burst's target hardest, and the pool burns " ..
+              "twice as hard." },
+        { name = "The Storm Heart", mods = { "Chain Reaction", "Surging Magma", "Conductive Pool" },
+          text = "Chain Lightning through a shocked pack fills the Heart fast, eruptions make your lightning " ..
+              "instant, and Chain Lightning reaches more enemies near the pool." },
       },
     },
     { id = 74,
@@ -3859,8 +3860,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Warlock, Demonology)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_InfernalLegion",
-      keywords = "warlock demonology demons imps felguard legion pet shadow bolt incinerate soul fire chaos bolt " ..
-          "searing pain immolate corruption demonic empowerment metamorphosis implosion wild imp",
+      keywords = "warlock demonology demons imps felguard legion pet shadow bolt incinerate soul fire implosion " ..
+          "wild imp fel firebolt opener",
       slots = { "Summoning", "Command", "Pact" },
       builtFrom = "Shadow Bolt and Incinerate",
       spentWith = "Soul Fire",
@@ -3870,24 +3871,22 @@ EmberforgeRunesCatalog = {
           "(within 40 yards; otherwise at the enemy it was called to) for 11% of your Fire spell power as Fire " ..
           "damage. Soul Fire's cast is 1 sec faster for each imp out (5 sec at most). When Soul Fire lands, every " ..
           "imp implodes on its target: each deals 55% of your Fire spell power as Fire damage to it and 35% of that " ..
-          "to every other enemy within 8 yards, and the imps are gone. Chaos Bolt calls 2 imps; during " ..
-          "Metamorphosis, Shadow Bolt and Incinerate call 2. " ..
-          "Opener: after 3 sec out of combat, the first Wild Imps you call in the next pull bring 4 more. An " ..
-          "opener not used in the first 15 sec of the pull is lost.",
-      loop = "Corruption and Immolate up, Shadow Bolt four or five times, then a quick Soul Fire to implode the " ..
-          "imps.",
+          "to every other enemy within 8 yards, and the imps are gone. Opener: after 3 sec out of combat, the " ..
+          "first Wild Imps you call in the next pull bring 4 more. An opener not used in the first 15 sec of the " ..
+          "pull is lost.",
+      loop = "Shadow Bolt or Incinerate four or five times, then a quick Soul Fire to implode the imps.",
       mods = {
         { name = "Twin Summons",
           text = "A critical Shadow Bolt or Incinerate calls 1 more imp." },
-        { name = "Searing Summons",
-          text = "Searing Pain calls an imp, at most once every 6 sec." },
+        { name = "Brood Call",
+          text = "Every 3rd Shadow Bolt or Incinerate that hits calls 1 more imp." },
         { name = "Legion's Reach",
           text = "Your imps stay 20 sec instead of 15, and up to 8 can be out instead of 6." },
         { name = "Felguard Vanguard",
           text = "Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it strikes its enemy and the 2 " ..
               "nearest enemies within 5 yards for 22% of your Fire spell power." },
-        { name = "Infernal Brand",
-          text = "Immolate calls 2 imps." },
+        { name = "Culling Brood",
+          text = "A Shadow Bolt or Incinerate that hits an enemy below 35% health calls 2 imps instead of 1." },
         { name = "Violent Implosion",
           text = "Each imp's implosion deals 35% more." },
         { name = "Wide Implosion",
@@ -3903,20 +3902,22 @@ EmberforgeRunesCatalog = {
           text = "Each imp out raises your Fire and Shadow damage by 2%." },
         { name = "Burning Legion",
           text = "Each Fel Firebolt also burns its enemy for 40% of its damage over 6 sec." },
-        { name = "Corrupted Legion",
-          text = "Fel Firebolts deal 25% more to an enemy with your Corruption." },
+        { name = "Seared Mark",
+          text = "Each Incinerate that hits marks its target for 8 sec: your imps' Fel Firebolts deal 25% more to " ..
+              "it." },
         { name = "Frenzied Imps",
           text = "Your imps hurl a Fel Firebolt every 1.5 sec instead of 2." },
-        { name = "Empowered Legion",
-          text = "Demonic Empowerment calls 3 imps at your target, and for 6 sec your imps and Felguards attack " ..
-              "twice as fast." },
+        { name = "Fel Frenzy",
+          text = "When your 6th imp is out at once, for 6 sec your imps and Felguards attack twice as fast. This " ..
+              "can happen once every 30 sec." },
       },
       builds = {
-        { name = "The Warband", mods = { "Felguard Vanguard", "Felguard's Arrival", "Empowered Legion" },
-          text = "Felguards fight beside your imps all fight long: from every 4th imp, from big implosions, and " ..
-              "from Demonic Empowerment." },
-        { name = "The Brand", mods = { "Infernal Brand", "Violent Implosion", "Demonic Pact" },
-          text = "Immolate calls extra imps, each implosion hits harder, and every imp out raises your damage." },
+        { name = "The Warband", mods = { "Felguard Vanguard", "Felguard's Arrival", "Fel Frenzy" },
+          text = "Felguards fight beside your imps all fight long: from every 4th imp and from big implosions, " ..
+              "and a full legion frenzies." },
+        { name = "The Brood", mods = { "Brood Call", "Violent Implosion", "Demonic Pact" },
+          text = "Every third bolt calls an extra imp, each implosion hits harder, and every imp out raises your " ..
+              "damage." },
         { name = "The Swarm", mods = { "Felguard Vanguard", "Wide Implosion", "Demonic Pact" },
           text = "For packs: Felguards cleave, every imp out raises your damage, and the implosion hits nearby " ..
               "enemies almost as hard." },
@@ -3927,8 +3928,7 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Priest, Holy)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_PenitentFlame",
-      keywords = "priest holy smite holy fire penance mind blast shadow word: pain penitent flame fervor " ..
-          "absolution judgement light",
+      keywords = "priest holy smite holy fire penance penitent flame fervor absolution litany opener light",
       slots = { "Fervor", "Absolution", "Radiance" },
       builtFrom = "Smite on your Holy Fire target",
       spentWith = "Holy Fire",
@@ -3949,10 +3949,11 @@ EmberforgeRunesCatalog = {
           text = "A critical Smite on the Penitent enemy adds 2 Fervor instead of 1." },
         { name = "Deep Penitence",
           text = "The Flame holds up to 8 Fervor instead of 5." },
-        { name = "Mind's Fervor",
-          text = "Mind Blast on the Penitent enemy adds 2 Fervor." },
-        { name = "Painful Penitence",
-          text = "Each time your Shadow Word: Pain deals damage to the Penitent enemy, it adds a Fervor." },
+        { name = "Penitent's Litany",
+          text = "A Penance channel on the Penitent enemy that runs its full length adds 2 more Fervor when it " ..
+              "ends." },
+        { name = "Consuming Flame",
+          text = "Each time the Flame's burn critically strikes, it adds a Fervor." },
         { name = "Sacred Kindling",
           text = "Holy Fire's own burn on the Penitent enemy adds a Fervor, at most once every 2 sec." },
         { name = "Wrath of the Light",
@@ -3982,9 +3983,9 @@ EmberforgeRunesCatalog = {
           text = "Critical Smites build Fervor fast, for a harder absolution and a hotter Flame on one enemy." },
         { name = "The Censer", mods = { "Sacred Kindling", "Spreading Penance", "Smoldering Penance" },
           text = "Holy Fire's burn adds Fervor, and every absolution hits and burns the whole pack." },
-        { name = "The Penitent", mods = { "Painful Penitence", "Lashing Penance", "Martyr's Mark" },
-          text = "For priests with Penance and Shadow Word: Pain: more Fervor, an extra absolution from each full " ..
-              "Penance, and a mark for more Holy damage." },
+        { name = "The Penitent", mods = { "Penitent's Litany", "Lashing Penance", "Martyr's Mark" },
+          text = "For priests with Penance: each full Penance adds Fervor and an extra absolution, and a mark for " ..
+              "more Holy damage." },
       },
     },
     { id = 79,
@@ -3992,8 +3993,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Warlock, Affliction)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SoulHarvest",
-      keywords = "warlock affliction corruption unstable affliction drain soul drain life haunt shadow bolt curse " ..
-          "of agony soul fragments harvest reap shadow",
+      keywords = "warlock affliction corruption unstable affliction drain soul soul fragments harvest reap shadow " ..
+          "twin siphon flood trance",
       slots = { "Harvest", "Reaping", "Soulbound" },
       builtFrom = "Your Corruption and Unstable Affliction ticking",
       spentWith = "Drain Soul",
@@ -4002,31 +4003,32 @@ EmberforgeRunesCatalog = {
           "enemy, harvests a Soul Fragment: a wisp flies from the enemy to you. You hold up to 10; they fade if you " ..
           "gain or spend none for 30 sec. Each tick of your Drain Soul reaps up to 4 of them in a Soul Reap on " ..
           "Drain Soul's target: 31% of your Shadow spell power per Fragment as Shadow damage, and 15% of that to " ..
-          "every other enemy within 8 yards of it. Haunt harvests 2 Fragments when it hits. " ..
+          "every other enemy within 8 yards of it. " ..
           "Opener: after 3 sec out of combat, your Soul Fragments fill to 10.",
       loop = "Keep Corruption and Unstable Affliction up, then channel Drain Soul; stop it to renew a fading spell.",
       mods = {
         { name = "Bountiful Harvest",
           text = "Each tick of your Corruption harvests 2 Fragments instead of 1." },
-        { name = "Agonized Souls",
-          text = "Every second tick of your Curse of Agony harvests a Fragment." },
-        { name = "Siphoning Harvest",
-          text = "Each tick of your Drain Life harvests 2 Fragments." },
+        { name = "Twin Afflictions",
+          text = "A tick on an enemy that has both your Corruption and your Unstable Affliction harvests 1 more " ..
+              "Fragment, at most once every 3 sec for each enemy." },
+        { name = "Soul Siphon",
+          text = "Each tick of your Drain Soul harvests 1 Fragment after it reaps." },
         { name = "Unstable Harvest",
           text = "Each tick of your Unstable Affliction harvests 2 Fragments instead of 1." },
-        { name = "Haunted Harvest",
-          text = "Haunt harvests 5 Fragments instead of 2." },
+        { name = "Wailing Harvest",
+          text = "A critical tick of your Corruption or Unstable Affliction harvests 3 Fragments instead of 1." },
         { name = "Ravenous Reaping",
           text = "Your Soul Reaps deal 30% more." },
         { name = "Soul Rend",
           text = "Your Soul Reaps hit the other enemies for 45% of their damage instead of 15%." },
         { name = "Final Harvest",
           text = "Your Soul Reaps deal twice as much to an enemy below 35% health." },
-        { name = "Haunting Reap",
-          text = "Haunt reaps every Fragment you hold, each 30% stronger, instead of harvesting any (this replaces " ..
-              "Haunted Harvest)." },
-        { name = "Shadow Reaping",
-          text = "Shadow Bolt also reaps up to 2 Fragments on its target." },
+        { name = "Soul Flood",
+          text = "While you hold 10 Fragments, your next Drain Soul tick reaps all 10 instead of up to 4, each 30% " ..
+              "stronger." },
+        { name = "Corrupting Reap",
+          text = "Casting Corruption or Unstable Affliction on an enemy reaps up to 2 Fragments on it." },
         { name = "Gathered Souls",
           text = "Each Fragment you reap raises your Shadow damage by 1% for 12 sec, up to 10%." },
         { name = "Soul Echo",
@@ -4037,7 +4039,8 @@ EmberforgeRunesCatalog = {
         { name = "Tormented Souls",
           text = "Each Soul Reap's target also burns for 30% of the reap's damage over 6 sec." },
         { name = "Soul Trance",
-          text = "Every 3 Fragments you reap make your next Shadow Bolt within 15 sec instant and 50% stronger." },
+          text = "Every 4 Fragments you reap make your next Unstable Affliction within 15 sec instant, and its " ..
+              "ticks deal 30% more." },
       },
       builds = {
         { name = "The Reaper", mods = { "Bountiful Harvest", "Final Harvest", "Soul Echo" },
@@ -4045,8 +4048,9 @@ EmberforgeRunesCatalog = {
               "low-health enemies." },
         { name = "The Wailing Field", mods = { "Bountiful Harvest", "Soul Rend", "Wailing Souls" },
           text = "Corruption harvests twice as fast, and every reap and wail tears through the whole pack." },
-        { name = "The Agony", mods = { "Agonized Souls", "Ravenous Reaping", "Tormented Souls" },
-          text = "Curse of Agony harvests too, and every reap hits harder and leaves its target burning." },
+        { name = "The Twin Curse", mods = { "Twin Afflictions", "Ravenous Reaping", "Tormented Souls" },
+          text = "Enemies under both afflictions harvest more, and every reap hits harder and leaves its target " ..
+              "burning." },
       },
     },
     { id = 80,
@@ -4054,8 +4058,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Demon Hunter, ranged Havoc)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FelBarrage",
-      keywords = "demon hunter havoc ranged throw glaive eye beam fel barrage fel glaive bolt overcharge fel rush " ..
-          "vengeful retreat metamorphosis shadow artillery",
+      keywords = "demon hunter havoc ranged throw glaive eye beam fel barrage fel glaive bolt overcharge storm " ..
+          "splitting gaze afterglow shadow artillery",
       slots = { "Glaives", "Barrage", "Overcharge" },
       builtFrom = "Throw Glaive",
       spentWith = "Eye Beam",
@@ -4064,8 +4068,7 @@ EmberforgeRunesCatalog = {
           "sec; up to 4 hang at once, and a new one replaces the oldest. Every second each Fel Glaive drops a fel " ..
           "bolt on its enemy: 4.3% of your attack power as Shadow damage, and half that to every other enemy " ..
           "within 6 yards of it. Each bolt gives you 1 Rage. Eye Beam overcharges your glaives: for 2 sec, as long " ..
-          "as its channel, each drops a bolt every 0.25 sec instead, and each glaive's 8 sec starts again. Fel " ..
-          "Barrage overcharges them the same way for 3 sec.",
+          "as its channel, each drops a bolt every 0.25 sec instead, and each glaive's 8 sec starts again.",
       loop = "Throw Glaive whenever it is ready; Eye Beam once four Fel Glaives hang over your enemies.",
       mods = {
         { name = "Lingering Glaives",
@@ -4075,10 +4078,10 @@ EmberforgeRunesCatalog = {
         { name = "Ricochet Glaives",
           text = "Every enemy Throw Glaive hits gets a Fel Glaive, not only the first, and up to 5 hang instead of " ..
               "4." },
-        { name = "Demonic Glaives",
-          text = "During Metamorphosis, your Fel Glaives drop a bolt every 0.5 sec instead of every second." },
-        { name = "Vengeful Glaives",
-          text = "Vengeful Retreat leaves 2 Fel Glaives over your target, if it is within 30 yards." },
+        { name = "Glaive Storm",
+          text = "While 4 Fel Glaives hang at once, each drops a bolt every 0.75 sec instead of every second." },
+        { name = "Splitting Glaive",
+          text = "Every third Throw Glaive leaves 2 Fel Glaives over its enemy." },
         { name = "Fel Bombardment",
           text = "Fel bolts hit the other enemies for 75% of their damage instead of half." },
         { name = "Searing Bolts",
@@ -4094,18 +4097,18 @@ EmberforgeRunesCatalog = {
           text = "Eye Beam's overcharge lasts 2 sec longer: 4 sec in all." },
         { name = "Chaos Gaze",
           text = "Eye Beam's cooldown is 20 sec instead of 30." },
-        { name = "Barrage Glaives",
-          text = "Fel Barrage also hangs a Fel Glaive over every enemy within 30 yards." },
-        { name = "Momentum",
-          text = "For 5 sec after Fel Rush, your fel bolts deal 30% more." },
+        { name = "Gaze Glaives",
+          text = "Eye Beam hangs a Fel Glaive over every enemy it hits, up to your glaive limit." },
+        { name = "Overcharged Afterglow",
+          text = "For 5 sec after an overcharge ends, your fel bolts deal 30% more." },
         { name = "Burning Gaze",
           text = "Enemies hit by your Eye Beam take 20% more from your fel bolts for 8 sec." },
       },
       builds = {
         { name = "The Storm of Blades", mods = { "Ricochet Glaives", "Fel Bombardment", "Lasting Overcharge" },
           text = "Up to 5 Fel Glaives over the pack, every bolt splashing harder, and a longer overcharge." },
-        { name = "The Siege Engine", mods = { "Demonic Glaives", "Volatile Glaives", "Chaos Gaze" },
-          text = "Eye Beam every 20 sec, faster bolts in Metamorphosis, and every glaive bursting when it ends." },
+        { name = "The Siege Engine", mods = { "Glaive Storm", "Volatile Glaives", "Chaos Gaze" },
+          text = "Eye Beam every 20 sec, faster bolts with four glaives up, and every glaive bursting when it ends." },
         { name = "The Executioner's Eye", mods = { "Glaive Legion", "Focused Fire", "Lasting Overcharge" },
           text = "Throw Glaive every 2.5 sec at one enemy; bolts hit harder when it stands alone, and overcharges " ..
               "last longer." },
@@ -4135,8 +4138,8 @@ EmberforgeRunesCatalog = {
           "your Spellstrikes gain their school's effect (Fire burns, Frost slows, Arcane criticals add a stack, " ..
           "Nature arcs to a second enemy, Shadow and Holy heal). At 10, Spellsteel: Spellstrikes deal 50% more. At " ..
           "15, Unleashed: your next Bound Spell is instant and free, spends all 15, deals 100% more, and your " ..
-          "weapons burst on its target for 250% of your blade power. Your other spells and abilities of the Bound " ..
-          "Spell's school deal 25% more (Frostbolt bound: Frost Strike, Howling Blast and Frost Fever).",
+          "weapons burst on its target for 250% of your blade power. Your Bound Spell deals 25% more to an enemy " ..
+          "you have struck in melee in the last 5 sec.",
       extras = {
         { ability = "Sigil of Chains", text = "Becomes Spell Sigil (a blue and purple sigil): every enemy it pulls " ..
             "is Sigil-bound for 10 sec, and every Bound Spell that spends stacks also strikes each of them." },
@@ -4158,9 +4161,9 @@ EmberforgeRunesCatalog = {
           text = "A melee ability that lands as a critical hit adds 2 Spellbound stacks instead of 1." },
         { name = "Flurry",
           text = "Each auto attack that lands has a 30% chance to add a Spellbound stack." },
-        { name = "Blinkstep",
-          text = "Blink, Charge, Intercept, Shadowstep and Fel Rush each add 3 Spellbound stacks (you need one of " ..
-              "them)." },
+        { name = "Bound Rush",
+          text = "The first melee ability that lands on a new target adds 3 Spellbound stacks. This can happen " ..
+              "once every 15 sec." },
         { name = "Tempered Store",
           text = "Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec instead of 0.75 at 10 or more " ..
               "stacks)." },
@@ -4210,42 +4213,39 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Venomweaver",
       keywords = "rogue assassination poison poisons toxin venom envenom mutilate instant deadly wound crippling " ..
-          "mind-numbing shiv fan of knives venom burst poison bomb lethal dosage assassin's edge garrote rupture " ..
-          "cold blood hunger for blood cloud",
+          "mind-numbing fan of knives venom burst poison bomb lethal dosage assassin's edge hunger for blood " ..
+          "cloud concentrated dose cycle",
       slots = { "Venom", "Burst", "Recovery" },
       builtFrom = "Your poisons and Mutilate (Toxin)",
       spentWith = "Envenom (the Toxin Burst)",
       resource = "Toxin on the enemy, up to 12",
       core = "Your poisons and Mutilate build Toxin on an enemy: each Instant Poison hit, Deadly Poison dose, Wound " ..
           "Poison hit and Mutilate adds 1 Toxin, up to 12. Toxin lasts 20 sec, renewed each time more is added. " ..
-          "Garrote adds 1 Toxin each time it deals damage. Envenom spends it in a Toxin Burst: 31% of your attack " ..
-          "power as Nature damage for each Toxin on its target, 10% more if your Rupture is on it, and 3 Energy " ..
-          "back for each Toxin. Every other enemy within 8 yards has its own Toxin burst at 10%. A Venom Cloud then " ..
-          "rises where the target stood; 3 sec later it gives every other enemy within 8 yards a dose of your " ..
-          "Deadly Poison. Envenom works on any enemy with your poison or Toxin on it. The rune also teaches: Venom " ..
-          "Burst in place of Fan of Knives (every enemy within 10 yards takes 10% of your attack power as Nature " ..
-          "damage, 2 Toxin and your weapons' poisons); Poison Bomb (35 Energy, 15 sec cooldown: thrown at a spot " ..
-          "within 20 yards, a cloud reaching 8 yards for 6 sec that deals 16% of your attack power as Nature damage " ..
-          "and 1 Toxin each second to every enemy in it); Lethal Dosage (10 Energy, 45 sec cooldown, melee range: " ..
-          "doubles the target's Toxin, up to 12, and sets your Deadly Poison on it to 5 doses); and, if you know " ..
-          "Hunger for Blood, Assassin's Edge in its place (15 Energy, 1 min cooldown: for 10 sec each of your Rogue " ..
-          "abilities that lands applies every poison you can use, each adding Toxin). A weapon can hold your poison " ..
-          "and a Shaman's imbue (Windfury, Flametongue and so on) at once.",
+          "Envenom spends it in a Toxin Burst: 31% of your attack power as Nature damage for each Toxin on its " ..
+          "target, 10% more if your Deadly Poison is at 5 doses on it, and 3 Energy back for each Toxin. Every " ..
+          "other enemy within 8 yards has its own Toxin burst at 10%. A Venom Cloud then rises where the target " ..
+          "stood; 3 sec later it gives every other enemy within 8 yards a dose of your Deadly Poison. Envenom works " ..
+          "on any enemy with your poison or Toxin on it. The rune also teaches: Venom Burst in place of Fan of " ..
+          "Knives (every enemy within 10 yards takes 10% of your attack power as Nature damage, 2 Toxin and your " ..
+          "weapons' poisons); Poison Bomb (35 Energy, 15 sec cooldown: thrown at a spot within 20 yards, a cloud " ..
+          "reaching 8 yards for 6 sec that deals 16% of your attack power as Nature damage and 1 Toxin each second " ..
+          "to every enemy in it); Lethal Dosage (10 Energy, 45 sec cooldown, melee range: doubles the target's " ..
+          "Toxin, up to 12, and sets your Deadly Poison on it to 5 doses); and, if you know Hunger for Blood, " ..
+          "Assassin's Edge in its place (15 Energy, 1 min cooldown: for 10 sec each of your Rogue abilities that " ..
+          "lands applies every poison you can use, each adding Toxin).",
       loop = "Poison your weapons, Mutilate to build Toxin, Envenom to burst it; Poison Bomb and Venom Burst on " ..
           "packs.",
       spells = {
         ["Fan of Knives"] = "Becomes Venom Burst.",
         ["Hunger for Blood"] = "Becomes Assassin's Edge.",
-        ["Garrote"] = "Each tick adds a Toxin to its enemy.",
-        ["Rupture"] = "Envenom on an enemy bleeding from your Rupture bursts its Toxin 10% more.",
       },
       mods = {
         { name = "Virulent Coating",
           text = "Each Deadly Poison dose adds 2 Toxin instead of 1." },
         { name = "Mutilating Venom",
           text = "Mutilate adds 2 Toxin instead of 1." },
-        { name = "Shivved Venom",
-          text = "Shiv adds 5 Toxin to its target." },
+        { name = "Concentrated Dose",
+          text = "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 30 sec instead of 45." },
         { name = "Seeping Venom",
           text = "Your Deadly Poison also adds 1 Toxin each time it deals damage over time (every 3 sec)." },
         { name = "Cruel Venom",
@@ -4267,9 +4267,8 @@ EmberforgeRunesCatalog = {
           text = "The Toxin Burst heals you for 10% of the damage it deals." },
         { name = "Relentless Venom",
           text = "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin it burst." },
-        { name = "Cold Venom",
-          text = "Each Envenom takes 15 sec off Cold Blood's cooldown, and Envenom used under Cold Blood bursts the " ..
-              "Toxin for 100% more." },
+        { name = "Venom Cycle",
+          text = "Each Envenom takes 3 sec off Poison Bomb's cooldown and 10 sec off Lethal Dosage's." },
         { name = "Envenomed Blades",
           text = "After each Envenom, your poisons have a 15% higher chance to apply for 6 sec." },
       },
@@ -4278,8 +4277,9 @@ EmberforgeRunesCatalog = {
           text = "Every Deadly Poison hit adds Toxin, and you spend it in one stronger burst." },
         { name = "The Plague Doctor", mods = { "Virulent Coating", "Pandemic", "Venom Rush" },
           text = "Spread Toxin through a pack and get lots of Energy back from each burst." },
-        { name = "The Cutthroat", mods = { "Shivved Venom", "Hungering Venom", "Cold Venom" },
-          text = "Shiv for Toxin, then burst it for double damage under Assassin's Edge or Cold Blood." },
+        { name = "The Cutthroat", mods = { "Concentrated Dose", "Hungering Venom", "Venom Cycle" },
+          text = "Lethal Dosage more often and for more Toxin, then burst it for double damage under Assassin's " ..
+              "Edge." },
       },
     },
     { id = 68,
@@ -4287,21 +4287,20 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Rogue, Subtlety)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Nightmantle",
-      keywords = "rogue subtlety shadow shade clone mirror ambush backstab hemorrhage eviscerate stealth vanish " ..
-          "shadowstep shadow dance premeditation rupture nightmantle",
+      keywords = "rogue subtlety shadow shade clone mirror ambush backstab hemorrhage stealth vanish surge chorus " ..
+          "gathering nightmantle",
       slots = { "Shade", "Clone", "Mantle" },
       builtFrom = "Backstab and Hemorrhage (Shades)",
       spentWith = "Shadow Ambush (Shadow Clones)",
       resource = "Shades, 1-5",
       core = "Ambush becomes Shadow Ambush (40 Energy): your own Ambush, with its damage, talents and combo points, " ..
-          "usable in or out of stealth. In combat it also costs 3 Shades; in Stealth, Vanish or Shadow Dance it " ..
-          "costs none. Shades are stacks you hold, up to 5, for 30 sec (renewed when you gain more): Backstab gives " ..
-          "2 and Hemorrhage 1. Each Ambush calls a Shadow Clone behind its target for 8 sec (up to 3 at once; a " ..
-          "fourth replaces the oldest). The first clone repeats the Ambush for 240% of its damage, then while they " ..
-          "stand, clones repeat your auto attacks, Backstabs, Hemorrhages and Eviscerates on that enemy for 85% of " ..
+          "usable in or out of stealth. In combat it also costs 3 Shades; in Stealth or Vanish it costs none. " ..
+          "Shades are stacks you hold, up to 5, for 30 sec (renewed when you gain more): Backstab gives 2 and " ..
+          "Hemorrhage 1. Each Ambush calls a Shadow Clone behind its target for 8 sec (up to 3 at once; a fourth " ..
+          "replaces the oldest). The first clone repeats the Ambush for 240% of its damage, then while they stand, " ..
+          "clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes on that enemy for 85% of " ..
           "their damage, as Shadow damage. Each clone strike also hits every other enemy within 5 yards of the " ..
-          "target for 25% of it. An Ambush from Stealth or Vanish calls two clones. Shadowstep gives 2 Shades and " ..
-          "moves your clones to its target.",
+          "target for 25% of it. An Ambush from Stealth or Vanish calls two clones.",
       loop = "Backstab and Hemorrhage for Shades, Shadow Ambush at 3 to call a clone, Eviscerate with the combo " ..
           "points.",
       mods = {
@@ -4309,10 +4308,10 @@ EmberforgeRunesCatalog = {
           text = "You hold up to 8 Shades instead of 5, and they last 60 sec instead of 30." },
         { name = "Quick Shades",
           text = "Backstab gives 3 Shades instead of 2." },
-        { name = "Bleeding Shades",
-          text = "You gain 1 Shade each time your Rupture deals damage (every 2 sec)." },
-        { name = "Stepping Shades",
-          text = "Shadowstep makes your next Shadow Ambush cost no Shades." },
+        { name = "Gathering Shades",
+          text = "Hemorrhage gives 1 more Shade for each clone standing." },
+        { name = "Shade Surge",
+          text = "Every 3rd Backstab makes your next Shadow Ambush cost no Shades." },
         { name = "Unseen Blade",
           text = "Backstab no longer needs you behind your target, but costs 75 Energy instead of 60." },
         { name = "Twin Shadows",
@@ -4320,12 +4319,12 @@ EmberforgeRunesCatalog = {
         { name = "Lasting Clones",
           text = "Clones stay 11 sec instead of 8." },
         { name = "Mirror Edge",
-          text = "Clones repeat your auto attacks, Backstabs and Hemorrhages for 130% of their damage instead of " ..
-              "85%." },
+          text = "Clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes for 130% of their " ..
+              "damage instead of 85%." },
         { name = "Umbral Sweep",
           text = "Each clone strike hits the other enemies for 35% instead of 25%." },
-        { name = "Dance of Shadows",
-          text = "Shadow Dance lasts 2 sec longer, and each Shadow Ambush during it calls two clones." },
+        { name = "Shadow Chorus",
+          text = "A Shadow Ambush made while 2 or more clones stand calls two clones." },
         { name = "Shadow's Fuel",
           text = "Each clone called gives you 7 Energy." },
         { name = "Night's Edge",
@@ -4335,15 +4334,16 @@ EmberforgeRunesCatalog = {
         { name = "Clone's Gift",
           text = "Each clone that fades gives you 1 Shade." },
         { name = "Executioner's Shade",
-          text = "Clones repeat your Eviscerate for 200% of its damage instead of 85%." },
+          text = "Clones repeat your Backstabs for 150% of their damage instead of 85% against an enemy below 35% " ..
+              "health." },
       },
       builds = {
         { name = "The Mirror Hall", mods = { "Quick Shades", "Lasting Clones", "Clone's Gift" },
           text = "Gather Shades fast and keep clones up longer, so the next Shadow Ambush comes before they fade." },
         { name = "The Umbral Host", mods = { "Unseen Blade", "Umbral Sweep", "Clone's Gift" },
           text = "Backstab from any side while every clone strike hits every enemy around its target." },
-        { name = "The Night Dancer", mods = { "Deep Shadows", "Dance of Shadows", "Night's Edge" },
-          text = "Save up to 8 Shades, then use Shadow Dance for stronger Ambushes that call two clones each." },
+        { name = "The Night Chorus", mods = { "Deep Shadows", "Shadow Chorus", "Night's Edge" },
+          text = "Save up to 8 Shades for stronger Ambushes, each calling two clones once two already stand." },
       },
     },
     { id = 69,
