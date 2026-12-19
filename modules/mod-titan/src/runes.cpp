@@ -435,6 +435,8 @@ namespace
         SPELL_LUNAR_DOMINANCE           = 91328,    // the next Starfire 50% faster and cheaper
         SPELL_EVENTIDE                  = 91329,
         SPELL_EVENTIDE_TICK             = 91339,    // (91330-91338: its first 9 markers, retired)
+        SPELL_SOLAR_SCORCH              = 96200,    // Solar Scorch's burn (the own-kit pass), its tick 96201
+        SPELL_SOLAR_SCORCH_TICK         = 96201,
 
         SPELL_RUNE_URSOCS_CHAMPION      = 91340,
         SPELL_URSOCS_GUARD              = 91341,
@@ -446,7 +448,7 @@ namespace
         // The Extended Options (91600 on: 15 markers a rune, + slot * 5 + choice; then its new spells; Astral
         // Convergence 20 ids, the others 25).
         SPELL_CONVERGENCE_MODIFIER_FIRST = 91600,
-        SPELL_FLAME_ECLIPSE             = 91615,    // Flame Eclipse's Fire damage
+        SPELL_STARFALL_SHARDS           = 91615,    // Starfall Shards' shard (Flame Eclipse's strike before)
         // 91616-91618: Frozen Eclipse's buff, Insect Renewal's haste and Astral Ward's absorb, retired
         SPELL_LUNAR_AFTERSHOCK          = 91619,    // its strike
         SPELL_PHOENIX_MODIFIER_FIRST    = 91620,
@@ -493,13 +495,13 @@ namespace
         SPELL_LOADED_STEEL              = 91835,    // the next Sabre Slash 15% more and a second enemy
         SPELL_LOADED_POWDER             = 91836,    // the next Pistol Shot explodes
         SPELL_POWDER_BLAST              = 91837,
-        SPELL_STORM_PISTOL              = 91838,
-        SPELL_MARKED_SHOT               = 91839,    // the next Sabre Slash 25% more
-        SPELL_FROZEN_POWDER             = 91840,
+        SPELL_RICOCHET_SHOT             = 91838,    // Ricochet's hit (Storm Pistol's before the own-kit pass)
+        SPELL_COUP_DE_GRACE             = 91839,    // the next Sabre Slash 15% more (Marked Shot's before)
+        // 91840 (Frozen Powder's strike) retired by the own-kit pass.
         SPELL_CUT_AND_RUN               = 91841,
-        SPELL_HEALING_POWDER            = 91842,
+        SPELL_RIPOSTE_DRAW              = 91842,    // Riposte Draw's heal (Healing Powder's before)
         SPELL_ARCANE_POWDER             = 91843,    // the next Pistol Shot 25% more
-        SPELL_DEAD_AIM                  = 91844,    // Eviscerate's: the next Pistol Shot more (a stack a 5%)
+        SPELL_DEAD_AIM                  = 91844,    // Broadside's: the next Pistol Shot more (a stack a 5%)
         SPELL_EMBERS_MODIFIER_FIRST     = 91845,
         SPELL_SEARING_SHRED             = 91860,
         SPELL_FROZEN_EMBERS             = 91861,
@@ -516,13 +518,15 @@ namespace
         SPELL_URSOCS_MARK               = 91910,
         SPELL_RENDING_MAUL              = 91911,    // its tick 91912
         SPELL_RENDING_MAUL_TICK         = 91912,
-        SPELL_EARTHEN_FURY              = 91913,    // Earth Shock's: the next impact
-        SPELL_THUNDERBEAR               = 91914,
+        // 91913 (Earthen Fury, Earth Shock's: the next impact) retired by the own-kit pass.
+        SPELL_URSINE_QUAKE              = 91914,    // Ursine Quake's shaking (Thunderbear's burst before)
         SPELL_BEARS_MOMENTUM            = 91915,    // the next Maul 20% more
         SPELL_URSOC_MEND                = 91916,
-        SPELL_SHIELDING_ROOTS           = 91917,
+        SPELL_ROOTED_STANCE             = 91917,    // Rooted Stance: 8% less damage (Shielding Roots' absorb before)
         // 91918 was Ursoc's Challenge's debuff (the mark's cut, UrsocTakenShare, took its place).
-        SPELL_URSOC_NATURE              = 91919,    // the impact's Nature half
+        // 91919 (the impact's Nature half, Earth Shock's) retired by the own-kit pass.
+        SPELL_URSINE_QUAKE_SLOW         = 96202,    // Ursine Quake's slow (the own-kit pass)
+        SPELL_HIBERNATING_HEART         = 96203,    // Hibernating Heart's heal over time
         // The Extended Options continue at 93000 (91920 on is full): 25 ids a rune, Red Communion 93000 and the
         // Primal Worldwarden 93025 (tank_runes.cpp), the Sanctified Paragon 93050, the Stormreaver 93075.
         SPELL_PARAGON_MODIFIER_FIRST    = 93050,
@@ -3972,105 +3976,120 @@ namespace
 
     // Astral Convergence's modifiers (its Extended Options): slot (0 Collision, 1 Alignment, 2 Flare) x 5 + choice;
     // each slot's first three are the ones it had, so earlier picks keep their meaning (the rework's Lunar
-    // Aftershock and Total Eclipse took Frozen Eclipse's and Astral Ward's places).
+    // Aftershock and Total Eclipse took Frozen Eclipse's and Astral Ward's places; the own-kit pass's Starfall
+    // Shards, Dawn Chorus, Shared Light and Solar Scorch took Flame Eclipse's, Tidal Flare's, Twin Moons' and Insect
+    // Renewal's).
     enum ConvergenceModifier : uint8
     {
-        MOD_PERFECT_ALIGNMENT, MOD_CONVERGING_SKIES, MOD_ASTRAL_RUPTURE, MOD_FLAME_ECLIPSE, MOD_LUNAR_AFTERSHOCK,
-        MOD_LONG_TWILIGHT, MOD_CROSSED_HORIZONS, MOD_STEADY_ORBIT, MOD_TIDAL_FLARE, MOD_TWIN_MOONS,
-        MOD_SOLAR_RETURN, MOD_LUNAR_DOMINANCE, MOD_EVENTIDE, MOD_INSECT_RENEWAL, MOD_TOTAL_ECLIPSE,
+        MOD_PERFECT_ALIGNMENT, MOD_CONVERGING_SKIES, MOD_ASTRAL_RUPTURE, MOD_STARFALL_SHARDS, MOD_LUNAR_AFTERSHOCK,
+        MOD_LONG_TWILIGHT, MOD_CROSSED_HORIZONS, MOD_STEADY_ORBIT, MOD_DAWN_CHORUS, MOD_CONV_SHARED_LIGHT,
+        MOD_SOLAR_RETURN, MOD_LUNAR_DOMINANCE, MOD_EVENTIDE, MOD_SOLAR_SCORCH, MOD_TOTAL_ECLIPSE,
     };
 
     // Astral Convergence's tuning (its rework, the druid family's AoE rune): Wrath leaves Sunlight (18 sec);
     // Starfire on it collides for 100% of the Hero's Arcane spell power, and 90% of that on the others within 8
     // yards, and leaves Moonlight (18 sec); Wrath on Moonlight flares for 40% of their Nature spell power, and 75% of
-    // that on the others within 8 yards, and leaves fresh Sunlight. 5 enemies marked at most. Its interactions:
-    // a collision on the Hero's Moonfire target hits one more within 8 yards for 40% of it; a flare extends their
-    // Insect Swarm 2 sec (6 sec at most an application); a Lightning Bolt spends Moonlight for a flare of 75%, no
-    // Sunlight after (6 sec a target).
+    // that on the others within 8 yards, and leaves fresh Sunlight. 5 enemies marked at most. A collision with no
+    // other enemy within 8 yards of its target deals 30% more to it.
     constexpr int32 MARK_MS = 18000, LONG_TWILIGHT_MS = 22000, RUPTURE_MS = 6000, CROSSED_MOON_MS = 6000;
-    constexpr int32 SWARM_EXTEND_MS = 2000, SWARM_EXTEND_MOST_MS = 6000;
-    constexpr uint32 EVENTIDE_MS = 4000, EVENTIDE_TICK_MS = 1000, TWILIGHT_STEP_MS = 1000, BOLT_FLARE_EVERY_MS = 6000;
-    constexpr uint32 LUNAR_SHOCK_MS = 2000, TOTAL_ECLIPSE_EVERY = 3;
+    constexpr int32 DAWN_CHORUS_MS = 9000, SCORCH_MS = 6000;
+    constexpr uint32 EVENTIDE_MS = 4000, EVENTIDE_TICK_MS = 1000, TWILIGHT_STEP_MS = 1000;
+    constexpr uint32 LUNAR_SHOCK_MS = 2000, TOTAL_ECLIPSE_EVERY = 3, DAWN_CHORUS_EVERY_MS = 6000;
     constexpr float COLLISION_POWER = 1.0f, FLARE_POWER = 0.4f, PERFECT_ALIGNMENT = 1.4f, SPLASH_SHARE = 0.9f;
     constexpr float FLARE_SPLASH = 0.75f, CONVERGING_SKIES = 1.3f, RUPTURE_SHARE = 1.5f, TWILIGHT_STEP = 0.05f;
     constexpr float TWILIGHT_MOST = 0.25f, CROSSED_HORIZONS = 1.8f, SOLAR_RETURN = 1.8f, EVENTIDE_POWER = 0.12f;
-    constexpr float MOONFIRE_SHARE = 0.4f, BOLT_FLARE = 0.75f, TIDAL_FLARE = 1.0f, FLAME_ECLIPSE_POWER = 0.45f;
-    constexpr float INSECT_RENEWAL = 1.4f, LUNAR_SHOCK_SHARE = 0.3f;
-    constexpr float SPLASH_RADIUS = 8.0f, CONVERGING_RADIUS = 12.0f, EVENTIDE_RADIUS = 6.0f, ECHO_RANGE = 8.0f;
-    constexpr float LUNAR_SHOCK_RADIUS = 8.0f;
+    constexpr float LONE_COLLISION = 1.3f, SHARD_SHARE = 0.2f, SCORCH_SHARE = 0.5f, LUNAR_SHOCK_SHARE = 0.3f;
+    constexpr float SPLASH_RADIUS = 8.0f, CONVERGING_RADIUS = 12.0f, EVENTIDE_RADIUS = 6.0f, LONE_RANGE = 8.0f;
+    constexpr float LUNAR_SHOCK_RADIUS = 8.0f, SHARD_RADIUS = 12.0f, DAWN_CHORUS_RANGE = 8.0f;
+    constexpr float SHARED_LIGHT_RANGE = 10.0f;
     constexpr std::size_t MAX_MARKED = 5, SPLASH_TARGETS = UNCAPPED, EVENTIDE_TARGETS = UNCAPPED;
     constexpr std::size_t LUNAR_SHOCK_TARGETS = UNCAPPED;
-    constexpr std::size_t RENEWAL_TARGETS = UNCAPPED, MAX_EVENTIDES = 4;
+    constexpr std::size_t MAX_EVENTIDES = 4, SHARD_COUNT = 3;
 
     // Ursoc's Champion's modifiers (its Extended Options, a redesign): slot (0 Impact, 1 Guard, 2 Resolve) x 5 +
-    // choice; its picks reset (titan_runes_zz_extended_reset3.sql). Rolling Guard took Long Guard's place.
+    // choice; its picks reset (titan_runes_zz_extended_reset3.sql). Rolling Guard took Long Guard's place; the
+    // own-kit pass's Heavy Paws, Ursine Quake, Bark Mantle, Hibernating Heart and Rooted Stance took Stoneguard's,
+    // Thunderbear's, Earthshock Roar's, Lifebloom Hide's and Shielding Roots'.
     enum UrsocModifier : uint8
     {
-        MOD_CRUSHING_CHAMPION, MOD_PACKBREAKER, MOD_UNBROKEN_CHAMPION, MOD_STONEGUARD, MOD_THUNDERBEAR,
-        MOD_ROLLING_GUARD, MOD_EARTHEN_HIDE, MOD_URSOCS_CHALLENGE, MOD_RENDING_MAUL, MOD_EARTHSHOCK_ROAR,
-        MOD_DEFIANT_ROAR, MOD_RESTORING_FORCE, MOD_BEARS_MOMENTUM, MOD_LIFEBLOOM_HIDE, MOD_SHIELDING_ROOTS,
+        MOD_CRUSHING_CHAMPION, MOD_PACKBREAKER, MOD_UNBROKEN_CHAMPION, MOD_HEAVY_PAWS, MOD_URSINE_QUAKE,
+        MOD_ROLLING_GUARD, MOD_EARTHEN_HIDE, MOD_URSOCS_CHALLENGE, MOD_RENDING_MAUL, MOD_BARK_MANTLE,
+        MOD_DEFIANT_ROAR, MOD_RESTORING_FORCE, MOD_BEARS_MOMENTUM, MOD_HIBERNATING_HEART, MOD_ROOTED_STANCE,
     };
 
     // Ursoc's Champion's tuning (its rework, sized by maximum health): Barkskin in Bear Form adds Ursoc's Guard (16
     // sec, an absorb of 16% of maximum health) and comes back 30 sec sooner; each main-hand swing in Bear Form, Maul
     // or not, takes 3 sec more off it. Maul in the guard releases the impact, once a guard: 75% of attack power plus
     // all the guard absorbed (that part at most 40% of maximum health) in a 10-yard cone in front (up to 3); the guard
-    // stays up after it. Its interactions: Mangle marks its target for 6 sec, in or out of the guard (it deals the
-    // Hero 5% less; the impact there: 20% of attack power to up to 4 near it, and threat); Swipe in the guard adds 3%
-    // of maximum health to it (once); Earth Shock, the next impact 15% more, half of it Nature.
+    // stays up after it. Each main-hand swing in the guard (Maul's too) adds 0.5% of maximum health to it (3% a guard
+    // at most; rune power's x3 makes them 1.5% and 9%); the impact leaves Ursoc's Mark on every enemy it strikes for 6 sec (it deals the Hero 5% less; Maul
+    // on it: 20% of attack power to every other enemy within 8 yards of it, and threat).
     constexpr int32 GUARD_MS = 16000, URSOCS_MARK_MS = 6000;
     constexpr int32 RENDING_MS = 6000, GUARD_END_MS = 150;
     constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000;
-    constexpr float GUARD_PCT = 16.0f, EARTHEN_HIDE = 1.2f, ROOTS_PCT = 6.0f, RESTORING_CAP_PCT = 3.0f;
+    constexpr int32 QUAKE_MS = 4000, QUAKE_SLOW_MS = 1500, MANTLE_MS = 6000, HIBERNATING_MS = 6000;
+    constexpr uint32 QUAKE_TICK_MS = 1000, ROOTED_STILL_MS = 2000;
+    constexpr float GUARD_PCT = 16.0f, EARTHEN_HIDE = 1.2f, RESTORING_CAP_PCT = 3.0f;
     constexpr float URSOC_AP = 0.75f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f, CRUSHING_CHAMPION = 1.3f;
-    constexpr float UNBROKEN_CHAMPION = 1.25f, STONEGUARD = 1.2f, EARTHEN_FURY = 1.15f, THUNDERBEAR_AP = 0.2f;
+    constexpr float UNBROKEN_CHAMPION = 1.25f, QUAKE_AP = 0.1f;
     constexpr float MARK_AP = 0.2f, MARK_RADIUS = 8.0f, DEFIANT_THREAT = 0.5f, RENDING_SHARE = 0.3f;
-    constexpr float RESTORING_SHARE = 0.2f, LIFEBLOOM_POWER = 0.6f, LIFEBLOOM_CAP_PCT = 6.0f;
-    // The guard's top-ups (Swipe's, 3 times with Rolling Guard; Earthshock Roar's 4%, once), shares of maximum
-    // health before rune power; the mark's cut (Ursoc's Challenge: 11%).
-    constexpr float SWIPE_ADD_PCT = 3.0f, ROAR_ADD_PCT = 4.0f, MARK_LESS_PCT = 5.0f, CHALLENGE_PCT = 11.0f;
+    // Hibernating Heart: 10% of what the guard absorbed, 6% of maximum health at most (rune healing's x3: 30%, 18%).
+    constexpr float RESTORING_SHARE = 0.2f, HIBERNATING_SHARE = 0.1f, HIBERNATING_CAP_PCT = 6.0f;
+    // Heavy Paws: the impact 4% more a swing in the guard, 24% at most.
+    constexpr float HEAVY_PAWS_STEP = 0.04f, HEAVY_PAWS_MOST = 0.24f;
+    constexpr uint8 HEAVY_PAWS_SWINGS = 6;
+    // The guard's top-ups (a swing's 0.5%, 3% a guard; Rolling Guard 1%, 9%) and Bark Mantle's reformed guard (4%),
+    // shares of maximum health before rune power (x3: 1.5%, 9%, 3%, 27%, 12%); the mark's cut (Ursoc's Challenge:
+    // 11%).
+    constexpr float SWING_ADD_PCT = 0.5f, SWING_ADD_MOST_PCT = 3.0f, ROLLING_ADD_PCT = 1.0f;
+    constexpr float ROLLING_ADD_MOST_PCT = 9.0f, MANTLE_PCT = 4.0f, MARK_LESS_PCT = 5.0f, CHALLENGE_PCT = 11.0f;
     constexpr float GUARD_SHIELD_POWER = 3.0f;      // rune_power.cpp's RUNE_SHIELD_POWER (91341 is a rune shield)
-    constexpr uint8 SWIPE_TIMES = 1, ROLLING_TIMES = 3;
+    constexpr float ROOTED_MOVED = 0.5f;            // yards: farther than this from where they stood is moving
     constexpr float URSOC_REACH = 10.0f, URSOC_ARC = float(M_PI) / 3.0f;
     constexpr std::size_t URSOC_TARGETS = UNCAPPED, PACKBREAKER_TARGETS = UNCAPPED, MARK_TARGETS = UNCAPPED;
     // Packbreaker: the impact 10% stronger for each enemy it strikes past the first, 50% at most.
     constexpr float PACKBREAKER_PER_ENEMY = 0.1f, PACKBREAKER_MOST = 0.5f;
 
     // The Duelist's modifiers (its Extended Options, a redesign): slot (0 Pistol, 1 Powder, 2 Footwork) x 5 + choice;
-    // its picks reset (titan_runes_zz_extended_reset2.sql).
+    // its picks reset (titan_runes_zz_extended_reset2.sql). The own-kit pass's Ricochet, Coup de Grace, Fourth Blast
+    // and Riposte Draw took Storm Pistol's, Marked Shot's, Frozen Powder's and Healing Powder's places.
     enum DuelistModifier : uint8
     {
-        MOD_HEAVY_CALIBER, MOD_GUNSLINGER, MOD_SCATTERSHOT, MOD_FLAME_PISTOL, MOD_STORM_PISTOL,
-        MOD_POWDER_AND_STEEL, MOD_BETWEEN_THE_EYES, MOD_LOADED_POWDER, MOD_MARKED_SHOT, MOD_FROZEN_POWDER,
-        MOD_QUICK_DRAW, MOD_CUT_AND_RUN, MOD_EFFICIENT_DUELIST, MOD_HEALING_POWDER, MOD_ARCANE_POWDER,
+        MOD_HEAVY_CALIBER, MOD_GUNSLINGER, MOD_SCATTERSHOT, MOD_FLAME_PISTOL, MOD_DUELIST_RICOCHET,
+        MOD_POWDER_AND_STEEL, MOD_BETWEEN_THE_EYES, MOD_LOADED_POWDER, MOD_COUP_DE_GRACE, MOD_FOURTH_BLAST,
+        MOD_QUICK_DRAW, MOD_CUT_AND_RUN, MOD_EFFICIENT_DUELIST, MOD_RIPOSTE_DRAW, MOD_ARCANE_POWDER,
     };
 
     // The Duelist's tuning: every third direct Sabre Slash hit readies Opening Shot (8 sec, one held; Quick Draw:
     // every second); Pistol Shot spends it (10 Energy, 6 sec cooldown, 20 yards): 110% of attack power and a combo
     // point (the Extended Options' cadence and cost; our 110% over its 45%). Its interactions: after a Pistol
     // Shot, the next Sabre Slash within 6 sec 15% more and one more enemy within 5 yards for 40% (Loaded Steel);
-    // Eviscerate with Opening Shot ready, the next Pistol Shot 10% more a combo point (50% at most); a Fire Blast
-    // hit, the next Pistol Shot within 8 sec explodes for 20% of attack power plus 20% of spell power as Fire on up
-    // to 3 enemies within 8 yards.
+    // Broadside with Opening Shot ready, the next Pistol Shot 10% more a combo point (50% at most); Broadside loads
+    // powder: the next Pistol Shot within 8 sec explodes for 35% of attack power as Fire on every enemy within 8
+    // yards of its target.
     constexpr uint8 OPENING_EVERY = 3, QUICK_DRAW_EVERY = 2;
-    constexpr int32 OPENING_MS = 8000, PISTOL_COST = 10;
-    constexpr uint32 FROZEN_POWDER_EVERY_MS = 8000, EFFICIENT_EVERY_MS = 6000, HEALING_POWDER_EVERY_MS = 10000;
+    constexpr int32 OPENING_MS = 8000, PISTOL_COST = 10, COUP_DE_GRACE_MS = 6000, RIPOSTE_MS = 6000;
+    constexpr uint32 EFFICIENT_EVERY_MS = 6000, RIPOSTE_EVERY_MS = 10000;
     constexpr float PISTOL_AP = 1.1f, HEAVY_CALIBER = 1.4f, GUNSLINGER_SHARE = 0.65f, SCATTER_SHARE = 0.5f;
-    constexpr float LOADED_STEEL = 1.15f, POWDER_AND_STEEL = 1.3f, LOADED_STEEL_SPLASH = 0.4f, MARKED_SHOT = 1.25f;
-    constexpr float EVISCERATE_STEP = 0.1f, EVISCERATE_MOST = 0.5f, EYES_STEP = 0.15f, EYES_MOST = 0.75f;
-    constexpr float POWDER_AP = 0.2f, POWDER_SP = 0.2f, FLAME_PISTOL = 1.6f;
-    // Loaded Powder: a Fire Blast loads 2 explosions instead of 1, waiting 16 sec instead of 8.
+    constexpr float LOADED_STEEL = 1.15f, POWDER_AND_STEEL = 1.3f, LOADED_STEEL_SPLASH = 0.4f;
+    constexpr float DEAD_AIM_STEP = 0.1f, DEAD_AIM_MOST = 0.5f, EYES_STEP = 0.15f, EYES_MOST = 0.75f;
+    constexpr float POWDER_AP = 0.35f, FLAME_PISTOL = 1.6f;
+    // Loaded Powder: Broadside loads 2 explosions instead of 1, waiting 16 sec instead of 8.
     constexpr uint8 LOADED_POWDER_LOADS = 2;
     constexpr int32 LOADED_POWDER_MS = 16000;
-    constexpr float STORM_PISTOL_POWER = 0.25f, FROZEN_POWDER_AP = 0.2f, HEALING_POWDER_POWER = 0.3f;
+    // Ricochet: 60% of a Pistol Shot that crits (the Hero's melee crit chance; the shot itself cannot) to one other
+    // enemy within 10 yards. Coup de Grace: below 35% health, the shot 40% more and the next Sabre Slash 15% more.
+    // Riposte Draw: 4% of maximum health (1.33% before rune healing's x3).
+    constexpr float RICOCHET_SHARE = 0.6f, RICOCHET_RADIUS = 10.0f, COUP_DE_GRACE_PCT = 35.0f;
+    constexpr float COUP_DE_GRACE_SHOT = 1.4f, COUP_DE_GRACE_SLASH = 1.15f, RIPOSTE_HEAL_PCT = 4.0f / 3.0f;
     constexpr float ARCANE_POWDER = 1.25f;
     constexpr float SWEEPING_RADIUS = 5.0f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
-    constexpr float POWDER_RADIUS = 8.0f, FROZEN_POWDER_RADIUS = 6.0f;
+    constexpr float POWDER_RADIUS = 8.0f;
     constexpr std::size_t SCATTER_TARGETS = UNCAPPED, POWDER_TARGETS = UNCAPPED;
-    constexpr std::size_t FROZEN_POWDER_TARGETS = UNCAPPED;
     // Broadside (35 Energy, 12 sec, a finishing move): 3 pistol blasts 0.25 sec apart, each 45% of attack power
-    // plus 7% a combo point to its target and all others within 8 yards (its tooltip shows each point's).
-    constexpr uint32 BROADSIDE_BLASTS = 3, BROADSIDE_SPACING_MS = 250;
+    // plus 7% a combo point to its target and all others within 8 yards (its tooltip shows each point's); Fourth
+    // Blast: a fourth with 5 combo points.
+    constexpr uint32 BROADSIDE_BLASTS = 3, BROADSIDE_SPACING_MS = 250, FOURTH_BLAST_POINTS = 5;
     constexpr float BROADSIDE_AP = 0.45f, BROADSIDE_AP_PER_POINT = 0.07f, BROADSIDE_RADIUS = 8.0f;
     constexpr std::size_t BROADSIDE_TARGETS = UNCAPPED;
 
@@ -5155,14 +5174,6 @@ namespace
             switch (modifier)
             {
                 case MOD_BEARS_MOMENTUM: return { { SPELL_MAUL } };
-                case MOD_STONEGUARD: return { { SPELL_EARTH_SHIELD } };
-                case MOD_THUNDERBEAR: return { { SPELL_THUNDER_CLAP } };
-                case MOD_ROLLING_GUARD: return { { SPELL_SWIPE_BEAR } };
-                case MOD_URSOCS_CHALLENGE: return { { SPELL_MANGLE_BEAR } };
-                case MOD_RENDING_MAUL: return { { SPELL_MANGLE_BEAR } };
-                case MOD_EARTHSHOCK_ROAR: return { { TankRunes::SPELL_EARTH_SHOCK } };
-                case MOD_LIFEBLOOM_HIDE: return { { SPELL_REGROWTH } };
-                case MOD_SHIELDING_ROOTS: return { { SPELL_REJUVENATION } };
                 default: return {};
             }
         if (rune == RUNE_WHITEFANG)
@@ -5197,12 +5208,6 @@ namespace
         if (rune == RUNE_DUELIST)
             switch (modifier)
             {
-                case MOD_FLAME_PISTOL: case MOD_LOADED_POWDER: return { { SPELL_FIRE_BLAST } };
-                case MOD_STORM_PISTOL: return { { SPELL_LIGHTNING_SHIELD } };
-                case MOD_BETWEEN_THE_EYES: return { { SPELL_EVISCERATE } };
-                case MOD_MARKED_SHOT: return { { SPELL_HUNTERS_MARK } };
-                case MOD_FROZEN_POWDER: return { { SPELL_ICY_TOUCH } };
-                case MOD_HEALING_POWDER: return { { SPELL_RENEW } };
                 case MOD_ARCANE_POWDER: return { { SPELL_ARCANE_SHOT } };
                 default: return {};
             }
@@ -5259,15 +5264,6 @@ namespace
                 case MOD_TIDAL_FAREWELL: return { { SPELL_RIPTIDE } };
                 case MOD_RENEWED_FAREWELL: return { { SPELL_RENEW } };
                 default: break;
-            }
-        if (rune == RUNE_ASTRAL_CONVERGENCE)
-            switch (modifier)
-            {
-                case MOD_FLAME_ECLIPSE: return { { SPELL_FLAME_SHOCK } };
-                case MOD_TIDAL_FLARE: return { { SPELL_LIGHTNING_BOLT } };
-                case MOD_TWIN_MOONS: return { { SPELL_MOONFIRE } };
-                case MOD_INSECT_RENEWAL: return { { SPELL_INSECT_SWARM } };
-                default: return {};
             }
         return {};
     }
@@ -5655,7 +5651,8 @@ namespace
         uint32 RestoringAt = 0;                     // game ms
         std::map<ObjectGuid, uint32> BlizzardHit;   // Blizzard's victims (game ms)
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
-        uint32 FrozenPowderAt = 0, EfficientAt = 0, HealingPowderAt = 0;    // game ms
+        uint32 EfficientAt = 0, RiposteAt = 0, RiposteUntil = 0;    // game ms (Riposte Draw: given, its window)
+        bool RiposteGuard = false;                  // Riposte Draw: the Hero's dodge/parry state as last seen
         std::map<ObjectGuid, uint32> ShredEmberAt;  // Ember's Wrath (game ms)
         uint32 FrozenEmbersAt = 0, FlameSpreadAt = 0, PhoenixClawsAt = 0, WildfireSwipeAt = 0, AshenRenewalAt = 0;
         uint32 HealingFlameAt = 0;
@@ -5719,16 +5716,19 @@ namespace
         // Astral Convergence.
         std::vector<ObjectGuid> Marked;             // enemies in the Hero's Sunlight or Moonlight, oldest first
         std::vector<EventideField> Eventides;       // Eventide's fields (they overlap), oldest first
-        std::map<ObjectGuid, uint32> BoltFlares;    // a Lightning Bolt's last flare on each enemy (game ms)
+        uint32 DawnChorusAt = 0;                    // Dawn Chorus's last Sunlight on a neighbour (game ms)
         uint32 ConvergenceFlares = 0;               // Total Eclipse: flares since its last collision
 
         // Ursoc's Champion.
         int32 GuardShield = 0;                      // the guard's absorb as raised (0: none up)
         uint8 GuardBlows = 0;                       // Unbroken's blows from this guard
-        uint8 GuardSwipes = 0;                      // Swipe's top-ups of this guard
-        uint32 GuardSwipeAt = 0;                    // the last one (a Swipe's hits all land at once)
-        bool GuardStone = false, GuardThunder = false, GuardShocked = false;
+        float GuardAdded = 0.0f;                    // the swings' top-ups of this guard (% of maximum health)
+        uint8 GuardSwings = 0;                      // Heavy Paws: main-hand swings during this guard
+        uint32 GuardUntil = 0;                      // when this guard runs out (game ms)
+        bool GuardMantled = false;                  // Bark Mantle reformed this guard
         bool GuardReleased = false;                 // this guard's impact came (Maul's: the guard stays)
+        uint32 GuardStillSince = 0;                 // Rooted Stance: standing still since (game ms; 0 moving)
+        Position GuardStillAt;
 
         // The Duelist: direct Sinister Strike hits toward Opening Shot.
         uint8 SabreHits = 0;
@@ -7696,6 +7696,7 @@ namespace
             case SPELL_GHOSTFANG: return SPELL_GHOSTFANG_TICK;
             case SPELL_LUNAR_WOUND: return SPELL_LUNAR_WOUND_TICK;
             case SPELL_ASTRAL_RUPTURE: return SPELL_ASTRAL_RUPTURE_TICK;
+            case SPELL_SOLAR_SCORCH: return SPELL_SOLAR_SCORCH_TICK;
             case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
@@ -17587,14 +17588,24 @@ namespace
         return RunePower(player, school, SPELL_STARFIRE, withBonuses);
     }
 
-    // The nearest other enemy within range of the target (but, with fresh, not one already in the spell of the
-    // Hero's; nullptr none).
-    Unit* OtherEnemy(Player* player, Unit* target, float range, uint32 fresh = 0)
+    // The nearest other enemy within range of the target that carries none of the Hero's Sunlight or Moonlight
+    // (nullptr none).
+    Unit* UnmarkedEnemy(Player* player, Unit* target, float range)
     {
+        ObjectGuid me = player->GetGUID();
         for (Unit* other : EnemiesAround(player, target, range))
-            if (other != target && (!fresh || !other->GetAuraOfRankedSpell(fresh, player->GetGUID())))
+            if (other != target && !other->HasAura(SPELL_SUNLIGHT, me) && !other->HasAura(SPELL_MOONLIGHT, me))
                 return other;
         return nullptr;
+    }
+
+    // A collision alone: no other enemy within 8 yards of its target.
+    bool LoneCollision(Player* player, Unit* target)
+    {
+        for (Unit* other : EnemiesAround(player, target, LONE_RANGE))
+            if (other != target)
+                return false;
+        return true;
     }
 
     int32 MarkMs(Player* player)
@@ -17661,45 +17672,32 @@ namespace
         return HasConvergenceMarker(player, MOD_CONVERGING_SKIES) ? CONVERGING_SKIES : 1.0f;
     }
 
-    // An aura of the Hero's (their Moonfire or Insect Swarm) spread to another enemy for what is left of it.
-    void SpreadAura(Player* player, Unit* other, uint32 spellId, int32 left)
-    {
-        if (left <= 0 || !other->IsAlive())
-            return;
-        if (Aura* spread = player->AddAura(spellId, other))
-        {
-            spread->SetMaxDuration(left);
-            spread->SetDuration(left);
-        }
-    }
-
-    // The collision's damage: on its target, and 90% of it on the splash (Astral Rupture: 150% of each over 6 sec
-    // instead); Crossed Horizons leaves 6 sec of Moonlight on the splashed (unmarked ones). On the Hero's Moonfire
-    // target, 40% to one more within 8 yards, and Twin Moons spreads that Moonfire to every splashed enemy lacking
-    // it; on their Flame Shock target, Flame Eclipse's 45% of their Fire spell power on every enemy struck; Lunar
+    // The collision's damage: on its target (30% more with no other enemy within 8 yards of it), and 90% of the
+    // collision on the splash (Astral Rupture: 150% of each over 6 sec instead); Crossed Horizons leaves 6 sec of
+    // Moonlight on the splashed (unmarked ones). Starfall Shards: a collision that crits (the Hero's Arcane spell
+    // crit chance) fires 3 shards at random enemies within 12 yards of its target, 20% of its hit there each; Lunar
     // Aftershock, 30% of it to every enemy about the target 2 sec later.
     void Collide(Player* player, Unit* enemy, float collision)
     {
         ObjectGuid me = player->GetGUID();
         std::vector<Unit*> splashed = ConvergenceSplash(player, enemy);
         float splash = collision * SPLASH_SHARE * SplashScale(player);
-        Aura* moonfire = enemy->GetAuraOfRankedSpell(SPELL_MOONFIRE, me);
-        uint32 moonfireId = moonfire ? moonfire->GetId() : 0;
-        int32 moonfireLeft = moonfire ? moonfire->GetDuration() : 0;
-        bool flame = HasConvergenceMarker(player, MOD_FLAME_ECLIPSE)
-            && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me);
+        float main = collision * (LoneCollision(player, enemy) ? LONE_COLLISION : 1.0f);
+        bool shards = HasConvergenceMarker(player, MOD_STARFALL_SHARDS)
+            && roll_chance_f(SchoolCrit(player, SPELL_SCHOOL_ARCANE));
+        std::vector<Unit*> shardTargets = shards ? EnemiesAround(player, enemy, SHARD_RADIUS) : std::vector<Unit*>();
         Position at = enemy->GetPosition();
         if (HasConvergenceMarker(player, MOD_ASTRAL_RUPTURE))
         {
             enemy->CastSpell(enemy, SPELL_COLLISION_LOOK, true);
             if (enemy->IsAlive())
-                AddDot(player, enemy, SPELL_ASTRAL_RUPTURE, collision * RUPTURE_SHARE, RUPTURE_MS);
+                AddDot(player, enemy, SPELL_ASTRAL_RUPTURE, main * RUPTURE_SHARE, RUPTURE_MS);
             for (Unit* other : splashed)
                 AddDot(player, other, SPELL_ASTRAL_RUPTURE, splash * RUPTURE_SHARE, RUPTURE_MS);
         }
         else
         {
-            Strike(player, enemy, SPELL_LUNAR_COLLISION, collision);
+            Strike(player, enemy, SPELL_LUNAR_COLLISION, main);
             for (Unit* other : splashed)
                 Strike(player, other, SPELL_LUNAR_COLLISION, splash);
         }
@@ -17707,24 +17705,13 @@ namespace
             for (Unit* other : splashed)
                 if (other->IsAlive() && !other->HasAura(SPELL_SUNLIGHT, me) && !other->HasAura(SPELL_MOONLIGHT, me))
                     Mark(player, other, SPELL_MOONLIGHT, CROSSED_MOON_MS);
-        if (moonfireId)
-        {
-            if (Unit* other = OtherEnemy(player, enemy, ECHO_RANGE))
-                Strike(player, other, SPELL_LUNAR_COLLISION, collision * MOONFIRE_SHARE);
-            if (HasConvergenceMarker(player, MOD_TWIN_MOONS))
-                for (Unit* other : splashed)
-                    if (!other->GetAuraOfRankedSpell(SPELL_MOONFIRE, me))
-                        SpreadAura(player, other, moonfireId, moonfireLeft);
-        }
-        if (flame)
-        {
-            float fire = ConvergencePower(player, SPELL_SCHOOL_MASK_FIRE) * FLAME_ECLIPSE_POWER;
-            if (enemy->IsAlive())
-                Strike(player, enemy, SPELL_FLAME_ECLIPSE, fire);
-            for (Unit* other : splashed)
-                if (other->IsAlive())
-                    Strike(player, other, SPELL_FLAME_ECLIPSE, fire);
-        }
+        if (shards && !shardTargets.empty())
+            for (std::size_t n = 0; n < SHARD_COUNT; ++n)
+            {
+                Unit* struck = shardTargets[urand(0, uint32(shardTargets.size() - 1))];
+                if (struck->IsInWorld() && struck->IsAlive())
+                    Strike(player, struck, SPELL_STARFALL_SHARDS, main * SHARD_SHARE);
+            }
         if (HasConvergenceMarker(player, MOD_LUNAR_AFTERSHOCK))
         {
             ObjectGuid guid = enemy->GetGUID();
@@ -17751,23 +17738,21 @@ namespace
     }
 
     // The flare on an enemy in the Hero's Moonlight (the mark spent): 40% of their Nature spell power (Solar Return
-    // 80% more; Insect Renewal 40% more on their Insect Swarm target; scale: a Lightning Bolt's 75%, Tidal Flare's
-    // 100%), and 75% of it on the splash (Crossed Horizons: 80% more on a Moonlit one, its Moonlight spent), ending
-    // the sequence. Total Eclipse: every third collides there too, marks untouched. Insect Renewal spreads their
-    // Insect Swarm there to all within 8 yards lacking it; then it is 2 sec longer (6 sec an application at
-    // most). Astral Rupture's next tick now; Lunar Dominance, Steady Orbit; Eventide's field (they overlap).
-    void SolarFlare(Player* player, Unit* enemy, float scale)
+    // 80% more), and 75% of it on the splash (Crossed Horizons: 80% more on a Moonlit one, its Moonlight spent),
+    // ending the sequence. Total Eclipse: every third collides there too, marks untouched. Solar Scorch burns its
+    // target for half the flare over 6 sec (added to what is left). Astral Rupture's next tick now; Lunar
+    // Dominance, Steady Orbit; Eventide's field (they overlap).
+    void SolarFlare(Player* player, Unit* enemy)
     {
         ObjectGuid me = player->GetGUID();
         State& state = StateOf(player);
         enemy->RemoveAurasDueToSpell(SPELL_MOONLIGHT, me);
-        bool swarmed = enemy->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me) != nullptr;
-        bool renewal = swarmed && HasConvergenceMarker(player, MOD_INSECT_RENEWAL);
-        float flare = ConvergencePower(player, SPELL_SCHOOL_MASK_NATURE) * FLARE_POWER * scale
-            * (HasConvergenceMarker(player, MOD_SOLAR_RETURN) ? SOLAR_RETURN : 1.0f)
-            * (renewal ? INSECT_RENEWAL : 1.0f);
+        float flare = ConvergencePower(player, SPELL_SCHOOL_MASK_NATURE) * FLARE_POWER
+            * (HasConvergenceMarker(player, MOD_SOLAR_RETURN) ? SOLAR_RETURN : 1.0f);
         std::vector<Unit*> splashed = ConvergenceSplash(player, enemy);
         Strike(player, enemy, SPELL_SOLAR_FLARE, flare);
+        if (HasConvergenceMarker(player, MOD_SOLAR_SCORCH) && enemy->IsAlive())
+            AddDot(player, enemy, SPELL_SOLAR_SCORCH, flare * SCORCH_SHARE, SCORCH_MS);
         Trace(player, Acore::StringFormat("Solar Flare for {}", int32(flare)));
         bool crossed = HasConvergenceMarker(player, MOD_CROSSED_HORIZONS);
         for (Unit* other : splashed)
@@ -17785,20 +17770,6 @@ namespace
             state.ConvergenceFlares = 0;
             if (enemy->IsAlive())
                 Collide(player, enemy, CollisionDamage(player, 1.0f));
-        }
-        if (Aura* swarm = enemy->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me))
-        {
-            if (renewal)
-            {
-                std::size_t count = RENEWAL_TARGETS;
-                for (Unit* other : EnemiesAround(player, enemy, ECHO_RANGE))
-                    if (other != enemy && count && !other->GetAuraOfRankedSpell(SPELL_INSECT_SWARM, me))
-                    {
-                        SpreadAura(player, other, swarm->GetId(), swarm->GetDuration());
-                        --count;
-                    }
-            }
-            ExtendAura(swarm, SWARM_EXTEND_MS, SWARM_EXTEND_MOST_MS);
         }
         AdvanceRupture(player, enemy);
         if (HasConvergenceMarker(player, MOD_LUNAR_DOMINANCE))
@@ -17819,31 +17790,34 @@ namespace
     }
 
     // Wrath: on Moonlight (moonlit: it wore it as the Wrath struck; a Wrath that killed it still flares about it),
-    // the flare; then (or else) it leaves Sunlight.
+    // the flare; then (or else) it leaves Sunlight. Dawn Chorus: 9 sec of Sunlight on the nearest unmarked enemy
+    // within 8 yards too, once every 6 sec (it counts toward the 5 marked).
     void ConvergenceWrath(Player* player, Unit* enemy, bool moonlit)
     {
         if (moonlit)
-            SolarFlare(player, enemy, 1.0f);
-        if (enemy->IsAlive())
-            Mark(player, enemy, SPELL_SUNLIGHT);
+            SolarFlare(player, enemy);
+        if (!enemy->IsAlive())
+            return;
+        Mark(player, enemy, SPELL_SUNLIGHT);
+        State& state = StateOf(player);
+        if (!HasConvergenceMarker(player, MOD_DAWN_CHORUS) || !Ready(state.DawnChorusAt, DAWN_CHORUS_EVERY_MS))
+            return;
+        if (Unit* other = UnmarkedEnemy(player, enemy, DAWN_CHORUS_RANGE))
+        {
+            state.DawnChorusAt = Now();
+            Mark(player, other, SPELL_SUNLIGHT, DAWN_CHORUS_MS);
+        }
     }
 
-    // A Lightning Bolt's direct hit on Moonlight: a flare of 75%, no Sunlight after (6 sec apart on each enemy);
-    // Tidal Flare: 100%, and fresh Sunlight (moonlit: as ConvergenceWrath's).
-    void ConvergenceBolt(Player* player, Unit* enemy, bool moonlit)
+    // Shared Light: an enemy fallen with the Hero's Sunlight or Moonlight (ms left of it) passes the mark to the
+    // nearest unmarked enemy within 10 yards of it, for that time.
+    void ConvergenceSharedLight(Player* player, Unit* fallen, uint32 spellId, int32 ms)
     {
-        if (!moonlit)
+        if (ms <= 0 || !player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE)
+            || !HasConvergenceMarker(player, MOD_CONV_SHARED_LIGHT))
             return;
-        std::map<ObjectGuid, uint32>& flares = StateOf(player).BoltFlares;
-        for (auto it = flares.begin(); it != flares.end();)
-            it = Now() - it->second >= BOLT_FLARE_EVERY_MS ? flares.erase(it) : std::next(it);
-        if (flares.contains(enemy->GetGUID()))
-            return;
-        flares[enemy->GetGUID()] = Now();
-        bool tidal = HasConvergenceMarker(player, MOD_TIDAL_FLARE);
-        SolarFlare(player, enemy, tidal ? TIDAL_FLARE : BOLT_FLARE);
-        if (tidal && enemy->IsAlive())
-            Mark(player, enemy, SPELL_SUNLIGHT);
+        if (Unit* other = UnmarkedEnemy(player, fallen, SHARED_LIGHT_RANGE))
+            Mark(player, other, spellId, ms);
     }
 
     // Starfire on Sunlight: the collision (Long Twilight 5% more for each second the Sunlight was on, up to 25%),
@@ -17916,18 +17890,40 @@ namespace
         return guard ? guard->GetEffect(EFFECT_0) : nullptr;
     }
 
+    // Hibernating Heart: the guard ended (used up, run out or put away), 30% of all it absorbed healed over 6 sec,
+    // 18% of maximum health at most.
+    void HibernatingHeart(Player* player, float absorbed)
+    {
+        if (absorbed < 1.0f || !player->IsAlive() || !HasUrsocMarker(player, MOD_HIBERNATING_HEART))
+            return;
+        float heal = std::min(absorbed * HIBERNATING_SHARE,
+            float(player->CountPctFromMaxHealth(int32(HIBERNATING_CAP_PCT))));
+        int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
+            heal / float(HIBERNATING_MS / int32(IN_MILLISECONDS)))));
+        Lasting(player, player, SPELL_HIBERNATING_HEART, HIBERNATING_MS, &tick);
+    }
+
     void EndGuard(Player* player)
     {
         State& state = StateOf(player);
+        if (state.GuardShield)
+        {
+            AuraEffect* guard = GuardEffect(player);
+            HibernatingHeart(player, float(std::max(0, state.GuardShield - (guard ? guard->GetAmount() : 0))));
+        }
         state.GuardShield = 0;
         state.GuardBlows = 0;
-        state.GuardSwipes = 0;
-        state.GuardStone = state.GuardThunder = state.GuardShocked = state.GuardReleased = false;
+        state.GuardAdded = 0.0f;
+        state.GuardSwings = 0;
+        state.GuardUntil = 0;
+        state.GuardMantled = state.GuardReleased = false;
+        state.GuardStillSince = 0;
         player->RemoveAurasDueToSpell(SPELL_URSOCS_GUARD);
+        player->RemoveAurasDueToSpell(SPELL_ROOTED_STANCE);
     }
 
-    // The guard grows by pct of maximum health (Swipe's top-up, Earthshock Roar's), tripled by rune power as its
-    // raise is; what it has absorbed stays counted (GuardShield grows with it). Its time is left as it is.
+    // The guard grows by pct of maximum health (a swing's top-up), tripled by rune power as its raise is; what it
+    // has absorbed stays counted (GuardShield grows with it). Its time is left as it is.
     void GrowGuard(Player* player, float pct)
     {
         AuraEffect* guard = GuardEffect(player);
@@ -17939,61 +17935,74 @@ namespace
         Report(player, SPELL_URSOCS_GUARD, 'A', more);
     }
 
-    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 16% of maximum health (Earthen Hide 20% more) for 16 sec;
-    // Barkskin back 30 sec sooner. Shielding Roots, in the Hero's Rejuvenation: 6% more for 4 sec. What the guard
-    // absorbed is measured from its amount as raised (rune power's x3 in it, rune_power.cpp).
-    void RaiseGuard(Player* player)
+    // Ursoc's Guard as an absorb of pct of maximum health for ms (rune power raises it as it lands): what it holds.
+    int32 CastGuard(Player* player, float pct, int32 ms)
     {
-        State& state = StateOf(player);
-        EndGuard(player);
-        int32 shield = std::max<int32>(1, int32(player->GetMaxHealth() * GUARD_PCT / 100.0f
-            * (HasUrsocMarker(player, MOD_EARTHEN_HIDE) ? EARTHEN_HIDE : 1.0f)));
+        int32 shield = std::max<int32>(1, int32(float(player->GetMaxHealth()) * pct / 100.0f));
         Report(player, SPELL_URSOCS_GUARD, 'A', shield);
         player->CastCustomSpell(player, SPELL_URSOCS_GUARD, &shield, nullptr, nullptr, true);
         if (Aura* guard = player->GetAura(SPELL_URSOCS_GUARD, player->GetGUID()))
         {
-            guard->SetMaxDuration(GUARD_MS);
-            guard->SetDuration(GUARD_MS);
+            guard->SetMaxDuration(ms);
+            guard->SetDuration(ms);
         }
         if (AuraEffect* guard = GuardEffect(player))
             shield = std::max(shield, guard->GetAmount());
-        state.GuardShield = shield;
+        return shield;
+    }
+
+    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 16% of maximum health (Earthen Hide 20% more) for 16 sec;
+    // Barkskin back 30 sec sooner. What the guard absorbed is measured from its amount as raised (rune power's x3 in
+    // it, rune_power.cpp).
+    void RaiseGuard(Player* player)
+    {
+        State& state = StateOf(player);
+        EndGuard(player);
+        state.GuardShield = CastGuard(player,
+            GUARD_PCT * (HasUrsocMarker(player, MOD_EARTHEN_HIDE) ? EARTHEN_HIDE : 1.0f), GUARD_MS);
+        state.GuardUntil = Now() + uint32(GUARD_MS);
         state.GuardBlows = 0;
-        if (HasUrsocMarker(player, MOD_SHIELDING_ROOTS)
-            && player->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
-        {
-            int32 roots = std::max<int32>(1, int32(player->CountPctFromMaxHealth(int32(ROOTS_PCT))));
-            player->RemoveAurasDueToSpell(SPELL_SHIELDING_ROOTS);
-            Report(player, SPELL_SHIELDING_ROOTS, 'A', roots);
-            player->CastCustomSpell(player, SPELL_SHIELDING_ROOTS, &roots, nullptr, nullptr, true);
-        }
+    }
+
+    // Ursine Quake: the impact's cone shakes for 4 sec; each second, every enemy in it takes 10% of the Hero's attack
+    // power and is slowed by 30% (a moment past the tick, so it ends soon after they leave).
+    void UrsineQuake(Player* player, Shape const& cone)
+    {
+        ObjectGuid me = player->GetGUID();
+        uint32 map = player->GetMapId();
+        for (uint32 tick = 1; tick * QUAKE_TICK_MS <= uint32(QUAKE_MS); ++tick)
+            player->m_Events.AddEventAtOffset([player, me, map, cone]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != me || !player->IsAlive() || player->GetMapId() != map)
+                    return;
+                float hit = player->GetTotalAttackPowerValue(BASE_ATTACK) * QUAKE_AP
+                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+                for (Unit* enemy : EnemiesIn(player, cone, URSOC_TARGETS))
+                {
+                    Strike(player, enemy, SPELL_URSINE_QUAKE, hit);
+                    if (enemy->IsAlive())
+                        Lasting(player, enemy, SPELL_URSINE_QUAKE_SLOW, QUAKE_SLOW_MS);
+                }
+            }, Milliseconds(tick * QUAKE_TICK_MS));
     }
 
     // The impact (Maul in the guard; Unbroken Champion: the guard used up or running out, 125%), once a guard: 75%
     // of attack power and all the guard absorbed (that part at most 40% of maximum health; Crushing Champion 30%
-    // more, Stoneguard 20% more) in a 10-yard cone in front (up to 3; Packbreaker 6). Earth Shock's empowering: 15%
-    // more, half of it Nature. On the Hero's Mangle mark: 20% of attack power to up to 4 near it, and threat.
-    // Thunderbear's burst; Rending Maul's bleed on their Mangle target; Defiant Roar's threat; Restoring Force,
-    // Lifebloom Hide (their own Regrowth on them); Bear's Momentum. Maul's impact leaves the guard up to absorb on;
+    // more, Heavy Paws 4% more a swing in the guard, 24% at most) in a 10-yard cone in front (up to 3; Packbreaker
+    // 6). It leaves Ursoc's Mark on each enemy it strikes; Rending Maul's bleed there; Ursine Quake's shaking;
+    // Defiant Roar's threat; Restoring Force; Bear's Momentum. Maul's impact leaves the guard up to absorb on;
     // Unbroken Champion's ends it.
     void Release(Player* player, int32 left, float scale, bool ending)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         float absorbed = float(std::max(0, state.GuardShield - std::max(0, left)));
         float most = float(player->GetMaxHealth()) * ABSORBED_MOST_PCT / 100.0f;
         float blow = (ap * URSOC_AP + std::min(absorbed * ABSORBED_SHARE, most)) * scale;
         if (HasUrsocMarker(player, MOD_CRUSHING_CHAMPION))
             blow *= CRUSHING_CHAMPION;
-        if (state.GuardStone)
-            blow *= STONEGUARD;
-        bool shocked = player->HasAura(SPELL_EARTHEN_FURY);
-        if (shocked)
-        {
-            player->RemoveAurasDueToSpell(SPELL_EARTHEN_FURY);
-            blow *= EARTHEN_FURY;
-        }
+        if (HasUrsocMarker(player, MOD_HEAVY_PAWS))
+            blow *= 1.0f + std::min(HEAVY_PAWS_MOST, HEAVY_PAWS_STEP * float(state.GuardSwings));
         Shape cone;
         cone.Cone = true;
         cone.From = player->GetPosition();
@@ -18008,46 +18017,28 @@ namespace
         float dealt = 0.0f;
         for (Unit* enemy : struck)
         {
-            if (shocked)
-            {
-                Strike(player, enemy, SPELL_URSOC_BLOW, blow / 2.0f);
-                Strike(player, enemy, SPELL_URSOC_NATURE, blow / 2.0f);
-            }
-            else
-                Strike(player, enemy, SPELL_URSOC_BLOW, blow);
+            Strike(player, enemy, SPELL_URSOC_BLOW, blow);
             dealt += blow;
-            if (state.GuardThunder)
-                Strike(player, enemy, SPELL_THUNDERBEAR,
-                    ap * THUNDERBEAR_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
             if (!enemy->IsAlive())
                 continue;
+            Lasting(player, enemy, SPELL_URSOCS_MARK, URSOCS_MARK_MS);
             if (HasUrsocMarker(player, MOD_DEFIANT_ROAR))
                 enemy->GetThreatMgr().AddThreat(player, blow * DEFIANT_THREAT);
-            if (HasUrsocMarker(player, MOD_RENDING_MAUL) && enemy->GetAuraOfRankedSpell(SPELL_MANGLE_BEAR, me))
+            if (HasUrsocMarker(player, MOD_RENDING_MAUL))
                 AddDot(player, enemy, SPELL_RENDING_MAUL, blow * RENDING_SHARE, RENDING_MS);
-            if (enemy->HasAura(SPELL_URSOCS_MARK, me))
-            {
-                std::size_t count = MARK_TARGETS;
-                for (Unit* other : EnemiesAround(player, enemy, MARK_RADIUS))
-                    if (other != enemy && count)
-                    {
-                        Strike(player, other, SPELL_URSOC_BLOW, ap * MARK_AP);
-                        other->GetThreatMgr().AddThreat(player, ap * MARK_AP);
-                        --count;
-                    }
-            }
         }
-        float heal = 0.0f;
+        if (HasUrsocMarker(player, MOD_URSINE_QUAKE))
+            UrsineQuake(player, cone);
         if (HasUrsocMarker(player, MOD_RESTORING_FORCE))
-            heal += std::min(dealt * RESTORING_SHARE, float(player->CountPctFromMaxHealth(int32(RESTORING_CAP_PCT))));
-        if (HasUrsocMarker(player, MOD_LIFEBLOOM_HIDE) && player->GetAuraOfRankedSpell(SPELL_REGROWTH, me))
-            heal += std::min(RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_MAUL, false) * LIFEBLOOM_POWER,
-                float(player->CountPctFromMaxHealth(int32(LIFEBLOOM_CAP_PCT))));
-        if (heal >= 1.0f)
         {
-            int32 points = int32(heal);
-            Report(player, SPELL_URSOC_MEND, 'H', points);
-            player->CastCustomSpell(player, SPELL_URSOC_MEND, &points, nullptr, nullptr, true);
+            float heal = std::min(dealt * RESTORING_SHARE,
+                float(player->CountPctFromMaxHealth(int32(RESTORING_CAP_PCT))));
+            if (heal >= 1.0f)
+            {
+                int32 points = int32(heal);
+                Report(player, SPELL_URSOC_MEND, 'H', points);
+                player->CastCustomSpell(player, SPELL_URSOC_MEND, &points, nullptr, nullptr, true);
+            }
         }
         if (HasUrsocMarker(player, MOD_BEARS_MOMENTUM))
             Renew(player, SPELL_BEARS_MOMENTUM);
@@ -18066,47 +18057,55 @@ namespace
         Release(player, guard->GetAmount(), 1.0f, false);
     }
 
-    // A main-hand swing in Bear Form, Maul's or not: Barkskin back 3 sec sooner.
+    // Maul's hit on an enemy: on Ursoc's Mark (as it struck), 20% of attack power to every other enemy within 8
+    // yards of it, with that much threat; Rending Maul's bleed there renewed to its full 6 sec.
+    void UrsocMaulHit(Player* player, Unit* target, bool marked)
+    {
+        ObjectGuid me = player->GetGUID();
+        if (marked)
+        {
+            float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
+            std::size_t count = MARK_TARGETS;
+            for (Unit* other : EnemiesAround(player, target, MARK_RADIUS))
+                if (other != target && count)
+                {
+                    Strike(player, other, SPELL_URSOC_BLOW, ap * MARK_AP);
+                    if (other->IsAlive())
+                        other->GetThreatMgr().AddThreat(player, ap * MARK_AP);
+                    --count;
+                }
+        }
+        if (target->IsAlive() && HasUrsocMarker(player, MOD_RENDING_MAUL))
+            if (Aura* bleed = target->GetAura(SPELL_RENDING_MAUL, me))
+            {
+                bleed->SetMaxDuration(std::max(bleed->GetMaxDuration(), RENDING_MS));
+                bleed->SetDuration(RENDING_MS);
+            }
+    }
+
+    // A main-hand swing in Bear Form, Maul's or not: Barkskin back 3 sec sooner. In the guard: 1.5% of maximum
+    // health more in it (9% a guard at most; Rolling Guard 3%, 27%), and Heavy Paws counts it.
     void UrsocSwing(Player* player)
     {
-        if (InBearForm(player))
-            player->ModifySpellCooldown(SPELL_BARKSKIN, -SWING_SOONER_MS);
-    }
-
-    // Mangle marks its target for 6 sec, in or out of the guard (it deals the Hero 5% less, Ursoc's Challenge 11%:
-    // UrsocTakenShare). In the guard: Swipe adds 3% of maximum health to it (once; Rolling Guard 3 times, each
-    // Swipe once however many it strikes); Earth Shock empowers the impact (Earthshock Roar: 4% of maximum health
-    // more, once); Thunder Clap, Thunderbear's burst. Earth Shield healing the Hero: Stoneguard.
-    void UrsocAbility(Player* player, Unit* target, uint32 firstRank)
-    {
-        State& state = StateOf(player);
-        if (firstRank == SPELL_MANGLE_BEAR && target && target != player)
-            Lasting(player, target, SPELL_URSOCS_MARK, URSOCS_MARK_MS);
+        if (!InBearForm(player))
+            return;
+        player->ModifySpellCooldown(SPELL_BARKSKIN, -SWING_SOONER_MS);
         if (!GuardEffect(player))
             return;
-        uint8 swipes = HasUrsocMarker(player, MOD_ROLLING_GUARD) ? ROLLING_TIMES : SWIPE_TIMES;
-        if (firstRank == SPELL_SWIPE_BEAR && state.GuardSwipes < swipes && state.GuardSwipeAt != Now())
+        State& state = StateOf(player);
+        bool rolling = HasUrsocMarker(player, MOD_ROLLING_GUARD);
+        float add = std::min(rolling ? ROLLING_ADD_PCT : SWING_ADD_PCT,
+            (rolling ? ROLLING_ADD_MOST_PCT : SWING_ADD_MOST_PCT) - state.GuardAdded);
+        if (add > 0.0f)
         {
-            ++state.GuardSwipes;
-            state.GuardSwipeAt = Now();
-            GrowGuard(player, SWIPE_ADD_PCT);
+            state.GuardAdded += add;
+            GrowGuard(player, add);
         }
-        if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
-        {
-            Renew(player, SPELL_EARTHEN_FURY);
-            if (HasUrsocMarker(player, MOD_EARTHSHOCK_ROAR) && !state.GuardShocked)
-            {
-                state.GuardShocked = true;
-                GrowGuard(player, ROAR_ADD_PCT);
-            }
-        }
-        if (firstRank == SPELL_THUNDER_CLAP && HasUrsocMarker(player, MOD_THUNDERBEAR))
-            state.GuardThunder = true;
-        if (firstRank == SPELL_EARTH_SHIELD_HEAL && HasUrsocMarker(player, MOD_STONEGUARD))
-            state.GuardStone = true;
+        if (state.GuardSwings < HEAVY_PAWS_SWINGS)
+            ++state.GuardSwings;
     }
 
-    // The share of an enemy's damage the Hero takes: their Mangle mark's 5% less (Ursoc's Challenge 11%).
+    // The share of an enemy's damage the Hero takes: Ursoc's Mark's 5% less (Ursoc's Challenge 11%).
     float UrsocTakenShare(Player* player, Unit* attacker)
     {
         if (!attacker->HasAura(SPELL_URSOCS_MARK, player->GetGUID()))
@@ -18114,8 +18113,30 @@ namespace
         return 1.0f - (HasUrsocMarker(player, MOD_URSOCS_CHALLENGE) ? CHALLENGE_PCT : MARK_LESS_PCT) / 100.0f;
     }
 
-    // The guard out: it ends with Bear Form. Unbroken Champion: its end (used up or run out) releases the impact,
-    // 125%; without Maul known, its end releases it too (100%).
+    // Rooted Stance: in the guard, 2 sec standing still, 8% less damage taken until they move or the guard ends.
+    void RootedTick(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!HasUrsocMarker(player, MOD_ROOTED_STANCE) || !GuardEffect(player))
+        {
+            state.GuardStillSince = 0;
+            player->RemoveAurasDueToSpell(SPELL_ROOTED_STANCE);
+            return;
+        }
+        if (!state.GuardStillSince || player->GetExactDist2d(&state.GuardStillAt) > ROOTED_MOVED)
+        {
+            state.GuardStillSince = Now();
+            state.GuardStillAt = player->GetPosition();
+            player->RemoveAurasDueToSpell(SPELL_ROOTED_STANCE);
+            return;
+        }
+        if (Now() - state.GuardStillSince >= ROOTED_STILL_MS && !player->HasAura(SPELL_ROOTED_STANCE))
+            player->AddAura(SPELL_ROOTED_STANCE, player);
+    }
+
+    // The guard out: it ends with Bear Form. Bark Mantle: the first time it is used up before it runs out, it
+    // reforms at 12% of maximum health for 6 sec. Unbroken Champion: its end (used up or run out) releases the
+    // impact, 125%; without Maul known, its end releases it too (100%).
     void GuardTick(Player* player)
     {
         State& state = StateOf(player);
@@ -18127,6 +18148,15 @@ namespace
             EndGuard(player);
             return;
         }
+        if (!guard && !state.GuardMantled && HasUrsocMarker(player, MOD_BARK_MANTLE) && player->IsAlive()
+            && Now() + uint32(GUARD_END_MS) < state.GuardUntil)
+        {
+            state.GuardMantled = true;
+            state.GuardShield += CastGuard(player, MANTLE_PCT, MANTLE_MS);
+            state.GuardUntil = Now() + uint32(MANTLE_MS);
+            guard = GuardEffect(player);
+        }
+        RootedTick(player);
         bool ending = !guard || guard->GetBase()->GetDuration() <= GUARD_END_MS;
         if (!ending)
             return;
@@ -18148,7 +18178,7 @@ namespace
         state.Feathers.clear();
         for (uint32 spell : { SPELL_SWIFT_JUDGMENT, SPELL_WATCHFUL_FLIGHT, SPELL_GUIDING_WINGS,
                               SPELL_GUIDING_WINGS_SPEED, SPELL_STEADY_ORBIT, SPELL_LUNAR_DOMINANCE,
-                              SPELL_EARTHEN_FURY, SPELL_BEARS_MOMENTUM, SPELL_SHIELDING_ROOTS })
+                              SPELL_BEARS_MOMENTUM, SPELL_ROOTED_STANCE })
             player->RemoveAurasDueToSpell(spell);
         for (ObjectGuid guid : state.Marked)
             if (Unit* unit = ObjectAccessor::GetUnit(*player, guid))
@@ -18157,7 +18187,7 @@ namespace
                 unit->RemoveAurasDueToSpell(SPELL_MOONLIGHT, player->GetGUID());
             }
         state.Marked.clear();
-        state.BoltFlares.clear();
+        state.DawnChorusAt = 0;
         state.ConvergenceFlares = 0;
         state.Eventides.clear();
         player->RemoveDynObject(SPELL_EVENTIDE);
@@ -18183,8 +18213,8 @@ namespace
         }
     }
 
-    // A Sabre Slash's hit on its target, before it lands: Loaded Steel's 15% more (Powder and Steel 30%), Marked
-    // Shot's 25% (both spent; Loaded Steel's second enemy after it lands).
+    // A Sabre Slash's hit on its target, before it lands: Loaded Steel's 15% more (Powder and Steel 30%), Coup de
+    // Grace's 15% (both spent; Loaded Steel's second enemy after it lands).
     float SabreBonus(Player* player, Unit* /*target*/)
     {
         float bonus = 1.0f;
@@ -18195,10 +18225,10 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_LOADED_STEEL);
             bonus *= HasDuelistMarker(player, MOD_POWDER_AND_STEEL) ? POWDER_AND_STEEL : LOADED_STEEL;
         }
-        if (player->HasAura(SPELL_MARKED_SHOT))
+        if (player->HasAura(SPELL_COUP_DE_GRACE))
         {
-            player->RemoveAurasDueToSpell(SPELL_MARKED_SHOT);
-            bonus *= MARKED_SHOT;
+            player->RemoveAurasDueToSpell(SPELL_COUP_DE_GRACE);
+            bonus *= COUP_DE_GRACE_SLASH;
         }
         return bonus;
     }
@@ -18227,17 +18257,40 @@ namespace
         }
     }
 
-    // A Fire Blast hit: Loaded Powder, the next Pistol Shot within 8 sec explodes (the option Loaded Powder: the
-    // next 2 within 16 sec, the buff's stacks). (Arcane Powder answers Pistol Shot itself, Arcane Shot's button while
-    // the rune is bound: FirePistol.)
-    void DuelistStrike(Player* player, uint32 firstRank)
+    // Broadside, as it fires: it loads powder, the next Pistol Shot within 8 sec explodes (the option Loaded Powder:
+    // the next 2 within 16 sec, the buff's stacks); with Opening Shot ready, the next Pistol Shot 10% more a combo
+    // point spent, 50% at most (Between the Eyes 15%, 75%; Dead Aim's stacks of 5%). Opening Shot stays.
+    void DuelistBroadside(Player* player, uint8 points)
     {
-        if (firstRank != SPELL_FIRE_BLAST)
-            return;
         if (HasDuelistMarker(player, MOD_LOADED_POWDER))
             SetHeroStacks(player, player, SPELL_LOADED_POWDER, LOADED_POWDER_LOADS, LOADED_POWDER_MS);
         else
             Renew(player, SPELL_LOADED_POWDER);
+        if (!player->HasAura(SPELL_OPENING_SHOT) || !points)
+            return;
+        bool eyes = HasDuelistMarker(player, MOD_BETWEEN_THE_EYES);
+        float bonus = std::min(eyes ? EYES_MOST : DEAD_AIM_MOST, (eyes ? EYES_STEP : DEAD_AIM_STEP) * float(points));
+        RenewFor(player, SPELL_DEAD_AIM, OPENING_MS);
+        if (Aura* aim = player->GetAura(SPELL_DEAD_AIM))
+            aim->SetStackAmount(uint8(std::max(1, int32(bonus * 20.0f + 0.5f))));
+    }
+
+    // Riposte Draw: the Hero's dodge or parry (the core's defense state lighting up; a block lights it too) readies
+    // Pistol Shot without Opening Shot for 6 sec (Opening Shot given for that long, a longer one kept), and that
+    // shot heals; once every 10 sec.
+    void DuelistTick(Player* player)
+    {
+        State& state = StateOf(player);
+        bool guard = player->HasAuraState(AURA_STATE_DEFENSE);
+        bool fresh = guard && !state.RiposteGuard;
+        state.RiposteGuard = guard;
+        if (!fresh || !HasDuelistMarker(player, MOD_RIPOSTE_DRAW) || !Ready(state.RiposteAt, RIPOSTE_EVERY_MS))
+            return;
+        state.RiposteAt = Now();
+        state.RiposteUntil = Now() + uint32(RIPOSTE_MS);
+        Aura* opening = player->GetAura(SPELL_OPENING_SHOT);
+        if (!opening || opening->GetDuration() < RIPOSTE_MS)
+            RenewFor(player, SPELL_OPENING_SHOT, RIPOSTE_MS);
     }
 
     // Pistol Shot, Arcane Shot's place, answering the other rune as Arcane Shot would (once a shot): Trueshot's Aim,
@@ -18256,17 +18309,19 @@ namespace
             TrapperHit(player, target, SPELL_TRAPPER_ARCANE_SHOT, false);
     }
 
-    // Pistol Shot on its target: 110% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder) and a combo
-    // point; Gunslinger, twice at 65%; Scattershot, a 10-yard cone, up to 3 more for half. Then Loaded Steel, the
-    // powder's explosion, Storm Pistol, Marked Shot, Frozen Powder, Cut and Run, Efficient Duelist, Healing Powder,
-    // Arcane Powder (the next Pistol Shot within 12 sec 25% more).
+    // Pistol Shot on its target: 110% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder; Coup de
+    // Grace 40% more below 35% health) and a combo point; Gunslinger, twice at 65%; Scattershot, a 10-yard cone, up
+    // to 3 more for half; Ricochet. Then Loaded Steel, the powder's explosion, Coup de Grace's next Sabre Slash, Cut
+    // and Run, Efficient Duelist, Riposte Draw's heal, Arcane Powder (the next Pistol Shot within 12 sec 25% more).
     void FirePistol(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
         player->RemoveAurasDueToSpell(SPELL_OPENING_SHOT);
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         float shot = ap * PISTOL_AP * (HasDuelistMarker(player, MOD_HEAVY_CALIBER) ? HEAVY_CALIBER : 1.0f);
+        bool coup = HasDuelistMarker(player, MOD_COUP_DE_GRACE) && target->HealthBelowPct(int32(COUP_DE_GRACE_PCT));
+        if (coup)
+            shot *= COUP_DE_GRACE_SHOT;
         if (Aura* aim = player->GetAura(SPELL_DEAD_AIM))
         {
             shot *= 1.0f + 0.05f * float(aim->GetStackAmount());
@@ -18294,6 +18349,14 @@ namespace
         else
             Strike(player, target, SPELL_PISTOL_DAMAGE, shot);
         Trace(player, Acore::StringFormat("Pistol Shot for {}", int32(shot)));
+        if (HasDuelistMarker(player, MOD_DUELIST_RICOCHET)
+            && roll_chance_f(player->GetFloatValue(PLAYER_CRIT_PERCENTAGE)))
+            for (Unit* enemy : EnemiesAround(player, target, RICOCHET_RADIUS))
+                if (enemy != target)
+                {
+                    Strike(player, enemy, SPELL_RICOCHET_SHOT, shot * RICOCHET_SHARE);
+                    break;
+                }
         DuelistAsArcaneShot(player, target);
         if (HasDuelistMarker(player, MOD_SCATTERSHOT))
         {
@@ -18320,28 +18383,13 @@ namespace
             else
                 powder->Remove();
             bool flame = HasDuelistMarker(player, MOD_FLAME_PISTOL);
-            float blast = (ap * POWDER_AP + float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) * POWDER_SP)
-                * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE)
-                * (flame ? FLAME_PISTOL : 1.0f);
+            float blast = ap * POWDER_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE) * (flame ? FLAME_PISTOL : 1.0f);
             for (Unit* enemy : EnemiesIn(player, Circle(target->GetPosition(), POWDER_RADIUS),
                 POWDER_TARGETS))
                 Strike(player, enemy, SPELL_POWDER_BLAST, blast);
         }
-        if (HasDuelistMarker(player, MOD_STORM_PISTOL) && player->GetAuraOfRankedSpell(SPELL_LIGHTNING_SHIELD, me))
-            Strike(player, target, SPELL_STORM_PISTOL,
-                RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_SINISTER_STRIKE) * STORM_PISTOL_POWER);
-        if (HasDuelistMarker(player, MOD_MARKED_SHOT) && target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-            Renew(player, SPELL_MARKED_SHOT);
-        if (HasDuelistMarker(player, MOD_FROZEN_POWDER) && target->HasAura(SPELL_FROST_FEVER, me)
-            && Ready(state.FrozenPowderAt, FROZEN_POWDER_EVERY_MS))
-        {
-            state.FrozenPowderAt = Now();
-            float frost = ap * FROZEN_POWDER_AP
-                * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FROST);
-            for (Unit* enemy : EnemiesIn(player, Circle(target->GetPosition(), FROZEN_POWDER_RADIUS),
-                FROZEN_POWDER_TARGETS))
-                Strike(player, enemy, SPELL_FROZEN_POWDER, frost);
-        }
+        if (coup)
+            RenewFor(player, SPELL_COUP_DE_GRACE, COUP_DE_GRACE_MS);
         if (HasDuelistMarker(player, MOD_CUT_AND_RUN))
             Renew(player, SPELL_CUT_AND_RUN);
         if (HasDuelistMarker(player, MOD_EFFICIENT_DUELIST) && Ready(state.EfficientAt, EFFICIENT_EVERY_MS))
@@ -18349,31 +18397,17 @@ namespace
             state.EfficientAt = Now();
             player->ModifyPower(POWER_ENERGY, PISTOL_COST);
         }
-        if (HasDuelistMarker(player, MOD_HEALING_POWDER) && Ready(state.HealingPowderAt, HEALING_POWDER_EVERY_MS)
-            && OwnRenew(player, me))
+        if (state.RiposteUntil && Now() < state.RiposteUntil && HasDuelistMarker(player, MOD_RIPOSTE_DRAW))
         {
-            state.HealingPowderAt = Now();
-            int32 heal = std::max<int32>(1, int32(RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_SINISTER_STRIKE,
-                false) * HEALING_POWDER_POWER));
-            Report(player, SPELL_HEALING_POWDER, 'H', heal);
-            player->CastCustomSpell(player, SPELL_HEALING_POWDER, &heal, nullptr, nullptr, true);
+            int32 heal = std::max<int32>(1, int32(float(player->GetMaxHealth()) * RIPOSTE_HEAL_PCT / 100.0f));
+            Report(player, SPELL_RIPOSTE_DRAW, 'H', heal);
+            player->CastCustomSpell(player, SPELL_RIPOSTE_DRAW, &heal, nullptr, nullptr, true);
         }
+        state.RiposteUntil = 0;
         if (HasDuelistMarker(player, MOD_ARCANE_POWDER))
             Renew(player, SPELL_ARCANE_POWDER);
         if (target->IsAlive())
             player->AddComboPoints(target, 1);
-    }
-
-    // Eviscerate with Opening Shot ready (as it is cast): the next Pistol Shot 10% more a combo point spent, 50% at
-    // most (Between the Eyes 15%, 75%); Opening Shot stays.
-    void DuelistEviscerate(Player* player, uint8 points)
-    {
-        bool eyes = HasDuelistMarker(player, MOD_BETWEEN_THE_EYES);
-        float bonus = std::min(eyes ? EYES_MOST : EVISCERATE_MOST,
-            (eyes ? EYES_STEP : EVISCERATE_STEP) * float(points));
-        RenewFor(player, SPELL_DEAD_AIM, OPENING_MS);
-        if (Aura* aim = player->GetAura(SPELL_DEAD_AIM))
-            aim->SetStackAmount(uint8(std::max(1, int32(bonus * 20.0f + 0.5f))));
     }
 
     // The highest rank of Sinister Strike the Hero knows: Sabre Slash's (rank 1's copy) bonus on top of its own.
@@ -18390,12 +18424,13 @@ namespace
     }
 
     // Broadside: 3 blasts at its target (45% of attack power plus 7% a combo point, to it and all within 8 yards
-    // each), the last a great explosion.
+    // each; Fourth Blast: 4 with 5 combo points), the last a great explosion.
     void FireBroadside(Player* player, Unit* target, uint8 points)
     {
         float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * (BROADSIDE_AP + BROADSIDE_AP_PER_POINT * points)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
-        uint32 blasts = BROADSIDE_BLASTS;
+        uint32 blasts = BROADSIDE_BLASTS
+            + (HasDuelistMarker(player, MOD_FOURTH_BLAST) && points >= FOURTH_BLAST_POINTS ? 1 : 0);
         Trace(player, Acore::StringFormat("Broadside: {} combo points, {} a blast", points, int32(blast)));
         ObjectGuid guid = target->GetGUID();
         for (uint32 i = 0; i < blasts; ++i)
@@ -19689,7 +19724,7 @@ namespace
         state.PursuitDiscount = false;
         player->RemoveAurasDueToSpell(SPELL_KINDLED);
         player->RemoveAurasDueToSpell(SPELL_FROSTBITTEN);
-        for (uint32 spell : { SPELL_OPENING_SHOT, SPELL_LOADED_STEEL, SPELL_LOADED_POWDER, SPELL_MARKED_SHOT,
+        for (uint32 spell : { SPELL_OPENING_SHOT, SPELL_LOADED_STEEL, SPELL_LOADED_POWDER, SPELL_COUP_DE_GRACE,
                               SPELL_ARCANE_POWDER, SPELL_DEAD_AIM, SPELL_CUT_AND_RUN, SPELL_STORMFRONT,
                               SPELL_MOLTEN_CHARGE, SPELL_STORMBRINGER, SPELL_TEMPO,
                               SPELL_RIDE_THE_LIGHTNING,
@@ -27518,6 +27553,8 @@ public:
             CrownFieldTick(player, diff);
         if (StateOf(player).GuardShield)
             GuardTick(player);
+        if (player->HasAura(SPELL_RUNE_DUELIST))
+            DuelistTick(player);
         if (player->HasAura(SPELL_RUNE_STORMREAVER) || StateOf(player).StormfrontTimer)
             StormfrontTick(player, diff);
         StrikerTick(player, diff);
@@ -28637,8 +28674,38 @@ class spell_titan_rune_wrath : public SpellScript
     bool _moonlit = false;
 };
 
+// The own-kit pass's runes' aura ends: Astral Convergence's Shared Light (a mark on a fallen enemy jumps on).
+class titan_runes_own_kit_unit : public UnitScript
+{
+public:
+    titan_runes_own_kit_unit() : UnitScript("titan_runes_own_kit_unit", true, { UNITHOOK_ON_AURA_REMOVE }) { }
+
+    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode mode) override
+    {
+        if (!unit || !aurApp || mode != AURA_REMOVE_BY_DEATH)
+            return;
+        Aura const* aura = aurApp->GetBase();
+        uint32 id = aura->GetId();
+        if (id != SPELL_SUNLIGHT && id != SPELL_MOONLIGHT)
+            return;
+        Player* player = ObjectAccessor::FindPlayer(aura->GetCasterGUID());
+        if (!player || !player->IsInWorld() || player->GetMap() != unit->GetMap())
+            return;
+        // Once the enemy's death is done with its auras.
+        ObjectGuid fallen = unit->GetGUID(), me = player->GetGUID();
+        int32 left = aura->GetDuration();
+        player->m_Events.AddEventAtOffset([player, me, fallen, id, left]()
+        {
+            if (!player->IsInWorld() || player->GetGUID() != me)
+                return;
+            if (Unit* corpse = ObjectAccessor::GetUnit(*player, fallen))
+                ConvergenceSharedLight(player, corpse, id, left);
+        }, 0ms);
+    }
+};
+
 // The Extended Options' other abilities (every rank): their direct hits and heals, to the runes that answer them.
-// Lightning Bolt (Astral Convergence's lesser flare; Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather),
+// Lightning Bolt (Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather),
 // Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
 // Aimed Shot and Steady Shot (Distant Spark, Command the Hunt, Hunter's Pursuit), Chain Heal and Holy Shock on an
 // ally (Guiding Light's Chain Guidance, Holy Passage).
@@ -28653,10 +28720,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (!player || !target)
             return;
         uint32 first = LegendaryRunes::CountsAs(GetSpellInfo());     // a replacement's main hit: its base
-        if (player->HasAura(SPELL_RUNE_URSOCS_CHAMPION)
-            && (first == SPELL_MANGLE_BEAR || first == SPELL_SWIPE_BEAR || first == TankRunes::SPELL_EARTH_SHOCK
-                || first == SPELL_THUNDER_CLAP || (first == SPELL_EARTH_SHIELD_HEAL && target == player)))
-            UrsocAbility(player, target, first);
         if (player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON))
         {
             if (first == SPELL_CHARGE || first == SPELL_DIVINE_SHIELD || first == SPELL_FLASH_HEAL
@@ -28757,15 +28820,11 @@ class spell_titan_rune_extended_hit : public SpellScript
         }
         if (GetHitDamage() <= 0)
             return;
-        bool convergence = player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE);
         switch (first)
         {
             case SPELL_LIGHTNING_BOLT:
                 if (player->HasAura(SPELL_RUNE_WILD_HUNT))
                     HuntStorm(player, target);
-                if (convergence)
-                    ConvergenceBolt(player, target,
-                        target->IsAlive() ? target->HasAura(SPELL_MOONLIGHT, player->GetGUID()) : _moonlit);
                 break;
             case SPELL_ICE_LANCE:
                 if (player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
@@ -28781,8 +28840,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             case SPELL_FIRE_BLAST:
                 if (first == SPELL_ICY_TOUCH && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
                     CrownFormation(player, target, first, _icicles, HitCrit(GetSpell(), target));
-                if (first == SPELL_FIRE_BLAST && player->HasAura(SPELL_RUNE_DUELIST))
-                    DuelistStrike(player, first);
                 break;
             case SPELL_FROSTBOLT:
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
@@ -28817,8 +28874,6 @@ class spell_titan_rune_extended_hit : public SpellScript
                 float(GetHitHeal()))));
         // The heal as cast, before a crit (by AfterHit the core keeps only what it healed: nothing on a full ally).
         _castHeal = float(std::max(0, GetHitHeal()));
-        // Astral Convergence's Moonlight as it strikes (a hit that kills: gone by the after-hit).
-        _moonlit = player && target && target->HasAura(SPELL_MOONLIGHT, player->GetGUID());
         if (!player || !target || GetHitDamage() <= 0)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
@@ -28933,7 +28988,6 @@ class spell_titan_rune_extended_hit : public SpellScript
     uint8 _icicles = 0;                             // the Splintered Crown's Icicles by this cast
     uint8 _opened = 0;                              // Blooms opened, allies grown, by this cast
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
-    bool _moonlit = false;                          // its target in the Hero's Moonlight as it struck (OnHit)
     uint8 _groveBefore = 0;
     bool _groveFull = false;
     int32 _groveOwnMs = 0;
@@ -30580,8 +30634,8 @@ class spell_titan_rune_barkskin : public SpellScript
     }
 };
 
-// Maul (every rank) with Ursoc's Champion: the impact in Ursoc's Guard; in Bear Form, Barkskin 3 sec sooner (its
-// swing's share).
+// Maul (every rank) with Ursoc's Champion: on Ursoc's Mark, its splash (the mark as it struck); the impact in
+// Ursoc's Guard; in Bear Form, Barkskin 3 sec sooner and the guard's top-up (its swing's share).
 class spell_titan_rune_maul : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_maul);
@@ -30591,6 +30645,8 @@ class spell_titan_rune_maul : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !player->HasAura(SPELL_RUNE_URSOCS_CHAMPION))
             return;
+        if (Unit* target = GetHitUnit())
+            UrsocMaulHit(player, target, target->HasAura(SPELL_URSOCS_MARK, player->GetGUID()));
         MaulRelease(player);
         UrsocSwing(player);
     }
@@ -30741,7 +30797,9 @@ class spell_titan_rune_broadside : public SpellScript
         Unit* target = GetHitUnit();
         if (!player || !target)
             return;
-        if (uint8 points = player->GetComboPoints(target))
+        uint8 points = player->GetComboPoints(target);
+        DuelistBroadside(player, points);
+        if (points)
             FireBroadside(player, target, points);
     }
 
@@ -31011,23 +31069,6 @@ public:
 // "not while shapeshifted" rule at load; Moonfire's may be cast in Cat Form (the runes' scripts keep them for
 // everyone but a Cat with the rune or its option, CatFormGate and spell_titan_rune_cat_cast, or a Bear with
 // Ursoc's Champion, BearShockGate), as the client patch does (patch_spells.py, RUNE_FREED).
-// The Duelist's Eviscerate with Opening Shot ready: its combo points counted as the cast starts, for the next
-// Pistol Shot (DuelistEviscerate).
-class titan_runes_duelist_finisher : public PlayerScript
-{
-public:
-    titan_runes_duelist_finisher() : PlayerScript("titan_runes_duelist_finisher", { PLAYERHOOK_ON_SPELL_CAST }) { }
-
-    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
-    {
-        if (spell->IsTriggered() || spell->GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_EVISCERATE
-            || !player->HasAura(SPELL_RUNE_DUELIST) || !player->HasAura(SPELL_OPENING_SHOT))
-            return;
-        if (uint8 points = player->GetComboPoints())
-            DuelistEviscerate(player, points);
-    }
-};
-
 // The Festering Host's Restless Legion on an Army of the Dead cast the usual way (no enemy in reach: HostArmy did
 // not take it), a moment after the cast, once the core has set the Army's own cooldown.
 class titan_runes_restless_legion : public PlayerScript
@@ -31863,7 +31904,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_cat_cast);
     RegisterSpellScript(spell_titan_rune_bear_shock);
     new titan_runes_load();
-    new titan_runes_duelist_finisher();
     new titan_runes_restless_legion();
     new titan_runes_spellblade_player();
     new titan_runes_spellblade_unit();
@@ -31888,4 +31928,5 @@ void AddSC_runes()
     RegisterCreatureAI(npc_titan_rune_flier);
     new titan_runes_player();
     new titan_runes_unit();
+    new titan_runes_own_kit_unit();
 }

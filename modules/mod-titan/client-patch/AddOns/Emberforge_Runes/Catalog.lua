@@ -1484,8 +1484,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Druid, Balance)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralConvergence",
-      keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight moonfire insect swarm " ..
-          "lightning bolt flame shock splash aftershock eclipse",
+      keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight splash aftershock " ..
+          "shards scorch",
       slots = { "Collision", "Alignment", "Flare" },
       builtFrom = "Wrath",
       spentWith = "Starfire, then Wrath",
@@ -1495,10 +1495,8 @@ EmberforgeRunesCatalog = {
           "within 8 yards. It then leaves Moonlight on the target for 18 sec. Your Wrath on an enemy with Moonlight " ..
           "flares: 40% of your Nature spell power to it and 75% of that to every other enemy within 8 yards, " ..
           "then leaves fresh Sunlight, so the cycle starts again. Up to 5 enemies can carry your Sunlight or " ..
-          "Moonlight at once (the oldest loses it). A collision on your Moonfire target also hits the nearest other " ..
-          "enemy within 8 yards for 40% of it. Each flare on your Insect Swarm target makes it last 2 sec longer, " ..
-          "up to 6 sec more for each cast. Lightning Bolt on an enemy with Moonlight also flares, for 75% of a " ..
-          "normal flare, but leaves no Sunlight; once every 6 sec per enemy. " ..
+          "Moonlight at once (the oldest loses it). A collision with no other enemy within 8 yards of its target " ..
+          "deals 30% more to that target, so the cycle still pays off on a lone enemy. " ..
           "Opener: after 3 sec out of combat, your first Starfire of the next pull on an enemy without " ..
           "Sunlight still makes a Lunar Collision. An opener not used in the first 15 sec of the pull is " ..
           "lost.",
@@ -1513,9 +1511,9 @@ EmberforgeRunesCatalog = {
           text = "Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit " ..
               "over 6 sec. A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the " ..
               "rupture's next second of damage at once." },
-        { name = "Flame Eclipse",
-          text = "A collision on your Flame Shock target also deals 45% of your Fire spell power as Fire damage to " ..
-              "every enemy the collision strikes." },
+        { name = "Starfall Shards",
+          text = "A collision that crits also fires 3 shards at random enemies within 12 yards, each for 20% of " ..
+              "the collision's damage." },
         { name = "Lunar Aftershock",
           text = "2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% " ..
               "of the collision's damage." },
@@ -1527,11 +1525,12 @@ EmberforgeRunesCatalog = {
               "flare's hit on a nearby enemy with Moonlight deals 80% more and uses up that Moonlight." },
         { name = "Steady Orbit",
           text = "Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster." },
-        { name = "Tidal Flare",
-          text = "Lightning Bolt's flare deals 100% of a normal flare instead of 75%, and leaves Sunlight." },
-        { name = "Twin Moons",
-          text = "A collision on your Moonfire target spreads that Moonfire, with the time it has left, to every " ..
-              "nearby enemy the collision hits that does not have it." },
+        { name = "Dawn Chorus",
+          text = "When Wrath leaves Sunlight, it also lays Sunlight for 9 sec on the nearest unmarked enemy " ..
+              "within 8 yards, once every 6 sec. It still counts toward the 5-mark cap." },
+        { name = "Shared Light",
+          text = "When an enemy with your Sunlight or Moonlight dies, its mark jumps, with the time it had left, " ..
+              "to the nearest unmarked enemy within 10 yards." },
         { name = "Solar Return",
           text = "The flare deals 80% more: 72% of your Nature spell power." },
         { name = "Lunar Dominance",
@@ -1539,9 +1538,9 @@ EmberforgeRunesCatalog = {
         { name = "Eventide",
           text = "Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 12% " ..
               "of your Arcane spell power. Up to 4 fields can be out at once." },
-        { name = "Insect Renewal",
-          text = "Flares on your Insect Swarm target deal 40% more and spread that Insect Swarm, with the time it " ..
-              "has left, to every enemy within 8 yards that lacks it." },
+        { name = "Solar Scorch",
+          text = "Each flare scorches its target for 50% of the flare's damage as Nature damage over 6 sec. A new " ..
+              "scorch adds to what is left of the last." },
         { name = "Total Eclipse",
           text = "Every third flare also sets off a collision on its target (nearby hits included), without using " ..
               "up or leaving Sunlight or Moonlight." },
@@ -1553,8 +1552,8 @@ EmberforgeRunesCatalog = {
           text = "Spread Moonlight across the pack so your flares hit every marked enemy harder." },
         { name = "The Wanderer", mods = { "Astral Rupture", "Steady Orbit", "Eventide" },
           text = "Collisions that burn over time, faster casts, and fields of damage where you flare." },
-        { name = "The Swarm", mods = { "Astral Rupture", "Twin Moons", "Insect Renewal" },
-          text = "Collisions that burn over time while Moonfire and Insect Swarm spread through the pack." },
+        { name = "The Wildfire", mods = { "Astral Rupture", "Shared Light", "Solar Scorch" },
+          text = "Collisions and flares that burn over time while your marks jump from the fallen to the pack." },
       },
     },
     { id = 41,
@@ -1562,22 +1561,22 @@ EmberforgeRunesCatalog = {
       role = "Tank (Druid, Guardian)",
       roles = { "TANK" },
       icon = "Ability_Rune_UrsocsChampion",
-      keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mangle swipe earth shock earth shield " ..
-          "thunder clap regrowth rejuvenation impact",
+      keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mark swing impact bleed quake",
       slots = { "Impact", "Guard", "Resolve" },
       builtFrom = "Barkskin, in Bear Form",
       spentWith = "Maul",
       resource = "Ursoc's Guard, 16 sec",
       core = "Barkskin cast in Bear Form also raises Ursoc's Guard for 16 sec: a shield that absorbs damage worth " ..
           "48% of your maximum health. That Barkskin comes back 30 sec sooner, and each main-hand swing in Bear " ..
-          "Form (Maul included) brings it back 3 sec sooner. Your first Swipe during the guard adds 9% of your " ..
-          "maximum health to it. Maul during the guard releases the impact, once per guard: every enemy in a " ..
-          "10-yard cone in front of you takes 75% of your attack power plus all the damage the guard has absorbed " ..
-          "so far (that part at most 40% of your maximum health). The guard stays up afterwards until it is used up " ..
-          "or runs out; leaving Bear Form ends it. Mangle marks its target for 6 sec: it deals you 5% less damage, " ..
-          "and an impact that hits it also deals 20% of your attack power, with extra threat, to every enemy within " ..
-          "8 yards of it. Earth Shock during the guard makes your next impact deal 15% more, half as Nature damage.",
-      loop = "Barkskin in Bear Form, Mangle and Swipe while the guard soaks, then Maul for the impact.",
+          "Form (Maul included) brings it back 3 sec sooner. Each main-hand swing during the guard (Maul included) " ..
+          "adds 1.5% of your maximum health to it, up to 9% per guard. Maul during the guard releases the impact, " ..
+          "once per guard: every enemy in a 10-yard cone in front of you takes 75% of your attack power plus all " ..
+          "the damage the guard has absorbed so far (that part at most 40% of your maximum health). The guard stays " ..
+          "up afterwards until it is used up or runs out; leaving Bear Form ends it. The impact leaves Ursoc's Mark " ..
+          "on every enemy it strikes for 6 sec: each deals you 5% less damage, and your Maul on a marked enemy also " ..
+          "deals 20% of your attack power, with extra threat, to every enemy within 8 yards of it.",
+      loop = "Barkskin in Bear Form, swing while the guard soaks and grows, then Maul for the impact and Maul the " ..
+          "marked.",
       mods = {
         { name = "Crushing Champion",
           text = "The impact deals 30% more damage." },
@@ -1586,42 +1585,43 @@ EmberforgeRunesCatalog = {
         { name = "Unbroken Champion",
           text = "Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, " ..
               "deals 25% more, and counts everything the guard absorbed." },
-        { name = "Stoneguard",
-          text = "If your Earth Shield heals you during the guard, the impact deals 20% more. No extra Earth Shield " ..
-              "charge is used." },
-        { name = "Thunderbear",
-          text = "Thunder Clap during the guard makes the impact also deal 20% of your attack power as Nature " ..
-              "damage to each enemy it hits." },
+        { name = "Heavy Paws",
+          text = "Each main-hand swing during the guard (Maul included) makes the impact deal 4% more, up to 24%." },
+        { name = "Ursine Quake",
+          text = "The impact leaves the ground shaking in its cone for 4 sec: each second, enemies there take 10% " ..
+              "of your attack power and are slowed by 30%." },
         { name = "Rolling Guard",
-          text = "Swipe adds its 9% of your maximum health to the guard up to 3 times per guard instead of once." },
+          text = "Main-hand swings during the guard add 3% of your maximum health to it instead of 1.5%, up to 27% " ..
+              "per guard." },
         { name = "Earthen Hide",
           text = "The guard absorbs 20% more when raised: 57.6% of your maximum health." },
         { name = "Ursoc's Challenge",
-          text = "An enemy with Mangle's mark deals you 11% less damage instead of 5%." },
+          text = "An enemy with Ursoc's Mark deals you 11% less damage instead of 5%." },
         { name = "Rending Maul",
-          text = "The impact makes each enemy it hits that has your Mangle bleed for 30% of the impact's damage " ..
-              "over 6 sec." },
-        { name = "Earthshock Roar",
-          text = "Earth Shock during the guard adds 12% of your maximum health to it, once per guard." },
+          text = "The impact makes each enemy it hits bleed for 30% of the impact's damage over 6 sec. Maul on a " ..
+              "bleeding enemy refreshes its bleed." },
+        { name = "Bark Mantle",
+          text = "The first time a guard is used up before it runs out, it reforms at 12% of your maximum health " ..
+              "for 6 sec." },
         { name = "Defiant Roar",
           text = "The impact causes 50% more threat." },
         { name = "Restoring Force",
           text = "The impact heals you for 30% of the damage the impact deals, up to 9% of your maximum health." },
         { name = "Bear's Momentum",
           text = "After the impact, your next Maul within 6 sec deals 20% more damage." },
-        { name = "Lifebloom Hide",
-          text = "An impact while your Regrowth is on you heals you for 180% of your Nature spell power, up to 18% " ..
-              "of your maximum health." },
-        { name = "Shielding Roots",
-          text = "Barkskin in Bear Form while your Rejuvenation is on you also shields you for 18% of your maximum " ..
-              "health for 4 sec." },
+        { name = "Hibernating Heart",
+          text = "When the guard ends, you heal for 30% of everything it absorbed over 6 sec, up to 18% of your " ..
+              "maximum health." },
+        { name = "Rooted Stance",
+          text = "While the guard is up, standing still for 2 sec makes you take 8% less damage until you move or " ..
+              "the guard ends." },
       },
       builds = {
         { name = "The Bulwark", mods = { "Packbreaker", "Earthen Hide", "Defiant Roar" },
           text = "Hold a whole pack: a bigger guard, and an impact that hits harder the more it hits and grabs " ..
               "their attention." },
         { name = "The Breaker", mods = { "Crushing Champion", "Rolling Guard", "Bear's Momentum" },
-          text = "Grow the guard with every Swipe, then hit hard with the impact and the Maul after it." },
+          text = "Grow the guard with every swing, then hit hard with the impact and the Maul after it." },
         { name = "The Stoneheart", mods = { "Unbroken Champion", "Ursoc's Challenge", "Restoring Force" },
           text = "Let the guard break on its own for a bigger impact, take less damage, and heal from it." },
       },
@@ -1632,7 +1632,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Duelist",
       keywords = "rogue combat sinister strike sabre slash pistol shot broadside gun explosion combo point energy " ..
-          "eviscerate fire blast lightning shield hunters mark icy touch renew arcane shot powder",
+          "rapid fire arcane shot powder ricochet execute riposte dodge parry",
       slots = { "Pistol", "Powder", "Footwork" },
       builtFrom = "Sabre Slash (Sinister Strike)",
       spentWith = "Pistol Shot (Arcane Shot) and Broadside (Rapid Fire)",
@@ -1642,14 +1642,13 @@ EmberforgeRunesCatalog = {
           "replaces. Every third Sabre Slash that hits readies Opening Shot for 8 sec (you can hold only one). " ..
           "Pistol Shot needs Opening Shot: 10 Energy, 6 sec cooldown, an enemy within 20 yards, 110% of your attack " ..
           "power as Physical damage and 1 combo point. After a Pistol Shot, your next Sabre Slash within 6 sec " ..
-          "deals 15% more and also hits one other enemy within 5 yards for 40% of its damage. Eviscerate while " ..
-          "Opening Shot is ready makes your next Pistol Shot deal 10% more per combo point spent (up to 50%). A " ..
-          "Fire Blast hit makes your next Pistol Shot within 8 sec explode for 20% of your attack power plus 20% of " ..
-          "your Fire spell power on every enemy within 8 yards of its target. Broadside is a finishing move (35 " ..
-          "Energy, 12 sec cooldown): three blasts, each dealing 45% of your attack power plus 7% per combo point as " ..
-          "Fire damage to its target and every other enemy within 8 yards.",
-      loop = "Sabre Slash until Opening Shot is ready, Eviscerate, then Pistol Shot; Broadside spends points on " ..
-          "packs.",
+          "deals 15% more and also hits one other enemy within 5 yards for 40% of its damage. Broadside is a " ..
+          "finishing move (35 Energy, 12 sec cooldown): three blasts, each dealing 45% of your attack power plus 7% " ..
+          "per combo point as Fire damage to its target and every other enemy within 8 yards. Broadside while " ..
+          "Opening Shot is ready makes your next Pistol Shot deal 10% more per combo point spent (up to 50%). " ..
+          "Broadside loads powder: your next Pistol Shot within 8 sec explodes for 35% of your attack power as Fire " ..
+          "damage on every enemy within 8 yards of its target.",
+      loop = "Sabre Slash until Opening Shot is ready, Broadside to load the powder, then Pistol Shot.",
       mods = {
         { name = "Heavy Caliber",
           text = "Pistol Shot deals 40% more damage." },
@@ -1660,33 +1659,31 @@ EmberforgeRunesCatalog = {
           text = "Pistol Shot spreads in a cone: every other enemy in front of you, as far as 10 yards past its " ..
               "target, take half its damage." },
         { name = "Flame Pistol",
-          text = "Fire Blast's powder explosion deals 60% more." },
-        { name = "Storm Pistol",
-          text = "Pistol Shot while your Lightning Shield is up also deals 25% of your Nature spell power as Nature " ..
-              "damage to its target." },
+          text = "The powder explosion Broadside loads deals 60% more." },
+        { name = "Ricochet",
+          text = "A Pistol Shot that crits ricochets to one other enemy within 10 yards for 60% of its damage." },
         { name = "Powder and Steel",
           text = "The Sabre Slash after a Pistol Shot deals 30% more instead of 15%." },
         { name = "Between the Eyes",
-          text = "Eviscerate while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point " ..
+          text = "Broadside while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point " ..
               "instead of 10% (up to 75%)." },
         { name = "Loaded Powder",
-          text = "A Fire Blast hit loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each " ..
-              "of your next 2 Pistol Shots explodes." },
-        { name = "Marked Shot",
-          text = "Pistol Shot on your Hunter's Mark target makes your next Sabre Slash within 6 sec deal 25% more " ..
-              "damage." },
-        { name = "Frozen Powder",
-          text = "Pistol Shot on an enemy with your Frost Fever bursts for 20% of your attack power as Frost damage " ..
-              "on every enemy within 6 yards of it. Once every 8 sec." },
+          text = "Broadside loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each of your " ..
+              "next 2 Pistol Shots explodes." },
+        { name = "Coup de Grâce",
+          text = "Pistol Shot on an enemy below 35% health deals 40% more and makes your next Sabre Slash within 6 " ..
+              "sec deal 15% more." },
+        { name = "Fourth Blast",
+          text = "Broadside spent with 5 combo points fires a fourth blast." },
         { name = "Quick Draw",
           text = "Every second Sabre Slash that hits readies Opening Shot, instead of every third." },
         { name = "Cut and Run",
           text = "Pistol Shot makes you move 25% faster for 4 sec." },
         { name = "Efficient Duelist",
           text = "Pistol Shot gives back its 10 Energy, once every 6 sec." },
-        { name = "Healing Powder",
-          text = "Pistol Shot while your Renew is on you heals you for 90% of your Holy spell power. Once every 10 " ..
-              "sec." },
+        { name = "Riposte Draw",
+          text = "After you dodge or parry, your next Pistol Shot within 6 sec needs no Opening Shot and heals you " ..
+              "for 4% of your maximum health. Once every 10 sec." },
         { name = "Arcane Powder",
           text = "Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more damage." },
       },
@@ -1694,9 +1691,9 @@ EmberforgeRunesCatalog = {
         { name = "The Gunslinger", mods = { "Gunslinger", "Powder and Steel", "Quick Draw" },
           text = "Ready Pistol Shot every other Sabre Slash, fire it twice, and follow with a stronger slash." },
         { name = "The Executioner", mods = { "Heavy Caliber", "Between the Eyes", "Efficient Duelist" },
-          text = "Eviscerate to load one huge Pistol Shot, and get its Energy back." },
+          text = "Broadside to load one huge Pistol Shot, and get its Energy back." },
         { name = "The Scatterer", mods = { "Scattershot", "Loaded Powder", "Cut and Run" },
-          text = "Pistol Shots that spray the pack and explode after a Fire Blast, then speed you away." },
+          text = "Pistol Shots that spray the pack and explode after a Broadside, then speed you away." },
       },
     },
     { id = 43,

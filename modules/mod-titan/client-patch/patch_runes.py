@@ -1568,7 +1568,7 @@ PISTOL_SHOT['unset'] = {'Attributes': 0x10000}      # Evasion's "not while shape
 BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
                    'Finishing move: three pistol blasts explode on an enemy within 20 yards, each dealing Fire damage '
                    '(45% of your attack power, plus 7% per combo point) to it and every other enemy within 8 '
-                   'yards. A blast deals:\r\n'
+                   'yards. It loads powder: your next Pistol Shot within 8 sec explodes. A blast deals:\r\n'
                    '   1 point  : ${$AP*52/100} damage\r\n'
                    '   2 points: ${$AP*59/100} damage\r\n'
                    '   3 points: ${$AP*66/100} damage\r\n'
@@ -2007,10 +2007,10 @@ EXTENDED_MODIFIERS = [
                          'Rending Impact'),
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
-    (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse',
+    (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Starfall Shards',
                                 'Lunar Aftershock'),
-                               ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Tidal Flare', 'Twin Moons'),
-                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Insect Renewal', 'Total Eclipse')]),
+                               ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Dawn Chorus', 'Shared Light'),
+                               ('Solar Return', 'Lunar Dominance', 'Eventide', 'Solar Scorch', 'Total Eclipse')]),
     (91620, PHOENIX_ICON, [('Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'),
                            ('Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'),
                            ('Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm')]),
@@ -2035,16 +2035,18 @@ EXTENDED_MODIFIERS = [
     (91795, CROWN_ICON, [('Howling Icicles', 'Icy Grasp', 'Frost Shards', 'Hailstorm', 'Cone of Icicles'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
-    (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Storm Pistol'),
-                           ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Marked Shot', 'Frozen Powder'),
-                           ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Healing Powder', 'Arcane Powder')]),
+    (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Ricochet'),
+                           ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Coup de Gr\u00e2ce',
+                            'Fourth Blast'),
+                           ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
     (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Stormfang', 'Flamefang'),
                              ('Frozen Wound', 'Cold Blood', "Predator's Chill", 'Marked Prey', 'Moonfrost'),
                              ('Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Mending Fang',
                               'Clawing Cold')]),
-    (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Stoneguard', 'Thunderbear'),
-                         ('Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Earthshock Roar'),
-                         ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Lifebloom Hide', 'Shielding Roots')]),
+    (91895, URSOC_ICON, [('Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Heavy Paws', 'Ursine Quake'),
+                         ('Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Bark Mantle'),
+                         ('Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Hibernating Heart',
+                          'Rooted Stance')]),
     (93000, COMMUNION_ICON, [('Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Corrupt Communion',
                               'Thorned Communion'),
                              ('Crimson Feast', 'Arterial Echo', 'Shared Weakness', 'Rending Communion',
@@ -2127,10 +2129,13 @@ _volley['effects'] = {**_volley['effects'],
                       2: {**aura(AURA_ADD_FLAT_MODIFIER, 20, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
-    # Astral Convergence.
-    strike(91615, 'Flame Eclipse', 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, now Starfall Shards').
+    strike(91615, 'Starfall Shards', 'Spell_Nature_StarFall', ARCANE, VISUAL_STARFALL_STAR),
     # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
     strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
+    # Solar Scorch (the own-kit pass): its burn, and its tick.
+    dot(96200, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(96201, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE),
     # Phoenix Wake: Blazing Talon's burn (v4).
     dot(91635, 'Blazing Talon', 'Spell_Fire_Fire', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91636, 'Blazing Talon', 'Spell_Fire_Fire', FIRE),
@@ -2236,14 +2241,15 @@ SPELLS += [
     buff(91836, 'Loaded Powder', 'Spell_Fire_Fireball', 'Your next Pistol Shot explodes (a stack each).', DURATION_8S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(91837, 'Powder Blast', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
-    strike(91838, 'Storm Pistol', 'Spell_Nature_LightningShield', NATURE, VISUAL_LIGHTNING_BOLT),
-    buff(91839, 'Marked Shot', 'Ability_Hunter_SniperShot', 'Your next Sabre Slash deals 25% more damage.',
+    # 91838, 91839, 91842: Storm Pistol's, Marked Shot's and Healing Powder's until the own-kit pass; 91840 (Frozen
+    # Powder's strike) retired by it.
+    strike(91838, 'Ricochet', PISTOL_ICON, PHYSICAL, VISUAL_GUNSHOT),
+    buff(91839, 'Coup de Gr\u00e2ce', 'Ability_Hunter_SniperShot', 'Your next Sabre Slash deals 15% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
-    strike(91840, 'Frozen Powder', 'Spell_Frost_FrostShock', FROST, VISUAL_ICE_LANCE),
     {**buff(91841, 'Cut and Run', 'Ability_Rogue_Sprint', 'Movement speed increased by 25%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 25, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
-    heal(91842, 'Healing Powder', 'Spell_Holy_Renew', 'Your powder mends you.'),
+    heal(91842, 'Riposte Draw', PISTOL_ICON, 'The riposte mends you.'),
     buff(91843, 'Arcane Powder', 'Spell_Arcane_StarFire', 'Your next Pistol Shot deals 25% more damage.',
          DURATION_12S, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(91844, 'Dead Aim', PISTOL_ICON, 'Your next Pistol Shot deals 5% more damage a stack.', DURATION_8S,
@@ -2266,19 +2272,23 @@ SPELLS += [
     heal(91889, 'Mending Fang', 'Spell_Nature_Rejuvenation', 'The hunt mends you.'),
     # Ursoc's Champion.
     harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2',
-            'Deals the druid 5% less damage; Ursoc\'s impact here strikes those near it too.',
+            "Deals the druid 5% less damage; the druid's Maul here strikes those near it too.",
             DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
     dot(91911, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(91912, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL),
-    buff(91913, 'Earthen Fury', 'Spell_Nature_EarthShock', "Your next impact deals 15% more, half of it Nature.",
-         DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
-    strike(91914, 'Thunderbear', 'Spell_Nature_ThunderClap', NATURE, VISUAL_THUNDER_HIT),
+    # 91913 (Earthen Fury, Earth Shock's) and 91919 (the impact's Nature half): retired by the own-kit pass.
+    strike(91914, 'Ursine Quake', 'Spell_Nature_ThunderClap', PHYSICAL, VISUAL_THUNDER_HIT),
     family_mod(91915, "Bear's Momentum", URSOC_ICON, 'Your next Maul deals 20% more damage.', DURATION_6S,
                DRUID_FAMILY, MAUL_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
     heal(91916, "Ursoc's Mend", URSOC_ICON, 'The impact mends you.'),
-    absorb(91917, 'Shielding Roots', 'Spell_Nature_StoneClawTotem', DURATION_4S),
+    # 91917: Rooted Stance (Shielding Roots' absorb before the own-kit pass); held on by the script.
+    buff(91917, 'Rooted Stance', 'Spell_Nature_StoneClawTotem', 'Damage taken reduced by 8%.', DURATION_INFINITE,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -8, ALL_SCHOOLS)}),
     # 91918 (Ursoc's Challenge's -15% damage done) went: the mark's own cut is the script's.
-    strike(91919, "Ursoc's Impact", URSOC_ICON, NATURE),
+    # Ursine Quake's slow, Hibernating Heart's heal over time (the own-kit pass).
+    harmful(96202, 'Ursine Quake', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 30%.', DURATION_2S,
+            aura(AURA_MOD_DECREASE_SPEED, -30, 0), PHYSICAL),
+    periodic_heal(96203, 'Hibernating Heart', URSOC_ICON, 'The guard\'s strength flows back.', DURATION_6S),
     # Red Communion.
     strike(93015, 'Rending Communion', 'Ability_Gouge', PHYSICAL),
     absorb(93016, 'Earthbound Blood', 'Spell_Nature_SkinofEarth', DURATION_4S),
@@ -3688,7 +3698,7 @@ for _spell in SPELLS:                               # the runes' procs (spell_pr
     if 'procs' in _spell:
         _spell['set'] = {**_spell['set'], 'ProcFlags': _spell.pop('procs'), 'ProcChance': 101}
 for _spell in SPELLS:
-    if _spell['id'] in (91885, 91886, 91912, 91914, 91919, 95462):
+    if _spell['id'] in (91885, 91886, 91912, 91914, 95462):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:
     if _spell['id'] in (91615, 91619, 91636, 91257, 91258, 91736, 91737,
@@ -3718,7 +3728,6 @@ BORROWED_VISUALS = {
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90865, 90926, 91178),  # Flash Heal: heals
     3239: (90733, 91308, 91322, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
-    3444: (91919,),  # Earth Shock: Nature hits
     3445: (91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
     4599: (91182,),  # Death Wish: damage done
     5119: (91132, 91171, 91177, 93015),  # Hemorrhage: physical hits
