@@ -1614,24 +1614,20 @@ namespace
         SPELL_PALM_OF_THE_CRANE         = 94771,
         SPELL_SHELTERING_GUST           = 94772,
         SPELL_QUICKENED_LESSON          = 94773,    // retired (Quickened Lesson's old instant Vivify), taken off
-        SPELL_FOCUSED_LESSON            = 94774,    // Thunder Focus Tea's: the next Blackout Kick counts 4
+        SPELL_FOCUSED_LESSON            = 94774,    // retired (Thunder Focus Tea's lesson), taken off
+        SPELL_CRANE_SPIN                = 96001,    // Spinning Crane Kick's heal: every injured ally within 8 yards
+        SPELL_RISING_ECHO               = 96002,    // Rising Mist's heal again over 6 sec
+        SPELL_COCOONING_RISE            = 96003,    // Rising Mist's shield on an ally below 35% health
         // The Monk's (first ranks): what the rune plays into.
         SPELL_CRANE_RENEWING_MIST       = 90302,
-        SPELL_CRANE_ESSENCE_FONT        = 90304,
-        SPELL_CRANE_ESSENCE_FONT_BOLT   = 90305,
-        SPELL_CRANE_LIFE_COCOON         = 90306,
-        SPELL_CRANE_REVIVAL             = 90307,
-        SPELL_CRANE_THUNDER_FOCUS_TEA   = 90308,
-        SPELL_CRANE_CHI_JI              = 90311,
-        SPELL_CRANE_JADE_WIND           = 90313,
     };
 
     // The Crane's Teachings' modifiers: slot (0 Teachings, 1 Gust, 2 Rising Mist) x 5 + choice.
     enum CraneModifier : uint8
     {
-        MOD_CRANE_DILIGENT, MOD_CRANE_PALM, MOD_CRANE_WHIRLING, MOD_CRANE_FOCUSED, MOD_CRANE_QUICKENED,
-        MOD_CRANE_TWIN, MOD_CRANE_SHELTERING, MOD_CRANE_RENEWING, MOD_CRANE_FONT, MOD_CRANE_WINGS,
-        MOD_CRANE_DEEP, MOD_CRANE_BURST, MOD_CRANE_JADE, MOD_CRANE_COCOON, MOD_CRANE_REVIVAL,
+        MOD_CRANE_DILIGENT, MOD_CRANE_PALM, MOD_CRANE_PATIENT, MOD_CRANE_SHARP, MOD_CRANE_QUICKENED,
+        MOD_CRANE_TWIN, MOD_CRANE_SHELTERING, MOD_CRANE_RENEWING, MOD_CRANE_RISEN, MOD_CRANE_WINGS,
+        MOD_CRANE_DEEP, MOD_CRANE_BURST, MOD_CRANE_ECHO, MOD_CRANE_COCOON, MOD_CRANE_WHEEL,
     };
 
     // The Crane's Teachings' tuning (tools/sim/runes/cranes_teachings.py). Each Tiger Palm that hits gives a
@@ -1645,33 +1641,31 @@ namespace
     constexpr int32 CRANE_TEACHING_MS = 20000, CRANE_RISING_MS = 4000, CRANE_KICK_DELAY_MS = 300;
     constexpr float CRANE_KICK_SHARE = 0.6f, CRANE_GUST_RANGE = 30.0f, CRANE_GUST_POWER = 0.75f;
     constexpr float CRANE_GUST_RENEWING_MORE = 1.2f, CRANE_RISING_RANGE = 40.0f, CRANE_RISING_POWER = 0.5f;
-    // Its interactions: Thunder Focus Tea (the next Blackout Kick counts 4 Teachings and keeps the ones held, its
-    // gusts 50% more), Spinning Crane Kick (a spin striking 3 or more enemies gives a Teaching, once a channel),
-    // Renewing Mist (a gust on an ally whose Renewing Mist has 3 sec or less left renews it for 6 sec), Invoke
-    // Chi-Ji (while Chi-Ji is out each gust heals one more ally, for all of it).
-    constexpr uint8 CRANE_FOCUS_TEACHINGS = 4;
-    constexpr float CRANE_FOCUS_MORE = 1.5f;
+    // Its interactions, all its own: a Blackout Kick spending a full 4 Teachings (its gusts 30% more), Spinning
+    // Crane Kick as a Crane Spin (every spin heals each injured ally within 8 yards for 40%/3 of spell power: the
+    // tooltip's 40%; a spin striking 3 or more enemies gives a Teaching, once a channel), Renewing Mist (a gust on an
+    // ally whose Renewing Mist has 3 sec or less left renews it for 6 sec).
+    constexpr uint8 CRANE_FULL_TEACHINGS = 4;
+    constexpr float CRANE_FULL_MORE = 1.3f, CRANE_SPIN_POWER = 0.4f / 3.0f, CRANE_SPIN_RANGE = 8.0f;
     constexpr int32 CRANE_RENEW_LEFT_MS = 3000, CRANE_RENEW_FOR_MS = 6000;
     // Its options. Teachings: Diligent Student (Tiger Palm gives 2 Teachings, 6 at most), Palm of the Crane (Tiger
-    // Palm heals the most injured ally within 30 yards for 25% of spell power: 75%), Whirling Lessons (every spin
-    // striking 3, not once a channel), Focused Study (Thunder Focus Tea gives 4 Teachings and takes 5 sec off Rising
-    // Sun Kick's cooldown), Quickened Lesson (Rising Sun Kick gives 2 Teachings). The first versions of those two (6
-    // at most; 3 spent on an instant Vivify) did nothing: Teachings rarely passed 2 with Blackout Kick ready every 4
-    // sec. Gust: Twin Gusts (the next most injured ally too, 40%), Sheltering Gust (an ally below 35% health shielded
-    // for 5% of their maximum health, 6 sec), Renewing Gust (an ally without the Hero's Renewing Mist given one for 6
-    // sec), Font Gust (an ally the Hero's Essence Font touched in the last 8 sec 50% more), Crane Wings (while Chi-Ji
-    // is out Blackout Kick counts 2 more). Rising Mist: Deep Rising (6 sec), Mist Burst (5% more for each ally
-    // reached, 50% at most), Jade Rising (Refreshing Jade Wind renewed at full length), Woven Cocoon (8 sec off Life
-    // Cocoon's cooldown), Echo of Revival (6 sec off Revival's, and Revival is a Rising Mist too).
-    constexpr uint8 CRANE_DILIGENT_MOST = 6, CRANE_DILIGENT_PALM = 2, CRANE_FOCUSED_TEACHINGS = 4;
+    // Palm heals the most injured ally within 30 yards for 25% of spell power: 75%), Patient Lessons (every third
+    // Tiger Palm in a row on one enemy gives 1 more), Sharp Lesson (a Tiger Palm crit gives 1 more and the next gust
+    // 20% more), Quickened Lesson (Rising Sun Kick gives 2 Teachings). Gust: Twin Gusts (the next most injured ally
+    // too, 40%), Sheltering Gust (an ally below 35% health shielded for 5% of their maximum health, 6 sec), Renewing
+    // Gust (an ally without the Hero's Renewing Mist given one for 6 sec), Risen Gust (an ally the Hero's Rising Mist
+    // healed in the last 8 sec 40% more), Crane Wings (each extra kick: a 25% chance of a second gust). Rising Mist:
+    // Deep Rising (6 sec), Mist Burst (5% more for each ally reached, 50% at most), Rising Echo (40% of it again over
+    // 6 sec), Cocooning Rise (an ally below 35% health shielded for all of it, 6 sec, 20 sec apart an ally), Turning
+    // Wheel (each extra kick takes 1 sec off Rising Sun Kick's cooldown).
+    constexpr uint8 CRANE_DILIGENT_MOST = 6, CRANE_DILIGENT_PALM = 2, CRANE_PATIENT_EVERY = 3;
     constexpr uint8 CRANE_QUICKENED_TEACHINGS = 2;
-    constexpr uint8 CRANE_WINGS_TEACHINGS = 2;
-    constexpr float CRANE_PALM_POWER = 0.25f, CRANE_TWIN_SHARE = 0.4f, CRANE_FONT_MORE = 1.5f;
-    constexpr float CRANE_BURST_PER = 0.05f, CRANE_BURST_MOST = 0.5f;
+    constexpr float CRANE_PALM_POWER = 0.25f, CRANE_TWIN_SHARE = 0.4f, CRANE_RISEN_MORE = 1.4f;
+    constexpr float CRANE_BURST_PER = 0.05f, CRANE_BURST_MOST = 0.5f, CRANE_SHARP_MORE = 1.2f;
+    constexpr float CRANE_ECHO_SHARE = 0.4f, CRANE_COCOON_BELOW_PCT = 35.0f;
     constexpr int32 CRANE_SHELTER_BELOW_PCT = 35, CRANE_SHELTER_PCT = 5, CRANE_RENEWING_GUST_MS = 6000;
-    constexpr int32 CRANE_FOCUSED_SOONER_MS = 5000, CRANE_DEEP_MS = 6000, CRANE_COCOON_SOONER_MS = 8000;
-    constexpr int32 CRANE_REVIVAL_SOONER_MS = 6000;
-    constexpr uint32 CRANE_FONT_MS = 8000;
+    constexpr int32 CRANE_DEEP_MS = 6000, CRANE_ECHO_TICKS = 6, CRANE_WHEEL_SOONER_MS = 1000, CRANE_WINGS_PCT = 25;
+    constexpr uint32 CRANE_RISEN_MS = 8000, CRANE_COCOON_EVERY_MS = 20000;
 
     // Unbroken Onslaught's modifiers: slot (0 Wake, 1 Follow-Through, 2 Pursuit) x 3 + choice.
     enum OnslaughtModifier : uint8
@@ -5010,15 +5004,8 @@ namespace
         if (rune == RUNE_CRANES_TEACHINGS)
             switch (modifier)
             {
-                case MOD_CRANE_WHIRLING: return { { SPELL_SPINNING_CRANE_KICK } };
-                case MOD_CRANE_FOCUSED: return { { SPELL_CRANE_THUNDER_FOCUS_TEA } };
                 case MOD_CRANE_QUICKENED: return { { SPELL_RISING_SUN_KICK } };
                 case MOD_CRANE_RENEWING: return { { SPELL_CRANE_RENEWING_MIST } };
-                case MOD_CRANE_FONT: return { { SPELL_CRANE_ESSENCE_FONT } };
-                case MOD_CRANE_WINGS: return { { SPELL_CRANE_CHI_JI } };
-                case MOD_CRANE_JADE: return { { SPELL_CRANE_JADE_WIND } };
-                case MOD_CRANE_COCOON: return { { SPELL_CRANE_LIFE_COCOON } };
-                case MOD_CRANE_REVIVAL: return { { SPELL_CRANE_REVIVAL } };
                 default: break;
             }
         if (rune == RUNE_DAWNBOUND_CRUSADER)
@@ -5315,7 +5302,11 @@ namespace
         // The Crane's Teachings: a spin of this Spinning Crane Kick channel has given its Teaching; the allies the
         // Hero's Essence Font touched, and when (game ms; Font Gust).
         bool CraneSpun = false;
-        std::map<ObjectGuid, uint32> CraneFont;
+        bool CraneSharp = false;                    // Sharp Lesson: the next gust 20% more
+        uint8 CranePalmRow = 0;                     // Patient Lessons: Tiger Palms in a row on CranePalmOn
+        ObjectGuid CranePalmOn;
+        std::map<ObjectGuid, uint32> CraneRisen;    // Risen Gust: the allies Rising Mist healed (when)
+        std::map<ObjectGuid, uint32> CraneCocoonAt; // Cocooning Rise: each ally's last shield (game ms)
         // The Wellspring: its bearer and what it holds; Riptide's charge (until), Flowing Waters' and Bursting
         // Spring's last (game ms); a tick of Riptide's heal over time landing now (Undying Tide).
         ObjectGuid WellBearer;
@@ -7294,7 +7285,7 @@ namespace
         SetStacks(player, player, SPELL_CRANE_TEACHING, count, renew ? CRANE_TEACHING_MS : 0, 0);
     }
 
-    // Teachings gained (Tiger Palm, a spin, Focused Study), up to 4 (Diligent Student: 6).
+    // Teachings gained (Tiger Palm, a spin, Rising Sun Kick), up to 4 (Diligent Student: 6).
     void CraneTeach(Player* player, uint8 count)
     {
         uint8 held = uint8(std::min<int32>(CraneMost(player), Teachings(player) + count));
@@ -7309,20 +7300,23 @@ namespace
             from->CastSpell(ally, SPELL_GUST_FLIGHT, true);
     }
 
-    // One Gust of Mist on the ally (amount: before its Renewing Mist's 20% and Font Gust's 50%), and what follows
-    // it: Sheltering Gust, the Renewing Mist renewed (3 sec or less left: 6 sec) or given (Renewing Gust).
+    // One Gust of Mist on the ally (amount: before its Renewing Mist's 20%, Risen Gust's 40% and Sharp Lesson's
+    // 20%), and what follows it: Sheltering Gust, the Renewing Mist renewed (3 sec or less left: 6 sec) or given
+    // (Renewing Gust).
     void GustOn(Player* player, Unit* from, Unit* ally, float amount)
     {
         State& state = StateOf(player);
         Aura* mist = ally->GetAuraOfRankedSpell(SPELL_CRANE_RENEWING_MIST, player->GetGUID());
         if (mist)
             amount *= CRANE_GUST_RENEWING_MORE;
-        if (HasCraneMarker(player, MOD_CRANE_FONT))
+        if (HasCraneMarker(player, MOD_CRANE_RISEN))
         {
-            auto touched = state.CraneFont.find(ally->GetGUID());
-            if (touched != state.CraneFont.end() && !Ready(touched->second, CRANE_FONT_MS))
-                amount *= CRANE_FONT_MORE;
+            auto risen = state.CraneRisen.find(ally->GetGUID());
+            if (risen != state.CraneRisen.end() && !Ready(risen->second, CRANE_RISEN_MS))
+                amount *= CRANE_RISEN_MORE;
         }
+        if (std::exchange(state.CraneSharp, false))
+            amount *= CRANE_SHARP_MORE;
         bool low = ally->GetHealthPct() < float(CRANE_SHELTER_BELOW_PCT);
         GustFlight(from, ally);
         Mend(player, ally, SPELL_GUST_OF_MIST, amount);
@@ -7347,13 +7341,11 @@ namespace
                 }
     }
 
-    // A kick's gusts: the most injured ally within 30 yards of the Hero (full health too), then one more while
-    // Chi-Ji is out (all of it) and with Twin Gusts (40%); more: Thunder Focus Tea's.
+    // A kick's gusts: the most injured ally within 30 yards of the Hero (full health too), then one more with Twin
+    // Gusts (40%); more: a full 4 Teachings' 30%.
     void CraneGust(Player* player, Unit* from, float more)
     {
         std::vector<float> shares = { 1.0f };
-        if (player->HasAura(SPELL_CRANE_CHI_JI))
-            shares.push_back(1.0f);
         if (HasCraneMarker(player, MOD_CRANE_TWIN))
             shares.push_back(CRANE_TWIN_SHARE);
         std::vector<Unit*> allies = InjuredAllies(player, player, CRANE_GUST_RANGE, nullptr);
@@ -7362,10 +7354,29 @@ namespace
             GustOn(player, from, allies[i], amount * shares[i]);
     }
 
-    // Tiger Palm landed on the target: a Teaching (Diligent Student: 2); Palm of the Crane's heal.
-    void CranePalm(Player* player, Unit* target)
+    // Tiger Palm landed on the target (crit: it crit): a Teaching (Diligent Student: 2; Patient Lessons: every third
+    // in a row on one enemy 1 more; Sharp Lesson: a crit 1 more, and the next gust 20% more); Palm of the Crane's
+    // heal.
+    void CranePalm(Player* player, Unit* target, bool crit)
     {
-        CraneTeach(player, HasCraneMarker(player, MOD_CRANE_DILIGENT) ? CRANE_DILIGENT_PALM : 1);
+        State& state = StateOf(player);
+        uint8 count = HasCraneMarker(player, MOD_CRANE_DILIGENT) ? CRANE_DILIGENT_PALM : 1;
+        if (HasCraneMarker(player, MOD_CRANE_PATIENT))
+        {
+            state.CranePalmRow = state.CranePalmOn == target->GetGUID() ? state.CranePalmRow + 1 : 1;
+            state.CranePalmOn = target->GetGUID();
+            if (state.CranePalmRow >= CRANE_PATIENT_EVERY)
+            {
+                state.CranePalmRow = 0;
+                ++count;
+            }
+        }
+        if (crit && HasCraneMarker(player, MOD_CRANE_SHARP))
+        {
+            state.CraneSharp = true;
+            ++count;
+        }
+        CraneTeach(player, count);
         if (!HasCraneMarker(player, MOD_CRANE_PALM))
             return;
         std::vector<Unit*> allies = InjuredAllies(player, player, CRANE_GUST_RANGE, nullptr);
@@ -7377,25 +7388,14 @@ namespace
     }
 
     // Blackout Kick landed on the target (kick: its hit before armor). Its gust; the Teachings spent, a kick (60% of
-    // it) and a gust for each, 0.3 sec apart. Thunder Focus Tea's: it counts 4 and keeps the ones held, its gusts 50%
-    // more; Crane Wings: 2 more while Chi-Ji is out. Should the enemy fall, the gusts still go (from the Hero).
+    // it) and a gust for each, 0.3 sec apart; a full 4 spent: its gusts 30% more. Each extra kick: Crane Wings (a 25%
+    // chance of a second gust), Turning Wheel (1 sec off Rising Sun Kick's cooldown). Should the enemy fall, the
+    // gusts still go (from the Hero).
     void CraneKick(Player* player, Unit* target, float kick)
     {
-        uint8 count = 0;
-        float more = 1.0f;
-        if (player->HasAura(SPELL_FOCUSED_LESSON))
-        {
-            player->RemoveAurasDueToSpell(SPELL_FOCUSED_LESSON);
-            count = CRANE_FOCUS_TEACHINGS;
-            more = CRANE_FOCUS_MORE;
-        }
-        else
-        {
-            count = Teachings(player);
-            SetTeachings(player, 0, false);
-        }
-        if (HasCraneMarker(player, MOD_CRANE_WINGS) && player->HasAura(SPELL_CRANE_CHI_JI))
-            count += CRANE_WINGS_TEACHINGS;
+        uint8 count = Teachings(player);
+        SetTeachings(player, 0, false);
+        float more = count >= CRANE_FULL_TEACHINGS ? CRANE_FULL_MORE : 1.0f;
         CraneGust(player, target, more);
         ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
         float extra = kick * CRANE_KICK_SHARE;
@@ -7411,26 +7411,35 @@ namespace
                 else if (extra >= 1.0f)
                     Strike(player, enemy, SPELL_CRANE_KICK, extra);
                 CraneGust(player, enemy, more);
+                if (HasCraneMarker(player, MOD_CRANE_WINGS) && roll_chance_i(CRANE_WINGS_PCT))
+                    CraneGust(player, enemy, more);
+                if (HasCraneMarker(player, MOD_CRANE_WHEEL))
+                    Sooner(player, SPELL_RISING_SUN_KICK, CRANE_WHEEL_SOONER_MS);
             }, Milliseconds(CRANE_KICK_DELAY_MS * i));
         Trace(player, Acore::StringFormat("Blackout Kick: {} more kicks", count));
     }
 
-    // A strike of Spinning Crane Kick's (struck: the enemies it hit): 3 or more give a Teaching, once a channel
-    // (Whirling Lessons: every strike).
+    // A strike of Spinning Crane Kick's, the Crane Spin (struck: the enemies it hit): it heals each injured ally
+    // within 8 yards of the Hero; 3 or more struck give a Teaching, once a channel.
     void CraneSpin(Player* player, uint8 struck)
     {
+        float heal = RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * CRANE_SPIN_POWER;
+        for (Unit* ally : InjuredAllies(player, player, CRANE_SPIN_RANGE, nullptr))
+            Mend(player, ally, SPELL_CRANE_SPIN, heal);
         State& state = StateOf(player);
-        if (struck < CRANE_SPIN_ENEMIES || (state.CraneSpun && !HasCraneMarker(player, MOD_CRANE_WHIRLING)))
+        if (struck < CRANE_SPIN_ENEMIES || state.CraneSpun)
             return;
         state.CraneSpun = true;
         CraneTeach(player, 1);
     }
 
-    // A Rising Mist (Rising Sun Kick; Revival with Echo of Revival): every ally within 40 yards with the Hero's
-    // Renewing or Enveloping Mist healed for 50% of spell power (Mist Burst: 5% more an ally, 50% at most), each of
-    // those mists 4 sec longer (Deep Rising: 6), twice its full length at most.
+    // A Rising Mist (Rising Sun Kick): every ally within 40 yards with the Hero's Renewing or Enveloping Mist healed
+    // for 50% of spell power (Mist Burst: 5% more an ally, 50% at most), each of those mists 4 sec longer (Deep
+    // Rising: 6), twice its full length at most. Risen Gust marks them 8 sec; Rising Echo heals 40% of it again over
+    // 6 sec; Cocooning Rise shields an ally below 35% health for all of it (6 sec, 20 sec apart an ally).
     void RisingMist(Player* player)
     {
+        State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         int32 ms = HasCraneMarker(player, MOD_CRANE_DEEP) ? CRANE_DEEP_MS : CRANE_RISING_MS;
         std::vector<Unit*> reached;
@@ -7451,13 +7460,31 @@ namespace
         float more = HasCraneMarker(player, MOD_CRANE_BURST)
             ? 1.0f + std::min(CRANE_BURST_MOST, CRANE_BURST_PER * float(reached.size())) : 1.0f;
         float amount = RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * CRANE_RISING_POWER * more;
+        if (HasCraneMarker(player, MOD_CRANE_RISEN))
+            std::erase_if(state.CraneRisen, [](auto const& entry) { return Ready(entry.second, CRANE_RISEN_MS); });
         for (Unit* ally : reached)
+        {
+            bool low = ally->GetHealthPct() < CRANE_COCOON_BELOW_PCT;
             Mend(player, ally, SPELL_RISING_MIST_HEAL, amount);
+            if (HasCraneMarker(player, MOD_CRANE_RISEN))
+                state.CraneRisen[ally->GetGUID()] = Now();
+            if (HasCraneMarker(player, MOD_CRANE_ECHO))
+                Refresh(player, ally, SPELL_RISING_ECHO,
+                    int32(TickBeforeHealingDone(player, amount * CRANE_ECHO_SHARE / CRANE_ECHO_TICKS)));
+            if (low && HasCraneMarker(player, MOD_CRANE_COCOON) && Ready(state.CraneCocoonAt[ally->GetGUID()],
+                CRANE_COCOON_EVERY_MS))
+                if (float landed = float(LegendaryRunes::LandedHeal(SPELL_RISING_MIST_HEAL)); landed > 0.0f)
+                {
+                    state.CraneCocoonAt[ally->GetGUID()] = Now();
+                    Ward(player, ally, SPELL_COCOONING_RISE,
+                        landed / LegendaryRunes::ShieldPower(player, SPELL_COCOONING_RISE));
+                }
+        }
         Trace(player, Acore::StringFormat("Rising Mist: {} allies", reached.size()));
     }
 
-    // A cast of the Hero's own (AfterCast): Rising Sun Kick's Rising Mist and its options, Thunder Focus Tea's
-    // lesson (Focused Study), Revival (Echo of Revival), a new Spinning Crane Kick channel.
+    // A cast of the Hero's own (AfterCast): Rising Sun Kick's Rising Mist and its options, a new Spinning Crane Kick
+    // channel.
     void CraneCast(Player* player, uint32 first)
     {
         switch (first)
@@ -7466,26 +7493,6 @@ namespace
                 RisingMist(player);
                 if (HasCraneMarker(player, MOD_CRANE_QUICKENED))
                     CraneTeach(player, CRANE_QUICKENED_TEACHINGS);
-                if (HasCraneMarker(player, MOD_CRANE_JADE))
-                    if (Aura* wind = player->GetAura(SPELL_CRANE_JADE_WIND, player->GetGUID()))
-                        wind->RefreshDuration();
-                if (HasCraneMarker(player, MOD_CRANE_COCOON))
-                    Sooner(player, SPELL_CRANE_LIFE_COCOON, CRANE_COCOON_SOONER_MS);
-                if (HasCraneMarker(player, MOD_CRANE_REVIVAL))
-                    Sooner(player, SPELL_CRANE_REVIVAL, CRANE_REVIVAL_SOONER_MS);
-                break;
-            case SPELL_CRANE_THUNDER_FOCUS_TEA:
-                player->RemoveAurasDueToSpell(SPELL_FOCUSED_LESSON);
-                player->AddAura(SPELL_FOCUSED_LESSON, player);
-                if (HasCraneMarker(player, MOD_CRANE_FOCUSED))
-                {
-                    CraneTeach(player, CRANE_FOCUSED_TEACHINGS);
-                    Sooner(player, SPELL_RISING_SUN_KICK, CRANE_FOCUSED_SOONER_MS);
-                }
-                break;
-            case SPELL_CRANE_REVIVAL:
-                if (HasCraneMarker(player, MOD_CRANE_REVIVAL))
-                    RisingMist(player);
                 break;
             case SPELL_SPINNING_CRANE_KICK:
                 StateOf(player).CraneSpun = false;
@@ -7495,23 +7502,17 @@ namespace
         }
     }
 
-    // Essence Font's bolt on an ally (Font Gust): touched now.
-    void CraneFontTouch(Player* player, Unit* ally)
-    {
-        State& state = StateOf(player);
-        for (auto it = state.CraneFont.begin(); it != state.CraneFont.end();)
-            it = Ready(it->second, CRANE_FONT_MS) ? state.CraneFont.erase(it) : std::next(it);
-        state.CraneFont[ally->GetGUID()] = Now();
-    }
-
     // What it leaves (death, logout, a rune or spec change).
     void ClearCranes(Player* player)
     {
         for (uint32 spell : { SPELL_CRANE_TEACHING, SPELL_QUICKENED_LESSON, SPELL_FOCUSED_LESSON })
             player->RemoveAurasDueToSpell(spell);
         State& state = StateOf(player);
-        state.CraneSpun = false;
-        state.CraneFont.clear();
+        state.CraneSpun = state.CraneSharp = false;
+        state.CranePalmRow = 0;
+        state.CranePalmOn.Clear();
+        state.CraneRisen.clear();
+        state.CraneCocoonAt.clear();
     }
 
     // ---- Shared by the runes below ----------------------------------------------------------------------------
@@ -28652,20 +28653,15 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (!GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
             IronAbility(player, target, first, HitDamage(this));
         // The Crane's Teachings: Tiger Palm's Teaching, Blackout Kick's kicks and gusts, the enemies a Spinning Crane
-        // Kick strike hit; Essence Font's bolts on allies (Font Gust).
+        // Kick strike hit.
         if (player->HasAura(SPELL_RUNE_CRANES_TEACHINGS))
         {
-            if (GetSpellInfo()->Id == SPELL_CRANE_ESSENCE_FONT_BOLT)
-            {
-                if (player->IsFriendlyTo(target) && HasCraneMarker(player, MOD_CRANE_FONT))
-                    CraneFontTouch(player, target);
-            }
-            else if (hostile && GetSpellInfo()->Id == SPELL_SPINNING_CRANE_STRIKE)
+            if (hostile && GetSpellInfo()->Id == SPELL_SPINNING_CRANE_STRIKE)
                 ++_striker.Spun;
             else if (hostile && LegendaryRunes::IsOriginal(GetSpell()))
             {
                 if (first == SPELL_TIGER_PALM)
-                    CranePalm(player, target);
+                    CranePalm(player, target, HitCrit(GetSpell(), target));
                 else if (first == SPELL_BLACKOUT_KICK)
                     CraneKick(player, target, _striker.Kick);
             }

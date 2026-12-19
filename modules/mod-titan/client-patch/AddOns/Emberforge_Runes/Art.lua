@@ -495,29 +495,29 @@ EmberforgeRunesArt = {
             abilities = {
                 "Six",
                 "Palm",
-                "Spinning Crane Kick",
-                "Thunder Focus Tea",
+                "Patient",
+                "Crit",
                 "Vivify",
                 "Twin",
                 "Shield",
                 "Renewing Mist",
-                "Essence Font",
-                "Invoke Chi-Ji",
+                "Risen",
+                "Wings",
                 "Deeper",
                 "Burst",
-                "Jade Wind",
-                "Life Cocoon",
-                "Revival",
+                "Echo",
+                "Cocoon",
+                "Wheel",
             },
             texts = {
                 "Each Tiger Palm gives 2 Teachings instead of 1, and your Teachings " ..
                         "stack up to 6 instead of 4.",
                 "Tiger Palm also heals your most injured ally within 30 yards for 75% " ..
                         "of your spell power.",
-                "Every Spinning Crane Kick spin that hits 3 or more enemies gives a " ..
-                        "Teaching, not just the first one.",
-                "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off " ..
-                        "Rising Sun Kick's cooldown.",
+                "Every third Tiger Palm in a row on the same enemy gives 1 more " ..
+                        "Teaching.",
+                "A Tiger Palm that crits gives 1 more Teaching and makes your next Gust " ..
+                        "of Mist heal 20% more.",
                 "Rising Sun Kick also gives you 2 Teachings.",
                 "Each Gust of Mist also heals your next most injured ally for 40% as " ..
                         "much.",
@@ -525,16 +525,17 @@ EmberforgeRunesArt = {
                         "their maximum health for 6 sec.",
                 "A Gust of Mist on an ally without your Renewing Mist gives them one " ..
                         "for 6 sec.",
-                "Allies your Essence Font touched in the last 8 sec take 50% more " ..
-                        "healing from your gusts.",
-                "While Chi-Ji is out, Blackout Kick counts 2 more Teachings.",
+                "A Gust of Mist on an ally your Rising Mist healed in the last 8 sec " ..
+                        "heals 40% more.",
+                "Each extra kick from a Teaching has a 25% chance to send a second Gust " ..
+                        "of Mist.",
                 "Rising Mist makes your mists last 6 sec longer instead of 4.",
                 "Rising Mist heals 5% more for each ally it reaches, up to 50% more.",
-                "Rising Sun Kick renews your Refreshing Jade Wind to its full length " ..
-                        "while it is up.",
-                "Each Rising Sun Kick takes 8 sec off Life Cocoon's cooldown.",
-                "Each Rising Sun Kick takes 6 sec off Revival's cooldown, and Revival " ..
-                        "is a Rising Mist too.",
+                "Each ally Rising Mist heals is healed again for 40% of it over 6 sec.",
+                "Rising Mist on an ally below 35% health also shields them for 100% of " ..
+                        "its heal for 6 sec, once every 20 sec per ally.",
+                "Each extra kick from a Teaching takes 1 sec off Rising Sun Kick's " ..
+                        "cooldown.",
             },
             slots = {
                 "Teachings",

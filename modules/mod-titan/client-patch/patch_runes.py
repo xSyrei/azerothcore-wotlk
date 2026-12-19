@@ -5140,13 +5140,13 @@ ICONS += [BASTION_ICON]
 # Its modifier markers (94751 + slot x 5 + choice), the Teachings (a stack each, 20 sec), the extra kicks (Blackout
 # Kick's look; the Hero's own Blackout Kick in a share, not the rune's output: rune_power.py HEROS_OWN), the gusts and
 # their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, Palm of the Crane,
-# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings) and Thunder Focus
-# Tea's lesson.
+# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings), the retired
+# Thunder Focus Tea lesson, the Crane Spin's heal (96001), Rising Echo (96002) and Cocooning Rise (96003).
 # The heals and the shield are the script's amounts; the tooltips' numbers are as they land (rune power x3).
 CRANES_ICON = 'Ability_Rune_CranesTeachings'
-CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Whirling Lessons', 'Focused Study', 'Quickened Lesson'),
-                   ('Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Font Gust', 'Crane Wings'),
-                   ('Deep Rising', 'Mist Burst', 'Jade Rising', 'Woven Cocoon', 'Echo of Revival')]
+CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Patient Lessons', 'Sharp Lesson', 'Quickened Lesson'),
+                   ('Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Risen Gust', 'Crane Wings'),
+                   ('Deep Rising', 'Mist Burst', 'Rising Echo', 'Cocooning Rise', 'Turning Wheel')]
 CRANE_GUST_SPEED = 20.0                             # Crane's Gust's (patch_monk.py 90312)
 CRANE_SPELLS = [buff(94751 + slot * 5 + choice, name, CRANES_ICON, '', DURATION_INFINITE,
                      {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -5183,15 +5183,19 @@ CRANE_SPELLS += [
     crane_heal(94771, 'Palm of the Crane', 'Ability_Monk_TigerPalm', 'A lesson that heals.'),
     absorb(94772, 'Sheltering Gust', CRANES_ICON, DURATION_6S),
     QUICKENED_LESSON,
-    buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea',
-         'Your next Blackout Kick counts as 4 Teachings without spending yours, and its Gusts of Mist heal 50% more.',
-         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea', '', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),  # retired: nothing applies it
+    crane_heal(96001, 'Crane Spin', 'Ability_Monk_CraneKick', 'The spin heals those near.'),
+    periodic_heal(96002, 'Rising Echo', 'Ability_Monk_RisingSunKick', 'Healing over time.', DURATION_6S),
+    absorb(96003, 'Cocooning Rise', 'Ability_Monk_ChiCocoon', DURATION_6S),
 ]
 for _spell in CRANE_SPELLS:
     if _spell['id'] == 94750:                       # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
     if _spell['id'] == 94769:                       # the gust flies as Chi-Ji's does
         _spell['set'] = {**_spell['set'], 'Speed': CRANE_GUST_SPEED}
+    if _spell['id'] == 96002:                       # Rising Echo: Rejuvenation's look (a heal over time)
+        _spell['set'] = {**_spell['set'], 'SpellVisual': 32}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += CRANE_SPELLS
 BATCH2_PAINTINGS[94750] = CRANES_ICON
