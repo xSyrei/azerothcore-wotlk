@@ -3808,9 +3808,9 @@ STRIKER_MODIFIERS = [
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',
                            'Glaive Frenzy')]),
     (93691, CONDEMNED_ICON, [('Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'),
-                             ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', 'Sentence of Steel',
+                             ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due",
                               'Final Sentence'),
-                             ('Blood Price', 'Grim Resolve', 'Open Wounds', "Berserker's Oath", 'Wrathful Oath')]),
+                             ('Blood Price', 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath')]),
     (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', 'Righteous Cadence', 'Storm of Zeal',
                             'Swift Judgement'),
                            ('Heavy Hammer', 'Echoing Verdict', 'Consecrated Verdict', 'Exorcist Verdict',
@@ -3911,7 +3911,7 @@ STRIKER_SPELLS += [
          {1: aura(AURA_MOD_MELEE_HASTE, 3, 0)}),
     # The Condemned.
     buff(93690, 'Rune of the Condemned', CONDEMNED_ICON,
-         'Rend marks its target Condemned; Mortal Strike, Overpower, Slam and Whirlwind on it carve Wounds. At 5 '
+         "Rend marks its target Condemned; Mortal Strike, Slam and your Rend's ticks on it carve Wounds. At 5 "
          'Wounds, Execute works at any health and an axe falls with it, harder for each '
          'Wound.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93706, 'Condemned', CONDEMNED_ICON, 'Condemned: Wounds carved here end in the Sentence.', DURATION_30S,

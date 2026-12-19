@@ -1,19 +1,20 @@
 """Rune of the Condemned (58), new rune: prototype for .agents/plans/rune-rework/58_Condemned.md (this file is
 58_Condemned.sim.py there). Nothing of it is built yet: every constant here is the doc's.
 
-The rune: Rend condemns its target (one at a time, 30 sec); Mortal Strike (two), Overpower (two), Slam and Whirlwind
-striking the Condemned carve Wounds into it, up to 5, each raising the Hero's Physical damage to it by 3%. At 5
+The rune: Rend condemns its target (one at a time, 30 sec); Mortal Strike (two) and Slam striking the Condemned, and
+every other tick of the Hero's Rend on it, carve Wounds into it, up to 5, each raising the Hero's Physical damage to
+it by 3%. At 5
 Wounds (3 below 20% health), Execute can be used on the Condemned at any health: the Sentence, Execute's own hit and
 the axe (a rune strike: 70% of attack power for each Wound), the Wounds spent.
 
 The Hero (level 60, Arms) and the kit as in crimson_tempo.py (55_CrimsonTempo.sim.py: the same warrior, the same
 rotation without the rune: Mortal Strike, Whirlwind, Slam, Overpower, Execute, Heroic Strike, Cleave, Rend; their
-numbers there). Options' spells (Bladestorm, Berserker Rage, Death Wish) only when picked, their own damage counted.
-Berserker Rage 18499: 30 sec, free, on the global cooldown (its Rage from damage taken not modelled).
+numbers there). The options need no other spells.
 
 Approximations: as crimson_tempo.py (Overpower: a dodge every 14 sec; health falls evenly over the fight: below 20%
-for its last 20%, below 35% for its last 35%). The pack: 5 enemies close together; Whirlwind and Bladestorm's spins
-find the Condemned among them; Public Execution's 8 yards all 4 others. Grim Resolve is a heal (no damage). The
+for its last 20%, below 35% for its last 35%). The pack: 5 enemies close together; Public Execution's 8 yards all 4
+others. Headsman's Due not modelled (the Condemned lives the whole fight). Cruel Strikes' crits as an expected count.
+Grim Resolve is a heal (no damage). The
 Sentence's axe, a Physical rune strike (a Lightning Bolt copy: never misses, cannot crit, through armor), has the
 Hero's Physical bonuses (the Wounds' among them) in it. Rotation: Rend when the Condemned mark has a global cooldown
 left; the Sentence as soon as the Wounds are there; Mortal Strike, Overpower, Whirlwind, then Slam.
@@ -24,8 +25,8 @@ import data as D
 RUNE, NAME, ROLE, PROFILE = 58, 'Condemned', 'damage', 'striker'
 SLOTS = [
     ['Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'],
-    ['Heavy Sentence', 'Public Execution', 'Bleeding Sentence', 'Sentence of Steel', "Final Sentence"],
-    ["Blood Price", 'Grim Resolve', 'Open Wounds', "Berserker's Oath", 'Wrathful Oath'],
+    ['Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due", "Final Sentence"],
+    ["Blood Price", 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath'],
 ]
 
 # ---- the rune's numbers (the doc) ----------------------------------------------------------------------------------
@@ -34,40 +35,36 @@ WOUNDS = 5
 WOUND_PHYSICAL = 0.03           # a Wound: the Hero's Physical damage to the Condemned
 SENTENCE_AP = 0.70               # the axe: of attack power, a Wound spent
 MS_WOUNDS = 2
-OVERPOWER_WOUNDS = 2            # interaction: Overpower on the Condemned
+REND_TICKS_A_WOUND = 2          # every other tick of Rend on the Condemned
 EXECUTE_RANGE_WOUNDS = 3        # interaction: below 20% health the Sentence needs 3
 # Slot 1
 DEEP_CUTS = 0.05
 PATIENT_WOUNDS, PATIENT_RANGE_WOUNDS = 7, 5
 RENDING_CUTS = 0.15             # Rend on the Condemned, a Wound
 SLAM_WOUNDS = 2
-CRUEL_LESS = 5.0                # Cruel Strikes: Heroic Strike and Cleave on the Condemned, Rage less
+CRUEL_WOUNDS, CRUEL_RAGE = 1, 5.0  # Cruel Strikes: a critical Mortal Strike or Slam on the Condemned
 # Slot 2
 HEAVY_SENTENCE = 0.30
 PUBLIC_SHARE, PUBLIC_TARGETS, PUBLIC_MORE = 0.25, 1000, 0.10
 BLEEDING_SHARE, BLEEDING_S = 0.15, 6.0
-STEEL_SOONER = 30.0             # a Sentence, off Bladestorm's cooldown
 REACH_BELOW, REACH_MORE = 0.35, 0.60
 # Slot 3
 DUE_RAGE = 20
 GRIM_RESOLVE_PCT = 4.0
 OPEN_WOUNDS = 1
-BERSERKER_WOUNDS, BERSERKER_RAGE = 2, 10
-WRATH_MS_WOUNDS, WRATH_SOONER = 3, 10.0
+BLOODSWORN_WOUNDS, BLOODSWORN_RAGE, BLOODSWORN_EVERY = 2, 10, 15.0
+WRATH_MS_WOUNDS, WRATH_S = 3, 8.0
 
 # ---- the kit (crimson_tempo.py's) ----------------------------------------------------------------------------------
 MS, WW, SLAM, OP, EXECUTE = D.rank_at(12294), D.rank_at(1680), D.rank_at(1464), D.rank_at(7384), D.rank_at(5308)
 HS, CLEAVE, REND = D.rank_at(78), D.rank_at(845), D.rank_at(772)
-BLADESTORM, DEATH_WISH, BERSERKER_RAGE_SPELL = D.rank_at(46924), D.rank_at(12292), D.rank_at(18499)
 GCD = 1.5
 COST = {name: D.row(s)[D.F['ManaCost']] / 10.0 for name, s in
         (('Mortal Strike', MS), ('Whirlwind', WW), ('Slam', SLAM), ('Overpower', OP), ('Execute', EXECUTE),
-         ('Heroic Strike', HS), ('Cleave', CLEAVE), ('Rend', REND), ('Bladestorm', BLADESTORM),
-         ('Death Wish', DEATH_WISH), ('Berserker Rage', BERSERKER_RAGE_SPELL))}
+         ('Heroic Strike', HS), ('Cleave', CLEAVE), ('Rend', REND))}
 EXECUTE_EXTRA_MOST, EXECUTE_PER_RAGE = 15.0, D._float(D.row(EXECUTE)[D.E['DamageMultiplier']]) * 10.0
 EXECUTE_AP, REND_WEAPON = 0.2, 0.2                                      # spell_warr_execute, spell_warr_rend
 REND_TICKS, REND_PERIOD = 5, D.amplitude(REND, 0) / 1000.0
-DEATH_WISH_MORE = D.effect(DEATH_WISH, 0) / 100.0
 OVERPOWER_EVERY, OVERPOWER_WINDOW = 14.0, 5.0
 EXECUTE_FROM = 0.8
 
@@ -78,8 +75,8 @@ def simulate(sim, picks):
     p, n = sim.p, sim.target.count
     ap = p.attack_power
     st = sim.state
-    st.update(condemned=-1.0, wounds=0, op_until=-1.0, queued=None, swing_at=0.0, rend_until=-1.0, dw_until=-1.0,
-              bleed_tick=0.0, bleed_until=-1.0, casting=False, wrath_ms=False)
+    st.update(condemned=-1.0, wounds=0, op_until=-1.0, queued=None, swing_at=0.0, rend_until=-1.0, wrath_until=-1.0,
+              bleed_tick=0.0, bleed_until=-1.0, casting=False, rend_ticks=0, oath_at=-BLOODSWORN_EVERY, cruel=0.0)
     sim.resource('rage', 0, 100, 0)
     most = PATIENT_WOUNDS if pick(0, 'Patient Blade') else WOUNDS
     per_wound = DEEP_CUTS if pick(0, 'Deep Cuts') else WOUND_PHYSICAL
@@ -89,7 +86,7 @@ def simulate(sim, picks):
         return rune and sim.t < st['condemned']
 
     def mult(on_condemned=True):
-        m = 1.0 + (DEATH_WISH_MORE if sim.t < st['dw_until'] else 0.0)
+        m = 1.0
         if on_condemned and condemned():
             m *= 1.0 + per_wound * st['wounds']
         return m
@@ -103,6 +100,17 @@ def simulate(sim, picks):
     def carve(count):
         if condemned():
             st['wounds'] = min(most, st['wounds'] + count)
+
+    def cruel():
+        """Cruel Strikes: the expected crit's Wound and Rage, carried until a whole one."""
+        if not (pick(0, 'Cruel Strikes') and condemned()):
+            return 0
+        st['cruel'] += min(1.0, p.melee_crit)
+        if st['cruel'] < 1.0 - 1e-9:
+            return 0
+        st['cruel'] -= 1.0
+        sim.gain('rage', CRUEL_RAGE)
+        return CRUEL_WOUNDS
 
     def sentence_needs():
         if health() < 0.2:
@@ -127,12 +135,9 @@ def simulate(sim, picks):
                     targets=min(n - 1, PUBLIC_TARGETS), rune=True, landed=1.0, crit=0.0)
         if pick(1, 'Bleeding Sentence'):
             bleed(amount * BLEEDING_SHARE)
-        if pick(1, 'Sentence of Steel'):
-            sim.reduce_cooldown('Bladestorm', STEEL_SOONER)
         if pick(2, "Blood Price"):
             sim.gain('rage', DUE_RAGE)
-        if pick(2, 'Wrathful Oath'):
-            sim.reduce_cooldown('Death Wish', WRATH_SOONER)
+        st['wrath_until'] = sim.t + WRATH_S
         st['wounds'] = OPEN_WOUNDS if pick(2, 'Open Wounds') else 0
 
     def bleed(total):
@@ -149,21 +154,19 @@ def simulate(sim, picks):
     # ---- the kit's abilities --------------------------------------------------------------------------------------
     def mortal_strike(sim):
         deal('Mortal Strike', sim.normalized() + D.effect(MS, 1))
-        carve(WRATH_MS_WOUNDS if pick(2, 'Wrathful Oath') and sim.t < st['dw_until'] else MS_WOUNDS)
+        carve((WRATH_MS_WOUNDS if pick(2, 'Wrathful Oath') and sim.t < st['wrath_until'] else MS_WOUNDS) + cruel())
 
     def whirlwind(sim):
         deal('Whirlwind', sim.normalized(), targets=min(n, 4))
-        carve(1)
 
     def slam(sim):
         deal('Slam', sim.weapon() + D.effect(SLAM, 0))
         st['swing_at'] = sim.t + sim.hasted(p.weapon[2])
-        carve(SLAM_WOUNDS if pick(0, 'Measured Slam') else 1)
+        carve((SLAM_WOUNDS if pick(0, 'Measured Slam') else 1) + cruel())
 
     def overpower(sim):
         deal('Overpower', sim.normalized())
         st['op_until'] = -1.0
-        carve(OVERPOWER_WOUNDS)
 
     def execute(sim, extra):
         is_sentence = sentence_ready()
@@ -177,6 +180,10 @@ def simulate(sim, picks):
         st['rend_until'] = sim.t + REND_TICKS * REND_PERIOD
         if rune:
             st['condemned'] = sim.t + CONDEMNED_S
+            if pick(2, 'Bloodsworn Oath') and sim.t >= st['oath_at'] + BLOODSWORN_EVERY - 1e-9:
+                st['oath_at'] = sim.t
+                carve(BLOODSWORN_WOUNDS)
+                sim.gain('rage', BLOODSWORN_RAGE)
         until = st['rend_until']
         tick = D.effect(REND, 0) + REND_WEAPON * sim.weapon()
 
@@ -184,20 +191,13 @@ def simulate(sim, picks):
             if abs(st['rend_until'] - until) < 1e-6:
                 more = 1.0 + (RENDING_CUTS * st['wounds'] if pick(0, 'Rending Cuts') and condemned() else 0.0)
                 sim.hit('Rend', tick * more * mult(), 'bleed', 'dot')
+                if condemned():
+                    st['rend_ticks'] += 1
+                    if st['rend_ticks'] >= REND_TICKS_A_WOUND:
+                        st['rend_ticks'] = 0
+                        carve(1)
         for i in range(1, REND_TICKS + 1):
             sim.at(REND_PERIOD * i, land)
-
-    def bladestorm():
-        sim.spend('rage', COST['Bladestorm'])
-        sim.counts['Bladestorm'] += 1
-        sim.start_cooldown('Bladestorm', D.cooldown(BLADESTORM))
-        sim.busy_until = sim.t + D.duration(BLADESTORM)
-
-        def spin(sim):
-            deal('Bladestorm', sim.normalized(), targets=min(n, 4))
-            carve(1)
-        for i in range(1, 7):
-            sim.at(float(i), spin)
 
     # ---- swings and Rage ----------------------------------------------------------------------------------------
     level = p.level
@@ -214,12 +214,8 @@ def simulate(sim, picks):
         st['queued'] = None
         if queued == 'Heroic Strike':
             deal('Heroic Strike', sim.weapon() + D.effect(HS, 0))
-            if pick(0, 'Cruel Strikes'):
-                carve(1)
         elif queued == 'Cleave':
             deal('Cleave', sim.weapon() + D.effect(CLEAVE, 0), targets=min(n, 2))
-            if pick(0, 'Cruel Strikes'):
-                carve(1)
         else:
             dealt = sim.hit('Auto attack', sim.weapon() * mult(), 'physical', 'auto')
             landed = sim.melee_land(False)
@@ -278,7 +274,7 @@ def simulate(sim, picks):
             return
         name = 'Cleave' if n > 1 else 'Heroic Strike'
         spare = 45.0
-        cost = COST[name] - (CRUEL_LESS if pick(0, 'Cruel Strikes') and condemned() else 0.0)
+        cost = COST[name]
         if sim.has('rage', cost + spare):
             sim.spend('rage', cost)
             sim.counts[name] += 1
@@ -286,21 +282,10 @@ def simulate(sim, picks):
 
     def rotation(sim):
         queue_swing()
-        if pick(2, 'Wrathful Oath') and ready('Death Wish'):
-            def wish(sim):
-                st['dw_until'] = sim.t + D.duration(DEATH_WISH)
-            return lambda: act('Death Wish', wish, cooldown=D.cooldown(DEATH_WISH))
-        if pick(2, "Berserker's Oath") and sim.ready('Berserker Rage') and condemned():
-            def rage(sim):
-                carve(BERSERKER_WOUNDS)
-                sim.gain('rage', BERSERKER_RAGE)
-            return lambda: act('Berserker Rage', rage, cooldown=D.cooldown(BERSERKER_RAGE_SPELL))
         if rune and sim.t >= st['condemned'] - GCD and can('Rend', False):
             return lambda: act('Rend', rend)
         if sentence_ready() and can('Execute', False):
             return execute_now
-        if pick(1, 'Sentence of Steel') and ready('Bladestorm') and condemned():
-            return bladestorm
         if ready('Mortal Strike'):
             return lambda: act('Mortal Strike', mortal_strike, cooldown=D.cooldown(MS))
         if sim.t < st['op_until'] and ready('Overpower'):

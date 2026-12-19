@@ -2924,20 +2924,20 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Warrior, Arms)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Condemned",
-      keywords = "warrior arms rend condemned wound execute sentence axe mortal strike slam overpower whirlwind " ..
-          "heroic strike cleave bladestorm berserker rage death wish",
+      keywords = "warrior arms rend condemned wound execute sentence axe mortal strike slam bleed critical rage " ..
+          "headsman oath",
       slots = { "Cut", "Sentence", "Oath" },
-      builtFrom = "Rend (the Condemned), then Mortal Strike and Slam (Wounds)",
+      builtFrom = "Rend (the Condemned), then Mortal Strike, Slam and Rend's ticks (Wounds)",
       spentWith = "Execute at 5 Wounds (the Sentence)",
       resource = "Wounds on the Condemned, 1-5",
       core = "Rend marks its target as Condemned for 30 sec. Only one enemy can be Condemned at a time: Rend on " ..
           "another enemy moves the mark and clears its Wounds; Rend on the same enemy renews it. Hitting the " ..
-          "Condemned carves Wounds into it, up to 5: Mortal Strike and Overpower carve 2, Slam and Whirlwind 1. " ..
-          "Each Wound makes your Physical damage to that enemy 3% higher. At 5 Wounds (3 if it is below 20% " ..
-          "health), Execute can be used on the Condemned at any health. That Execute is the Sentence: it hits as " ..
-          "usual, and an axe falls with it for 70% of your attack power per Wound as Physical damage. The Wounds " ..
-          "are spent. The axe is raised by your Physical damage bonuses.",
-      loop = "Rend to Condemn, then Mortal Strike, Overpower, Slam or Whirlwind it to 5 Wounds; then Execute.",
+          "Condemned carves Wounds into it, up to 5: Mortal Strike carves 2, Slam 1, and every other tick of your " ..
+          "Rend on the Condemned carves 1. Each Wound makes your Physical damage to that enemy 3% higher. At 5 " ..
+          "Wounds (3 if it is below 20% health), Execute can be used on the Condemned at any health. That Execute " ..
+          "is the Sentence: it hits as usual, and an axe falls with it for 70% of your attack power per Wound as " ..
+          "Physical damage. The Wounds are spent. The axe is raised by your Physical damage bonuses.",
+      loop = "Rend to Condemn, then Mortal Strike and Slam it to 5 Wounds while Rend ticks; then Execute.",
       mods = {
         { name = "Deep Cuts",
           text = "Each Wound makes your Physical damage to the Condemned 5% higher instead of 3%." },
@@ -2948,7 +2948,7 @@ EmberforgeRunesCatalog = {
         { name = "Measured Slam",
           text = "Slam on the Condemned carves 2 Wounds instead of 1." },
         { name = "Cruel Strikes",
-          text = "Heroic Strike and Cleave on the Condemned carve a Wound and give you back 5 Rage." },
+          text = "A critical Mortal Strike or Slam on the Condemned carves 1 more Wound and gives you back 5 Rage." },
         { name = "Heavy Sentence",
           text = "The Sentence's axe deals 30% more." },
         { name = "Public Execution",
@@ -2956,9 +2956,9 @@ EmberforgeRunesCatalog = {
               "for 25% of its damage." },
         { name = "Bleeding Sentence",
           text = "The Sentence also makes the Condemned bleed for 15% of the axe's damage over 6 sec." },
-        { name = "Sentence of Steel",
-          text = "Each Bladestorm spin that hits the Condemned carves a Wound, and each Sentence takes 30 sec off " ..
-              "Bladestorm's cooldown." },
+        { name = "Headsman's Due",
+          text = "A Sentence that kills the Condemned moves the mark to the nearest enemy within 10 yards and " ..
+              "carves 3 Wounds into it." },
         { name = "Final Sentence",
           text = "The axe deals 60% more to an enemy below 35% health." },
         { name = "Blood Price",
@@ -2967,11 +2967,10 @@ EmberforgeRunesCatalog = {
           text = "Each Sentence heals you for 4% of your maximum health." },
         { name = "Open Wounds",
           text = "After a Sentence, 1 Wound stays on the Condemned." },
-        { name = "Berserker's Oath",
-          text = "Berserker Rage carves 2 Wounds into the Condemned, wherever it is, and gives you 10 Rage." },
+        { name = "Bloodsworn Oath",
+          text = "Rend on the Condemned carves 2 Wounds and gives you 10 Rage. This can happen once every 15 sec." },
         { name = "Wrathful Oath",
-          text = "While Death Wish is on you, Mortal Strike carves 3 Wounds instead of 2. Each Sentence takes 10 " ..
-              "sec off Death Wish's cooldown." },
+          text = "For 8 sec after a Sentence, Mortal Strike on the Condemned carves 3 Wounds instead of 2." },
       },
       builds = {
         { name = "The Axeman", mods = { "Deep Cuts", "Heavy Sentence", "Blood Price" },
@@ -2979,7 +2978,8 @@ EmberforgeRunesCatalog = {
         { name = "The Long Sentence", mods = { "Patient Blade", "Bleeding Sentence", "Open Wounds" },
           text = "Build to 7 Wounds for a bigger axe that bleeds and leaves a Wound behind." },
         { name = "The Gallows", mods = { "Rending Cuts", "Public Execution", "Wrathful Oath" },
-          text = "Rend grows with each Wound, and the axe also hits the enemies around the Condemned." },
+          text = "Rend grows with each Wound, the axe hits the enemies around the Condemned, and the next " ..
+              "Wounds come fast." },
       },
     },
     { id = 59,
