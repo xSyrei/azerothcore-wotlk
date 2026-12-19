@@ -324,7 +324,7 @@ EmberforgeRunesCatalog = {
       role = "Healer (Healing Stream Totem, Healing Wave)",
       roles = { "HEALER" },
       icon = "Ability_Rune_RisingTide",
-      keywords = "shaman restoration water nature totem healing stream healing wave earth shield chain heal " ..
+      keywords = "shaman restoration water nature totem healing stream healing wave chain heal " ..
           "tidewell tide surge group",
       slots = { "Tide", "Surge", "Totem" },
       builtFrom = "Your heals on allies near your Tidewell Totem",
@@ -332,26 +332,25 @@ EmberforgeRunesCatalog = {
       resource = "The Tide, up to 3600% of your spell power",
       core = "Healing Stream Totem becomes the Tidewell Totem (20 sec cooldown). It stands for 15 sec and heals " ..
           "as your Healing Stream Totem does. 150% of every heal you cast on an ally within 30 yards of it is " ..
-          "stored as Tide, overhealing too: Healing Wave stores 300%, and each Earth Shield charge that heals " ..
-          "there stores 600%. Each Chain Heal jump near it counts as its own heal. The Tide holds up to 3600% of " ..
-          "your spell power, and the number on your Tidewell buff shows how full it is, in percent. When the " ..
-          "totem fades, or you plant a new one, the Tidal Surge splits the Tide among the 6 most injured allies " ..
-          "within 30 yards of it, the most injured getting the most. Totemic Recall takes it back and releases the " ..
-          "surge at once, at full strength. While Mana Tide Totem also stands, every ally the surge heals regains " ..
-          "2% of their mana.",
+          "stored as Tide, overhealing too: Healing Wave stores 300%. Each Chain Heal jump near it counts as its " ..
+          "own heal. The Tide holds up to 3600% of your spell power, and the number on your Tidewell buff shows " ..
+          "how full it is, in percent. When the totem fades, or you plant a new one, the Tidal Surge splits the " ..
+          "Tide among the 6 most injured allies within 30 yards of it, the most injured getting the most. Totemic " ..
+          "Recall takes it back and releases the surge at once, at full strength. A surge from a Tide at least 75% " ..
+          "full also restores 2% of their mana to every ally it heals.",
       loop = "Plant the Tidewell where the group stands, heal through it, then let the surge land as damage peaks.",
       mods = {
         { name = "Deep Well",
           text = "The Tide holds up to 5400% of your spell power." },
         { name = "Overflow",
           text = "Overhealing near the totem is stored at 300%, whatever the heal." },
-        { name = "Earthen Tide",
-          text = "Each Earth Shield charge that heals stores 1200% instead of 600%, and the ally carrying your " ..
-              "Earth Shield counts as near the totem wherever they are." },
+        { name = "Wave Anchor",
+          text = "An ally you heal with Healing Wave counts as near the totem wherever they are for 10 sec, and " ..
+              "your Healing Waves on them store 450% instead of 300%." },
         { name = "Swift Tide",
-          text = "A Healing Wave cast with Nature's Swiftness stores three times as much." },
+          text = "A Healing Wave that crits stores three times as much." },
         { name = "Living Tide",
-          text = "Your Earthliving heals store 300% instead of 150%." },
+          text = "The Tidewell Totem's own healing stores Tide too, at 300% of each heal." },
         { name = "Cresting Surge",
           text = "The Tidal Surge reaches up to 8 allies." },
         { name = "Breaking Wave",
@@ -359,8 +358,8 @@ EmberforgeRunesCatalog = {
         { name = "Undertow",
           text = "30% of what the surge heals is also dealt as Nature damage, split among the enemies within 10 " ..
               "yards of the totem." },
-        { name = "Riptide Surge",
-          text = "The 2 most injured allies the surge heals also get your Riptide." },
+        { name = "Lingering Swell",
+          text = "The 2 most injured allies the surge heals are healed for 40% as much again over 6 sec." },
         { name = "Tidal Recall",
           text = "A surge released by Totemic Recall heals 20% more and takes 10 sec off the Tidewell Totem's " ..
               "cooldown." },
@@ -368,8 +367,8 @@ EmberforgeRunesCatalog = {
           text = "The Tidewell Totem stands for 20 sec." },
         { name = "Wandering Spring",
           text = "The Tidewell Totem follows you, 4 yards behind." },
-        { name = "Tidal Force Spring",
-          text = "While Tidal Force is on you, every heal stores twice as much." },
+        { name = "Spring Tide",
+          text = "For the last 5 sec before the Tidewell Totem fades, every heal near it stores twice as much." },
         { name = "Cleansing Spring",
           text = "Each surge removes one poison and one disease from every ally it heals." },
         { name = "Spring of Plenty",
@@ -378,10 +377,10 @@ EmberforgeRunesCatalog = {
       builds = {
         { name = "The Reservoir", mods = { "Deep Well", "Cresting Surge", "Rooted Spring" },
           text = "Fill longer, hold more, flood the whole raid every 20 sec." },
-        { name = "The Earthwarden", mods = { "Earthen Tide", "Breaking Wave", "Wandering Spring" },
+        { name = "The Earthwarden", mods = { "Wave Anchor", "Breaking Wave", "Wandering Spring" },
           text = "Tank healing fills the well wherever you go; the surge shields the group." },
-        { name = "The Tidecaller", mods = { "Swift Tide", "Tidal Recall", "Tidal Force Spring" },
-          text = "Burst-fill on demand and recall the surge exactly when the damage lands." },
+        { name = "The Tidecaller", mods = { "Swift Tide", "Tidal Recall", "Spring Tide" },
+          text = "Fill it in a rush at the end and recall the surge exactly when the damage lands." },
       },
     },
     { id = 26,
