@@ -617,7 +617,7 @@ namespace
         SPELL_NORTH_FIELD_TICK          = 93345,
         SPELL_FROZEN_GROUND             = 93346,    // its slow
         SPELL_RIME_SHARDS               = 93347,
-        SPELL_HORN_OF_THE_NORTH         = 93348,
+        // 93348: Horn of the North's gust, retired by the own-kit rework (Rallying Gust in its place)
         SPELL_HOWLING_STORM             = 93349,
         SPELL_NORTHWIND_GALE            = 93350,    // the gale's tick
         SPELL_ICY_WOUND                 = 93351,    // its tick 93352
@@ -625,6 +625,7 @@ namespace
         SPELL_WINTERS_HERALD            = 93353,    // on the Hero: the storm's herald (was Northern Endurance)
         SPELL_GALE_FORCE                = 93354,    // on the Hero: its stacks
         SPELL_SHATTERING_SENTENCE       = 93355,
+        SPELL_RALLYING_GUST             = 96300,    // on the Hero: the next Frost Strike free
         // Trueshot (93360 on).
         SPELL_RUNE_TRUESHOT             = 93360,
         SPELL_TRUESHOT_MODIFIER_FIRST   = 93361,
@@ -633,7 +634,7 @@ namespace
         SPELL_EXPOSED_TARGET            = 93378,
         // 93379 (v1's pierce) retired.
         SPELL_ARCANE_PAYLOAD            = 93380,
-        SPELL_VENOM_ARROW               = 93381,
+        SPELL_SPLINTERING_ARROW         = 93381,    // once Venom Arrow
         SPELL_TRUESHOT_SHOT             = 93382,    // an arrow (ranged: the Hero's crit, armor); once Concussive
         SPELL_AIM                       = 93383,    // stacks; once Hunter's Mobility
         SPELL_STEADY_RECOVERY           = 93384,
@@ -650,11 +651,11 @@ namespace
         SPELL_SCARLET_ECHO              = 93386,    // on the ally
         SPELL_BENEDICTION               = 93387,    // the Hero's stacks
         SPELL_CRIMSON_BURST             = 93388,
-        SPELL_VERDANT_EMBRACE           = 93389,    // Binding Heal's or Divine Favor's place
+        SPELL_VERDANT_EMBRACE           = 93389,    // once Binding Heal's or Divine Favor's place: only to take it back
         SPELL_VERDANT_EMBRACE_HEAL      = 93390,
         SPELL_REVERSION                 = 93391,    // Renew's place
         SPELL_REVERSION_HOT             = 93392,
-        SPELL_DREAM_BREATH              = 93393,    // Prayer of Healing's place
+        SPELL_DREAM_BREATH              = 93393,    // once Prayer of Healing's place: only to take it back
         SPELL_DREAM_BREATH_HEAL         = 93394,
         SPELL_DREAM_BREATH_HOT          = 93395,
         SPELL_SPIRITBLOOM               = 93396,    // Greater Heal's or Holy Light's place
@@ -665,6 +666,8 @@ namespace
         SPELL_STASIS_PALADIN            = 93421,    // Holy Light and Flash of Light instant
         SPELL_SPIRITBLOOM_PALADIN       = 93422,    // its heal as Holy Light (the Paladin's talents)
         SPELL_REVERSION_SURGE           = 93423,    // Reversion's second tick below half health
+        SPELL_ECHOING_SHOCK             = 96301,    // Echoing Shock's heal
+        SPELL_SHIELDED_ECHO             = 96302,    // Shielded Echo's absorb
         SPELL_HOLY_LIGHT                = 635,
         SPELL_FLASH_OF_LIGHT            = 19750,
         SPELL_DIVINE_FAVOR              = 20216,
@@ -674,6 +677,8 @@ namespace
         SPELL_SECOND_REJUVENATION       = 93441,    // then Third, Fourth
         SPELL_GROVE_SHELTER             = 93444,
         SPELL_OVERGROWTH                = 93445,
+        SPELL_BLOOMING_GROUND           = 96303,    // its heal each second
+        SPELL_VERDANT_SURGE             = 96304,    // the next Rejuvenation free
         // Iron Reckoning (93450 on).
         SPELL_RUNE_IRON_RECKONING       = 93450,
         SPELL_IRON_MODIFIER_FIRST       = 93451,
@@ -685,6 +690,8 @@ namespace
         SPELL_SHIELDED_ADVANCE_WARD     = 93471,
         SPELL_IRON_MENDING              = 93472,
         SPELL_COMMANDING_FORCE          = 93473,    // the impact's enemies deal the Hero 4% less
+        SPELL_IRON_AFTERSHOCK           = 96305,    // the impact's cracked ground, each second
+        SPELL_IRON_BRAND                = 96306,    // the impact's first target: Shield Slam 10% more
         // The new runes (93600 on, 30 ids a rune by its number: its aura, its 15 markers, its spells).
         // The Crimson Tempo.
         SPELL_RUNE_CRIMSON_TEMPO        = 93600,
@@ -710,10 +717,10 @@ namespace
         SPELL_EBON_PLAGUE               = 93652,
         SPELL_HUSK_COUNT                = 93653,    // on the Hero: a stack a Husk
         SPELL_ANTI_MAGIC_FEAST          = 93654,    // retired with its option
-        SPELL_HOST_ARMY                 = 93655,    // on the Hero: the Army stands (Death Coil a volley)
-        SPELL_LICH_BOLT                 = 93656,    // a Lich's bolt (the Hero's damage)
-        SPELL_HOST_GARGOYLE_STRIKE      = 93657,    // a Gargoyle's strike (the Hero's damage)
+        SPELL_HOST_ARMY                 = 93655,    // retired with the Army (only taken off)
+        // 93656, 93657: the Army's Liches' bolts and Gargoyles' strikes, retired with it.
         SPELL_HOST_FRENZY               = 93658,    // on the Hero: the Ghouls frenzied
+        SPELL_GRAVE_FEAST               = 96307,    // Grave Feast's heal
         // The Returning Glaive.
         SPELL_RUNE_RETURNING_GLAIVE     = 93660,
         SPELL_GLAIVE_MODIFIER_FIRST     = 93661,
@@ -723,7 +730,9 @@ namespace
         SPELL_SEARING_ANCHOR            = 93679,
         SPELL_RENDING_RECALL            = 93680,    // its tick 93681
         SPELL_RENDING_RECALL_TICK       = 93681,
-        SPELL_NOVA_RECALL               = 93682,    // the recall's stun
+        SPELL_SHATTERING_RECALL         = 93682,    // the recall's stun
+        SPELL_WHETTED_EDGE              = 96308,    // the recall's crit, on the Hero for its cuts only
+        SPELL_GLAIVE_FRENZY             = 96309,    // the catch's attack speed
         // The Condemned.
         SPELL_RUNE_CONDEMNED            = 93690,
         SPELL_CONDEMNED_MODIFIER_FIRST  = 93691,
@@ -1123,6 +1132,7 @@ namespace
         SPELL_NATURES_FURY              = 94353,
         // The abilities the second batch answers (first ranks, or the spell itself).
         SPELL_HOLY_WRATH                = 2812,
+        SPELL_HOLY_SHOCK_DAMAGE         = 25912,
         SPELL_DEATH_COIL_DAMAGE         = 47632,    // every rank's (spell_dk_death_coil)
         SPELL_HURRICANE                 = 16914,
         SPELL_HURRICANE_TICK            = 42231,    // ranks 1-3: 42231, 42232, 42233
@@ -1774,7 +1784,7 @@ namespace
     enum NorthModifier : uint8
     {
         MOD_GLACIAL_EDGE, MOD_RIMEBLADE, MOD_WINTERS_REACH, MOD_EYE_OF_THE_STORM, MOD_RIME_SHARDS,
-        MOD_SHARPENED_WIND, MOD_FROZEN_GROUND, MOD_WINTERS_RETURN, MOD_HORN_OF_THE_NORTH, MOD_DECAYING_ICE,
+        MOD_SHARPENED_WIND, MOD_FROZEN_GROUND, MOD_WINTERS_RETURN, MOD_RALLYING_GUST, MOD_DEEPENING_COLD,
         MOD_SHATTERING_SENTENCE, MOD_ICY_WOUND, MOD_COLD_RECOVERY, MOD_RELENTLESS_NORTH, MOD_WINTERS_HERALD,
     };
 
@@ -1783,9 +1793,9 @@ namespace
     // shreds each marked enemy every second for 7% of attack power as Frost, 8% more for each stack of Gale Force (the
     // Hero's, 20 sec, up to 5). On a marked enemy Frost Strike whips 2 stacks and deals 20% of attack power as Frost
     // (the wind behind it), Icy Touch whips 2. Obliterate on a marked enemy is the sentence: it spends every stack on
-    // the Howling Storm, 40% of attack power as Frost a stack (200% at 5) on every marked enemy. Chains of Ice on a
-    // marked enemy freezes the ground under it for 4 sec: 10% of the higher of spell power and attack power a second
-    // to every enemy.
+    // the Howling Storm, 40% of attack power as Frost a stack (200% at 5) on every marked enemy. A marked enemy that
+    // dies freezes the ground where it fell for 4 sec (one patch at a time): 10% of attack power a second to every
+    // enemy within 6 yards.
     constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000;
     constexpr uint32 NORTHWIND_WINDOW_MS = 500, GALE_EVERY_MS = 1000;
     constexpr uint8 GALE_MOST = 5, NORTH_STRIKE_WHIP = 2, NORTH_ICY_WHIP = 2, NORTH_BLAST_WHIP_MOST = 3;
@@ -1795,27 +1805,30 @@ namespace
     // Its options: Glacial Edge (the gale 25% more), Rimeblade (Obliterate on a mark: a blade for 40% of attack
     // power, piercing up to 2 behind for half), Winter's Reach (Frost Strike whips 3), Eye of the Storm (the storm 60%
     // more), Rime Shards (each gale tick: 30% of it to one other enemy within 5 yards); Sharpened Wind (Icy Touch whips
-    // 4), Frozen Ground (the field 50% more, 25% slower), Winter's Return (Frost Strike's wind 40%), Horn of the North
-    // (Horn of Winter: 30% of attack power to every marked enemy, and 2 stacks), Decaying Ice (the gale 40% more in
-    // their Death and Decay). The Sentence (how the storm pays out): Shattering Sentence (each enemy the storm strikes
-    // shatters: 25% of its storm to every other enemy within 8 yards, a chain reaction through the pack), Icy Wound
+    // 4), Frozen Ground (the field 50% more, 25% slower, and it marks what it hits), Winter's Return (Frost Strike's
+    // wind 40%), Rallying Gust (Howling Blast renews every mark; hitting 3, the next Frost Strike within 10 sec free),
+    // Deepening Cold (the gale 4% more on an enemy each second it stays marked, 40% at most). The Sentence (how the
+    // storm pays out): Shattering Sentence (each enemy the storm strikes shatters: 25% of its storm to every other
+    // enemy within 8 yards, a chain reaction through the pack), Icy Wound
     // (the storm's 30% again over 6 sec), Cold Recovery (the storm leaves 2 stacks), Relentless North (the storm
     // resets Howling Blast, and the next gives back both its runes), Winter's Herald (after the storm, the next
     // Howling Blast, Icy Touch or Frost Strike within 10 sec deals 100% more and whips the gale to 5).
     constexpr float GLACIAL_EDGE = 1.25f, RIMEBLADE_AP = 0.4f, RIMEBLADE_PIERCE = 0.5f, EYE_OF_THE_STORM = 1.6f;
     constexpr float RIME_SHARD_SHARE = 0.3f, RIME_SHARD_RANGE = 5.0f, NORTH_LINE = 20.0f, NORTH_HALF_WIDTH = 2.0f;
-    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.4f, HORN_OF_THE_NORTH_AP = 0.3f;
-    constexpr float DECAYING_ICE = 1.4f, ICY_WOUND_SHARE = 0.3f, SHATTER_SHARE = 0.25f, SHATTER_RANGE = 8.0f;
+    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.4f, DEEPENING_COLD_STEP = 0.04f;
+    constexpr float ICY_WOUND_SHARE = 0.3f, SHATTER_SHARE = 0.25f, SHATTER_RANGE = 8.0f;
     constexpr float WINTERS_HERALD_MORE = 2.0f;
-    constexpr uint8 WINTERS_REACH_WHIP = 3, SHARPENED_WHIP = 4, HORN_WHIP = 2, COLD_RECOVERY_KEEP = 2;
+    constexpr uint8 WINTERS_REACH_WHIP = 3, SHARPENED_WHIP = 4, COLD_RECOVERY_KEEP = 2;
+    constexpr uint8 DEEPENING_COLD_MOST = 10, RALLYING_GUST_HITS = 3;
+    constexpr int32 RALLYING_GUST_MS = 10000;
     constexpr std::size_t RIMEBLADE_PIERCES = UNCAPPED;
     constexpr int32 WINTERS_HERALD_MS = 10000;
 
     // Trueshot's modifiers (v2): slot (0 Shot, 1 Arrows, 2 Volley) x 5 + choice.
     enum TrueshotModifier : uint8
     {
-        MOD_STEADY_HAND, MOD_FOCUSED_AIM, MOD_SNAP_SHOT, MOD_RAPID_RELOAD, MOD_ARCANE_INFUSION,
-        MOD_PERFECT_SHOT, MOD_MARKED_WEAKNESS, MOD_ARCANE_ARROW, MOD_VENOM_ARROW, MOD_FULL_QUIVER,
+        MOD_STEADY_HAND, MOD_FOCUSED_AIM, MOD_SNAP_SHOT, MOD_RAPID_RELOAD, MOD_OVERFLOWING_AIM,
+        MOD_PERFECT_SHOT, MOD_MARKED_WEAKNESS, MOD_ARCANE_ARROW, MOD_SPLINTERING_ARROW, MOD_FULL_QUIVER,
         MOD_DEADEYE, MOD_TRUESHOT_EXECUTIONER, MOD_FOLLOW_UP_SHOT, MOD_STEADY_RECOVERY, MOD_QUICK_RECOVERY,
     };
 
@@ -1825,27 +1838,29 @@ namespace
     // loads an arrow of that strength (5 at most; once full, a stronger arrow takes the weakest's place). Trueshot (in
     // Rapid Fire's place, instant, 20 sec) looses every loaded arrow at its target, 0.2 sec apart (none loaded: one
     // at no boost): each the rune's shot (ranged: the Hero's crit, armor applies, raised as Aimed Shot is) for 50% of
-    // the ranged weapon's damage plus 35% of ranged attack power, times its Aim boost. On their Hunter's Mark target
-    // it leaves Exposed Target (6 sec): their next Arcane Shot or Chimera Shot 20% more. Silencing Shot: the next
-    // volley within 8 sec also 30% of ranged attack power as Arcane to its target.
+    // the ranged weapon's damage plus 35% of ranged attack power, times its Aim boost. It leaves Exposed Target on
+    // its target (6 sec): the next Arcane Shot there 20% more, and it loads an arrow more. An Aimed Shot that spends 5
+    // Aim charges the next volley within 8 sec: also 30% of ranged attack power as Arcane to its target.
     constexpr float AIM_MORE = 0.15f, ARROW_WEAPON = 0.5f, ARROW_RAP = 0.35f, EXPOSED_MORE = 1.2f;
     constexpr float ARCANE_PAYLOAD_POWER = 0.3f;
-    constexpr uint8 AIM_MOST = 5, ARROWS_MOST = 5, ARCANE_ARROWS = 3, STEADY_CRIT_ARROWS = 2;
+    constexpr uint8 AIM_MOST = 5, ARROWS_MOST = 5, ARCANE_ARROWS = 3, STEADY_CRIT_ARROWS = 2, EXPOSED_ARROWS = 1;
+    constexpr uint8 CHARGING_AIM = 5;
     constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
     constexpr uint32 TRUESHOT_CHARGE_MS = 8000, ARROW_SPACING_MS = 200;
     // Its options: Steady Hand (an Aim 25%), Focused Aim (8 Aim held), Snap Shot (the arrows Arcane Shot and Steady
     // Shot load are as strong as the Aim held would make an Aimed Shot, none spent), Rapid Reload (Steady Shot 2 sec
-    // off Aimed Shot), Arcane Infusion (Silencing Shot 3 Aim);
-    // Perfect Shot (arrows 25% more), Marked Weakness (Exposed Target: the next 2 shots there 60% more), Arcane Arrow
-    // (the payload 110%), Venom Arrow (their Serpent Sting target: each arrow 10% of ranged attack power as Nature),
-    // Full Quiver (7 arrows loaded); Deadeye (each arrow of a volley 5% more crit chance than the one before),
+    // off Aimed Shot), Overflowing Aim (Aim past the limit loads an arrow of strength 1, once every 2 sec);
+    // Perfect Shot (arrows 25% more), Marked Weakness (Exposed Target: the next 2 Arcane Shots there 60% more), Arcane
+    // Arrow (the payload 110%), Splintering Arrow (an arrow that crits: 30% of it to up to 2 other enemies within 8
+    // yards), Full Quiver (7 arrows loaded); Deadeye (each arrow of a volley 5% more crit chance than the one before),
     // Executioner (arrows 50% more below 35% health), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more and
     // 2 more Aim), Steady Recovery (the next 2 Steady Shots 50% faster, 2 sec off Aimed Shot each), Quick Recovery
     // (Aimed Shot ready at once).
     constexpr float STEADY_HAND_MORE = 0.25f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f;
-    constexpr float ARCANE_ARROW_POWER = 1.1f, VENOM_ARROW_RAP = 0.1f, DEADEYE_STEP = 5.0f, EXECUTIONER_MORE = 1.5f;
-    constexpr float FOLLOW_UP_MORE = 1.35f;
-    constexpr uint8 FOCUSED_AIM_MOST = 8, ARCANE_INFUSION_AIM = 3, FULL_QUIVER_MOST = 7;
+    constexpr float ARCANE_ARROW_POWER = 1.1f, DEADEYE_STEP = 5.0f, EXECUTIONER_MORE = 1.5f;
+    constexpr float FOLLOW_UP_MORE = 1.35f, SPLINTER_SHARE = 0.3f, SPLINTER_RANGE = 8.0f, ARROW_CRIT = 2.0f;
+    constexpr uint8 FOCUSED_AIM_MOST = 8, FULL_QUIVER_MOST = 7, SPLINTER_TARGETS = 2;
+    constexpr uint32 OVERFLOWING_AIM_MS = 2000;
     constexpr uint8 WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
     constexpr int32 FOLLOW_UP_MS = 6000, RAPID_RELOAD_CUT_MS = 2000, STEADY_RECOVERY_CUT_MS = 2000;
     constexpr int32 STEADY_RECOVERY_MS = 15000, EXECUTIONER_BELOW_PCT = 35;
@@ -1856,26 +1871,20 @@ namespace
         SPELL_RUNE_COILED_SERPENT       = 94870,    // its procs: the Hero's ticks that crit (Twin Fangs)
         SPELL_COILED_MODIFIER_FIRST     = 94871,
         SPELL_SERPENT_VENOM             = 94886,    // Venom: the Hero's stacks on the enemy
-        SPELL_VENOM_BITE                = 94887,    // Chimera Shot's bite (Silent Fang's too)
+        SPELL_VENOM_BITE                = 94887,    // Chimera Shot's bite (Coiled Strike's too)
         SPELL_PARALYTIC_FANG            = 94888,    // the enemy deals 10% less
-        SPELL_SCORPID_COIL              = 94889,    // Scorpid Venom: their Scorpid Sting beside the Serpent
+        SPELL_FESTERING_BITE            = 94889,    // Festering Bite's burn (once Scorpid Venom's stand-in sting)
         SPELL_VENOM_SPIT                = 94890,    // Spitting Cobra's spit
-        // The Hunter's (first ranks): what the rune plays into.
-        SPELL_COILED_KILL_SHOT          = 53351,
-        SPELL_COILED_SCORPID_STING      = 3043,
-        SPELL_COILED_VIPER_STING        = 3034,
-        SPELL_COILED_BLACK_ARROW        = 3674,
-        SPELL_COILED_READINESS          = 23989,
     };
 
     // The Coiled Serpent's modifiers: slot (0 Venom, 1 Fang, 2 Coil) x 5 + choice.
     enum CoiledModifier : uint8
     {
-        MOD_COILED_DEEP_COIL, MOD_COILED_LINGERING_VENOM, MOD_COILED_TWIN_FANGS, MOD_COILED_SCORPID_VENOM,
-        MOD_COILED_VIPER_COIL,
-        MOD_COILED_GAPING_FANG, MOD_COILED_SPITTING_COBRA, MOD_COILED_PARALYTIC_FANG, MOD_COILED_AIMED_FANG,
-        MOD_COILED_SILENT_FANG,
-        MOD_COILED_SERPENTS_MERCY, MOD_COILED_SHED_SKIN, MOD_COILED_COILED_STRIKE, MOD_COILED_RAPID_VENOM,
+        MOD_COILED_DEEP_COIL, MOD_COILED_LINGERING_VENOM, MOD_COILED_TWIN_FANGS, MOD_COILED_LINGERING_TOXIN,
+        MOD_COILED_VENOM_SPLASH,
+        MOD_COILED_GAPING_FANG, MOD_COILED_SPITTING_COBRA, MOD_COILED_PARALYTIC_FANG, MOD_COILED_REARMING_FANG,
+        MOD_COILED_FESTERING_BITE,
+        MOD_COILED_SERPENTS_PATIENCE, MOD_COILED_SHED_SKIN, MOD_COILED_COILED_STRIKE, MOD_COILED_VENOM_SURGE,
         MOD_COILED_BLACK_VENOM,
     };
 
@@ -1884,47 +1893,44 @@ namespace
     // nothing). While their Serpent Sting is on an enemy, each of its ticks adds a Venom there, and so does each
     // Arcane Shot and Steady Shot that hits it (10 at most; it fades with the sting). Each Venom makes the Hero's
     // Nature damage to that enemy 2% stronger. Chimera Shot bites: its own damage, then 45% of ranged attack power
-    // plus 15% a Venom as Nature damage (the rune's); it keeps 2 Venom and renews the sting (Chimera Shot's own).
-    // Kill Shot on an enemy with 6 or more Venom deals 4% more a Venom and spends none. Aimed Shot on a stung enemy
-    // adds 2 Venom, Multi-Shot 1 on every stung enemy it hits, Readiness fills the Venom on their target to 10, and
-    // on their Hunter's Mark target the sting's ticks give Venom 50% faster.
-    constexpr uint8 COILED_VENOM_MOST = 10, CHIMERA_VENOM_KEPT = 2, KILL_SHOT_VENOM_LEAST = 6, AIMED_SHOT_VENOM = 2;
-    constexpr uint8 MULTI_SHOT_VENOM = 1, READINESS_VENOM = 10;
+    // plus 15% a Venom as Nature damage (the rune's); it keeps 2 Venom and renews the sting (Chimera Shot's own). On
+    // an enemy below 20% health the bite is 25% harder and spends no Venom. Steady Shot on an enemy with 10 Venom
+    // takes 1 sec off Chimera Shot's cooldown; for 6 sec after a bite, the sting's ticks on that enemy give Venom 50%
+    // faster.
+    constexpr uint8 COILED_VENOM_MOST = 10, CHIMERA_VENOM_KEPT = 2, STEADY_FULL_AT = 10;
     constexpr float VENOM_NATURE_MORE = 0.02f, VENOM_BITE_RAP = 0.45f, BITE_PER_VENOM = 0.15f;
-    constexpr float KILL_SHOT_PER_VENOM = 0.04f, MARKED_TICK_VENOM = 1.5f;
+    constexpr float CHIMERA_LOW_MORE = 1.25f, BITTEN_TICK_VENOM = 1.5f;
+    constexpr int32 CHIMERA_LOW_PCT = 20, STEADY_CHIMERA_CUT_MS = 1000, BITE_WINDOW_MS = 6000;
     constexpr uint32 VENOM_WATCH_MS = 500;
     constexpr int32 VENOM_GRACE_MS = 1000;      // Venom outlasts the sting's time by this; the watch takes it then
     // Its options. Venom: Deep Coil (12 at most), Lingering Venom (Chimera Shot keeps 7), Twin Fangs (the sting's
-    // ticks can crit, and one that crits adds 3), Scorpid Venom (Serpent Sting and Scorpid Sting both on an enemy;
-    // while both are, the ticks build Venom three times as fast), Viper Coil (Viper Sting on a stung enemy adds 8).
-    // Fang: Gaping Fang (the bite 19% a Venom), Spitting Cobra (24% of the bite on up to 2 other enemies within 8
-    // yards), Paralytic Fang (at 8 or more, the bite makes the enemy deal 10% less for 6 sec), Aimed Fang (Chimera
-    // Shot at 7 or more readies Aimed Shot, and Aimed Shot adds 5), Silent Fang (Silencing Shot bites as Chimera Shot does at 60%, and keeps half).
-    // Coil: Serpent's Mercy (Kill Shot on 10 Venom whatever the health, once every 15 sec), Shed Skin (an enemy with
-    // 6 or more falling: its Venom and the sting jump to the nearest enemy within 15 yards), Coiled Strike (Kill
-    // Shot at 10: 25% more and ready again, once an enemy), Rapid Venom (while Rapid Fire is on the Hero, or for 6
-    // sec after a Trueshot with that rune bound in its place, Arcane Shot and Steady Shot add 2), Black Venom
-    // (Black Arrow's ticks add Venom too; at 10, Black Arrow deals 30% more).
-    // The first numbers (15 at most, 4 kept, 1 more, twice, 3; the bite 25% and 12%, Gaping 15%, the spit 30%, Aimed
-    // Fang at 10 adding 2) left Deep Coil 400 ahead and the rune 10% under Trueshot: Venom fills to the cap anyway,
-    // so the cap and the bite are what count.
-    constexpr uint8 DEEP_COIL_MOST = 12, LINGERING_VENOM_KEPT = 7, TWIN_FANGS_VENOM = 2, VIPER_COIL_VENOM = 8;
-    constexpr uint8 AIMED_FANG_VENOM = 5;
-    constexpr uint8 PARALYTIC_LEAST = 8, AIMED_FANG_AT = 7, MERCY_AT = 10, SHED_SKIN_LEAST = 6;
-    constexpr uint8 COILED_STRIKE_AT = 10, RAPID_VENOM_GAIN = 2, BLACK_VENOM_AT = 10;
-    constexpr float SCORPID_TICK_TIMES = 3.0f, GAPING_PER_VENOM = 0.19f, SPIT_SHARE = 0.24f, SPIT_RANGE = 8.0f;
-    constexpr float SILENT_FANG_SHARE = 0.6f, SHED_SKIN_RANGE = 15.0f, COILED_STRIKE_MORE = 1.25f;
-    constexpr float BLACK_VENOM_MORE = 1.3f;
+    // ticks can crit, and one that crits adds 3), Lingering Toxin (a sting ended: its Venom stays 8 sec for a new
+    // sting to pick up), Venom Splash (Arcane Shot on a stung enemy: 1 Venom on every other stung enemy within 8
+    // yards). Fang: Gaping Fang (the bite 19% a Venom), Spitting Cobra (24% of the bite on up to 2 other enemies
+    // within 8 yards), Paralytic Fang (at 8 or more, the bite makes the enemy deal 10% less for 6 sec), Rearming Fang
+    // (a bite at 7 or more: 4 sec off Chimera Shot, the next Steady Shot within 6 sec adds 3), Festering Bite (a bite
+    // at 10 burns 40% of it as Nature over 6 sec). Coil: Serpent's Patience (an enemy reaching 10: the next Chimera
+    // Shot on it within 10 sec ready at once and 25% harder, once every 20 sec), Shed Skin (an enemy with 6 or more
+    // falling: its Venom and the sting jump to the nearest enemy within 15 yards), Coiled Strike (Steady Shot at 10:
+    // a free bite at 30% that spends nothing, once every 6 sec), Venom Surge (for 6 sec after a bite, Arcane Shot and
+    // Steady Shot add 2), Black Venom (an enemy holding 10: the sting's ticks twice as fast, each landing as two).
+    constexpr uint8 DEEP_COIL_MOST = 12, LINGERING_VENOM_KEPT = 7, TWIN_FANGS_VENOM = 2, SPLASH_VENOM = 1;
+    constexpr uint8 PARALYTIC_LEAST = 8, REARMING_AT = 7, REARMING_VENOM = 3, FESTERING_AT = 10, FESTERING_TICKS = 6;
+    constexpr uint8 PATIENCE_AT = 10, SHED_SKIN_LEAST = 6, VENOM_SURGE_GAIN = 2, BLACK_VENOM_AT = 10;
+    constexpr float GAPING_PER_VENOM = 0.19f, SPIT_SHARE = 0.24f, SPIT_RANGE = 8.0f, SPLASH_RANGE = 8.0f;
+    constexpr float FESTERING_SHARE = 0.4f, PATIENCE_MORE = 1.25f, SHED_SKIN_RANGE = 15.0f;
+    constexpr float COILED_STRIKE_SHARE = 0.3f, BLACK_VENOM_TIMES = 2.0f;
     constexpr std::size_t SPIT_TARGETS = 2;
-    constexpr int32 PARALYTIC_MS = 6000, RAPID_VENOM_TRUESHOT_MS = 6000;
-    constexpr uint32 MERCY_MS = 15000;
+    constexpr int32 PARALYTIC_MS = 6000, REARMING_CUT_MS = 4000, REARMING_MS = 6000, FESTERING_MS = 6000;
+    constexpr int32 LINGERING_TOXIN_MS = 8000, PATIENCE_WINDOW_MS = 10000;
+    constexpr uint32 PATIENCE_MS = 20000, COILED_STRIKE_MS = 6000;
 
     // Scarlet Benediction's modifiers: slot (0 Echo, 1 Bloom, 2 Benediction) x 5 + choice.
     enum ScarletModifier : uint8
     {
-        MOD_VERDANT_EMBRACE, MOD_RESONANT_ECHO, MOD_SCARLET_BLOOM, MOD_HOLY_RESONANCE, MOD_PRAYERFUL_ECHO,
-        MOD_REVERSION, MOD_ECHO_CHAMBER, MOD_LIFEBINDERS_VOW, MOD_LINGERING_LIGHT, MOD_CIRCLE_OF_PETALS,
-        MOD_DREAM_BREATH, MOD_SPIRITBLOOM, MOD_TEMPORAL_ANOMALY, MOD_STASIS, MOD_CRIMSON_ABSOLUTION,
+        MOD_ECHOING_SHOCK, MOD_RESONANT_ECHO, MOD_SCARLET_BLOOM, MOD_SHIELDED_ECHO, MOD_RENEWING_ECHO,
+        MOD_REVERSION, MOD_ECHO_CHAMBER, MOD_VOW_OF_THE_WOUNDED, MOD_LINGERING_LIGHT, MOD_DRIFTING_PETALS,
+        MOD_CRIMSON_TIDE, MOD_SPIRITBLOOM, MOD_TEMPORAL_ANOMALY, MOD_STASIS, MOD_CRIMSON_ABSOLUTION,
     };
 
     // Scarlet Benediction's tuning (its redesign: the Preservation Evoker's Echo; the rework: a direct heal releases
@@ -1932,91 +1938,100 @@ namespace
     // most: a fifth takes the oldest's place). The Hero's next Holy Light, Flash of Light, Flash Heal or Greater Heal
     // releases every Echo they placed (within 40 yards): each Echoed ally healed for 45% of it, a Benediction each (5
     // at most); at 5, their next of those releases a Crimson Burst on up to 5 injured allies within 15 yards of its
-    // target, 120% of it. Judgement Echoes their Beacon of Light's ally.
+    // target, 120% of it. Holy Shock on an enemy Echoes the most injured ally within 15 yards of the Hero.
     // Every share here is a third of what the game shows: the rune's healing and shields are raised 3 times
     // (rune_power.cpp).
     constexpr float RUNE_THIRD = 1.0f / 3.0f;
     constexpr float SCARLET_ECHO_SHARE = 0.45f * RUNE_THIRD, CRIMSON_BURST_SHARE = 1.2f * RUNE_THIRD;
-    constexpr float CRIMSON_BURST_RANGE = 15.0f, SCARLET_RELEASE_RANGE = 40.0f;
+    constexpr float CRIMSON_BURST_RANGE = 15.0f, SCARLET_RELEASE_RANGE = 40.0f, SHOCK_ECHO_RANGE = 15.0f;
     constexpr int32 SCARLET_ECHO_MS = 15000;
     constexpr uint8 SCARLET_ECHOES = 4, BENEDICTION_MOST = 5;
     constexpr std::size_t CRIMSON_BURST_ALLIES = 5;
-    // Its options. The Echo: Verdant Embrace (leap to an ally, 350% of spell power, Echoing them; 12 sec), Resonant
-    // Echo (60%), Scarlet Bloom (Renew plants a Bloom; a direct heal there opens it on the most injured other ally
-    // within 10 yards, 100% of spell power), Holy Resonance (Holy Shock Echoes the Beacon's ally too), Prayerful Echo
-    // (Prayer of Mending Echoes where it lands). The Bloom: Reversion (Renew's place: 25% of spell power every 2 sec
-    // for 12 sec, twice below half health), Echo Chamber (a release leaves its last Echo in place, once every 8 sec),
-    // Lifebinder's Vow (an Echo on the Beacon's ally 90%), Lingering Light (a repeat 20% more over 4 sec), Circle of
-    // Petals (Circle of Healing Echoes 2 it heals). The Benediction: Dream Breath (Prayer of Healing's place: a 15
-    // yard cone, up to 5 allies, 80% of spell power and 30% of that over 6 sec; with 5 Benediction, spent: 4.5 times
-    // as much and all Echoed), Spiritbloom (Greater Heal's or Holy Light's place: 200% of spell power, half of it to
+    // Its options. The Echo: Echoing Shock (Holy Shock on an ally 100% of spell power more, and an Echo on the most
+    // injured ally within 10 yards of it; once every 12 sec), Resonant Echo (60%), Scarlet Bloom (Renew plants a
+    // Bloom; a direct heal there opens it on the most injured other ally within 10 yards, 100% of spell power),
+    // Shielded Echo (an Echo Power Word: Shield placed, released: an absorb of 30% of the heal for 8 sec), Renewing
+    // Echo (a release renews the Hero's Renew there). The Bloom: Reversion (Renew's place: 25% of spell power every 2
+    // sec for 12 sec, twice below half health), Echo Chamber (a release leaves its last Echo in place, once every 8
+    // sec), Vow of the Wounded (a release on an ally below 35% health 90%), Lingering Light (a repeat 20% more over 4
+    // sec), Drifting Petals (the first Echo a release spends drifts to the most injured ally within 10 yards of it
+    // without one, once every 10 sec). The Benediction: Crimson Tide (the Burst on up to 8 allies, each Echoed),
+    // Spiritbloom (Greater Heal's or Holy Light's place: 200% of spell power, half of it to
     // each of the 3 most injured allies within 15 yards; with 5, the others whole and the Crimson Burst still goes
     // off), Temporal Anomaly (the 5th Benediction sends a bubble 20 yards ahead over 6 sec: allies it touches
     // shielded for 20% of spell power, the first Echoed), Stasis (the 5th makes the next 2 direct heals within 10 sec
     // instant), Crimson Absolution (the Burst 25% more, and it cleanses a magic effect or disease from each ally it
     // heals).
-    constexpr float VERDANT_POWER = 3.5f * RUNE_THIRD, RESONANT_ECHO_SHARE = 0.6f * RUNE_THIRD;
-    constexpr float LIFEBINDER_SHARE = 0.9f * RUNE_THIRD, ABSOLUTION_MORE = 1.25f;
-    constexpr float VERDANT_LEAP_SPEED = 30.0f, VERDANT_LEAP_HEIGHT = 6.0f, VERDANT_LEAP_STOP = 2.0f;
+    constexpr float ECHOING_SHOCK_POWER = 1.0f * RUNE_THIRD, RESONANT_ECHO_SHARE = 0.6f * RUNE_THIRD;
+    constexpr float WOUNDED_VOW_SHARE = 0.9f * RUNE_THIRD, WOUNDED_VOW_PCT = 35.0f, ABSOLUTION_MORE = 1.25f;
+    constexpr float SHIELDED_ECHO_SHARE = 0.3f * RUNE_THIRD, ECHOING_SHOCK_RANGE = 10.0f, DRIFT_RANGE = 10.0f;
+    constexpr float VERDANT_LEAP_SPEED = 30.0f, VERDANT_LEAP_HEIGHT = 6.0f;
     constexpr float REVERSION_TICK = 0.25f * RUNE_THIRD, SCARLET_BLOOM_POWER = 1.0f * RUNE_THIRD;
     constexpr float SCARLET_BLOOM_RANGE = 10.0f, LINGERING_SHARE = 0.2f, REVERSION_LOW_PCT = 50.0f;
-    constexpr float DREAM_BREATH_POWER = 0.8f * RUNE_THIRD, DREAM_BREATH_HOT = 0.3f, DREAM_BREATH_SPENT = 4.5f;
-    constexpr float DREAM_BREATH_RANGE = 15.0f, DREAM_BREATH_ARC = float(M_PI) / 2.0f;
     constexpr float SPIRITBLOOM_POWER = 2.0f * RUNE_THIRD, SPIRITBLOOM_SPLIT = 0.5f, SPIRITBLOOM_RANGE = 15.0f;
     constexpr float ANOMALY_SHIELD_POWER = 0.2f * RUNE_THIRD, ANOMALY_DISTANCE = 20.0f, ANOMALY_REACH = 4.0f;
     constexpr float ANOMALY_HEIGHT = 1.0f;
     constexpr int32 REVERSION_MS = 12000, LINGERING_LIGHT_MS = 4000;
-    constexpr int32 DREAM_BREATH_HOT_MS = 6000, STASIS_MS = 10000;
+    constexpr int32 STASIS_MS = 10000;
     constexpr uint32 ANOMALY_MS = 6000, ANOMALY_TOUCH_MS = 500, ECHO_CHAMBER_EVERY_MS = 8000;
+    constexpr uint32 ECHOING_SHOCK_MS = 12000, DRIFT_EVERY_MS = 10000;
     constexpr uint8 STASIS_CHARGES = 2;
-    constexpr std::size_t CIRCLE_PETALS = 2, DREAM_BREATH_ALLIES = 5, SPIRITBLOOM_ALLIES = 3;
+    constexpr std::size_t SPIRITBLOOM_ALLIES = 3, CRIMSON_TIDE_ALLIES = 8;
     constexpr uint32 NPC_TEMPORAL_ANOMALY = 910157;
 
     // The Evergrove's modifiers: slot (0 Grove, 1 Seeking, 2 Bloom) x 5 + choice (the rework: Heartwood, Evergreen,
     // Quickening Grove and Wild Bloom took Regrowth's Root's, Gentle Seeking's, Swift Grove's and Rooted Touch's
-    // places, their picks reset).
+    // places, their picks reset; its own kit: Tending Roots, Barkwoven, Far Seeking, Seed Drift, Swift Seeding,
+    // Blooming Ground and Verdant Surge took the options built on other spells).
     enum GroveModifier : uint8
     {
-        MOD_GROVE_DEEP_ROOTS, MOD_GROVE_FOURFOLD, MOD_GROVE_HEARTWOOD, MOD_GROVE_NOURISHING, MOD_GROVE_THORNED,
-        MOD_GROVE_WILD_SEEDING, MOD_GROVE_EVERGREEN, MOD_GROVE_LIFEBOUND, MOD_GROVE_TRANQUIL, MOD_GROVE_QUICKENING,
-        MOD_GROVE_VERDANT_SWIFTMEND, MOD_GROVE_OVERGROWTH, MOD_GROVE_SHELTER, MOD_GROVE_WILD_BLOOM,
-        MOD_GROVE_INNERVATING,
+        MOD_GROVE_DEEP_ROOTS, MOD_GROVE_FOURFOLD, MOD_GROVE_HEARTWOOD, MOD_GROVE_TENDING, MOD_GROVE_BARKWOVEN,
+        MOD_GROVE_FAR_SEEKING, MOD_GROVE_EVERGREEN, MOD_GROVE_SEED_DRIFT, MOD_GROVE_SWIFT_SEEDING,
+        MOD_GROVE_QUICKENING, MOD_GROVE_VERDANT_SWIFTMEND, MOD_GROVE_OVERGROWTH, MOD_GROVE_SHELTER,
+        MOD_GROVE_BLOOMING_GROUND, MOD_GROVE_VERDANT_SURGE,
     };
 
     // The Evergrove's tuning: Rejuvenation stacks. Cast on the Hero's own Rejuvenation it grows a Second, then a Third
     // Rejuvenation (each its own heal over time, half again as much as their Rejuvenation every 3 sec for 15 sec: the
     // share stored as a third, rune power triples it); cast on a full stack, it renews them all. It seeks: on an ally
     // at 90% health or more, or on a full stack, it grows on the most injured ally within 30 yards without a full
-    // stack instead. Swiftmend 20% more for each extra Rejuvenation on its target (they stay). Wild Growth grows a
-    // stack on up to 2 of the allies it heals with their Rejuvenation.
+    // stack instead. Swiftmend 20% more for each extra Rejuvenation on its target (they stay), and it sends a stack
+    // seeking: one grown on the most injured ally within 15 yards of its target with their Rejuvenation and no full
+    // stack.
     constexpr uint8 GROVE_STACK = 3;
     constexpr float GROVE_ECHO_SHARE = 1.5f * RUNE_THIRD, GROVE_SEEK_RANGE = 30.0f, GROVE_SWIFTMEND = 0.2f;
-    constexpr float GROVE_SEEK_PCT = 90.0f;
+    constexpr float GROVE_SEEK_PCT = 90.0f, SWIFTMEND_SEEK_RANGE = 15.0f;
     constexpr int32 GROVE_ECHO_MS = 15000;
-    constexpr std::size_t GROVE_WILD_GROWTHS = 2;
+    constexpr std::size_t SWIFTMEND_SEEKERS = 1;
     // Its options: Deep Roots (the extra ones 20% more), Fourfold Grove (up to 4), Heartwood (their own Rejuvenation
-    // 25% more for each extra one on its ally), Nourishing Grove (Nourish 8% more a Rejuvenation; on a full stack it
-    // renews them all), Thorned Grove (their Thorns on the ally: the extra ones 25% more); Wild Seeding (Wild Growth
-    // up to 4), Evergreen (their own and the extra ones 18 sec), Lifebound (Lifebloom's bloom renews the full stack,
-    // their own too, or grows it), Tranquil Grove (Tranquility grows it, once an ally every 8 sec), Quickening Grove
-    // (Swiftmend on a full stack keeps their own Rejuvenation); Verdant Swiftmend (40% a stack), Overgrowth
-    // (Swiftmend on a full stack: 50% of it to up to 4 within 10 yards), Grove Shelter (a stack grown full or renewed
-    // in full shields the ally for 60% of spell power, 6 sec, once an ally every 12 sec), Wild Bloom (Wild Growth 15%
-    // more a Rejuvenation on its ally), Innervating Grove (Innervate on an ally grows their Rejuvenation there to the
-    // full stack). Overgrowth's and Grove Shelter's shares are stored as thirds too.
-    constexpr float DEEP_ROOTS = 1.2f, NOURISHING_GROVE = 0.08f, THORNED_GROVE = 1.25f, HEARTWOOD = 0.25f;
+    // 25% more for each extra one on its ally), Tending Roots (the extra ones 30% more on an ally below 50% health),
+    // Barkwoven (an ally with a full stack takes 6% less damage); Far Seeking (it seeks at 80% health or more, within
+    // 40 yards, and a stack that seeks heals 20% more), Evergreen (their own and the extra ones 18 sec), Seed Drift (an
+    // extra one running out drifts to the most injured ally within 20 yards with their Rejuvenation and no full
+    // stack, with 6 sec left; once), Swift Seeding (Swiftmend's seeking stack to 2), Quickening Grove (Swiftmend on a
+    // full stack keeps their own Rejuvenation); Verdant Swiftmend (40% a stack), Overgrowth (Swiftmend on a full
+    // stack: 50% of it to up to 4 within 10 yards), Grove Shelter (a stack grown full or renewed in full shields the
+    // ally for 60% of spell power, 6 sec, once an ally every 12 sec), Blooming Ground (Swiftmend on a full stack:
+    // allies within 8 yards of the spot healed for 15% of spell power each second for 6 sec), Verdant Surge (filling
+    // a stack makes the next Rejuvenation within 10 sec free and 2 stacks; once every 12 sec). Overgrowth's, Grove
+    // Shelter's and Blooming Ground's shares are stored as thirds too.
+    constexpr float DEEP_ROOTS = 1.2f, TENDING_ROOTS = 1.3f, TENDING_ROOTS_PCT = 50.0f, HEARTWOOD = 0.25f;
+    constexpr float BARKWOVEN_TAKEN = 0.94f, FAR_SEEK_PCT = 80.0f, FAR_SEEK_RANGE = 40.0f, FAR_SEEK_MORE = 1.2f;
+    constexpr float SEED_DRIFT_RANGE = 20.0f, BLOOMING_GROUND_POWER = 0.15f * RUNE_THIRD, BLOOMING_GROUND_RANGE = 8.0f;
     constexpr float VERDANT_SWIFTMEND = 0.4f, OVERGROWTH_SHARE = 0.5f * RUNE_THIRD, OVERGROWTH_RANGE = 10.0f;
-    constexpr float GROVE_SHELTER = 0.6f * RUNE_THIRD, WILD_BLOOM = 0.15f;
-    constexpr int32 EVERGREEN_MS = 18000;
-    constexpr uint32 TRANQUIL_GROVE_MS = 8000, GROVE_SHELTER_EVERY_MS = 12000;
-    constexpr std::size_t WILD_SEEDING_GROWTHS = 4, OVERGROWTH_ALLIES = 4;
+    constexpr float GROVE_SHELTER = 0.6f * RUNE_THIRD;
+    constexpr int32 EVERGREEN_MS = 18000, SEED_DRIFT_MS = 6000;
+    constexpr uint32 GROVE_SHELTER_EVERY_MS = 12000, BLOOMING_GROUND_MS = 6000, BLOOMING_GROUND_TICK_MS = 1000;
+    constexpr uint32 VERDANT_SURGE_MS = 10000, VERDANT_SURGE_EVERY_MS = 12000, GROVE_WATCH_MS = 200;
+    constexpr uint32 SEED_DRIFT_GRACE_MS = 400;
+    constexpr std::size_t SWIFT_SEEDING_SEEKERS = 2, OVERGROWTH_ALLIES = 4;
 
     // Iron Reckoning's modifiers: slot (0 Impact, 1 Empowerment, 2 Hold) x 5 + choice.
     enum IronModifier : uint8
     {
-        MOD_IRON_CRUSHING_REPRISAL, MOD_IRON_WIDE_RECKONING, MOD_IRON_IMMOVABLE, MOD_IRON_SHOCKWAVE,
-        MOD_IRON_CONCUSSIVE,
-        MOD_IRON_RETALIATION, MOD_IRON_SHAKING_GROUND, MOD_IRON_SUNDERING_FORCE, MOD_IRON_VENGEFUL_DEVASTATION,
+        MOD_IRON_CRUSHING_REPRISAL, MOD_IRON_WIDE_RECKONING, MOD_IRON_IMMOVABLE, MOD_IRON_AFTERSHOCK,
+        MOD_IRON_BRAND,
+        MOD_IRON_RETALIATION, MOD_IRON_SHAKING_GROUND, MOD_IRON_STORED_FORCE, MOD_IRON_ECHOING_SLAM,
         MOD_IRON_RENDING_IMPACT,
         MOD_IRON_FORTIFIED_BULWARK, MOD_IRON_SHIELDED_ADVANCE, MOD_IRON_COMMANDING_FORCE, MOD_IRON_LAST_BASTION,
         MOD_IRON_WALL_OF_IRON,
@@ -2024,45 +2039,51 @@ namespace
 
     // Iron Reckoning's tuning (its rework: healing for each enemy that hits the shield): Shield Block raises a 14 sec
     // Iron Bulwark about the Hero, absorbing up to 20% of their maximum health from every side (rune_power.cpp makes
-    // it 60%). Shield Slam takes 5 sec off Shield Block's cooldown, Revenge 3, Devastate 2 (IRON_*_SOONER_MS), so it
-    // comes round. Each attack they block while the bulwark holds mends them for 0.4% of their maximum health (1.2%
-    // with rune power), no limit. Shield Slam in it releases an Iron impact once: 20% of Shield Slam's hit plus all
-    // the bulwark absorbed (that part at most 150% of their attack power), to every enemy within 8 yards (no limit);
-    // the bulwark stays. Each enemy it hits mends them for 3.5% of their maximum health, at least 2 enemies' worth, 8
-    // at most (7% to 28%; 21% to 84% with rune power's healing). In the bulwark: Revenge makes the impact 20%
-    // stronger, Thunder Clap reach 10 yards, Devastate 15% stronger (each once).
+    // it 60%). Shield Slam takes 5 sec off Shield Block's cooldown, and each attack they block while the bulwark
+    // holds 1 sec (once every 2 sec), so it comes round. Each blocked attack also mends them for 0.4% of their maximum
+    // health (1.2% with rune power), no limit. Shield Slam in it releases an Iron impact once: 20% of Shield Slam's
+    // hit plus all the bulwark absorbed (that part at most 150% of their attack power), to every enemy within 8 yards
+    // (no limit); the bulwark stays. Each enemy it hits mends them for 3.5% of their maximum health, at least 2
+    // enemies' worth, 8 at most (7% to 28%; 21% to 84% with rune power's healing). Before it, each attack blocked in
+    // the bulwark makes the impact 5% stronger (40% at most), and with 4 blocked it reaches 10 yards.
     constexpr float IRON_BULWARK_PCT = 20.0f, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 1.0f, IRON_AP_CAP = 1.5f;
-    constexpr float IRON_RANGE = 8.0f, IRON_CLAP_RANGE = 10.0f, IRON_REVENGE = 1.2f, IRON_DEVASTATE = 1.15f;
-    constexpr uint32 IRON_BULWARK_MS = 14000;
-    constexpr int32 IRON_SLAM_SOONER_MS = 5000, IRON_REVENGE_SOONER_MS = 3000, IRON_DEVASTATE_SOONER_MS = 2000;
+    constexpr float IRON_RANGE = 8.0f, IRON_BLOCKED_RANGE = 10.0f, IRON_BLOCK_MORE = 0.05f;
+    constexpr uint8 IRON_BLOCKS_MOST = 8, IRON_BLOCKS_REACH = 4;
+    constexpr uint32 IRON_BULWARK_MS = 14000, IRON_BLOCK_SOONER_EVERY_MS = 2000;
+    constexpr int32 IRON_SLAM_SOONER_MS = 5000, IRON_BLOCK_SOONER_MS = 1000;
     constexpr float IRON_MEND_PCT = 3.5f, IRON_MEND_MOST_PCT = 28.0f, IRON_BLOCK_MEND_PCT = 0.4f;
     constexpr std::size_t IRON_MEND_FLOOR = 2;      // enemies counted at least
     // Its options: Crushing Reprisal (30% more), Wide Reckoning (30% more to every enemy past the first), Immovable
-    // (released as the bulwark ends instead, 125%), Shockwave Reckoning (Shockwave in it releases it once more, 60%,
-    // and a quarter of its mending), Concussive Reckoning (Concussion Blow in it: its first target 25% of attack power
-    // more); Retaliation (Revenge 40%), Shaking Ground (after Thunder Clap, 12 yards), Sundering Force (Devastate
-    // 30%), Vengeful Devastation (Devastate in it: the next Revenge 20% more), Rending Impact (their Rend target: 30%
-    // of it over 6 sec); Fortified Bulwark (20% more), Shielded Advance (Shield Slam: 20% faster and 1.2% of maximum
-    // health absorbed, 4 sec), Commanding Force (60% more threat; its enemies deal them 4% less for 6 sec), Last
-    // Bastion (Revenge in the bulwark mends 0.5% of maximum health for each enemy within 8 yards, 4% at most), Wall
-    // of Iron (the impact heals them 2% of maximum health, 5% under Shield Wall, 10 sec apart).
-    constexpr float CRUSHING_REPRISAL = 1.3f, IMMOVABLE_MORE = 1.25f, SHOCKWAVE_RECKONING = 0.6f, CONCUSSIVE_AP = 0.25f;
-    constexpr float SHOCKWAVE_MEND = 0.25f;
-    constexpr float RETALIATION = 1.4f, SHAKING_GROUND_RANGE = 12.0f, SUNDERING_FORCE = 1.3f, VENGEFUL_REVENGE = 1.2f;
+    // (released as the bulwark ends instead, 125%), Aftershock (the impact cracks the ground for 4 sec: each second
+    // 15% of it to the enemies within 8 yards of the Hero), Iron Brand (its first target 25% of attack power more,
+    // and their Shield Slam 10% more on it for 6 sec); Retaliation (8% a block, 64% at most), Shaking Ground (each
+    // block a yard more reach, 12 at most), Stored Force (the absorbed part at most 200% of attack power), Echoing
+    // Slam (their second Shield Slam in the bulwark adds half of what it absorbed since the impact, at most 75% of
+    // attack power), Rending Impact (every enemy it hits bleeds 30% of it over 6 sec); Fortified Bulwark (20% more),
+    // Shielded Advance (Shield Slam: 20% faster and 1.2% of maximum health absorbed, 4 sec), Commanding Force (60%
+    // more threat; its enemies deal them 4% less for 6 sec), Last Bastion (below half health, a block mends 2.5%
+    // instead of 1.2%), Wall of Iron (the impact heals them 6% of maximum health, 15% below 35% health, 10 sec apart).
+    // The mending shares are thirds (rune power triples them).
+    constexpr float CRUSHING_REPRISAL = 1.3f, IMMOVABLE_MORE = 1.25f, IRON_BRAND_AP = 0.25f, IRON_BRAND_MORE = 1.1f;
+    constexpr float IRON_AFTERSHOCK_SHARE = 0.15f, IRON_AFTERSHOCK_RANGE = 8.0f;
+    constexpr float RETALIATION_MORE = 0.08f, SHAKING_GROUND_RANGE = 12.0f, STORED_FORCE_CAP = 2.0f;
+    constexpr float ECHOING_SLAM_SHARE = 0.5f, ECHOING_SLAM_AP_CAP = 0.75f;
     constexpr float RENDING_IMPACT_SHARE = 0.3f, FORTIFIED_BULWARK = 1.2f, SHIELDED_ADVANCE_PCT = 1.2f;
     constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 4.0f;
-    constexpr float BASTION_PCT = 0.5f, BASTION_MOST_PCT = 4.0f;
-    constexpr float WALL_OF_IRON_PCT = 2.0f, WALL_OF_IRON_WALL = 5.0f;
-    constexpr int32 RENDING_IMPACT_MS = 6000, COMMANDING_FORCE_MS = 6000;
-    constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
+    constexpr float LAST_BASTION_MEND_PCT = 2.5f / 3.0f, LAST_BASTION_BELOW_PCT = 50.0f;
+    constexpr float WALL_OF_IRON_PCT = 2.0f, WALL_OF_IRON_LOW = 5.0f, WALL_OF_IRON_BELOW_PCT = 35.0f;
+    constexpr int32 RENDING_IMPACT_MS = 6000, COMMANDING_FORCE_MS = 6000, IRON_BRAND_MS = 6000;
+    constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000, IRON_AFTERSHOCK_MS = 4000, IRON_AFTERSHOCK_TICK_MS = 1000;
     constexpr float WIDE_RECKONING = 1.3f;
 
     // The Crimson Tempo's modifiers: slot (0 Rhythm, 1 Crescendo, 2 Cadence) x 5 + choice.
     enum TempoModifier : uint8
     {
         MOD_TEMPO_QUICKENED, MOD_TEMPO_FORGIVING, MOD_TEMPO_FIFTH_BEAT, MOD_TEMPO_RENDING, MOD_TEMPO_SWEEPING,
-        MOD_TEMPO_THUNDERING, MOD_TEMPO_BLOODIED, MOD_TEMPO_EXECUTIONERS, MOD_TEMPO_BLADESTORM, MOD_TEMPO_OVERPOWERING,
-        MOD_TEMPO_BATTLE_TRANCE, MOD_TEMPO_SECOND_WIND, MOD_TEMPO_LINGERING, MOD_TEMPO_ENRAGED, MOD_TEMPO_VICTORIOUS,
+        MOD_TEMPO_THUNDERING, MOD_TEMPO_BLOODIED, MOD_TEMPO_EXECUTIONERS, MOD_TEMPO_ROLLING_THUNDER,
+        MOD_TEMPO_OVERPOWERING,
+        MOD_TEMPO_BATTLE_TRANCE, MOD_TEMPO_SECOND_WIND, MOD_TEMPO_LINGERING, MOD_TEMPO_ACCELERANDO,
+        MOD_TEMPO_VICTORIOUS,
     };
 
     // The Crimson Tempo's tuning: Mortal Strike or Bloodthirst opens a Tempo for 8 sec (renewed by each). In it, each
@@ -2070,58 +2091,61 @@ namespace
     // loses one. At 4 Beats Mortal Strike or Bloodthirst is a Crescendo: 150% more, and a Crescendo Wave of 57% of
     // attack power for each Beat spent, to its target and every other enemy within 8 yards. Overpower's first in a
     // Tempo adds 2 Beats; Whirlwind's first makes it 2 sec longer; Execute at 4 Beats releases the Wave at 50%.
-    constexpr uint32 TEMPO_MS = 8000, QUICK_TEMPO_MS = 10000, TEMPO_WHIRL_MS = 2000, TEMPO_CHECK_MS = 500;
+    constexpr uint32 TEMPO_MS = 8000, QUICK_TEMPO_MS = 10000, TEMPO_WHIRL_MS = 2000;
     constexpr uint8 TEMPO_BEATS = 4, FIFTH_BEATS = 5, OVERPOWER_BEATS = 2;
-    constexpr int32 BEAT_PCT = 5, ENRAGED_BEAT_PCT = 6;
+    constexpr int32 BEAT_PCT = 5;
     constexpr float CRESCENDO = 2.5f, FIFTH_CRESCENDO = 2.9f, WAVE_AP = 0.57f, WAVE_RANGE = 8.0f;
     constexpr float EXECUTE_WAVE = 0.5f;
     constexpr std::size_t WAVE_OTHERS = UNCAPPED;
     // Its options: Quickened Tempo (10 sec), Forgiving Rhythm (a repeat adds a Beat), Fifth Beat (5 Beats, 190%
-    // more), Rending Beat (Rend 2 Beats, its ticks 20% harder in Tempo), Sweeping Rhythm (in Sweeping Strikes, each
-    // Beat strikes another enemy for 40% of a weapon swing); Thundering Crescendo (50% more to the others),
-    // Bloodied Crescendo (60% of the hit over 6 sec), Executioner's Crescendo (the next Execute within 5 sec at any
-    // health, free, 80% more), Bladestorm Finale (Bladestorm at full Beats spends them: each spin 25% more and a Wave
-    // at 40%), Overpowering Crescendo (Overpower ready, as after a dodge); Battle Trance (20 Rage), Second Wind (3% of
-    // maximum health), Lingering Tempo (1 Beat left, 15 sec apart), Enraged Cadence (6% a Beat in Death Wish, 15 sec
-    // off its cooldown a Crescendo), Victorious Cadence (Victory Rush for 10 sec).
-    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.4f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.5f;
-    constexpr float BLOODIED_SHARE = 0.6f, EXECUTIONERS_MORE = 1.8f, BLADESTORM_MORE = 1.25f, BLADESTORM_WAVE = 0.4f;
+    // more), Rending Beat (Rend 2 Beats, its ticks 20% harder in Tempo), Sweeping Rhythm (each Beat gained strikes
+    // another enemy within 8 yards of the target for 30% of a weapon swing); Thundering Crescendo (50% more to the
+    // others), Bloodied Crescendo (60% of the hit over 6 sec), Executioner's Crescendo (the next Execute within 5 sec
+    // at any health, free, 80% more), Rolling Thunder (1 sec after a Crescendo, a second Wave from its target at
+    // 40%), Overpowering Crescendo (Overpower ready, as after a dodge); Battle Trance (20 Rage), Second Wind (3% of
+    // maximum health), Lingering Tempo (1 Beat left, 15 sec apart), Accelerando (a Crescendo takes 1.5 sec off
+    // Mortal Strike's and Bloodthirst's cooldown, and the next of them within 6 sec adds a Beat), Victorious Cadence
+    // (Victory Rush for 10 sec).
+    constexpr float RENDING_BEAT = 1.2f, SWEEPING_SHARE = 0.3f, SWEEPING_RANGE = 8.0f, THUNDERING_MORE = 1.5f;
+    constexpr float BLOODIED_SHARE = 0.6f, EXECUTIONERS_MORE = 1.8f, ROLLING_THUNDER_WAVE = 0.4f;
     constexpr float TEMPO_SECOND_WIND_PCT = 3.0f * RUNE_THIRD;    // rune power triples it
     constexpr int32 BLOODIED_MS = 6000, EXECUTIONERS_MS = 5000, BATTLE_TRANCE_RAGE = 200, VICTORIOUS_MS = 10000;
-    constexpr int32 ENRAGED_SOONER_MS = 15000;
-    constexpr uint32 LINGERING_EVERY_MS = 15000, BLADESTORM_FINALE_MS = 6500;
+    constexpr int32 ACCELERANDO_SOONER_MS = 1500;
+    constexpr uint32 LINGERING_EVERY_MS = 15000, ROLLING_THUNDER_MS = 1000, ACCELERANDO_MS = 6000;
 
     // The Condemned's modifiers: slot (0 Cut, 1 Sentence, 2 Oath) x 5 + choice.
     enum CondemnedModifier : uint8
     {
         MOD_CONDEMNED_DEEP_CUTS, MOD_CONDEMNED_PATIENT, MOD_CONDEMNED_RENDING, MOD_CONDEMNED_MEASURED,
         MOD_CONDEMNED_CRUEL,
-        MOD_CONDEMNED_HEAVY, MOD_CONDEMNED_PUBLIC, MOD_CONDEMNED_BLEEDING, MOD_CONDEMNED_STEEL, MOD_CONDEMNED_FINAL,
-        MOD_CONDEMNED_BLOOD_PRICE, MOD_CONDEMNED_GRIM, MOD_CONDEMNED_OPEN_WOUNDS, MOD_CONDEMNED_BERSERKER,
+        MOD_CONDEMNED_HEAVY, MOD_CONDEMNED_PUBLIC, MOD_CONDEMNED_BLEEDING, MOD_CONDEMNED_HEADSMAN,
+        MOD_CONDEMNED_FINAL,
+        MOD_CONDEMNED_BLOOD_PRICE, MOD_CONDEMNED_GRIM, MOD_CONDEMNED_OPEN_WOUNDS, MOD_CONDEMNED_BLOODSWORN,
         MOD_CONDEMNED_WRATHFUL,
     };
 
-    // The Condemned's tuning: Rend condemns its target for 30 sec (one at a time). Mortal Strike (2 Wounds), Slam,
-    // Overpower (2) and Whirlwind striking it carve Wounds, 5 at most, each 3% more Physical damage from the Hero to
-    // it. At 5 (3 below 20% health) Execute there at any health is the Sentence: the axe falls with it, 70% of attack
-    // power a Wound spent, as Physical.
+    // The Condemned's tuning: Rend condemns its target for 30 sec (one at a time). Mortal Strike (2 Wounds) and Slam
+    // striking it carve Wounds, and every other tick of the Hero's Rend on it, 5 at most, each 3% more Physical damage
+    // from the Hero to it. At 5 (3 below 20% health) Execute there at any health is the Sentence: the axe falls with
+    // it, 70% of attack power a Wound spent, as Physical.
     constexpr int32 CONDEMNED_MS = 30000;
-    constexpr uint8 CONDEMNED_WOUNDS = 5, PATIENT_WOUNDS = 7, EXECUTE_RANGE_LESS = 2;
+    constexpr uint8 CONDEMNED_WOUNDS = 5, PATIENT_WOUNDS = 7, EXECUTE_RANGE_LESS = 2, REND_TICKS_A_WOUND = 2;
     constexpr float WOUND_PCT = 3.0f, DEEP_CUTS_PCT = 5.0f, AXE_AP = 0.7f, CONDEMNED_EXECUTE_PCT = 20.0f;
     // Its options: Deep Cuts (5% a Wound), Patient Blade (7, 5 below 20%), Rending Cuts (Rend 15% harder a Wound),
-    // Measured Slam (Slam 2), Cruel Strikes (Heroic Strike and Cleave a Wound and 5 Rage back); Heavy Sentence (30%
-    // more), Public Execution (10% more, 25% of it to the others within 8 yards), Bleeding Sentence (15% over 6
-    // sec), Sentence of Steel (Bladestorm's spins carve, a Sentence 30 sec off its cooldown), Final Sentence (60% more
-    // below 35% health); Blood Price (20 Rage), Grim Resolve (4% of maximum health), Open Wounds (1 Wound left),
-    // Berserker's Oath (Berserker Rage 2 Wounds and 10 Rage), Wrathful Oath (Mortal Strike 3 in Death Wish, a Sentence
-    // 10 sec off its cooldown).
+    // Measured Slam (Slam 2), Cruel Strikes (a critical Mortal Strike or Slam a Wound more and 5 Rage back); Heavy
+    // Sentence (30% more), Public Execution (10% more, 25% of it to the others within 8 yards), Bleeding Sentence (15%
+    // over 6 sec), Headsman's Due (a killing Sentence: the mark to the nearest enemy within 10 yards, 3 Wounds), Final
+    // Sentence (60% more below 35% health); Blood Price (20 Rage), Grim Resolve (4% of maximum health), Open Wounds (1
+    // Wound left), Bloodsworn Oath (Rend 2 Wounds and 10 Rage, once every 15 sec), Wrathful Oath (8 sec after a
+    // Sentence, Mortal Strike 3).
     constexpr float RENDING_CUTS = 0.15f, HEAVY_SENTENCE = 1.3f, PUBLIC_EXECUTION = 1.1f, PUBLIC_SHARE = 0.25f;
     constexpr float PUBLIC_RANGE = 8.0f, BLEEDING_SENTENCE_SHARE = 0.15f, FINAL_SENTENCE = 1.6f;
     constexpr float FINAL_BELOW_PCT = 35.0f;
     constexpr float GRIM_RESOLVE_PCT = 4.0f * RUNE_THIRD;
-    constexpr int32 BLEEDING_SENTENCE_MS = 6000, CRUEL_RAGE = 50, BLOOD_PRICE_RAGE = 200, BERSERKER_RAGE_GAIN = 100;
-    constexpr int32 STEEL_SOONER_MS = 30000, WRATHFUL_OATH_SOONER_MS = 10000;
-    constexpr uint8 BERSERKER_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
+    constexpr float HEADSMAN_RANGE = 10.0f;
+    constexpr int32 BLEEDING_SENTENCE_MS = 6000, CRUEL_RAGE = 50, BLOOD_PRICE_RAGE = 200, BLOODSWORN_RAGE = 100;
+    constexpr uint32 BLOODSWORN_EVERY_MS = 15000, WRATHFUL_OATH_MS = 8000;
+    constexpr uint8 CRUEL_WOUNDS = 1, HEADSMAN_WOUNDS = 3, BLOODSWORN_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
     constexpr std::size_t PUBLIC_TARGETS = UNCAPPED;
 
     // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice.
@@ -2254,9 +2278,9 @@ namespace
     enum HostModifier : uint8
     {
         MOD_HOST_SWOLLEN, MOD_HOST_HORDE, MOD_HOST_ENDURING, MOD_HOST_GNAWING, MOD_HOST_PLAGUEBORN,
-        MOD_HOST_GLUTTONY, MOD_HOST_CORPSE_ECHO, MOD_HOST_BURSTING, MOD_HOST_RUNIC, MOD_HOST_BONE,
-        MOD_HOST_ENDLESS_FRENZY, MOD_HOST_FRENZIED_FEAST, MOD_HOST_GRAND_ARMY, MOD_HOST_EBON_PLAGUE,
-        MOD_HOST_RESTLESS_LEGION,
+        MOD_HOST_GLUTTONY, MOD_HOST_CORPSE_ECHO, MOD_HOST_BURSTING, MOD_HOST_RUNIC, MOD_HOST_GRAVE_FEAST,
+        MOD_HOST_ENDLESS_FRENZY, MOD_HOST_FRENZIED_FEAST, MOD_HOST_PLAGUE_VOLLEY, MOD_HOST_EBON_PLAGUE,
+        MOD_HOST_GHOUL_BRUTE,
     };
 
     // The Festering Host's tuning: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a
@@ -2264,71 +2288,69 @@ namespace
     // attack power as Shadow; when its enemy falls it turns on another nearby. No cap (HUSKS_GUARD only spares the
     // server: the oldest goes past it). Death Coil and Blood Boil each consume up to 5 Ghouls (the nearest its target,
     // the Hero's), 25% more damage a Ghoul; Death Coil also deals 60% of attack power more a Ghoul it consumes (a Ghoul
-    // eaten is worth more than the swings it had left). Ghoul Frenzy: the Ghouls swing 150% faster for 5 sec (no Raise Dead ghoul
-    // needed). Army of the Dead raises 10 Ghouls on the enemy, 5 Liches (a bolt every 2.5 sec, 30% of attack power) and
-    // 5 Gargoyles (a strike every 2 sec, 20%) for 30 sec; while it stands, Death Coil is a volley of 3 coils (the
-    // target and up to 2 enemies near it), each carrying another disease: Frost Fever, Blood Plague, Rotting Plague.
+    // eaten is worth more than the swings it had left). With 8 or more Ghouls out they frenzy: 150% faster swings for
+    // 5 sec, once every 30 sec. A Death Coil that consumes 5 is a full feast: a volley of 3 coils (the target and up
+    // to 2 enemies near it), each carrying another disease: Frost Fever, Blood Plague, Rotting Plague.
     constexpr uint32 HUSK_MS = 15000, ENDURING_HUSK_MS = 25000, HUSK_SWING_MS = 2000, HUSK_HASTE_MS = 6000;
-    constexpr std::size_t HUSKS_GUARD = 40, HOST_FEAST = 5, GLUTTONY_FEAST = 8;
+    constexpr std::size_t HUSKS_GUARD = 40, HOST_FEAST = 5, GLUTTONY_FEAST = 8, HOST_FRENZY_AT = 8;
     constexpr float HUSK_SWING_AP = 0.12f, HUSK_BURST_AP = 0.25f, HUSK_SPLASH = 0.4f, HUSK_SPLASH_RANGE = 6.0f;
     constexpr float HUSK_HASTE = 1.2f, HUSK_RETARGET_RANGE = 30.0f, HOST_FEAST_PER = 0.25f, FRENZIED_FEAST_PER = 0.4f;
     constexpr float HOST_FRENZY_RATE = 2.5f, VOLLEY_RANGE = 15.0f, HOST_COIL_AP = 0.6f, FRENZIED_COIL_AP = 0.9f;
-    constexpr uint32 NPC_FESTERING_HUSK = 913560, NPC_HOST_LICH = 913561, NPC_HOST_GARGOYLE = 913562;
-    constexpr uint32 NPC_DK_GHOUL = 26125;
-    constexpr uint8 HOST_TICKS_PER_HUSK = 2, ARMY_GHOULS = 10, ARMY_LICHES = 5, ARMY_GARGOYLES = 5;
-    constexpr uint32 HOST_FRENZY_MS = 5000, ENDLESS_FRENZY_MS = 10000, ARMY_MS = 30000, GRAND_ARMY_MS = 40000;
-    constexpr uint32 LICH_BOLT_MS = 2500, GARGOYLE_STRIKE_MS = 2000;
+    constexpr uint32 NPC_FESTERING_HUSK = 913560;
+    constexpr uint8 HOST_TICKS_PER_HUSK = 2;
+    constexpr uint32 HOST_FRENZY_MS = 5000, ENDLESS_FRENZY_MS = 10000, HOST_FRENZY_EVERY_MS = 30000;
     constexpr uint32 HOST_COIL_WINDOW_MS = 3000, HOST_BOIL_WINDOW_MS = 600;
-    constexpr float LICH_BOLT_AP = 0.30f, GARGOYLE_STRIKE_AP = 0.20f, GRAND_ARMY_MORE = 1.3f;
-    // Its options: Swollen Ghouls (40% harder swings), Shambling Horde (Scourge Strike and Blood Strike on a diseased
-    // enemy raise 2), Enduring Ghouls (25 sec), Gnawing Ghouls (a swing gives 1 sec back to the Hero's Frost Fever and
-    // Blood Plague on its enemy), Plagueborn (every tick raises one); Gluttonous Feast (8 consumed), Corpse Echo (20% a
-    // Ghoul consumed: a new one on the enemy), Bursting Feast (each consumed bursts on its enemy: 25% of attack power,
-    // 40% of that to the others within 6 yards, the diseases given them), Runic Feast (3 or more consumed: a rune
-    // back), Bone Feast (a Bone Shield charge a Ghoul consumed, 3 every 20 sec); Endless Frenzy (10 sec, and 3 Ghouls
-    // on the target), Frenzied Feast (40% a Ghoul consumed while frenzied, and Death Coil 90% of attack power a
-    // Ghoul), Grand Army (40 sec, its Liches and
-    // Gargoyles 30% harder), Ebon Plague (a feast leaves 15% more Shadow damage taken for 8 sec), Restless Legion
-    // (Army of the Dead's cooldown 4 min; Night of the Dead takes half its cut off that: 2 min at its second rank).
+    // Its options: Swollen Ghouls (40% harder swings), Shambling Horde (Scourge Strike on a diseased enemy raises 2,
+    // swinging at once), Enduring Ghouls (25 sec), Gnawing Ghouls (a swing gives 1 sec back to the Hero's Frost Fever
+    // and Blood Plague on its enemy), Plagueborn (every tick raises one); Gluttonous Feast (8 consumed), Corpse Echo
+    // (20% a Ghoul consumed: a new one on the enemy), Bursting Feast (each consumed bursts on its enemy: 25% of attack
+    // power, 40% of that to the others within 6 yards, the diseases given them), Runic Feast (3 or more consumed: a
+    // rune back), Grave Feast (1% of maximum health a Ghoul consumed, 5% at most a cast); Endless Frenzy (10 sec, and
+    // 3 Ghouls on the target), Frenzied Feast (40% a Ghoul consumed while frenzied, and Death Coil 90% of attack power
+    // a Ghoul), Plague Volley (a full feast's coils 30% more, each raising 2 Ghouls by its enemy), Ebon Plague (a feast
+    // leaves 15% more Shadow damage taken for 8 sec), Ghoul Brute (every 10th Ghoul: 30 sec, 3 times as hard, counted
+    // as 3 consumed). Grave Feast's share is a third (rune power triples it).
     constexpr float SWOLLEN_HUSKS = 1.4f, CORPSE_ECHO_CHANCE = 20.0f, EBON_PLAGUE_PCT = 15.0f;
-    constexpr int32 RESTLESS_LEGION_MS = 240000, RESTLESS_LEGION_MIN_MS = 60000;
+    constexpr float GRAVE_FEAST_PCT = 1.0f * RUNE_THIRD, PLAGUE_VOLLEY_MORE = 1.3f, BRUTE_HARDER = 3.0f;
     constexpr int32 EBON_PLAGUE_MS = 8000, GNAWING_MS = 1000;
-    constexpr uint32 BONE_HUSK_EVERY_MS = 20000;
-    constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, BONE_HUSK_CHARGES = 3;
-    constexpr std::size_t HOST_RUNE_BACK_AT = 3;
+    constexpr uint32 BRUTE_MS = 30000;
+    constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, PLAGUE_VOLLEY_HUSKS = 2, BRUTE_EVERY = 10;
+    constexpr uint8 BRUTE_COUNTS = 3;
+    constexpr std::size_t HOST_RUNE_BACK_AT = 3, GRAVE_FEAST_MOST = 5;
 
     // The Returning Glaive's modifiers: slot (0 Anchor, 1 Recall, 2 Fury) x 5 + choice.
     enum GlaiveModifier : uint8
     {
-        MOD_GLAIVE_DEEP_ANCHOR, MOD_GLAIVE_TWIN, MOD_GLAIVE_SEARING, MOD_GLAIVE_DEMONIC, MOD_GLAIVE_FELBLADE,
-        MOD_GLAIVE_WIDE, MOD_GLAIVE_RENDING, MOD_GLAIVE_FEL_RUSH, MOD_GLAIVE_NOVA, MOD_GLAIVE_EYE,
-        MOD_GLAIVE_HUNGERING, MOD_GLAIVE_MOMENTUM, MOD_GLAIVE_BLURRED, MOD_GLAIVE_VENGEFUL, MOD_GLAIVE_BARRAGE,
+        MOD_GLAIVE_DEEP_ANCHOR, MOD_GLAIVE_TWIN, MOD_GLAIVE_SEARING, MOD_GLAIVE_DANCING, MOD_GLAIVE_BARBED,
+        MOD_GLAIVE_WIDE, MOD_GLAIVE_RENDING, MOD_GLAIVE_RICOCHET, MOD_GLAIVE_SHATTERING, MOD_GLAIVE_WHETTED,
+        MOD_GLAIVE_HUNGERING, MOD_GLAIVE_MOMENTUM, MOD_GLAIVE_BLURRED, MOD_GLAIVE_REBOUND, MOD_GLAIVE_FRENZY,
     };
 
     // The Returning Glaive's tuning: Throw Glaive buries the glaive in its first target for 10 sec (Anchored), Recall
-    // Glaive in its place. Chaos Strike there deals 15% more a Charge, then adds one (5 at most); Blade Dance adds one
-    // (once a dance), Eye Beam one every 0.5 sec. The recall (Recall Glaive, or the glaive running out) cuts every
-    // enemy on the line between them and the Hero (1.5 yards either side) for 120% of attack power plus 15% a Charge as
-    // Shadow, the Anchored 50% more. Fel Rush through it recalls it at 60%, the dash its line.
+    // Glaive in its place. Chaos Strike there deals 15% more a Charge, then adds one (a critical one 2; 5 at most);
+    // Blade Dance adds one (once a dance). The recall (Recall Glaive, the glaive running out, or its enemy dying) cuts
+    // every enemy on the line between them and the Hero (1.5 yards either side) for 120% of attack power plus 15% a
+    // Charge as Shadow, the Anchored 50% more.
     constexpr int32 ANCHOR_MS = 10000, DEEP_ANCHOR_MS = 15000;
-    constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, FULL_CATCH = 5;
+    constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, FULL_CATCH = 5, CRIT_CHARGES = 2;
     constexpr float GLAIVE_STRIKE_MORE = 0.15f, RECALL_AP = 1.20f, RECALL_CHARGE_AP = 0.15f, RECALL_ANCHORED = 1.5f;
-    constexpr float RECALL_HALF_WIDTH = 1.5f, FEL_RUSH_RECALL = 0.6f;
-    constexpr uint32 EYE_CHARGE_MS = 500, DANCE_CHARGE_MS = 1500, FEL_RUSH_DASH_MS = 200;
+    constexpr float RECALL_HALF_WIDTH = 1.5f;
+    constexpr uint32 DANCE_CHARGE_MS = 1500, FEL_RUSH_DASH_MS = 200;    // the dash: the Fel Tempest's too
     // Its options: Deep Anchor (15 sec, 7 Charges), Twin Glaives (a second in the ricochet target: its Charges the
-    // first's, 30% of its recall), Searing Anchor (4% of attack power as Shadow a second), Demonic Anchor (Chaos
-    // Strike 2 in Metamorphosis), Felblade Anchor (Felblade 3); Wide Recall (3 yards), Rending Recall (20% of the hit
-    // over 6 sec), Fel Rush Recall (100%), Nova Recall (Chaos Nova within 8 yards: 3 Charges, then the recall, its cut
-    // stunning 1 sec), Eye of the Glaive (a Charge every 0.2 sec); Hungering Glaive (5 Rage a Charge), Glaive Momentum
-    // (5 or more: 4 sec off Throw Glaive), Blurred Catch (5 or more: Blur for 4 sec, Chaos Strike 25% more while it
-    // lasts), Vengeful Catch (Vengeful Retreat recalls it in full), Barrage Glaive (Fel Barrage within 8 yards a Charge
-    // every 0.25 sec).
+    // first's, 30% of its recall), Searing Anchor (4% of attack power as Shadow a second), Dancing Anchor (Blade Dance
+    // 2 a dance), Barbed Anchor (buried with 2); Wide Recall (3 yards), Rending Recall (20% of the hit over 6 sec),
+    // Ricochet Recall (a bounce to the nearest enemy within 10 yards of the Anchored and back, 50% along each line),
+    // Shattering Recall (5 or more: its cut stuns 1 sec, the Anchored 2), Whetted Edge (4% crit chance a Charge);
+    // Hungering Glaive (5 Rage a Charge), Glaive Momentum (5 or more: 4 sec off Throw Glaive), Blurred Catch (5 or
+    // more: Blur for 4 sec, Chaos Strike 25% more while it lasts), Rebound Throw (5 or more: thrown again at the
+    // nearest enemy with 2 Charges, once every 15 sec), Glaive Frenzy (3% attack speed a Charge for 8 sec).
     constexpr float TWIN_SHARE = 0.3f, SEARING_AP = 0.04f, GLAIVE_WIDE_HALF_WIDTH = 3.0f, RENDING_RECALL_SHARE = 0.2f;
-    constexpr float GLAIVE_NEAR = 8.0f, BLURRED_MORE = 1.25f;
-    constexpr int32 RENDING_RECALL_MS = 6000, NOVA_STUN_MS = 1000, HUNGERING_RAGE = 50, MOMENTUM_SOONER_MS = 4000;
-    constexpr int32 GLAIVE_BLURRED_MS = 4000;
-    constexpr uint32 EYE_OF_THE_GLAIVE_MS = 200, BARRAGE_CHARGE_MS = 250, SEARING_EVERY_MS = 1000;
-    constexpr uint8 DEMONIC_CHARGES = 2, FELBLADE_CHARGES = 3, NOVA_CHARGES = 3;
+    constexpr float BLURRED_MORE = 1.25f, RICOCHET_RANGE = 10.0f, RICOCHET_SHARE = 0.5f, REBOUND_RANGE = 30.0f;
+    constexpr int32 RENDING_RECALL_MS = 6000, SHATTER_STUN_MS = 1000, SHATTER_ANCHORED_MS = 2000;
+    constexpr int32 HUNGERING_RAGE = 50, MOMENTUM_SOONER_MS = 4000, GLAIVE_BLURRED_MS = 4000, GLAIVE_FRENZY_MS = 8000;
+    constexpr int32 WHETTED_CRIT = 4, GLAIVE_FRENZY_HASTE = 3;
+    constexpr uint32 SEARING_EVERY_MS = 1000, REBOUND_EVERY_MS = 15000;
+    constexpr uint8 DANCING_CHARGES = 2, BARBED_CHARGES = 2, REBOUND_CHARGES = 2;
 
     // The Final Verdict's modifiers: slot (0 Zeal, 1 Verdict, 2 Sentence) x 5 + choice.
     enum VerdictModifier : uint8
@@ -4622,95 +4644,53 @@ namespace
             {
                 case MOD_WINTERS_RETURN: case MOD_WINTERS_REACH: return { { SPELL_FROST_STRIKE } };
                 case MOD_SHARPENED_WIND: return { { SPELL_ICY_TOUCH } };
-                case MOD_FROZEN_GROUND: return { { SPELL_CHAINS_OF_ICE } };
-                case MOD_HORN_OF_THE_NORTH: return { { SPELL_HORN_OF_WINTER } };
-                case MOD_DECAYING_ICE: return { { SPELL_DEATH_AND_DECAY } };
+                case MOD_RALLYING_GUST: return { { SPELL_FROST_STRIKE } };
                 default: break;
             }
         if (rune == RUNE_SCARLET_BENEDICTION)
             switch (modifier)
             {
-                case MOD_VERDANT_EMBRACE: return { { SPELL_BINDING_HEAL, SPELL_DIVINE_FAVOR } };
-                case MOD_HOLY_RESONANCE: return { { SPELL_HOLY_SHOCK }, { SPELL_BEACON_OF_LIGHT } };
-                case MOD_PRAYERFUL_ECHO: return { { SPELL_PRAYER_OF_MENDING } };
+                case MOD_ECHOING_SHOCK: return { { SPELL_HOLY_SHOCK } };
+                case MOD_SHIELDED_ECHO: return { { SPELL_POWER_WORD_SHIELD } };
+                case MOD_RENEWING_ECHO: return { { SPELL_RENEW } };
                 case MOD_REVERSION: return { { SPELL_RENEW } };
                 case MOD_SCARLET_BLOOM: return { { SPELL_RENEW } };
-                case MOD_LIFEBINDERS_VOW: return { { SPELL_BEACON_OF_LIGHT } };
-                case MOD_CIRCLE_OF_PETALS: return { { SPELL_CIRCLE_OF_HEALING } };
-                case MOD_DREAM_BREATH: return { { SPELL_PRAYER_OF_HEALING } };
                 case MOD_SPIRITBLOOM: return { { SPELL_GREATER_HEAL, SPELL_HOLY_LIGHT } };
                 default: break;
             }
         if (rune == RUNE_EVERGROVE)
             switch (modifier)
             {
-                case MOD_GROVE_NOURISHING: return { { SPELL_NOURISH } };
-                case MOD_GROVE_THORNED: return { { SPELL_THORNS } };
-                case MOD_GROVE_WILD_SEEDING: case MOD_GROVE_WILD_BLOOM: return { { SPELL_WILD_GROWTH } };
-                case MOD_GROVE_LIFEBOUND: return { { SPELL_LIFEBLOOM } };
-                case MOD_GROVE_TRANQUIL: return { { SPELL_TRANQUILITY } };
+                case MOD_GROVE_SWIFT_SEEDING: case MOD_GROVE_BLOOMING_GROUND:
                 case MOD_GROVE_QUICKENING: case MOD_GROVE_VERDANT_SWIFTMEND: case MOD_GROVE_OVERGROWTH:
                     return { { SPELL_SWIFTMEND } };
-                case MOD_GROVE_INNERVATING: return { { SPELL_INNERVATE } };
-                default: break;
-            }
-        if (rune == RUNE_IRON_RECKONING)
-            switch (modifier)
-            {
-                case MOD_IRON_SHOCKWAVE: return { { SPELL_SHOCKWAVE } };
-                case MOD_IRON_CONCUSSIVE: return { { SPELL_CONCUSSION_BLOW } };
-                case MOD_IRON_RETALIATION: return { { SPELL_REVENGE } };
-                case MOD_IRON_SHAKING_GROUND: return { { SPELL_THUNDER_CLAP } };
-                case MOD_IRON_SUNDERING_FORCE: return { { SPELL_DEVASTATE } };
-                case MOD_IRON_VENGEFUL_DEVASTATION: return { { SPELL_DEVASTATE }, { SPELL_REVENGE } };
-                case MOD_IRON_RENDING_IMPACT: return { { SPELL_REND } };
-                case MOD_IRON_LAST_BASTION: return { { SPELL_REVENGE } };
-                case MOD_IRON_WALL_OF_IRON: return { { SPELL_SHIELD_WALL } };
                 default: break;
             }
         if (rune == RUNE_CRIMSON_TEMPO)
             switch (modifier)
             {
                 case MOD_TEMPO_RENDING: return { { SPELL_REND } };
-                case MOD_TEMPO_SWEEPING: return { { SPELL_SWEEPING_STRIKES } };
                 case MOD_TEMPO_EXECUTIONERS: return { { SPELL_EXECUTE } };
-                case MOD_TEMPO_BLADESTORM: return { { SPELL_BLADESTORM } };
                 case MOD_TEMPO_OVERPOWERING: return { { SPELL_OVERPOWER } };
-                case MOD_TEMPO_ENRAGED: return { { SPELL_DEATH_WISH } };
                 case MOD_TEMPO_VICTORIOUS: return { { SPELL_VICTORY_RUSH } };
                 default: return {};
             }
         if (rune == RUNE_FESTERING_HOST)
             switch (modifier)
             {
-                case MOD_HOST_HORDE: return { { SPELL_SCOURGE_STRIKE, SPELL_BLOOD_STRIKE } };
-                case MOD_HOST_BONE: return { { SPELL_BONE_SHIELD } };
-                case MOD_HOST_ENDLESS_FRENZY: case MOD_HOST_FRENZIED_FEAST: return { { SPELL_GHOUL_FRENZY } };
-                case MOD_HOST_GRAND_ARMY: return { { SPELL_ARMY_OF_THE_DEAD } };
-                case MOD_HOST_RESTLESS_LEGION: return { { SPELL_ARMY_OF_THE_DEAD } };
+                case MOD_HOST_HORDE: return { { SPELL_SCOURGE_STRIKE } };
                 default: return {};
             }
         if (rune == RUNE_RETURNING_GLAIVE)
             switch (modifier)
             {
-                case MOD_GLAIVE_DEMONIC: return { { SPELL_METAMORPHOSIS_DH } };
-                case MOD_GLAIVE_FELBLADE: return { { SPELL_FELBLADE } };
-                case MOD_GLAIVE_FEL_RUSH: return { { SPELL_FEL_RUSH } };
-                case MOD_GLAIVE_NOVA: return { { SPELL_CHAOS_NOVA } };
-                case MOD_GLAIVE_EYE: return { { SPELL_EYE_BEAM } };
                 case MOD_GLAIVE_BLURRED: return { { SPELL_BLUR } };
-                case MOD_GLAIVE_VENGEFUL: return { { SPELL_VENGEFUL_RETREAT } };
-                case MOD_GLAIVE_BARRAGE: return { { SPELL_FEL_BARRAGE } };
                 default: return {};
             }
         if (rune == RUNE_CONDEMNED)
             switch (modifier)
             {
                 case MOD_CONDEMNED_MEASURED: return { { SPELL_SLAM } };
-                case MOD_CONDEMNED_CRUEL: return { { SPELL_HEROIC_STRIKE, SPELL_CLEAVE } };
-                case MOD_CONDEMNED_STEEL: return { { SPELL_BLADESTORM } };
-                case MOD_CONDEMNED_BERSERKER: return { { SPELL_BERSERKER_RAGE } };
-                case MOD_CONDEMNED_WRATHFUL: return { { SPELL_DEATH_WISH } };
                 default: return {};
             }
         if (rune == RUNE_FINAL_VERDICT)
@@ -4865,23 +4845,14 @@ namespace
         if (rune == RUNE_TRUESHOT)
             switch (modifier)
             {
-                case MOD_ARCANE_ARROW: case MOD_ARCANE_INFUSION: return { { SPELL_SILENCING_SHOT } };
-                case MOD_MARKED_WEAKNESS: return { { SPELL_HUNTERS_MARK } };
-                case MOD_VENOM_ARROW: return { { SPELL_SERPENT_STING } };
-                case MOD_SNAP_SHOT: case MOD_FOLLOW_UP_SHOT: return { { SPELL_ARCANE_SHOT } };
+                case MOD_SNAP_SHOT: case MOD_FOLLOW_UP_SHOT: case MOD_MARKED_WEAKNESS: return { { SPELL_ARCANE_SHOT } };
                 case MOD_STEADY_RECOVERY: case MOD_RAPID_RELOAD: return { { SPELL_STEADY_SHOT } };
                 default: break;
             }
         if (rune == RUNE_COILED_SERPENT)
             switch (modifier)
             {
-                case MOD_COILED_SCORPID_VENOM: return { { SPELL_COILED_SCORPID_STING } };
-                case MOD_COILED_VIPER_COIL: return { { SPELL_COILED_VIPER_STING } };
-                case MOD_COILED_AIMED_FANG: return { { SPELL_AIMED_SHOT } };
-                case MOD_COILED_SILENT_FANG: return { { SPELL_SILENCING_SHOT } };
-                // Trueshot takes Rapid Fire's place: with that rune bound the option reads Trueshot.
-                case MOD_COILED_RAPID_VENOM: return { { SPELL_RAPID_FIRE, SPELL_TRUESHOT } };
-                case MOD_COILED_BLACK_VENOM: return { { SPELL_COILED_BLACK_ARROW } };
+                case MOD_COILED_VENOM_SPLASH: return { { SPELL_ARCANE_SHOT } };
                 default: break;
             }
         if (rune == RUNE_SHATTERED_SUN)
@@ -5208,30 +5179,39 @@ namespace
         };
         std::vector<RiftState> Rifts;
         // Howling North: Howling Blast's marking (its cast, the enemies it marked), the gale's timer, the storm's
-        // windows (Winter's Mending, Northern Endurance), the frozen field (game ms).
-        uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, HeraldUntil = 0, HeraldAt = 0;
+        // windows (Winter's Mending, Northern Endurance), the frozen field (game ms); the latest mark laid (Howling
+        // Blast's or Frozen Ground's), Deepening Cold's seconds marked an enemy.
+        uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, HeraldUntil = 0, HeraldAt = 0, NorthMarkedAt = 0;
+        std::unordered_map<ObjectGuid, uint8> NorthDeepening;
         bool NorthFreeBlast = false;
         Spell const* HeraldSpell = nullptr;    // the cast Winter's Herald went to (all its hits)
         Position NorthFieldAt;
         uint32 NorthFieldMap = 0, NorthFieldUntil = 0, NorthFieldTimer = 0;
-        // Trueshot: the loaded arrows (each its Aim boost), the Aimed Shot landing's boost, Silencing Shot's charge
-        // (game ms), Exposed Target's and Steady Recovery's shots left, Follow-Up Shot's Aim to give.
+        // Trueshot: the loaded arrows (each its Aim boost), the Aimed Shot landing's boost, the charged volley's
+        // window (game ms), Exposed Target's and Steady Recovery's shots left, Follow-Up Shot's Aim and Exposed
+        // Target's arrow to give, Overflowing Aim's last arrow.
         ObjectGuid ExposedTarget;
         std::vector<float> Arrows;
         float AimedBoost = 1.0f;
-        uint32 ArcaneChargeUntil = 0, FollowUpUntil = 0, SteadyRecoveryUntil = 0;
+        uint32 ArcaneChargeUntil = 0, FollowUpUntil = 0, SteadyRecoveryUntil = 0, OverflowAt = 0;
         uint8 ExposedShots = 0, SteadyRecoveryShots = 0;
-        bool FollowUpAim = false;
+        bool FollowUpAim = false, ExposedArrow = false;
         // The Coiled Serpent: the enemies the Hero's Venom is on, each with the part of a Venom built towards the
-        // next; Coiled Strike's enemies; Serpent's Mercy's last Kill Shot above 20%, Rapid Venom's Trueshot window
+        // next; those whose Venom lingers without a sting (Lingering Toxin); each enemy's last bite; Serpent's
+        // Patience's enemy and its start, Venom Surge's and Rearming Fang's windows, Coiled Strike's last free bite
         // (game ms); the Venom watch's timer.
         std::map<ObjectGuid, float> Venom;
-        std::set<ObjectGuid> CoiledStruck;
-        uint32 MercyAt = 0, RapidVenomUntil = 0, VenomTimer = 0;
+        std::set<ObjectGuid> VenomLingering;
+        std::map<ObjectGuid, uint32> BittenAt;
+        ObjectGuid PatienceTarget;
+        uint32 PatienceAt = 0, SurgeUntil = 0, RearmUntil = 0, CoiledStrikeAt = 0, VenomTimer = 0;
         // Scarlet Benediction: the allies the Hero's Echoes are on (oldest first); Temporal Anomaly's bubbles (each
         // its end, its touch's timer, the allies it touched and whether it Echoed one yet; game ms); Echo Chamber's
-        // last kept Echo (game ms).
+        // last kept Echo (game ms); the Echoes Power Word: Shield placed (Shielded Echo); Echoing Shock's and
+        // Drifting Petals' last (game ms).
         std::deque<ObjectGuid> Echoes;
+        std::set<ObjectGuid> ShieldEchoes;
+        uint32 EchoingShockAt = 0, DriftAt = 0;
         struct Anomaly
         {
             ObjectGuid Bubble;
@@ -5241,22 +5221,41 @@ namespace
         };
         std::vector<Anomaly> Anomalies;
         uint32 EchoChamberAt = 0;
-        // The Evergrove: Tranquil Grove's last growth and Grove Shelter's last shield on each ally (game ms).
-        std::map<ObjectGuid, uint32> TranquilAt, GroveShelterAt;
-        // Iron Reckoning: the bulwark's window and what it holds (game ms).
-        uint32 IronUntil = 0, IronMendAt = 0;
-        float IronAbsorbed = 0.0f, IronSlamHit = 0.0f;
+        // The Evergrove: Grove Shelter's last shield on each ally (game ms); the extra Rejuvenations out (each its
+        // ally and spell, when it runs out and whether it drifted already: Seed Drift); Blooming Ground's patches;
+        // Verdant Surge (armed until, its last; game ms); the watch's timer.
+        std::map<ObjectGuid, uint32> GroveShelterAt;
+        struct GroveSeed
+        {
+            uint32 Until = 0;
+            bool Drifted = false;
+        };
+        std::map<std::pair<ObjectGuid, uint32>, GroveSeed> GroveSeeds;
+        struct GroveBloom
+        {
+            Position Spot;
+            uint32 Until = 0, Next = 0;
+        };
+        std::vector<GroveBloom> GroveBlooms;
+        uint32 VerdantSurgeUntil = 0, VerdantSurgeAt = 0, GroveTimer = 0;
+        // Iron Reckoning: the bulwark's window and what it holds (game ms); the attacks blocked in it before the
+        // impact, its Shield Slams, the last block that cut Shield Block's cooldown; what it had absorbed at the
+        // impact (Echoing Slam); Aftershock's cracked ground (until, its next second, its damage).
+        uint32 IronUntil = 0, IronMendAt = 0, IronBlockSoonerAt = 0;
+        uint32 IronAftershockUntil = 0, IronAftershockNext = 0;
+        float IronAbsorbed = 0.0f, IronSlamHit = 0.0f, IronAbsorbedAtImpact = 0.0f, IronAftershockDamage = 0.0f;
         ObjectGuid IronSlamTarget;
-        bool IronReleased = false, IronShockwave = false, IronRevenge = false, IronCircle = false;
-        bool IronDevastate = false, IronConcussive = false, IronVengeful = false;
+        uint8 IronBlocks = 0, IronSlams = 0;
+        bool IronReleased = false;
 
         // The Crimson Tempo: the Tempo's end and its last ability (a first rank), what it has had (game ms).
-        uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0, TempoCheck = 0, BladeFinaleUntil = 0;
-        uint8 BladeFinaleBeats = 0;
+        uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0, AccelerandoUntil = 0;
         bool TempoOverpowered = false, TempoWhirled = false;
-        // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence).
+        // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence); its Rend's ticks; Bloodsworn
+        // Oath's last; Wrathful Oath's end (game ms).
         ObjectGuid CondemnedTarget;
-        uint8 SentenceWounds = 0;
+        uint8 SentenceWounds = 0, CondemnedRendTicks = 0;
+        uint32 CondemnedOathAt = 0, CondemnedWrathUntil = 0;
         // The Venomweaver: Poison Bomb's cloud (where, its map, its end in game ms (0: none), its second's timer, the
         // seconds it has struck).
         Position PoisonBombAt;
@@ -5299,28 +5298,22 @@ namespace
         {
             ObjectGuid Body, Enemy;
             uint32 Until = 0, SwingAt = 0;
+            bool Brute = false;                     // Ghoul Brute
         };
         std::vector<Husk> Husks;
-        // The Army's Liches and Gargoyles (each striking its own beat), the Army's end, the volley's diseases still
-        // to land; a feast's damage (more) until its window ends; the frenzy's end.
-        struct Servant
-        {
-            ObjectGuid Body;
-            bool Lich = false;
-            uint32 StrikeAt = 0;
-        };
-        std::vector<Servant> Servants;
+        // A full feast's volley (its diseases still to land, until its window ends); a feast's damage (more) until
+        // its window ends; the frenzy's end and its last start; the Ghouls raised (Ghoul Brute's count).
         std::deque<uint32> HostVolley;
-        uint32 HostArmyUntil = 0, HostFrenzyUntil = 0, HostCoilUntil = 0, HostBoilUntil = 0;
+        uint32 HostVolleyUntil = 0, HostFrenzyUntil = 0, HostFrenzyAt = 0, HostCoilUntil = 0, HostBoilUntil = 0;
         float HostCoilMore = 1.0f, HostBoilMore = 1.0f, HostCoilFlat = 0.0f;
-        uint32 HostBoneAt = 0, HostHasteUntil = 0;
-        uint8 HostBoneCharges = 0, HostTicks = 0;
+        uint32 HostHasteUntil = 0, HostRaised = 0;
+        uint8 HostTicks = 0;
         // The Returning Glaive: the enemy holding it (and Twin Glaives' second), its Charges, where it lies.
         ObjectGuid GlaiveTarget, GlaiveTwin;
         Position GlaiveAt;
         uint8 GlaiveCharges = 0;
         bool GlaiveRecalling = false;
-        uint32 GlaiveEyeAt = 0, GlaiveDanceAt = 0, GlaiveBarrageAt = 0, GlaiveSearAt = 0, GlaiveBlurUntil = 0;
+        uint32 GlaiveDanceAt = 0, GlaiveSearAt = 0, GlaiveBlurUntil = 0, GlaiveReboundAt = 0;
         // The Final Verdict: Storm Verdict's enemies the Hero's Divine Storm hit (game ms); Hammer's Sentence's
         // enemy and its end (game ms).
         std::unordered_map<ObjectGuid, uint32> VerdictStormed;
@@ -8941,7 +8934,7 @@ namespace
     std::vector<Unit*> NorthMarked(Player* player)
     {
         std::vector<Unit*> marked;
-        uint32 at = StateOf(player).NorthwindAt;
+        uint32 at = StateOf(player).NorthMarkedAt;
         if (!at || Now() - at > uint32(NORTHWIND_MS))
             return marked;
         for (Unit* enemy : EnemiesAround(player, player, NORTHWIND_RANGE))
@@ -8969,33 +8962,39 @@ namespace
         aura->RefreshDuration();
     }
 
-    // The Hero's own Death and Decay on the ground, if any (Decaying Ice).
-    DynamicObject* NorthDecay(Player* player)
+    // A Northwind mark laid on the enemy (Howling Blast's, Frozen Ground's, Rallying Gust's renewal): 18 sec.
+    void NorthMark(Player* player, Unit* enemy)
     {
-        for (uint32 id = SPELL_DEATH_AND_DECAY; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (DynamicObject* ground = player->GetDynObject(id))
-                return ground;
-        return nullptr;
+        Lasting(player, enemy, SPELL_NORTHWIND, NORTHWIND_MS);
+        StateOf(player).NorthMarkedAt = Now();
     }
 
-    // The gale's second: ice and wind on every marked enemy (Gale Force's 8% a stack; Glacial Edge, Decaying Ice),
-    // Rime Shards chipped off into a neighbour.
+    // The gale's second: ice and wind on every marked enemy (Gale Force's 8% a stack; Glacial Edge; Deepening Cold,
+    // 4% more for each second the enemy has stayed marked), Rime Shards chipped off into a neighbour.
     void NorthGale(Player* player)
     {
+        State& state = StateOf(player);
         std::vector<Unit*> marked = NorthMarked(player);
+        bool deepening = HasNorthMarker(player, MOD_DEEPENING_COLD);
+        if (!deepening || marked.empty())
+            state.NorthDeepening.clear();
         if (marked.empty())
             return;
-        ObjectGuid me = player->GetGUID();
         float tick = NorthPower(player) * GALE_AP * (1.0f + GALE_STACK * GaleForce(player));
         if (HasNorthMarker(player, MOD_GLACIAL_EDGE))
             tick *= GLACIAL_EDGE;
-        DynamicObject* decay = HasNorthMarker(player, MOD_DECAYING_ICE) ? NorthDecay(player) : nullptr;
         bool shards = HasNorthMarker(player, MOD_RIME_SHARDS);
+        std::unordered_map<ObjectGuid, uint8> held;
         for (Unit* enemy : marked)
         {
             float amount = tick;
-            if (decay && enemy->GetExactDist2d(decay) <= decay->GetRadius())
-                amount *= DECAYING_ICE;
+            if (deepening)
+            {
+                auto seconds = state.NorthDeepening.find(enemy->GetGUID());
+                uint8 markedFor = seconds != state.NorthDeepening.end() ? seconds->second : 0;
+                amount *= 1.0f + DEEPENING_COLD_STEP * float(markedFor);
+                held[enemy->GetGUID()] = std::min<uint8>(DEEPENING_COLD_MOST, markedFor + 1);
+            }
             Unit* neighbour = nullptr;
             if (shards)
                 for (Unit* other : EnemiesAround(player, enemy, RIME_SHARD_RANGE))
@@ -9008,6 +9007,8 @@ namespace
             if (neighbour && neighbour->IsAlive())
                 Strike(player, neighbour, SPELL_RIME_SHARDS, amount * RIME_SHARD_SHARE);
         }
+        if (deepening)
+            state.NorthDeepening = std::move(held);    // an enemy no longer marked starts over
     }
 
     bool ResetCooldown(Player* player, uint32 firstRank, uint32 replacement);
@@ -9095,7 +9096,7 @@ namespace
                 Strike(player, enemy, SPELL_RIMEBLADE, blade * RIMEBLADE_PIERCE);
     }
 
-    // Chains of Ice on a mark: the ground under it frozen (one field at a time).
+    // A marked enemy fallen: the ground where it fell frozen (one field at a time).
     void NorthFreeze(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -9109,9 +9110,9 @@ namespace
     }
 
     // Howling North's abilities (the Hero's own): Howling Blast marks, gives back its Unholy rune (Relentless North:
-    // both, once) and whips the gale a stack an enemy; on a marked enemy Frost Strike whips it with the wind behind it,
-    // Icy Touch whips it, Obliterate passes the sentence (the storm, every stack spent) and Chains of Ice freezes the
-    // ground.
+    // both, once) and whips the gale a stack an enemy (Rallying Gust: every mark renewed, and at 3 hit the next Frost
+    // Strike free); on a marked enemy Frost Strike whips it with the wind behind it, Icy Touch whips it and Obliterate
+    // passes the sentence (the storm, every stack spent).
     void NorthHit(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -9119,8 +9120,12 @@ namespace
         {
             if (!Ready(state.NorthwindAt, NORTHWIND_WINDOW_MS) && state.NorthMarks >= NORTHWIND_TARGETS)
                 return;
+            bool rallying = HasNorthMarker(player, MOD_RALLYING_GUST);
             if (Ready(state.NorthwindAt, NORTHWIND_WINDOW_MS))
             {
+                if (rallying)
+                    for (Unit* enemy : NorthMarked(player))
+                        NorthMark(player, enemy);
                 state.NorthwindAt = Now();
                 state.NorthMarks = 0;
                 NorthRuneBack(player, RUNE_UNHOLY);
@@ -9131,9 +9136,11 @@ namespace
                 }
             }
             ++state.NorthMarks;
-            Lasting(player, target, SPELL_NORTHWIND, NORTHWIND_MS);
+            NorthMark(player, target);
             if (state.NorthMarks <= NORTH_BLAST_WHIP_MOST)
                 NorthWhip(player, 1);
+            if (rallying && state.NorthMarks == RALLYING_GUST_HITS)
+                Lasting(player, player, SPELL_RALLYING_GUST, RALLYING_GUST_MS);
             return;
         }
         if (!Northwind(player, target))
@@ -9155,26 +9162,24 @@ namespace
             case SPELL_ICY_TOUCH:
                 NorthWhip(player, HasNorthMarker(player, MOD_SHARPENED_WIND) ? SHARPENED_WHIP : NORTH_ICY_WHIP);
                 break;
-            case SPELL_CHAINS_OF_ICE:
-                NorthFreeze(player, target);
-                break;
             default:
                 break;
         }
     }
 
-    // Horn of Winter with Horn of the North: a gust through the gale on every marked enemy, and 2 stacks.
-    void NorthHorn(Player* player)
+    // A unit dealt its death: if the Northwind of a Howling North Hero marks it, the ground where it falls freezes.
+    void NorthFallen(Unit* victim)
     {
-        if (!HasNorthMarker(player, MOD_HORN_OF_THE_NORTH))
+        if (!victim)
             return;
-        std::vector<Unit*> marked = NorthMarked(player);
-        if (marked.empty())
-            return;
-        float gust = NorthPower(player) * HORN_OF_THE_NORTH_AP;
-        for (Unit* enemy : marked)
-            Strike(player, enemy, SPELL_HORN_OF_THE_NORTH, gust);
-        NorthWhip(player, HORN_WHIP);
+        std::vector<Player*> heroes;
+        auto range = victim->GetOwnedAuras().equal_range(SPELL_NORTHWIND);
+        for (auto it = range.first; it != range.second; ++it)
+            if (Player* hero = ObjectAccessor::FindPlayer(it->second->GetCasterGUID()))
+                heroes.push_back(hero);
+        for (Player* hero : heroes)
+            if (hero->IsInMap(victim) && hero->HasAura(SPELL_RUNE_HOWLING_NORTH))
+                NorthFreeze(hero, victim);
     }
 
     // Winter's Herald: the first Howling Blast, Icy Touch or Frost Strike within 10 sec of the storm deals 100% more
@@ -9197,7 +9202,7 @@ namespace
         return damage * WINTERS_HERALD_MORE;
     }
 
-    // The gale's seconds; the frozen ground's ticks (Frozen Ground: 50% more, and its slow).
+    // The gale's seconds; the frozen ground's ticks (Frozen Ground: 50% more, its slow, and its mark).
     void NorthTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -9221,13 +9226,15 @@ namespace
             return;
         state.NorthFieldTimer = 0;
         bool frozen = HasNorthMarker(player, MOD_FROZEN_GROUND);
-        float tick = std::max(RunePower(player, SPELL_SCHOOL_MASK_FROST, 0), NorthPower(player)) * NORTH_FIELD_POWER
-            * (frozen ? FROZEN_GROUND_MORE : 1.0f);
+        float tick = NorthPower(player) * NORTH_FIELD_POWER * (frozen ? FROZEN_GROUND_MORE : 1.0f);
         for (Unit* enemy : EnemiesIn(player, Circle(state.NorthFieldAt, NORTH_FIELD_RADIUS), NORTH_FIELD_TARGETS))
         {
             Strike(player, enemy, SPELL_NORTH_FIELD_TICK, tick);
             if (frozen && enemy->IsAlive())
+            {
                 Lasting(player, enemy, SPELL_FROZEN_GROUND, 2000);
+                NorthMark(player, enemy);
+            }
         }
     }
 
@@ -9245,11 +9252,21 @@ namespace
         return aim ? aim->GetStackAmount() : 0;
     }
 
-    // n more Aim (5 at most; Focused Aim 8), 20 sec from now.
+    void LoadArrow(Player* player, float boost);
+
+    // n more Aim (5 at most; Focused Aim 8), 20 sec from now. Overflowing Aim: Aim past the limit loads an arrow of
+    // strength 1 instead, once every 2 sec.
     void GiveAim(Player* player, uint8 n)
     {
         uint8 most = HasTrueshotMarker(player, MOD_FOCUSED_AIM) ? FOCUSED_AIM_MOST : AIM_MOST;
         uint8 held = AimOf(player);
+        State& state = StateOf(player);
+        if (held + n > most && HasTrueshotMarker(player, MOD_OVERFLOWING_AIM)
+            && Ready(state.OverflowAt, OVERFLOWING_AIM_MS))
+        {
+            state.OverflowAt = Now();
+            LoadArrow(player, 1.0f);
+        }
         Aura* aim = player->GetAura(SPELL_AIM);
         if (!aim && !(aim = player->AddAura(SPELL_AIM, player)))
             return;
@@ -9309,7 +9326,8 @@ namespace
 
     // A volley's arrow (the index-th) at the enemy: 50% of the ranged weapon's damage (ranged attack power in it)
     // plus 35% of ranged attack power, times its Aim boost, raised as Aimed Shot is (the Hero's damage bonuses,
-    // Aimed Shot's talents); Perfect Shot, Executioner; Deadeye's crit, worn for the arrow's cast only; Venom Arrow.
+    // Aimed Shot's talents); Perfect Shot, Executioner; Deadeye's crit, worn for the arrow's cast only; Splintering
+    // Arrow (its crit rolled here and worn the same way, so a critical arrow splinters into up to 2 others near).
     void LooseArrow(Player* player, ObjectGuid victim, float boost, std::size_t index)
     {
         Unit* target = ObjectAccessor::GetUnit(*player, victim);
@@ -9323,24 +9341,33 @@ namespace
             arrow *= PERFECT_SHOT;
         if (HasTrueshotMarker(player, MOD_TRUESHOT_EXECUTIONER) && target->HealthBelowPct(EXECUTIONER_BELOW_PCT))
             arrow *= EXECUTIONER_MORE;
-        bool deadeye = index && HasTrueshotMarker(player, MOD_DEADEYE);
-        if (deadeye)
-        {
-            int32 crit = int32(DEADEYE_STEP * float(index));
+        int32 crit = index && HasTrueshotMarker(player, MOD_DEADEYE) ? int32(DEADEYE_STEP * float(index)) : 0;
+        bool splinter = HasTrueshotMarker(player, MOD_SPLINTERING_ARROW), crits = false;
+        if (splinter)
+            if (SpellInfo const* shot = sSpellMgr->GetSpellInfo(SPELL_TRUESHOT_SHOT))
+            {
+                float done = player->SpellDoneCritChance(target, shot, shot->GetSchoolMask(), RANGED_ATTACK, false);
+                crits = roll_chance_f(target->SpellTakenCritChance(player, shot, shot->GetSchoolMask(),
+                    done + float(crit), RANGED_ATTACK, false));
+                crit = crits ? 1000 : -1000;     // the roll made here: the arrow lands as it fell
+            }
+        if (crit)
             player->CastCustomSpell(player, SPELL_DEADEYE, &crit, nullptr, nullptr, true);
-        }
         player->SetFacingToObject(target);
+        std::vector<Unit*> splintered;
+        if (crits)
+            for (Unit* enemy : EnemiesAround(player, target, SPLINTER_RANGE))
+                if (enemy != target && splintered.size() < SPLINTER_TARGETS)
+                    splintered.push_back(enemy);
         Strike(player, target, SPELL_TRUESHOT_SHOT, arrow);
-        if (deadeye)
+        if (crit)
             player->RemoveAurasDueToSpell(SPELL_DEADEYE);
-        if (HasTrueshotMarker(player, MOD_VENOM_ARROW) && target->IsAlive()
-            && target->GetAuraOfRankedSpell(SPELL_SERPENT_STING, player->GetGUID()))
-            Strike(player, target, SPELL_VENOM_ARROW,
-                rap * VENOM_ARROW_RAP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
+        for (Unit* enemy : splintered)
+            Strike(player, enemy, SPELL_SPLINTERING_ARROW, arrow * ARROW_CRIT * SPLINTER_SHARE);
     }
 
     // Trueshot: every loaded arrow at its target, 0.2 sec apart (none loaded: one at no boost). Then Exposed Target
-    // on their marked target, Silencing Shot's payload, the recovery.
+    // on it, the charged volley's payload, the recovery.
     void ReleaseTrueshot(Player* player, Unit* target)
     {
         if (!target)
@@ -9359,13 +9386,9 @@ namespace
             player->m_Events.AddEventAtOffset([player, victim, boost, i]() { LooseArrow(player, victim, boost, i); },
                 Milliseconds(i * ARROW_SPACING_MS));
         }
-        ObjectGuid me = player->GetGUID();
-        if (target->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-        {
-            state.ExposedTarget = victim;
-            state.ExposedShots = HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? WEAKNESS_SHOTS : 1;
-            Lasting(player, target, SPELL_EXPOSED_TARGET, TRUESHOT_EXPOSED_MS);
-        }
+        state.ExposedTarget = victim;
+        state.ExposedShots = HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? WEAKNESS_SHOTS : 1;
+        Lasting(player, target, SPELL_EXPOSED_TARGET, TRUESHOT_EXPOSED_MS);
         if (state.ArcaneChargeUntil && Now() < state.ArcaneChargeUntil)
             Strike(player, target, SPELL_ARCANE_PAYLOAD, player->GetTotalAttackPowerValue(RANGED_ATTACK)
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE)
@@ -9386,9 +9409,10 @@ namespace
         }
     }
 
-    // Aimed Shot's, Arcane Shot's or Chimera Shot's damage. Aimed Shot spends the Aim: 15% more for each (Steady Hand
-    // 25%), the strength of the arrow it loads as it lands (TrueshotLoad). Exposed Target (one shot 20% more; Marked
-    // Weakness two 60%), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more, and 2 more Aim from it).
+    // Aimed Shot's or Arcane Shot's damage. Aimed Shot spends the Aim: 15% more for each (Steady Hand 25%), the
+    // strength of the arrow it loads as it lands (TrueshotLoad); spending 5, it charges the next volley. Exposed
+    // Target (one Arcane Shot 20% more and an arrow more; Marked Weakness two, 60%), Follow-Up Shot (the next Arcane
+    // Shot within 6 sec 35% more, and 2 more Aim from it).
     float TrueshotDamage(Player* player, Unit* target, uint32 firstRank, float damage, bool triggered)
     {
         State& state = StateOf(player);
@@ -9400,14 +9424,17 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_AIM);
             state.AimedBoost = 1.0f
                 + (HasTrueshotMarker(player, MOD_STEADY_HAND) ? STEADY_HAND_MORE : AIM_MORE) * float(aim);
+            if (aim >= CHARGING_AIM)
+                state.ArcaneChargeUntil = Now() + TRUESHOT_CHARGE_MS;
             return damage * state.AimedBoost;
         }
-        if (firstRank != SPELL_ARCANE_SHOT && firstRank != SPELL_CHIMERA_SHOT)
+        if (firstRank != SPELL_ARCANE_SHOT)
             return damage;
         if (state.ExposedTarget == target->GetGUID() && state.ExposedShots
             && target->GetAura(SPELL_EXPOSED_TARGET, player->GetGUID()))
         {
             damage *= HasTrueshotMarker(player, MOD_MARKED_WEAKNESS) ? MARKED_WEAKNESS : EXPOSED_MORE;
+            state.ExposedArrow = true;
             if (!--state.ExposedShots)
             {
                 target->RemoveAurasDueToSpell(SPELL_EXPOSED_TARGET, player->GetGUID());
@@ -9434,18 +9461,9 @@ namespace
         state.AimedBoost = 1.0f;
     }
 
-    // Silencing Shot: the next volley's payload (Arcane Infusion: 3 Aim too).
-    void TrueshotCharge(Player* player, uint32 firstRank)
-    {
-        if (firstRank != SPELL_SILENCING_SHOT)
-            return;
-        StateOf(player).ArcaneChargeUntil = Now() + TRUESHOT_CHARGE_MS;
-        if (HasTrueshotMarker(player, MOD_ARCANE_INFUSION))
-            GiveAim(player, ARCANE_INFUSION_AIM);
-    }
-
-    // Steady Shot's or Arcane Shot's hit: its Aim (Follow-Up Shot's 2 more) and its arrows (Arcane Shot 3, a critical
-    // Steady Shot 2; loaded before its Aim, so Snap Shot's strength is the Aim held before the shot). Steady Shot's
+    // Steady Shot's or Arcane Shot's hit: its Aim (Follow-Up Shot's 2 more) and its arrows (Arcane Shot 3, one more
+    // on Exposed Target, a critical Steady Shot 2; loaded before its Aim, so Snap Shot's strength is the Aim held
+    // before the shot). Steady Shot's
     // also 1 sec off Aimed Shot's cooldown (Rapid Reload, Steady Recovery's two: 2 sec).
     void TrueshotAimShot(Player* player, uint32 firstRank, bool crit)
     {
@@ -9456,7 +9474,8 @@ namespace
             if (state.FollowUpAim)
                 aim += FOLLOW_UP_AIM;
             state.FollowUpAim = false;
-            LoadQuickArrows(player, ARCANE_ARROWS);
+            LoadQuickArrows(player, ARCANE_ARROWS + (state.ExposedArrow ? EXPOSED_ARROWS : 0));
+            state.ExposedArrow = false;
             GiveAim(player, aim);
             return;
         }
@@ -9510,7 +9529,7 @@ namespace
         return enemy ? enemy->GetAuraOfRankedSpell(SPELL_SERPENT_STING, player->GetGUID()) : nullptr;
     }
 
-    // The most Venom an enemy holds (Deep Coil 15).
+    // The most Venom an enemy holds (Deep Coil 12).
     uint8 VenomMost(Player* player)
     {
         return HasCoiledMarker(player, MOD_COILED_DEEP_COIL) ? DEEP_COIL_MOST : COILED_VENOM_MOST;
@@ -9519,6 +9538,14 @@ namespace
     uint8 VenomOf(Player* player, Unit* enemy)
     {
         return StacksOf(player, enemy, SPELL_SERPENT_VENOM);
+    }
+
+    // Chimera Shot ready again (every rank the Hero knows).
+    void ReadyChimera(Player* player)
+    {
+        for (uint32 id = SPELL_CHIMERA_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (player->HasSpell(id))
+                player->RemoveSpellCooldown(id, true);
     }
 
     // Venom's time: the sting's and a moment more (the watch takes it once the sting is gone).
@@ -9544,20 +9571,24 @@ namespace
         {
             enemy->RemoveAurasDueToSpell(SPELL_SERPENT_VENOM, player->GetGUID());
             state.Venom.erase(enemy->GetGUID());
+            state.VenomLingering.erase(enemy->GetGUID());
             return;
         }
         if (Aura* venom = SetStacks(player, enemy, SPELL_SERPENT_VENOM, count, 0, 0))
             FollowSting(venom, sting);
         state.Venom.emplace(enemy->GetGUID(), 0.0f);
+        state.VenomLingering.erase(enemy->GetGUID());
     }
 
     // Venom on an enemy the Hero's Serpent Sting is on (amount: what is not a whole Venom yet is kept towards the
-    // next).
+    // next). Serpent's Patience as it reaches 10: the next Chimera Shot on it within 10 sec ready at once and 25%
+    // harder, once every 20 sec.
     void AddVenom(Player* player, Unit* enemy, float amount)
     {
         if (amount <= 0.0f || !Valid(player, enemy) || !CoiledSting(player, enemy))
             return;
-        float& part = StateOf(player).Venom[enemy->GetGUID()];
+        State& state = StateOf(player);
+        float& part = state.Venom[enemy->GetGUID()];
         float total = part + amount;
         uint32 whole = uint32(total);
         part = total - float(whole);
@@ -9565,47 +9596,53 @@ namespace
             return;
         uint8 held = VenomOf(player, enemy);
         SetVenom(player, enemy, uint8(std::min<uint32>(held + whole, VenomMost(player))));
-        Trace(player, Acore::StringFormat("Venom {} -> {}", held, VenomOf(player, enemy)));
+        uint8 now = VenomOf(player, enemy);
+        Trace(player, Acore::StringFormat("Venom {} -> {}", held, now));
+        if (held < PATIENCE_AT && now >= PATIENCE_AT && HasCoiledMarker(player, MOD_COILED_SERPENTS_PATIENCE)
+            && Ready(state.PatienceAt, PATIENCE_MS))
+        {
+            state.PatienceAt = Now();
+            state.PatienceTarget = enemy->GetGUID();
+            ReadyChimera(player);
+        }
     }
 
-    // What a tick gives the enemy: a Venom (their Hunter's Mark target: 50% more from Serpent Sting; Scorpid Venom
-    // with both stings there: twice).
-    float TickVenom(Player* player, Unit* enemy, bool sting)
+    // Whether the enemy was bitten within the last 6 sec (the core's faster ticks there).
+    bool RecentlyBitten(Player* player, Unit* enemy)
     {
-        ObjectGuid me = player->GetGUID();
-        float gain = 1.0f;
-        if (sting && enemy->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-            gain *= MARKED_TICK_VENOM;
-        if (HasCoiledMarker(player, MOD_COILED_SCORPID_VENOM)
-            && (enemy->HasAura(SPELL_SCORPID_COIL, me) || enemy->HasAura(SPELL_COILED_SCORPID_STING, me)))
-            gain *= SCORPID_TICK_TIMES;
-        return gain;
+        State& state = StateOf(player);
+        auto bitten = state.BittenAt.find(enemy->GetGUID());
+        return bitten != state.BittenAt.end() && Now() - bitten->second < uint32(BITE_WINDOW_MS);
     }
 
-    // A tick of the Hero's damage over time (the unit hook, before it lands): Serpent Sting's Venom; Black Venom's
-    // Black Arrow (its Venom too, and 30% more on an enemy with 10).
+    // What a sting tick gives the enemy: a Venom (50% more for 6 sec after a bite there).
+    float TickVenom(Player* player, Unit* enemy)
+    {
+        return RecentlyBitten(player, enemy) ? BITTEN_TICK_VENOM : 1.0f;
+    }
+
+    // A tick of the Hero's damage over time (the unit hook, before it lands): Serpent Sting's Venom; Black Venom (an
+    // enemy holding 10: each tick lands as two, its damage and its Venom).
     void CoiledDotTick(Unit* attacker, Unit* target, uint32& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
         if (!player || !target || !spellInfo || !player->HasAura(SPELL_RUNE_COILED_SERPENT)
-            || !player->IsValidAttackTarget(target))
+            || !player->IsValidAttackTarget(target) || spellInfo->GetFirstRankSpell()->Id != SPELL_SERPENT_STING)
             return;
-        uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        if (first == SPELL_SERPENT_STING)
-            AddVenom(player, target, TickVenom(player, target, true));
-        else if (first == SPELL_COILED_BLACK_ARROW && HasCoiledMarker(player, MOD_COILED_BLACK_VENOM))
+        float times = 1.0f;
+        if (HasCoiledMarker(player, MOD_COILED_BLACK_VENOM) && VenomOf(player, target) >= BLACK_VENOM_AT)
         {
-            if (damage && VenomOf(player, target) >= BLACK_VENOM_AT)
-                damage = uint32(float(damage) * BLACK_VENOM_MORE);
-            AddVenom(player, target, TickVenom(player, target, false));
+            times = BLACK_VENOM_TIMES;
+            damage = uint32(float(damage) * times);
         }
+        AddVenom(player, target, TickVenom(player, target) * times);
     }
 
     // A tick of the Hero's that crit (the rune's proc, after the procs): Twin Fangs' second Venom from Serpent Sting.
     void CoiledCritTick(Player* player, Unit* enemy)
     {
         if (HasCoiledMarker(player, MOD_COILED_TWIN_FANGS) && player->HasAura(SPELL_RUNE_COILED_SERPENT))
-            AddVenom(player, enemy, float(TWIN_FANGS_VENOM) * TickVenom(player, enemy, true));
+            AddVenom(player, enemy, float(TWIN_FANGS_VENOM) * TickVenom(player, enemy));
     }
 
     // Venom's more: the Hero's Nature damage 2% stronger for each of their Venom on the enemy (hits and ticks; the
@@ -9620,42 +9657,24 @@ namespace
         return 1.0f + VENOM_NATURE_MORE * float(VenomOf(player, target));
     }
 
-    // Rapid Venom's window: Rapid Fire on the Hero, or the few seconds after a Trueshot (that rune in its place).
-    bool RapidVenom(Player* player)
+    // Venom Surge's window: the 6 sec after a bite of the Hero's.
+    bool VenomSurge(Player* player)
     {
-        return HasCoiledMarker(player, MOD_COILED_RAPID_VENOM)
-            && (player->HasAura(SPELL_RAPID_FIRE) || Now() < StateOf(player).RapidVenomUntil);
-    }
-
-    // Trueshot loosed (Rapid Fire's place): Rapid Venom's window opens.
-    void CoiledTrueshot(Player* player)
-    {
-        StateOf(player).RapidVenomUntil = Now() + RAPID_VENOM_TRUESHOT_MS;
+        return HasCoiledMarker(player, MOD_COILED_VENOM_SURGE) && Now() < StateOf(player).SurgeUntil;
     }
 
     // Steady Shot's hit lays the Hero's own Serpent Sting rank (triggered: no cost, no global cooldown; renewing one
-    // already there); nothing without Serpent Sting known. Scorpid Venom keeps their Scorpid Sting there beside it
-    // (one Hunter's stings cannot share an enemy: its stand-in, for the time it had left).
+    // already there); nothing without Serpent Sting known.
     void CoiledLaySting(Player* player, Unit* target)
     {
         uint32 rank = KnownRank(player, SPELL_SERPENT_STING);
         if (!rank || !target->IsAlive())
             return;
-        int32 scorpid = 0;
-        if (HasCoiledMarker(player, MOD_COILED_SCORPID_VENOM))
-            if (Aura* real = target->GetAura(SPELL_COILED_SCORPID_STING, player->GetGUID()))
-            {
-                scorpid = real->GetDuration();
-                real->Remove();
-            }
         // Its tick timer kept: renewed every Steady Shot (sooner than its 3 sec tick), a reset sting never ticked.
         player->CastSpell(target, rank, TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_NO_PERIODIC_RESET));
-        if (scorpid > 0)
-            Lasting(player, target, SPELL_SCORPID_COIL, scorpid);
     }
 
-    // The Hero's Serpent Sting rank on the enemy at once (ms: its time left; 0 its own), as when another sting of
-    // theirs pushed it off or Shed Skin moves it.
+    // The Hero's Serpent Sting rank on the enemy at once (ms: its time left; 0 its own), as when Shed Skin moves it.
     void PlaceSting(Player* player, Unit* enemy, uint32 rank, int32 ms)
     {
         if (!enemy->IsAlive())
@@ -9665,35 +9684,20 @@ namespace
                 sting->SetDuration(ms);
     }
 
-    // Viper Sting landed where the Hero's Serpent Sting was (its rank and time left): Viper Coil's 3 Venom. One
-    // Hunter's stings cannot share an enemy: the Serpent Sting comes back at once and the Viper Sting gives way.
-    void CoiledViper(Player* player, Unit* enemy, uint32 rank, int32 ms)
-    {
-        PlaceSting(player, enemy, rank, ms);
-        AddVenom(player, enemy, float(VIPER_COIL_VENOM));
-    }
-
-    // Scorpid Sting landed where the Hero's Serpent Sting was: Scorpid Venom keeps both, the Serpent Sting back at
-    // once and the Scorpid Sting beside it as its stand-in.
-    void CoiledScorpid(Player* player, Unit* enemy, uint32 rank, int32 ms)
-    {
-        Aura* real = enemy->GetAura(SPELL_COILED_SCORPID_STING, player->GetGUID());
-        int32 left = real ? real->GetDuration() : 0;
-        PlaceSting(player, enemy, rank, ms);
-        enemy->RemoveAurasDueToSpell(SPELL_COILED_SCORPID_STING, player->GetGUID());
-        if (left > 0 && enemy->IsAlive())
-            Lasting(player, enemy, SPELL_SCORPID_COIL, left);
-    }
-
-    // The bite (share: Chimera Shot's whole, Silent Fang's 60%): 25% of ranged attack power plus 12% a Venom
-    // (Gaping Fang 15%) as Nature damage, the Venom still on (its more raises it). Spitting Cobra spits 30% of it on
-    // up to 2 other enemies within 8 yards; Paralytic Fang at 8 or more weakens the enemy.
+    // The bite (share: Chimera Shot's whole, Coiled Strike's 30%): 45% of ranged attack power plus 15% a Venom
+    // (Gaping Fang 19%) as Nature damage, the Venom still on (its more raises it). Spitting Cobra spits 24% of it on
+    // up to 2 other enemies within 8 yards; Paralytic Fang at 8 or more weakens the enemy; Rearming Fang at 7 or
+    // more takes 4 sec off Chimera Shot and readies a Steady Shot of 3 Venom; Festering Bite at 10 burns 40% of it
+    // over 6 sec. Every bite opens the 6 sec of faster sting ticks there (and Venom Surge's).
     void CoiledBite(Player* player, Unit* target, float share, uint8 venom)
     {
+        State& state = StateOf(player);
         float per = HasCoiledMarker(player, MOD_COILED_GAPING_FANG) ? GAPING_PER_VENOM : BITE_PER_VENOM;
         float bite = player->GetTotalAttackPowerValue(RANGED_ATTACK) * (VENOM_BITE_RAP + per * float(venom)) * share
             * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
         Strike(player, target, SPELL_VENOM_BITE, bite);
+        state.BittenAt[target->GetGUID()] = Now();
+        state.SurgeUntil = Now() + BITE_WINDOW_MS;
         if (HasCoiledMarker(player, MOD_COILED_SPITTING_COBRA))
         {
             std::size_t spat = 0;
@@ -9708,112 +9712,85 @@ namespace
         }
         if (HasCoiledMarker(player, MOD_COILED_PARALYTIC_FANG) && venom >= PARALYTIC_LEAST && target->IsAlive())
             Lasting(player, target, SPELL_PARALYTIC_FANG, PARALYTIC_MS);
+        if (HasCoiledMarker(player, MOD_COILED_REARMING_FANG) && venom >= REARMING_AT)
+        {
+            CutCooldown(player, SPELL_CHIMERA_SHOT, REARMING_CUT_MS);
+            state.RearmUntil = Now() + REARMING_MS;
+        }
+        if (HasCoiledMarker(player, MOD_COILED_FESTERING_BITE) && venom >= FESTERING_AT && target->IsAlive())
+        {
+            int32 tick = std::max(1, int32(bite * FESTERING_SHARE / float(FESTERING_TICKS)));
+            Lasting(player, target, SPELL_FESTERING_BITE, FESTERING_MS, &tick);
+        }
         Trace(player, Acore::StringFormat("bite at {} Venom: {:.0f}", venom, bite));
     }
 
-    // Chimera Shot's hit (its own damage dealt, the sting renewed by Chimera Shot itself): the bite; Aimed Fang at 10
-    // readies Aimed Shot; then all but 2 Venom spent (Lingering Venom 4).
+    // Chimera Shot's hit (its own damage dealt, the sting renewed by Chimera Shot itself): the bite (25% harder on an
+    // enemy below 20% health, and none of its Venom spent; Serpent's Patience's 25% on its enemy); then all but 2
+    // Venom spent (Lingering Venom 7).
     void CoiledChimera(Player* player, Unit* target)
     {
+        State& state = StateOf(player);
         uint8 venom = VenomOf(player, target);
-        CoiledBite(player, target, 1.0f, venom);
-        if (HasCoiledMarker(player, MOD_COILED_AIMED_FANG) && venom >= AIMED_FANG_AT)
-            for (uint32 id = SPELL_AIMED_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (player->HasSpell(id))
-                    player->RemoveSpellCooldown(id, true);
+        bool low = target->HealthBelowPct(CHIMERA_LOW_PCT);
+        float share = low ? CHIMERA_LOW_MORE : 1.0f;
+        if (state.PatienceTarget == target->GetGUID() && Now() - state.PatienceAt < uint32(PATIENCE_WINDOW_MS))
+            share *= PATIENCE_MORE;
+        state.PatienceTarget.Clear();
+        CoiledBite(player, target, share, venom);
+        if (low)
+            return;
         uint8 kept = HasCoiledMarker(player, MOD_COILED_LINGERING_VENOM) ? LINGERING_VENOM_KEPT : CHIMERA_VENOM_KEPT;
         if (venom && target->IsAlive())
             SetVenom(player, target, std::min(venom, kept));     // the renewed sting's time too
     }
 
-    // Silencing Shot with Silent Fang, on an enemy with Venom: the bite at 60%, half the Venom kept.
-    void CoiledSilencing(Player* player, Unit* target)
-    {
-        uint8 venom = VenomOf(player, target);
-        if (!venom)
-            return;
-        CoiledBite(player, target, SILENT_FANG_SHARE, venom);
-        if (target->IsAlive())
-            SetVenom(player, target, venom / 2);
-    }
-
-    // A shot of the Hero's that hit an enemy (not triggered): Steady Shot's Venom (on a stung enemy; Rapid Venom 2)
-    // and then its sting; Arcane Shot's Venom (Rapid Venom 2), Aimed Shot's 2, Multi-Shot's 1 on each stung enemy it
-    // hits; Chimera Shot's bite; Silent Fang's Silencing Shot.
+    // A shot of the Hero's that hit an enemy (not triggered): Steady Shot's Venom (on a stung enemy; Venom Surge 2,
+    // Rearming Fang's 3) and then its sting, on an enemy with 10 Venom 1 sec off Chimera Shot (and Coiled Strike's
+    // free bite); Arcane Shot's Venom (Venom Surge 2; Venom Splash's 1 on every other stung enemy near); Chimera
+    // Shot's bite.
     void CoiledShot(Player* player, Unit* target, uint32 first)
     {
+        State& state = StateOf(player);
+        float gain = VenomSurge(player) ? float(VENOM_SURGE_GAIN) : 1.0f;
         switch (first)
         {
             case SPELL_STEADY_SHOT:
-                AddVenom(player, target, RapidVenom(player) ? float(RAPID_VENOM_GAIN) : 1.0f);
+            {
+                uint8 venom = VenomOf(player, target);
+                if (state.RearmUntil)
+                {
+                    if (Now() < state.RearmUntil)
+                        gain = std::max(gain, float(REARMING_VENOM));
+                    state.RearmUntil = 0;
+                }
+                if (venom >= STEADY_FULL_AT)
+                {
+                    CutCooldown(player, SPELL_CHIMERA_SHOT, STEADY_CHIMERA_CUT_MS);
+                    if (HasCoiledMarker(player, MOD_COILED_COILED_STRIKE) && Ready(state.CoiledStrikeAt,
+                        COILED_STRIKE_MS))
+                    {
+                        state.CoiledStrikeAt = Now();
+                        CoiledBite(player, target, COILED_STRIKE_SHARE, venom);
+                    }
+                }
+                AddVenom(player, target, gain);
                 CoiledLaySting(player, target);
                 break;
+            }
             case SPELL_ARCANE_SHOT:
-                AddVenom(player, target, RapidVenom(player) ? float(RAPID_VENOM_GAIN) : 1.0f);
-                break;
-            case SPELL_AIMED_SHOT:
-                AddVenom(player, target, float(HasCoiledMarker(player, MOD_COILED_AIMED_FANG) ? AIMED_FANG_VENOM
-                    : AIMED_SHOT_VENOM));
-                break;
-            case SPELL_MULTI_SHOT:
-                AddVenom(player, target, float(MULTI_SHOT_VENOM));
+                AddVenom(player, target, gain);
+                if (HasCoiledMarker(player, MOD_COILED_VENOM_SPLASH) && CoiledSting(player, target))
+                    for (Unit* other : EnemiesAround(player, target, SPLASH_RANGE))
+                        if (other != target && CoiledSting(player, other))
+                            AddVenom(player, other, float(SPLASH_VENOM));
                 break;
             case SPELL_CHIMERA_SHOT:
                 CoiledChimera(player, target);
                 break;
-            case SPELL_SILENCING_SHOT:
-                if (HasCoiledMarker(player, MOD_COILED_SILENT_FANG))
-                    CoiledSilencing(player, target);
-                break;
             default:
                 break;
         }
-    }
-
-    // Kill Shot's damage: 4% more a Venom on an enemy with 6 or more (none spent); Coiled Strike at 10, 25% more and
-    // Kill Shot ready again (once an enemy: reset says so).
-    float CoiledKillShot(Player* player, Unit* target, float damage, bool& reset)
-    {
-        uint8 venom = VenomOf(player, target);
-        if (venom >= KILL_SHOT_VENOM_LEAST)
-            damage *= 1.0f + KILL_SHOT_PER_VENOM * float(venom);
-        if (HasCoiledMarker(player, MOD_COILED_COILED_STRIKE) && venom >= COILED_STRIKE_AT
-            && StateOf(player).CoiledStruck.insert(target->GetGUID()).second)
-        {
-            damage *= COILED_STRIKE_MORE;
-            reset = true;
-        }
-        return damage;
-    }
-
-    // Coiled Strike: Kill Shot ready again once its cast has started the cooldown.
-    void CoiledKillShotReady(Player* player)
-    {
-        ObjectGuid guid = player->GetGUID();
-        player->m_Events.AddEventAtOffset([player, guid]()
-        {
-            if (!player->IsInWorld() || player->GetGUID() != guid)
-                return;
-            for (uint32 id = SPELL_COILED_KILL_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (player->HasSpell(id))
-                    player->RemoveSpellCooldown(id, true);
-        }, 1ms);
-    }
-
-    // Serpent's Mercy: Kill Shot on an enemy with 10 Venom whatever its health, once every 15 sec (the check is
-    // LegendaryRunes::FreesKillShot's; a Kill Shot above 20% health starts the wait).
-    bool CoiledMercy(Player* player, Unit* target)
-    {
-        return player->HasAura(SPELL_RUNE_COILED_SERPENT) && HasCoiledMarker(player, MOD_COILED_SERPENTS_MERCY)
-            && VenomOf(player, target) >= MERCY_AT && Ready(StateOf(player).MercyAt, MERCY_MS);
-    }
-
-    // Readiness: the Venom on their target (if stung) filled to 10.
-    void CoiledReadiness(Player* player)
-    {
-        Unit* target = player->GetSelectedUnit();
-        if (Valid(player, target) && CoiledSting(player, target) && VenomOf(player, target) < READINESS_VENOM)
-            SetVenom(player, target, READINESS_VENOM);
     }
 
     // Shed Skin: an enemy with 6 or more Venom fell; its Venom and the Hero's Serpent Sting (at once, full time) jump
@@ -9835,7 +9812,7 @@ namespace
     }
 
     // The Hero's Venom, every half second: gone with their Serpent Sting (or the enemy, or the rune), its time
-    // following the sting's.
+    // following the sting's. Lingering Toxin: a sting ended, its Venom stays 8 sec for a new sting to pick it up.
     void CoiledWatch(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -9844,20 +9821,36 @@ namespace
             return;
         state.VenomTimer = 0;
         bool bound = player->HasAura(SPELL_RUNE_COILED_SERPENT);
+        bool lingering = bound && HasCoiledMarker(player, MOD_COILED_LINGERING_TOXIN);
+        for (auto itr = state.BittenAt.begin(); itr != state.BittenAt.end();)
+            itr = Now() - itr->second >= uint32(BITE_WINDOW_MS) ? state.BittenAt.erase(itr) : std::next(itr);
         for (auto itr = state.Venom.begin(); itr != state.Venom.end();)
         {
             Unit* enemy = ObjectAccessor::GetUnit(*player, itr->first);
-            Aura* sting = enemy && enemy->IsAlive() ? CoiledSting(player, enemy) : nullptr;
+            bool alive = enemy && enemy->IsAlive();
+            Aura* sting = alive ? CoiledSting(player, enemy) : nullptr;
             Aura* venom = enemy ? enemy->GetAura(SPELL_SERPENT_VENOM, player->GetGUID()) : nullptr;
+            if (!sting && lingering && alive && venom)
+            {
+                if (state.VenomLingering.insert(itr->first).second)
+                {
+                    venom->SetMaxDuration(LINGERING_TOXIN_MS);
+                    venom->SetDuration(LINGERING_TOXIN_MS);
+                }
+                ++itr;
+                continue;
+            }
             if (!bound || !sting)
             {
                 if (venom)
                     venom->Remove();
-                if (!enemy || !enemy->IsAlive())
-                    state.CoiledStruck.erase(itr->first);
+                if (!alive)
+                    state.BittenAt.erase(itr->first);
+                state.VenomLingering.erase(itr->first);
                 itr = state.Venom.erase(itr);
                 continue;
             }
+            state.VenomLingering.erase(itr->first);
             if (venom)
                 FollowSting(venom, sting);
             ++itr;
@@ -9871,8 +9864,10 @@ namespace
             if (Unit* enemy = ObjectAccessor::GetUnit(*player, entry.first))
                 enemy->RemoveAurasDueToSpell(SPELL_SERPENT_VENOM, player->GetGUID());
         state.Venom.clear();
-        state.CoiledStruck.clear();
-        state.MercyAt = state.RapidVenomUntil = state.VenomTimer = 0;
+        state.VenomLingering.clear();
+        state.BittenAt.clear();
+        state.PatienceTarget.Clear();
+        state.PatienceAt = state.SurgeUntil = state.RearmUntil = state.CoiledStrikeAt = state.VenomTimer = 0;
     }
 
     // ---- Scarlet Benediction -----------------------------------------------------------------------------------
@@ -9889,16 +9884,6 @@ namespace
             * player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
     }
 
-    // The Hero's Beacon of Light's ally (or their Dawn Vow's, Beacon's stand-in), if any is near.
-    Unit* BeaconOf(Player* player)
-    {
-        for (Unit* ally : AlliesAround(player, 100.0f))
-            if (ally->HasAura(SPELL_BEACON_OF_LIGHT, player->GetGUID())
-                || ally->HasAura(SPELL_DAWN_VOWED, player->GetGUID()))
-                return ally;
-        return nullptr;
-    }
-
     bool DirectHeal(uint32 firstRank)
     {
         return firstRank == SPELL_HOLY_LIGHT || firstRank == SPELL_FLASH_OF_LIGHT || firstRank == SPELL_FLASH_HEAL
@@ -9911,12 +9896,17 @@ namespace
     }
 
     // An Echo of the Hero's on the ally for 15 sec (one already there: renewed). A fifth takes the oldest's place.
-    void AddEcho(Player* player, Unit* ally)
+    // shield: Power Word: Shield placed it (Shielded Echo).
+    void AddEcho(Player* player, Unit* ally, bool shield = false)
     {
         if (!ally->IsAlive())
             return;
         State& state = StateOf(player);
         ObjectGuid guid = ally->GetGUID();
+        if (shield)
+            state.ShieldEchoes.insert(guid);
+        else
+            state.ShieldEchoes.erase(guid);
         state.Echoes.erase(std::remove(state.Echoes.begin(), state.Echoes.end(), guid), state.Echoes.end());
         if (Aura* echo = ally->GetAura(SPELL_SCARLET_ECHO, player->GetGUID()))
             echo->RefreshDuration();
@@ -9927,6 +9917,7 @@ namespace
         {
             if (Unit* oldest = ObjectAccessor::GetUnit(*player, state.Echoes.front()))
                 oldest->RemoveAurasDueToSpell(SPELL_SCARLET_ECHO, player->GetGUID());
+            state.ShieldEchoes.erase(state.Echoes.front());
             state.Echoes.pop_front();
         }
     }
@@ -9937,6 +9928,7 @@ namespace
         State& state = StateOf(player);
         ObjectGuid guid = ally->GetGUID();
         state.Echoes.erase(std::remove(state.Echoes.begin(), state.Echoes.end(), guid), state.Echoes.end());
+        state.ShieldEchoes.erase(guid);
         if (!Echoed(player, ally))
             return false;
         ally->RemoveAurasDueToSpell(SPELL_SCARLET_ECHO, player->GetGUID());
@@ -10077,12 +10069,13 @@ namespace
     }
 
     // The Crimson Burst: up to 5 injured allies within 15 yards of the heal's target, 120% of it (Crimson
-    // Absolution: 25% more, and a cleanse).
-    void CrimsonBurst(Player* player, Unit* target, float heal)
+    // Absolution: 25% more, and a cleanse; Crimson Tide: up to 8). The allies it healed.
+    std::vector<Unit*> CrimsonBurst(Player* player, Unit* target, float heal)
     {
         std::vector<Unit*> allies = InjuredAllies(player, target, CRIMSON_BURST_RANGE, nullptr);
-        if (allies.size() > CRIMSON_BURST_ALLIES)
-            allies.resize(CRIMSON_BURST_ALLIES);
+        std::size_t most = HasScarletMarker(player, MOD_CRIMSON_TIDE) ? CRIMSON_TIDE_ALLIES : CRIMSON_BURST_ALLIES;
+        if (allies.size() > most)
+            allies.resize(most);
         bool absolve = HasScarletMarker(player, MOD_CRIMSON_ABSOLUTION);
         float burst = heal * CRIMSON_BURST_SHARE * (absolve ? ABSOLUTION_MORE : 1.0f);
         for (Unit* ally : allies)
@@ -10091,6 +10084,7 @@ namespace
             if (absolve)
                 CleanseOne(ally);
         }
+        return allies;
     }
 
     // Renew (or Reversion) on an ally: Echoed; with Scarlet Bloom, a Bloom planted there for as long.
@@ -10107,18 +10101,52 @@ namespace
         }
     }
 
+    // An Echo released on the ally: Shielded Echo's absorb (one Power Word: Shield placed), Renewing Echo's Renew (or
+    // Reversion) renewed.
+    void ScarletReleased(Player* player, Unit* ally, float heal, bool shielded)
+    {
+        if (shielded && HasScarletMarker(player, MOD_SHIELDED_ECHO))
+            Ward(player, ally, SPELL_SHIELDED_ECHO, heal * SHIELDED_ECHO_SHARE);
+        if (!HasScarletMarker(player, MOD_RENEWING_ECHO))
+            return;
+        if (Aura* renew = ally->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID()))
+            renew->RefreshDuration();
+        if (Aura* reversion = ally->GetAura(SPELL_REVERSION_HOT, player->GetGUID()))
+            reversion->RefreshDuration();
+    }
+
+    // Drifting Petals: the first Echo a release spent drifts to the most injured ally within 10 yards of it who has
+    // none, once every 10 sec.
+    void DriftPetals(Player* player, Unit* from)
+    {
+        State& state = StateOf(player);
+        if (!HasScarletMarker(player, MOD_DRIFTING_PETALS) || !Ready(state.DriftAt, DRIFT_EVERY_MS))
+            return;
+        for (Unit* ally : InjuredAllies(player, from, DRIFT_RANGE, from))
+            if (!Echoed(player, ally))
+            {
+                state.DriftAt = Now();
+                AddEcho(player, ally);
+                return;
+            }
+    }
+
     // A direct heal of the Hero's (Holy Light, Flash of Light, Flash Heal, Greater Heal, or what counts as one) on an
-    // ally: at 5 Benediction, the Crimson Burst; then every Echo of theirs within 40 yards released (each Echoed ally
-    // healed for 45% of the heal, a Benediction each; Echo Chamber keeps the last in place, once every 8 sec); their
-    // Bloom there opened.
+    // ally: at 5 Benediction, the Crimson Burst (Crimson Tide's Echoes laid after the release); then every Echo of
+    // theirs within 40 yards released (each Echoed ally healed for 45% of the heal, 90% below 35% health with Vow of
+    // the Wounded, a Benediction each; Echo Chamber keeps the last in place, once every 8 sec; Drifting Petals moves
+    // the first on); their Bloom there opened.
     void ScarletDirectHeal(Player* player, Unit* target, uint32 firstRank, float heal)
     {
         if (player->HasAura(SPELL_STASIS_PRIEST) || player->HasAura(SPELL_STASIS_PALADIN))
             SpendStasis(player, firstRank);
+        std::vector<ObjectGuid> tide;
         if (SpendBenediction(player))
-            CrimsonBurst(player, target, heal);
+            for (Unit* ally : CrimsonBurst(player, target, heal))
+                if (HasScarletMarker(player, MOD_CRIMSON_TIDE))
+                    tide.push_back(ally->GetGUID());
         State& state = StateOf(player);
-        Unit* beacon = HasScarletMarker(player, MOD_LIFEBINDERS_VOW) ? BeaconOf(player) : nullptr;
+        bool vow = HasScarletMarker(player, MOD_VOW_OF_THE_WOUNDED);
         float share = HasScarletMarker(player, MOD_RESONANT_ECHO) ? RESONANT_ECHO_SHARE : SCARLET_ECHO_SHARE;
         std::vector<Unit*> released;
         for (ObjectGuid const& guid : std::vector<ObjectGuid>(state.Echoes.begin(), state.Echoes.end()))
@@ -10140,10 +10168,13 @@ namespace
             state.EchoChamberAt = Now();
         for (Unit* ally : released)
         {
+            bool shielded = state.ShieldEchoes.count(ally->GetGUID()) != 0;
             if (!(chamber && ally == released.back()))
                 TakeEcho(player, ally);
-            float repeat = heal * (ally == beacon ? LIFEBINDER_SHARE : share);
+            float repeat = heal * (vow && ally->HealthBelowPct(int32(WOUNDED_VOW_PCT))
+                ? std::max(WOUNDED_VOW_SHARE, share) : share);
             Mend(player, ally, SPELL_SCARLET_ECHO_HEAL, repeat);
+            ScarletReleased(player, ally, heal, shielded);
             if (HasScarletMarker(player, MOD_LINGERING_LIGHT))
             {
                 int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
@@ -10152,6 +10183,11 @@ namespace
             }
             GainBenediction(player);
         }
+        if (!released.empty())
+            DriftPetals(player, released.front());
+        for (ObjectGuid const& guid : tide)
+            if (Unit* ally = ObjectAccessor::GetUnit(*player, guid))
+                AddEcho(player, ally);
         if (target->HasAura(SPELL_SCARLET_BLOOM, player->GetGUID()))
         {
             target->RemoveAurasDueToSpell(SPELL_SCARLET_BLOOM, player->GetGUID());
@@ -10162,53 +10198,51 @@ namespace
         }
     }
 
-    // The Hero's hits with Scarlet Benediction: Holy Shock's heal, Power Word: Shield and Renew Echo; a direct heal
-    // spends; Judgement Echoes the Beacon's ally; the options' Prayer of Mending and Circle of Healing (2 a cast;
-    // opened counts them) Echo.
-    void ScarletHit(Player* player, Unit* target, uint32 firstRank, Spell const* spell, float heal, uint8& opened)
+    // Holy Shock on an enemy: an Echo on the most injured ally within 15 yards of the Hero.
+    void ScarletShockEnemy(Player* player)
+    {
+        std::vector<Unit*> allies = InjuredAllies(player, player, SHOCK_ECHO_RANGE, nullptr);
+        if (!allies.empty())
+            AddEcho(player, allies.front());
+    }
+
+    // Holy Shock's heal on an ally: Echoed; Echoing Shock (once every 12 sec) heals them for 100% of spell power more
+    // and Echoes the most injured other ally within 10 yards of them.
+    void ScarletShockAlly(Player* player, Unit* target)
+    {
+        AddEcho(player, target);
+        State& state = StateOf(player);
+        if (!HasScarletMarker(player, MOD_ECHOING_SHOCK) || !Ready(state.EchoingShockAt, ECHOING_SHOCK_MS))
+            return;
+        state.EchoingShockAt = Now();
+        Mend(player, target, SPELL_ECHOING_SHOCK, RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * ECHOING_SHOCK_POWER);
+        std::vector<Unit*> allies = InjuredAllies(player, target, ECHOING_SHOCK_RANGE, target);
+        if (!allies.empty())
+            AddEcho(player, allies.front());
+    }
+
+    // The Hero's heals with Scarlet Benediction: Holy Shock's heal, Power Word: Shield and Renew Echo; a direct heal
+    // spends. (Holy Shock on an enemy: ScarletShockEnemy, from its damage's script.)
+    void ScarletHit(Player* player, Unit* target, uint32 firstRank, Spell const* spell, float heal)
     {
         bool original = LegendaryRunes::IsOriginal(spell);
         uint32 id = spell->GetSpellInfo()->Id;
-        if (player->IsValidAttackTarget(target))
-        {
-            if (original && (firstRank == SPELL_JUDGEMENT_OF_LIGHT || firstRank == SPELL_JUDGEMENT_OF_WISDOM
-                || firstRank == SPELL_JUDGEMENT_OF_JUSTICE))
-                if (Unit* beacon = BeaconOf(player))
-                    AddEcho(player, beacon);
+        if (player->IsValidAttackTarget(target) || !player->IsFriendlyTo(target))
             return;
-        }
-        if (!player->IsFriendlyTo(target))
-            return;
-        if (id == SPELL_PRAYER_OF_MENDING_BUFF || id == 48110 || id == 48111)
-        {
-            if (HasScarletMarker(player, MOD_PRAYERFUL_ECHO))
-                AddEcho(player, target);
-            return;
-        }
         switch (firstRank)
         {
             case SPELL_HOLY_SHOCK_HEAL:
-                AddEcho(player, target);
-                if (HasScarletMarker(player, MOD_HOLY_RESONANCE))
-                    if (Unit* beacon = BeaconOf(player); beacon && beacon != target)
-                        AddEcho(player, beacon);
+                ScarletShockAlly(player, target);
                 break;
             case SPELL_POWER_WORD_SHIELD:
                 if (original)
-                    AddEcho(player, target);
+                    AddEcho(player, target, true);
                 break;
             case SPELL_RENEW:
                 if (original)
                 {
                     Aura* renew = target->GetAuraOfRankedSpell(SPELL_RENEW, player->GetGUID());
                     ScarletRenew(player, target, renew ? renew->GetDuration() : SCARLET_ECHO_MS);
-                }
-                break;
-            case SPELL_CIRCLE_OF_HEALING:
-                if (HasScarletMarker(player, MOD_CIRCLE_OF_PETALS) && opened < CIRCLE_PETALS)
-                {
-                    AddEcho(player, target);
-                    ++opened;
                 }
                 break;
             default:
@@ -10232,23 +10266,6 @@ namespace
 
     void ScarletAsBase(Player* player, std::vector<Unit*> const& allies, uint32 base);
 
-    // Verdant Embrace (Binding Heal's or Divine Favor's place): a leap to the ally, 350% of spell power, Echoed. Its
-    // heal, Reversion's and Dream Breath's are their bases' (Binding Heal, Renew, Prayer of Healing): raw spell power,
-    // the core adding the Hero's healing bonuses and the talents for the base.
-    void VerdantEmbrace(Player* player, Unit* ally)
-    {
-        if (ally != player)
-        {
-            float angle = ally->GetAngle(player);
-            Position to = Toward(ally->GetPosition(), angle, VERDANT_LEAP_STOP);
-            player->GetMotionMaster()->MoveJump(to, VERDANT_LEAP_SPEED, VERDANT_LEAP_HEIGHT);
-        }
-        Mend(player, ally, SPELL_VERDANT_EMBRACE_HEAL,
-            float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * VERDANT_POWER);
-        AddEcho(player, ally);
-        ScarletAsBase(player, { ally }, SPELL_BINDING_HEAL);
-    }
-
     // Reversion (Renew's place): 25% of spell power every 2 sec for 12 sec; counts as Renew for the rune.
     void Reversion(Player* player, Unit* ally)
     {
@@ -10257,31 +10274,6 @@ namespace
         Lasting(player, ally, SPELL_REVERSION_HOT, REVERSION_MS, &tick);
         ScarletRenew(player, ally, REVERSION_MS);
         ScarletAsBase(player, { ally }, SPELL_RENEW);
-    }
-
-    // Dream Breath (Prayer of Healing's place): up to 5 allies in a 15 yard cone before the Hero, most injured first,
-    // 80% of spell power and 30% of it over 6 sec; with 5 Benediction, spent: 4.5 times as much and every one
-    // Echoed.
-    void DreamBreath(Player* player)
-    {
-        bool spent = SpendBenediction(player);
-        float heal = float(player->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)) * DREAM_BREATH_POWER
-            * (spent ? DREAM_BREATH_SPENT : 1.0f);
-        int32 tick = std::max<int32>(1, int32(heal * DREAM_BREATH_HOT / float(DREAM_BREATH_HOT_MS / IN_MILLISECONDS)));
-        std::vector<Unit*> healed;
-        for (Unit* ally : MostInjured(player, DREAM_BREATH_RANGE))
-        {
-            if (ally == player || !player->isInFront(ally, DREAM_BREATH_ARC))
-                continue;
-            Mend(player, ally, SPELL_DREAM_BREATH_HEAL, heal);
-            Lasting(player, ally, SPELL_DREAM_BREATH_HOT, DREAM_BREATH_HOT_MS, &tick);
-            if (spent)
-                AddEcho(player, ally);
-            healed.push_back(ally);
-            if (healed.size() >= DREAM_BREATH_ALLIES)
-                break;
-        }
-        ScarletAsBase(player, healed, SPELL_PRAYER_OF_HEALING);
     }
 
     // Spiritbloom (Greater Heal's or Holy Light's place): 200% of spell power on the ally, counting as the heal it
@@ -10303,16 +10295,17 @@ namespace
             Mend(player, other, healSpell, heal * (spent ? 1.0f : SPIRITBLOOM_SPLIT));
     }
 
-    // Verdant Embrace, Reversion, Dream Breath and Spiritbloom in their bases' places while the rune is bound with
-    // them.
+    // Reversion and Spiritbloom in their bases' places while the rune is bound with them. Verdant Embrace and Dream
+    // Breath (retired by the own-kit rework) go, their bases back on the buttons (once, for those who had them).
     void TeachScarlet(Player* player, bool bound)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_VERDANT_EMBRACE, { SPELL_BINDING_HEAL, SPELL_DIVINE_FAVOR },
-            bound && HasScarletMarker(player, MOD_VERDANT_EMBRACE));
+        if (player->HasSpell(SPELL_VERDANT_EMBRACE))
+            LegendaryRunes::ReplaceAbility(player, SPELL_VERDANT_EMBRACE, { SPELL_BINDING_HEAL, SPELL_DIVINE_FAVOR },
+                false);
+        if (player->HasSpell(SPELL_DREAM_BREATH))
+            LegendaryRunes::ReplaceAbility(player, SPELL_DREAM_BREATH, { SPELL_PRAYER_OF_HEALING }, false);
         LegendaryRunes::ReplaceAbility(player, SPELL_REVERSION, { SPELL_RENEW },
             bound && HasScarletMarker(player, MOD_REVERSION));
-        LegendaryRunes::ReplaceAbility(player, SPELL_DREAM_BREATH, { SPELL_PRAYER_OF_HEALING },
-            bound && HasScarletMarker(player, MOD_DREAM_BREATH));
         LegendaryRunes::ReplaceAbility(player, SPELL_SPIRITBLOOM, { SPELL_GREATER_HEAL, SPELL_HOLY_LIGHT },
             bound && HasScarletMarker(player, MOD_SPIRITBLOOM));
     }
@@ -10370,20 +10363,21 @@ namespace
     }
 
     // An extra Rejuvenation (15 sec; Evergreen 18): each 3 sec half again as much as the Hero's own Rejuvenation on
-    // the ally heals (its aura's amount: Heartwood's bonus is added on its ticks, not in it).
-    void GrowExtra(Player* player, Unit* ally, uint32 spellId)
+    // the ally heals (its aura's amount: Heartwood's and Tending Roots' bonus are added on its ticks, not in it). more:
+    // Far Seeking's seeking stack. Kept for Seed Drift (drifted: one that drifted already).
+    void GrowExtra(Player* player, Unit* ally, uint32 spellId, float more = 1.0f, bool drifted = false)
     {
         Aura* own = ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID());
         AuraEffect const* effect = own ? own->GetEffect(EFFECT_0) : nullptr;
         if (!effect)
             return;
-        float tick = float(effect->GetAmount()) * GROVE_ECHO_SHARE;
+        float tick = float(effect->GetAmount()) * GROVE_ECHO_SHARE * more;
         if (HasGroveMarker(player, MOD_GROVE_DEEP_ROOTS))
             tick *= DEEP_ROOTS;
-        if (HasGroveMarker(player, MOD_GROVE_THORNED) && ally->GetAuraOfRankedSpell(SPELL_THORNS, player->GetGUID()))
-            tick *= THORNED_GROVE;
         int32 points = std::max<int32>(1, int32(tick));
         Lasting(player, ally, spellId, GroveLasts(player), &points);
+        if (HasGroveMarker(player, MOD_GROVE_SEED_DRIFT))
+            StateOf(player).GroveSeeds[{ ally->GetGUID(), spellId }] = { Now() + uint32(GroveLasts(player)), drifted };
     }
 
     // Grove Shelter: an ally whose stack is grown full or renewed in full is shielded for 60% of spell power (6
@@ -10399,17 +10393,37 @@ namespace
         Ward(player, ally, SPELL_GROVE_SHELTER, RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * GROVE_SHELTER);
     }
 
+    // Verdant Surge: a stack filled arms the next Rejuvenation within 10 sec (free: its aura; 2 stacks: the
+    // script), once every 12 sec.
+    void GroveSurge(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!HasGroveMarker(player, MOD_GROVE_VERDANT_SURGE) || !Ready(state.VerdantSurgeAt, VERDANT_SURGE_EVERY_MS))
+            return;
+        state.VerdantSurgeAt = Now();
+        state.VerdantSurgeUntil = Now() + VERDANT_SURGE_MS;
+        player->CastSpell(player, SPELL_VERDANT_SURGE, true);
+    }
+
     // One more Rejuvenation on the ally: their own if it had none (the Hero's known rank, free), else the next
-    // extra one; at the full stack, every extra one renewed. Grove Shelter: reaching or renewing the full stack.
-    void GrowStack(Player* player, Unit* ally)
+    // extra one; at the full stack, every extra one renewed. Grove Shelter: reaching or renewing the full stack;
+    // Verdant Surge: reaching it. more: Far Seeking's seeking stack (its heal that much more). The extra one grown, if
+    // one was (its spell), else 0.
+    uint32 GrowStack(Player* player, Unit* ally, float more = 1.0f, bool drifted = false)
     {
         ObjectGuid me = player->GetGUID();
         uint8 stacks = GroveStacks(player, ally);
         if (!stacks)
         {
             if (uint32 rank = KnownRank(player, SPELL_REJUVENATION))
+            {
                 player->CastSpell(ally, rank, true);
-            return;
+                if (more > 1.0f)
+                    if (Aura* own = ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
+                        if (AuraEffect* effect = own->GetEffect(EFFECT_0))
+                            effect->ChangeAmount(std::max<int32>(1, int32(float(effect->GetAmount()) * more)));
+            }
+            return 0;
         }
         uint8 most = GroveMost(player);
         if (stacks >= most)
@@ -10417,44 +10431,45 @@ namespace
             for (uint32 extra = 0; extra + 1 < most; ++extra)
                 GrowExtra(player, ally, SPELL_SECOND_REJUVENATION + extra);
             GroveShelter(player, ally);
-            return;
+            return 0;
         }
+        uint32 grown = 0;
         for (uint32 extra = 0; extra + 1 < most; ++extra)
             if (!ally->HasAura(SPELL_SECOND_REJUVENATION + extra, me))
             {
-                GrowExtra(player, ally, SPELL_SECOND_REJUVENATION + extra);
+                grown = SPELL_SECOND_REJUVENATION + extra;
+                GrowExtra(player, ally, grown, more, drifted);
                 break;
             }
         if (stacks + 1 >= most)
+        {
             GroveShelter(player, ally);
+            GroveSurge(player);
+        }
+        return grown;
     }
 
-    // A full stack renewed in full, their own Rejuvenation too (Nourishing Grove, Lifebound).
-    void GroveRenewAll(Player* player, Unit* ally)
+    // Rejuvenation seeks the injured at 90% health or more (Far Seeking: 80%).
+    float GroveSeekPct(Player* player)
     {
-        GroveRenewOwn(player, ally);
-        GrowStack(player, ally);
+        return HasGroveMarker(player, MOD_GROVE_FAR_SEEKING) ? FAR_SEEK_PCT : GROVE_SEEK_PCT;
     }
 
-    // The ally grown to the full stack (Innervating Grove).
-    void GrowFull(Player* player, Unit* ally)
-    {
-        for (uint8 grown = 0; grown < GROVE_STACK + 1 && GroveStacks(player, ally) < GroveMost(player); ++grown)
-            GrowStack(player, ally);
-    }
-
-    // The most injured ally within 30 yards of the target without a full stack (not the target), else nullptr.
+    // The most injured ally within 30 yards (Far Seeking: 40) of the target without a full stack (not the target),
+    // else nullptr.
     Unit* GroveSeek(Player* player, Unit* target)
     {
-        for (Unit* ally : InjuredAllies(player, target, GROVE_SEEK_RANGE, target))
+        float range = HasGroveMarker(player, MOD_GROVE_FAR_SEEKING) ? FAR_SEEK_RANGE : GROVE_SEEK_RANGE;
+        for (Unit* ally : InjuredAllies(player, target, range, target))
             if (GroveStacks(player, ally) < GroveMost(player))
                 return ally;
         return nullptr;
     }
 
     // The Hero's own Rejuvenation landed on the target (before: the stacks it had then; full: it was at 90% health
-    // or more then). On their Rejuvenation it grows a stack; above 90% health or on a full stack it seeks the most
-    // injured ally instead (taken back off the target if it had none).
+    // or more then, Far Seeking 80%). On their Rejuvenation it grows a stack; that high or on a full stack it seeks
+    // the most injured ally instead (taken back off the target if it had none; Far Seeking: 20% more). Verdant Surge
+    // armed: one stack more.
     void GroveRejuvenation(Player* player, Unit* target, uint8 before, bool full)
     {
         uint8 most = GroveMost(player);
@@ -10471,85 +10486,68 @@ namespace
                     GrowStack(player, target);              // a full stack there: renewed all the same
                 grows = seeker;
             }
+        float more = grows != target && HasGroveMarker(player, MOD_GROVE_FAR_SEEKING) ? FAR_SEEK_MORE : 1.0f;
+        State& state = StateOf(player);
+        bool surge = state.VerdantSurgeUntil && Now() < state.VerdantSurgeUntil;
+        state.VerdantSurgeUntil = 0;
+        player->RemoveAurasDueToSpell(SPELL_VERDANT_SURGE);
         if (grows != target || before)
-            GrowStack(player, grows);
+            GrowStack(player, grows, more);
+        if (surge)
+            GrowStack(player, grows, more);
     }
 
-    // The Evergrove's other heals: Wild Growth (grown counts its allies a cast), Nourishing Grove, Lifebound's
-    // bloom, Tranquil Grove, Innervating Grove.
-    void GroveHeal(Player* player, Unit* target, uint32 firstRank, uint8& grown)
-    {
-        if (!player->IsFriendlyTo(target))
-            return;
-        uint8 stacks = GroveStacks(player, target);
-        bool has = stacks > 0;
-        switch (firstRank)
-        {
-            case SPELL_WILD_GROWTH:
-                if (has && grown < (HasGroveMarker(player, MOD_GROVE_WILD_SEEDING) ? WILD_SEEDING_GROWTHS
-                    : GROVE_WILD_GROWTHS))
-                {
-                    ++grown;
-                    GrowStack(player, target);
-                }
-                break;
-            case SPELL_NOURISH:
-                if (stacks >= GroveMost(player) && HasGroveMarker(player, MOD_GROVE_NOURISHING))
-                    GroveRenewAll(player, target);
-                break;
-            case SPELL_LIFEBLOOM_BLOOM:
-                if (!HasGroveMarker(player, MOD_GROVE_LIFEBOUND))
-                    break;
-                if (stacks >= GroveMost(player))
-                    GroveRenewAll(player, target);
-                else
-                    GrowStack(player, target);
-                break;
-            case SPELL_TRANQUILITY_HEAL:
-                if (has && HasGroveMarker(player, MOD_GROVE_TRANQUIL))
-                    if (uint32& at = StateOf(player).TranquilAt[target->GetGUID()]; Ready(at, TRANQUIL_GROVE_MS))
-                    {
-                        at = Now();
-                        GrowStack(player, target);
-                    }
-                break;
-            case SPELL_INNERVATE:
-                if (has && HasGroveMarker(player, MOD_GROVE_INNERVATING))
-                    GrowFull(player, target);
-                break;
-            default:
-                break;
-        }
-    }
-
-    // Swiftmend (20% more an extra Rejuvenation on its target; 40% Verdant Swiftmend) and Nourish (Nourishing
-    // Grove: 8% more a Rejuvenation).
+    // Swiftmend (20% more an extra Rejuvenation on its target; 40% Verdant Swiftmend).
     float GroveHealing(Player* player, Unit* target, uint32 firstRank, float heal)
     {
         if (firstRank == SPELL_SWIFTMEND)
             return heal * (1.0f + float(GroveExtras(player, target))
                 * (HasGroveMarker(player, MOD_GROVE_VERDANT_SWIFTMEND) ? VERDANT_SWIFTMEND : GROVE_SWIFTMEND));
-        if (firstRank == SPELL_NOURISH && HasGroveMarker(player, MOD_GROVE_NOURISHING))
-            return heal * (1.0f + float(GroveStacks(player, target)) * NOURISHING_GROVE);
         return heal;
     }
 
     // A tick of the Hero's heals over time on the ally: Heartwood (their own Rejuvenation 25% more for each extra
-    // one there), Wild Bloom (Wild Growth 15% more for each of their Rejuvenations there).
+    // one there), Tending Roots (the extra ones 30% more on an ally below 50% health).
     float GroveTick(Player* player, Unit* ally, uint32 firstRank, float heal)
     {
         if (firstRank == SPELL_REJUVENATION && HasGroveMarker(player, MOD_GROVE_HEARTWOOD))
             return heal * (1.0f + HEARTWOOD * float(GroveExtras(player, ally)));
-        if (firstRank == SPELL_WILD_GROWTH && HasGroveMarker(player, MOD_GROVE_WILD_BLOOM))
-            return heal * (1.0f + WILD_BLOOM * float(GroveStacks(player, ally)));
+        if (firstRank >= SPELL_SECOND_REJUVENATION && firstRank < SPELL_SECOND_REJUVENATION + GROVE_STACK
+            && HasGroveMarker(player, MOD_GROVE_TENDING) && ally->HealthBelowPct(int32(TENDING_ROOTS_PCT)))
+            return heal * TENDING_ROOTS;
         return heal;
     }
 
-    // Swiftmend landed on what was a full stack (before: the stacks then; ownMs: their own Rejuvenation's time left
-    // then). Quickening Grove: the core ate their own Rejuvenation; it comes back with the time it had. Overgrowth:
-    // 50% of its heal to up to 4 injured allies within 10 yards.
+    // Barkwoven: damage to an ally with a full stack of a Hero's who picked it, 6% lower (the share it takes).
+    float GroveTakenShare(Unit* ally)
+    {
+        Unit::AuraApplicationMapBounds third = ally->GetAppliedAuras().equal_range(SPELL_SECOND_REJUVENATION + 1);
+        for (auto itr = third.first; itr != third.second; ++itr)
+            if (Player* hero = ObjectAccessor::FindPlayer(itr->second->GetBase()->GetCasterGUID()))
+                if (HasGroveMarker(hero, MOD_GROVE_BARKWOVEN) && GroveStacks(hero, ally) >= GroveMost(hero))
+                    return BARKWOVEN_TAKEN;
+        return 1.0f;
+    }
+
+    // Swiftmend landed (before: the stacks then; ownMs: their own Rejuvenation's time left then). A stack sent
+    // seeking to the most injured ally within 15 yards of its target with their Rejuvenation and no full stack (Swift
+    // Seeding: 2). On what was a full stack: Quickening Grove (the core ate their own Rejuvenation; it comes back with
+    // the time it had), Overgrowth (50% of its heal to up to 4 injured allies within 10 yards), Blooming Ground (6 sec
+    // of healing about the spot).
     void GroveSwiftmend(Player* player, Unit* target, float heal, uint8 before, int32 ownMs)
     {
+        std::size_t seekers = HasGroveMarker(player, MOD_GROVE_SWIFT_SEEDING) ? SWIFT_SEEDING_SEEKERS
+            : SWIFTMEND_SEEKERS;
+        for (Unit* ally : InjuredAllies(player, target, SWIFTMEND_SEEK_RANGE, target))
+        {
+            if (!seekers)
+                break;
+            uint8 stacks = GroveStacks(player, ally);
+            if (!stacks || stacks >= GroveMost(player))
+                continue;
+            GrowStack(player, ally);
+            --seekers;
+        }
         if (before < GroveMost(player))
             return;
         if (HasGroveMarker(player, MOD_GROVE_QUICKENING) && ownMs > 0
@@ -10560,6 +10558,9 @@ namespace
                 if (Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
                     own->SetDuration(std::min(ownMs, own->GetMaxDuration()));
             }
+        if (HasGroveMarker(player, MOD_GROVE_BLOOMING_GROUND))
+            StateOf(player).GroveBlooms.push_back({ target->GetPosition(), Now() + BLOOMING_GROUND_MS,
+                Now() + BLOOMING_GROUND_TICK_MS });
         if (!HasGroveMarker(player, MOD_GROVE_OVERGROWTH))
             return;
         std::vector<Unit*> allies = InjuredAllies(player, target, OVERGROWTH_RANGE, target);
@@ -10567,6 +10568,65 @@ namespace
             allies.resize(OVERGROWTH_ALLIES);
         for (Unit* ally : allies)
             Mend(player, ally, SPELL_OVERGROWTH, heal * OVERGROWTH_SHARE);
+    }
+
+    // The Evergrove's timers: Seed Drift (an extra Rejuvenation that ran out, not one taken off early, drifts once
+    // to the most injured ally within 20 yards of its ally with their Rejuvenation and no full stack, 6 sec left),
+    // Blooming Ground's patches (each second, allies within 8 yards healed for 15% of spell power).
+    void GroveWatch(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        state.GroveTimer += diff;
+        if (state.GroveTimer < GROVE_WATCH_MS)
+            return;
+        state.GroveTimer = 0;
+        bool drift = HasGroveMarker(player, MOD_GROVE_SEED_DRIFT) && player->IsAlive();
+        for (auto itr = state.GroveSeeds.begin(); itr != state.GroveSeeds.end();)
+        {
+            Unit* ally = ObjectAccessor::GetUnit(*player, itr->first.first);
+            uint32 spellId = itr->first.second;
+            if (ally && ally->HasAura(spellId, player->GetGUID()))
+            {
+                ++itr;
+                continue;
+            }
+            bool ranOut = Now() + SEED_DRIFT_GRACE_MS >= itr->second.Until;
+            bool drifted = itr->second.Drifted;
+            itr = state.GroveSeeds.erase(itr);
+            if (!drift || !ranOut || drifted || !ally || !ally->IsInMap(player))
+                continue;
+            for (Unit* other : InjuredAllies(player, ally, SEED_DRIFT_RANGE, ally))
+            {
+                uint8 stacks = GroveStacks(player, other);
+                if (!stacks || stacks >= GroveMost(player))
+                    continue;
+                if (uint32 grown = GrowStack(player, other, 1.0f, true))
+                    if (Aura* seed = other->GetAura(grown, player->GetGUID()))
+                    {
+                        seed->SetDuration(SEED_DRIFT_MS);
+                        state.GroveSeeds[{ other->GetGUID(), grown }].Until = Now() + SEED_DRIFT_MS;
+                    }
+                break;
+            }
+            break;                                  // the map changed under the loop: the rest on the next watch
+        }
+        for (auto itr = state.GroveBlooms.begin(); itr != state.GroveBlooms.end();)
+        {
+            if (Now() >= itr->Until || !player->IsAlive() || !player->IsInWorld())
+            {
+                itr = state.GroveBlooms.erase(itr);
+                continue;
+            }
+            if (Now() >= itr->Next)
+            {
+                itr->Next += BLOOMING_GROUND_TICK_MS;
+                float heal = RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * BLOOMING_GROUND_POWER;
+                for (Unit* ally : AlliesAround(player, 100.0f))
+                    if (ally->GetExactDist(&itr->Spot) <= BLOOMING_GROUND_RANGE)
+                        Mend(player, ally, SPELL_BLOOMING_GROUND, heal);
+            }
+            ++itr;
+        }
     }
 
     // ---- Iron Reckoning ----------------------------------------------------------------------------------------
@@ -10591,8 +10651,9 @@ namespace
         state.IronAbsorbed = 0.0f;
         state.IronSlamHit = 0.0f;
         state.IronSlamTarget.Clear();
-        state.IronReleased = state.IronShockwave = state.IronRevenge = state.IronCircle = false;
-        state.IronDevastate = state.IronConcussive = false;
+        state.IronReleased = false;
+        state.IronBlocks = state.IronSlams = 0;
+        state.IronAbsorbedAtImpact = 0.0f;
         float amount = float(player->GetMaxHealth()) * IRON_BULWARK_PCT / 100.0f;
         if (HasIronMarker(player, MOD_IRON_FORTIFIED_BULWARK))
             amount *= FORTIFIED_BULWARK;
@@ -10605,49 +10666,59 @@ namespace
     }
 
     // The Iron impact: 20% of Shield Slam's hit (slamHit) plus all the bulwark absorbed (at most 150% of their attack
-    // power), to every enemy around the Hero (8 yards; 10 after Thunder Clap, 12 with Shaking Ground). Its mending a
-    // share (mend) of 3.5% of maximum health an enemy hit (2 at least, 8 at most).
+    // power; Stored Force 200%), to every enemy around the Hero (8 yards; 10 with 4 attacks blocked before it; Shaking
+    // Ground a yard a block, 12 at most), 5% stronger for each attack blocked before it (40% at most; Retaliation 8%,
+    // 64%). Its mending a share (mend) of 3.5% of maximum health an enemy hit (2 at least, 8 at most).
     void IronImpact(Player* player, Unit* primary, float slamHit, float more, float mend)
     {
         State& state = StateOf(player);
-        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE,
-            player->GetTotalAttackPowerValue(BASE_ATTACK) * IRON_AP_CAP)
+        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
+        float cap = HasIronMarker(player, MOD_IRON_STORED_FORCE) ? STORED_FORCE_CAP : IRON_AP_CAP;
+        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE, ap * cap)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+        state.IronAbsorbedAtImpact = state.IronAbsorbed;
+        uint8 blocks = std::min(state.IronBlocks, IRON_BLOCKS_MOST);
         float damage = (slamHit * IRON_SLAM_SHARE + absorbed) * more;
+        damage *= 1.0f + float(blocks) * (HasIronMarker(player, MOD_IRON_RETALIATION) ? RETALIATION_MORE
+            : IRON_BLOCK_MORE);
         if (HasIronMarker(player, MOD_IRON_CRUSHING_REPRISAL))
             damage *= CRUSHING_REPRISAL;
-        if (state.IronRevenge)
-            damage *= HasIronMarker(player, MOD_IRON_RETALIATION) ? RETALIATION : IRON_REVENGE;
-        if (state.IronDevastate)
-            damage *= HasIronMarker(player, MOD_IRON_SUNDERING_FORCE) ? SUNDERING_FORCE : IRON_DEVASTATE;
         if (damage < 1.0f)
             return;
-        float range = !state.IronCircle ? IRON_RANGE
-            : HasIronMarker(player, MOD_IRON_SHAKING_GROUND) ? SHAKING_GROUND_RANGE : IRON_CLAP_RANGE;
+        float range = blocks >= IRON_BLOCKS_REACH ? IRON_BLOCKED_RANGE : IRON_RANGE;
+        if (HasIronMarker(player, MOD_IRON_SHAKING_GROUND))
+            range = std::max(range, std::min(IRON_RANGE + float(blocks), SHAKING_GROUND_RANGE));
         bool wide = HasIronMarker(player, MOD_IRON_WIDE_RECKONING);
+        bool brand = HasIronMarker(player, MOD_IRON_BRAND);
         std::vector<Unit*> enemies;
         if (primary && primary->IsAlive() && player->IsValidAttackTarget(primary))
             enemies.push_back(primary);
         for (Unit* enemy : EnemiesAround(player, player, range))
             if (enemy != primary)
                 enemies.push_back(enemy);
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         for (Unit* enemy : enemies)
         {
             float hit = damage;
             if (wide && enemy != enemies.front())
                 hit *= WIDE_RECKONING;
-            if (enemy == enemies.front() && state.IronConcussive)
-                hit += ap * CONCUSSIVE_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+            if (enemy == enemies.front() && brand)
+                hit += ap * IRON_BRAND_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
             Strike(player, enemy, SPELL_IRON_IMPACT, hit);
-            if (HasIronMarker(player, MOD_IRON_RENDING_IMPACT) && enemy->GetAuraOfRankedSpell(SPELL_REND,
-                player->GetGUID()))
+            if (enemy == enemies.front() && brand && enemy->IsAlive())
+                Lasting(player, enemy, SPELL_IRON_BRAND, IRON_BRAND_MS);
+            if (HasIronMarker(player, MOD_IRON_RENDING_IMPACT) && enemy->IsAlive())
                 AddDot(player, enemy, SPELL_RENDING_IMPACT, hit * RENDING_IMPACT_SHARE, RENDING_IMPACT_MS);
             if (HasIronMarker(player, MOD_IRON_COMMANDING_FORCE) && enemy->IsAlive())
             {
                 enemy->AddThreat(player, hit * IRON_COMMANDING_THREAT, SPELL_SCHOOL_MASK_NORMAL);
                 Lasting(player, enemy, SPELL_COMMANDING_FORCE, COMMANDING_FORCE_MS);
             }
+        }
+        if (HasIronMarker(player, MOD_IRON_AFTERSHOCK))
+        {
+            state.IronAftershockUntil = Now() + IRON_AFTERSHOCK_MS;
+            state.IronAftershockNext = Now() + IRON_AFTERSHOCK_TICK_MS;
+            state.IronAftershockDamage = damage * IRON_AFTERSHOCK_SHARE;
         }
         if (!enemies.empty())                       // the impact mends the Hero: 3.5% of their health an enemy hit
             Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * mend
@@ -10657,9 +10728,26 @@ namespace
             WALL_OF_IRON_EVERY_MS))
         {
             state.IronMendAt = Now();
-            float pct = player->HasAura(SPELL_SHIELD_WALL) ? WALL_OF_IRON_WALL : WALL_OF_IRON_PCT;
+            float pct = player->HealthBelowPct(int32(WALL_OF_IRON_BELOW_PCT)) ? WALL_OF_IRON_LOW : WALL_OF_IRON_PCT;
             Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
         }
+    }
+
+    // Aftershock's cracked ground: each second for 4 sec, 15% of the impact to every enemy within 8 yards of the
+    // Hero.
+    void IronAftershockTick(Player* player)
+    {
+        State& state = StateOf(player);
+        if (Now() >= state.IronAftershockUntil + IRON_AFTERSHOCK_TICK_MS / 2 || !player->IsAlive())
+        {
+            state.IronAftershockUntil = 0;
+            return;
+        }
+        if (Now() < state.IronAftershockNext)
+            return;
+        state.IronAftershockNext += IRON_AFTERSHOCK_TICK_MS;
+        for (Unit* enemy : EnemiesAround(player, player, IRON_AFTERSHOCK_RANGE))
+            Strike(player, enemy, SPELL_IRON_AFTERSHOCK, state.IronAftershockDamage);
     }
 
     // The Hero's warrior abilities with Iron Reckoning (direct, not triggered).
@@ -10671,15 +10759,14 @@ namespace
             RaiseBulwark(player);
             return;
         }
+        if (firstRank != SPELL_SHIELD_SLAM)
+            return;
         // A slam that kills its target still releases (the target is dead by now: not a valid attack target).
         if (target == player || (!player->IsValidAttackTarget(target) && (target->IsAlive()
             || !player->IsHostileTo(target))))
             return;
-        // Shield Block comes round sooner: Shield Slam 5 sec, Revenge 3, Devastate 2.
-        if (int32 sooner = firstRank == SPELL_SHIELD_SLAM ? IRON_SLAM_SOONER_MS : firstRank == SPELL_REVENGE
-            ? IRON_REVENGE_SOONER_MS : firstRank == SPELL_DEVASTATE ? IRON_DEVASTATE_SOONER_MS : 0)
-            player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -sooner);
-        if (firstRank == SPELL_SHIELD_SLAM && HasIronMarker(player, MOD_IRON_SHIELDED_ADVANCE))
+        player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -IRON_SLAM_SOONER_MS);     // Shield Block comes round sooner
+        if (HasIronMarker(player, MOD_IRON_SHIELDED_ADVANCE))
         {
             player->CastSpell(player, SPELL_SHIELDED_ADVANCE, true);
             Ward(player, player, SPELL_SHIELDED_ADVANCE_WARD,
@@ -10687,61 +10774,32 @@ namespace
         }
         if (!InBulwark(player))
             return;
-        switch (firstRank)
+        // Its hit kept for Immovable's impact; the slams counted for Echoing Slam.
+        state.IronSlamHit = hit;
+        state.IronSlamTarget = target->GetGUID();
+        if (state.IronSlams < 2)
+            ++state.IronSlams;
+        if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) && !state.IronReleased)
         {
-            case SPELL_SHIELD_SLAM:
-                // Its hit kept for Shockwave Reckoning's second impact and Immovable's.
-                state.IronSlamHit = hit;
-                state.IronSlamTarget = target->GetGUID();
-                if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) && !state.IronReleased)
-                {
-                    state.IronReleased = true;
-                    IronImpact(player, target, hit, 1.0f, 1.0f);
-                }
-                break;
-            case SPELL_SHOCKWAVE:
-                if (HasIronMarker(player, MOD_IRON_SHOCKWAVE) && !state.IronShockwave)
-                {
-                    state.IronShockwave = true;
-                    IronImpact(player, target, state.IronSlamHit, SHOCKWAVE_RECKONING, SHOCKWAVE_MEND);
-                }
-                break;
-            case SPELL_REVENGE:
-                state.IronRevenge = true;
-                if (HasIronMarker(player, MOD_IRON_LAST_BASTION))
-                {
-                    std::size_t near = EnemiesAround(player, player, IRON_RANGE).size();
-                    float pct = std::min(BASTION_PCT * float(near), BASTION_MOST_PCT);
-                    if (near)
-                        Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
-                }
-                break;
-            case SPELL_THUNDER_CLAP:
-                state.IronCircle = true;
-                break;
-            case SPELL_DEVASTATE:
-                state.IronDevastate = true;
-                if (HasIronMarker(player, MOD_IRON_VENGEFUL_DEVASTATION))
-                    state.IronVengeful = true;
-                break;
-            case SPELL_CONCUSSION_BLOW:
-                if (HasIronMarker(player, MOD_IRON_CONCUSSIVE))
-                    state.IronConcussive = true;
-                break;
-            default:
-                break;
+            state.IronReleased = true;
+            IronImpact(player, target, hit, 1.0f, 1.0f);
         }
     }
 
-    // Vengeful Devastation: the Revenge after Devastate in the bulwark, 20% more.
-    float IronDamage(Player* player, uint32 firstRank, float damage)
+    // Shield Slam as it lands: Iron Brand's target 10% more; Echoing Slam (the second in the bulwark, after the
+    // impact) half of what the bulwark absorbed since the impact more (at most 75% of attack power).
+    float IronDamage(Player* player, Unit* target, uint32 firstRank, float damage)
     {
+        if (firstRank != SPELL_SHIELD_SLAM)
+            return damage;
         State& state = StateOf(player);
-        if (firstRank == SPELL_REVENGE && state.IronVengeful)
-        {
-            state.IronVengeful = false;
-            return damage * VENGEFUL_REVENGE;
-        }
+        if (target->HasAura(SPELL_IRON_BRAND, player->GetGUID()))
+            damage *= IRON_BRAND_MORE;
+        if (HasIronMarker(player, MOD_IRON_ECHOING_SLAM) && InBulwark(player) && state.IronReleased
+            && state.IronSlams == 1)
+            damage += std::min((state.IronAbsorbed - state.IronAbsorbedAtImpact) * ECHOING_SLAM_SHARE,
+                player->GetTotalAttackPowerValue(BASE_ATTACK) * ECHOING_SLAM_AP_CAP)
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
         return damage;
     }
 
@@ -10756,11 +10814,24 @@ namespace
         IronImpact(player, primary, state.IronSlamHit, IMMOVABLE_MORE, 1.0f);
     }
 
-    // An attack the Hero blocks while the bulwark holds: 0.4% of their maximum health mended, no limit.
+    // An attack the Hero blocks while the bulwark holds: 0.4% of their maximum health mended, no limit (Last
+    // Bastion: below half health 2.5% / 3); 1 sec off Shield Block's cooldown, once every 2 sec; before the impact,
+    // counted (it grows stronger, and wider).
     void IronBlocked(Player* player)
     {
-        if (player->HasAura(SPELL_IRON_BULWARK, player->GetGUID()))
-            Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * IRON_BLOCK_MEND_PCT / 100.0f);
+        if (!player->HasAura(SPELL_IRON_BULWARK, player->GetGUID()))
+            return;
+        State& state = StateOf(player);
+        float pct = HasIronMarker(player, MOD_IRON_LAST_BASTION)
+            && player->HealthBelowPct(int32(LAST_BASTION_BELOW_PCT)) ? LAST_BASTION_MEND_PCT : IRON_BLOCK_MEND_PCT;
+        Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
+        if (Ready(state.IronBlockSoonerAt, IRON_BLOCK_SOONER_EVERY_MS))
+        {
+            state.IronBlockSoonerAt = Now();
+            player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -IRON_BLOCK_SOONER_MS);
+        }
+        if (!state.IronReleased && state.IronBlocks < IRON_BLOCKS_MOST)
+            ++state.IronBlocks;
     }
 
     // The share of an enemy's damage the Hero takes: Commanding Force's 4% less from the impact's enemies.
@@ -10786,7 +10857,8 @@ namespace
         SunDown(player);
         CloseRifts(player);
         state.NorthFieldUntil = 0;
-        state.NorthwindAt = state.HeraldUntil = 0;
+        state.NorthwindAt = state.HeraldUntil = state.NorthMarkedAt = 0;
+        state.NorthDeepening.clear();
         state.NorthFreeBlast = false;
         state.HeraldSpell = nullptr;
         player->RemoveDynObject(SPELL_NORTH_FIELD);
@@ -19806,14 +19878,21 @@ namespace
         return HasTempoMarker(player, MOD_TEMPO_FIFTH_BEAT) ? FIFTH_BEATS : TEMPO_BEATS;
     }
 
-    // The Beats at count for what is left of the Tempo (5% each; 6% in Death Wish with Enraged Cadence).
+    // The Beats at count for what is left of the Tempo (5% each).
     void SetBeats(Player* player, uint8 count)
     {
         State& state = StateOf(player);
         int32 left = InTempo(player) ? int32(state.TempoUntil - Now()) : 0;
-        int32 per = HasTempoMarker(player, MOD_TEMPO_ENRAGED) && player->HasAura(SPELL_DEATH_WISH) ? ENRAGED_BEAT_PCT
-            : BEAT_PCT;
-        SetStacks(player, player, SPELL_TEMPO_BEAT, left ? count : 0, left, per);
+        SetStacks(player, player, SPELL_TEMPO_BEAT, left ? count : 0, left, BEAT_PCT);
+    }
+
+    // Accelerando: the Mortal Strike or Bloodthirst after a Crescendo, within 6 sec, adds a Beat (spent here).
+    uint8 TempoAccelerando(Player* player)
+    {
+        State& state = StateOf(player);
+        bool armed = state.AccelerandoUntil && Now() < state.AccelerandoUntil;
+        state.AccelerandoUntil = 0;
+        return armed && HasTempoMarker(player, MOD_TEMPO_ACCELERANDO) ? 1 : 0;
     }
 
     int32 TempoLength(Player* player)
@@ -19831,16 +19910,18 @@ namespace
         SetBeats(player, beats);
     }
 
-    // Mortal Strike or Bloodthirst without a Crescendo: the Tempo opened, or renewed (its Beats kept).
+    // Mortal Strike or Bloodthirst without a Crescendo: the Tempo opened, or renewed (its Beats kept; Accelerando's
+    // one more).
     void RenewTempo(Player* player, uint32 first)
     {
+        uint8 accelerando = TempoAccelerando(player);
         if (!InTempo(player))
         {
-            OpenTempo(player, first, 0);
+            OpenTempo(player, first, accelerando);
             return;
         }
         State& state = StateOf(player);
-        uint8 beats = TempoBeats(player);
+        uint8 beats = std::min<uint8>(TempoBeats(player) + accelerando, TempoMost(player));
         state.TempoUntil = Now() + uint32(TempoLength(player));
         state.TempoAbility = first;
         SetBeats(player, beats);
@@ -19896,8 +19977,8 @@ namespace
         uint8 after = uint8(std::clamp<int32>(int32(beats) + gain, 0, TempoMost(player)));
         if (gain < 0)
             player->CastSpell(player, SPELL_TEMPO_REPEAT, true);
-        // Sweeping Rhythm: each Beat strikes a second enemy beside the target for 40% of a swing.
-        else if (HasTempoMarker(player, MOD_TEMPO_SWEEPING) && player->HasAura(SPELL_SWEEPING_STRIKES) && target)
+        // Sweeping Rhythm: each Beat gained strikes another enemy within 8 yards of the target for 30% of a swing.
+        else if (HasTempoMarker(player, MOD_TEMPO_SWEEPING) && target)
             for (Unit* enemy : EnemiesAround(player, target, SWEEPING_RANGE))
                 if (enemy != target)
                 {
@@ -19922,7 +20003,20 @@ namespace
     {
         State& state = StateOf(player);
         uint8 beats = TempoBeats(player);
+        uint8 accelerando = TempoAccelerando(player);
         CrescendoWave(player, target, beats, 1.0f);
+        if (HasTempoMarker(player, MOD_TEMPO_ROLLING_THUNDER))
+        {
+            // Rolling Thunder: a second Wave from its target 1 sec on, at 40% (the Beats it was raised by).
+            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
+            player->m_Events.AddEventAtOffset([player, guid, victim, beats]()
+            {
+                if (!player->IsInWorld() || player->GetGUID() != guid || !player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
+                    return;
+                if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); enemy && enemy->IsInMap(player))
+                    CrescendoWave(player, enemy, beats, ROLLING_THUNDER_WAVE);
+            }, Milliseconds(ROLLING_THUNDER_MS));
+        }
         player->CastSpell(target, SPELL_CRESCENDO_RING, true);
         if (HasTempoMarker(player, MOD_TEMPO_BLOODIED) && target->IsAlive())
             AddDot(player, target, SPELL_BLOODIED_CRESCENDO, hit * BLOODIED_SHARE, BLOODIED_MS);
@@ -19938,17 +20032,22 @@ namespace
         if (HasTempoMarker(player, MOD_TEMPO_SECOND_WIND))
             Mend(player, player, SPELL_TEMPO_SECOND_WIND,
                 float(player->GetMaxHealth()) * TEMPO_SECOND_WIND_PCT / 100.0f);
-        if (HasTempoMarker(player, MOD_TEMPO_ENRAGED))
-            Sooner(player, SPELL_DEATH_WISH, ENRAGED_SOONER_MS);
+        if (HasTempoMarker(player, MOD_TEMPO_ACCELERANDO))
+        {
+            Sooner(player, SPELL_MORTAL_STRIKE, ACCELERANDO_SOONER_MS);
+            Sooner(player, SPELL_BLOODTHIRST, ACCELERANDO_SOONER_MS);
+        }
         if (HasTempoMarker(player, MOD_TEMPO_VICTORIOUS))
             Lasting(player, player, SPELL_VICTORIOUS, VICTORIOUS_MS);
-        uint8 left = 0;
+        uint8 left = accelerando;
         if (HasTempoMarker(player, MOD_TEMPO_LINGERING) && Ready(state.TempoLingerAt, LINGERING_EVERY_MS))
         {
             state.TempoLingerAt = Now();
-            left = 1;
+            ++left;
         }
-        OpenTempo(player, first, left);
+        OpenTempo(player, first, std::min(left, TempoMost(player)));
+        if (HasTempoMarker(player, MOD_TEMPO_ACCELERANDO))
+            state.AccelerandoUntil = Now() + ACCELERANDO_MS;
         Trace(player, Acore::StringFormat("Crescendo: {} Beats", beats));
     }
 
@@ -19960,40 +20059,15 @@ namespace
             CrescendoWave(player, target, beats, EXECUTE_WAVE);
     }
 
-    // Bladestorm Finale: Bladestorm at full Beats spends them on its spins.
-    void TempoBladestorm(Player* player)
-    {
-        uint8 beats = TempoBeats(player);
-        if (!HasTempoMarker(player, MOD_TEMPO_BLADESTORM) || beats < TempoMost(player))
-            return;
-        State& state = StateOf(player);
-        state.BladeFinaleUntil = Now() + BLADESTORM_FINALE_MS;
-        state.BladeFinaleBeats = beats;
-        SetBeats(player, 0);
-    }
-
-    bool InBladeFinale(Player* player)
-    {
-        uint32 until = StateOf(player).BladeFinaleUntil;
-        return until && Now() < until;
-    }
-
-    // The Tempo run out: its Beats gone. Enraged Cadence's 6% follows Death Wish on and off.
-    void TempoTick(Player* player, uint32 diff)
+    // The Tempo run out: its Beats gone.
+    void TempoTick(Player* player, uint32 /*diff*/)
     {
         State& state = StateOf(player);
         if (!state.TempoUntil || Now() >= state.TempoUntil)
         {
             state.TempoUntil = 0;
             player->RemoveAurasDueToSpell(SPELL_TEMPO_BEAT);
-            return;
         }
-        state.TempoCheck += diff;
-        if (state.TempoCheck < TEMPO_CHECK_MS || !HasTempoMarker(player, MOD_TEMPO_ENRAGED))
-            return;
-        state.TempoCheck = 0;
-        if (uint8 beats = TempoBeats(player))
-            SetBeats(player, beats);
     }
 
     // ---- The Condemned -----------------------------------------------------------------------------------------
@@ -20039,6 +20113,7 @@ namespace
                 old->RemoveAurasDueToSpell(SPELL_CONDEMNED, player->GetGUID());
                 old->RemoveAurasDueToSpell(SPELL_CONDEMNED_WOUND, player->GetGUID());
             }
+            state.CondemnedRendTicks = 0;
         }
         else
             wounds = CondemnedWounds(player, target);
@@ -20076,6 +20151,27 @@ namespace
             && CondemnedWounds(player, target) >= WoundsNeeded(player, target);
     }
 
+    // Headsman's Due: the Condemned slain by its Sentence, the mark moves to the nearest enemy within 10 yards of it,
+    // carved 3 Wounds.
+    void CondemnedHeadsman(Player* player, Unit* slain)
+    {
+        if (!HasCondemnedMarker(player, MOD_CONDEMNED_HEADSMAN))
+            return;
+        Unit* next = nullptr;
+        float best = HEADSMAN_RANGE;
+        for (Unit* enemy : EnemiesAround(player, slain, HEADSMAN_RANGE))
+            if (enemy != slain && Valid(player, enemy) && enemy->GetExactDist2d(slain) <= best)
+            {
+                best = enemy->GetExactDist2d(slain);
+                next = enemy;
+            }
+        if (!next)
+            return;
+        CondemnedMark(player, next);
+        CondemnedCarve(player, next, HEADSMAN_WOUNDS);
+        Trace(player, "Headsman's Due");
+    }
+
     // The Sentence's axe as Execute lands: 70% of attack power a Wound, and its options.
     void CondemnedSentence(Player* player, Unit* target)
     {
@@ -20093,6 +20189,7 @@ namespace
             amount *= FINAL_SENTENCE;
         player->CastSpell(target, SPELL_SENTENCE_LOOK, true);
         Strike(player, target, SPELL_CONDEMNED_AXE, amount);
+        state.CondemnedWrathUntil = Now() + WRATHFUL_OATH_MS;
         if (HasCondemnedMarker(player, MOD_CONDEMNED_PUBLIC))
         {
             std::size_t struck = 0;
@@ -20102,17 +20199,56 @@ namespace
         }
         if (HasCondemnedMarker(player, MOD_CONDEMNED_BLEEDING) && target->IsAlive())
             AddDot(player, target, SPELL_BLEEDING_SENTENCE, amount * BLEEDING_SENTENCE_SHARE, BLEEDING_SENTENCE_MS);
-        if (HasCondemnedMarker(player, MOD_CONDEMNED_STEEL))
-            Sooner(player, SPELL_BLADESTORM, STEEL_SOONER_MS);
         if (HasCondemnedMarker(player, MOD_CONDEMNED_BLOOD_PRICE))
             player->ModifyPower(POWER_RAGE, BLOOD_PRICE_RAGE);
         if (HasCondemnedMarker(player, MOD_CONDEMNED_GRIM))
             Mend(player, player, SPELL_GRIM_RESOLVE, float(player->GetMaxHealth()) * GRIM_RESOLVE_PCT / 100.0f);
-        if (HasCondemnedMarker(player, MOD_CONDEMNED_WRATHFUL))
-            Sooner(player, SPELL_DEATH_WISH, WRATHFUL_OATH_SOONER_MS);
         if (HasCondemnedMarker(player, MOD_CONDEMNED_OPEN_WOUNDS) && target->IsAlive())
             CondemnedCarve(player, target, 1);
         Trace(player, Acore::StringFormat("Sentence: {} Wounds", wounds));
+        if (!target->IsAlive())
+            CondemnedHeadsman(player, target);
+    }
+
+    // Execute cast: a Sentence whose Execute killed the Condemned before its axe could fall (Headsman's Due, Wrathful
+    // Oath's window), or one whose Execute never landed (its Wounds gone).
+    void CondemnedExecuted(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!state.SentenceWounds)
+            return;
+        state.SentenceWounds = 0;
+        Unit* condemned = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr;
+        if (condemned && !condemned->IsAlive())
+        {
+            state.CondemnedWrathUntil = Now() + WRATHFUL_OATH_MS;
+            CondemnedHeadsman(player, condemned);
+        }
+    }
+
+    // Every other tick of the Hero's Rend on the Condemned carves a Wound.
+    void CondemnedRendTick(Player* player, Unit* target)
+    {
+        if (!IsCondemned(player, target))
+            return;
+        State& state = StateOf(player);
+        if (++state.CondemnedRendTicks < REND_TICKS_A_WOUND)
+            return;
+        state.CondemnedRendTicks = 0;
+        CondemnedCarve(player, target, 1);
+    }
+
+    // Rend's mark (Bloodsworn Oath: 2 Wounds and 10 Rage, once every 15 sec).
+    void CondemnedRend(Player* player, Unit* target)
+    {
+        CondemnedMark(player, target);
+        State& state = StateOf(player);
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_BLOODSWORN) && Ready(state.CondemnedOathAt, BLOODSWORN_EVERY_MS))
+        {
+            state.CondemnedOathAt = Now();
+            CondemnedCarve(player, target, BLOODSWORN_WOUNDS);
+            player->ModifyPower(POWER_RAGE, BLOODSWORN_RAGE);
+        }
     }
 
     // The Wounds on the Hero's Physical damage to the Condemned: 3% each (Deep Cuts 5%).
@@ -20854,15 +20990,6 @@ namespace
             || enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID());
     }
 
-    // The Hero's ghoul (Raise Dead's, a pet or a guardian), if out.
-    Unit* HostGhoul(Player* player)
-    {
-        for (Unit* controlled : player->m_Controlled)
-            if (controlled->IsAlive() && controlled->GetEntry() == NPC_DK_GHOUL)
-                return controlled;
-        return nullptr;
-    }
-
     bool IsHusk(Unit* unit)
     {
         return unit && unit->GetEntry() == NPC_FESTERING_HUSK;
@@ -20873,9 +21000,9 @@ namespace
         return Now() < StateOf(player).HostFrenzyUntil;
     }
 
-    bool HostArmyStands(Player* player)
+    bool HostFullFeast(Player* player)
     {
-        return Now() < StateOf(player).HostArmyUntil;
+        return Now() < StateOf(player).HostVolleyUntil;
     }
 
     void ShowHusks(Player* player)
@@ -20888,18 +21015,15 @@ namespace
         Dismiss(player, husk.Body);
     }
 
-    // The Ghouls, the Army's Liches and Gargoyles, the frenzy and the Army's volley gone (death, logout, the rune).
+    // The Ghouls, the frenzy and the volley gone (death, logout, the rune).
     void DismissHusks(Player* player)
     {
         State& state = StateOf(player);
         for (State::Husk const& husk : state.Husks)
             DespawnHusk(player, husk);
         state.Husks.clear();
-        for (State::Servant const& servant : state.Servants)
-            Dismiss(player, servant.Body);
-        state.Servants.clear();
         state.HostVolley.clear();
-        state.HostArmyUntil = state.HostFrenzyUntil = state.HostCoilUntil = state.HostBoilUntil = 0;
+        state.HostVolleyUntil = state.HostFrenzyUntil = state.HostCoilUntil = state.HostBoilUntil = 0;
         for (uint32 spell : { SPELL_HUSK_COUNT, SPELL_HOST_ARMY, SPELL_HOST_FRENZY })
             player->RemoveAurasDueToSpell(spell);
     }
@@ -20917,8 +21041,12 @@ namespace
         return nullptr;
     }
 
-    // A Festering Ghoul by the enemy: 15 sec (Enduring Ghouls 25; life: the Army's own). No cap but HUSKS_GUARD's.
-    void RaiseHusk(Player* player, Unit* enemy, uint32 life = 0)
+    void HostFrenzy(Player* player);
+
+    // A Festering Ghoul by the enemy: 15 sec (Enduring Ghouls 25). No cap but HUSKS_GUARD's. now: it swings at once
+    // (Shambling Horde). Ghoul Brute: every 10th, 30 sec and 3 times as hard. With 8 or more out, the frenzy (once
+    // every 30 sec).
+    void RaiseHusk(Player* player, Unit* enemy, bool now = false)
     {
         if (!Valid(player, enemy))
             return;
@@ -20928,8 +21056,8 @@ namespace
             DespawnHusk(player, state.Husks.front());
             state.Husks.erase(state.Husks.begin());
         }
-        if (!life)
-            life = HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
+        bool brute = HasHostMarker(player, MOD_HOST_GHOUL_BRUTE) && ++state.HostRaised % BRUTE_EVERY == 0;
+        uint32 life = brute ? BRUTE_MS : HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
         float angle = enemy->GetRelativeAngle(player) + frand(-1.5f, 1.5f);
         Position pos = enemy->GetNearPosition(enemy->GetCombatReach() + 0.5f, angle);
         TempSummon* body = player->GetMap()->SummonCreature(NPC_FESTERING_HUSK, pos,
@@ -20942,81 +21070,22 @@ namespace
         body->SetFaction(player->GetFaction());
         body->SetReactState(REACT_PASSIVE);
         body->AddAura(SPELL_HUSK_FORM, body);
+        if (brute)
+            body->SetObjectScale(body->GetObjectScale() * 1.5f);
         if (HostFrenzied(player))
             if (Aura* frenzy = body->AddAura(SPELL_GHOUL_FRENZY, body))
                 frenzy->SetDuration(int32(state.HostFrenzyUntil - Now()));
         body->GetMotionMaster()->MoveFollow(enemy, enemy->GetCombatReach() + 0.5f, angle);
-        state.Husks.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, Now() + HUSK_SWING_MS });
+        state.Husks.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, now ? Now() : Now() + HUSK_SWING_MS,
+            brute });
         ShowHusks(player);
         Trace(player, Acore::StringFormat("Ghoul raised: {}", state.Husks.size()));
+        if (state.Husks.size() >= HOST_FRENZY_AT && Ready(state.HostFrenzyAt, HOST_FRENZY_EVERY_MS))
+            HostFrenzy(player);
     }
 
-    // One of the Army's Liches (at the back of the pack, bolting) or Gargoyles (above the Hero, diving), for the
-    // Army's time.
-    void RaiseServant(Player* player, bool lich, uint8 index, uint32 life)
-    {
-        float angle = float(M_PI) + (float(index) - 2.0f) * (lich ? 0.3f : 0.45f);    // a fan behind the Hero
-        float reach = lich ? 7.0f : 2.5f;
-        Position pos = player->GetNearPosition(reach, angle);
-        TempSummon* body = nullptr;
-        if (lich)
-        {
-            body = player->GetMap()->SummonCreature(NPC_HOST_LICH, pos,
-                sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), life, player);
-            if (body)
-            {
-                body->SetFaction(player->GetFaction());
-                body->SetReactState(REACT_PASSIVE);
-            }
-        }
-        else
-        {
-            pos.m_positionZ += 4.0f + float(index % 2);
-            body = SummonFlier(player, NPC_HOST_GARGOYLE, pos, life, SPELL_HUSK_FORM);
-        }
-        if (!body)
-        {
-            Trace(player, "Army servant not raised: creature 913561 or 913562 is missing from the world database");
-            return;
-        }
-        body->GetMotionMaster()->MoveFollow(player, reach, angle);
-        StateOf(player).Servants.push_back({ body->GetGUID(), lich,
-            Now() + 500 + uint32(index) * 300 });
-    }
-
-    // The Liches' bolts and the Gargoyles' strikes on the Hero's fight (the Hero's damage: the body casts it for them).
-    void ServantsTick(Player* player)
-    {
-        State& state = StateOf(player);
-        uint32 now = Now();
-        float more = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MORE : 1.0f;
-        for (auto itr = state.Servants.begin(); itr != state.Servants.end();)
-        {
-            Creature* body = ObjectAccessor::GetCreature(*player, itr->Body);
-            if (!body || !body->IsAlive() || now >= state.HostArmyUntil)
-            {
-                Dismiss(player, itr->Body);
-                itr = state.Servants.erase(itr);
-                continue;
-            }
-            if (now >= itr->StrikeAt)
-            {
-                itr->StrikeAt = now + (itr->Lich ? LICH_BOLT_MS : GARGOYLE_STRIKE_MS);
-                if (Unit* enemy = HuskNextEnemy(player, player))
-                {
-                    int32 points = std::max<int32>(1, int32(AttackPower(player)
-                        * (itr->Lich ? LICH_BOLT_AP : GARGOYLE_STRIKE_AP) * more));
-                    body->SetFacingToObject(enemy);
-                    body->CastCustomSpell(enemy, itr->Lich ? SPELL_LICH_BOLT : SPELL_HOST_GARGOYLE_STRIKE, &points,
-                        nullptr, nullptr, true, nullptr, nullptr, player->GetGUID());
-                }
-            }
-            ++itr;
-        }
-    }
-
-    // The Ghouls' swings (16% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy),
-    // their ends and new enemies; the Army's servants; the frenzy's and the Army's ends.
+    // The Ghouls' swings (12% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy; a
+    // Brute's 3 times as hard), their ends and new enemies; the frenzy's end.
     void HostTick(Player* player)
     {
         State& state = StateOf(player);
@@ -21047,6 +21116,8 @@ namespace
                 float swing = AttackPower(player) * HUSK_SWING_AP;
                 if (HasHostMarker(player, MOD_HOST_SWOLLEN))
                     swing *= SWOLLEN_HUSKS;
+                if (itr->Brute)
+                    swing *= BRUTE_HARDER;
                 body->SetFacingToObject(enemy);
                 body->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
                 Strike(player, enemy, SPELL_HUSK_SWING, swing);
@@ -21062,13 +21133,10 @@ namespace
         }
         if (state.Husks.size() != before)
             ShowHusks(player);
-        if (!state.Servants.empty())
-            ServantsTick(player);
-        if (state.HostArmyUntil && now >= state.HostArmyUntil)
+        if (state.HostVolleyUntil && now >= state.HostVolleyUntil)
         {
-            state.HostArmyUntil = 0;
+            state.HostVolleyUntil = 0;
             state.HostVolley.clear();
-            player->RemoveAurasDueToSpell(SPELL_HOST_ARMY);
         }
         if (state.HostFrenzyUntil && now >= state.HostFrenzyUntil)
             state.HostFrenzyUntil = 0;
@@ -21101,8 +21169,8 @@ namespace
     }
 
     // Up to 5 Ghouls (Gluttonous Feast 8) consumed, the nearest the center first (within 40 yards of the Hero): each
-    // gone in a cloud, with its options (Corpse Echo, Bursting Feast, Bone Feast; Runic Feast for 3 or more). How
-    // many it took.
+    // gone in a cloud, with its options (Corpse Echo, Bursting Feast, Grave Feast; Runic Feast for 3 or more). How
+    // many it took (a Brute counted as 3; 5 at most, Gluttonous Feast 8).
     std::size_t HostFeast(Player* player, WorldObject* center)
     {
         State& state = StateOf(player);
@@ -21154,28 +21222,20 @@ namespace
                 echoes.push_back(enemy->GetGUID());
             DespawnHusk(player, husk);
         }
-        if (HasHostMarker(player, MOD_HOST_BONE))
-            if (Aura* bone = player->GetAura(SPELL_BONE_SHIELD))
-            {
-                if (Ready(state.HostBoneAt, BONE_HUSK_EVERY_MS))
-                {
-                    state.HostBoneAt = Now();
-                    state.HostBoneCharges = 0;
-                }
-                for (std::size_t i = 0; i < eaten.size() && state.HostBoneCharges < BONE_HUSK_CHARGES
-                    && bone->GetCharges() < bone->CalcMaxCharges(); ++i)
-                {
-                    ++state.HostBoneCharges;
-                    bone->SetCharges(bone->GetCharges() + 1);
-                }
-            }
-        if (HasHostMarker(player, MOD_HOST_RUNIC) && eaten.size() >= HOST_RUNE_BACK_AT)
+        std::size_t counted = 0;
+        for (State::Husk const& husk : eaten)
+            counted += husk.Brute ? BRUTE_COUNTS : 1;
+        counted = std::min(counted, most);
+        if (HasHostMarker(player, MOD_HOST_GRAVE_FEAST))
+            Mend(player, player, SPELL_GRAVE_FEAST, float(player->GetMaxHealth()) * GRAVE_FEAST_PCT
+                * float(std::min(counted, GRAVE_FEAST_MOST)) / 100.0f);
+        if (HasHostMarker(player, MOD_HOST_RUNIC) && counted >= HOST_RUNE_BACK_AT)
             HostRuneBack(player);
         ShowHusks(player);
         for (ObjectGuid guid : echoes)
             RaiseHusk(player, ObjectAccessor::GetUnit(*player, guid));
-        Trace(player, Acore::StringFormat("Ghouls consumed: {}", eaten.size()));
-        return eaten.size();
+        Trace(player, Acore::StringFormat("Ghouls consumed: {}", counted));
+        return counted;
     }
 
     // A feast's damage: 25% more a Ghoul (Frenzied Feast: 40% while the Ghouls are frenzied); Death Coil's flat part
@@ -21187,8 +21247,9 @@ namespace
         return 1.0f + per * float(eaten);
     }
 
-    // Death Coil cast at an enemy: it consumes the Ghouls nearest it (its damage more, HostHit); while the Army
-    // stands, 2 more coils fly with it, at up to 2 other enemies near it (else at it), each to give its own disease.
+    // Death Coil cast at an enemy: it consumes the Ghouls nearest it (its damage more, HostHit); a full feast (5
+    // consumed) sends 2 more coils with it, at up to 2 other enemies near it (else at it), each to give its own
+    // disease.
     void HostCoil(Player* player, Spell const* spell, Unit* target)
     {
         if (!Valid(player, target))
@@ -21199,8 +21260,11 @@ namespace
         bool frenzied = HasHostMarker(player, MOD_HOST_FRENZIED_FEAST) && HostFrenzied(player);
         state.HostCoilFlat = AttackPower(player) * (frenzied ? FRENZIED_COIL_AP : HOST_COIL_AP) * float(eaten);
         state.HostCoilUntil = Now() + HOST_COIL_WINDOW_MS;
-        if (!HostArmyStands(player))
+        state.HostVolleyUntil = 0;
+        state.HostVolley.clear();
+        if (eaten < HOST_FEAST)
             return;
+        state.HostVolleyUntil = Now() + HOST_COIL_WINDOW_MS;
         std::vector<Unit*> others;
         for (Unit* enemy : EnemiesAround(player, target, VOLLEY_RANGE))
             if (enemy != target && others.size() < 2)
@@ -21215,11 +21279,12 @@ namespace
 
     void RottingPlague(Player* player, Unit* target);
 
-    // A coil of the volley landing (its main coil Frost Fever; the others the volley's next disease).
+    // A coil of the volley landing (its main coil Frost Fever; the others the volley's next disease). Plague Volley:
+    // 2 Ghouls by its enemy.
     void HostVolleyHit(Player* player, Unit* target, bool original)
     {
         State& state = StateOf(player);
-        if (!HostArmyStands(player) || !Valid(player, target))
+        if (!HostFullFeast(player) || !Valid(player, target))
             return;
         uint32 disease = SPELL_FROST_FEVER;
         if (!original)
@@ -21233,6 +21298,9 @@ namespace
             RottingPlague(player, target);
         else
             player->CastSpell(target, disease, true);
+        if (HasHostMarker(player, MOD_HOST_PLAGUE_VOLLEY))
+            for (uint8 i = 0; i < PLAGUE_VOLLEY_HUSKS; ++i)
+                RaiseHusk(player, target);
     }
 
     // A direct hit of the Hero's: Death Coil's damage after its feast; Blood Boil's first hit of a cast consumes
@@ -21246,7 +21314,8 @@ namespace
         float more = 1.0f, flat = 0.0f;
         if (first == SPELL_DEATH_COIL_DAMAGE && Now() < state.HostCoilUntil)
         {
-            more = state.HostCoilMore;
+            more = state.HostCoilMore * (HostFullFeast(player) && HasHostMarker(player, MOD_HOST_PLAGUE_VOLLEY)
+                ? PLAGUE_VOLLEY_MORE : 1.0f);
             flat = state.HostCoilFlat * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW)
                 * DungeonScaling::HeroDamageScale(target, player);
             state.HostCoilFlat = 0.0f;  // once: the first coil to land (a volley shares only the multiplier)
@@ -21269,15 +21338,14 @@ namespace
             Lasting(player, target, SPELL_EBON_PLAGUE, EBON_PLAGUE_MS);
     }
 
-    // Scourge Strike on an enemy with a disease of the Hero's raises a Ghoul; Shambling Horde: 2, and Blood Strike's
-    // too.
-    void HostStrike(Player* player, Unit* target, uint32 first)
+    // Scourge Strike on an enemy with a disease of the Hero's raises a Ghoul; Shambling Horde: 2, swinging at once.
+    void HostStrike(Player* player, Unit* target)
     {
         bool horde = HasHostMarker(player, MOD_HOST_HORDE);
-        if (!Diseased(player, target) || (first == SPELL_BLOOD_STRIKE && !horde))
+        if (!Diseased(player, target))
             return;
         for (uint8 i = 0; i < (horde ? HORDE_HUSKS : 1); ++i)
-            RaiseHusk(player, target);
+            RaiseHusk(player, target, horde);
     }
 
     // The ghoul's Claw on a Ghoul's enemy: the Ghouls 20% faster for 6 sec.
@@ -21294,12 +21362,14 @@ namespace
             }
     }
 
-    // Ghoul Frenzy: the Ghouls swing 150% faster for 5 sec (Endless Frenzy: 10, and 3 new Ghouls on the target).
+    // The Ghouls' frenzy (8 or more out, once every 30 sec): they swing 150% faster for 5 sec (Endless Frenzy: 10,
+    // and 3 new Ghouls on the target).
     void HostFrenzy(Player* player)
     {
         State& state = StateOf(player);
         bool endless = HasHostMarker(player, MOD_HOST_ENDLESS_FRENZY);
         uint32 ms = endless ? ENDLESS_FRENZY_MS : HOST_FRENZY_MS;
+        state.HostFrenzyAt = Now();
         state.HostFrenzyUntil = Now() + ms;
         if (endless)
             if (Unit* target = HuskNextEnemy(player, player))
@@ -21313,66 +21383,6 @@ namespace
             husk.SwingAt = std::min(husk.SwingAt, Now() + uint32(float(HUSK_SWING_MS) / HOST_FRENZY_RATE));
         Lasting(player, player, SPELL_HOST_FRENZY, int32(ms));
         Trace(player, Acore::StringFormat("Ghoul Frenzy: {} Ghouls", state.Husks.size()));
-    }
-
-    // Restless Legion: Army of the Dead's cooldown set to 4 min, less half of what Night of the Dead (its cooldown
-    // spell modifiers) cuts from it, and the client told. Called after either cast (HostArmy's, or the Army's own
-    // with no enemy in reach: a moment after, as the core sets its cooldown after the cast hooks). False: no option.
-    bool RestlessLegion(Player* player, SpellInfo const* spellInfo)
-    {
-        if (!HasHostMarker(player, MOD_HOST_RESTLESS_LEGION))
-            return false;
-        int32 const base = int32(spellInfo->RecoveryTime);
-        int32 modded = base;
-        player->ApplySpellMod(spellInfo->Id, SPELLMOD_COOLDOWN, modded);
-        int32 const ms = std::max(RESTLESS_LEGION_MS - std::max(base - modded, 0) / 2, RESTLESS_LEGION_MIN_MS);
-        player->AddSpellCooldown(spellInfo->Id, 0, uint32(ms));
-        WorldPacket cooldown;
-        player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id, uint32(ms));
-        player->SendDirectMessage(&cooldown);
-        return true;
-    }
-
-    // Army of the Dead with an enemy in reach: at once, 10 Ghouls on it, 5 Liches and 5 Gargoyles at the Hero's side
-    // for 30 sec (Grand Army 40); Death Coil a volley meanwhile. Paid for and done here (true: the cast ends; false,
-    // no enemy: the Army as ever).
-    bool HostArmy(Player* player, SpellInfo const* spellInfo)
-    {
-        Unit* target = player->GetSelectedUnit();
-        if (!Valid(player, target) || !player->IsWithinDistInMap(target, HUSK_RETARGET_RANGE))
-            target = HuskNextEnemy(player, player);
-        if (!target)
-        {
-            std::vector<Unit*> near = EnemiesAround(player, player, HUSK_RETARGET_RANGE);
-            target = near.empty() ? nullptr : near.front();
-        }
-        if (!target)
-            return false;
-        State& state = StateOf(player);
-        uint32 ms = HasHostMarker(player, MOD_HOST_GRAND_ARMY) ? GRAND_ARMY_MS : ARMY_MS;
-        player->AddSpellAndCategoryCooldowns(spellInfo, 0);
-        // The cast ends here (OnCheckCast), so the client never starts its own cooldown: it is told outright.
-        if (!RestlessLegion(player, spellInfo))
-        {
-            WorldPacket cooldown;
-            player->BuildCooldownPacket(cooldown, SPELL_COOLDOWN_FLAG_NONE, spellInfo->Id,
-                player->GetSpellCooldownDelay(spellInfo->Id));
-            player->SendDirectMessage(&cooldown);
-        }
-        player->GetGlobalCooldownMgr().AddGlobalCooldown(spellInfo, 1500);
-        for (State::Servant const& servant : state.Servants)
-            Dismiss(player, servant.Body);
-        state.Servants.clear();
-        state.HostArmyUntil = Now() + ms;
-        for (uint8 i = 0; i < ARMY_GHOULS; ++i)
-            RaiseHusk(player, target, ms);
-        for (uint8 i = 0; i < ARMY_LICHES; ++i)
-            RaiseServant(player, true, i, ms);
-        for (uint8 i = 0; i < ARMY_GARGOYLES; ++i)
-            RaiseServant(player, false, i, ms);
-        Lasting(player, player, SPELL_HOST_ARMY, int32(ms));
-        Trace(player, "Army of the Host");
-        return true;
     }
 
     // ---- The Returning Glaive ----------------------------------------------------------------------------------
@@ -21447,14 +21457,20 @@ namespace
         return HasGlaiveMarker(player, MOD_GLAIVE_DEEP_ANCHOR) ? DEEP_ANCHOR_MS : ANCHOR_MS;
     }
 
-    // Throw Glaive's first target: the glaive buried there for 10 sec (Deep Anchor 15), Recall Glaive in its place.
-    void GlaiveAnchor(Player* player, Unit* target)
+    // Throw Glaive's first target: the glaive buried there for 10 sec (Deep Anchor 15), Recall Glaive in its place;
+    // charges already in it (Barbed Anchor 2, Rebound Throw 2).
+    void GlaiveAnchor(Player* player, Unit* target, uint8 charges = 0)
     {
         ClearGlaive(player);
         State& state = StateOf(player);
         state.GlaiveTarget = target->GetGUID();
         state.GlaiveAt = target->GetPosition();
+        if (HasGlaiveMarker(player, MOD_GLAIVE_BARBED))
+            charges = std::max(charges, BARBED_CHARGES);
+        state.GlaiveCharges = charges;
         Lasting(player, target, SPELL_ANCHORED, AnchorLength(player));
+        if (charges)
+            ShowCharges(player);
         TeachGlaive(player);
         Trace(player, "Glaive anchored");
     }
@@ -21482,16 +21498,17 @@ namespace
     }
 
     // One glaive's cut from `from` to `to`: every enemy within 1.5 yards of the line (Wide Recall 3), its own enemy
-    // 50% more.
+    // 50% more; `skip` spared.
     void GlaiveCut(Player* player, Position const& from, Position const& to, Unit* host, float hit,
-        std::vector<Unit*>* cut = nullptr)
+        std::vector<Unit*>* cut = nullptr, Unit* skip = nullptr)
     {
         float halfWidth = HasGlaiveMarker(player, MOD_GLAIVE_WIDE) ? GLAIVE_WIDE_HALF_WIDTH : RECALL_HALF_WIDTH;
         std::vector<std::pair<Unit*, float>> struck;
         if (Valid(player, host))
             struck.emplace_back(host, hit * RECALL_ANCHORED);
         for (Unit* enemy : EnemiesAround(player, player, from.GetExactDist2d(&to) + halfWidth + 5.0f))
-            if (enemy != host && SegmentDist(enemy->GetPosition(), from, to) <= halfWidth + enemy->GetCombatReach())
+            if (enemy != host && enemy != skip
+                && SegmentDist(enemy->GetPosition(), from, to) <= halfWidth + enemy->GetCombatReach())
                 struck.emplace_back(enemy, hit);
         for (auto const& [enemy, amount] : struck)
         {
@@ -21503,11 +21520,28 @@ namespace
         }
     }
 
-    // The recall (share of it: Fel Rush's 60%), along the line from `from` (the Hero; Fel Rush: the dash's start) to
-    // `to` (none given: where the glaive lies): 120% of attack power plus 15% a Charge, the Hero's Shadow bonuses in it;
-    // the catch's options; Throw Glaive back.
-    void GlaiveRecall(Player* player, float share, Position const& from, Position const* to = nullptr,
-        bool stun = false)
+    // The enemy nearest `at` within range (none: nullptr), other than `except`.
+    Unit* GlaiveNearest(Player* player, Position const& at, float range, Unit* except)
+    {
+        Unit* nearest = nullptr;
+        float best = range;
+        for (Unit* enemy : EnemiesAround(player, player, at.GetExactDist2d(player) + range))
+        {
+            float dist = enemy->GetExactDist2d(&at);
+            if (enemy != except && Valid(player, enemy) && dist <= best)
+            {
+                best = dist;
+                nearest = enemy;
+            }
+        }
+        return nearest;
+    }
+
+    // The recall, along the line from the Hero to where the glaive lies (its enemy fallen: where it fell): 120% of
+    // attack power plus 15% a Charge, the Hero's Shadow bonuses in it (Whetted Edge: 4% crit a Charge); Ricochet
+    // Recall's bounce first; Shattering Recall's stuns; the catch's options; Throw Glaive back (Rebound Throw: thrown
+    // again).
+    void GlaiveRecall(Player* player)
     {
         State& state = StateOf(player);
         if (!state.GlaiveTarget || state.GlaiveRecalling)
@@ -21518,10 +21552,20 @@ namespace
             state.GlaiveAt = host->GetPosition();
         uint8 charges = state.GlaiveCharges;
         float hit = AttackPower(player) * (RECALL_AP + RECALL_CHARGE_AP * float(charges))
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW) * share;
-        Position end = to ? *to : state.GlaiveAt;
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
+        Position from = player->GetPosition();
+        int32 whetted = HasGlaiveMarker(player, MOD_GLAIVE_WHETTED) ? WHETTED_CRIT * int32(charges) : 0;
+        if (whetted)
+            player->CastCustomSpell(player, SPELL_WHETTED_EDGE, &whetted, nullptr, nullptr, true);
         std::vector<Unit*> cut;
-        GlaiveCut(player, from, end, host, hit, &cut);
+        if (HasGlaiveMarker(player, MOD_GLAIVE_RICOCHET))
+            if (Unit* bounce = GlaiveNearest(player, state.GlaiveAt, RICOCHET_RANGE, host))
+            {
+                Position there = bounce->GetPosition();
+                GlaiveCut(player, state.GlaiveAt, there, nullptr, hit * RICOCHET_SHARE, &cut, host);
+                GlaiveCut(player, there, state.GlaiveAt, nullptr, hit * RICOCHET_SHARE, &cut, host);
+            }
+        GlaiveCut(player, from, state.GlaiveAt, host, hit, &cut);
         if (Unit* twin = state.GlaiveTwin ? ObjectAccessor::GetUnit(*player, state.GlaiveTwin) : nullptr)
         {
             if (twin == host)
@@ -21529,10 +21573,18 @@ namespace
             else if (twin->IsInMap(player))
                 GlaiveCut(player, from, twin->GetPosition(), twin, hit * TWIN_SHARE, &cut);
         }
-        if (stun)
+        if (whetted)
+            player->RemoveAurasDueToSpell(SPELL_WHETTED_EDGE);
+        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_SHATTERING))
             for (Unit* enemy : cut)
                 if (enemy->IsAlive())
-                    Lasting(player, enemy, SPELL_NOVA_RECALL, NOVA_STUN_MS);
+                    Lasting(player, enemy, SPELL_SHATTERING_RECALL, enemy == host ? SHATTER_ANCHORED_MS
+                        : SHATTER_STUN_MS);
+        if (charges && HasGlaiveMarker(player, MOD_GLAIVE_FRENZY))
+        {
+            int32 haste = GLAIVE_FRENZY_HASTE * int32(charges);
+            Lasting(player, player, SPELL_GLAIVE_FRENZY, GLAIVE_FRENZY_MS, &haste);
+        }
         if (HasGlaiveMarker(player, MOD_GLAIVE_HUNGERING))
             player->ModifyPower(POWER_RAGE, HUNGERING_RAGE * int32(charges));
         if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_MOMENTUM))
@@ -21545,6 +21597,14 @@ namespace
         state.GlaiveRecalling = false;
         ClearGlaive(player);
         Trace(player, Acore::StringFormat("Glaive recalled: {} Charges", charges));
+        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_REBOUND)
+            && Ready(state.GlaiveReboundAt, REBOUND_EVERY_MS))
+            if (Unit* next = GlaiveNearest(player, player->GetPosition(), REBOUND_RANGE, host))
+            {
+                state.GlaiveReboundAt = Now();
+                GlaiveAnchor(player, next, REBOUND_CHARGES);
+                Trace(player, "Rebound Throw");
+            }
     }
 
     // Chaos Strike: 15% more a Charge on the Anchored enemy (Blurred Catch: 25% more on any while it lasts).
@@ -21559,9 +21619,9 @@ namespace
         return more;
     }
 
-    // The Demon Hunter's hits on the Anchored enemy: Chaos Strike (1; Demonic Anchor 2 in Metamorphosis), Blade
-    // Dance (1 a dance), Eye Beam (1 every 0.5 sec; Eye of the Glaive 0.2), Felblade (Felblade Anchor 3).
-    void GlaiveHit(Player* player, Unit* target, uint32 first, bool original)
+    // The Demon Hunter's hits on the Anchored enemy: Chaos Strike (1; a critical one 2), Blade Dance (1 a dance;
+    // Dancing Anchor 2).
+    void GlaiveHit(Player* player, Unit* target, uint32 first, bool original, bool crit)
     {
         State& state = StateOf(player);
         if (!state.GlaiveTarget || target->GetGUID() != state.GlaiveTarget)
@@ -21570,86 +21630,15 @@ namespace
         {
             case SPELL_CHAOS_STRIKE:
                 if (original)
-                    GlaiveCharge(player, target, HasGlaiveMarker(player, MOD_GLAIVE_DEMONIC)
-                        && player->HasAura(SPELL_METAMORPHOSIS_DH) ? DEMONIC_CHARGES : 1);
+                    GlaiveCharge(player, target, crit ? CRIT_CHARGES : 1);
                 break;
             case SPELL_BLADE_DANCE_STRIKE:
             case SPELL_BLADE_DANCE_FINAL:
                 if (Ready(state.GlaiveDanceAt, DANCE_CHARGE_MS))
                 {
                     state.GlaiveDanceAt = Now();
-                    GlaiveCharge(player, target, 1);
+                    GlaiveCharge(player, target, HasGlaiveMarker(player, MOD_GLAIVE_DANCING) ? DANCING_CHARGES : 1);
                 }
-                break;
-            case SPELL_EYE_BEAM_TICK:
-                if (Ready(state.GlaiveEyeAt, HasGlaiveMarker(player, MOD_GLAIVE_EYE) ? EYE_OF_THE_GLAIVE_MS
-                    : EYE_CHARGE_MS))
-                {
-                    state.GlaiveEyeAt = Now();
-                    GlaiveCharge(player, target, 1);
-                }
-                break;
-            case SPELL_FELBLADE:
-                if (original && HasGlaiveMarker(player, MOD_GLAIVE_FELBLADE))
-                    GlaiveCharge(player, target, FELBLADE_CHARGES);
-                break;
-            default:
-                break;
-        }
-    }
-
-    // Fel Rush begun: once the dash is done (a snap), through the Anchored enemy it recalls the glaive at 60% (Fel
-    // Rush Recall 100%), the dash the recall's line.
-    void GlaiveRush(Player* player)
-    {
-        ObjectGuid guid = player->GetGUID();
-        Position from = player->GetPosition();
-        player->m_Events.AddEventAtOffset([player, guid, from]()
-        {
-            if (!player->IsInWorld() || player->GetGUID() != guid)
-                return;
-            Unit* host = GlaiveHost(player);
-            Position to = player->GetPosition();
-            float halfWidth = HasGlaiveMarker(player, MOD_GLAIVE_WIDE) ? GLAIVE_WIDE_HALF_WIDTH : RECALL_HALF_WIDTH;
-            if (!host || !host->IsInMap(player)
-                || SegmentDist(host->GetPosition(), from, to) > halfWidth + host->GetCombatReach())
-                return;
-            GlaiveRecall(player, HasGlaiveMarker(player, MOD_GLAIVE_FEL_RUSH) ? 1.0f : FEL_RUSH_RECALL, from, &to);
-        }, Milliseconds(FEL_RUSH_DASH_MS));
-    }
-
-    // The Demon Hunter's casts with the glaive buried: Chaos Nova (Nova Recall: 3 Charges within 8 yards, then the
-    // recall, stunning), Fel Barrage's pulses (Barrage Glaive), Vengeful Retreat (Vengeful Catch), Fel Rush.
-    void GlaiveCast(Player* player, uint32 first)
-    {
-        State& state = StateOf(player);
-        if (!state.GlaiveTarget)
-            return;
-        Unit* host = GlaiveHost(player);
-        bool near = host && host->IsWithinDistInMap(player, GLAIVE_NEAR);
-        switch (first)
-        {
-            case SPELL_CHAOS_NOVA:
-                if (HasGlaiveMarker(player, MOD_GLAIVE_NOVA) && near)
-                {
-                    GlaiveCharge(player, host, NOVA_CHARGES);
-                    GlaiveRecall(player, 1.0f, player->GetPosition(), nullptr, true);
-                }
-                break;
-            case SPELL_FEL_BARRAGE_PULSE:
-                if (HasGlaiveMarker(player, MOD_GLAIVE_BARRAGE) && near
-                    && Ready(state.GlaiveBarrageAt, BARRAGE_CHARGE_MS))
-                {
-                    state.GlaiveBarrageAt = Now();
-                    GlaiveCharge(player, host, 1);
-                }
-                break;
-            case SPELL_VENGEFUL_RETREAT:
-                if (HasGlaiveMarker(player, MOD_GLAIVE_VENGEFUL))
-                    GlaiveRecall(player, 1.0f, player->GetPosition());
-                break;
-            case SPELL_FEL_RUSH:
-                GlaiveRush(player);
                 break;
             default:
                 break;
@@ -21663,7 +21652,7 @@ namespace
         Unit* host = GlaiveHost(player);
         if (!host || !host->IsInMap(player))
         {
-            GlaiveRecall(player, 1.0f, player->GetPosition());
+            GlaiveRecall(player);
             return;
         }
         state.GlaiveAt = host->GetPosition();
@@ -22373,8 +22362,6 @@ namespace
             }
             if (info->Id == SPELL_EXECUTE_DAMAGE && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO))
                 more *= EXECUTIONERS_MORE;
-            if (info->Id == SPELL_BLADESTORM_SPIN && InBladeFinale(player))
-                more *= BLADESTORM_MORE;
         }
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && first == SPELL_CHAOS_STRIKE && original)
             more *= GlaiveStrikeDamage(player, target);
@@ -22486,11 +22473,9 @@ namespace
         if (player->HasAura(SPELL_RUNE_CONDEMNED))
         {
             if (first == SPELL_REND && original)
-                CondemnedMark(player, target);
+                CondemnedRend(player, target);
             else if (info->Id == SPELL_EXECUTE_DAMAGE && IsCondemned(player, target))
                 CondemnedSentence(player, target);
-            else if (info->Id == SPELL_BLADESTORM_SPIN && HasCondemnedMarker(player, MOD_CONDEMNED_STEEL))
-                CondemnedCarve(player, target, 1);
             else if (original && !cast.Carved && IsCondemned(player, target))
             {
                 uint8 wounds = 0;
@@ -22498,44 +22483,36 @@ namespace
                 {
                     case SPELL_MORTAL_STRIKE:
                         wounds = HasCondemnedMarker(player, MOD_CONDEMNED_WRATHFUL)
-                            && player->HasAura(SPELL_DEATH_WISH) ? WRATHFUL_WOUNDS : 2;
+                            && Now() < StateOf(player).CondemnedWrathUntil ? WRATHFUL_WOUNDS : 2;
                         break;
                     case SPELL_SLAM:
                         wounds = HasCondemnedMarker(player, MOD_CONDEMNED_MEASURED) ? 2 : 1;
                         break;
-                    case SPELL_OVERPOWER:
-                        wounds = 2;
-                        break;
-                    case SPELL_WHIRLWIND:
-                        wounds = 1;
-                        break;
-                    case SPELL_HEROIC_STRIKE:
-                    case SPELL_CLEAVE:
-                        if (HasCondemnedMarker(player, MOD_CONDEMNED_CRUEL))
-                        {
-                            wounds = 1;
-                            player->ModifyPower(POWER_RAGE, CRUEL_RAGE);
-                        }
-                        break;
                     default:
                         break;
                 }
+                if (wounds && HasCondemnedMarker(player, MOD_CONDEMNED_CRUEL)
+                    && HitCrit(const_cast<Spell*>(spell), target))
+                {
+                    wounds += CRUEL_WOUNDS;
+                    player->ModifyPower(POWER_RAGE, CRUEL_RAGE);
+                }
                 if (wounds)
                 {
-                    cast.Carved = true;             // one ability, once (Whirlwind and Cleave strike several)
+                    cast.Carved = true;             // one ability, once
                     CondemnedCarve(player, target, wounds);
                 }
             }
         }
         if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original)
         {
-            if (first == SPELL_SCOURGE_STRIKE || first == SPELL_BLOOD_STRIKE)
-                HostStrike(player, target, first);
+            if (first == SPELL_SCOURGE_STRIKE)
+                HostStrike(player, target);
         }
         if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && first == SPELL_DEATH_COIL_DK)
             HostVolleyHit(player, target, original);
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE))
-            GlaiveHit(player, target, first, original);
+            GlaiveHit(player, target, first, original, HitCrit(const_cast<Spell*>(spell), target));
         if (player->HasAura(SPELL_RUNE_FINAL_VERDICT))
         {
             if ((first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
@@ -22599,8 +22576,6 @@ namespace
         bool original = !spell->IsTriggered();
         if (player->HasAura(SPELL_RUNE_CRIMSON_TEMPO))
         {
-            if (info->Id == SPELL_BLADESTORM_SPIN && InBladeFinale(player))
-                CrescendoWave(player, player->GetVictim(), StateOf(player).BladeFinaleBeats, BLADESTORM_WAVE);
             if (original)
                 switch (first)
                 {
@@ -22608,9 +22583,6 @@ namespace
                     case SPELL_BLOODTHIRST:
                         if (!cast.Spent)
                             RenewTempo(player, first);
-                        break;
-                    case SPELL_BLADESTORM:
-                        TempoBladestorm(player);
                         break;
                     case SPELL_EXECUTE:
                         if (cast.Rage >= 0)
@@ -22632,14 +22604,7 @@ namespace
         if (player->HasAura(SPELL_RUNE_CONDEMNED) && original)
         {
             if (first == SPELL_EXECUTE)
-                StateOf(player).SentenceWounds = 0;     // a Sentence whose Execute never landed
-            if (first == SPELL_BERSERKER_RAGE && HasCondemnedMarker(player, MOD_CONDEMNED_BERSERKER))
-            {
-                State& state = StateOf(player);
-                CondemnedCarve(player, state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget)
-                    : nullptr, BERSERKER_WOUNDS);
-                player->ModifyPower(POWER_RAGE, BERSERKER_RAGE_GAIN);
-            }
+                CondemnedExecuted(player);
         }
         if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && original && first == SPELL_MUTILATE && target)
             VenomAdd(player, target, HasVenomMarker(player, MOD_VENOM_MUTILATING) ? MUTILATING_TOXIN : 1);
@@ -22652,8 +22617,6 @@ namespace
         }
         if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original && first == SPELL_DEATH_COIL_DK && target)
             HostCoil(player, spell, target);
-        if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && (original || first == SPELL_FEL_BARRAGE_PULSE))
-            GlaiveCast(player, first);
         if (player->HasAura(SPELL_RUNE_FINAL_VERDICT) && original)
             VerdictZeal(player, first, target, cast.Struck);
         if (player->HasAura(SPELL_RUNE_RADIANT_BLADE) && original && first == SPELL_DIVINE_STORM && cast.Stormed)
@@ -22707,8 +22670,6 @@ namespace
                 Aura* deadly = target->GetAuraOfRankedSpell(SPELL_DEADLY_POISON, player->GetGUID());
                 cast.Dosed = deadly && deadly->GetStackAmount() >= VENOM_DOSED_AT;
             }
-        if (first == SPELL_ARMY_OF_THE_DEAD && player->HasAura(SPELL_RUNE_FESTERING_HOST))
-            return HostArmy(player, spell->GetSpellInfo());
         return false;
     }
 
@@ -22726,7 +22687,7 @@ namespace
         State& state = StateOf(player);
         if (state.TempoUntil || player->HasAura(SPELL_TEMPO_BEAT))
             TempoTick(player, diff);
-        if (!state.Husks.empty() || !state.Servants.empty() || state.HostArmyUntil || state.HostFrenzyUntil)
+        if (!state.Husks.empty() || state.HostVolleyUntil || state.HostFrenzyUntil)
             HostTick(player);
         if (state.GlaiveTarget)
             GlaiveTick(player);
@@ -22742,7 +22703,7 @@ namespace
     void ClearStrikers(Player* player)
     {
         State& state = StateOf(player);
-        state.TempoUntil = state.BladeFinaleUntil = 0;
+        state.TempoUntil = state.AccelerandoUntil = 0;
         for (uint32 spell : { SPELL_TEMPO_BEAT, SPELL_EXECUTIONERS_CRESCENDO, SPELL_ZEAL, SPELL_CRUSADER_VERDICT,
                               SPELL_EXORCIST_VERDICT, SPELL_DRAGON_COIL, SPELL_BLACKOUT_STRIKE, SPELL_SERPENTS_WAKE,
                               SPELL_FIRE_SPIRIT, SPELL_STORM_SPIRIT, SPELL_EARTH_SPIRIT, SPELL_TRIAD_HARMONY,
@@ -22756,7 +22717,7 @@ namespace
             condemned->RemoveAurasDueToSpell(SPELL_CONDEMNED_WOUND, player->GetGUID());
         }
         state.CondemnedTarget.Clear();
-        state.SentenceWounds = 0;
+        state.SentenceWounds = state.CondemnedRendTicks = 0;
         DismissHusks(player);
         ClearGlaive(player);
         ClearNight(player);
@@ -25790,9 +25751,10 @@ namespace LegendaryRunes
             && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO)) || CondemnedFrees(player, target));
     }
 
-    bool FreesKillShot(Player* player, Unit* target)
+    // No rune frees Kill Shot now (the Coiled Serpent's Serpent's Mercy retired by its own-kit rework).
+    bool FreesKillShot(Player* /*player*/, Unit* /*target*/)
     {
-        return player && target && CoiledMercy(player, target);
+        return false;
     }
 
     bool FreesHammerOfWrath(Player* player, Unit* target)
@@ -26935,6 +26897,7 @@ class spell_titan_rune_judgement : public SpellScript
 };
 
 // Crusader Strike and Holy Shock's damage or heal (every rank) with the Dawnbound Crusader: an echo (DawnAbility).
+// Holy Shock's damage with Scarlet Benediction: an Echo on the most injured ally near.
 class spell_titan_rune_dawn_echo : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_dawn_echo);
@@ -26943,9 +26906,14 @@ class spell_titan_rune_dawn_echo : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
+        if (!player || !target)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        if (first == SPELL_HOLY_SHOCK_DAMAGE && !GetSpell()->IsTriggered() && player->IsValidAttackTarget(target)
+            && player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
+            ScarletShockEnemy(player);
+        if (!player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
+            return;
         DawnAbility(player, target, first == SPELL_CRUSADER_STRIKE ? first : uint32(SPELL_HOLY_SHOCK));
     }
 
@@ -27027,9 +26995,6 @@ class spell_titan_rune_trueshot : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_TRUESHOT))
             ReleaseTrueshot(player, GetHitUnit());
-        // The Coiled Serpent's Rapid Venom reads Trueshot in Rapid Fire's place: its window opens.
-        if (player && player->HasAura(SPELL_RUNE_COILED_SERPENT))
-            CoiledTrueshot(player);
     }
 
     void Register() override
@@ -27038,83 +27003,13 @@ class spell_titan_rune_trueshot : public SpellScript
     }
 };
 
-// The Coiled Serpent's other abilities (every rank): Kill Shot (its Venom, Coiled Strike, Serpent's Mercy's wait),
-// Readiness (the target's Venom filled), Viper Sting and Scorpid Sting landing where the Hero's Serpent Sting was
-// (Viper Coil, Scorpid Venom).
+// The Coiled Serpent's other abilities (bound in titan_runes.sql to Kill Shot, Readiness, Viper Sting and Scorpid
+// Sting): the own-kit rework took every one of them out of the rune; kept bound, it does nothing.
 class spell_titan_rune_coiled_serpent : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_coiled_serpent);
 
-    Player* Hero()
-    {
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        return player && player->HasAura(SPELL_RUNE_COILED_SERPENT) ? player : nullptr;
-    }
-
-    // A Kill Shot above 20% health got through Serpent's Mercy: its 15 sec start.
-    void Cast()
-    {
-        Player* player = Hero();
-        if (!player || GetSpell()->IsTriggered())
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_COILED_READINESS)
-            CoiledReadiness(player);
-        else if (first == SPELL_COILED_KILL_SHOT && GetExplTargetUnit() && GetExplTargetUnit()->HealthAbovePct(20))
-            StateOf(player).MercyAt = Now();
-    }
-
-    // The Hero's Serpent Sting where a Viper Sting or Scorpid Sting is about to land (it pushes it off).
-    void Before(SpellMissInfo missInfo)
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (!player || !target || missInfo != SPELL_MISS_NONE
-            || (first != SPELL_COILED_VIPER_STING && first != SPELL_COILED_SCORPID_STING))
-            return;
-        if (Aura* sting = CoiledSting(player, target))
-        {
-            _stingRank = sting->GetId();
-            _stingMs = sting->GetDuration();
-        }
-    }
-
-    void Damage()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (player && target && GetHitDamage() > 0 && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_COILED_KILL_SHOT)
-            SetHitDamage(int32(CoiledKillShot(player, target, float(GetHitDamage()), _reset)));
-    }
-
-    void After()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (!player || !target)
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_COILED_KILL_SHOT && _reset)
-            CoiledKillShotReady(player);
-        else if (_stingRank && first == SPELL_COILED_VIPER_STING && HasCoiledMarker(player, MOD_COILED_VIPER_COIL))
-            CoiledViper(player, target, _stingRank, _stingMs);
-        else if (_stingRank && first == SPELL_COILED_SCORPID_STING
-            && HasCoiledMarker(player, MOD_COILED_SCORPID_VENOM))
-            CoiledScorpid(player, target, _stingRank, _stingMs);
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_titan_rune_coiled_serpent::Cast);
-        BeforeHit += BeforeSpellHitFn(spell_titan_rune_coiled_serpent::Before);
-        OnHit += SpellHitFn(spell_titan_rune_coiled_serpent::Damage);
-        AfterHit += SpellHitFn(spell_titan_rune_coiled_serpent::After);
-    }
-
-    uint32 _stingRank = 0;
-    int32 _stingMs = 0;
-    bool _reset = false;
+    void Register() override { }
 };
 
 // The Coiled Serpent's aura (94870): a tick of the Hero's that crits (Twin Fangs' second Venom from Serpent Sting).
@@ -27525,6 +27420,10 @@ public:
             BallTick(player, diff);
         if (!StateOf(player).Anomalies.empty())
             AnomalyTick(player, diff);
+        if (!StateOf(player).GroveSeeds.empty() || !StateOf(player).GroveBlooms.empty())
+            GroveWatch(player, diff);
+        if (StateOf(player).IronAftershockUntil)
+            IronAftershockTick(player);
         if (player->HasAura(SPELL_RUNE_UNBROKEN_ONSLAUGHT))
             WakeTick(player, diff);
         if (player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
@@ -27736,6 +27635,9 @@ public:
         // The Seraphic Form's Guardian Seraph.
         if (victim && damage && victim->IsPlayer())
             GuardianSeraph(victim, damage);
+        // A killing blow: Howling North's frozen ground where a marked enemy falls.
+        if (victim && damage && victim->IsAlive() && damage >= victim->GetHealth())
+            NorthFallen(victim);
     }
 };
 
@@ -27754,7 +27656,7 @@ public:
         Player* player = target ? target->ToPlayer() : nullptr;
         if (!player || !attacker || attacker == target)
             return 1.0f;
-        float share = 1.0f;
+        float share = GroveTakenShare(player);          // the Evergrove's Barkwoven
         if (player->HasAura(SPELL_RUNE_URSOCS_CHAMPION))
             share *= UrsocTakenShare(player, attacker);
         if (player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
@@ -28663,8 +28565,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
             ConduitHit(player, target, first, HitDamage(this), HitCrit(GetSpell(), target));
         bool hostile = player->IsValidAttackTarget(target);
-        if (first == SPELL_HORN_OF_WINTER && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
-            NorthHorn(player);
         if (hostile && GetHitDamage() > 0 && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HUNGERING_RIFT))
             RiftHit(player, target, first);
         if (hostile && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
@@ -28674,9 +28574,7 @@ class spell_titan_rune_extended_hit : public SpellScript
             HuntMultiShot(player, target);
         if (hostile && player->HasAura(SPELL_RUNE_TRUESHOT))
         {
-            if (first == SPELL_SILENCING_SHOT && !GetSpell()->IsTriggered())
-                TrueshotCharge(player, first);
-            else if ((first == SPELL_STEADY_SHOT || first == SPELL_ARCANE_SHOT) && !GetSpell()->IsTriggered()
+            if ((first == SPELL_STEADY_SHOT || first == SPELL_ARCANE_SHOT) && !GetSpell()->IsTriggered()
                 && GetHitDamage() > 0)
                 TrueshotAimShot(player, first, HitCrit(GetSpell(), target));
             else if (first == SPELL_AIMED_SHOT && !GetSpell()->IsTriggered() && GetHitDamage() > 0)
@@ -28686,7 +28584,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (hostile && !GetSpell()->IsTriggered() && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_COILED_SERPENT))
             CoiledShot(player, target, first);
         if (player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION))
-            ScarletHit(player, target, first, GetSpell(), _castHeal, _opened);
+            ScarletHit(player, target, first, GetSpell(), _castHeal);
         if (player->HasAura(SPELL_RUNE_EVERGROVE) && player->IsFriendlyTo(target))
         {
             if (first == SPELL_REJUVENATION)
@@ -28698,8 +28596,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             }
             else if (first == SPELL_SWIFTMEND)
                 GroveSwiftmend(player, target, _castHeal, _groveBefore, _groveOwnMs);
-            else
-                GroveHeal(player, target, first, _opened);
         }
         if (!GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
             IronAbility(player, target, first, HitDamage(this));
@@ -28763,8 +28659,8 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_REVENGE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
-            SetHitDamage(int32(IronDamage(player, first, float(GetHitDamage()))));
+        if (first == SPELL_SHIELD_SLAM && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
+            SetHitDamage(int32(IronDamage(player, target, first, float(GetHitDamage()))));
         float damage = float(GetHitDamage()) * StrikerDamage(player, target, GetSpell(), _striker);
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
@@ -28779,8 +28675,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (first == SPELL_LIGHTNING_BOLT && !GetSpell()->IsTriggered()
             && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && HasStormMarker(player, MOD_FORKED_CONDUIT))
             damage *= FORKED_BOLT;
-        if ((first == SPELL_ARCANE_SHOT || first == SPELL_CHIMERA_SHOT || first == SPELL_AIMED_SHOT)
-            && player->HasAura(SPELL_RUNE_TRUESHOT))
+        if ((first == SPELL_ARCANE_SHOT || first == SPELL_AIMED_SHOT) && player->HasAura(SPELL_RUNE_TRUESHOT))
             damage = TrueshotDamage(player, target, first, damage, GetSpell()->IsTriggered());
         if (first == SPELL_BLACKOUT_KICK && player->HasAura(SPELL_RUNE_CRANES_TEACHINGS))
             _striker.Kick = damage;                 // the extra kicks' share: before armor, as theirs meets it
@@ -28827,8 +28722,8 @@ class spell_titan_rune_extended_hit : public SpellScript
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
-    // at 90% health or more); Swiftmend about to land (the stacks before, and their own Rejuvenation's time left:
-    // the core eats it).
+    // at 90% health or more, Far Seeking 80%); Swiftmend about to land (the stacks before, and their own
+    // Rejuvenation's time left: the core eats it).
     void Before(SpellMissInfo /*missInfo*/)
     {
         Player* player = GetCaster()->ToPlayer();
@@ -28842,7 +28737,7 @@ class spell_titan_rune_extended_hit : public SpellScript
             || (first != SPELL_REJUVENATION && first != SPELL_SWIFTMEND))
             return;
         _groveBefore = GroveStacks(player, target);
-        _groveFull = target->GetHealthPct() >= GROVE_SEEK_PCT;
+        _groveFull = target->GetHealthPct() >= GroveSeekPct(player);
         Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID());
         _groveOwnMs = own ? own->GetDuration() : 0;
     }
@@ -28857,7 +28752,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         AfterHit += SpellHitFn(spell_titan_rune_extended_hit::Hit);
     }
 
-    uint8 _opened = 0;                              // Blooms opened, allies grown, by this cast
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
     bool _moonlit = false;                          // its target in the Hero's Moonlight as it struck (OnHit)
     uint8 _groveBefore = 0;
@@ -28881,7 +28775,7 @@ class spell_titan_rune_recall_glaive : public SpellScript
     void Recall()
     {
         if (Player* player = GetCaster()->ToPlayer())
-            GlaiveRecall(player, 1.0f, player->GetPosition());
+            GlaiveRecall(player);
     }
 
     void Register() override
@@ -28891,7 +28785,8 @@ class spell_titan_rune_recall_glaive : public SpellScript
     }
 };
 
-// Anchored (the buried glaive, on its enemy): the glaive running out (or its enemy dying) tears it back.
+// Anchored (the buried glaive, on its enemy): the glaive running out (or its enemy dying: from where it fell, in
+// full) tears it back.
 class spell_titan_rune_anchored : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_anchored);
@@ -28903,7 +28798,7 @@ class spell_titan_rune_anchored : public AuraScript
             return;
         State& state = StateOf(player);
         if (!state.GlaiveRecalling && state.GlaiveTarget == GetTarget()->GetGUID())
-            GlaiveRecall(player, 1.0f, player->GetPosition());
+            GlaiveRecall(player);
     }
 
     void Register() override
@@ -28913,45 +28808,13 @@ class spell_titan_rune_anchored : public AuraScript
     }
 };
 
-// Ghoul Frenzy, its own (the Hero's: its pet target lifted, rune_effects.cpp and patch_spells.py): without Raise
-// Dead's ghoul out and without the Festering Host, no pet (as ever). It lands on the Raise Dead ghoul, not the Hero;
-// with the Festering Host its Ghouls frenzy too (HostFrenzy).
+// Ghoul Frenzy: once the Festering Host's (its pet target lifted); nothing now, the spell its own again (the world
+// database still binds it).
 class spell_titan_rune_ghoul_frenzy : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_ghoul_frenzy);
 
-    SpellCastResult Check()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (player && !GetSpell()->IsTriggered() && !HostGhoul(player) && !player->HasAura(SPELL_RUNE_FESTERING_HOST))
-            return SPELL_FAILED_NO_PET;
-        return SPELL_CAST_OK;
-    }
-
-    void Cast()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player || GetSpell()->IsTriggered())
-            return;
-        player->RemoveAurasDueToSpell(SPELL_GHOUL_FRENZY);
-        if (Unit* ghoul = HostGhoul(player))
-            player->AddAura(SPELL_GHOUL_FRENZY, ghoul);
-        if (player->HasAura(SPELL_RUNE_FESTERING_HOST))
-            HostFrenzy(player);
-    }
-
-    void Landed()
-    {
-        if (GetHitUnit() == GetCaster())             // the Frenzy's haste is the ghoul's, never the Hero's
-            GetCaster()->RemoveAurasDueToSpell(SPELL_GHOUL_FRENZY);
-    }
-
-    void Register() override
-    {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_ghoul_frenzy::Check);
-        AfterCast += SpellCastFn(spell_titan_rune_ghoul_frenzy::Cast);
-        AfterHit += SpellHitFn(spell_titan_rune_ghoul_frenzy::Landed);
-    }
+    void Register() override { }
 };
 
 // The Festering Host's minions' strikes (the ghoul's Claw, the Gargoyle's strike), to their Hero's rune.
@@ -29073,6 +28936,8 @@ public:
         if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && first == SPELL_DEADLY_POISON
             && HasVenomMarker(player, MOD_VENOM_SEEPING))
             VenomAdd(player, target, 1);
+        if (first == SPELL_REND && player->HasAura(SPELL_RUNE_CONDEMNED))
+            CondemnedRendTick(player, target);
     }
 };
 
@@ -29206,23 +29071,12 @@ class spell_titan_rune_assassins_edge : public AuraScript
     }
 };
 
-// Lifebloom's bloom (cast by its ally on itself, the druid its original caster): Lifebound grows a Rejuvenation.
+// Lifebloom's bloom: once the Evergrove's Lifebound; nothing now (the world database still binds it).
 class spell_titan_rune_lifebloom_bloom : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_lifebloom_bloom);
 
-    void Hit()
-    {
-        Player* player = GetOriginalCaster() ? GetOriginalCaster()->ToPlayer() : nullptr;
-        uint8 grown = 0;
-        if (player && GetHitUnit() && player->HasAura(SPELL_RUNE_EVERGROVE))
-            GroveHeal(player, GetHitUnit(), SPELL_LIFEBLOOM_BLOOM, grown);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_lifebloom_bloom::Hit);
-    }
+    void Register() override { }
 };
 
 // Iron Reckoning's bulwark: what it absorbs (from every side) feeds the impact; Immovable's impact as it ends.
@@ -30856,29 +30710,6 @@ public:
     }
 };
 
-// The Festering Host's Restless Legion on an Army of the Dead cast the usual way (no enemy in reach: HostArmy did
-// not take it), a moment after the cast, once the core has set the Army's own cooldown.
-class titan_runes_restless_legion : public PlayerScript
-{
-public:
-    titan_runes_restless_legion() : PlayerScript("titan_runes_restless_legion", { PLAYERHOOK_ON_SPELL_CAST }) { }
-
-    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
-    {
-        if (spell->IsTriggered() || spell->GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_ARMY_OF_THE_DEAD
-            || !player->HasAura(SPELL_RUNE_FESTERING_HOST))
-            return;
-        uint32 const spellId = spell->GetSpellInfo()->Id;
-        ObjectGuid const guid = player->GetGUID();
-        player->m_Events.AddEventAtOffset([guid, spellId]
-        {
-            if (Player* caster = ObjectAccessor::FindPlayer(guid))
-                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
-                    RestlessLegion(caster, info);
-        }, 1ms);
-    }
-};
-
 // The Sworn Aegis: Holy Shield raised adds to the Burden (SwornRaise); its ranks carry no script of the rune's.
 class titan_runes_sworn_raise : public PlayerScript
 {
@@ -31106,9 +30937,8 @@ class spell_titan_rune_thunderbomb : public SpellScript
     }
 };
 
-// Scarlet Benediction's replacements: Verdant Embrace (Binding Heal's or Divine Favor's place), Reversion (Renew's),
-// Dream Breath (Prayer of Healing's) and Spiritbloom (Greater Heal's or Holy Light's): their dummy effect, what the
-// rune does with them.
+// Scarlet Benediction's replacements: Reversion (Renew's) and Spiritbloom (Greater Heal's or Holy Light's): their
+// dummy effect, what the rune does with them.
 class spell_titan_rune_scarlet_ability : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_scarlet_ability);
@@ -31121,9 +30951,7 @@ class spell_titan_rune_scarlet_ability : public SpellScript
             return;
         switch (GetSpellInfo()->Id)
         {
-            case SPELL_VERDANT_EMBRACE: VerdantEmbrace(player, target); break;
             case SPELL_REVERSION: Reversion(player, target); break;
-            case SPELL_DREAM_BREATH: DreamBreath(player); break;
             case SPELL_SPIRITBLOOM: Spiritbloom(player, target); break;
             default: break;
         }
@@ -31676,7 +31504,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_bear_shock);
     new titan_runes_load();
     new titan_runes_duelist_finisher();
-    new titan_runes_restless_legion();
     new titan_runes_sworn_raise();
     new titan_runes_spellblade_player();
     new titan_runes_spellblade_unit();

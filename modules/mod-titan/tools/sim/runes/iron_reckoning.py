@@ -5,12 +5,15 @@ The Hero tanks as a Warrior: Shield Block on cooldown (the rune: the Iron Bulwar
 rune power: 93466; 14 sec), Shield Slam, Revenge, Thunder Clap on cooldown, Devastate between; Shield Slam, Revenge
 and Devastate bring Shield Block 4, 2 and 1 sec sooner. In the bulwark Revenge and Devastate go before the Shield
 Slam that releases the impact (each makes it stronger); the impact mends the Hero 2% of maximum health an enemy
-hit, 10% at most (tripled: 93472). Shockwave on cooldown (held for the bulwark with Shockwave Reckoning),
+hit, 10% at most (tripled: 93472). Shockwave on cooldown,
 Concussion Blow on cooldown, Last Stand and Shield Wall on cooldown in both runs (their own reductions left out of
 both: only what the rune adds to them is scored). The baseline: the same, Shield Block on its own 60 sec.
 
-Shockwave Reckoning's impact uses IronSlamHit (the bulwark's last Shield Slam, stored whatever the pick): Shockwave
-is held for it until the slam has released the first impact.
+Its own kit: Revenge, Devastate and Thunder Clap no longer feed the impact or Shield Block's cooldown; each attack
+blocked in the bulwark takes 1 sec off Shield Block (once every 2 sec) and, before the impact, makes it 5% stronger
+(40% at most; 10 yards at 4). Aftershock, Iron Brand, Stored Force and Echoing Slam took the options built on
+Shockwave, Concussion Blow, Devastate and Revenge; Retaliation, Shaking Ground, Rending Impact, Last Bastion and Wall
+of Iron were rebuilt on blocks and the Hero's health. Blocks before the impact: the expected count (fractional).
 
 Tank model: see red_communion.py (the same block). Iron Reckoning is a runes.cpp rune: no Tank Foundation.
 
@@ -31,8 +34,8 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 54, 'Iron Reckoning', 'tank', 'dixecups'
 # Catalog.lua (Rune of Iron Reckoning), the enum IronModifier (runes.cpp:1321-1329): slot * 5 + choice.
 SLOTS = [
-    ['Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Shockwave Reckoning', 'Concussive Reckoning'],
-    ['Retaliation', 'Shaking Ground', 'Sundering Force', 'Vengeful Devastation', 'Rending Impact'],
+    ['Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Aftershock', 'Iron Brand'],
+    ['Retaliation', 'Shaking Ground', 'Stored Force', 'Echoing Slam', 'Rending Impact'],
     ['Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion', 'Wall of Iron'],
 ]
 
@@ -140,9 +143,17 @@ BULWARK_NEW_PCT = 20.0                                  # the bulwark: 15% -> 20
 BASTION_PCT, BASTION_MOST = 0.5, 4.0                    # Last Bastion: Revenge in the bulwark mends 0.5% an enemy
 IRON_ABSORBED_SHARE, IRON_AP_CAP = 1.0, 1.5             # the impact: all it absorbed, up to 150% of AP (was half, 50%)
 MEND_FLOOR = 2                                          # the mend counts at least 2 enemies (a lone foe: 7%)
-SHOCKWAVE_MEND = 0.25                                   # Shockwave Reckoning's second impact mends at 25%
 COMMANDING_LESS, COMMANDING_SEC = 0.04, 6.0             # Commanding Force: those the impact hits deal 4% less, 6 sec
 IRON_SLAM_SOONER, IRON_REVENGE_SOONER, IRON_DEVASTATE_SOONER = 5.0, 3.0, 2.0   # 4/2/1 -> 5/3/2 sec sooner
+# ---- its own kit ----
+BLOCK_SOONER, BLOCK_SOONER_EVERY = 1.0, 2.0             # a block in the bulwark: Shield Block 1 sec sooner, 2 sec apart
+BLOCK_MORE, RETALIATION_MORE, BLOCKS_MOST = 0.05, 0.08, 8   # the impact 5% (8%) stronger a block before it, 8 at most
+STORED_FORCE_CAP = 2.0                                  # Stored Force: the absorbed part up to 200% of AP
+AFTERSHOCK_SHARE, AFTERSHOCK_TICKS = 0.15, 4            # Aftershock: 15% of the impact each second for 4 sec
+IRON_BRAND_AP, IRON_BRAND_MORE, IRON_BRAND_SEC = 0.25, 1.1, 6.0
+ECHOING_SLAM_SHARE, ECHOING_SLAM_AP_CAP = 0.5, 0.75
+LAST_BASTION_PCT, LAST_BASTION_BELOW = 2.5 / 3.0, 0.5   # a block below half health: 2.5% (a third, x3)
+WALL_OF_IRON_LOW, WALL_OF_IRON_BELOW = 5.0, 0.35        # Wall of Iron: 15% (x3) below 35% health
 
 SHIELD_BLOCK, SHIELD_SLAM, REVENGE = D.rank_at(2565), D.rank_at(23922), D.rank_at(6572)
 DEVASTATE, THUNDER_CLAP, SHOCKWAVE = D.rank_at(20243), D.rank_at(6343), D.rank_at(46968)
@@ -157,41 +168,58 @@ def simulate(sim, picks):
     ap = sim.p.attack_power
     n = sim.target.count
     st = sim.state
-    st.update(until=-1e9, absorbed=0.0, slam_hit=0.0, released=True, shockwave=False, revenge=False,
-              devastate=False, concussive=False, vengeful=False, mend_at=-1e9, last_stand_until=-1e9,
-              wall_until=-1e9)
+    st.update(until=-1e9, absorbed=0.0, slam_hit=0.0, released=True, blocks=0.0, slams=0, absorbed_at=0.0,
+              mend_at=-1e9, last_stand_until=-1e9, wall_until=-1e9, brand_until=-1e9, sooner_at=-1e9,
+              block_acc=0.0)
     immovable = pick(0, 'Immovable')
     crit = 1.0 + sim.p.melee_crit * (engine.MELEE_CRIT_MULT - 1.0)
 
     def in_bulwark():
         return sim.t < st['until']
 
+    def below(share):
+        return tank.missing > tank.hp * (1.0 - share)
+
     def block_tick(sim):                        # the rework: blocks in the bulwark mend
         if not rune or not in_bulwark():
             return
         chance = 1.0 if sim.t < st.get('block_until', -1e9) else BLOCK
-        blocks = n / SWING * chance             # a second
-        tank.heal('Iron Mending (blocks)', tank.hp * BLOCK_MEND_PCT / 100.0 * blocks * RUNE_HEALING * 0.5)
+        blocks = n / SWING * chance * 0.5       # this half second
+        pct = LAST_BASTION_PCT if pick(2, 'Last Bastion') and below(LAST_BASTION_BELOW) else BLOCK_MEND_PCT
+        tank.heal('Iron Mending (blocks)', tank.hp * pct / 100.0 * blocks * RUNE_HEALING)
+        if not st['released']:
+            st['blocks'] = min(BLOCKS_MOST, st['blocks'] + blocks)
+        st['block_acc'] += blocks
+        if st['block_acc'] >= 1.0 and sim.t - st['sooner_at'] >= BLOCK_SOONER_EVERY - 1e-9:
+            st['block_acc'] = 0.0
+            st['sooner_at'] = sim.t
+            sooner(BLOCK_SOONER)
 
     sim.every(0.5, block_tick, first=0.5)
 
     def impact(slam_hit, more, mend=1.0):
         """IronImpact (runes.cpp:6680-6729)."""
-        absorbed = min(st['absorbed'] * IRON_ABSORBED_SHARE, ap * IRON_AP_CAP)
+        cap = STORED_FORCE_CAP if pick(1, 'Stored Force') else IRON_AP_CAP
+        absorbed = min(st['absorbed'] * IRON_ABSORBED_SHARE, ap * cap)
+        st['absorbed_at'] = st['absorbed']
         damage = (slam_hit * IRON_SLAM_SHARE + absorbed) * more
+        damage *= 1.0 + st['blocks'] * (RETALIATION_MORE if pick(1, 'Retaliation') else BLOCK_MORE)
         if pick(0, 'Crushing Reprisal'):
             damage *= CRUSHING_REPRISAL
-        if st['revenge']:
-            damage *= RETALIATION if pick(1, 'Retaliation') else IRON_REVENGE
-        if st['devastate']:
-            damage *= SUNDERING_FORCE if pick(1, 'Sundering Force') else IRON_DEVASTATE
         if damage < 1.0:
             return
-        first = damage + (ap * CONCUSSIVE_AP if st['concussive'] else 0.0)
+        brand = pick(0, 'Iron Brand')
+        first = damage + (ap * IRON_BRAND_AP if brand else 0.0)
         others = damage * (WIDE_RECKONING if pick(0, 'Wide Reckoning') else 1.0)
         rune_strike(sim, 'Iron Impact', first, 'physical')
         rune_strike(sim, 'Iron Impact', others, 'physical', targets=n - 1)
-        if pick(1, 'Rending Impact'):           # their Rend on each: 30% of its hit over 6 sec
+        if brand:
+            st['brand_until'] = sim.t + IRON_BRAND_SEC
+        if pick(0, 'Aftershock'):
+            for i in range(1, AFTERSHOCK_TICKS + 1):
+                sim.at(float(i), lambda s, d=damage * AFTERSHOCK_SHARE: rune_strike(s, 'Aftershock', d, 'physical',
+                                                                                  targets=n))
+        if pick(1, 'Rending Impact'):           # every enemy it hits: 30% of its hit over 6 sec
             rune_strike(sim, 'Rending Impact', first * RENDING_IMPACT_SHARE, 'physical')
             rune_strike(sim, 'Rending Impact', others * RENDING_IMPACT_SHARE, 'physical', targets=n - 1)
         mended = min(IRON_MEND_PCT * max(n, MEND_FLOOR), IRON_MEND_MOST_PCT)       # rework: 2 enemies' worth at least
@@ -200,7 +228,7 @@ def simulate(sim, picks):
             tank.reduce('Commanding Force', COMMANDING_LESS, COMMANDING_SEC)
         if pick(2, 'Wall of Iron') and sim.t - st['mend_at'] >= WALL_OF_IRON_EVERY - 1e-9:
             st['mend_at'] = sim.t
-            share = WALL_OF_IRON_WALL if sim.t < st['wall_until'] else WALL_OF_IRON_PCT
+            share = WALL_OF_IRON_LOW if below(WALL_OF_IRON_BELOW) else WALL_OF_IRON_PCT
             tank.heal('Iron Mending (Wall of Iron)', tank.hp * share / 100.0 * RUNE_HEALING)
 
     def bulwark_ended():
@@ -219,8 +247,8 @@ def simulate(sim, picks):
         if 'Iron Bulwark' in tank.shields:      # the last one ends first (its Gone runs)
             del tank.shields['Iron Bulwark']
             bulwark_ended()
-        st.update(until=sim.t + IRON_BULWARK_SEC, absorbed=0.0, slam_hit=0.0, released=False, shockwave=False,
-                  revenge=False, devastate=False, concussive=False)
+        st.update(until=sim.t + IRON_BULWARK_SEC, absorbed=0.0, slam_hit=0.0, released=False, blocks=0.0, slams=0,
+                  absorbed_at=0.0)
         share = BULWARK_NEW_PCT
         amount = tank.hp * share / 100.0 * (FORTIFIED_BULWARK if pick(2, 'Fortified Bulwark') else 1.0)
         tank.shield('Iron Bulwark', amount * RUNE_SHIELD, IRON_BULWARK_SEC)
@@ -231,6 +259,10 @@ def simulate(sim, picks):
 
     def shield_slam(sim):
         slam = D.effect(SHIELD_SLAM, 1)
+        if rune and sim.t < st['brand_until']:                          # IronDamage: Iron Brand
+            slam *= IRON_BRAND_MORE
+        if pick(1, 'Echoing Slam') and in_bulwark() and st['released'] and st['slams'] == 1:
+            slam += min((st['absorbed'] - st['absorbed_at']) * ECHOING_SLAM_SHARE, ap * ECHOING_SLAM_AP_CAP)
         hit = slam * crit * sim.melee_land(True) * sim.armor_factor()     # GetHitDamage: after armor
         sim.hit('Shield Slam', slam, 'physical', 'melee')
         if not rune:
@@ -241,32 +273,17 @@ def simulate(sim, picks):
                         SHIELDED_ADVANCE_SEC)
         if not in_bulwark():
             return
-        st['slam_hit'] = hit                    # IronSlamHit: Immovable's and Shockwave Reckoning's share
+        st['slam_hit'] = hit                    # IronSlamHit: Immovable's share
+        st['slams'] = min(2, st['slams'] + 1)
         if not immovable and not st['released']:
             st['released'] = True
             impact(hit, 1.0)
 
     def revenge(sim):
-        more = 1.0
-        if rune and st['vengeful']:             # IronDamage: Vengeful Devastation
-            st['vengeful'] = False
-            more = VENGEFUL_REVENGE
-        sim.hit('Revenge', (D.effect(REVENGE, 0) + D.coefficient(REVENGE, 'ap') * ap) * more, 'physical', 'melee')
-        if rune:
-            sooner(IRON_REVENGE_SOONER)
-            if in_bulwark():
-                st['revenge'] = True
-                if pick(2, 'Last Bastion'):     # rework: within 8 yards, every enemy
-                    tank.heal('Last Bastion', tank.hp * min(BASTION_PCT * n, BASTION_MOST) / 100.0 * RUNE_HEALING)
+        sim.hit('Revenge', D.effect(REVENGE, 0) + D.coefficient(REVENGE, 'ap') * ap, 'physical', 'melee')
 
     def devastate(sim):
         sim.hit('Devastate', 1.2 * (sim.normalized() + D.effect(DEVASTATE, 2)), 'physical', 'melee')
-        if rune:
-            sooner(IRON_DEVASTATE_SOONER)
-            if in_bulwark():
-                st['devastate'] = True
-                if pick(1, 'Vengeful Devastation'):
-                    st['vengeful'] = True
 
     def thunder_clap(sim):
         sim.hit('Thunder Clap', D.effect(THUNDER_CLAP, 0) + D.coefficient(THUNDER_CLAP, 'ap') * ap, 'physical',
@@ -274,14 +291,9 @@ def simulate(sim, picks):
 
     def shockwave(sim):
         sim.hit('Shockwave', 0.75 * ap, 'physical', 'melee', targets=n)
-        if pick(0, 'Shockwave Reckoning') and in_bulwark() and not st['shockwave']:
-            st['shockwave'] = True
-            impact(st['slam_hit'], SHOCKWAVE_RECKONING, SHOCKWAVE_MEND)   # rework: its mending at 25%
 
     def concussion_blow(sim):
         sim.hit('Concussion Blow', 0.75 * ap, 'physical', 'melee')
-        if pick(0, 'Concussive Reckoning') and in_bulwark():
-            st['concussive'] = True
 
     def last_stand(sim):
         st['last_stand_until'] = sim.t + LAST_STAND_SEC
@@ -296,23 +308,15 @@ def simulate(sim, picks):
             if sim.ready('Last Stand'):
                 return lambda: sim.use('Last Stand', last_stand, cooldown=D.cooldown(LAST_STAND), gcd=0)
             return lambda: sim.use('Shield Block', shield_block, cooldown=D.cooldown(SHIELD_BLOCK), gcd=0)
-        priming = rune and in_bulwark() and not st['released'] and not immovable
-        if priming and sim.ready('Revenge') and not st['revenge']:
-            return lambda: sim.use('Revenge', revenge, cooldown=D.cooldown(REVENGE))
-        if priming and not st['devastate']:
-            return lambda: sim.use('Devastate', devastate)
-        if pick(0, 'Concussive Reckoning') and priming and sim.ready('Concussion Blow'):
-            return lambda: sim.use('Concussion Blow', concussion_blow, cooldown=D.cooldown(CONCUSSION_BLOW))
         if sim.ready('Shield Slam'):
             return lambda: sim.use('Shield Slam', shield_slam, cooldown=D.cooldown(SHIELD_SLAM))
-        if sim.ready('Shockwave') and (not pick(0, 'Shockwave Reckoning')
-                                       or (in_bulwark() and not st['shockwave'] and st['slam_hit'] > 0)):
+        if sim.ready('Shockwave'):
             return lambda: sim.use('Shockwave', shockwave, cooldown=D.cooldown(SHOCKWAVE))
         if sim.ready('Revenge'):
             return lambda: sim.use('Revenge', revenge, cooldown=D.cooldown(REVENGE))
         if sim.ready('Thunder Clap'):
             return lambda: sim.use('Thunder Clap', thunder_clap, cooldown=D.cooldown(THUNDER_CLAP))
-        if sim.ready('Concussion Blow') and not pick(0, 'Concussive Reckoning'):
+        if sim.ready('Concussion Blow'):
             return lambda: sim.use('Concussion Blow', concussion_blow, cooldown=D.cooldown(CONCUSSION_BLOW))
         return lambda: sim.use('Devastate', devastate)
 

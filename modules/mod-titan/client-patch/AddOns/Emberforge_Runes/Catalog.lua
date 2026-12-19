@@ -2277,8 +2277,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Death Knight, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HowlingNorth",
-      keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch chains of " ..
-          "ice horn of winter death and decay death strike frost fever",
+      keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch frozen " ..
+          "ground frost fever",
       slots = { "Gale", "Wind", "Sentence" },
       builtFrom = "Howling Blast (Northwind, Gale Force), Frost Strike and Icy Touch (Gale Force)",
       spentWith = "Obliterate on a marked enemy (every stack)",
@@ -2289,10 +2289,9 @@ EmberforgeRunesCatalog = {
           "for each stack of Gale Force. Frost Strike on a marked enemy gives 2 stacks and deals 20% of your " ..
           "attack power as Frost damage; Icy Touch on a marked enemy gives 2. Obliterate on a marked enemy passes " ..
           "the sentence: it spends all your Gale Force on the Howling Storm, 40% of your attack power as Frost " ..
-          "damage for each stack (200% at 5) to every marked enemy. Chains of Ice on a marked enemy freezes the " ..
-          "ground under it for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 10% " ..
-          "of your attack power or spell power, whichever is higher, as Frost damage. The gale and the storm grow " ..
-          "with your Frost damage bonuses.",
+          "damage for each stack (200% at 5) to every marked enemy. When a marked enemy dies, the ground where it " ..
+          "fell freezes for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 10% " ..
+          "of your attack power as Frost damage. The gale and the storm grow with your Frost damage bonuses.",
       loop = "Howling Blast to mark the pack, Frost Strike to build Gale Force, Obliterate to spend it all on the " ..
           "storm.",
       mods = {
@@ -2311,14 +2310,16 @@ EmberforgeRunesCatalog = {
         { name = "Sharpened Wind",
           text = "Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2." },
         { name = "Frozen Ground",
-          text = "The frozen ground from Chains of Ice deals 50% more damage and slows its enemies by 25%." },
+          text = "The frozen ground a fallen marked enemy leaves deals 50% more damage, slows enemies by 25%, and " ..
+              "marks every enemy it hits with Northwind." },
         { name = "Winter's Return",
           text = "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 20%." },
-        { name = "Horn of the North",
-          text = "Horn of Winter deals 30% of your attack power as Frost damage to every marked enemy and gives you " ..
-              "2 stacks of Gale Force." },
-        { name = "Decaying Ice",
-          text = "The gale deals 40% more damage to enemies standing in your Death and Decay." },
+        { name = "Rallying Gust",
+          text = "Howling Blast renews Northwind on every marked enemy, even ones it missed. If it hits 3 or more " ..
+              "enemies, your next Frost Strike within 10 sec costs no runic power." },
+        { name = "Deepening Cold",
+          text = "Each second an enemy stays marked, the gale deals 4% more damage to it, up to 40%. Renewing the " ..
+              "mark keeps the bonus." },
         { name = "Shattering Sentence",
           text = "Each enemy the Howling Storm hits shatters, dealing 25% of its storm damage to every other enemy " ..
               "within 8 yards. In a pack the shards chain from enemy to enemy." },
@@ -2336,7 +2337,7 @@ EmberforgeRunesCatalog = {
       builds = {
         { name = "The Avalanche", mods = { "Winter's Reach", "Eye of the Storm", "Shattering Sentence" },
           text = "Frost Strike to 5, then one Obliterate that shatters through the whole pack." },
-        { name = "The Endless Winter", mods = { "Horn of the North", "Sharpened Wind", "Relentless North" },
+        { name = "The Endless Winter", mods = { "Rallying Gust", "Sharpened Wind", "Relentless North" },
           text = "Storm, Howling Blast again for free, storm again." },
         { name = "The Herald", mods = { "Rimeblade", "Winter's Return", "Winter's Herald" },
           text = "Every storm hands you a doubled Frost Strike and a full gale for the next one." },
@@ -2347,8 +2348,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Hunter, Marksmanship)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Trueshot",
-      keywords = "hunter marksmanship aimed shot trueshot aim arrows volley rapid fire hunters mark arcane shot " ..
-          "chimera shot silencing shot serpent sting steady shot execute single target",
+      keywords = "hunter marksmanship aimed shot trueshot aim arrows volley rapid fire arcane shot exposed target " ..
+          "steady shot splinter execute single target",
       slots = { "Shot", "Arrows", "Volley" },
       builtFrom = "Steady Shot and Arcane Shot (Aim, arrows); Aimed Shot (empowered arrows)",
       spentWith = "Trueshot (in Rapid Fire's place)",
@@ -2360,9 +2361,9 @@ EmberforgeRunesCatalog = {
           "weakest. Trueshot takes Rapid Fire's place: instant, with a 20 sec cooldown, it looses every " ..
           "loaded arrow at your target, 0.2 sec apart (with none loaded, one arrow). Each arrow deals 50% of your " ..
           "ranged weapon damage plus 35% of your ranged attack power, times its strength, as Physical damage (it " ..
-          "can critically strike; armor reduces it). On your Hunter's Mark target Trueshot leaves Exposed Target " ..
-          "for 6 sec: your next Arcane Shot or Chimera Shot on it deals 20% more. Silencing Shot makes your next " ..
-          "Trueshot within 8 sec also deal 30% of your ranged attack power as Arcane damage.",
+          "can critically strike; armor reduces it). Trueshot leaves Exposed Target on its target for 6 sec: your " ..
+          "next Arcane Shot on it deals 20% more and loads 1 more arrow. An Aimed Shot that uses 5 Aim charges " ..
+          "your next Trueshot within 8 sec: it also deals 30% of your ranged attack power as Arcane damage.",
       loop = "Arcane Shot on cooldown and Steady Shot for Aim and arrows; Aimed Shot on cooldown for an empowered " ..
           "arrow; Trueshot when it is ready.",
       mods = {
@@ -2375,18 +2376,18 @@ EmberforgeRunesCatalog = {
               "Aimed Shot, without spending it." },
         { name = "Rapid Reload",
           text = "Steady Shot takes 2 sec off Aimed Shot's cooldown instead of 1." },
-        { name = "Arcane Infusion",
-          text = "Silencing Shot also gives you 3 Aim." },
+        { name = "Overflowing Aim",
+          text = "Each Aim you would gain past your limit loads an arrow of strength 1 instead, once every 2 sec." },
         { name = "Perfect Shot",
           text = "Trueshot's arrows deal 25% more." },
         { name = "Marked Weakness",
-          text = "Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on that enemy, and each deals " ..
-              "60% more instead of 20%." },
+          text = "Exposed Target lasts for your next 2 Arcane Shots on that enemy, and each deals 60% more instead " ..
+              "of 20%." },
         { name = "Arcane Arrow",
-          text = "Silencing Shot's extra Arcane damage is 110% of your ranged attack power instead of 30%." },
-        { name = "Venom Arrow",
-          text = "Each Trueshot arrow on your Serpent Sting target also deals 10% of your ranged attack power as " ..
-              "Nature damage." },
+          text = "A charged Trueshot's extra Arcane damage is 110% of your ranged attack power instead of 30%." },
+        { name = "Splintering Arrow",
+          text = "Each Trueshot arrow that critically strikes splinters, dealing 30% of its damage to up to 2 other " ..
+              "enemies within 8 yards of your target." },
         { name = "Full Quiver",
           text = "You can load up to 7 arrows instead of 5." },
         { name = "Deadeye",
@@ -2407,8 +2408,8 @@ EmberforgeRunesCatalog = {
           text = "Heavily aimed arrows, a volley that hits harder and crits more with each arrow." },
         { name = "The Quickdraw", mods = { "Snap Shot", "Full Quiver", "Quick Recovery" },
           text = "Every quick arrow carries your Aim: a deep quiver, and Aimed Shot ready again after every volley." },
-        { name = "The Arcane Marksman", mods = { "Arcane Infusion", "Arcane Arrow", "Follow-Up Shot" },
-          text = "Silencing Shot before Trueshot for Aim and a big Arcane blast, then a hard Arcane Shot." },
+        { name = "The Arcane Marksman", mods = { "Overflowing Aim", "Arcane Arrow", "Follow-Up Shot" },
+          text = "A full-Aim Aimed Shot before Trueshot for a big Arcane blast, then a hard Arcane Shot." },
       },
     },
     { id = 89,
@@ -2416,9 +2417,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Hunter, single target)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_CoiledSerpent",
-      keywords = "hunter serpent sting chimera shot venom poison nature steady shot arcane shot aimed shot kill " ..
-          "shot multi-shot readiness hunters mark viper sting scorpid sting silencing shot rapid fire black " ..
-          "arrow single target",
+      keywords = "hunter serpent sting chimera shot venom poison nature steady shot arcane shot bite execute " ..
+          "single target",
       slots = { "Venom", "Fang", "Coil" },
       builtFrom = "Serpent Sting's ticks; Arcane Shot and Steady Shot on a stung enemy",
       spentWith = "Chimera Shot (the bite)",
@@ -2429,12 +2429,12 @@ EmberforgeRunesCatalog = {
           "sting, and 1 for each Arcane Shot or Steady Shot that hits it. It holds up to 10 and fades with the " ..
           "sting. Each Venom makes your Nature damage to that enemy 2% stronger. Chimera Shot deals its usual " ..
           "damage, then bites for 45% of your ranged attack power plus 15% for each Venom as Nature damage, and " ..
-          "spends all but 2 Venom (it renews the sting, as always). Kill Shot on an enemy with 6 or more Venom " ..
-          "deals 4% more for each and spends none. Aimed Shot on a stung enemy adds 2 Venom, Multi-Shot 1 to each " ..
-          "stung enemy it hits, and Readiness fills the Venom on your target to 10. On your Hunter's Mark target " ..
-          "the sting's ticks give Venom 50% faster.",
-      loop = "Steady Shot to lay the sting, Arcane Shot and Steady Shot to build Venom, Aimed Shot on cooldown, " ..
-          "and Chimera Shot to bite once the Venom is high. Kill Shot with 6 or more Venom.",
+          "spends all but 2 Venom (it renews the sting, as always). Chimera Shot on an enemy below 20% health " ..
+          "bites 25% harder and spends none of its Venom. Steady Shot on an enemy with 10 Venom takes 1 sec off " ..
+          "Chimera Shot's cooldown. For 6 sec after a bite, your Serpent Sting's ticks on that enemy give Venom " ..
+          "50% faster.",
+      loop = "Steady Shot to lay the sting, Arcane Shot and Steady Shot to build Venom, and Chimera Shot to bite " ..
+          "once the Venom is high. Below 20% health, bite on cooldown.",
       mods = {
         { name = "Deep Coil",
           text = "An enemy holds up to 12 Venom instead of 10." },
@@ -2443,45 +2443,44 @@ EmberforgeRunesCatalog = {
         { name = "Twin Fangs",
           text = "Your Serpent Sting's ticks can critically strike, and each one that does adds 3 Venom instead " ..
               "of 1." },
-        { name = "Scorpid Venom",
-          text = "Your Serpent Sting and Scorpid Sting can both be on an enemy. While both are, the sting's ticks " ..
-              "build Venom three times as fast. Needs Scorpid Sting." },
-        { name = "Viper Coil",
-          text = "Viper Sting on an enemy with your Serpent Sting adds 8 Venom, and the Serpent Sting stays. " ..
-              "Needs Viper Sting." },
+        { name = "Lingering Toxin",
+          text = "When your Serpent Sting ends, its Venom stays on the enemy for 8 sec. A new Serpent Sting within " ..
+              "that time picks it back up." },
+        { name = "Venom Splash",
+          text = "Arcane Shot on a stung enemy also adds 1 Venom to every other stung enemy within 8 yards of it." },
         { name = "Gaping Fang",
-          text = "The bite deals 15% of your ranged attack power for each Venom instead of 15%." },
+          text = "The bite deals 19% of your ranged attack power for each Venom instead of 15%." },
         { name = "Spitting Cobra",
           text = "The bite also hits up to 2 other enemies within 8 yards of the target for 24% of its damage." },
         { name = "Paralytic Fang",
           text = "A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 sec." },
-        { name = "Aimed Fang",
-          text = "Chimera Shot with 7 or more Venom on the target makes Aimed Shot ready to use again, and Aimed " ..
-              "Shot adds 5 Venom instead of 2. Needs Aimed Shot." },
-        { name = "Silent Fang",
-          text = "Silencing Shot bites too, at 60% strength, and leaves half the Venom. Needs Silencing Shot." },
-        { name = "Serpent's Mercy",
-          text = "Kill Shot can be used on an enemy with 10 Venom at any health, once every 15 sec." },
+        { name = "Rearming Fang",
+          text = "A bite with 7 or more Venom takes 4 sec off Chimera Shot's cooldown, and your next Steady Shot " ..
+              "within 6 sec adds 3 Venom." },
+        { name = "Festering Bite",
+          text = "A bite with 10 Venom also burns the enemy for 40% of the bite's damage as Nature damage over " ..
+              "6 sec." },
+        { name = "Serpent's Patience",
+          text = "When an enemy reaches 10 Venom, your next Chimera Shot on it within 10 sec is ready at once and " ..
+              "bites 25% harder, once every 20 sec." },
         { name = "Shed Skin",
           text = "When an enemy with 6 or more Venom dies, its Venom and your Serpent Sting jump to the nearest " ..
               "enemy within 15 yards." },
         { name = "Coiled Strike",
-          text = "Kill Shot on an enemy with 10 Venom deals 25% more and is ready to use again at once, once " ..
-              "for each enemy." },
-        { name = "Rapid Venom",
-          text = "While Rapid Fire is on (or for 6 sec after each Trueshot, with that rune bound), Arcane Shot " ..
-              "and Steady Shot add 2 Venom instead of 1. Needs Rapid Fire or Trueshot." },
+          text = "Steady Shot on an enemy with 10 Venom sets off a free bite at 30% strength that spends no Venom, " ..
+              "once every 6 sec." },
+        { name = "Venom Surge",
+          text = "For 6 sec after a bite, Arcane Shot and Steady Shot add 2 Venom instead of 1." },
         { name = "Black Venom",
-          text = "Your Black Arrow's ticks add Venom too, and Black Arrow deals 30% more to an enemy with 10 " ..
-              "Venom. Needs Black Arrow." },
+          text = "While an enemy holds 10 Venom, your Serpent Sting's ticks on it come twice as fast." },
       },
       builds = {
         { name = "The Viper", mods = { "Deep Coil", "Gaping Fang", "Coiled Strike" },
           text = "A deep well of Venom, a huge bite, and a Kill Shot that strikes twice." },
         { name = "The Cobra", mods = { "Lingering Venom", "Spitting Cobra", "Shed Skin" },
           text = "Venom that stays after each bite, spits on nearby enemies, and moves on when its target dies." },
-        { name = "The Black Mamba", mods = { "Twin Fangs", "Aimed Fang", "Black Venom" },
-          text = "Critical sting ticks for fast Venom, Aimed Shot after every full bite, and a deadly Black Arrow." },
+        { name = "The Black Mamba", mods = { "Twin Fangs", "Rearming Fang", "Black Venom" },
+          text = "Critical sting ticks for fast Venom, bites that rearm Chimera Shot, and a sting that races at 10." },
       },
     },
     { id = 52,
@@ -2490,8 +2489,8 @@ EmberforgeRunesCatalog = {
       roles = { "HEALER" },
       icon = "Ability_Rune_ScarletBenediction",
       keywords = "priest paladin holy healer evoker preservation echo renew power word shield holy shock flash " ..
-          "heal greater heal holy light flash of light beacon of light prayer of mending circle of healing " ..
-          "prayer of healing verdant embrace reversion dream breath spiritbloom temporal anomaly stasis scarlet",
+          "heal greater heal holy light flash of light reversion spiritbloom temporal anomaly stasis crimson " ..
+          "tide scarlet",
       slots = { "Echo", "Bloom", "Benediction" },
       builtFrom = "Holy Shock, Power Word: Shield or Renew (an Echo)",
       spentWith = "Holy Light, Flash of Light, Flash Heal or Greater Heal",
@@ -2501,40 +2500,40 @@ EmberforgeRunesCatalog = {
           "Heal or Greater Heal releases every Echo you have within 40 yards: each Echoed ally is healed again for " ..
           "45% of that heal, and the Echo is gone. Each Echo released gives you a Benediction (30 sec, up to 5). " ..
           "With 5, your next of those heals also sets off a Crimson Burst, using all 5: up to 5 injured allies " ..
-          "within 15 yards of its target are healed for 120% of it. Judgement on an enemy places an Echo on your " ..
-          "Beacon of Light's ally.",
+          "within 15 yards of its target are healed for 120% of it. Holy Shock on an enemy places an Echo on the " ..
+          "most injured ally within 15 yards of you.",
       loop = "Echo up to 4 allies with your instants, then one big heal releases them; at 5 Benediction, a Crimson " ..
           "Burst.",
       mods = {
-        { name = "Verdant Embrace",
-          text = "Binding Heal or Divine Favor becomes Verdant Embrace (12 sec cooldown): leap to an ally, heal " ..
-              "them for 350% of your spell power, and place an Echo on them." },
+        { name = "Echoing Shock",
+          text = "Holy Shock on an ally heals them for another 100% of your spell power and also places an Echo on " ..
+              "the most injured ally within 10 yards of them, once every 12 sec." },
         { name = "Resonant Echo",
           text = "Released Echoes heal for 60% of the releasing heal instead of 45%." },
         { name = "Scarlet Bloom",
           text = "Renew (or Reversion) also plants a Bloom on its ally for as long as it lasts. Your next Holy " ..
               "Light, Flash of Light, Flash Heal or Greater Heal on that ally opens it: the most injured other ally " ..
               "within 10 yards is healed for 100% of your spell power." },
-        { name = "Holy Resonance",
-          text = "Holy Shock also places an Echo on your Beacon of Light's ally." },
-        { name = "Prayerful Echo",
-          text = "Each ally your Prayer of Mending lands on gets an Echo." },
+        { name = "Shielded Echo",
+          text = "When an Echo placed by Power Word: Shield is released, its ally also gets an absorb of 30% of " ..
+              "the releasing heal for 8 sec." },
+        { name = "Renewing Echo",
+          text = "Releasing an Echo on an ally with your Renew (or Reversion) renews it." },
         { name = "Reversion",
           text = "Renew becomes Reversion: it heals an ally for 25% of your spell power every 2 sec for 12 sec, " ..
               "twice as often while they are below half health. It places an Echo, as Renew does." },
         { name = "Echo Chamber",
           text = "When you release your Echoes, one of them heals but stays in place to be released again, once " ..
               "every 8 sec." },
-        { name = "Lifebinder's Vow",
-          text = "An Echo on your Beacon of Light's ally heals for 90% of the releasing heal instead of 45%." },
+        { name = "Vow of the Wounded",
+          text = "A released Echo on an ally below 35% health heals for 90% of the releasing heal instead of 45%." },
         { name = "Lingering Light",
           text = "Each released Echo also heals its ally for another 20% of its heal over 4 sec." },
-        { name = "Circle of Petals",
-          text = "Circle of Healing places an Echo on up to 2 of the allies it heals." },
-        { name = "Dream Breath",
-          text = "Prayer of Healing becomes Dream Breath: a 2 sec cast that heals up to 5 other allies in a 15 yard " ..
-              "cone in front of you for 80% of your spell power, plus 30% of that over 6 sec. With 5 Benediction it " ..
-              "uses them up, heals 4.5 times as much, and places an Echo on everyone it heals." },
+        { name = "Drifting Petals",
+          text = "The first Echo you release each time drifts on: it places a new Echo on the most injured ally " ..
+              "within 10 yards of it who has none, once every 10 sec." },
+        { name = "Crimson Tide",
+          text = "The Crimson Burst heals up to 8 allies instead of 5, and places an Echo on each ally it heals." },
         { name = "Spiritbloom",
           text = "Greater Heal or Holy Light becomes Spiritbloom: a 2.5 sec cast that heals an ally for 200% of " ..
               "your spell power and the 3 most injured allies within 15 yards for half that. It counts as the heal " ..
@@ -2551,11 +2550,11 @@ EmberforgeRunesCatalog = {
               "it heals." },
       },
       builds = {
-        { name = "Holy Paladin", mods = { "Holy Resonance", "Lifebinder's Vow", "Spiritbloom" },
-          text = "Holy Shock and Judgement keep an Echo on your Beacon ally, and Holy Light releases it at 90%." },
-        { name = "Holy Priest", mods = { "Prayerful Echo", "Reversion", "Dream Breath" },
-          text = "Prayer of Mending spreads Echoes, and Dream Breath at 5 Benediction heals big and Echoes " ..
-              "everyone." },
+        { name = "Holy Paladin", mods = { "Echoing Shock", "Vow of the Wounded", "Spiritbloom" },
+          text = "Holy Shock Echoes two allies at once, and the big heal saves the lowest at 90%." },
+        { name = "Holy Priest", mods = { "Shielded Echo", "Reversion", "Crimson Tide" },
+          text = "Shields leave absorbs behind as they release, and a Crimson Burst at 5 Benediction Echoes " ..
+              "everyone it heals." },
         { name = "Preservation", mods = { "Scarlet Bloom", "Reversion", "Temporal Anomaly" },
           text = "Reversion plants Blooms that heal a second ally, and a bubble shields the group at 5 Benediction." },
       },
@@ -2566,7 +2565,7 @@ EmberforgeRunesCatalog = {
       roles = { "HEALER" },
       icon = "Ability_Rune_Evergrove",
       keywords = "druid restoration healer rejuvenation stack stacking smart heal over time hot swiftmend " ..
-          "wild growth lifebloom nourish tranquility innervate thorns heartwood evergreen grove",
+          "seeking heartwood evergreen seed drift blooming ground verdant surge grove",
       slots = { "Grove", "Seeking", "Bloom" },
       builtFrom = "Rejuvenation (stacking)",
       spentWith = "Swiftmend",
@@ -2577,8 +2576,8 @@ EmberforgeRunesCatalog = {
           "the injured: cast on an ally at 90% health or more, the new stack goes instead to the most injured ally " ..
           "within 30 yards of them who has fewer than 3; cast on a full stack, it renews that stack and also adds a " ..
           "stack to that ally. Swiftmend heals 20% more for each extra Rejuvenation on its target, and the extra " ..
-          "ones stay (your own Rejuvenation is used up as usual). Wild Growth adds a stack to up to 2 of the allies " ..
-          "it heals who have your Rejuvenation.",
+          "ones stay (your own Rejuvenation is used up as usual). Swiftmend also sends a stack seeking: it adds " ..
+          "one to the most injured ally within 15 yards of its target who has your Rejuvenation and fewer than 3.",
       loop = "Stack Rejuvenation on whoever takes the hits, let it seek the injured, Swiftmend a full stack.",
       mods = {
         { name = "Deep Roots",
@@ -2587,21 +2586,20 @@ EmberforgeRunesCatalog = {
           text = "Rejuvenation stacks up to 4 times instead of 3 (a Fourth Rejuvenation)." },
         { name = "Heartwood",
           text = "Your own Rejuvenation heals 25% more for each extra Rejuvenation on its ally." },
-        { name = "Nourishing Grove",
-          text = "Nourish heals 8% more for each of your Rejuvenations on its target, and on a full stack it renews " ..
-              "them all, your own too." },
-        { name = "Thorned Grove",
-          text = "Extra Rejuvenations you add to an ally with your Thorns heal 25% more." },
-        { name = "Wild Seeding",
-          text = "Wild Growth adds a stack to up to 4 allies instead of 2." },
+        { name = "Tending Roots",
+          text = "Your extra Rejuvenations heal 30% more on an ally below 50% health." },
+        { name = "Barkwoven",
+          text = "An ally with a full stack takes 6% less damage." },
+        { name = "Far Seeking",
+          text = "Rejuvenation seeks the injured when its ally is at 80% health or more instead of 90%, within 40 " ..
+              "yards instead of 30, and a stack that seeks heals 20% more." },
         { name = "Evergreen",
           text = "Your Rejuvenations, your own and the extra ones, last 18 sec instead of 15." },
-        { name = "Lifebound",
-          text = "When your Lifebloom blooms, it renews a full stack on its ally (your own Rejuvenation too), or " ..
-              "else adds a stack, or puts your Rejuvenation on them if they have none." },
-        { name = "Tranquil Grove",
-          text = "Tranquility adds a stack to each ally it heals who has your Rejuvenation, once every 8 sec for " ..
-              "each ally." },
+        { name = "Seed Drift",
+          text = "When one of your extra Rejuvenations runs out, it drifts to the most injured ally within 20 yards " ..
+              "who has your Rejuvenation and fewer than 3, with 6 sec left." },
+        { name = "Swift Seeding",
+          text = "Swiftmend sends its seeking stack to 2 allies instead of 1." },
         { name = "Quickening Grove",
           text = "Swiftmend on a full stack does not use up your own Rejuvenation there." },
         { name = "Verdant Swiftmend",
@@ -2611,16 +2609,18 @@ EmberforgeRunesCatalog = {
         { name = "Grove Shelter",
           text = "When you fill an ally's stack or renew a full one, they get an absorb of 60% of your spell power " ..
               "for 6 sec, once every 12 sec for each ally." },
-        { name = "Wild Bloom",
-          text = "Wild Growth heals 15% more on an ally for each of your Rejuvenations on them." },
-        { name = "Innervating Grove",
-          text = "Innervate on an ally with your Rejuvenation fills their stack at once." },
+        { name = "Blooming Ground",
+          text = "Swiftmend on a full stack leaves blooms on the ground for 6 sec: each second, allies within 8 " ..
+              "yards are healed for 15% of your spell power." },
+        { name = "Verdant Surge",
+          text = "When you fill an ally's stack, your next Rejuvenation within 10 sec costs no mana and adds 2 " ..
+              "stacks, once every 12 sec." },
       },
       builds = {
         { name = "The Deep Grove", mods = { "Fourfold Grove", "Evergreen", "Verdant Swiftmend" },
           text = "Four Rejuvenations on each ally, lasting longer, then a big Swiftmend." },
-        { name = "The Wild Garden", mods = { "Deep Roots", "Wild Seeding", "Overgrowth" },
-          text = "Wild Growth spreads stacks, and Swiftmend splashes healing on allies nearby." },
+        { name = "The Wild Garden", mods = { "Deep Roots", "Swift Seeding", "Overgrowth" },
+          text = "Swiftmend spreads stacks to two allies and splashes healing on allies nearby." },
         { name = "The Patient Root", mods = { "Heartwood", "Quickening Grove", "Grove Shelter" },
           text = "Full stacks that heal more, survive Swiftmend and bring an absorb." },
       },
@@ -2630,22 +2630,23 @@ EmberforgeRunesCatalog = {
       role = "Tank (Warrior, Protection)",
       roles = { "TANK" },
       icon = "Ability_Rune_IronReckoning",
-      keywords = "warrior protection tank shield block shield slam bulwark absorb revenge thunder clap devastate " ..
-          "rend shockwave concussion blow last stand shield wall iron reckoning",
+      keywords = "warrior protection tank shield block shield slam bulwark absorb block blocked aftershock brand " ..
+          "bleed iron reckoning",
       slots = { "Impact", "Empowerment", "Hold" },
       builtFrom = "Shield Block (the Iron Bulwark)",
       spentWith = "Shield Slam (the Iron impact)",
       resource = "What the bulwark absorbed, for 14 sec",
       core = "Shield Block raises an Iron Bulwark around you for 14 sec: a shield that absorbs damage from every " ..
           "side, up to 60% of your maximum health. Each attack you block while it holds heals you for 1.2% of your " ..
-          "maximum health. Shield Slam takes 5 sec off Shield Block's cooldown, Revenge 3 sec and Devastate 2 sec. " ..
+          "maximum health. Shield Slam takes 5 sec off Shield Block's cooldown, and each attack you block while the " ..
+          "bulwark holds takes 1 sec off it, once every 2 sec. " ..
           "Your first Shield Slam within those 14 sec releases the Iron impact: 20% of that Shield Slam's damage " ..
           "plus everything the bulwark has absorbed (that part at most 150% of your attack power), dealt to its " ..
           "target and every enemy within 8 yards of you. The bulwark stays up. The impact heals you for 10.5% of " ..
           "your maximum health for each enemy it hits (counted as at least 2 and at most 8: 21% to 84%). Before " ..
-          "that Shield Slam, Revenge makes the impact 20% stronger, Devastate 15% stronger, and Thunder Clap makes " ..
-          "it reach 10 yards.",
-      loop = "Shield Block, block and Revenge while the bulwark holds, then Shield Slam to release the impact.",
+          "that Shield Slam, each attack you block makes the impact 5% stronger (up to 40%), and once you have " ..
+          "blocked 4 it reaches 10 yards.",
+      loop = "Shield Block, block attacks while the bulwark holds, then Shield Slam to release the impact.",
       mods = {
         { name = "Crushing Reprisal",
           text = "The Iron impact deals 30% more damage." },
@@ -2654,23 +2655,24 @@ EmberforgeRunesCatalog = {
         { name = "Immovable",
           text = "The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of " ..
               "on Shield Slam, for 25% more. Shield Slam in the bulwark still adds 20% of its damage." },
-        { name = "Shockwave Reckoning",
-          text = "Shockwave in the bulwark releases the Iron impact once more, at 60% of its damage and 25% of its " ..
-              "healing (once per bulwark)." },
-        { name = "Concussive Reckoning",
-          text = "Concussion Blow in the bulwark makes the Iron impact also deal 25% of your attack power to its " ..
-              "first target." },
+        { name = "Aftershock",
+          text = "The Iron impact cracks the ground for 4 sec: each second, enemies within 8 yards of you take 15% " ..
+              "of the impact's damage." },
+        { name = "Iron Brand",
+          text = "The Iron impact also deals 25% of your attack power to its first target, and that enemy takes 10% " ..
+              "more damage from your Shield Slam for 6 sec." },
         { name = "Retaliation",
-          text = "Revenge makes the Iron impact 40% stronger instead of 20%." },
+          text = "Each attack you block makes the impact 8% stronger instead of 5% (up to 64%)." },
         { name = "Shaking Ground",
-          text = "After Thunder Clap, the Iron impact reaches 12 yards instead of 10." },
-        { name = "Sundering Force",
-          text = "Devastate makes the Iron impact 30% stronger instead of 15%." },
-        { name = "Vengeful Devastation",
-          text = "Devastate in the bulwark also makes your next Revenge deal 20% more damage." },
+          text = "Each attack you block also adds 1 yard to the impact's reach, up to 12 yards." },
+        { name = "Stored Force",
+          text = "The bulwark's absorbed damage counts for up to 200% of your attack power in the impact instead " ..
+              "of 150%." },
+        { name = "Echoing Slam",
+          text = "Your second Shield Slam in the same bulwark adds half of what the bulwark has absorbed since the " ..
+              "impact (at most 75% of your attack power) to its damage." },
         { name = "Rending Impact",
-          text = "Enemies the Iron impact hits that carry your Rend also bleed for 30% of the impact's damage over " ..
-              "6 sec." },
+          text = "Enemies the Iron impact hits bleed for 30% of its damage over 6 sec." },
         { name = "Fortified Bulwark",
           text = "The Iron Bulwark absorbs 20% more (up to 72% of your maximum health)." },
         { name = "Shielded Advance",
@@ -2680,19 +2682,19 @@ EmberforgeRunesCatalog = {
           text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 4% less damage for 6 " ..
               "sec." },
         { name = "Last Bastion",
-          text = "Revenge in the bulwark heals you for 1.5% of your maximum health for each enemy within 8 yards of " ..
-              "you (12% at most)." },
+          text = "While you are below 50% health, each attack you block in the bulwark heals you for 2.5% of your " ..
+              "maximum health instead of 1.2%." },
         { name = "Wall of Iron",
-          text = "The Iron impact also heals you for 6% of your maximum health (15% while Shield Wall is on you), " ..
-              "once every 10 sec." },
+          text = "The Iron impact also heals you for 6% of your maximum health (15% while you are below 35% " ..
+              "health), once every 10 sec." },
       },
       builds = {
         { name = "The Anvil", mods = { "Immovable", "Retaliation", "Fortified Bulwark" },
           text = "Let the bulwark soak hits, then release a stronger impact when it ends." },
         { name = "The Earthshaker", mods = { "Wide Reckoning", "Shaking Ground", "Commanding Force" },
-          text = "Thunder Clap to widen the impact and hold a whole group of enemies on you." },
-        { name = "The Iron Wall", mods = { "Crushing Reprisal", "Sundering Force", "Wall of Iron" },
-          text = "Devastate and Shield Slam for a hard-hitting impact that also heals you." },
+          text = "Block to widen the impact and hold a whole group of enemies on you." },
+        { name = "The Iron Wall", mods = { "Crushing Reprisal", "Stored Force", "Wall of Iron" },
+          text = "Let the bulwark soak more for a hard-hitting impact that also heals you." },
       },
     },
     { id = 55,
@@ -2701,7 +2703,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_CrimsonTempo",
       keywords = "warrior arms fury mortal strike bloodthirst tempo beat crescendo wave overpower slam whirlwind " ..
-          "execute rend heroic strike cleave hamstring victory rush sweeping strikes bladestorm death wish",
+          "execute rend heroic strike cleave hamstring victory rush rolling thunder accelerando",
       slots = { "Rhythm", "Crescendo", "Cadence" },
       builtFrom = "Mortal Strike or Bloodthirst (Tempo)",
       spentWith = "the Crescendo (Mortal Strike or Bloodthirst at 4 Beats)",
@@ -2727,8 +2729,8 @@ EmberforgeRunesCatalog = {
         { name = "Rending Beat",
           text = "Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage while a Tempo is open." },
         { name = "Sweeping Rhythm",
-          text = "While Sweeping Strikes is on you, each Beat you gain also strikes another enemy within 8 yards of " ..
-              "your target for 40% of your weapon damage." },
+          text = "Each Beat you gain also strikes another enemy within 8 yards of your target for 30% of your " ..
+              "weapon damage." },
         { name = "Thundering Crescendo",
           text = "The Crescendo Wave deals 50% more to the other enemies it hits." },
         { name = "Bloodied Crescendo",
@@ -2736,9 +2738,8 @@ EmberforgeRunesCatalog = {
         { name = "Executioner's Crescendo",
           text = "After a Crescendo, your next Execute within 5 sec can be used at any health, costs no Rage and " ..
               "deals 80% more." },
-        { name = "Bladestorm Finale",
-          text = "Bladestorm at full Beats spends them: while it spins, each spin deals 25% more and sends out a " ..
-              "Crescendo Wave at 40% strength." },
+        { name = "Rolling Thunder",
+          text = "1 sec after a Crescendo, a second Crescendo Wave rolls out from its target at 40% strength." },
         { name = "Overpowering Crescendo",
           text = "A Crescendo lets you use Overpower for 5 sec, as if your target had dodged." },
         { name = "Battle Trance",
@@ -2747,9 +2748,9 @@ EmberforgeRunesCatalog = {
           text = "A Crescendo heals you for 3% of your maximum health." },
         { name = "Lingering Tempo",
           text = "The new Tempo after a Crescendo starts with 1 Beat, once every 15 sec." },
-        { name = "Enraged Cadence",
-          text = "While Death Wish is on you, each Beat gives 6% instead of 5%. Each Crescendo takes 15 sec off " ..
-              "Death Wish's cooldown." },
+        { name = "Accelerando",
+          text = "Each Crescendo takes 1.5 sec off Mortal Strike's and Bloodthirst's cooldown, and your next one " ..
+              "within 6 sec adds a Beat." },
         { name = "Victorious Cadence",
           text = "A Crescendo lets you use Victory Rush for 10 sec. Victory Rush adds a Beat like your other " ..
               "abilities." },
@@ -2759,8 +2760,9 @@ EmberforgeRunesCatalog = {
           text = "Build to 5 Beats for a bigger Crescendo that leaves a bleed and gives Rage back." },
         { name = "The Whirlwind", mods = { "Sweeping Rhythm", "Thundering Crescendo", "Second Wind" },
           text = "For groups: every Beat and Crescendo Wave also hits the enemies around your target." },
-        { name = "The Headsman", mods = { "Quickened Tempo", "Executioner's Crescendo", "Enraged Cadence" },
-          text = "A longer Tempo, and each Crescendo makes your next Execute free at any health." },
+        { name = "The Headsman", mods = { "Quickened Tempo", "Executioner's Crescendo", "Accelerando" },
+          text = "A longer Tempo, Crescendos that come round faster, and each one makes your next Execute free at " ..
+              "any health." },
       },
     },
     { id = 56,
@@ -2768,9 +2770,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Death Knight, Unholy)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FesteringHost",
-      keywords = "death knight unholy death coil blood boil ghoul husk feast consume frenzy army of the dead " ..
-          "lich gargoyle disease plague frost fever blood plague rotting plague scourge strike blood strike " ..
-          "bone shield death pact",
+      keywords = "death knight unholy death coil blood boil ghoul husk feast consume frenzy full feast volley " ..
+          "brute disease plague frost fever blood plague rotting plague scourge strike",
       slots = { "Horde", "Feast", "Legion" },
       builtFrom = "Your diseases' ticks and Scourge Strike on them (a Ghoul)",
       spentWith = "Death Coil and Blood Boil (consume up to 5)",
@@ -2781,11 +2782,9 @@ EmberforgeRunesCatalog = {
           "attack power as Shadow damage; when that enemy dies it turns on your target or the nearest enemy in the " ..
           "fight. Death Coil consumes up to 5 Ghouls (the nearest its target): for each, it deals 25% more damage " ..
           "and 60% of your attack power more as Shadow damage, so eating a Ghoul is worth more than its last bites; " ..
-          "Blood Boil consumes up to 5 (the nearest you) the same way. Ghoul Frenzy no longer needs your Raise " ..
-          "Dead ghoul: it sends your Ghouls into a frenzy, attacking 150% faster for 5 sec. Army of the Dead " ..
-          "becomes instant: it raises 10 Ghouls on your target, with 5 Liches (a bolt every 2.5 sec for 30% of " ..
-          "your attack power) and 5 Gargoyles (a strike every 2 sec for 20%) at your side for 30 sec. While the " ..
-          "Army stands, Death Coil is a volley of 3 coils, at your target and up to 2 enemies near it, each giving " ..
+          "Blood Boil consumes up to 5 (the nearest you) the same way. Whenever you have 8 or more Ghouls out, " ..
+          "they frenzy, attacking 150% faster for 5 sec, once every 30 sec. A Death Coil that consumes 5 Ghouls is " ..
+          "a full feast: it flies as a volley of 3 coils, at your target and up to 2 enemies near it, each giving " ..
           "a different disease: Frost Fever, Blood Plague and Rotting Plague.",
       loop = "Keep your diseases up so Ghouls pile up, then Death Coil or Blood Boil to feast on 5 at a time.",
       mods = {
@@ -2793,7 +2792,7 @@ EmberforgeRunesCatalog = {
           text = "Your Ghouls' attacks deal 40% more damage." },
         { name = "Shambling Horde",
           text = "Scourge Strike on an enemy with your Frost Fever or Blood Plague raises 2 Ghouls instead of 1, " ..
-              "and Blood Strike on one raises 2 as well." },
+              "and they attack at once." },
         { name = "Enduring Ghouls",
           text = "Ghouls stay 25 sec instead of 15." },
         { name = "Gnawing Ghouls",
@@ -2810,26 +2809,29 @@ EmberforgeRunesCatalog = {
               "that to other enemies within 6 yards, giving them both diseases." },
         { name = "Runic Feast",
           text = "Consuming 3 or more Ghouls at once makes your rune closest to ready usable at once." },
-        { name = "Bone Feast",
-          text = "While Bone Shield is up, each Ghoul consumed restores one of its charges (up to 3 every 20 sec)." },
+        { name = "Grave Feast",
+          text = "Each Ghoul consumed heals you for 1% of your maximum health (up to 5% for each Death Coil or " ..
+              "Blood Boil)." },
         { name = "Endless Frenzy",
-          text = "Ghoul Frenzy lasts 10 sec instead of 5 and raises 3 Ghouls beside your target." },
+          text = "Your Ghouls' frenzy lasts 10 sec instead of 5, and starting it raises 3 Ghouls beside your " ..
+              "target." },
         { name = "Frenzied Feast",
           text = "While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%, and Death " ..
               "Coil's extra damage is 90% of your attack power a Ghoul instead of 60%." },
-        { name = "Grand Army",
-          text = "Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more." },
+        { name = "Plague Volley",
+          text = "The coils of a full feast deal 30% more, and each raises 2 Ghouls beside its enemy." },
         { name = "Ebon Plague",
           text = "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from " ..
               "you for 8 sec." },
-        { name = "Restless Legion",
-          text = "Army of the Dead's cooldown is reduced to 4 min (2 min with Night of the Dead)." },
+        { name = "Ghoul Brute",
+          text = "Every 10th Ghoul you raise is a Ghoul Brute: it stays 30 sec, hits 3 times as hard, and counts as " ..
+              "3 Ghouls when consumed." },
       },
       builds = {
         { name = "The Glutton", mods = { "Plagueborn", "Gluttonous Feast", "Ebon Plague" },
           text = "Ghouls on every disease tick, and Death Coils that eat 8 of them." },
-        { name = "The Necromancer", mods = { "Enduring Ghouls", "Bursting Feast", "Grand Army" },
-          text = "A long-lived horde, bursting as you feast, and a bigger Army." },
+        { name = "The Necromancer", mods = { "Enduring Ghouls", "Bursting Feast", "Plague Volley" },
+          text = "A long-lived horde, bursting as you feast, and full feasts that raise more." },
         { name = "The Frenzied", mods = { "Swollen Ghouls", "Runic Feast", "Frenzied Feast" },
           text = "Frenzy the horde, then feast for 40% a Ghoul with runes coming back." },
       },
@@ -2839,20 +2841,21 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Demon Hunter, Havoc)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ReturningGlaive",
-      keywords = "demon hunter havoc throw glaive recall chaos strike charge anchor blade dance eye beam fel rush " ..
-          "felblade chaos nova blur vengeful retreat fel barrage metamorphosis shadow",
+      keywords = "demon hunter havoc throw glaive recall chaos strike charge anchor blade dance ricochet stun " ..
+          "critical rebound attack speed blur shadow",
       slots = { "Anchor", "Recall", "Fury" },
       builtFrom = "Chaos Strike, Blade Dance",
       spentWith = "Recall Glaive",
       resource = "Charges, up to 5 (7)",
       core = "Throw Glaive buries your glaive in its first target for 10 sec. That enemy is Anchored, and while the " ..
           "glaive is buried, Throw Glaive's button becomes Recall Glaive. Hitting the Anchored enemy adds Charges " ..
-          "to the glaive, up to 5: Chaos Strike adds 1 (and deals 15% more for each Charge already there), Blade " ..
-          "Dance adds 1 per dance, and Eye Beam adds 1 every 0.5 sec. Recall Glaive, or the 10 sec running out, " ..
-          "pulls the glaive back to your hand: every enemy within 1.5 yards of the line between you and it takes " ..
-          "120% of your attack power plus 15% for each Charge as Shadow damage, and the Anchored enemy takes 50% " ..
-          "more. This can critically strike and is raised by your Shadow damage bonuses. Fel Rush through the " ..
-          "Anchored enemy also recalls the glaive, at 60% strength, along your dash.",
+          "to the glaive, up to 5: Chaos Strike adds 1 (and deals 15% more for each Charge already there), and " ..
+          "Blade Dance adds 1 per dance. A Chaos Strike that critically strikes the Anchored enemy adds 2 Charges " ..
+          "instead of 1. Recall Glaive, or the 10 sec running out, pulls the glaive back to your hand: every enemy " ..
+          "within 1.5 yards of the line between you and it takes 120% of your attack power plus 15% for each " ..
+          "Charge as Shadow damage, and the Anchored enemy takes 50% more. This can critically strike and is " ..
+          "raised by your Shadow damage bonuses. When the Anchored enemy dies, the glaive recalls at once, at " ..
+          "full strength, from where it fell.",
       loop = "Throw Glaive to bury it, Chaos Strike that enemy to 5 Charges, then Recall Glaive through the line.",
       mods = {
         { name = "Deep Anchor",
@@ -2862,21 +2865,22 @@ EmberforgeRunesCatalog = {
               "shares the first glaive's Charges, and its recall deals 30% of the first's." },
         { name = "Searing Anchor",
           text = "The Anchored enemy takes 4% of your attack power as Shadow damage every second." },
-        { name = "Demonic Anchor",
-          text = "During Metamorphosis, Chaos Strike adds 2 Charges instead of 1." },
-        { name = "Felblade Anchor",
-          text = "Felblade on the Anchored enemy adds 3 Charges." },
+        { name = "Dancing Anchor",
+          text = "Blade Dance on the Anchored enemy adds 2 Charges per dance instead of 1." },
+        { name = "Barbed Anchor",
+          text = "Throw Glaive buries the glaive with 2 Charges already in it." },
         { name = "Wide Recall",
           text = "The recall hits enemies within 3 yards of its line instead of 1.5." },
         { name = "Rending Recall",
           text = "Enemies the recall hits also bleed for 20% of its damage over 6 sec." },
-        { name = "Fel Rush Recall",
-          text = "Fel Rush through the Anchored enemy recalls the glaive at full strength instead of 60%." },
-        { name = "Nova Recall",
-          text = "Chaos Nova within 8 yards of the Anchored enemy adds 3 Charges, then recalls the glaive, stunning " ..
-              "every enemy it hits for 1 sec." },
-        { name = "Eye of the Glaive",
-          text = "Eye Beam adds a Charge every 0.2 sec instead of every 0.5 sec." },
+        { name = "Ricochet Recall",
+          text = "The recall bounces once to the nearest enemy within 10 yards of the Anchored enemy and back, " ..
+              "hitting enemies along both lines for 50% of its damage." },
+        { name = "Shattering Recall",
+          text = "A recall with 5 or more Charges stuns every enemy it hits for 1 sec, and the Anchored enemy for " ..
+              "2 sec." },
+        { name = "Whetted Edge",
+          text = "Each Charge raises the recall's critical strike chance by 4%." },
         { name = "Hungering Glaive",
           text = "Catching the glaive gives you 5 Rage for each Charge it held." },
         { name = "Glaive Momentum",
@@ -2884,18 +2888,19 @@ EmberforgeRunesCatalog = {
         { name = "Blurred Catch",
           text = "Catching the glaive with 5 or more Charges gives you Blur for 4 sec, and your Chaos Strikes deal " ..
               "25% more while it lasts." },
-        { name = "Vengeful Catch",
-          text = "Vengeful Retreat recalls the glaive at full strength as you leap away." },
-        { name = "Barrage Glaive",
-          text = "Fel Barrage within 8 yards of the Anchored enemy adds a Charge every 0.25 sec." },
+        { name = "Rebound Throw",
+          text = "Catching the glaive with 5 or more Charges throws it again at once at the nearest enemy, burying " ..
+              "it with 2 Charges. This can happen once every 15 sec." },
+        { name = "Glaive Frenzy",
+          text = "Catching the glaive raises your attack speed by 3% for each Charge it held, for 8 sec." },
       },
       builds = {
         { name = "The Harpooner", mods = { "Deep Anchor", "Rending Recall", "Hungering Glaive" },
           text = "Build up to 7 Charges for one huge recall that bleeds and refills your Rage." },
         { name = "The Ricochet", mods = { "Twin Glaives", "Wide Recall", "Glaive Momentum" },
           text = "Two glaives and wider recall lines, with Throw Glaive back sooner." },
-        { name = "The Fel Dancer", mods = { "Demonic Anchor", "Fel Rush Recall", "Blurred Catch" },
-          text = "In Metamorphosis, charge the glaive fast, Fel Rush through to recall it, and gain Blur." },
+        { name = "The Fel Dancer", mods = { "Dancing Anchor", "Shattering Recall", "Glaive Frenzy" },
+          text = "Dance the glaive full, shatter the pack with the recall, and swing faster after the catch." },
       },
     },
     { id = 58,
@@ -2903,20 +2908,20 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Warrior, Arms)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Condemned",
-      keywords = "warrior arms rend condemned wound execute sentence axe mortal strike slam overpower whirlwind " ..
-          "heroic strike cleave bladestorm berserker rage death wish",
+      keywords = "warrior arms rend condemned wound execute sentence axe mortal strike slam bleed critical rage " ..
+          "headsman oath",
       slots = { "Cut", "Sentence", "Oath" },
-      builtFrom = "Rend (the Condemned), then Mortal Strike and Slam (Wounds)",
+      builtFrom = "Rend (the Condemned), then Mortal Strike, Slam and Rend's ticks (Wounds)",
       spentWith = "Execute at 5 Wounds (the Sentence)",
       resource = "Wounds on the Condemned, 1-5",
       core = "Rend marks its target as Condemned for 30 sec. Only one enemy can be Condemned at a time: Rend on " ..
           "another enemy moves the mark and clears its Wounds; Rend on the same enemy renews it. Hitting the " ..
-          "Condemned carves Wounds into it, up to 5: Mortal Strike and Overpower carve 2, Slam and Whirlwind 1. " ..
-          "Each Wound makes your Physical damage to that enemy 3% higher. At 5 Wounds (3 if it is below 20% " ..
-          "health), Execute can be used on the Condemned at any health. That Execute is the Sentence: it hits as " ..
-          "usual, and an axe falls with it for 70% of your attack power per Wound as Physical damage. The Wounds " ..
-          "are spent. The axe is raised by your Physical damage bonuses.",
-      loop = "Rend to Condemn, then Mortal Strike, Overpower, Slam or Whirlwind it to 5 Wounds; then Execute.",
+          "Condemned carves Wounds into it, up to 5: Mortal Strike carves 2, Slam 1, and every other tick of your " ..
+          "Rend on the Condemned carves 1. Each Wound makes your Physical damage to that enemy 3% higher. At 5 " ..
+          "Wounds (3 if it is below 20% health), Execute can be used on the Condemned at any health. That Execute " ..
+          "is the Sentence: it hits as usual, and an axe falls with it for 70% of your attack power per Wound as " ..
+          "Physical damage. The Wounds are spent. The axe is raised by your Physical damage bonuses.",
+      loop = "Rend to Condemn, then Mortal Strike and Slam it to 5 Wounds while Rend ticks; then Execute.",
       mods = {
         { name = "Deep Cuts",
           text = "Each Wound makes your Physical damage to the Condemned 5% higher instead of 3%." },
@@ -2927,7 +2932,7 @@ EmberforgeRunesCatalog = {
         { name = "Measured Slam",
           text = "Slam on the Condemned carves 2 Wounds instead of 1." },
         { name = "Cruel Strikes",
-          text = "Heroic Strike and Cleave on the Condemned carve a Wound and give you back 5 Rage." },
+          text = "A critical Mortal Strike or Slam on the Condemned carves 1 more Wound and gives you back 5 Rage." },
         { name = "Heavy Sentence",
           text = "The Sentence's axe deals 30% more." },
         { name = "Public Execution",
@@ -2935,9 +2940,9 @@ EmberforgeRunesCatalog = {
               "for 25% of its damage." },
         { name = "Bleeding Sentence",
           text = "The Sentence also makes the Condemned bleed for 15% of the axe's damage over 6 sec." },
-        { name = "Sentence of Steel",
-          text = "Each Bladestorm spin that hits the Condemned carves a Wound, and each Sentence takes 30 sec off " ..
-              "Bladestorm's cooldown." },
+        { name = "Headsman's Due",
+          text = "A Sentence that kills the Condemned moves the mark to the nearest enemy within 10 yards and " ..
+              "carves 3 Wounds into it." },
         { name = "Final Sentence",
           text = "The axe deals 60% more to an enemy below 35% health." },
         { name = "Blood Price",
@@ -2946,11 +2951,10 @@ EmberforgeRunesCatalog = {
           text = "Each Sentence heals you for 4% of your maximum health." },
         { name = "Open Wounds",
           text = "After a Sentence, 1 Wound stays on the Condemned." },
-        { name = "Berserker's Oath",
-          text = "Berserker Rage carves 2 Wounds into the Condemned, wherever it is, and gives you 10 Rage." },
+        { name = "Bloodsworn Oath",
+          text = "Rend on the Condemned carves 2 Wounds and gives you 10 Rage. This can happen once every 15 sec." },
         { name = "Wrathful Oath",
-          text = "While Death Wish is on you, Mortal Strike carves 3 Wounds instead of 2. Each Sentence takes 10 " ..
-              "sec off Death Wish's cooldown." },
+          text = "For 8 sec after a Sentence, Mortal Strike on the Condemned carves 3 Wounds instead of 2." },
       },
       builds = {
         { name = "The Axeman", mods = { "Deep Cuts", "Heavy Sentence", "Blood Price" },
@@ -2958,7 +2962,8 @@ EmberforgeRunesCatalog = {
         { name = "The Long Sentence", mods = { "Patient Blade", "Bleeding Sentence", "Open Wounds" },
           text = "Build to 7 Wounds for a bigger axe that bleeds and leaves a Wound behind." },
         { name = "The Gallows", mods = { "Rending Cuts", "Public Execution", "Wrathful Oath" },
-          text = "Rend grows with each Wound, and the axe also hits the enemies around the Condemned." },
+          text = "Rend grows with each Wound, the axe hits the enemies around the Condemned, and the next " ..
+              "Wounds come fast." },
       },
     },
     { id = 59,

@@ -1995,17 +1995,14 @@ AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
                                        'Ability_Rune_IronReckoning')
 EXTENDED_MODIFIERS = [
-    (93401, SCARLET_ICON, [('Verdant Embrace', 'Resonant Echo', 'Scarlet Bloom', 'Holy Resonance',
-                            'Prayerful Echo'),
-                           ('Reversion', 'Echo Chamber', "Lifebinder's Vow", 'Lingering Light', 'Circle of Petals'),
-                           ('Dream Breath', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
-    (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Nourishing Grove', 'Thorned Grove'),
-                         ('Wild Seeding', 'Evergreen', 'Lifebound', 'Tranquil Grove', 'Quickening Grove'),
-                         ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Wild Bloom', 'Innervating Grove')]),
-    (93451, IRON_ICON, [('Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Shockwave Reckoning',
-                         'Concussive Reckoning'),
-                        ('Retaliation', 'Shaking Ground', 'Sundering Force', 'Vengeful Devastation',
-                         'Rending Impact'),
+    (93401, SCARLET_ICON, [('Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'),
+                           ('Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'),
+                           ('Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
+    (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Tending Roots', 'Barkwoven'),
+                         ('Far Seeking', 'Evergreen', 'Seed Drift', 'Swift Seeding', 'Quickening Grove'),
+                         ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Blooming Ground', 'Verdant Surge')]),
+    (93451, IRON_ICON, [('Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Aftershock', 'Iron Brand'),
+                        ('Retaliation', 'Shaking Ground', 'Stored Force', 'Echoing Slam', 'Rending Impact'),
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
     (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Flame Eclipse',
@@ -2098,10 +2095,10 @@ EXTENDED_MODIFIERS = [
                         ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
-                         ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
+                         ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
                          ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
-    (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
-                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
+    (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
+                            ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
@@ -2425,7 +2422,7 @@ SPELLS += [
     harmful(93346, 'Frozen Ground', 'Spell_Frost_ChillingBlast', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
     strike(93347, 'Rime Shards', 'Spell_Frost_IceShard', FROST),
-    strike(93348, 'Horn of the North', 'Inv_Misc_Horn_02', FROST),
+    # 93348: Horn of the North's gust, retired by the own-kit rework.
     strike(93349, 'Howling Storm', 'Spell_Frost_IceStorm', FROST),
     strike(93350, 'Northwind Gale', 'Spell_Frost_ArcticWinds', FROST),
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
@@ -2437,18 +2434,23 @@ SPELLS += [
          'The Northwind gale howls 8% harder for each stack. Obliterate on a marked enemy spends them all on the '
          'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     strike(93355, 'Shattering Sentence', 'Spell_Frost_FrostShock', FROST),
+    family_mod(96300, 'Rallying Gust', 'Spell_Frost_ArcticWinds', 'Your next Frost Strike costs no runic power.',
+               DURATION_10S, 15, (0, 0x4, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),  # the Death Knight's
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
          'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot. Arcane Shot loads 3 arrows, a '
          'critical Steady Shot 2, and each Aimed Shot an empowered one. Trueshot replaces Rapid Fire and looses '
-         'every loaded arrow at your target in a quick volley.',
+         'every loaded arrow at your target in a quick volley and leaves Exposed Target on it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93378, 'Exposed Target', 'Ability_Hunter_SniperShot',
-            'Your next Arcane Shot or Chimera Shot here deals more damage.', DURATION_6S, aura(AURA_DUMMY, 1, 0),
+            'Your next Arcane Shot here deals more damage and loads an arrow more.', DURATION_6S,
+            aura(AURA_DUMMY, 1, 0),
             PHYSICAL),
     strike(93379, 'Trueshot', TRUESHOT_ICON, PHYSICAL),
-    strike(93380, 'Silenced Payload', 'Ability_TheBlackArrow', ARCANE),
-    strike(93381, 'Venom Arrow', 'Ability_Hunter_Quickshot', NATURE),
+    strike(93380, 'Charged Payload', 'Ability_TheBlackArrow', ARCANE),
+    # Splintering Arrow (93381, once Venom Arrow): a share of an arrow that already rolled its crit (never again).
+    {**(_splinter := strike(93381, 'Splintering Arrow', 'Ability_Hunter_Quickshot', PHYSICAL)),
+     'set': {**_splinter['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}},
     # The shot itself (93382, once Concussive Pierce): Arcane Shot's copy, a ranged attack (the Hero's ranged crit,
     # armor applies; its amount the script's), Aimed Shot's arrow. It is Aimed Shot (its family), so the Hero's
     # talents for Aimed Shot raise it (Barrage, Improved Barrage, Marked for Death, Piercing Shots...), and their
@@ -2520,14 +2522,14 @@ SPELLS.append({'id': 95463, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRU
 SPELL_CLASSES[95463] = 'HUNTER'
 # ---- The Rune of the Coiled Serpent (94870 on; runes.cpp's Coiled Serpent section) --------------------------------
 # Its modifier markers (94871 + slot x 5 + choice), the Venom it builds, the bite Chimera Shot sets loose, Paralytic
-# Fang's weakness, Scorpid Venom's Scorpid Sting beside the Serpent (one Hunter's stings cannot share an enemy: its
-# stand-in) and Spitting Cobra's spit. Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
+# Fang's weakness, Festering Bite's burn (94889, once Scorpid Venom's stand-in sting) and Spitting Cobra's spit.
+# Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
 COILED_ICON = 'Ability_Rune_CoiledSerpent'
-COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Scorpid Venom', 'Viper Coil'),
-                    ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Aimed Fang', 'Silent Fang'),
-                    ("Serpent's Mercy", 'Shed Skin', 'Coiled Strike', 'Rapid Venom', 'Black Venom')]
+COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Lingering Toxin', 'Venom Splash'),
+                    ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Rearming Fang', 'Festering Bite'),
+                    ("Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Venom Surge', 'Black Venom')]
 VISUAL_VIPER_STING, VISUAL_CHIMERA_SERPENT = 3181, 11725
-AURA_MOD_HIT_CHANCE_, AURA_ABILITY_PERIODIC_CRIT_, PROC_DONE_PERIODIC_ = 54, 286, 0x40000
+AURA_ABILITY_PERIODIC_CRIT_, PROC_DONE_PERIODIC_ = 286, 0x40000
 SERPENT_STING_FLAG = (0x4000, 0, 0)
 COILED_SPELLS = [buff(94871 + slot * 5 + choice, name, COILED_ICON, '', DURATION_INFINITE,
                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -2537,7 +2539,7 @@ COILED_SPELLS += [
             'Each Steady Shot that hits casts your Serpent Sting on its target. Your Serpent Sting ticks, and your '
             'Arcane Shots and Steady Shots on a stung enemy, build Venom on it, up to 10. Each Venom makes your '
             'Nature damage to that enemy 2% stronger. Chimera Shot bites with the Venom for extra Nature damage and '
-            'spends all but 2. Kill Shot deals 4% more for each Venom on an enemy with 6 or more.',
+            'spends all but 2; below 20% health it bites 25% harder and spends none.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      'procs': PROC_DONE_PERIODIC_},
     {**harmful(94886, 'Venom', 'Ability_Hunter_Quickshot',
@@ -2546,8 +2548,8 @@ COILED_SPELLS += [
     strike(94887, 'Venom Bite', 'Ability_Hunter_ChimeraShot2', NATURE, VISUAL_CHIMERA_SERPENT),
     harmful(94888, 'Paralytic Fang', 'Spell_Nature_SlowPoison', 'Damage dealt reduced by 10%.', DURATION_6S,
             aura(AURA_MOD_DAMAGE_PERCENT_DONE, -10, ALL_SCHOOLS), NATURE),
-    harmful(94889, 'Scorpid Sting', 'Ability_Hunter_CriticalShot', 'Chance to hit reduced by 3%.', DURATION_20S,
-            aura(AURA_MOD_HIT_CHANCE_, -3, 0), NATURE),
+    harmful(94889, 'Festering Bite', 'Ability_Hunter_CriticalShot', 'Nature damage every second.', DURATION_6S,
+            {**aura(AURA_PERIODIC_DAMAGE, 0, 0), 'Amplitude': 1000}, NATURE),
     strike(94890, 'Spitting Cobra', 'Ability_PoisonSting', NATURE),
 ]
 for _spell in COILED_SPELLS:
@@ -3350,6 +3352,8 @@ SPELLS += [
          'At 5, your next Holy Light, Flash of Light, Flash Heal or Greater Heal releases a Crimson Burst.',
          DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     heal(93388, 'Crimson Burst', 'Spell_Holy_Restoration', 'The Benediction released.'),
+    heal(96301, 'Echoing Shock', SCARLET_ICON, 'The Holy Shock echoes.'),
+    absorb(96302, 'Shielded Echo', SCARLET_ICON, DURATION_8S),
     {**heal(93390, 'Verdant Embrace', 'Ability_Evoker_VerdantEmbrace', ''), 'visual': 'VerdantEmbraceHeal'},
     {**periodic_heal(93392, 'Reversion', 'Ability_Evoker_Reversion',
                      'Healing every 2 sec, twice below half health.', DURATION_15S, 'ReversionHot'),
@@ -3388,13 +3392,18 @@ SPELLS += [
     # The Evergrove: Rejuvenation's extra stacks, each its own heal over time.
     buff(93425, 'Rune of the Evergrove', GROVE_ICON,
          'Rejuvenation stacks up to 3 times on one ally. Cast on an ally at 90% health or more, or on a full stack, '
-         'it seeks the most injured ally nearby. Swiftmend heals more for each extra '
-         'Rejuvenation.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'it seeks the most injured ally nearby. Swiftmend heals more for each extra Rejuvenation and sends a stack '
+         'seeking.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
       for extra, name in enumerate(('Second', 'Third', 'Fourth'))],
     absorb(93444, 'Grove Shelter', 'Spell_Nature_ProtectionformNature', DURATION_6S),
     heal(93445, 'Overgrowth', 'Ability_Druid_Flourish', 'The grove overflows.'),
+    heal(96303, 'Blooming Ground', 'Ability_Druid_Flourish', 'The ground blooms.'),
+    # Verdant Surge: the next Rejuvenation free (1 charge; the server adds its second stack).
+    family_mod(96304, 'Verdant Surge', 'Spell_Nature_Rejuvenation',
+               'Your next Rejuvenation costs no mana and adds 2 stacks.', DURATION_10S, DRUID_FAMILY, (0x10, 0, 0),
+               AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
     # Iron Reckoning.
     {**buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
             'Shield Block raises an Iron Bulwark that absorbs damage, and each attack you block in it heals you. Your '
@@ -3411,6 +3420,9 @@ SPELLS += [
             DURATION_4S, {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
     absorb(93471, 'Shielded Advance', 'Ability_Warrior_ShieldWall', DURATION_4S),
     heal(93472, 'Iron Mending', 'Ability_Warrior_ShieldWall', 'The bulwark mends you.'),
+    strike(96305, 'Aftershock', IRON_ICON, PHYSICAL),
+    harmful(96306, 'Iron Brand', IRON_ICON, "Taking 10% more damage from the warrior's Shield Slam.", DURATION_6S,
+            aura(AURA_DUMMY, 1, 0), PHYSICAL),
     harmful(93473, 'Commanding Force', 'Ability_Warrior_ShieldWall', 'Damage dealt to the warrior reduced by 4%.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
 ]
@@ -3767,7 +3779,7 @@ BORROWED_VISUALS.update({
     11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
+for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
                       (12328, (93346, 93351)), (143, (93321,)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
@@ -3810,20 +3822,19 @@ CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON = ('Ability_Rune_Condemned', 'Ability_
 STRIKER_MODIFIERS = [
     (93601, TEMPO_ICON, [('Quickened Tempo', 'Forgiving Rhythm', 'Fifth Beat', 'Rending Beat', 'Sweeping Rhythm'),
                          ('Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo",
-                          'Bladestorm Finale', 'Overpowering Crescendo'),
-                         ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Enraged Cadence',
-                          'Victorious Cadence')]),
+                          'Rolling Thunder', 'Overpowering Crescendo'),
+                         ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence')]),
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
-                        ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Bone Feast'),
-                        ('Endless Frenzy', 'Frenzied Feast', 'Grand Army', 'Ebon Plague', 'Restless Legion')]),
-    (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Demonic Anchor', 'Felblade Anchor'),
-                          ('Wide Recall', 'Rending Recall', 'Fel Rush Recall', 'Nova Recall', 'Eye of the Glaive'),
-                          ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Vengeful Catch',
-                           'Barrage Glaive')]),
+                        ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
+                        ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Ghoul Brute')]),
+    (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Dancing Anchor', 'Barbed Anchor'),
+                          ('Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'),
+                          ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',
+                           'Glaive Frenzy')]),
     (93691, CONDEMNED_ICON, [('Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'),
-                             ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', 'Sentence of Steel',
+                             ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due",
                               'Final Sentence'),
-                             ('Blood Price', 'Grim Resolve', 'Open Wounds', "Berserker's Oath", 'Wrathful Oath')]),
+                             ('Blood Price', 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath')]),
     (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', "Hammer's Fervor", 'Storm of Zeal',
                             'Swift Judgement'),
                            ('Heavy Hammer', 'Echoing Verdict', 'Storm Verdict', 'Exorcist Verdict',
@@ -3878,8 +3889,8 @@ STRIKER_SPELLS += [
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
          'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
          'Festering Ghoul that attacks that enemy, with no limit. Death Coil and Blood Boil each consume up to 5 '
-         'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). Ghoul Frenzy speeds them '
-         'up; Army of the Dead raises 10 Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley of 3.',
+         'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). With 8 or more out, they '
+         'frenzy; a Death Coil that consumes 5 flies as a volley of 3.',
          DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Ghoul', HOST_ICON, SHADOW, modifiers=True),
@@ -3900,10 +3911,11 @@ STRIKER_SPELLS += [
     strike(93657, 'Gargoyle Strike', HOST_ICON, NATURE, modifiers=True),
     buff(93658, 'Frenzied Host', 'Spell_Shadow_UnholyFrenzy', 'Your Festering Ghouls attack 150% faster.',
          DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
+    heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
-         'Throw Glaive buries your glaive in its target; Chaos Strike, Blade Dance and Eye Beam on that enemy add '
-         'Charges. Recall Glaive pulls it back, hitting every enemy on the line, harder for each '
+         'Throw Glaive buries your glaive in its target; Chaos Strike and Blade Dance on that enemy add Charges. '
+         'Recall Glaive pulls it back, hitting every enemy on the line, harder for each '
          'Charge.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**action(93676, 'Recall Glaive', 'Ability_DemonHunter_ThrowGlaive',
               'Tear your buried glaive back to your hand: every enemy on the line between takes Shadow damage, more '
@@ -3914,11 +3926,16 @@ STRIKER_SPELLS += [
     strike(93679, 'Searing Anchor', 'Spell_Fire_FelFireNova', SHADOW),
     dot(93680, 'Rending Recall', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every 2 sec.'),
     strike(93681, 'Rending Recall', 'Ability_Gouge', PHYSICAL),
-    harmful(93682, 'Nova Recall', 'Spell_Fire_FelFireNova', 'Stunned.', DURATION_3S, aura(AURA_MOD_STUN, 1, 0),
-            SHADOW),
+    harmful(93682, 'Shattering Recall', 'Spell_Fire_FelFireNova', 'Stunned.', DURATION_3S,
+            aura(AURA_MOD_STUN, 1, 0), SHADOW),
+    # Whetted Edge (96308): the recall's crit chance, on the Hero for its cuts only.
+    buff(96308, 'Whetted Edge', GLAIVE_ICON, '', DURATION_3S,
+         {1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1, SHADOW)}, hidden=True),
+    buff(96309, 'Glaive Frenzy', GLAIVE_ICON, 'Attack speed increased.', DURATION_8S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 3, 0)}),
     # The Condemned.
     buff(93690, 'Rune of the Condemned', CONDEMNED_ICON,
-         'Rend marks its target Condemned; Mortal Strike, Overpower, Slam and Whirlwind on it carve Wounds. At 5 '
+         "Rend marks its target Condemned; Mortal Strike, Slam and your Rend's ticks on it carve Wounds. At 5 "
          'Wounds, Execute works at any health and an axe falls with it, harder for each '
          'Wound.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(93706, 'Condemned', CONDEMNED_ICON, 'Condemned: Wounds carved here end in the Sentence.', DURATION_30S,

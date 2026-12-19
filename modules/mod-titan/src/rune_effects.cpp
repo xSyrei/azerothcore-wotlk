@@ -41,10 +41,9 @@
 // - Lasting spell modifiers and auras (Mods, Auras): applied by rune_tiers.cpp while a rune is held and awake.
 // - Cooldowns cut just after the cast, server and client alike (TRIMS).
 // - Usability a rune lifts (Revenge without a block, Execute at 35%, Hammer of Wrath at any health, Deep Freeze on
-//   any target, Ambush out of Stealth, Backstab from the front, Kill Shot at any health for the Coiled Serpent's
-//   Serpent's Mercy): the server's copy of the spell loses the rule at load and titan_rune_effects_checks puts it
-//   back for everyone else. The client keeps aura state rules (AuraStateLifts tells a rune's holder they are met);
-//   the others it loses too (patch_spells.py rune_usability).
+//   any target, Ambush out of Stealth, Backstab from the front): the server's copy of the spell loses the rule at
+//   load and titan_rune_effects_checks puts it back for everyone else. The client keeps aura state rules
+//   (AuraStateLifts tells a rune's holder they are met); the others it loses too (patch_spells.py rune_usability).
 // - On-hit extras (spell_titan_rune_tier_hit, by each spell's first rank), auras that spread or break
 //   (spell_titan_rune_tier_spread, spell_titan_rune_tier_ward), and the hits, ticks and heals they change.
 // Extra hits and heals are the script's own spells (91171-91178), a share of the Hero's hit with its bonuses in it.
@@ -501,18 +500,15 @@ namespace AuraStateLifts
     };
 
     // The legendary runes that can free Execute (the Crimson Tempo's Executioner's Crescendo, the Condemned's
-    // Sentence) or Kill Shot (the Coiled Serpent with Serpent's Mercy chosen): runes.cpp's FreesExecute and
-    // FreesKillShot, without their passing conditions; Hammer of Wrath while the Final Verdict's Hammer's Sentence
-    // is open (FreesHammerOfWrath with no target).
-    constexpr uint32 SPELL_RUNE_CRIMSON_TEMPO = 93600, SPELL_RUNE_CONDEMNED = 93690, SPELL_RUNE_COILED_SERPENT = 94870,
-        SPELL_COILED_SERPENTS_MERCY = 94881;
+    // Sentence): runes.cpp's FreesExecute, without its passing conditions; Hammer of Wrath while the Final
+    // Verdict's Hammer's Sentence is open (FreesHammerOfWrath with no target).
+    constexpr uint32 SPELL_RUNE_CRIMSON_TEMPO = 93600, SPELL_RUNE_CONDEMNED = 93690;
 
     uint8 Work(Player* player)
     {
         uint8 mask = 0;
         if (RuneTiers::Has(player, RUNE_AVENGING_HAMMER) || player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
             || player->HasAura(SPELL_RUNE_CONDEMNED)
-            || (player->HasAura(SPELL_RUNE_COILED_SERPENT) && player->HasAura(SPELL_COILED_SERPENTS_MERCY))
             || LegendaryRunes::FreesHammerOfWrath(player, nullptr))
             mask |= LIFT_LOW_HEALTH;
         if (RuneTiers::Has(player, RUNE_HEADSMAN))
@@ -627,13 +623,6 @@ public:
             case SPELL_DEEP_FREEZE:
             case SPELL_KILL_SHOT:
                 spellInfo->TargetAuraState = 0;
-                break;
-            // Ghoul Frenzy (63560): the Festering Host's Ghouls frenzy without Raise Dead's ghoul out, so no pet target
-            // (spell_titan_rune_ghoul_frenzy puts it on the ghoul, and asks for one without the rune).
-            case 63560:
-                for (SpellEffectInfo& effect : spellInfo->Effects)
-                    if (effect.TargetA.GetTarget() == TARGET_UNIT_PET)
-                        effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
                 break;
             // Windfury Attack, main hand (25504) and off hand (33750): their weapon requirement, checked even on
             // the imbue's triggered cast, left out swords, two-handed swords and polearms in the main hand and every
