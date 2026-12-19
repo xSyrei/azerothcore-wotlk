@@ -331,8 +331,8 @@ BUILT = {
         'core': 'Consecration becomes the **Sanctified Paragon**: an **aura** you turn on and off that follows you, '
                 'costing **1% of your base mana** a second. Every second it deals Holy damage to each enemy within '
                 '**8 yards**: a second of your **Consecration** plus 15% of your power, **5% more** for each other '
-                'enemy in it. **Judgment**, **Crusader Strike**, **Holy Shock** and **Shield of Righteousness** used '
-                'in it give extra.',
+                'enemy in it. Turning it on **bursts** for 2 seconds of its damage (once every **15 sec**), and an '
+                'enemy that stays in it for **3 sec** takes **10% more** from it.',
         'slots': ['Presence', 'Manifestation', 'Covenant'],
         'asks': ['How the aura covers the ground', 'Whether it damages, heals or shields', 'What else it gives you'],
         'texts': [
@@ -340,9 +340,8 @@ BUILT = {
             'The aura shrinks to 4 yards, but as you move you leave holy footprints, 4 yards around, that last 2 sec '
             "and deal the aura's damage. An enemy is hit once a second, however many it stands in.",
             "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
-            'After you Charge, the aura reaches 4 yards farther for 4 sec and its next hit is 15% stronger. Once '
-            'every 12 sec.',
-            'Divine Shield while the aura is on makes its next 3 seconds cost no mana. Once every 60 sec.',
+            'Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec.',
+            'While the aura hits 3 or more enemies, it costs half as much mana each second.',
             'Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to 15% at '
             '5 stacks. The stacks fade 2 sec after it leaves the aura.',
             'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
@@ -350,36 +349,37 @@ BUILT = {
             'Protection: the aura no longer deals damage. Every 5 sec it shields the most injured party member in it '
             '(you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each second '
             'plus 48% of your spell power. One shield at a time.',
-            "Damage: Judgment's extra hit in the aura is a whole second of the aura's damage instead of half. The "
-            'aura keeps dealing damage.',
+            'Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double damage. '
+            'The aura keeps dealing damage.',
             'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
-            'for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. Your Flash Heal on the '
-            'most injured of them heals them again for 90% of its amount, once every 8 sec.',
-            "The aura's damage, and Judgment's extra hit, cause 50% more threat. Needs Sanctified Condemnation or "
-            'Radiant Judgment, which keep the aura dealing damage.',
+            'for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it who drops '
+            'below 35% health is healed at once for three seconds of that healing, once every 8 sec per ally.',
+            "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not attacking "
+            'you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.',
             'An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs Sanctified '
-            'Condemnation or Radiant Judgment, which keep the aura dealing damage.',
+            'Condemnation or Radiant Pulse, which keep the aura dealing damage.',
             'The aura costs 0.75% of your base mana a second instead of 1%.',
-            "When Holy Shock's heal spreads to a second ally in the aura, that ally is also shielded for 20% of that "
-            'second heal for 4 sec, once every 8 sec.',
-            "Shield of Righteousness's shield in the aura absorbs 12% of your maximum health instead of 9%.",
+            "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage for 4 "
+            'sec, once every 12 sec per ally.',
+            'Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 sec, once '
+            'every 15 sec.',
         ],
         'abilities': [
             'Radius',
             'Footsteps',
             'Standing still',
-            'Charge',
-            'Divine Shield',
+            'Rekindle',
+            'Mana',
             'Condemnation',
             'Healing',
             'Shields',
-            'Judgment',
-            'Flash Heal',
+            'Pulse',
+            'Mercy',
             'Threat',
             'Slow',
             'Mana',
-            'Holy Shock',
-            'Shield of Righteousness',
+            'Dawnward',
+            'Aegis',
         ],
         'icons': [
             'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',

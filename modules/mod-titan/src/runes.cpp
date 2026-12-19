@@ -201,9 +201,9 @@ namespace
         // 90740-90748: its first 9 markers, retired (the Extended Options' block, 93050); 90740-90743 its ring since:
         // the storm wall and embers at a reach each (ParagonRing), hidden; 90744-90748 free.
         SPELL_PARAGON_RING_4            = 90740,    // Hallowed Footsteps
-        SPELL_PARAGON_RING_8            = 90741,    // the aura's own (Hallowed Footsteps and Consecrated Charge)
-        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity, or Consecrated Charge
-        SPELL_PARAGON_RING_16           = 90743,    // Boundless Sanctity and Consecrated Charge
+        SPELL_PARAGON_RING_8            = 90741,    // the aura's own (Hallowed Footsteps and Rekindled Presence)
+        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity, or Rekindled Presence
+        SPELL_PARAGON_RING_16           = 90743,    // Boundless Sanctity and Rekindled Presence
         SPELL_PARAGON_AWAKEN            = 90749,    // its look as it turns on (a shockwave and a flash)
 
         SPELL_RUNE_STORMBOUND_CONDUIT   = 90750,
@@ -526,10 +526,10 @@ namespace
         // The Extended Options continue at 93000 (91920 on is full): 25 ids a rune, Red Communion 93000 and the
         // Primal Worldwarden 93025 (tank_runes.cpp), the Sanctified Paragon 93050, the Stormreaver 93075.
         SPELL_PARAGON_MODIFIER_FIRST    = 93050,
-        SPELL_PARAGON_JUDGMENT          = 93065,    // Judgment in the aura: a share of its tick
-        SPELL_PARAGON_MEND              = 93066,    // Holy Shock's second heal, Healing Light's Flash Heal
+        SPELL_PARAGON_BURST             = 93065,    // the aura's burst as it turns on
+        SPELL_PARAGON_MEND              = 93066,    // Paragon's Mercy's heal at once
         SPELL_DAWNWARD                  = 93067,
-        SPELL_RIGHTEOUS_WARD            = 93068,    // Shield of Righteousness in the aura: the absorb
+        SPELL_PARAGONS_AEGIS            = 93068,    // Paragon's Aegis: the absorb
         SPELL_STORMREAVER_MODIFIER_FIRST = 93075,
         // Its redesign (93090 on; Storm Surge, Frozen Front, Stormhammer, Warstorm and Static Strike, retired, had
         // 93090-93095).
@@ -1338,27 +1338,30 @@ namespace
     // (Its Extended Options: slot x 5 + choice, the first three of each the ones it had.)
     enum ParagonModifier : uint8
     {
-        MOD_BOUNDLESS_SANCTITY, MOD_HALLOWED_FOOTSTEPS, MOD_SEAT_OF_THE_PARAGON, MOD_CONSECRATED_CHARGE,
-        MOD_SANCTUARY_MARCH,
-        MOD_SANCTIFIED_CONDEMNATION, MOD_MERCIFUL_GROUND, MOD_SHELTER_OF_THE_PARAGON, MOD_RADIANT_JUDGMENT,
-        MOD_HEALING_LIGHT,
+        MOD_BOUNDLESS_SANCTITY, MOD_HALLOWED_FOOTSTEPS, MOD_SEAT_OF_THE_PARAGON, MOD_REKINDLED_PRESENCE,
+        MOD_TITHE_OF_THE_THRONG,
+        MOD_SANCTIFIED_CONDEMNATION, MOD_MERCIFUL_GROUND, MOD_SHELTER_OF_THE_PARAGON, MOD_RADIANT_PULSE,
+        MOD_PARAGONS_MERCY,
         MOD_BASTION_OF_FAITH, MOD_WEIGHT_OF_THE_UNWORTHY, MOD_MEASURED_DEVOTION, MOD_DAWNWARD, MOD_PARAGONS_AEGIS,
     };
 
-    // The Sanctified Paragon's Extended Options. Its interactions: Judgment on an enemy in the aura, 50% of a tick
-    // more (6 sec apart; Radiant Judgment 100%); a Holy Shock heal on an injured ally in it, 15% of it to another
-    // within 8 yards (8 sec apart); Shield of Righteousness on an enemy in it, an absorb of 3% of maximum health for
-    // 4 sec (8 sec apart; Paragon's Aegis 4%). Consecrated Charge: after Charge, 4 yards more for 4 sec and the next
-    // tick 15% more (12 sec apart); Sanctuary March: Divine Shield, 3 ticks free (60 sec apart); Healing Light: the
-    // injured allies healed for 45% of a tick a second, a Flash Heal on them 30% more (8 sec apart); Dawnward: Holy
-    // Shock's second heal also shields for 20% of it (4 sec).
-    constexpr uint32 PARAGON_JUDGMENT_EVERY_MS = 6000, PARAGON_SHOCK_EVERY_MS = 8000, RIGHTEOUS_EVERY_MS = 8000;
-    constexpr uint32 CHARGE_EVERY_MS = 12000, PARAGON_CHARGE_MS = 4000, MARCH_EVERY_MS = 60000, LIGHT_EVERY_MS = 8000;
-    constexpr uint32 DAWNWARD_EVERY_MS = 8000;
-    constexpr uint8 MARCH_TICKS = 3;
-    constexpr float PARAGON_JUDGMENT = 0.5f, RADIANT_JUDGMENT = 1.0f, PARAGON_SHOCK_SHARE = 0.15f;
-    constexpr float PARAGON_SHOCK_RANGE = 8.0f, RIGHTEOUS_PCT = 3.0f, AEGIS_PCT = 4.0f, CHARGE_RADIUS = 4.0f;
-    constexpr float CHARGE_TICK = 1.15f, HEALING_LIGHT_SHARE = 0.75f, LIGHT_FLASH = 0.3f, DAWNWARD_SHARE = 0.2f;
+    // The Sanctified Paragon's Extended Options (the own-kit rework: every line plays on the aura itself). Turning
+    // the aura on bursts for two of its ticks on every enemy in it (15 sec apart, so toggling between attacks does
+    // nothing); an enemy in it 3 ticks in a row takes 10% more from it while it stays. Rekindled Presence: turning
+    // it on, 4 yards more and 15% more for 6 sec; Tithe of the Throng: half the upkeep while the last tick struck 3
+    // or more; Radiant Pulse: every fifth tick doubled; Paragon's Mercy: the injured healed for 75% of Merciful
+    // Ground's pulse, an ally in it below 35% healed for three of those at once (8 sec apart an ally); Bastion of
+    // Faith: 50% more threat, 100% on an enemy not attacking the Hero; Dawnward: a party member 4 ticks in it shielded
+    // for three of its ticks' damage (12 sec apart an ally); Paragon's Aegis: a tick striking 2 or more shields the
+    // Hero for 6% of maximum health (15 sec apart). Shields carry RUNE_SHIELD_POWER (3), damage RUNE_DAMAGE_POWER
+    // (2): a shield of three ticks' damage is two ticks here; 2% of maximum health reads 6%.
+    constexpr uint32 PARAGON_BURST_EVERY_MS = 15000, REKINDLED_MS = 6000, MERCY_EVERY_MS = 8000;
+    constexpr uint32 DAWNWARD_EVERY_MS = 12000, AEGIS_EVERY_MS = 15000;
+    constexpr uint8 PARAGON_DWELL_TICKS = 3, RADIANT_PULSE_EVERY = 5, DAWNWARD_STAY_TICKS = 4;
+    constexpr std::size_t TITHE_ENEMIES = 3, AEGIS_ENEMIES = 2;
+    constexpr float PARAGON_BURST = 2.0f, PARAGON_DWELL = 1.1f, REKINDLED_RADIUS = 4.0f, REKINDLED_OUTPUT = 1.15f;
+    constexpr float TITHE_UPKEEP = 0.5f, RADIANT_PULSE = 2.0f, MERCY_SHARE = 0.75f, MERCY_BELOW_PCT = 35.0f;
+    constexpr float MERCY_TICKS = 3.0f, BASTION_LOOSE_THREAT = 1.0f, DAWNWARD_TICKS = 2.0f, AEGIS_PCT = 2.0f;
 
     // The Stormbound Conduit's modifiers (its second redesign): slot (0 the Bolt, 1 the Shield, 2 the Release) x 5 +
     // choice; its picks reset (titan_runes_zz_extended_reset7.sql).
@@ -4193,7 +4196,6 @@ namespace
     constexpr float SUPPORT_SHARE = 0.4f;                       // of a Consecration tick, a second (heals, shields)
     constexpr float DENSITY = 0.05f, BOUNDLESS_DENSITY = 0.08f; // more for each other enemy in the aura
     constexpr std::size_t DENSITY_MOST = 4;
-    constexpr float CRUSADER_TICK = 2.0f;                       // the tick after Crusader Strike on its enemy
     constexpr float PARAGON_POWER = 0.15f;                      // spell power in a tick: 6% of it a second
     constexpr float UPKEEP_PCT = 1.0f;                          // of base mana, a second
     constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 1.0f;
@@ -5135,13 +5137,6 @@ namespace
         if (rune == RUNE_SANCTIFIED_PARAGON)
             switch (modifier)
             {
-                case MOD_CONSECRATED_CHARGE: return { { SPELL_CHARGE } };
-                case MOD_SANCTUARY_MARCH: return { { SPELL_DIVINE_SHIELD } };
-                case MOD_RADIANT_JUDGMENT:
-                    return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
-                case MOD_HEALING_LIGHT: return { { SPELL_FLASH_HEAL } };
-                case MOD_DAWNWARD: return { { SPELL_HOLY_SHOCK } };
-                case MOD_PARAGONS_AEGIS: return { { SPELL_SHIELD_OF_RIGHTEOUSNESS } };
                 default: return {};
             }
         if (rune == RUNE_STORMREAVER)
@@ -5306,12 +5301,11 @@ namespace
         bool HasLastPosition = false;
         uint32 StillSince = 0;                      // game ms
         float ParagonOutput = 0.0f;                 // the aura's last tick (before its target's mitigation)
-        uint8 FreeTicks = 0;                        // Sanctuary March: ticks without upkeep
-        bool ChargeTick = false;                    // Consecrated Charge: the next tick 15% more
-        ObjectGuid LightAlly;                       // Healing Light's last ally
-        ObjectGuid CrusadedEnemy;                   // Crusader Strike's: the aura's next tick on it doubled
-        uint32 ParagonJudgmentAt = 0, ParagonShockAt = 0, DawnwardAt = 0, RighteousAt = 0, ChargeUntil = 0;
-        uint32 ConsecratedChargeAt = 0, MarchAt = 0, LightFlashAt = 0;     // game ms
+        std::size_t ParagonStruck = 0;              // the enemies its last damaging tick struck (Tithe of the Throng)
+        uint32 ParagonPulses = 0;                   // its damaging ticks since it turned on (Radiant Pulse)
+        uint32 ParagonBurstAt = 0, RekindledUntil = 0, AegisAt = 0;         // game ms
+        std::unordered_map<ObjectGuid, uint32> ParagonMercyAt, ParagonDawnwardAt;     // ally -> game ms
+        std::unordered_map<ObjectGuid, uint8> Dwelling;                     // ally -> ticks in the aura in a row
         uint32 LastShelter = 0;
         ObjectGuid Sheltered;                                       // the one ally holding its shield
         std::vector<std::pair<Position, uint32>> Trail;             // footsteps: where, when
@@ -5984,6 +5978,7 @@ namespace
             player->RemoveAurasDueToSpell(spell);
         state.Trail.clear();
         state.Weighed.clear();
+        state.Dwelling.clear();
         state.HasLastPosition = false;
     }
 
@@ -6082,12 +6077,12 @@ namespace
         return allies;
     }
 
-    // The aura's reach: 8 yards (Boundless Sanctity 12, Hallowed Footsteps 4); Consecrated Charge 4 more a while.
+    // The aura's reach: 8 yards (Boundless Sanctity 12, Hallowed Footsteps 4); Rekindled Presence 4 more a while.
     float ParagonRadius(Player* player)
     {
         float radius = HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY) ? BOUNDLESS_RADIUS
             : HasParagonMarker(player, MOD_HALLOWED_FOOTSTEPS) ? FOOTSTEPS_RADIUS : PARAGON_RADIUS;
-        return radius + (Now() < StateOf(player).ChargeUntil ? CHARGE_RADIUS : 0.0f);
+        return radius + (Now() < StateOf(player).RekindledUntil ? REKINDLED_RADIUS : 0.0f);
     }
 
     // The aura's look at its reach: one ring (the storm wall and embers, a model a size) while it is on, none without
@@ -6118,95 +6113,63 @@ namespace
             && player->IsWithinDistInMap(unit, ParagonRadius(player));
     }
 
-    // Judgment on an enemy in the aura: a Holy hit of half a tick (Radiant Judgment a whole one; Bastion of Faith 50%
-    // more threat), 6 sec apart. None while a healing or shielding Manifestation keeps the aura from dealing damage.
-    void ParagonJudgment(Player* player, Unit* enemy)
+    // The aura keeps from dealing damage: a healing or shielding Manifestation.
+    bool ParagonHarmless(Player* player)
     {
-        State& state = StateOf(player);
-        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON)
-            || HasParagonMarker(player, MOD_HEALING_LIGHT))
-            return;
-        if (!InParagon(player, enemy) || !Ready(state.ParagonJudgmentAt, PARAGON_JUDGMENT_EVERY_MS))
-            return;
-        state.ParagonJudgmentAt = Now();
-        float hit = state.ParagonOutput
-            * (HasParagonMarker(player, MOD_RADIANT_JUDGMENT) ? RADIANT_JUDGMENT : PARAGON_JUDGMENT);
-        Strike(player, enemy, SPELL_PARAGON_JUDGMENT, hit);
-        if (HasParagonMarker(player, MOD_BASTION_OF_FAITH) && enemy->IsAlive() && enemy->CanHaveThreatList())
-            enemy->AddThreat(player, hit * BASTION_THREAT, SPELL_SCHOOL_MASK_HOLY);
+        return HasParagonMarker(player, MOD_MERCIFUL_GROUND) || HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON)
+            || HasParagonMarker(player, MOD_PARAGONS_MERCY);
     }
 
-    // A Holy Shock heal on an injured ally in the aura: 15% of it to another injured ally within 8 yards (8 sec
-    // apart); Dawnward, that one also shielded for 20% of it (4 sec, 8 sec apart).
-    void ParagonHolyShock(Player* player, Unit* ally, float heal)
+    // The aura turned on: its burst, two ticks' damage on every enemy in it, at most once every 15 sec (none while
+    // it deals no damage); Rekindled Presence, 4 yards more and 15% more for 6 sec. Its damaging ticks count afresh
+    // (Radiant Pulse).
+    void ParagonAwaken(Player* player)
     {
         State& state = StateOf(player);
-        if (!InParagon(player, ally) || heal <= 0.0f || !Ready(state.ParagonShockAt, PARAGON_SHOCK_EVERY_MS))
+        state.ParagonPulses = 0;
+        if (HasParagonMarker(player, MOD_REKINDLED_PRESENCE))
+            state.RekindledUntil = Now() + REKINDLED_MS;
+        ParagonRing(player);
+        if (ParagonHarmless(player) || !Ready(state.ParagonBurstAt, PARAGON_BURST_EVERY_MS))
             return;
-        for (Unit* other : MostInjured(player, STAR_RANGE))
-            if (other != ally && other->IsWithinDistInMap(ally, PARAGON_SHOCK_RANGE))
-            {
-                state.ParagonShockAt = Now();
-                float second = heal * PARAGON_SHOCK_SHARE;
-                Mend(player, other, SPELL_PARAGON_MEND, second);
-                if (HasParagonMarker(player, MOD_DAWNWARD) && Ready(state.DawnwardAt, DAWNWARD_EVERY_MS))
-                {
-                    state.DawnwardAt = Now();
-                    Ward(player, other, SPELL_DAWNWARD, second * DAWNWARD_SHARE);
-                }
-                return;
-            }
+        state.ParagonBurstAt = Now();
+        float burst = ParagonTick(player) * PARAGON_SHARE * PARAGON_BURST
+            * (Now() < state.RekindledUntil ? REKINDLED_OUTPUT : 1.0f);
+        for (Unit* enemy : EnemiesAround(player, player, ParagonRadius(player)))
+            Strike(player, enemy, SPELL_PARAGON_BURST, burst);
     }
 
-    // Shield of Righteousness on an enemy in the aura: an absorb of 3% of maximum health (Paragon's Aegis 4%), 4 sec,
-    // 8 sec apart.
-    void ParagonRighteous(Player* player, Unit* enemy)
+    // Dawnward: a party member in the aura 4 ticks in a row shielded for three ticks' damage (4 sec), 12 sec apart an
+    // ally; the count lost as they leave it.
+    void ParagonDawnward(Player* player, float output, float radius)
     {
         State& state = StateOf(player);
-        if (!InParagon(player, enemy) || !Ready(state.RighteousAt, RIGHTEOUS_EVERY_MS))
-            return;
-        state.RighteousAt = Now();
-        Ward(player, player, SPELL_RIGHTEOUS_WARD, float(player->CountPctFromMaxHealth(
-            int32(HasParagonMarker(player, MOD_PARAGONS_AEGIS) ? AEGIS_PCT : RIGHTEOUS_PCT))));
-    }
-
-    // Consecrated Charge (Charge), Sanctuary March (Divine Shield), Healing Light (Flash Heal on the ally it heals);
-    // Crusader Strike on an enemy in the aura: its next tick on that enemy doubled.
-    void ParagonAbility(Player* player, Unit* target, uint32 firstRank, float heal)
-    {
-        State& state = StateOf(player);
-        if (firstRank == SPELL_CRUSADER_STRIKE && target && InParagon(player, target))
-            state.CrusadedEnemy = target->GetGUID();
-        if (firstRank == SPELL_CHARGE && HasParagonMarker(player, MOD_CONSECRATED_CHARGE)
-            && Ready(state.ConsecratedChargeAt, CHARGE_EVERY_MS))
+        bool dawnward = HasParagonMarker(player, MOD_DAWNWARD);
+        std::unordered_map<ObjectGuid, uint8> dwelling;
+        for (Unit* ally : AlliesAround(player, radius))
         {
-            state.ConsecratedChargeAt = Now();
-            state.ChargeUntil = Now() + PARAGON_CHARGE_MS;
-            state.ChargeTick = true;
-            ParagonRing(player);                    // 4 yards more: its ring with it (the tick after it ends, back)
+            auto itr = state.Dwelling.find(ally->GetGUID());
+            uint8 ticks = uint8(std::min<uint32>((itr != state.Dwelling.end() ? itr->second : 0) + 1, 255));
+            dwelling[ally->GetGUID()] = ticks;
+            if (!dawnward || ticks < DAWNWARD_STAY_TICKS)
+                continue;
+            uint32& at = state.ParagonDawnwardAt[ally->GetGUID()];
+            if (!Ready(at, DAWNWARD_EVERY_MS))
+                continue;
+            at = Now();
+            Ward(player, ally, SPELL_DAWNWARD, output * DAWNWARD_TICKS);
         }
-        if (firstRank == SPELL_DIVINE_SHIELD && HasParagonMarker(player, MOD_SANCTUARY_MARCH)
-            && player->HasAura(SPELL_SANCTIFIED_PARAGON) && Ready(state.MarchAt, MARCH_EVERY_MS))
-        {
-            state.MarchAt = Now();
-            state.FreeTicks = MARCH_TICKS;
-        }
-        if (firstRank == SPELL_FLASH_HEAL && HasParagonMarker(player, MOD_HEALING_LIGHT) && target && heal > 0.0f
-            && target->GetGUID() == state.LightAlly && Ready(state.LightFlashAt, LIGHT_EVERY_MS))
-        {
-            state.LightFlashAt = Now();
-            Mend(player, target, SPELL_PARAGON_MEND, heal * LIGHT_FLASH);
-        }
+        state.Dwelling = std::move(dwelling);
     }
 
     // A second of the aura (90731's tick): its upkeep (1% of base mana, 0.75% with
     // Measured Devotion; the aura ends when it cannot be paid), then one pulse, through the Manifestation picked:
     // damage, a whole Consecration tick, 5% more for each other enemy in it (8% with Boundless Sanctity; up to 4), to
     // each enemy within 8 yards (12 with Boundless Sanctity, 4 and the footsteps' patches with Hallowed Footsteps;
-    // an enemy once a pulse however many it stands in; Crusader Strike's enemy twice); or, at 40% of a tick, a heal
-    // on every injured party member (Merciful Ground), or a shield every 5 sec on one (Shelter of the
-    // Paragon).
-    // Nothing a modifier makes sets off another; toggling neither pulses at once nor resets their timers.
+    // an enemy once a pulse however many it stands in; 10% more on one in it 3 ticks in a row); or, at 40% of a
+    // tick, a heal on every injured party member (Merciful Ground; Paragon's Mercy 75% of it), or a shield every 5
+    // sec on one (Shelter of the Paragon).
+    // Nothing a modifier makes sets off another; only turning it on bursts (ParagonAwaken).
     // false: the upkeep could not be paid (the aura's script ends it).
     bool SanctifiedGround(Player* player)
     {
@@ -6216,19 +6179,16 @@ namespace
         uint32 now = GameTime::GetGameTimeMS().count();
 
         bool devotion = HasParagonMarker(player, MOD_MEASURED_DEVOTION);
+        bool tithe = HasParagonMarker(player, MOD_TITHE_OF_THE_THRONG) && state.ParagonStruck >= TITHE_ENEMIES;
         int32 upkeep = std::max<int32>(1, int32(player->GetCreateMana() * UPKEEP_PCT / 100.0f
-            * (devotion ? DEVOTION_UPKEEP : 1.0f)));
-        if (state.FreeTicks)
-            --state.FreeTicks;                      // Sanctuary March
-        else
+            * (devotion ? DEVOTION_UPKEEP : 1.0f) * (tithe ? TITHE_UPKEEP : 1.0f)));
+        if (player->GetPower(POWER_MANA) < upkeep)
         {
-            if (player->GetPower(POWER_MANA) < upkeep)
-            {
-                ChatHandler(player->GetSession()).SendSysMessage("|cffa335eeSanctified Paragon:|r out of mana.");
-                return false;
-            }
-            player->ModifyPower(POWER_MANA, -upkeep);
+            ChatHandler(player->GetSession()).SendSysMessage("|cffa335eeSanctified Paragon:|r out of mana.");
+            return false;
         }
+        player->ModifyPower(POWER_MANA, -upkeep);
+        state.ParagonStruck = 0;
 
         bool boundless = HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY);
         bool footsteps = HasParagonMarker(player, MOD_HALLOWED_FOOTSTEPS);
@@ -6260,28 +6220,31 @@ namespace
         float output = ParagonTick(player) * PARAGON_SHARE * (boundless ? BOUNDLESS_OUTPUT : 1.0f)
             * (seated ? SEAT_OUTPUT : 1.0f) * (devotion ? DEVOTION_OUTPUT : 1.0f);
         state.ParagonOutput = output;
-        if (state.ChargeTick)
-        {
-            state.ChargeTick = false;
-            output *= CHARGE_TICK;
-        }
+        if (now < state.RekindledUntil)
+            output *= REKINDLED_OUTPUT;             // Rekindled Presence
+        ParagonDawnward(player, output, radius);
 
-        // Merciful Ground (Healing Light: 75% of it): no damage; every injured party member within range healed
-        // (Healing Light's ally the most injured of them).
-        bool light = HasParagonMarker(player, MOD_HEALING_LIGHT);
-        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || light)
+        // Merciful Ground (Paragon's Mercy: 75% of it): no damage; every injured party member within range healed.
+        // Paragon's Mercy: one below 35% is healed for three of those at once (8 sec apart an ally).
+        bool mercy = HasParagonMarker(player, MOD_PARAGONS_MERCY);
+        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || mercy)
         {
             int32 heal = std::max<int32>(1, int32(ParagonSupport(player, output, false)
-                * (light ? HEALING_LIGHT_SHARE : MERCIFUL_SHARE)));
-            bool first = true;
+                * (mercy ? MERCY_SHARE : MERCIFUL_SHARE)));
             for (Unit* ally : MostInjured(player, radius))
             {
                 if (ally->IsFullHealth())
                     continue;
+                if (mercy && ally->GetHealthPct() < MERCY_BELOW_PCT)
+                {
+                    uint32& at = state.ParagonMercyAt[ally->GetGUID()];
+                    if (Ready(at, MERCY_EVERY_MS))
+                    {
+                        at = Now();
+                        Mend(player, ally, SPELL_PARAGON_MEND, float(heal) * MERCY_TICKS);
+                    }
+                }
                 player->CastCustomSpell(ally, SPELL_MERCIFUL_GROUND, &heal, nullptr, nullptr, true);
-                if (first)
-                    state.LightAlly = ally->GetGUID();
-                first = false;
             }
             return true;
         }
@@ -6322,17 +6285,29 @@ namespace
         bool weight = HasParagonMarker(player, MOD_WEIGHT_OF_THE_UNWORTHY);
         bool bastion = HasParagonMarker(player, MOD_BASTION_OF_FAITH);
         std::unordered_map<ObjectGuid, uint8> weighed;
+        state.ParagonStruck = enemies.size();
         if (!enemies.empty())
             output *= 1.0f + (boundless ? BOUNDLESS_DENSITY : DENSITY)
                 * float(std::min(DENSITY_MOST, enemies.size() - 1));
+        // Radiant Pulse: every fifth damaging tick doubled.
+        if (!enemies.empty() && ++state.ParagonPulses % RADIANT_PULSE_EVERY == 0
+            && HasParagonMarker(player, MOD_RADIANT_PULSE))
+            output *= RADIANT_PULSE;
+        // Paragon's Aegis: a tick striking 2 or more shields the Hero for 6% of maximum health (15 sec apart).
+        if (enemies.size() >= AEGIS_ENEMIES && HasParagonMarker(player, MOD_PARAGONS_AEGIS)
+            && Ready(state.AegisAt, AEGIS_EVERY_MS))
+        {
+            state.AegisAt = Now();
+            Ward(player, player, SPELL_PARAGONS_AEGIS, float(player->CountPctFromMaxHealth(int32(AEGIS_PCT))));
+        }
         for (Unit* enemy : enemies)
         {
             float amount = output;
-            if (enemy->GetGUID() == state.CrusadedEnemy)
-            {
-                state.CrusadedEnemy.Clear();
-                amount *= CRUSADER_TICK;
-            }
+            // In the aura 3 ticks in a row already: 10% more while it stays.
+            auto dwelt = state.Weighed.find(enemy->GetGUID());
+            uint8 ticks = uint8(std::min<uint32>((dwelt != state.Weighed.end() ? dwelt->second : 0) + 1, 255));
+            if (ticks > PARAGON_DWELL_TICKS)
+                amount *= PARAGON_DWELL;
             if (condemnation)
                 if (Aura* condemned = enemy->GetAura(SPELL_CONDEMNATION, player->GetGUID()))
                     amount *= 1.0f + CONDEMNATION_PCT * condemned->GetStackAmount() / 100.0f;
@@ -6351,16 +6326,13 @@ namespace
                     condemned->RefreshDuration();
             }
             // Weight of the Unworthy: slowed from the third damaging tick in a row, while it stays in the aura.
-            if (weight)
-            {
-                auto itr = state.Weighed.find(enemy->GetGUID());
-                uint8 ticks = uint8(std::min<uint32>((itr != state.Weighed.end() ? itr->second : 0) + 1, 255));
-                weighed[enemy->GetGUID()] = ticks;
-                if (ticks >= WEIGHT_TICKS)
-                    player->CastSpell(enemy, SPELL_WEIGHT_OF_THE_UNWORTHY, true);
-            }
+            weighed[enemy->GetGUID()] = ticks;
+            if (weight && ticks >= WEIGHT_TICKS)
+                player->CastSpell(enemy, SPELL_WEIGHT_OF_THE_UNWORTHY, true);
+            // Bastion of Faith: 50% more threat, twice that on an enemy not attacking the Hero.
             if (bastion && enemy->CanHaveThreatList())
-                enemy->AddThreat(player, float(damage) * BASTION_THREAT, SPELL_SCHOOL_MASK_HOLY);
+                enemy->AddThreat(player, float(damage)
+                    * (enemy->GetVictim() == player ? BASTION_THREAT : BASTION_LOOSE_THREAT), SPELL_SCHOOL_MASK_HOLY);
         }
         // Those not struck this second lose the count and the slow.
         for (auto const& [guid, ticks] : state.Weighed)
@@ -25570,19 +25542,19 @@ namespace
         if (Missing(player, ModifierNeeds(choice.Rune, slot - 1, pick - 1)) != "-")
             return Refuse(player, "You lack an ability this modifier needs.");
         // The Sanctified Paragon: Bastion of Faith and Weight of the Unworthy work on its damage only (a damaging
-        // Manifestation: Sanctified Condemnation or Radiant Judgment); another Manifestation lets go of either.
+        // Manifestation: Sanctified Condemnation or Radiant Pulse); another Manifestation lets go of either.
         if (choice.Rune == RUNE_SANCTIFIED_PARAGON)
         {
             auto damaging = [](uint8 manifestation)
             {
                 return manifestation == MOD_SANCTIFIED_CONDEMNATION % MAX_CHOICES + 1
-                    || manifestation == MOD_RADIANT_JUDGMENT % MAX_CHOICES + 1;
+                    || manifestation == MOD_RADIANT_PULSE % MAX_CHOICES + 1;
             };
             auto damageOnly = [](uint8 covenant) { return covenant == MOD_BASTION_OF_FAITH % MAX_CHOICES + 1
                 || covenant == MOD_WEIGHT_OF_THE_UNWORTHY % MAX_CHOICES + 1; };
             if (slot == 3 && damageOnly(pick) && !damaging(choice.Mods[1]))
                 return Refuse(player, "That modifier needs a damaging Manifestation (Sanctified Condemnation or "
-                    "Radiant Judgment).");
+                    "Radiant Pulse).");
             if (slot == 2 && !damaging(pick) && damageOnly(choice.Mods[2]))
             {
                 choice.Mods[2] = 0;
@@ -26438,9 +26410,9 @@ class spell_titan_rune_consecration : public SpellScript
             return;
         PreventHitDefaultEffect(effIndex);
         caster->AddAura(SPELL_SANCTIFIED_PARAGON, caster);
-        if (Player* player = caster->ToPlayer())
-            ParagonRing(player);
         caster->CastSpell(caster, SPELL_PARAGON_AWAKEN, true);
+        if (Player* player = caster->ToPlayer())
+            ParagonAwaken(player);                  // its ring, its burst, Rekindled Presence
     }
 
     void Register() override
@@ -26462,7 +26434,7 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
         {
             if (!player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON) || !SanctifiedGround(player))
                 return Remove();
-            ParagonRing(player);                    // its reach this tick (Consecrated Charge's ending, a relog)
+            ParagonRing(player);                    // its reach this tick (Rekindled Presence's ending, a relog)
         }
     }
 
@@ -26476,6 +26448,7 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
             ParagonRing(player, true);              // the aura gone: its ring too
             State& state = StateOf(player);
             state.Trail.clear();
+            state.Dwelling.clear();
             state.HasLastPosition = false;
         }
     }
@@ -28657,22 +28630,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             && (first == SPELL_MANGLE_BEAR || first == SPELL_SWIPE_BEAR || first == TankRunes::SPELL_EARTH_SHOCK
                 || first == SPELL_THUNDER_CLAP || (first == SPELL_EARTH_SHIELD_HEAL && target == player)))
             UrsocAbility(player, target, first);
-        if (player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON))
-        {
-            if (first == SPELL_CHARGE || first == SPELL_DIVINE_SHIELD || first == SPELL_FLASH_HEAL
-                || (first == SPELL_CRUSADER_STRIKE && GetHitDamage() > 0 && player->IsValidAttackTarget(target)))
-                ParagonAbility(player, target, first, _castHeal);
-            if (first == SPELL_HOLY_SHOCK_HEAL)
-                ParagonHolyShock(player, target, _castHeal);
-            // Judgement itself deals nothing (its seal's damage is another spell): the bonus goes with it landing on
-            // an enemy.
-            if ((first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
-                || first == SPELL_JUDGEMENT_OF_JUSTICE) && LegendaryRunes::IsOriginal(GetSpell())
-                && player->IsValidAttackTarget(target))
-                ParagonJudgment(player, target);
-            if (GetHitDamage() > 0 && first == SPELL_SHIELD_OF_RIGHTEOUSNESS)
-                ParagonRighteous(player, target);
-        }
         if ((first == SPELL_REVENGE || first == SPELL_EARTH_SHIELD_HEAL)
             && (first == SPELL_EARTH_SHIELD_HEAL || LegendaryRunes::IsOriginal(GetSpell()))
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))

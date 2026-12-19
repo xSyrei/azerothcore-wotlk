@@ -7,8 +7,7 @@ EmberforgeRunesCatalog = {
       role = "Any (Consecration)",
       roles = { "DAMAGER", "HEALER", "TANK" },
       icon = "Ability_Rune_SanctifiedParagon",
-      keywords = "paladin holy consecration ground light aura judgment holy shock shield of righteousness charge " ..
-          "divine shield flash heal",
+      keywords = "paladin holy consecration ground light aura burst pulse threat shield heal",
       slots = { "Presence", "Manifestation", "Covenant" },
       builtFrom = "Consecration",
       spentWith = "Consecration (on and off)",
@@ -17,11 +16,10 @@ EmberforgeRunesCatalog = {
           "it on (paying its mana and cooldown), and again to turn it off for free. While on, it follows you and " ..
           "costs 1% of your base mana each second, ending if you run out. Every second it deals Holy damage to each " ..
           "enemy within 8 yards: one second of your Consecration's damage plus 15% of your power (your Holy spell " ..
-          "power, or half your attack power if higher), 5% more for each other enemy in it (20% more with 4). In " ..
-          "the aura, Judgment adds half a second of its damage, once every 6 sec; Crusader Strike doubles its next " ..
-          "hit on that enemy; Holy Shock healing an ally also heals the most injured ally within 8 yards of them " ..
-          "for 45% as much, once every 8 sec; Shield of Righteousness shields you for 9% of your maximum health for " ..
-          "4 sec, once every 8 sec.",
+          "power, or half your attack power if higher), 5% more for each other enemy in it (20% more with 4). " ..
+          "Turning the aura on bursts for 2 seconds of its damage on every enemy within 8 yards, at most once " ..
+          "every 15 sec (so toggling it off and on between attacks does nothing). An enemy that stays in the aura " ..
+          "for 3 sec in a row takes 10% more damage from it while it stays in.",
       loop = "Turn the aura on with Consecration, then choose whether it damages, heals or shields your group.",
       mods = {
         {
@@ -38,11 +36,10 @@ EmberforgeRunesCatalog = {
           name = "Seat of the Paragon",
           text = "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
         },
-        { name = "Consecrated Charge",
-          text = "After you Charge, the aura reaches 4 yards farther for 4 sec and its next hit is 15% stronger. " ..
-              "Once every 12 sec." },
-        { name = "Sanctuary March",
-          text = "Divine Shield while the aura is on makes its next 3 seconds cost no mana. Once every 60 sec." },
+        { name = "Rekindled Presence",
+          text = "Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec." },
+        { name = "Tithe of the Throng",
+          text = "While the aura hits 3 or more enemies, it costs half as much mana each second." },
         {
           name = "Sanctified Condemnation",
           text = "Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to " ..
@@ -59,32 +56,34 @@ EmberforgeRunesCatalog = {
               "in it (you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each " ..
               "second plus 48% of your spell power. One shield at a time.",
         },
-        { name = "Radiant Judgment",
-          text = "Damage: Judgment's extra hit in the aura is a whole second of the aura's damage instead of half. " ..
-              "The aura keeps dealing damage." },
-        { name = "Healing Light",
+        { name = "Radiant Pulse",
+          text = "Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double " ..
+              "damage. The aura keeps dealing damage." },
+        { name = "Paragon's Mercy",
           text = "Healing: the aura no longer deals damage. Every second it heals you and each injured party member " ..
-              "in it for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. Your Flash Heal " ..
-              "on the most injured of them heals them again for 90% of its amount, once every 8 sec." },
+              "in it for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it " ..
+              "who drops below 35% health is healed at once for three seconds of that healing, once every 8 sec " ..
+              "per ally." },
         {
           name = "Bastion of Faith",
-          text = "The aura's damage, and Judgment's extra hit, cause 50% more threat. Needs Sanctified Condemnation " ..
-              "or Radiant Judgment, which keep the aura dealing damage.",
+          text = "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not " ..
+              "attacking you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
         },
         {
           name = "Weight of the Unworthy",
           text = "An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs " ..
-              "Sanctified Condemnation or Radiant Judgment, which keep the aura dealing damage.",
+              "Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
         },
         {
           name = "Measured Devotion",
           text = "The aura costs 0.75% of your base mana a second instead of 1%.",
         },
         { name = "Dawnward",
-          text = "When Holy Shock's heal spreads to a second ally in the aura, that ally is also shielded for 20% " ..
-              "of that second heal for 4 sec, once every 8 sec." },
+          text = "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage " ..
+              "for 4 sec, once every 12 sec per ally." },
         { name = "Paragon's Aegis",
-          text = "Shield of Righteousness's shield in the aura absorbs 12% of your maximum health instead of 9%." },
+          text = "Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 " ..
+              "sec, once every 15 sec." },
       },
       builds = {
         {
