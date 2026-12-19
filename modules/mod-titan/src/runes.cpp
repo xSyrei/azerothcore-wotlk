@@ -572,7 +572,10 @@ namespace
         SPELL_ECHOING_STRIKE            = 91404,
         SPELL_WHITE_HOT_BURN            = 91405,    // its tick 91406
         SPELL_STORM_DISCHARGE           = 91407,
-        SPELL_RIDE_THE_LIGHTNING        = 91408,    // 20% melee haste
+        SPELL_RIDE_THE_LIGHTNING        = 91408,    // 40% melee haste
+        SPELL_STORM_CHARGED             = 96204,    // Stormstrike's charge: discharges for 10 sec
+        SPELL_THUNDERHEAD               = 96205,    // its stacks, up to 3
+        SPELL_THUNDERHEAD_BLAST         = 96206,
         // 91410-91418: its first 9 markers, retired (the Extended Options' block, 93075)
         SPELL_STORMSTRIKE               = 17364,
         SPELL_STORMSTRIKE_MAIN_HAND     = 32175,    // its hits
@@ -4098,45 +4101,49 @@ namespace
     enum StormreaverModifier : uint8
     {
         MOD_THUNDERBOMB, MOD_STATIC_STRIKES, MOD_EYE_OF_THE_TEMPEST, MOD_ECHOING_STRIKE, MOD_OVERCHARGE,
-        MOD_MAGMA_BREAKER, MOD_MOLTEN_SPREAD, MOD_WHITE_HOT, MOD_HOT_HAND, MOD_CINDER_ECHO,
-        MOD_STORMFRONT, MOD_TEMPO, MOD_RIDE_THE_LIGHTNING, MOD_MAELSTROM, MOD_VIOLENT_GROUNDING,
+        MOD_MAGMA_BREAKER, MOD_MOLTEN_BRAND, MOD_WHITE_HOT, MOD_HOT_HAND, MOD_CINDER_ECHO,
+        MOD_STORMFRONT, MOD_TEMPO, MOD_RIDE_THE_LIGHTNING, MOD_THUNDERHEAD, MOD_VIOLENT_GROUNDING,
     };
 
     // The Stormreaver's tuning, its kit always turning over. Stormbringer: a melee swing (Windfury's too) has a 20%
     // chance to reset Stormstrike and make the next one free. Molten Charge: Stormstrike makes the next Lava Lash
-    // within 8 sec deal 40% more; a Flame Shock tick has a 25% chance to reset Lava Lash. Eruption: Lava Lash on an
-    // enemy Stormstruck in the last 8 sec deals 55% of attack power as Nature damage to every enemy within 8 yards
-    // of it. Melee abilities discharge Lightning Shield at their target once a second (its rank's damage, a third of
-    // spell power and 10% of attack power; the shield keeps its charges). A Lava Lash reset at most every 1.5 sec.
-    constexpr float STORMBRINGER_CHANCE = 20.0f, MOLTEN_CHARGE = 1.4f, LAVA_RESET_CHANCE = 25.0f;
+    // within 8 sec deal 40% more. Magma Surge: a melee swing on an enemy Stormstruck in the last 8 sec has a 10%
+    // chance to reset Lava Lash (at most every 1.5 sec). Eruption: Lava Lash on an enemy Stormstruck in the last 8
+    // sec deals 55% of attack power as Nature damage to every enemy within 8 yards of it. Discharge: Stormstrike
+    // charges the Hero for 10 sec; meanwhile melee abilities discharge at their target once a second (25% of attack
+    // power and a third of Nature spell power, as Nature).
+    constexpr float STORMBRINGER_CHANCE = 20.0f, MOLTEN_CHARGE = 1.4f, MAGMA_SURGE_CHANCE = 10.0f;
     constexpr float ERUPTION_AP = 0.55f, STORM_ERUPTION_RADIUS = 8.0f;
-    constexpr float DISCHARGE_SP = 0.33f, DISCHARGE_AP = 0.1f;
+    constexpr float DISCHARGE_SP = 0.33f, DISCHARGE_AP = 0.25f;
     constexpr uint32 STORMSTRUCK_MS = 8000, DISCHARGE_EVERY_MS = 1000;
+    constexpr int32 STORM_CHARGED_MS = 10000;
     // Its options. Stormstrike: Thunderbomb (Stormstrike's place: a bomb thrown up to 20 yards, bursting after 1 sec
     // for 65% of weapon damage as Nature to every enemy within 8 yards; Stormbringer resets it), Static Strikes
-    // (Stormstrike spends up to 3 shield charges, never the last, each a discharge), Eye of the Tempest (100% more
+    // (Stormstrike unleashes 3 discharges at once, outside the limit), Eye of the Tempest (100% more
     // with no other enemy within 8 yards), Echoing Strike (it strikes twice more over 2 sec, 40% each, as Nature),
     // Overcharge (Stormbringer's chance 45%). Lava Lash: Magma Breaker (Lava Lash's place: a 10 yard cone, 35% of
-    // weapon damage as Fire to up to 8, spreading Flame Shock to all it hits), Molten Spread (Lava Lash spreads their
-    // Flame Shock to all within 8 yards), White-Hot (a burn of 40% of attack power over 6 sec, a quarter of it on
-    // each other enemy its Eruption hits), Hot Hand (the reset's chance 60%, a reset Lava Lash 60% more), Cinder Echo
-    // (the last Stormstrike again as Fire, 40% of it on each other enemy its Eruption hits). The Storm: Stormfront
+    // weapon damage as Fire to all; Molten Charge and Eruption on each Stormstruck one), Molten Brand (Eruption
+    // brands all it hits Stormstruck for 8 sec), White-Hot (a burn of 40% of attack power over 6 sec, a quarter of it
+    // on each other enemy its Eruption hits), Hot Hand (Magma Surge's chance 20%, a reset Lava Lash 60% more),
+    // Cinder Echo (the last Stormstrike again as Fire, 40% of it on each other enemy its Eruption hits). The Storm: Stormfront
     // (Stormstrike and Lava Lash raise it for 16 sec: every 2 sec, 8% of attack power as Nature to all within 8
     // yards), Tempo (alternating the two: a stack, 4% more damage each, up to 5), Ride the Lightning (a reset: 40%
-    // melee haste for 6 sec), Maelstrom (a reset: 3 Maelstrom Weapon stacks), Violent Grounding (a discharge hits 3
-    // more within 8 yards for half).
+    // melee haste for 6 sec), Thunderhead (a reset: a stack; at 3 the next Stormstrike or Lava Lash blasts all within
+    // 8 yards for 60% of attack power as Nature), Violent Grounding (a discharge hits all within 8 yards for half).
     constexpr float THUNDERBOMB_WEAPON = 0.65f, THUNDERBOMB_RADIUS = 8.0f, EYE_OF_THE_TEMPEST = 2.0f;
     constexpr float EYE_RADIUS = 8.0f, ECHOING_SHARE = 0.4f, OVERCHARGE_CHANCE = 45.0f;
     constexpr float MAGMA_WEAPON = 0.35f, MAGMA_RANGE = 10.0f, MAGMA_HALF_ARC = float(M_PI) / 4.0f;
-    constexpr float SPREAD_RANGE = 8.0f, WHITE_HOT_AP = 0.4f, HOT_HAND_CHANCE = 60.0f, HOT_HAND = 1.6f;
+    constexpr float WHITE_HOT_AP = 0.4f, HOT_HAND_CHANCE = 20.0f, HOT_HAND = 1.6f;
+    constexpr float THUNDERHEAD_AP = 0.6f, THUNDERHEAD_RADIUS = 8.0f;
     constexpr float CINDER_SHARE = 1.0f, STORM_PULSE_AP = 0.08f, STORM_RADIUS = 8.0f, GROUNDING_SHARE = 0.5f;
     constexpr float GROUNDING_RADIUS = 8.0f, WHITE_HOT_SPLASH = 0.25f, CINDER_SPLASH = 0.4f;
     constexpr int32 STORMFRONT_MS = 16000, WHITE_HOT_MS = 6000, RIDE_MS = 6000, MOLTEN_CHARGE_MS = 8000;
+    constexpr int32 THUNDERHEAD_MS = 30000;
     constexpr uint32 THUNDERBOMB_FUSE_MS = 1000, ECHOING_EVERY_MS = 1000, ECHOING_STRIKES = 2, STORM_PULSE_MS = 2000;
     constexpr uint32 LAVA_RESET_EVERY_MS = 1500;
     constexpr uint32 FLAMETONGUE_FAMILY_FLAG = 0x200000;       // SpellFamilyFlags0: Flametongue Weapon's aura
-    constexpr uint8 STATIC_STRIKES = 3, TEMPO_MOST = 5, MAELSTROM_STACKS = 3;
-    constexpr std::size_t THUNDERBOMB_TARGETS = UNCAPPED, MAGMA_TARGETS = UNCAPPED, SPREAD_TARGETS = UNCAPPED;
+    constexpr uint8 STATIC_STRIKES = 3, TEMPO_MOST = 5, THUNDERHEAD_STACKS = 3;
+    constexpr std::size_t THUNDERBOMB_TARGETS = UNCAPPED, MAGMA_TARGETS = UNCAPPED, THUNDERHEAD_TARGETS = UNCAPPED;
     constexpr std::size_t STORM_TARGETS = UNCAPPED;
     constexpr std::size_t GROUNDING_TARGETS = UNCAPPED, STORM_ERUPTION_TARGETS = UNCAPPED;
 
@@ -4349,9 +4356,9 @@ namespace
             // Melee DPS: Sinister Strike readies the pistol (the rune teaches Pistol Shot).
             { RUNE_DUELIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_SINISTER_STRIKE } }, SPELL_RUNE_DUELIST, SPELL_DUELIST_MODIFIER_FIRST, MAX_CHOICES },
-            // Melee DPS: Stormstrike raises the storm, Lava Lash and Lightning Shield strike through it.
+            // Melee DPS: Stormstrike raises the storm and charges the Hero, Lava Lash erupts through it.
             { RUNE_STORMREAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_STORMSTRIKE }, { SPELL_LAVA_LASH }, { SPELL_LIGHTNING_SHIELD } }, SPELL_RUNE_STORMREAVER,
+              { { SPELL_STORMSTRIKE }, { SPELL_LAVA_LASH } }, SPELL_RUNE_STORMREAVER,
               SPELL_STORMREAVER_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Fire Blast in Cat Form ignites the Hero's Rake or Rip (the rune teaches it).
             { RUNE_EMBERS_WRATH, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
@@ -5163,13 +5170,6 @@ namespace
                 case MOD_PARAGONS_AEGIS: return { { SPELL_SHIELD_OF_RIGHTEOUSNESS } };
                 default: return {};
             }
-        if (rune == RUNE_STORMREAVER)
-            switch (modifier)
-            {
-                case MOD_MOLTEN_SPREAD: case MOD_HOT_HAND: return { { SPELL_FLAME_SHOCK } };
-                case MOD_STATIC_STRIKES: case MOD_VIOLENT_GROUNDING: return { { SPELL_LIGHTNING_SHIELD } };
-                default: return {};
-            }
         if (rune == RUNE_URSOCS_CHAMPION)
             switch (modifier)
             {
@@ -5734,8 +5734,9 @@ namespace
         uint8 SabreHits = 0;
 
         // The Stormreaver: the Stormfront's pulse timer; the last discharge; each enemy's last Stormstrike (game ms);
-        // the last Stormstrike's damage; Tempo's last ability (1 Stormstrike, 2 Lava Lash); Hot Hand's reset.
-        uint32 StormfrontTimer = 0, LastDischarge = 0;
+        // the last Stormstrike's damage; Tempo's last ability (1 Stormstrike, 2 Lava Lash); Hot Hand's reset;
+        // the charge Stormstrike gives (game ms it ends).
+        uint32 StormfrontTimer = 0, LastDischarge = 0, StormChargedUntil = 0;
         std::map<ObjectGuid, uint32> Stormstruck;
         float LastStormstrike = 0.0f;
         uint8 TempoLast = 0;
@@ -18880,18 +18881,15 @@ namespace
         Strike(player, to, spellId, amount);
     }
 
-    // A discharge of Lightning Shield at the target: the shield's rank's damage, a third of spell power and 10% of
-    // attack power (Violent Grounding: half again to all others within 8 yards).
-    void Discharge(Player* player, Unit* target, AuraEffect* shield)
+    // A discharge at the target: 25% of attack power and a third of Nature spell power, as Nature (Violent
+    // Grounding: half again to all others within 8 yards).
+    void Discharge(Player* player, Unit* target)
     {
-        SpellInfo const* info = sSpellMgr->GetSpellInfo(sSpellMgr->GetSpellWithRank(SPELL_LIGHTNING_SHIELD_DAMAGE,
-            shield->GetSpellInfo()->GetRank()));
-        float discharge = float(info ? info->Effects[EFFECT_0].CalcValue(player) : 0)
-            + float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)) * DISCHARGE_SP
+        float discharge = float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)) * DISCHARGE_SP
             + player->GetTotalAttackPowerValue(BASE_ATTACK) * DISCHARGE_AP;
         discharge *= SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
         Strike(player, target, SPELL_STORM_DISCHARGE, discharge);
-        Trace(player, Acore::StringFormat("Lightning Shield discharges for {}", int32(discharge)));
+        Trace(player, Acore::StringFormat("Discharge for {}", int32(discharge)));
         if (!HasStormreaverMarker(player, MOD_VIOLENT_GROUNDING))
             return;
         std::size_t count = GROUNDING_TARGETS;
@@ -18903,45 +18901,61 @@ namespace
             }
     }
 
-    // A melee ability's hit, with Lightning Shield up: a discharge at its target, once a second (no charge spent).
+    // Charged by Stormstrike in the last 10 sec.
+    bool StormCharged(Player* player)
+    {
+        return StateOf(player).StormChargedUntil > Now();
+    }
+
+    // A melee ability's hit while charged: a discharge at its target, once a second.
     void StormDischarge(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        AuraEffect* shield = Shield(player);
-        if (!shield || !Ready(state.LastDischarge, DISCHARGE_EVERY_MS))
+        if (!StormCharged(player) || !Ready(state.LastDischarge, DISCHARGE_EVERY_MS))
             return;
         state.LastDischarge = Now();
-        Discharge(player, target, shield);
+        Discharge(player, target);
     }
 
-    // Static Strikes: up to 3 of the shield's charges, never its last, each a discharge.
+    // Static Strikes: 3 discharges at once, outside the once-a-second limit.
     void StaticStrikes(Player* player, Unit* target)
     {
-        AuraEffect* shield = Shield(player);
-        if (!shield)
-            return;
-        uint8 charges = shield->GetBase()->GetCharges();
-        uint8 count = std::min<uint8>(STATIC_STRIKES, charges > 1 ? charges - 1 : 0);
-        for (uint8 i = 0; i < count && target->IsAlive(); ++i)
-            Discharge(player, target, shield);
-        if (count)
-        {
-            shield->GetBase()->SetCharges(charges - count);
-            Galvanize(player);
-        }
+        for (uint8 i = 0; i < STATIC_STRIKES && target->IsAlive(); ++i)
+            Discharge(player, target);
     }
 
-    // A reset (Stormbringer's, or a Flame Shock tick's): Ride the Lightning, Maelstrom.
+    // A reset (Stormbringer's or Magma Surge's): Ride the Lightning, Thunderhead (a stack, up to 3).
     void StormReset(Player* player)
     {
         if (HasStormreaverMarker(player, MOD_RIDE_THE_LIGHTNING))
             RenewFor(player, SPELL_RIDE_THE_LIGHTNING, RIDE_MS);
-        if (!HasStormreaverMarker(player, MOD_MAELSTROM))
+        if (!HasStormreaverMarker(player, MOD_THUNDERHEAD))
             return;
-        if (Aura* maelstrom = player->GetAura(SPELL_MAELSTROM_WEAPON))
-            maelstrom->ModStackAmount(MAELSTROM_STACKS);
-        else if (Aura* fresh = player->AddAura(SPELL_MAELSTROM_WEAPON, player))
-            fresh->ModStackAmount(MAELSTROM_STACKS - 1);
+        Aura* head = player->GetAura(SPELL_THUNDERHEAD, player->GetGUID());
+        if (!head)
+            head = player->AddAura(SPELL_THUNDERHEAD, player);
+        else if (head->GetStackAmount() < THUNDERHEAD_STACKS)
+            head->ModStackAmount(1);
+        if (head)
+        {
+            head->SetMaxDuration(THUNDERHEAD_MS);
+            head->SetDuration(THUNDERHEAD_MS);
+        }
+    }
+
+    // Thunderhead at 3: the next Stormstrike or Lava Lash (or their places) blasts every enemy within 8 yards of
+    // where it struck for 60% of attack power as Nature (the stacks spent).
+    void ThunderheadBlast(Player* player, Unit* at)
+    {
+        Aura* head = player->GetAura(SPELL_THUNDERHEAD, player->GetGUID());
+        if (!head || head->GetStackAmount() < THUNDERHEAD_STACKS)
+            return;
+        head->Remove();
+        float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * THUNDERHEAD_AP
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        Position center = (at ? at : static_cast<Unit*>(player))->GetPosition();
+        for (Unit* enemy : EnemiesIn(player, Circle(center, THUNDERHEAD_RADIUS), THUNDERHEAD_TARGETS))
+            Strike(player, enemy, SPELL_THUNDERHEAD_BLAST, blast);
     }
 
     // The cooldown of the Hero's rank of a spell and of the rune's replacement for it, gone: whether one was cooling.
@@ -18957,7 +18971,7 @@ namespace
         return cooling;
     }
 
-    // Stormbringer: a melee swing's 20% chance (Overcharge 35%) to reset Stormstrike, the next one free.
+    // Stormbringer: a melee swing's 20% chance (Overcharge 45%) to reset Stormstrike, the next one free.
     void Stormbringer(Player* player)
     {
         float chance = HasStormreaverMarker(player, MOD_OVERCHARGE) ? OVERCHARGE_CHANCE : STORMBRINGER_CHANCE;
@@ -18967,12 +18981,22 @@ namespace
         StormReset(player);
     }
 
-    // A tick of the Hero's Flame Shock: a 25% chance (Hot Hand 50%) to reset Lava Lash, 1.5 sec apart.
-    void LavaReset(Player* player)
+    // Stormstruck by the Hero in the last 8 sec.
+    bool IsStormstruck(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        auto itr = state.Stormstruck.find(enemy->GetGUID());
+        return itr != state.Stormstruck.end() && Now() - itr->second < STORMSTRUCK_MS;
+    }
+
+    // Magma Surge: a melee swing on a Stormstruck enemy, a 10% chance (Hot Hand 20%) to reset Lava Lash, 1.5 sec
+    // apart (Hot Hand: the reset Lava Lash 60% more).
+    void MagmaSurge(Player* player, Unit* target)
     {
         State& state = StateOf(player);
         bool hot = HasStormreaverMarker(player, MOD_HOT_HAND);
-        if (!Ready(state.LavaResetAt, LAVA_RESET_EVERY_MS) || !roll_chance_f(hot ? HOT_HAND_CHANCE : LAVA_RESET_CHANCE)
+        if (!IsStormstruck(player, target) || !Ready(state.LavaResetAt, LAVA_RESET_EVERY_MS)
+            || !roll_chance_f(hot ? HOT_HAND_CHANCE : MAGMA_SURGE_CHANCE)
             || !ResetCooldown(player, SPELL_LAVA_LASH, SPELL_MAGMA_BREAKER))
             return;
         state.LavaResetAt = Now();
@@ -19005,8 +19029,8 @@ namespace
         return true;
     }
 
-    // Stormstrike (or Thunderbomb's burst) has struck these, its target first: each Stormstruck, Molten Charge,
-    // Tempo, the Stormfront; Static Strikes and Echoing Strike at its target.
+    // Stormstrike (or Thunderbomb's burst) has struck these, its target first: each Stormstruck, Molten Charge, the
+    // charge, Tempo, the Stormfront, Thunderhead; Static Strikes and Echoing Strike at its target.
     void Stormstruck(Player* player, std::vector<Unit*> const& struck)
     {
         State& state = StateOf(player);
@@ -19016,9 +19040,12 @@ namespace
         for (Unit* enemy : struck)
             state.Stormstruck[enemy->GetGUID()] = now;
         RenewFor(player, SPELL_MOLTEN_CHARGE, MOLTEN_CHARGE_MS);
+        state.StormChargedUntil = now + STORM_CHARGED_MS;
+        RenewFor(player, SPELL_STORM_CHARGED, STORM_CHARGED_MS);
         Tempo(player, 1);
         if (HasStormreaverMarker(player, MOD_STORMFRONT))
             RaiseStormfront(player);
+        ThunderheadBlast(player, struck.empty() ? nullptr : struck.front());
         if (struck.empty())
             return;
         Unit* target = struck.front();
@@ -19088,72 +19115,67 @@ namespace
         return 1.0f + more / 100.0f;
     }
 
-    // Lava Lash's (or Magma Breaker's) damage: Molten Charge's 40% more, Hot Hand's 25% (each spent).
-    float LavaLashMultiplier(Player* player)
+    // Molten Charge's 40% more (spent), else 1.
+    float SpendMoltenCharge(Player* player)
+    {
+        if (!player->HasAura(SPELL_MOLTEN_CHARGE))
+            return 1.0f;
+        player->RemoveAurasDueToSpell(SPELL_MOLTEN_CHARGE);
+        return MOLTEN_CHARGE;
+    }
+
+    // Hot Hand's 60% more on a Lava Lash Magma Surge reset (spent), else 1.
+    float SpendHotHand(Player* player)
     {
         State& state = StateOf(player);
-        float more = 1.0f;
-        if (player->HasAura(SPELL_MOLTEN_CHARGE))
-        {
-            player->RemoveAurasDueToSpell(SPELL_MOLTEN_CHARGE);
-            more *= MOLTEN_CHARGE;
-        }
-        if (state.HotHandReset)
-        {
-            state.HotHandReset = false;
-            more *= HOT_HAND;
-        }
-        return more;
+        if (!state.HotHandReset)
+            return 1.0f;
+        state.HotHandReset = false;
+        return HOT_HAND;
     }
 
-    // The Hero's Flame Shock onto each of these that has none of theirs, for the time it has left.
-    void SpreadFlameShock(Player* player, Aura* shock, std::vector<Unit*> const& onto)
+    // Lava Lash's damage: Molten Charge's 40% more, Hot Hand's 60% (each spent).
+    float LavaLashMultiplier(Player* player)
     {
-        int32 left = shock->GetDuration();
-        for (Unit* other : onto)
-            if (!other->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
-                if (Aura* spread = player->AddAura(shock->GetId(), other))
-                {
-                    spread->SetMaxDuration(left);
-                    spread->SetDuration(left);
-                }
+        return SpendMoltenCharge(player) * SpendHotHand(player);
     }
 
-    // Lava Lash (target) or Magma Breaker (no target) has struck these: Tempo, the Stormfront, Eruption at the first
-    // Stormstruck of them; at Lava Lash's target, Molten Spread, White-Hot, Cinder Echo (those two a share of
-    // theirs on each other enemy the Eruption hit).
+    // Lava Lash (target) or Magma Breaker (no target) has struck these: Tempo, the Stormfront, Thunderhead,
+    // Eruption at the first Stormstruck of them (Magma Breaker: at each); Molten Brand; at Lava Lash's target,
+    // White-Hot, Cinder Echo (those two a share of theirs on each other enemy the Eruption hit).
     void LavaLashed(Player* player, std::vector<Unit*> const& struck, Unit* target)
     {
         State& state = StateOf(player);
         Tempo(player, 2);
         if (HasStormreaverMarker(player, MOD_STORMFRONT))
             RaiseStormfront(player);
-        std::vector<Unit*> erupted;
+        ThunderheadBlast(player, target ? target : (struck.empty() ? nullptr : struck.front()));
+        std::vector<Unit*> sources;
         for (Unit* enemy : struck)
-        {
-            auto itr = state.Stormstruck.find(enemy->GetGUID());
-            if (itr == state.Stormstruck.end() || Now() - itr->second >= STORMSTRUCK_MS)
-                continue;
-            float eruption = player->GetTotalAttackPowerValue(BASE_ATTACK) * ERUPTION_AP
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
-            Shape around = Circle(enemy->GetPosition(), STORM_ERUPTION_RADIUS);
-            erupted = EnemiesIn(player, around, STORM_ERUPTION_TARGETS);
-            for (Unit* other : erupted)
+            if (IsStormstruck(player, enemy))
+            {
+                sources.push_back(enemy);
+                if (target)
+                    break;
+            }
+        std::vector<Unit*> erupted;
+        float eruption = player->GetTotalAttackPowerValue(BASE_ATTACK) * ERUPTION_AP
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        for (Unit* source : sources)
+            for (Unit* other : EnemiesIn(player, Circle(source->GetPosition(), STORM_ERUPTION_RADIUS),
+                STORM_ERUPTION_TARGETS))
+            {
                 Strike(player, other, SPELL_ERUPTION, eruption);
-            break;
-        }
+                if (std::find(erupted.begin(), erupted.end(), other) == erupted.end())
+                    erupted.push_back(other);
+            }
+        if (HasStormreaverMarker(player, MOD_MOLTEN_BRAND))
+            for (Unit* other : erupted)
+                if (other->IsAlive())
+                    state.Stormstruck[other->GetGUID()] = Now();
         if (!target)
             return;
         bool alive = target->IsAlive();             // fallen to it: White-Hot and Cinder Echo still reach the others
-        if (alive && HasStormreaverMarker(player, MOD_MOLTEN_SPREAD))
-            if (Aura* shock = target->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID()))
-            {
-                std::vector<Unit*> near = EnemiesAround(player, target, SPREAD_RANGE);
-                near.erase(std::remove(near.begin(), near.end(), target), near.end());
-                if (near.size() > SPREAD_TARGETS)
-                    near.resize(SPREAD_TARGETS);
-                SpreadFlameShock(player, shock, near);
-            }
         erupted.erase(std::remove(erupted.begin(), erupted.end(), target), erupted.end());
         if (HasStormreaverMarker(player, MOD_WHITE_HOT))
         {
@@ -19175,9 +19197,9 @@ namespace
         }
     }
 
-    // Magma Breaker: a 10 yard cone before the Hero, 35% of weapon damage as Fire to up to 8 (their target first;
-    // the core raising it as it does Lava Lash: its talents and glyphs too; the hit on it counts as Lava Lash's), the
-    // Hero's Flame Shock on any of them spread to all.
+    // Magma Breaker: a 10 yard cone before the Hero, 35% of weapon damage as Fire to every enemy in it (their target
+    // first; the core raising it as it does Lava Lash: its talents and glyphs too; the hit on it counts as Lava
+    // Lash's); Molten Charge's 40% more on each Stormstruck one, and Eruption at each (LavaLashed).
     void MagmaBreaker(Player* player)
     {
         Shape cone;
@@ -19190,20 +19212,21 @@ namespace
         auto itr = std::find(struck.begin(), struck.end(), player->GetSelectedUnit());
         if (itr != struck.end())
             std::rotate(struck.begin(), itr, itr + 1);
-        float hit = float(player->CalculateDamage(BASE_ATTACK, true, true)) * MAGMA_WEAPON * LavaLashMultiplier(player)
+        float hit = float(player->CalculateDamage(BASE_ATTACK, true, true)) * MAGMA_WEAPON * SpendHotHand(player)
             * LavaLashFlametongue(player, true);
-        Aura* shock = nullptr;
+        bool charged = std::any_of(struck.begin(), struck.end(), [player](Unit* enemy)
+        {
+            return IsStormstruck(player, enemy);
+        });
+        float molten = charged ? SpendMoltenCharge(player) : 1.0f;
         for (Unit* enemy : struck)
         {
+            float amount = IsStormstruck(player, enemy) ? hit * molten : hit;
             if (enemy == struck.front())
-                StrikeAs(player, enemy, SPELL_MAGMA_BREAKER_HIT, hit, SPELL_LAVA_LASH);
+                StrikeAs(player, enemy, SPELL_MAGMA_BREAKER_HIT, amount, SPELL_LAVA_LASH);
             else
-                Strike(player, enemy, SPELL_MAGMA_BREAKER_HIT, hit);
-            if (!shock)
-                shock = enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, player->GetGUID());
+                Strike(player, enemy, SPELL_MAGMA_BREAKER_HIT, amount);
         }
-        if (shock)
-            SpreadFlameShock(player, shock, struck);
         LavaLashed(player, struck, nullptr);
     }
 
@@ -26540,20 +26563,17 @@ class spell_titan_rune_stormbound_conduit : public AuraScript
     }
 };
 
-// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it; Echoing Thunder's Stormheart).
+// Lightning Shield (every rank): an orb taken (Echoing Thunder's Stormheart).
 class spell_titan_rune_lightning_shield : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_lightning_shield);
 
-    // The Stormreaver: the shield keeps the charge its proc took. Echoing Thunder's Stormheart: an orb an enemy's
-    // hit took charges Thunder.
+    // Echoing Thunder's Stormheart: an orb an enemy's hit took charges Thunder.
     void Keep(ProcEventInfo& /*eventInfo*/)
     {
         Unit* caster = GetCaster();
         if (!caster || caster != GetTarget())
             return;
-        if (caster->HasAura(SPELL_RUNE_STORMREAVER))
-            GetAura()->ModCharges(1);
         if (Player* player = caster->ToPlayer(); player && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
             ThunderOrb(player);
     }
@@ -27605,7 +27625,7 @@ public:
         damage = int32(amount);
     }
 
-    // A melee swing (Windfury's too): the Stormreaver's Stormbringer; the rework's new runes (Righteous
+    // A melee swing (Windfury's too): the Stormreaver's Stormbringer and Magma Surge; the rework's new runes (Righteous
     // Intercession, Branded Harvest).
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
@@ -27619,10 +27639,13 @@ public:
         if (!player || !target || !damage || !player->IsValidAttackTarget(target))
             return;
         if (player->HasAura(SPELL_RUNE_STORMREAVER))
+        {
             Stormbringer(player);
+            MagmaSurge(player, target);
+        }
     }
 
-    // A tick of the Hero's Flame Shock with the Stormreaver: Lava Lash's reset.
+    // A periodic damage tick: the reworked runes', the Coiled Serpent's Venom.
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
         override
     {
@@ -27636,10 +27659,6 @@ public:
             damage = uint32(amount);
         }
         CoiledDotTick(attacker, target, damage, spellInfo);     // the Coiled Serpent's Venom from ticks
-        Player* player = attacker ? attacker->ToPlayer() : nullptr;
-        if (player && target && damage && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_FLAME_SHOCK
-            && player->HasAura(SPELL_RUNE_STORMREAVER))
-            LavaReset(player);
     }
 
     // Peaceful Focus (the Wandering Mist): Soothing Mist 60% stronger on a target wearing the Hero's Enveloping Mist.
@@ -31453,7 +31472,7 @@ class spell_titan_rune_seed_detonation : public SpellScript
     }
 };
 
-// The Stormreaver's aura: a melee ability's hit (not the rune's own) discharges Lightning Shield at its target.
+// The Stormreaver's aura: a melee ability's hit (not the rune's own), while charged, discharges at its target.
 class spell_titan_rune_stormreaver : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_stormreaver);

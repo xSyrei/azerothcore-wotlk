@@ -1612,9 +1612,9 @@ SPELLS += [
     {**strike(91399, 'Sabre Slash', 'Ability_Rogue_SabreSlash', PHYSICAL), 'visual': 'SabreSlashHit'},
     # The Stormreaver.
     buff(91400, 'Rune of the Stormreaver', STORMREAVER_ICON,
-         'Your swings can reset Stormstrike, and your Flame Shock can reset Lava Lash. Stormstrike makes your next '
-         'Lava Lash deal 40% more, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it. Your '
-         'melee abilities also strike with Lightning Shield.',
+         'Your swings can reset Stormstrike, and your swings on an enemy you Stormstruck can reset Lava Lash. '
+         'Stormstrike makes your next Lava Lash deal 40% more and charges you, so your melee abilities discharge '
+         'lightning, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**buff(91401, 'Stormfront', 'Spell_Shaman_ThunderStorm',
             'A storm strikes the enemies around you.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -1624,7 +1624,7 @@ SPELLS += [
     strike(91404, 'Echoing Strike', 'Ability_Shaman_Stormstrike', NATURE, VISUAL_THUNDER_HIT),
     dot(91405, 'White-Hot', 'Spell_Fire_Immolation', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(91406, 'White-Hot', 'Spell_Fire_Immolation', FIRE),
-    strike(91407, 'Lightning Shield', 'Spell_Nature_LightningShield', NATURE, VISUAL_THUNDER_HIT),
+    strike(91407, 'Discharge', 'Spell_Nature_LightningShield', NATURE, VISUAL_THUNDER_HIT),
     {**buff(91408, 'Ride the Lightning', 'Spell_Nature_Lightning', 'Melee attack speed increased by 40%.',
             DURATION_6S, {1: aura(AURA_MOD_MELEE_HASTE, 40, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
@@ -1634,7 +1634,7 @@ for _spell in SPELLS:
         _spell['set'] = {**_spell['set'], 'Speed': 60.0}
     if _spell['id'] in (91372, 91383, 91385, 91399, 91402, 91403, 91404, 91406, 91407):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-# Its procs: every melee ability that hits; the script discharges the shield (once a second).
+# Its procs: every melee ability that hits; the script discharges while charged (once a second).
 for _spell in SPELLS:
     if _spell['id'] == 91400:
         _spell['set'] = {**_spell['set'], 'ProcFlags': PROC_DONE_MELEE_SPELL, 'ProcChance': 101}
@@ -2108,8 +2108,8 @@ EXTENDED_MODIFIERS = [
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Renewed Oath', 'Searing Vow')]),
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
-                               ('Magma Breaker', 'Molten Spread', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
-                               ('Stormfront', 'Tempo', 'Ride the Lightning', 'Maelstrom', 'Violent Grounding')]),
+                               ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
+                               ('Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding')]),
     (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Flame Shock Claws', 'Frozen Embers'),
                           ('Ember Rush', 'Smoldering Bite', 'Firestorm Pounce', 'Phoenix Claws', 'Wildfire Swipe'),
                           ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Healing Flame', 'Burning Rake')]),
@@ -2313,6 +2313,13 @@ SPELLS += [
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, 127)}, stacks=5),
     strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),
     {**look(93098, 'Thunderbomb', THUNDERBOMB_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'ThunderbombBurst'},
+    buff(96204, 'Charged', 'Spell_Nature_LightningShield',
+         'Your melee abilities discharge lightning at their target, once a second.', DURATION_10S,
+         {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(96205, 'Thunderhead', 'Spell_Nature_StormReach',
+         'At 3, your next Stormstrike or Lava Lash blasts every enemy within 8 yards.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
+    strike(96206, 'Thunderhead', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST),
     # The Black Covenant.
     absorb(93115, 'Blood Pact', 'Spell_Deathknight_BloodPresence', DURATION_4S),
     absorb(93116, 'Earthen Pact', 'Spell_Nature_SkinofEarth', DURATION_4S),
@@ -2568,7 +2575,8 @@ for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
          {'RangeIndex': RANGE_20, 'Speed': THUNDERBOMB_SPEED}, TARGET_UNIT_TARGET_ENEMY),
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
          'Break the ground before you: 35% of your weapon damage as Fire damage to every enemy in a 10 yard '
-         'cone, spreading your Flame Shock to every one of them.', (0, 0, 0x4),
+         'cone. Molten Charge and Eruption apply to every one of them you hit with Stormstrike in the last '
+         '8 sec.', (0, 0, 0x4),
          {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,
           'EquippedItemInventoryTypeMask': 0}, TARGET_UNIT_CASTER),
         (93241, LIGHTNING_BOLT, 'Ball Lightning', 'Spell_Nature_StormReach',

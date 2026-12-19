@@ -1701,29 +1701,29 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Shaman, Enhancement)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Stormreaver",
-      keywords = "shaman enhancement stormstrike lava lash lightning shield storm thunder nature melee flame shock " ..
-          "windfury maelstrom weapon thunderbomb magma breaker reset",
+      keywords = "shaman enhancement stormstrike lava lash storm thunder nature melee discharge magma surge " ..
+          "windfury thunderhead thunderbomb magma breaker reset",
       slots = { "Stormstrike", "Lava Lash", "Storm" },
       builtFrom = "Stormstrike (and your swings)",
       spentWith = "Lava Lash",
       resource = "Molten Charge, 8 sec; resets",
       core = "Stormbringer: each of your melee swings that hits (Windfury's included) has a 20% chance to finish " ..
           "Stormstrike's cooldown and make your next Stormstrike within 10 sec cost no mana. Molten Charge: " ..
-          "Stormstrike makes your next Lava Lash within 8 sec deal 40% more. Each time your Flame Shock deals its " ..
-          "damage over time, it has a 25% chance to finish Lava Lash's cooldown (at most once every 1.5 sec). " ..
-          "Eruption: Lava Lash on an enemy you hit with Stormstrike in the last 8 sec deals 55% of your attack " ..
-          "power as Nature damage to every enemy within 8 yards of it. Discharge: while your Lightning Shield " ..
-          "is up, your melee abilities also strike their target with it, once a second: its usual damage plus a " ..
-          "third of your Nature spell power plus 10% of your attack power. The shield keeps its charges.",
-      loop = "Stormstrike, then Lava Lash the same enemy; your swings and Flame Shock keep resetting both.",
+          "Stormstrike makes your next Lava Lash within 8 sec deal 40% more. Magma Surge: each of your melee swings " ..
+          "that hits an enemy you hit with Stormstrike in the last 8 sec has a 10% chance to finish Lava Lash's " ..
+          "cooldown (at most once every 1.5 sec). Eruption: Lava Lash on an enemy you hit with Stormstrike in the " ..
+          "last 8 sec deals 55% of your attack power as Nature damage to every enemy within 8 yards of it. " ..
+          "Discharge: Stormstrike charges you for 10 sec; meanwhile your melee abilities also strike their target " ..
+          "with a discharge, once a second, for 25% of your attack power plus a third of your Nature spell power " ..
+          "as Nature damage.",
+      loop = "Stormstrike, then Lava Lash the same enemy; your swings keep resetting both.",
       mods = {
         { name = "Thunderbomb",
           text = "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 " ..
               "sec later for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Each " ..
               "enemy hit counts as hit by Stormstrike, and Stormbringer resets it." },
         { name = "Static Strikes",
-          text = "Stormstrike uses up to 3 of your Lightning Shield charges, never the last one, each striking its " ..
-              "target with a discharge." },
+          text = "Stormstrike unleashes 3 discharges on its target at once, outside the once-a-second limit." },
         { name = "Eye of the Tempest",
           text = "Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target." },
         { name = "Echoing Strike",
@@ -1733,16 +1733,16 @@ EmberforgeRunesCatalog = {
           text = "Stormbringer's chance is 45% instead of 20%." },
         { name = "Magma Breaker",
           text = "Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to every enemy in a " ..
-              "10-yard cone in front of you, and your Flame Shock on any of them spreads to all of them." },
-        { name = "Molten Spread",
-          text = "Lava Lash spreads your Flame Shock from its target to every enemy within 8 yards that lacks " ..
-              "it." },
+              "10-yard cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit " ..
+              "with Stormstrike in the last 8 sec." },
+        { name = "Molten Brand",
+          text = "Eruption brands every enemy it hits as hit by Stormstrike for 8 sec, so your next Lava Lash on " ..
+              "any of them erupts again." },
         { name = "White-Hot",
           text = "Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other " ..
               "enemy its Eruption hits for a quarter of that. A new burn adds to what is left of the last." },
         { name = "Hot Hand",
-          text = "Flame Shock finishes Lava Lash's cooldown 60% of the time instead of 25%, and a Lava Lash reset " ..
-              "this way deals 60% more." },
+          text = "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 60% more." },
         { name = "Cinder Echo",
           text = "Lava Lash deals your last Stormstrike's damage again as Fire damage to its target, and 40% of " ..
               "that to each other enemy its Eruption hits." },
@@ -1753,11 +1753,12 @@ EmberforgeRunesCatalog = {
           text = "Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack " ..
               "of Tempo for 10 sec: 4% more damage each, up to 5 stacks." },
         { name = "Ride the Lightning",
-          text = "Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, your melee attack speed " ..
+          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, your melee attack speed " ..
               "rises by 40% for 6 sec." },
-        { name = "Maelstrom",
-          text = "Each time Stormbringer or Flame Shock resets Stormstrike or Lava Lash, you gain 3 stacks of " ..
-              "Maelstrom Weapon." },
+        { name = "Thunderhead",
+          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. " ..
+              "At 3, your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 60% of your " ..
+              "attack power as Nature damage." },
         { name = "Violent Grounding",
           text = "Each discharge also strikes every other enemy within 8 yards of its target for half its " ..
               "damage." },
@@ -1767,8 +1768,8 @@ EmberforgeRunesCatalog = {
           text = "Throw bombs and sweep cones of fire across the pack under a constant storm." },
         { name = "The Duelist", mods = { "Eye of the Tempest", "Cinder Echo", "Tempo" },
           text = "Double-damage Stormstrikes on a lone enemy, echoed by Lava Lash, with stacking damage." },
-        { name = "The Maelstrom", mods = { "Overcharge", "Hot Hand", "Maelstrom" },
-          text = "Reset Stormstrike and Lava Lash as often as possible and turn each reset into Maelstrom Weapon." },
+        { name = "The Thunderhead", mods = { "Overcharge", "Hot Hand", "Thunderhead" },
+          text = "Reset Stormstrike and Lava Lash as often as possible and turn the resets into thunder blasts." },
       },
     },
     { id = 44,
