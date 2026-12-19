@@ -4461,9 +4461,9 @@ BATCH2_MODIFIERS = [
     (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Bleeding Shades', 'Stepping Shades', 'Unseen Blade'),
                          ('Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Dance of Shadows'),
                          ("Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade")]),
-    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Rending Gale', 'Mortal Gale'),
-                           ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Sunder Steel', 'Executing Steel'),
-                           ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', "Bladestorm's Eye", 'Death Wind')]),
+    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Converging Gale', 'Storm Lash'),
+                           ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Shredding Steel', 'Executing Steel'),
+                           ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', 'Tailwind', 'Steel Squall')]),
 ]
 BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                       hidden=True)
@@ -4537,8 +4537,8 @@ BATCH2_SPELLS += [
     SHADOW_AMBUSH,
     # The Tempest of Steel.
     buff(94060, 'Rune of the Tempest of Steel', TEMPEST_ICON,
-         'Whirlwind sets a Steel Cyclone spinning through the pack for 8 sec, cutting nearby enemies every second. '
-         'Heroic Strike and Cleave whip it: its next cut deals 100% more.',
+         'Whirlwind pulls your Steel Cyclones to you and sets a new one spinning through the pack for 8 sec, cutting '
+         'nearby enemies every second. Heroic Strike and Cleave whip it: its next cut deals 100% more.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(94076, 'Steel Cyclone', TEMPEST_ICON, PHYSICAL, modifiers=True),
     buff(94077, 'Steel Cyclone', TEMPEST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),

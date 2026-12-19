@@ -2221,36 +2221,40 @@ namespace
     // The Tempest of Steel's modifiers: slot (0 Gale, 1 Edge, 2 Wind) x 5 + choice.
     enum TempestModifier : uint8
     {
-        MOD_TEMPEST_LONG, MOD_TEMPEST_WIDE, MOD_TEMPEST_TWIN, MOD_TEMPEST_RENDING, MOD_TEMPEST_MORTAL,
-        MOD_TEMPEST_HONED, MOD_TEMPEST_BLEEDING, MOD_TEMPEST_GATHERING, MOD_TEMPEST_SUNDER, MOD_TEMPEST_EXECUTING,
-        MOD_TEMPEST_STORM_RAGE, MOD_TEMPEST_STEEL_WIND, MOD_TEMPEST_CEASELESS, MOD_TEMPEST_EYE, MOD_TEMPEST_DEATH_WIND,
+        MOD_TEMPEST_LONG, MOD_TEMPEST_WIDE, MOD_TEMPEST_TWIN, MOD_TEMPEST_CONVERGING, MOD_TEMPEST_LASH,
+        MOD_TEMPEST_HONED, MOD_TEMPEST_BLEEDING, MOD_TEMPEST_GATHERING, MOD_TEMPEST_SHREDDING, MOD_TEMPEST_EXECUTING,
+        MOD_TEMPEST_STORM_RAGE, MOD_TEMPEST_STEEL_WIND, MOD_TEMPEST_CEASELESS, MOD_TEMPEST_TAILWIND, MOD_TEMPEST_SQUALL,
     };
 
     // The Tempest of Steel's tuning: Whirlwind sets a Steel Cyclone spinning at its target for 8 sec (2 at most, a
-    // third taking the oldest's place; two in Sweeping Strikes). Every second it cuts every enemy within 5 yards of it
-    // for 45% of attack power as Physical, then drifts to the nearest other enemy within 15 yards. Heroic Strike and
-    // Cleave whip the cyclones (each its next cut 100% more; 2 whips held); Thunder Clap pulls them to the Hero and
-    // whips them; in Bladestorm they circle the Hero and cut twice a second.
+    // third taking the oldest's place), first pulling the cyclones already out to the Hero, each cutting at once.
+    // Every second a cyclone cuts every enemy within 5 yards of it for 45% of attack power as Physical, then drifts to
+    // the nearest other enemy within 15 yards. Heroic Strike and Cleave whip the cyclones (each its next cut 100% more;
+    // 2 whips held).
     constexpr int32 CYCLONE_MS = 8000, CYCLONE_CUT_MS = 1000;
     constexpr std::size_t CYCLONES = 2;
     constexpr float CYCLONE_AP = 0.45f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
-    constexpr float CYCLONE_BLADESTORM_RATE = 2.0f, CYCLONE_SPIN_RANGE = 8.0f;   // a Whirlwind's target this near
+    constexpr float CYCLONE_SPIN_RANGE = 8.0f;   // a Whirlwind's target this near
+    constexpr float CYCLONE_PULL_SIDE = 2.0f;    // a pulled cyclone lands this far from the Hero
     constexpr uint8 CYCLONE_WHIPS = 2;
     constexpr uint32 NPC_STEEL_CYCLONE = 913690;
-    // Its options: Long Gale (10 sec), Wide Gale (8 yards), Twin Gale (two a Whirlwind, 55% each), Rending Gale (25%
-    // more to the Hero's Rend's bleeding), Mortal Gale (Mortal Strike and Bloodthirst whip twice); Honed Steel (25%
-    // more), Bleeding Steel (40% of a cut over 6 sec), Gathering Storm (each cut its cyclone's next 8% more, 56% at
-    // most), Sunder Steel (a Sunder Armor a cut, and 4% more a Sunder there), Executing Steel (60% more below 35%
-    // health); Storm Rage (a Rage an enemy cut, 3 a second at most), Steel Wind (2% of maximum health as one fades),
-    // Ceaseless Whirl (a whip 1 sec off Whirlwind), Bladestorm's Eye (a cyclone 3 sec off Bladestorm), Death Wind (cuts
-    // 50% faster in Death Wish).
+    // Its options: Long Gale (10 sec), Wide Gale (8 yards), Twin Gale (two a Whirlwind, 55% each), Converging Gale
+    // (30% more while the two are within 8 yards of each other), Storm Lash (Heroic Strike and Cleave whip twice, 3
+    // held); Honed Steel (25% more), Bleeding Steel (40% of a cut over 6 sec), Gathering Storm (each cut its
+    // cyclone's next 8% more, 56% at most), Shredding Steel (each cut 4% more to its enemy for 10 sec, 5 stacks),
+    // Executing Steel (60% more below 35% health); Storm Rage (a Rage an enemy cut, 3 a second at most), Steel Wind
+    // (2% of maximum health as one fades), Ceaseless Whirl (a whip 1 sec off Whirlwind), Tailwind (a cyclone fading
+    // makes the next Heroic Strike or Cleave free and whip twice; once every 6 sec), Steel Squall (every 15 sec in
+    // combat, the next Whirlwind makes the cyclones cut twice a second for 4 sec).
     constexpr int32 LONG_GALE_MS = 10000, BLEEDING_STEEL_MS = 6000, CEASELESS_SOONER_MS = 1000;
-    constexpr int32 EYE_SOONER_MS = 3000;
-    constexpr float WIDE_GALE_REACH = 8.0f, TWIN_GALE_SHARE = 0.55f, RENDING_GALE = 1.25f, HONED_STEEL = 1.25f;
-    constexpr float BLEEDING_STEEL_SHARE = 0.4f, GATHER_STEP = 0.08f, GATHER_MOST = 0.56f, SUNDER_STEEL_PCT = 4.0f;
+    constexpr float WIDE_GALE_REACH = 8.0f, TWIN_GALE_SHARE = 0.55f, HONED_STEEL = 1.25f;
+    constexpr float CONVERGING_GALE = 1.3f, CONVERGING_RANGE = 8.0f;
+    constexpr float BLEEDING_STEEL_SHARE = 0.4f, GATHER_STEP = 0.08f, GATHER_MOST = 0.56f, SHREDDING_STEEL_PCT = 4.0f;
     constexpr float EXECUTING_STEEL = 1.6f, EXECUTING_BELOW_PCT = 35.0f, STEEL_WIND_PCT = 2.0f * RUNE_THIRD;
-    constexpr float DEATH_WIND_RATE = 1.5f;
-    constexpr uint8 MORTAL_WHIPS = 2;
+    constexpr int32 SHREDDING_STEEL_MS = 10000, TAILWIND_EVERY_MS = 6000, SQUALL_EVERY_MS = 15000;
+    constexpr int32 SQUALL_MS = 4000;
+    constexpr float SQUALL_RATE = 2.0f;
+    constexpr uint8 STORM_LASH_WHIPS = 2, STORM_LASH_HELD = 3, SHREDDING_STEEL_STACKS = 5, TAILWIND_WHIPS = 2;
     constexpr int32 STORM_RAGE = 10, STORM_RAGE_MOST = 30;   // Rage in tenths
 
     // The Festering Host's modifiers: slot (0 Horde, 1 Feast, 2 Legion) x 5 + choice.
@@ -4715,12 +4719,7 @@ namespace
         if (rune == RUNE_TEMPEST_OF_STEEL)
             switch (modifier)
             {
-                case MOD_TEMPEST_RENDING: return { { SPELL_REND } };
-                case MOD_TEMPEST_MORTAL: return { { SPELL_MORTAL_STRIKE, SPELL_BLOODTHIRST } };
-                case MOD_TEMPEST_SUNDER: return { { SPELL_SUNDER_ARMOR } };
                 case MOD_TEMPEST_EXECUTING: return { { SPELL_EXECUTE } };
-                case MOD_TEMPEST_EYE: return { { SPELL_BLADESTORM } };
-                case MOD_TEMPEST_DEATH_WIND: return { { SPELL_DEATH_WISH } };
                 default: return {};
             }
         if (rune == RUNE_SWORN_AEGIS)
@@ -5456,6 +5455,17 @@ namespace
         std::vector<Cyclone> Cyclones;
         uint32 StormRageSecond = 0;
         int32 StormRageGiven = 0;
+        // Shredding Steel's shreds (each enemy's stacks and their end); Tailwind's charge and its next; Steel
+        // Squall's next and the end of its fast cuts (game ms).
+        struct Shred
+        {
+            ObjectGuid Enemy;
+            uint32 Until = 0;
+            uint8 Stacks = 0;
+        };
+        std::vector<Shred> Shreds;
+        bool TailwindReady = false;
+        uint32 TailwindAt = 0, SquallAt = 0, SquallUntil = 0;
         // The Festering Host: its Husks (oldest first), each with the enemy it attacks; the options' times (game ms).
         struct Husk
         {
@@ -20543,11 +20553,18 @@ namespace
         return Marked(unit, SPELL_TEMPEST_MODIFIER_FIRST, modifier);
     }
 
-    // A cyclone gone: Steel Wind's mend.
+    // A cyclone gone: Steel Wind's mend; Tailwind's charge (once every 6 sec).
     void TempestFaded(Player* player)
     {
         if (HasTempestMarker(player, MOD_TEMPEST_STEEL_WIND) && player->IsAlive())
             Mend(player, player, SPELL_STEEL_WIND, float(player->GetMaxHealth()) * STEEL_WIND_PCT / 100.0f);
+        State& state = StateOf(player);
+        if (HasTempestMarker(player, MOD_TEMPEST_TAILWIND) && !state.TailwindReady && Now() >= state.TailwindAt)
+        {
+            state.TailwindReady = true;
+            state.TailwindAt = Now() + uint32(TAILWIND_EVERY_MS);
+            Trace(player, "Tailwind");
+        }
     }
 
     // A Steel Cyclone set spinning at the enemy (2 at most: a third takes the oldest's place), for its time.
@@ -20574,34 +20591,65 @@ namespace
         cyclone.CutAt = Now() + uint32(CYCLONE_CUT_MS);
         cyclone.Share = share;
         state.Cyclones.push_back(cyclone);
-        if (HasTempestMarker(player, MOD_TEMPEST_EYE))
-            Sooner(player, SPELL_BLADESTORM, EYE_SOONER_MS);
         Trace(player, Acore::StringFormat("Steel Cyclone: {}", state.Cyclones.size()));
     }
 
-    // Whirlwind cast: a cyclone at the Hero's target (or the Hero), two at 55% with Twin Gale, two in Sweeping
-    // Strikes.
+    void TempestCut(Player* player, Creature* body, State::Cyclone& cyclone);
+
+    // The cyclones a Whirlwind finds out: pulled to the Hero's side, each cutting at once.
+    void TempestPull(Player* player)
+    {
+        State& state = StateOf(player);
+        std::size_t count = state.Cyclones.size();
+        for (std::size_t i = 0; i < count && i < state.Cyclones.size(); ++i)
+        {
+            Creature* body = ObjectAccessor::GetCreature(*player, state.Cyclones[i].Body);
+            if (!body)
+                continue;
+            Position side = player->GetNearPosition(CYCLONE_PULL_SIDE, frand(0.0f, 2.0f * float(M_PI)));
+            body->GetMotionMaster()->Clear();
+            body->NearTeleportTo(side.GetPositionX(), side.GetPositionY(), side.GetPositionZ(), body->GetOrientation());
+            state.Cyclones[i].Over = ObjectGuid::Empty;
+            TempestCut(player, body, state.Cyclones[i]);
+        }
+    }
+
+    // Whirlwind cast: the cyclones out pulled in (each cutting), then a cyclone at the Hero's target (or the Hero),
+    // two at 55% with Twin Gale; Steel Squall's fast cuts when ready in combat.
     void TempestWhirlwind(Player* player)
     {
+        TempestPull(player);
         Unit* victim = player->GetVictim();
         if (!victim || !Valid(player, victim) || !player->IsWithinDistInMap(victim, CYCLONE_SPIN_RANGE))
             victim = player;
         bool twin = HasTempestMarker(player, MOD_TEMPEST_TWIN);
-        uint8 count = twin || player->HasAura(SPELL_SWEEPING_STRIKES) ? 2 : 1;
+        uint8 count = twin ? 2 : 1;
         for (uint8 i = 0; i < count; ++i)
             TempestSpin(player, victim, twin ? TWIN_GALE_SHARE : 1.0f);
+        State& state = StateOf(player);
+        uint32 now = Now();
+        if (HasTempestMarker(player, MOD_TEMPEST_SQUALL) && player->IsInCombat() && now >= state.SquallAt)
+        {
+            state.SquallAt = now + uint32(SQUALL_EVERY_MS);
+            state.SquallUntil = now + uint32(SQUALL_MS);
+            uint32 soon = now + uint32(float(CYCLONE_CUT_MS) / SQUALL_RATE);
+            for (State::Cyclone& cyclone : state.Cyclones)
+                cyclone.CutAt = std::min(cyclone.CutAt, soon);
+            Trace(player, "Steel Squall");
+        }
     }
 
-    // Heroic Strike and Cleave (once a cast), Thunder Clap, Mortal Gale's Mortal Strike and Bloodthirst whip the
-    // cyclones: their next cut (each holds 2) 100% more; Ceaseless Whirl's Whirlwind sooner.
+    // Heroic Strike and Cleave (once a cast) whip the cyclones: their next cut (each holds 2, Storm Lash 3) 100%
+    // more; Ceaseless Whirl's Whirlwind sooner.
     void TempestWhip(Player* player, uint8 times)
     {
         State& state = StateOf(player);
         if (state.Cyclones.empty() || !times)
             return;
+        uint8 held = HasTempestMarker(player, MOD_TEMPEST_LASH) ? STORM_LASH_HELD : CYCLONE_WHIPS;
         for (State::Cyclone& cyclone : state.Cyclones)
         {
-            cyclone.Whips = std::min<uint8>(CYCLONE_WHIPS, cyclone.Whips + times);
+            cyclone.Whips = std::min<uint8>(held, cyclone.Whips + times);
             if (Creature* body = ObjectAccessor::GetCreature(*player, cyclone.Body))
                 body->AddAura(SPELL_CYCLONE_WHIPPED, body);
         }
@@ -20609,13 +20657,27 @@ namespace
             Sooner(player, SPELL_WHIRLWIND, CEASELESS_SOONER_MS * times);
     }
 
-    // Thunder Clap: the cyclones pulled to the Hero's side, and whipped.
-    void TempestClap(Player* player)
+    // Shredding Steel: the cuts' bonus on the enemy (its live stacks), then a stack more (5 at most, 10 sec).
+    float TempestShred(Player* player, Unit* enemy)
     {
-        for (State::Cyclone const& cyclone : StateOf(player).Cyclones)
-            if (Creature* body = ObjectAccessor::GetCreature(*player, cyclone.Body))
-                body->GetMotionMaster()->MovePoint(0, player->GetNearPosition(2.0f, frand(0.0f, 2.0f * float(M_PI))));
-        TempestWhip(player, 1);
+        State& state = StateOf(player);
+        uint32 now = Now();
+        state.Shreds.erase(std::remove_if(state.Shreds.begin(), state.Shreds.end(),
+            [now](State::Shred const& shred) { return now >= shred.Until; }), state.Shreds.end());
+        State::Shred* found = nullptr;
+        for (State::Shred& shred : state.Shreds)
+            if (shred.Enemy == enemy->GetGUID())
+                found = &shred;
+        uint8 stacks = found ? found->Stacks : 0;
+        if (!found)
+        {
+            state.Shreds.push_back(State::Shred());
+            found = &state.Shreds.back();
+            found->Enemy = enemy->GetGUID();
+        }
+        found->Stacks = std::min<uint8>(SHREDDING_STEEL_STACKS, found->Stacks + 1);
+        found->Until = now + uint32(SHREDDING_STEEL_MS);
+        return 1.0f + SHREDDING_STEEL_PCT * float(stacks) / 100.0f;
     }
 
     // A cyclone's cut: every enemy within 5 yards of it (Wide Gale 8), 45% of attack power as Physical (a whip
@@ -20623,7 +20685,6 @@ namespace
     void TempestCut(Player* player, Creature* body, State::Cyclone& cyclone)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
         float more = cyclone.Share;
         if (cyclone.Whips)
         {
@@ -20638,26 +20699,29 @@ namespace
             more *= 1.0f + cyclone.Gathered;
             cyclone.Gathered = std::min(GATHER_MOST, cyclone.Gathered + GATHER_STEP);
         }
+        if (HasTempestMarker(player, MOD_TEMPEST_CONVERGING) && state.Cyclones.size() >= CYCLONES)
+            for (State::Cyclone const& other : state.Cyclones)
+                if (other.Body != cyclone.Body)
+                    if (Creature* twin = ObjectAccessor::GetCreature(*player, other.Body);
+                        twin && body->IsWithinDistInMap(twin, CONVERGING_RANGE))
+                    {
+                        more *= CONVERGING_GALE;
+                        break;
+                    }
         float base = AttackPower(player) * CYCLONE_AP * more;
-        bool sunder = HasTempestMarker(player, MOD_TEMPEST_SUNDER);
-        uint32 sunderRank = sunder ? KnownRank(player, SPELL_SUNDER_ARMOR) : 0;
+        bool shredding = HasTempestMarker(player, MOD_TEMPEST_SHREDDING);
         float reach = HasTempestMarker(player, MOD_TEMPEST_WIDE) ? WIDE_GALE_REACH : CYCLONE_REACH;
         int32 found = 0;
         for (Unit* enemy : EnemiesAround(player, body, reach))
         {
             float amount = base;
-            if (HasTempestMarker(player, MOD_TEMPEST_RENDING) && enemy->GetAuraOfRankedSpell(SPELL_REND, me))
-                amount *= RENDING_GALE;
             if (HasTempestMarker(player, MOD_TEMPEST_EXECUTING) && enemy->GetHealthPct() < EXECUTING_BELOW_PCT)
                 amount *= EXECUTING_STEEL;
-            if (sunder)
-                if (Aura* sundered = enemy->GetAuraOfRankedSpell(SPELL_SUNDER_ARMOR))
-                    amount *= 1.0f + SUNDER_STEEL_PCT * float(sundered->GetStackAmount()) / 100.0f;
+            if (shredding)
+                amount *= TempestShred(player, enemy);
             Strike(player, enemy, SPELL_STEEL_CUT, amount);
             if (HasTempestMarker(player, MOD_TEMPEST_BLEEDING) && enemy->IsAlive())
                 AddDot(player, enemy, SPELL_BLEEDING_STEEL, amount * BLEEDING_STEEL_SHARE, BLEEDING_STEEL_MS);
-            if (sunderRank && enemy->IsAlive())
-                player->CastSpell(enemy, sunderRank, true);
             ++found;
         }
         if (found && HasTempestMarker(player, MOD_TEMPEST_STORM_RAGE))
@@ -20677,15 +20741,9 @@ namespace
         }
     }
 
-    // A cyclone drifts on: to the nearest enemy within 15 yards it is not on (else stays with its own); in
-    // Bladestorm it circles the Hero.
-    void TempestDrift(Player* player, Creature* body, State::Cyclone& cyclone, bool storm)
+    // A cyclone drifts on: to the nearest enemy within 15 yards it is not on (else stays with its own).
+    void TempestDrift(Player* player, Creature* body, State::Cyclone& cyclone)
     {
-        if (storm)
-        {
-            body->GetMotionMaster()->MovePoint(0, player->GetNearPosition(3.0f, frand(0.0f, 2.0f * float(M_PI))));
-            return;
-        }
         Unit* next = nullptr;
         Unit* own = nullptr;
         for (Unit* enemy : EnemiesAround(player, body, CYCLONE_DRIFT_RANGE))
@@ -20704,16 +20762,13 @@ namespace
             body->GetMotionMaster()->MovePoint(0, next->GetPosition());
     }
 
-    // The cyclones' seconds (the update loop): each cuts once a second (twice in Bladestorm, Death Wind 1.5 times in
-    // Death Wish), then drifts; those done fade.
+    // The cyclones' seconds (the update loop): each cuts once a second (twice in Steel Squall), then drifts; those
+    // done fade.
     void TempestTick(Player* player)
     {
         State& state = StateOf(player);
         uint32 now = Now();
-        bool storm = player->HasAura(SPELL_BLADESTORM);
-        float rate = storm ? CYCLONE_BLADESTORM_RATE
-            : HasTempestMarker(player, MOD_TEMPEST_DEATH_WIND) && player->HasAura(SPELL_DEATH_WISH) ? DEATH_WIND_RATE
-            : 1.0f;
+        float rate = now < state.SquallUntil ? SQUALL_RATE : 1.0f;
         uint32 every = uint32(float(CYCLONE_CUT_MS) / rate);
         uint8 faded = 0;
         for (std::size_t i = 0; i < state.Cyclones.size();)
@@ -20731,7 +20786,7 @@ namespace
             {
                 cyclone.CutAt = now + every;
                 TempestCut(player, body, cyclone);
-                TempestDrift(player, body, cyclone, storm);
+                TempestDrift(player, body, cyclone);
             }
             ++i;
         }
@@ -20745,6 +20800,9 @@ namespace
         for (State::Cyclone const& cyclone : state.Cyclones)
             Dismiss(player, cyclone.Body);
         state.Cyclones.clear();
+        state.Shreds.clear();
+        state.TailwindReady = false;
+        state.SquallUntil = 0;
     }
 
     void ClearNight(Player* player)
@@ -22248,6 +22306,7 @@ namespace
         bool Cold = false;                          // the Venomweaver: Envenom under Cold Blood
         bool Stealthed = false;                     // the Nightmantle: Ambush begun in Stealth or Vanish
         bool Whipped = false;                       // the Tempest of Steel: the cast has whipped the cyclones
+        bool Tailwind = false;                      // the Tempest of Steel: Tailwind made the cast free
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
         uint8 Stormed = 0;                          // the Radiant Blade: the enemies a Divine Storm struck, their hits
         float Storm = 0.0f;
@@ -22467,19 +22526,19 @@ namespace
             VenomHit(player, target, first, original, cast);
         if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && original)
             NightHit(player, target, first, damage, cast);
-        if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original && !cast.Whipped)
+        if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original && !cast.Whipped
+            && (first == SPELL_HEROIC_STRIKE || first == SPELL_CLEAVE))
         {
-            uint8 whips = 0;
-            if (first == SPELL_HEROIC_STRIKE || first == SPELL_CLEAVE)
-                whips = 1;
-            else if ((first == SPELL_MORTAL_STRIKE || first == SPELL_BLOODTHIRST)
-                && HasTempestMarker(player, MOD_TEMPEST_MORTAL))
-                whips = MORTAL_WHIPS;
-            if (whips)
+            uint8 whips = HasTempestMarker(player, MOD_TEMPEST_LASH) ? STORM_LASH_WHIPS : 1;
+            State& state = StateOf(player);
+            if (state.TailwindReady && HasTempestMarker(player, MOD_TEMPEST_TAILWIND))
             {
-                cast.Whipped = true;                // one ability, once (Cleave strikes two)
-                TempestWhip(player, whips);
+                state.TailwindReady = false;
+                cast.Tailwind = true;               // its Rage given back once the cast is done
+                whips *= TAILWIND_WHIPS;
             }
+            cast.Whipped = true;                    // one ability, once (Cleave strikes two)
+            TempestWhip(player, whips);
         }
     }
 
@@ -22550,8 +22609,8 @@ namespace
         {
             if (first == SPELL_WHIRLWIND)
                 TempestWhirlwind(player);
-            else if (first == SPELL_THUNDER_CLAP)
-                TempestClap(player);
+            else if (cast.Tailwind && (first == SPELL_HEROIC_STRIKE || first == SPELL_CLEAVE))
+                player->ModifyPower(POWER_RAGE, spell->GetPowerCost());     // Tailwind: it cost no Rage
         }
         if (player->HasAura(SPELL_RUNE_FESTERING_HOST) && original && first == SPELL_DEATH_COIL_DK && target)
             HostCoil(player, spell, target);

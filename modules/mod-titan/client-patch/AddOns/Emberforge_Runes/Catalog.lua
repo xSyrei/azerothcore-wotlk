@@ -4351,8 +4351,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Warrior)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_TempestOfSteel",
-      keywords = "warrior arms fury whirlwind cleave heroic strike cyclone tempest steel storm whip thunder clap " ..
-          "sweeping strikes bladestorm death wish sunder armor rend execute",
+      keywords = "warrior arms fury whirlwind cleave heroic strike cyclone tempest steel storm whip pull squall " ..
+          "shred execute",
       slots = { "Gale", "Edge", "Wind" },
       builtFrom = "Whirlwind (Steel Cyclones)",
       spentWith = "Heroic Strike and Cleave (whips)",
@@ -4362,8 +4362,8 @@ EmberforgeRunesCatalog = {
           "enemy within 5 yards of it for 45% of your attack power as Physical damage, then drifts to another enemy " ..
           "within 15 yards. Your Physical damage bonuses raise the cuts. Heroic Strike and Cleave whip your " ..
           "cyclones: a whip makes a cyclone's next cut deal 100% more, and each cyclone holds up to 2 whips, using " ..
-          "one per cut. In Bladestorm your cyclones circle you and cut twice a second. Thunder Clap pulls them to " ..
-          "you and whips them. With Sweeping Strikes on, Whirlwind sets two spinning.",
+          "one per cut. Whirlwind pulls the cyclones you already have to you before setting the new one spinning, " ..
+          "and each one pulled cuts at once.",
       loop = "Whirlwind on cooldown for cyclones; spend leftover Rage on Cleave or Heroic Strike to whip them.",
       mods = {
         { name = "Long Gale",
@@ -4372,19 +4372,19 @@ EmberforgeRunesCatalog = {
           text = "Cyclones cut enemies within 8 yards instead of 5." },
         { name = "Twin Gale",
           text = "Whirlwind sets two cyclones spinning, but each cuts for 55% of the usual damage." },
-        { name = "Rending Gale",
-          text = "Cuts deal 25% more to enemies bleeding from your Rend." },
-        { name = "Mortal Gale",
-          text = "Mortal Strike and Bloodthirst also whip your cyclones, 2 whips each." },
+        { name = "Converging Gale",
+          text = "While your two cyclones are within 8 yards of each other, their cuts deal 30% more." },
+        { name = "Storm Lash",
+          text = "Heroic Strike and Cleave put 2 whips on each cyclone instead of 1, and each cyclone holds up to 3 " ..
+              "whips." },
         { name = "Honed Steel",
           text = "Cuts deal 25% more." },
         { name = "Bleeding Steel",
           text = "Each cut makes its enemy bleed for 40% of the cut's damage over 6 sec." },
         { name = "Gathering Storm",
           text = "Each cut makes that cyclone's next cut 8% stronger, up to 56% stronger." },
-        { name = "Sunder Steel",
-          text = "Each cut puts your Sunder Armor on its enemy, and cuts deal 4% more for each Sunder Armor on it " ..
-              "(you need Sunder Armor)." },
+        { name = "Shredding Steel",
+          text = "Each cut shreds its enemy: your cuts deal 4% more to it for 10 sec, stacking up to 5 times." },
         { name = "Executing Steel",
           text = "Cuts deal 60% more to enemies below 35% health." },
         { name = "Storm Rage",
@@ -4393,18 +4393,19 @@ EmberforgeRunesCatalog = {
           text = "Each cyclone that fades heals you for 2% of your maximum health." },
         { name = "Ceaseless Whirl",
           text = "Each whip takes 1 sec off Whirlwind's cooldown." },
-        { name = "Bladestorm's Eye",
-          text = "Each cyclone set spinning takes 3 sec off Bladestorm's cooldown." },
-        { name = "Death Wind",
-          text = "While Death Wish is on you, your cyclones cut 50% more often." },
+        { name = "Tailwind",
+          text = "Each cyclone that fades makes your next Heroic Strike or Cleave cost no Rage and whip every " ..
+              "cyclone twice. Once every 6 sec." },
+        { name = "Steel Squall",
+          text = "Every 15 sec in combat, your next Whirlwind makes all your cyclones cut twice a second for 4 sec." },
       },
       builds = {
-        { name = "The Hurricane", mods = { "Long Gale", "Honed Steel", "Death Wind" },
-          text = "Longer, stronger cyclones that cut faster during Death Wish." },
-        { name = "The Maelstrom", mods = { "Wide Gale", "Sunder Steel", "Ceaseless Whirl" },
-          text = "Wide cyclones sunder the whole pack, and every whip brings Whirlwind back sooner." },
-        { name = "The Bladewind", mods = { "Twin Gale", "Bleeding Steel", "Bladestorm's Eye" },
-          text = "Two cyclones per Whirlwind leave enemies bleeding and bring Bladestorm back sooner." },
+        { name = "The Hurricane", mods = { "Long Gale", "Honed Steel", "Steel Squall" },
+          text = "Longer, stronger cyclones that cut twice a second after a Whirlwind every 15 sec." },
+        { name = "The Maelstrom", mods = { "Wide Gale", "Shredding Steel", "Ceaseless Whirl" },
+          text = "Wide cyclones shred the whole pack, and every whip brings Whirlwind back sooner." },
+        { name = "The Bladewind", mods = { "Twin Gale", "Bleeding Steel", "Tailwind" },
+          text = "Two cyclones per Whirlwind leave enemies bleeding, and each one fading sets up a free double whip." },
       },
     },
     { id = 76,
