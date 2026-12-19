@@ -262,7 +262,7 @@ namespace
         SPELL_ROLLING_MIST              = 90813,
         SPELL_JADE_SHELTER              = 90814,
         SPELL_MIST_MODIFIER_FIRST       = 93125,    // + slot * 5 + choice (90820-90828 retired)
-        SPELL_TIDAL_MIST                = 93140,
+        SPELL_RIPPLING_MIST             = 93140,    // it was Tidal Mist's heal
         SPELL_EARTHEN_COCOON            = 93142,
         SPELL_LINGERING_MIST            = 93143,    // the rework's: 15% of a Wandering Mist again over 4 sec
 
@@ -1570,9 +1570,9 @@ namespace
     // Effortless Breathing's place).
     enum MistModifier : uint8
     {
-        MOD_FLOWING_CURRENTS, MOD_DRIFTING_MIST, MOD_GATHERING_MISTS, MOD_RENEWING_MIST, MOD_TIDAL_MIST,
-        MOD_COMFORTING_VEIL, MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_HOLY_THREAD, MOD_CHAIN_OF_JADE,
-        MOD_LINGERING_MIST, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_RENEWING_BREATH, MOD_EARTHEN_COCOON,
+        MOD_FLOWING_CURRENTS, MOD_DRIFTING_MIST, MOD_GATHERING_MISTS, MOD_CLINGING_MIST, MOD_RIPPLING_MIST,
+        MOD_COMFORTING_VEIL, MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_SURGING_THREAD, MOD_DEEPENING_CHANNEL,
+        MOD_LINGERING_MIST, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_ENVELOPED_BREATH, MOD_EARTHEN_COCOON,
     };
 
     // The Wandering Mist's tuning (the rework): every heal of the Hero's on their Soothing Mist target while they
@@ -1582,23 +1582,24 @@ namespace
     constexpr float FLOWING_JUMP = 0.2f, JADE_SHELTER_SHARE = 0.15f, VEIL_SHARE = 0.3f, VIVACIOUS_MORE = 1.15f;
     constexpr float SECONDARY_RANGE = 20.0f, PEACEFUL_PCT = 60.0f, MIST_LINGERING_SHARE = 0.15f;
     constexpr int32 ROLLING_TICKS = 4, MIST_LINGERING_TICKS = 4;
-    // Its interaction and Extended Options: a Mist on the Hero's Renew target 15% more; Flowing Currents (30 yards,
-    // and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each), Gathering
-    // Mists (below half health: 60% more), Renewing Mist (their Renew 2 sec longer, 6 sec an application, 3 sec
-    // apart), Tidal Mist (their Riptide target: 150% of it to another injured ally within 8 yards, 6 sec apart);
-    // Comforting Veil (woven Enveloping Mist: a lesser one on the most injured ally nearby, 30%), Vivacious Flow
-    // (woven Vivify 15% more), Peaceful Focus (Soothing Mist 60% more on their Enveloping Mist's target), Holy Thread
-    // (Holy Shock on the channel target woven, its Mist twice as much), Chain of Jade (Chain Heal on it woven, 8 sec
-    // apart); Lingering Mist (15% of each Mist again over 4 sec), Rolling Mist (a switch leaves four ticks over 4 sec
-    // on the last target, 12 sec apart), Jade Shelter (15% of every Mist as a 4 sec absorb), Renewing Breath (a Mist
-    // on their Renew target 60% more instead), Earthen Cocoon (a Mist on an ally below half health: 60% as an
-    // absorb, 4 sec).
-    constexpr float MIST_RENEW = 1.15f, BREATH_RENEW = 1.6f, GATHERING_MISTS = 1.6f, GATHERING_BELOW_PCT = 50.0f;
-    constexpr float TIDAL_MIST_SHARE = 1.5f, TIDAL_MIST_RANGE = 8.0f, HOLY_THREAD_MORE = 2.0f;
+    // Its interaction and Extended Options: a Mist on the Hero's Enveloping Mist target 15% more; Flowing Currents
+    // (30 yards, and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each),
+    // Gathering Mists (below half health: 60% more), Clinging Mist (their Enveloping Mist 2 sec longer, 6 sec an
+    // application, 3 sec apart), Rippling Mist (every fifth Mist: 150% of it to the most injured ally within 8 yards
+    // of its target); Comforting Veil (woven Enveloping Mist: a lesser one on the most injured ally nearby, 30%),
+    // Vivacious Flow (woven Vivify 15% more), Peaceful Focus (Soothing Mist 60% more on their Enveloping Mist's
+    // target), Surging Thread (Vivify on the channel target: its Mist twice as much, 6 sec apart), Deepening Channel
+    // (every fourth second of one channel: that tick's Mist twice as much); Lingering Mist (15% of each Mist again
+    // over 4 sec), Rolling Mist (a switch leaves four ticks over 4 sec on the last target, 12 sec apart), Jade
+    // Shelter (15% of every Mist as a 4 sec absorb), Enveloped Breath (a Mist on their Enveloping Mist target 60%
+    // more instead), Earthen Cocoon (a Mist on an ally below half health: 60% as an absorb, 4 sec).
+    constexpr float MIST_ENVELOPED = 1.15f, BREATH_ENVELOPED = 1.6f, GATHERING_MISTS = 1.6f;
+    constexpr float GATHERING_BELOW_PCT = 50.0f, RIPPLING_SHARE = 1.5f, RIPPLING_RANGE = 8.0f;
+    constexpr float SURGING_THREAD_MORE = 2.0f, DEEPENING_MORE = 2.0f;
     constexpr float EARTHEN_COCOON_SHARE = 0.6f, COCOON_BELOW_PCT = 50.0f;
-    constexpr int32 MIST_RENEW_MS = 2000, MIST_RENEW_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000;
-    constexpr uint32 RENEWING_MIST_EVERY_MS = 3000, TIDAL_MIST_EVERY_MS = 6000, CHAIN_OF_JADE_EVERY_MS = 8000;
-    constexpr uint32 ROLLING_EVERY_MS = 12000;
+    constexpr int32 CLINGING_MS = 2000, CLINGING_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000, DEEPENING_EVERY_MS = 4000;
+    constexpr uint32 CLINGING_EVERY_MS = 3000, SURGING_THREAD_EVERY_MS = 6000, ROLLING_EVERY_MS = 12000;
+    constexpr uint8 RIPPLING_EVERY = 5;
 
     // The Crane's Teachings' spells (client-patch/patch_runes.py).
     enum CraneSpells : uint32
@@ -5002,10 +5003,8 @@ namespace
             {
                 case MOD_COMFORTING_VEIL: case MOD_PEACEFUL_FOCUS: return { { SPELL_ENVELOPING_MIST } };
                 case MOD_VIVACIOUS_FLOW: return { { SPELL_VIVIFY } };
-                case MOD_RENEWING_MIST: case MOD_RENEWING_BREATH: return { { SPELL_RENEW } };
-                case MOD_TIDAL_MIST: return { { SPELL_RIPTIDE } };
-                case MOD_HOLY_THREAD: return { { SPELL_HOLY_SHOCK } };
-                case MOD_CHAIN_OF_JADE: return { { SPELL_CHAIN_HEAL } };
+                case MOD_CLINGING_MIST: case MOD_ENVELOPED_BREATH: return { { SPELL_ENVELOPING_MIST } };
+                case MOD_SURGING_THREAD: return { { SPELL_VIVIFY } };
                 default: break;
             }
         if (rune == RUNE_CRANES_TEACHINGS)
@@ -5310,6 +5309,8 @@ namespace
 
         // The Wandering Mist.
         int32 MistTickAmount = 0;                   // Soothing Mist's last tick (Rolling Mist)
+        bool MistDeepTick = false;                  // Deepening Channel: this tick's Mist twice as much
+        uint8 MistRipples = 0;                      // Rippling Mist: Wandering Mists toward the fifth
         ObjectGuid LesserTarget;                    // the lesser Enveloping Mist's (Comforting Veil)
         // The Crane's Teachings: a spin of this Spinning Crane Kick channel has given its Teaching; the allies the
         // Hero's Essence Font touched, and when (game ms; Font Gust).
@@ -5331,7 +5332,7 @@ namespace
         uint8 TideColumns = 0;
         ObjectGuid MistLast;                        // the last channel's target
         uint32 MistGoneAt = 0;                      // game ms
-        uint32 RenewingMistAt = 0, TidalMistAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
+        uint32 ClingingMistAt = 0, SurgingThreadAt = 0, RollingAt = 0;
 
         // Unbroken Onslaught: the wake, a line From..To or a crescent at From facing Facing.
         bool Wake = false, WakeCrescent = false;
@@ -7183,7 +7184,7 @@ namespace
         return allies.empty() ? nullptr : allies.front();
     }
 
-    // One Wandering Mist's heal on the ally, and what follows it: Renewing Mist, Tidal Mist, Lingering Mist, Jade
+    // One Wandering Mist's heal on the ally, and what follows it: Clinging Mist, Rippling Mist, Lingering Mist, Jade
     // Shelter, Earthen Cocoon.
     void MistHeal(Player* player, Unit* ally, float raw)
     {
@@ -7193,26 +7194,25 @@ namespace
         int32 effective = Effective(ally, amount);
         bool low = ally->GetHealthPct() < COCOON_BELOW_PCT;
         player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &amount, nullptr, nullptr, true);
-        if (HasMistMarker(player, MOD_RENEWING_MIST) && Ready(state.RenewingMistAt, RENEWING_MIST_EVERY_MS))
-            if (Aura* renew = OwnRenew(ally, me))
+        if (HasMistMarker(player, MOD_CLINGING_MIST) && Ready(state.ClingingMistAt, CLINGING_EVERY_MS))
+            if (Aura* mist = ally->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, me))
             {
-                state.RenewingMistAt = Now();
-                ExtendAura(renew, MIST_RENEW_MS, MIST_RENEW_MOST_MS);
+                state.ClingingMistAt = Now();
+                ExtendAura(mist, CLINGING_MS, CLINGING_MOST_MS);
             }
         if (HasMistMarker(player, MOD_LINGERING_MIST))
             Refresh(player, ally, SPELL_LINGERING_MIST, std::max<int32>(1,
                 int32(TickBeforeHealingDone(player, raw * MIST_LINGERING_SHARE / MIST_LINGERING_TICKS))));
         if (effective <= 0)
             return;
-        if (HasMistMarker(player, MOD_TIDAL_MIST) && ally->GetAuraOfRankedSpell(SPELL_RIPTIDE, me)
-            && Ready(state.TidalMistAt, TIDAL_MIST_EVERY_MS))
+        if (HasMistMarker(player, MOD_RIPPLING_MIST) && ++state.MistRipples >= RIPPLING_EVERY)
         {
-            std::vector<Unit*> others = InjuredAllies(player, ally, TIDAL_MIST_RANGE, ally);
+            state.MistRipples = 0;
+            std::vector<Unit*> others = InjuredAllies(player, ally, RIPPLING_RANGE, ally);
             if (!others.empty())
             {
-                state.TidalMistAt = Now();
-                int32 heal = std::max<int32>(1, int32(effective * TIDAL_MIST_SHARE));
-                player->CastCustomSpell(others.front(), SPELL_TIDAL_MIST, &heal, nullptr, nullptr, true);
+                int32 heal = std::max<int32>(1, int32(effective * RIPPLING_SHARE));
+                player->CastCustomSpell(others.front(), SPELL_RIPPLING_MIST, &heal, nullptr, nullptr, true);
             }
         }
         if (HasMistMarker(player, MOD_JADE_SHELTER))
@@ -7225,19 +7225,26 @@ namespace
     bool MistOwnHeal(uint32 spellId)
     {
         return spellId == SPELL_WANDERING_MIST || spellId == SPELL_LESSER_ENVELOPING_MIST
-            || spellId == SPELL_ROLLING_MIST || spellId == SPELL_TIDAL_MIST || spellId == SPELL_LINGERING_MIST
+            || spellId == SPELL_ROLLING_MIST || spellId == SPELL_RIPPLING_MIST || spellId == SPELL_LINGERING_MIST
             || spellId == SPELL_VIVIFY_SPLASH;
     }
 
     // A heal of the Hero's on their Soothing Mist target while they channel it (heal: as it landed, before
     // overhealing) spills over: a Wandering Mist of 60% of it to the most injured other ally within 20 yards of the
     // target (Flowing Currents: 30, and on to one more for 20%; Drifting Mist: 2 allies, 60% each); 15% more on the
-    // Hero's Renew target (Renewing Breath: 60%), 60% more below half health (Gathering Mists); Holy Thread's Holy
-    // Shock twice as much.
+    // Hero's Enveloping Mist target (Enveloped Breath: 60%), 60% more below half health (Gathering Mists); Surging
+    // Thread's Vivify (6 sec apart) and Deepening Channel's every fourth second twice as much.
     void Wander(Player* player, Unit* channelTarget, uint32 firstRank, float heal)
     {
-        if (firstRank == SPELL_HOLY_SHOCK_HEAL && HasMistMarker(player, MOD_HOLY_THREAD))
-            heal *= HOLY_THREAD_MORE;
+        State& state = StateOf(player);
+        if (firstRank == SPELL_VIVIFY && HasMistMarker(player, MOD_SURGING_THREAD)
+            && Ready(state.SurgingThreadAt, SURGING_THREAD_EVERY_MS))
+        {
+            state.SurgingThreadAt = Now();
+            heal *= SURGING_THREAD_MORE;
+        }
+        if (firstRank == SPELL_SOOTHING_MIST && std::exchange(state.MistDeepTick, false))
+            heal *= DEEPENING_MORE;
         bool flowing = HasMistMarker(player, MOD_FLOWING_CURRENTS);
         std::vector<Unit*> allies = InjuredAllies(player, channelTarget, flowing ? FLOWING_RANGE : WANDER_RANGE,
             channelTarget);
@@ -7247,30 +7254,14 @@ namespace
         {
             Unit* ally = allies[i];
             float amount = heal * WANDER_SHARE * (drifting ? DRIFTING_SHARE : 1.0f);
-            if (OwnRenew(ally, player->GetGUID()))
-                amount *= HasMistMarker(player, MOD_RENEWING_BREATH) ? BREATH_RENEW : MIST_RENEW;
+            if (ally->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, player->GetGUID()))
+                amount *= HasMistMarker(player, MOD_ENVELOPED_BREATH) ? BREATH_ENVELOPED : MIST_ENVELOPED;
             if (HasMistMarker(player, MOD_GATHERING_MISTS) && ally->GetHealthPct() < GATHERING_BELOW_PCT)
                 amount *= GATHERING_MISTS;
             MistHeal(player, ally, amount);
             if (flowing && allies.size() > reach + i)
                 MistHeal(player, allies[reach + i], amount * FLOWING_JUMP);
         }
-    }
-
-    // Holy Shock (Holy Thread) or Chain Heal (Chain of Jade, once every 8 sec) begun on the Soothing Mist target:
-    // woven into the channel (true: cast at once, the channel kept).
-    bool MistWeave(Player* player, Unit* target, uint32 firstRank)
-    {
-        if (!target || target != MistChannelTarget(player))
-            return false;
-        if (firstRank == SPELL_HOLY_SHOCK)
-            return HasMistMarker(player, MOD_HOLY_THREAD);
-        State& state = StateOf(player);
-        if (firstRank != SPELL_CHAIN_HEAL || !HasMistMarker(player, MOD_CHAIN_OF_JADE)
-            || !Ready(state.ChainOfJadeAt, CHAIN_OF_JADE_EVERY_MS))
-            return false;
-        state.ChainOfJadeAt = Now();
-        return true;
     }
 
     // ---- The Crane's Teachings ---------------------------------------------------------------------------------
@@ -26577,9 +26568,9 @@ class spell_titan_rune_totemic_recall : public SpellScript
     }
 };
 
-// Soothing Mist's ticks with the Wandering Mist (their spill is the heal hook's: titan_runes_unit). Rolling Mist: a
-// channel begun on another ally within a second of the last one's end leaves four ticks over 4 sec on the last
-// target (12 sec apart).
+// Soothing Mist's ticks with the Wandering Mist (their spill is the heal hook's: titan_runes_unit). Deepening
+// Channel: the tick on each fourth second of one channel spills twice as much. Rolling Mist: a channel begun on
+// another ally within a second of the last one's end leaves four ticks over 4 sec on the last target (12 sec apart).
 class spell_titan_rune_soothing_mist : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_soothing_mist);
@@ -26590,7 +26581,11 @@ class spell_titan_rune_soothing_mist : public AuraScript
         Player* player = caster ? caster->ToPlayer() : nullptr;
         if (!player || !player->HasAura(SPELL_RUNE_WANDERING_MIST))
             return;
-        StateOf(player).MistTickAmount = aurEff->GetAmount();
+        State& state = StateOf(player);
+        state.MistTickAmount = aurEff->GetAmount();
+        int32 every = std::max(1, aurEff->GetAmplitude()), ticks = int32(aurEff->GetTickNumber());
+        state.MistDeepTick = HasMistMarker(player, MOD_DEEPENING_CHANNEL)
+            && ticks * every / DEEPENING_EVERY_MS > (ticks - 1) * every / DEEPENING_EVERY_MS;
     }
 
     void Begun(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -28773,20 +28768,9 @@ class spell_titan_rune_extended_hit : public SpellScript
         SetHitDamage(int32(damage));
     }
 
-    // Holy Shock or Chain Heal begun on the Wandering Mist's channel target (it ends the channel).
+    // The striker runes' checks as a cast begins.
     SpellCastResult Watch()
     {
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        // The Wandering Mist: Holy Shock (Holy Thread) or Chain Heal (Chain of Jade) on the channel target, cast at
-        // once (its mana and cooldown as ever) without breaking the channel.
-        if (Player* player = GetCaster()->ToPlayer(); player && (first == SPELL_HOLY_SHOCK || first == SPELL_CHAIN_HEAL)
-            && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WANDERING_MIST)
-            && MistWeave(player, GetExplTargetUnit(), first))
-        {
-            player->CastSpell(GetExplTargetUnit(), GetSpellInfo()->Id,
-                TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_CAST_DIRECTLY));
-            return SPELL_FAILED_DONT_REPORT;
-        }
         if (Player* player = GetCaster()->ToPlayer(); player && StrikerCheck(player, GetSpell(), _striker))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;

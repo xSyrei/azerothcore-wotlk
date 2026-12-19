@@ -421,17 +421,17 @@ EmberforgeRunesArt = {
                 "30 yards",
                 "2 allies",
                 "Below half",
-                "Renew",
-                "Riptide",
+                "Clinging",
+                "Every fifth",
                 "Enveloping Mist",
                 "Vivify",
                 "Enveloping Mist",
-                "Holy Shock",
-                "Chain Heal",
+                "Surging Vivify",
+                "Every 4 sec",
                 "Over time",
                 "Rolling",
                 "Shield",
-                "Renew",
+                "Enveloped",
                 "Below half",
             },
             texts = {
@@ -440,20 +440,21 @@ EmberforgeRunesArt = {
                 "Each Wandering Mist heals the 2 most injured allies instead of 1, for " ..
                         "60% as much each (108% of your heal).",
                 "Wandering Mist heals allies below half health for 60% more.",
-                "A Wandering Mist on an ally with your Renew makes that Renew last 2 " ..
-                        "sec longer (up to 6 sec more per Renew), once every 3 sec.",
-                "A Wandering Mist on an ally with your Riptide also heals the most " ..
-                        "injured ally within 8 yards of them for 150% of it, once every 6 sec.",
+                "A Wandering Mist on an ally with your Enveloping Mist makes that " ..
+                        "Enveloping Mist last 2 sec longer (up to 6 sec more per Enveloping " ..
+                        "Mist), once every 3 sec.",
+                "Every fifth Wandering Mist also heals the most injured ally within 8 " ..
+                        "yards of its target for 150% of it.",
                 "Enveloping Mist cast on your Soothing Mist target also wraps the most " ..
                         "injured ally within 20 yards of them in a Lesser Enveloping Mist that " ..
                         "heals 90% as much over 6 sec. One at a time.",
                 "Vivify cast on your Soothing Mist target while you channel heals 15% " ..
                         "more.",
                 "Soothing Mist heals 60% more on an ally who has your Enveloping Mist.",
-                "Holy Shock on your Soothing Mist target goes off at once without " ..
-                        "breaking the channel, and its Wandering Mist heals twice as much.",
-                "Chain Heal on your Soothing Mist target goes off at once without " ..
-                        "breaking the channel, once every 8 sec.",
+                "Vivify cast on your Soothing Mist target makes its Wandering Mist heal " ..
+                        "twice as much, once every 6 sec.",
+                "Every fourth second you keep Soothing Mist on the same ally, its " ..
+                        "Wandering Mist heals twice as much.",
                 "Each Wandering Mist also heals its ally for 15% of it again over 4 " ..
                         "sec.",
                 "Starting Soothing Mist on a new ally within 1 sec of ending it on the " ..
@@ -461,8 +462,8 @@ EmberforgeRunesArt = {
                         "times Soothing Mist's rate, once every 12 sec.",
                 "Every Wandering Mist also shields its ally for 15% of its healing for " ..
                         "4 sec.",
-                "A Wandering Mist on an ally with your Renew heals 60% more instead of " ..
-                        "15%.",
+                "A Wandering Mist on an ally with your Enveloping Mist heals 60% more " ..
+                        "instead of 15%.",
                 "A Wandering Mist on an ally below half health also shields them for " ..
                         "60% of its healing for 4 sec.",
             },

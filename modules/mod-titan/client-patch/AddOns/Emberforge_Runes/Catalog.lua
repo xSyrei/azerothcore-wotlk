@@ -388,7 +388,7 @@ EmberforgeRunesCatalog = {
       role = "Healer (Soothing Mist)",
       roles = { "HEALER" },
       icon = "Ability_Rune_WanderingMist",
-      keywords = "monk mistweaver mist nature heal soothing vivify enveloping renew riptide holy shock chain heal",
+      keywords = "monk mistweaver mist nature heal soothing vivify enveloping channel",
       slots = { "Mistflow", "Technique", "Approach" },
       builtFrom = "Your heals on your Soothing Mist target",
       spentWith = "Wandering Mist, Enveloping Mist and Vivify",
@@ -397,7 +397,7 @@ EmberforgeRunesCatalog = {
           "Mist heals your most injured other ally within 20 yards of them for 180% of that heal. That counts each " ..
           "second of Soothing Mist's own healing, and Vivify, Enveloping Mist or any other heal you cast on them. " ..
           "Vivify and Enveloping Mist cast on your Soothing Mist target go off at once, without breaking the " ..
-          "channel. A Wandering Mist that lands on an ally with your Renew heals 15% more.",
+          "channel. A Wandering Mist that lands on an ally with your Enveloping Mist heals 15% more.",
       loop = "Channel Soothing Mist on whoever needs it most and weave heals into it; the mist finds the next ally.",
       mods = {
         { name = "Flowing Currents",
@@ -408,12 +408,12 @@ EmberforgeRunesCatalog = {
               "your heal)." },
         { name = "Gathering Mists",
           text = "Wandering Mist heals allies below half health for 60% more." },
-        { name = "Renewing Mist",
-          text = "A Wandering Mist on an ally with your Renew makes that Renew last 2 sec longer (up to 6 sec more " ..
-              "per Renew), once every 3 sec." },
-        { name = "Tidal Mist",
-          text = "A Wandering Mist on an ally with your Riptide also heals the most injured ally within 8 yards of " ..
-              "them for 150% of it, once every 6 sec." },
+        { name = "Clinging Mist",
+          text = "A Wandering Mist on an ally with your Enveloping Mist makes that Enveloping Mist last 2 sec " ..
+              "longer (up to 6 sec more per Enveloping Mist), once every 3 sec." },
+        { name = "Rippling Mist",
+          text = "Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for " ..
+              "150% of it." },
         { name = "Comforting Veil",
           text = "Enveloping Mist cast on your Soothing Mist target also wraps the most injured ally within 20 " ..
               "yards of them in a Lesser Enveloping Mist that heals 90% as much over 6 sec. One at a time." },
@@ -421,12 +421,12 @@ EmberforgeRunesCatalog = {
           text = "Vivify cast on your Soothing Mist target while you channel heals 15% more." },
         { name = "Peaceful Focus",
           text = "Soothing Mist heals 60% more on an ally who has your Enveloping Mist." },
-        { name = "Holy Thread",
-          text = "Holy Shock on your Soothing Mist target goes off at once without breaking the channel, and its " ..
-              "Wandering Mist heals twice as much." },
-        { name = "Chain of Jade",
-          text = "Chain Heal on your Soothing Mist target goes off at once without breaking the channel, once every " ..
-              "8 sec." },
+        { name = "Surging Thread",
+          text = "Vivify cast on your Soothing Mist target makes its Wandering Mist heal twice as much, once every " ..
+              "6 sec." },
+        { name = "Deepening Channel",
+          text = "Every fourth second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as " ..
+              "much." },
         { name = "Lingering Mist",
           text = "Each Wandering Mist also heals its ally for 15% of it again over 4 sec." },
         { name = "Rolling Mist",
@@ -434,8 +434,8 @@ EmberforgeRunesCatalog = {
               "ally 4 more seconds of healing at three times Soothing Mist's rate, once every 12 sec." },
         { name = "Jade Shelter",
           text = "Every Wandering Mist also shields its ally for 15% of its healing for 4 sec." },
-        { name = "Renewing Breath",
-          text = "A Wandering Mist on an ally with your Renew heals 60% more instead of 15%." },
+        { name = "Enveloped Breath",
+          text = "A Wandering Mist on an ally with your Enveloping Mist heals 60% more instead of 15%." },
         { name = "Earthen Cocoon",
           text = "A Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec." },
       },
