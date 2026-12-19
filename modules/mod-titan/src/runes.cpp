@@ -1086,7 +1086,7 @@ namespace
         SPELL_SANCTITY                  = 94287,    // the Hero's: a stack a Sanctity
         SPELL_HALLOWED_DETONATION       = 94288,
         SPELL_HALLOWED_DETONATION_LOOK  = 94289,
-        SPELL_CONSECRATED_GROUND        = 94290,    // the Consecration's burn on the ground
+        SPELL_HALLOWED_BURN             = 94290,    // the ground's burn (3 Sanctity or more)
         SPELL_PURGING_FLAMES            = 94291,    // its tick 94292
         SPELL_PURGING_FLAMES_TICK       = 94292,
         SPELL_HALLOWED_ECHO             = 94293,
@@ -1094,7 +1094,6 @@ namespace
         SPELL_CENSURE                   = 94295,    // the enemy takes more of the Hero's Holy damage
         SPELL_ZEALOUS_EXORCISM          = 94296,    // the next Exorcisms' Sanctity (stacks)
         SPELL_SEARING_EXORCISM          = 94297,    // shares of the Hero's own hits
-        SPELL_SHOCKING_HALLOW           = 94298,
         // The Deathcaller (94300 on).
         SPELL_RUNE_DEATHCALLER          = 94300,
         SPELL_DEATHCALLER_MODIFIER_FIRST = 94301,
@@ -1125,7 +1124,6 @@ namespace
         SPELL_NATURES_FURY              = 94353,
         // The abilities the second batch answers (first ranks, or the spell itself).
         SPELL_HOLY_WRATH                = 2812,
-        SPELL_HOLY_SHOCK_DAMAGE         = 25912,
         SPELL_DEATH_COIL_DAMAGE         = 47632,    // every rank's (spell_dk_death_coil)
         SPELL_HURRICANE                 = 16914,
         SPELL_HURRICANE_TICK            = 42231,    // ranks 1-3: 42231, 42232, 42233
@@ -2981,38 +2979,38 @@ namespace
     // The Exorcist's modifiers: slot (0 Hallowing, 1 Detonation, 2 Aftermath) x 5 + choice.
     enum ExorcistModifier : uint8
     {
-        MOD_DEEP_SANCTITY, MOD_SEARING_EXORCISM, MOD_DIVINE_FERVOR, MOD_SHOCKING_HALLOW, MOD_SANCTIFIED_CONSECRATION,
+        MOD_DEEP_SANCTITY, MOD_SEARING_EXORCISM, MOD_DIVINE_FERVOR, MOD_CROWDED_HALLOW, MOD_SACRED_SOIL,
         MOD_EXORCISTS_WRATH, MOD_LINGERING_SANCTITY, MOD_HASTENED_JUDGEMENT, MOD_WRATH_UNLEASHED, MOD_JUDGED,
         MOD_PURGING_FLAMES, MOD_SANCTIFIED_WRATH, MOD_CENSURE, MOD_HALLOWED_ECHO, MOD_ZEALOUS_EXORCISM,
     };
 
     // The Exorcist's tuning (76_Exorcist.md). Exorcism has no cooldown (the rune aura's modifier) and hallows the
     // ground about its target: 8 yards, 12 sec, renewed by each Exorcism into it; one ground, moved by an Exorcism
-    // outside it (its Sanctity kept). Each Exorcism into it a Sanctity (5 at most); Holy Shock and Hammer of Wrath
-    // there one each. Judgement on an enemy in it, or Holy Wrath anywhere, detonates it: every enemy in it takes 30% of
-    // their Holy spell power a Sanctity, the Judgement's target 50% more, Holy Wrath's each Sanctity 1.5 times; the
-    // Sanctity spent. Their Consecration burns the ground while it lasts: 5% of spell power a second to each enemy in
-    // it.
-    constexpr uint8 SANCTITY_MOST = 5;
+    // outside it (its Sanctity kept). Each Exorcism into it a Sanctity (5 at most). Judgement on an enemy in it, or
+    // Holy Wrath anywhere, detonates it: every enemy in it takes 30% of their Holy spell power a Sanctity, the
+    // Judgement's target 50% more, Holy Wrath's each Sanctity 1.5 times; the Sanctity spent. While the Hero holds 3
+    // Sanctity or more the ground burns: 5% of spell power a second to each enemy in it.
+    constexpr uint8 SANCTITY_MOST = 5, HALLOWED_BURN_SANCTITY = 3;
     constexpr float HALLOWED_RANGE = 8.0f, DETONATE_PER_SANCTITY = 0.30f, JUDGED_MAIN = 1.5f, HOLY_WRATH_PER = 1.5f;
-    constexpr float CONSECRATED_GROUND_POWER = 0.05f;
+    constexpr float HALLOWED_BURN_POWER = 0.05f;
     constexpr int32 HALLOWED_MS = 12000;
-    constexpr uint32 CONSECRATED_GROUND_EVERY_MS = 1000;
+    constexpr uint32 HALLOWED_BURN_EVERY_MS = 1000;
     constexpr std::size_t HALLOWED_TARGETS = UNCAPPED;
     // Its options: Deep Sanctity (8), Searing Exorcism (50% of an Exorcism to every other enemy in the ground), Divine
-    // Fervor (a critical Exorcism 3), Shocking Hallow (Holy Shock there 3, 50% of it to the others), Sanctified
-    // Consecration (the burn 50% more, a Sanctity every 2 sec); Exorcist's Wrath (30% more), Lingering Sanctity (3
+    // Fervor (a critical Exorcism 3), Crowded Hallow (an Exorcism 2 while 3 enemies or more stand in the ground),
+    // Sacred Soil (the burn at any Sanctity and 50% more, a Sanctity every 3 sec while an enemy stands in it);
+    // Exorcist's Wrath (30% more), Lingering Sanctity (3
     // kept), Hastened Judgement (4 sec off the Judgements), Wrath Unleashed (Holy Wrath 15 sec sooner: its marker's
     // modifier; each Sanctity twice), Judged (the Judgement's target 150% more); Purging Flames (30% of it over 6 sec),
     // Sanctified Wrath (3% Holy damage a Sanctity spent, 15% at most, 10 sec), Censure (15% more of their Holy damage
     // taken, 8 sec), Hallowed Echo (2 sec on: 30% of it again), Zealous Exorcism (the next 2 Exorcisms 2 each).
-    constexpr uint8 DEEP_SANCTITY_MOST = 8, FERVOR_SANCTITY = 3, SHOCKING_SANCTITY = 3, LINGERING_SANCTITY = 3;
-    constexpr uint8 ZEALOUS_CASTS = 2, ZEALOUS_SANCTITY = 2;
-    constexpr float SEARING_EXORCISM_SHARE = 0.5f, SHOCKING_HALLOW_SHARE = 0.5f, SANCTIFIED_CONSECRATION = 1.5f;
+    constexpr uint8 DEEP_SANCTITY_MOST = 8, FERVOR_SANCTITY = 3, LINGERING_SANCTITY = 3;
+    constexpr uint8 ZEALOUS_CASTS = 2, ZEALOUS_SANCTITY = 2, CROWDED_HALLOW_ENEMIES = 3, CROWDED_HALLOW_SANCTITY = 2;
+    constexpr float SEARING_EXORCISM_SHARE = 0.5f, SACRED_SOIL = 1.5f;
     constexpr float EXORCISTS_WRATH = 1.3f, WRATH_UNLEASHED_PER = 2.0f, JUDGED_MORE = 2.5f;
     constexpr float PURGING_FLAMES_SHARE = 0.3f, SANCTIFIED_WRATH_PER = 3.0f, SANCTIFIED_WRATH_MOST = 15.0f;
     constexpr float CENSURE_MORE = 1.15f, HALLOWED_ECHO_SHARE = 0.3f;
-    constexpr uint32 SANCTIFIED_CONSECRATION_EVERY_MS = 2000;
+    constexpr uint32 SACRED_SOIL_EVERY_MS = 3000;
     constexpr int32 HASTENED_JUDGEMENT_MS = 4000, PURGING_FLAMES_MS = 6000, CENSURE_MS = 8000;
     constexpr Milliseconds HALLOWED_ECHO_DELAY = 2s;
 
@@ -4876,8 +4874,6 @@ namespace
         if (rune == RUNE_EXORCIST)
             switch (modifier)
             {
-                case MOD_SHOCKING_HALLOW: return { { SPELL_HOLY_SHOCK } };
-                case MOD_SANCTIFIED_CONSECRATION: return { { SPELL_CONSECRATION } };
                 case MOD_WRATH_UNLEASHED: return { { SPELL_HOLY_WRATH } };
                 default: return {};
             }
@@ -5598,11 +5594,11 @@ namespace
         uint32 BladeSurgeUntil = 0, BladeSyncTimer = 0;
         uint8 BladeLastSchool = BLADE_NONE;
         std::vector<ObjectGuid> SigilBound;
-        // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), the Consecration's burn on it (its end,
-        // the second's timer, Sanctified Consecration's), Zealous Exorcism's casts left.
+        // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), its burn's second timer and Sacred
+        // Soil's, Zealous Exorcism's casts left.
         Position HallowedAt;
-        uint32 HallowedMap = 0, HallowedUntil = 0, ConsecratedGroundUntil = 0, ConsecratedGroundTimer = 0;
-        uint32 SanctifiedTimer = 0;
+        uint32 HallowedMap = 0, HallowedUntil = 0, HallowedBurnTimer = 0;
+        uint32 SacredSoilTimer = 0;
         uint8 ZealousLeft = 0;
         // The Deathcaller: the Wraiths, oldest first (Frost or Shadow, when each fades: game ms), Restless Dead's
         // timer, the Wraiths hurled (Wraith Bomb).
@@ -14786,11 +14782,14 @@ namespace
                 Hallow(player, target);
                 State& state = StateOf(player);
                 uint8 count = 1;
+                if (HasExorcistMarker(player, MOD_CROWDED_HALLOW) && EnemiesIn(player,
+                    Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS).size() >= CROWDED_HALLOW_ENEMIES)
+                    count = CROWDED_HALLOW_SANCTITY;
                 if (state.ZealousLeft)
                 {
                     --state.ZealousLeft;
                     SetHeroStacks(player, player, SPELL_ZEALOUS_EXORCISM, state.ZealousLeft);
-                    count = ZEALOUS_SANCTITY;
+                    count = std::max(count, ZEALOUS_SANCTITY);
                 }
                 if (crit && HasExorcistMarker(player, MOD_DIVINE_FERVOR))
                     count += FERVOR_SANCTITY - 1;
@@ -14803,25 +14802,6 @@ namespace
                             Strike(player, enemy, SPELL_SEARING_EXORCISM, float(dealt) * SEARING_EXORCISM_SHARE);
                 break;
             }
-            case SPELL_HOLY_SHOCK_DAMAGE:
-                if (!InHallowedGround(player, target))
-                    break;
-                if (!HasExorcistMarker(player, MOD_SHOCKING_HALLOW))
-                {
-                    AddSanctity(player, 1);
-                    break;
-                }
-                AddSanctity(player, SHOCKING_SANCTITY);
-                if (dealt > 0)
-                    for (Unit* enemy : EnemiesIn(player, Circle(StateOf(player).HallowedAt, HALLOWED_RANGE),
-                        HALLOWED_TARGETS))
-                        if (enemy != target)
-                            Strike(player, enemy, SPELL_SHOCKING_HALLOW, float(dealt) * SHOCKING_HALLOW_SHARE);
-                break;
-            case SPELL_HAMMER_OF_WRATH:
-                if (InHallowedGround(player, target))
-                    AddSanctity(player, 1);
-                break;
             case SPELL_JUDGEMENT_OF_LIGHT:
             case SPELL_JUDGEMENT_OF_WISDOM:
             case SPELL_JUDGEMENT_OF_JUSTICE:
@@ -14833,49 +14813,44 @@ namespace
         }
     }
 
-    // Holy Wrath detonates the ground from anywhere; Consecration burns it for as long as it lasts.
-    void ExorcistCast(Player* player, uint32 firstRank, SpellInfo const* spellInfo)
+    // Holy Wrath detonates the ground from anywhere.
+    void ExorcistCast(Player* player, uint32 firstRank)
     {
         if (firstRank == SPELL_HOLY_WRATH)
             Detonate(player, nullptr, HasExorcistMarker(player, MOD_WRATH_UNLEASHED) ? WRATH_UNLEASHED_PER
                 : HOLY_WRATH_PER);
-        else if (firstRank == SPELL_CONSECRATION)
-        {
-            State& state = StateOf(player);
-            state.ConsecratedGroundUntil = Now() + uint32(std::max(0, spellInfo->GetDuration()));
-            state.ConsecratedGroundTimer = state.SanctifiedTimer = 0;
-        }
     }
 
-    // The ground's end (its look gone; the Sanctity kept on the Hero's buff for the next), and the Consecration's
-    // burn every second (5% of spell power to each enemy in it; Sanctified Consecration 50% more, a Sanctity every 2
-    // sec).
+    // The ground's end (its look gone; the Sanctity kept on the Hero's buff for the next), and its burn every second
+    // while the Hero holds 3 Sanctity or more (5% of spell power to each enemy in it; Sacred Soil at any Sanctity,
+    // 50% more, and a Sanctity every 3 sec while an enemy stands in it).
     void ExorcistTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
         if (state.HallowedUntil && !HallowedUp(player))
         {
             state.HallowedUntil = 0;
+            state.HallowedBurnTimer = state.SacredSoilTimer = 0;
             player->RemoveDynObject(SPELL_HALLOWED_GROUND);
         }
-        if (!state.ConsecratedGroundUntil)
+        if (!HallowedUp(player) || !player->HasAura(SPELL_RUNE_EXORCIST)
+            || (state.HallowedBurnTimer += diff) < HALLOWED_BURN_EVERY_MS)
             return;
-        if (Now() >= state.ConsecratedGroundUntil || !player->HasAura(SPELL_RUNE_EXORCIST))
+        state.HallowedBurnTimer -= HALLOWED_BURN_EVERY_MS;
+        bool sacred = HasExorcistMarker(player, MOD_SACRED_SOIL);
+        std::vector<Unit*> inside = EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS);
+        if (sacred || SanctityOf(player) >= HALLOWED_BURN_SANCTITY)
         {
-            state.ConsecratedGroundUntil = 0;
-            return;
+            float burn = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_EXORCISM) * HALLOWED_BURN_POWER
+                * (sacred ? SACRED_SOIL : 1.0f);
+            for (Unit* enemy : inside)
+                Strike(player, enemy, SPELL_HALLOWED_BURN, burn);
         }
-        if (!HallowedUp(player) || (state.ConsecratedGroundTimer += diff) < CONSECRATED_GROUND_EVERY_MS)
+        if (!sacred || inside.empty())
             return;
-        state.ConsecratedGroundTimer -= CONSECRATED_GROUND_EVERY_MS;
-        bool sanctified = HasExorcistMarker(player, MOD_SANCTIFIED_CONSECRATION);
-        float burn = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_CONSECRATION) * CONSECRATED_GROUND_POWER
-            * (sanctified ? SANCTIFIED_CONSECRATION : 1.0f);
-        for (Unit* enemy : EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS))
-            Strike(player, enemy, SPELL_CONSECRATED_GROUND, burn);
-        if (sanctified && (state.SanctifiedTimer += CONSECRATED_GROUND_EVERY_MS) >= SANCTIFIED_CONSECRATION_EVERY_MS)
+        if ((state.SacredSoilTimer += HALLOWED_BURN_EVERY_MS) >= SACRED_SOIL_EVERY_MS)
         {
-            state.SanctifiedTimer = 0;
+            state.SacredSoilTimer = 0;
             AddSanctity(player, 1);
         }
     }
@@ -15355,7 +15330,7 @@ namespace
                               SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_RADIANCE })
             player->RemoveAurasDueToSpell(spell);
         // The second batch's: the Exorcist's ground and Sanctity, the Deathcaller's Wraiths, the Thornstorm's storm.
-        state.HallowedUntil = state.ConsecratedGroundUntil = 0;
+        state.HallowedUntil = 0;
         state.ZealousLeft = 0;
         player->RemoveDynObject(SPELL_HALLOWED_GROUND);
         state.Wraiths.clear();
@@ -27593,7 +27568,7 @@ public:
             LegionTick(player);
         if (StateOf(player).PenitentHost)
             PenitentTick(player, diff);
-        if (StateOf(player).HallowedUntil || StateOf(player).ConsecratedGroundUntil)
+        if (StateOf(player).HallowedUntil)
             ExorcistTick(player, diff);
         if (!StateOf(player).Wraiths.empty() || player->HasAura(SPELL_RUNE_DEATHCALLER))
             WraithTick(player, diff);
@@ -29932,8 +29907,8 @@ class spell_titan_rune_void_knight_spell : public SpellScript
     bool _rended = false;
 };
 
-// The Exorcist: Exorcism hallows the ground and adds its Sanctity; Holy Shock's and Hammer of Wrath's hits there add
-// to it; a Judgement there detonates it. Holy Wrath's cast detonates it from anywhere; Consecration's burns it.
+// The Exorcist: Exorcism hallows the ground and adds its Sanctity; a Judgement there detonates it. Holy Wrath's cast
+// detonates it from anywhere.
 class spell_titan_rune_exorcist : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_exorcist);
@@ -29954,7 +29929,7 @@ class spell_titan_rune_exorcist : public SpellScript
     {
         Player* player = ReworkedHero(this);
         if (player && player->HasAura(SPELL_RUNE_EXORCIST))
-            ExorcistCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetSpellInfo());
+            ExorcistCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
     void Register() override

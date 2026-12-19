@@ -4413,8 +4413,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Paladin, Holy)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Exorcist",
-      keywords = "paladin holy exorcism judgement holy wrath consecration holy shock hammer of wrath hallowed " ..
-          "ground sanctity detonation ranged aoe exorcist",
+      keywords = "paladin holy exorcism judgement holy wrath hallowed ground sanctity detonation burn ranged aoe " ..
+          "exorcist",
       slots = { "Hallowing", "Detonation", "Aftermath" },
       builtFrom = "Exorcism into the Hallowed Ground",
       spentWith = "Judgement or Holy Wrath",
@@ -4422,15 +4422,15 @@ EmberforgeRunesCatalog = {
       core = "Exorcism has no cooldown, and it hallows the ground around its target: a Hallowed Ground that reaches " ..
           "8 yards from that spot and lasts 12 sec, renewed by each Exorcism on an enemy inside it. You have one at " ..
           "a time: an Exorcism on an enemy outside it moves it there. Each Exorcism into the ground adds a " ..
-          "Sanctity, a stack you hold, up to 5 (kept when the ground moves); Holy Shock and Hammer of Wrath on an " ..
-          "enemy in the ground add one too. Judgement on an enemy in the ground, or Holy Wrath from anywhere, " ..
+          "Sanctity, a stack you hold, up to 5 (kept when the ground moves). Judgement on an enemy in the ground, " ..
+          "or Holy Wrath from anywhere, " ..
           "detonates it: every enemy in the ground takes 30% of your spell power as Holy damage for each Sanctity, " ..
           "and the Judgement's target takes 50% more. Holy Wrath counts each Sanctity 1.5 times. The detonation " ..
-          "spends the Sanctity. While your Consecration lasts, the Hallowed Ground also burns: 5% of your spell " ..
+          "spends the Sanctity. While you hold 3 or more Sanctity, the Hallowed Ground burns: 5% of your spell " ..
           "power as Holy damage each second to every enemy in it. Your Judgements reach 30 yards. " ..
           "Opener: after 3 sec out of combat, your first Exorcism of the next pull fills your Sanctity. An " ..
           "opener not used in the first 15 sec of the pull is lost.",
-      loop = "Exorcism for Sanctity; detonate at 4 or more with Judgement or Holy Wrath; Consecration on cooldown.",
+      loop = "Exorcism for Sanctity (the ground burns from 3); detonate at 4 or more with Judgement or Holy Wrath.",
       mods = {
         { name = "Deep Sanctity",
           text = "You can hold up to 8 Sanctity instead of 5." },
@@ -4438,11 +4438,11 @@ EmberforgeRunesCatalog = {
           text = "Exorcism also hits every other enemy in the Hallowed Ground for 50% of its damage." },
         { name = "Divine Fervor",
           text = "An Exorcism that lands as a critical hit adds 3 Sanctity instead of 1." },
-        { name = "Shocking Hallow",
-          text = "Holy Shock on an enemy in the Hallowed Ground adds 3 Sanctity instead of 1 and hits every other " ..
-              "enemy in it for 50% of its damage." },
-        { name = "Sanctified Consecration",
-          text = "Your Consecration burns the Hallowed Ground for 50% more and adds 1 Sanctity every 2 sec." },
+        { name = "Crowded Hallow",
+          text = "An Exorcism adds 2 Sanctity instead of 1 while 3 or more enemies stand in the Hallowed Ground." },
+        { name = "Sacred Soil",
+          text = "The Hallowed Ground burns at any Sanctity and for 50% more, and adds 1 Sanctity every 3 sec while " ..
+              "an enemy stands in it." },
         { name = "Exorcist's Wrath",
           text = "The detonation deals 30% more." },
         { name = "Lingering Sanctity",
@@ -4466,11 +4466,11 @@ EmberforgeRunesCatalog = {
           text = "After a detonation, your next 2 Exorcisms add 2 Sanctity each instead of 1." },
       },
       builds = {
-        { name = "The Purifier", mods = { "Sanctified Consecration", "Exorcist's Wrath", "Purging Flames" },
-          text = "Consecration fills the ground with Sanctity, and every detonation leaves the pack burning." },
-        { name = "The Inquisitor", mods = { "Shocking Hallow", "Judged", "Hallowed Echo" },
-          text = "Holy Shock fills the ground fast, and Judgement detonates it hard on one enemy, then again 2 sec " ..
-              "later." },
+        { name = "The Purifier", mods = { "Sacred Soil", "Exorcist's Wrath", "Purging Flames" },
+          text = "The burning ground fills itself with Sanctity, and every detonation leaves the pack burning." },
+        { name = "The Inquisitor", mods = { "Crowded Hallow", "Judged", "Hallowed Echo" },
+          text = "Exorcisms into a crowded ground fill it fast, and Judgement detonates it hard on one enemy, then " ..
+              "again 2 sec later." },
         { name = "The Wrathful", mods = { "Searing Exorcism", "Wrath Unleashed", "Zealous Exorcism" },
           text = "Exorcisms hit the whole pack, and Holy Wrath detonates every 15 sec at double Sanctity." },
       },

@@ -4608,8 +4608,8 @@ def flying(spell_id, name, icon, school, visual):
 
 
 SECOND_BATCH_MODIFIERS = [
-    (94271, EXORCIST_ICON, [('Deep Sanctity', 'Searing Exorcism', 'Divine Fervor', 'Shocking Hallow',
-                             'Sanctified Consecration'),
+    (94271, EXORCIST_ICON, [('Deep Sanctity', 'Searing Exorcism', 'Divine Fervor', 'Crowded Hallow',
+                             'Sacred Soil'),
                             ("Exorcist's Wrath", 'Lingering Sanctity', 'Hastened Judgement', 'Wrath Unleashed',
                              'Judged'),
                             ('Purging Flames', 'Sanctified Wrath', 'Censure', 'Hallowed Echo', 'Zealous Exorcism')]),
@@ -4633,7 +4633,8 @@ SECOND_BATCH += [
     # family: the client shows both).
     buff(94270, 'Rune of the Exorcist', EXORCIST_ICON,
          'Exorcism has no cooldown and hallows the ground around its target, adding Sanctity. Judgement on an enemy '
-         'there, or Holy Wrath, detonates it for Holy damage to every enemy in the ground.',
+         'there, or Holy Wrath, detonates it for Holy damage to every enemy in the ground. From 3 Sanctity the '
+         'ground burns.',
          DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0),
           2: {**aura(AURA_ADD_FLAT_MODIFIER_, -15000, SPELLMOD_COOLDOWN), 'Mask': EXORCISM_FLAGS},
@@ -4645,7 +4646,7 @@ SECOND_BATCH += [
          DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),
     strike(94288, 'Hallowed Detonation', 'Spell_Holy_Excorcism', HOLY, 324),
     look(94289, 'Hallowed Detonation', 'Spell_Holy_Excorcism', VISUAL_HOLY_NOVA),
-    strike(94290, 'Consecrated Ground', 'Spell_Holy_InnerFire', HOLY),
+    strike(94290, 'Hallowed Burn', 'Spell_Holy_InnerFire', HOLY),
     dot(94291, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
     strike(94292, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY),
     strike(94293, 'Hallowed Echo', 'Spell_Holy_Excorcism', HOLY, 324),
@@ -4656,7 +4657,6 @@ SECOND_BATCH += [
     buff(94296, 'Zealous Exorcism', 'Spell_Holy_Excorcism_02', 'Your next Exorcisms add 2 Sanctity each.',
          DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     strike(94297, 'Searing Exorcism', 'Spell_Holy_Excorcism_02', HOLY, 324),
-    strike(94298, 'Shocking Hallow', 'Spell_Holy_SearingLight', HOLY, VISUAL_HOLY_SHOCK),
     # The Deathcaller: the Wraiths' buffs only count them (Death Coil costs its Runic Power: a Wraith once made it
     # free, and one nearly always waited).
     buff(94300, 'Rune of the Deathcaller', DEATHCALLER_ICON,
