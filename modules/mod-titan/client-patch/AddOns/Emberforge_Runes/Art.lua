@@ -770,12 +770,12 @@ EmberforgeRunesArt = {
             },
             abilities = {
                 "Kindle",
-                "Flamestrike",
+                "Fireball",
                 "Wildfire",
                 "Warmth",
                 "Midsummer",
                 "Deep Dusk",
-                "Blizzard",
+                "Ice Lance",
                 "Shatter",
                 "Ward",
                 "Midwinter",
@@ -788,13 +788,14 @@ EmberforgeRunesArt = {
             texts = {
                 "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal " ..
                         "6% more, up to 30%.",
-                "Your first Flamestrike each Dawn is instant.",
+                "Your first Fireball each Dawn is instant.",
                 "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 " ..
                         "yards of the target.",
                 "Dawn mends you for 1% of your maximum health every second.",
                 "Your Fire spells deal 35% more at Dawn instead of 25%.",
                 "Moonfrost strikes for 45% of the hit instead of 30%.",
-                "Blizzard deals 60% more at Dusk.",
+                "Your first Ice Lance each Dusk also strikes every other enemy within 8 " ..
+                        "yards of its target for its full damage.",
                 "Moonfrost also bursts on every other enemy within 8 yards of its " ..
                         "target for 25% of its damage.",
                 "Dusk shields you for 10% of your maximum health for 8 sec as it " ..

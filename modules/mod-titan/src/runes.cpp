@@ -320,12 +320,11 @@ namespace
         SPELL_MOONFROST                 = 93266,
         SPELL_BURNING_ICE_TICK          = 93267,
         SPELL_ORBITING_SHARD            = 93268,
-        SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Flamestrike instant
+        SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Fireball instant
         SPELL_TWILIGHT_WARD             = 93270,
         SPELL_KINDLING                  = 93271,    // Kindling Dawn's stacks
         SPELL_WARM_DAWN                 = 93272,
         SPELL_ORBITING_SHARDS           = 93273,    // their stacks
-        SPELL_BLIZZARD_TICK             = 42208,    // Blizzard's hits (first rank)
         SPELL_FROSTFIRE_BOLT            = 44614,    // first rank (a Hero's from 55)
 
         SPELL_RUNE_SPECTRAL_BLADE       = 90980,
@@ -3620,19 +3619,20 @@ namespace
     constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.3f;
     constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
     // Its options: Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most), Blazing Dawn (the Dawn's
-    // first Flamestrike instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at
-    // Dawn), Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (Blizzard 60% more at
-    // Dusk), Shattering Dusk (Moonfrost bursts on every other enemy within 8 yards for 25% of it), Twilight Ward
-    // (Dusk shields 10% of maximum health, 8 sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both
-    // halves' 25% held in it, two spells shatter it), Burning Ice (the shatter's ground: 12% of spell power a second
-    // for 4 sec), Total Eclipse (every third shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear
-    // or Moonfrost spell's hit sends one, 40% of spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more,
-    // its shatter 50% more).
+    // first Fireball instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at Dawn),
+    // Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (the Dusk's first Ice Lance strikes
+    // every other enemy within 8 yards of its target as Moonfrost for 100% of its hit), Shattering Dusk (Moonfrost
+    // bursts on every other enemy within 8 yards for 25% of it), Twilight Ward (Dusk shields 10% of maximum health, 8
+    // sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25% held in it, two spells shatter
+    // it), Burning Ice (the shatter's ground: 12% of spell power a second for 4 sec), Total Eclipse (every third
+    // shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear or Moonfrost spell's hit sends one, 40% of
+    // spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more, its shatter 50% more).
     // The Dawn's three were cut 2026-12-13 (Midsummer 50%, Kindling 10% a Fireball, Wildfire 22% at 12 yards: every
     // Fire hit and tick of a Fire kit took them, Dawn held four fifths of the time). Ignite takes no more of its own
     // (SUN_UNBOOSTED): it is a share of hits that took it already.
     constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.18f, WILDFIRE_RADIUS = 10.0f, WARM_DAWN_PCT = 1.0f;
-    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.45f, HOWLING_DUSK = 1.6f, SHATTERING_DUSK = 0.25f;
+    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.45f, SHATTERING_DUSK = 0.25f;
+    constexpr float HOWLING_DUSK_RADIUS = 8.0f;
     constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
     constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
     constexpr float FROSTFIRE_ECLIPSE = 1.3f, FROSTFIRE_SHATTER = 1.5f;
@@ -4970,8 +4970,6 @@ namespace
         if (rune == RUNE_SHATTERED_SUN)
             switch (modifier)
             {
-                case MOD_BLAZING_DAWN: return { { SPELL_FLAMESTRIKE } };
-                case MOD_HOWLING_DUSK: return { { SPELL_BLIZZARD } };
                 case MOD_FROSTFIRE_ECLIPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
@@ -5600,6 +5598,7 @@ namespace
         // Ice's ground.
         uint8 SunPhase = 0, SunLast = 2, SunNext = 1;
         uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0, WarmTimer = 0;
+        bool SunHowled = false;                         // Howling Dusk's Ice Lance, spent this Dusk
         Position BurnAt;
         uint32 BurnMap = 0, BurnUntil = 0, BurnTimer = 0;
         float BurnTick = 0.0f;
@@ -8425,8 +8424,8 @@ namespace
             player->RemoveAurasDueToSpell(spell);
     }
 
-    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Flamestrike, Twilight Ward's shield), or the
-    // Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
+    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Fireball, Howling Dusk's Ice Lance, Twilight Ward's
+    // shield), or the Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
     void SunBegin(Player* player, uint8 turn)
     {
         State& state = StateOf(player);
@@ -8445,6 +8444,7 @@ namespace
         state.SunEnds = Now() + SUN_HALF_MS;
         state.SunLast = turn;
         state.SunPushes = 0;
+        state.SunHowled = false;
         Lasting(player, player, turn == SUN_DAWN ? SPELL_DAWN : SPELL_DUSK, int32(SUN_HALF_MS));
         if (turn == SUN_DAWN && HasSunMarker(player, MOD_BLAZING_DAWN))
             Lasting(player, player, SPELL_BLAZING_DAWN, int32(SUN_HALF_MS));
@@ -8564,7 +8564,7 @@ namespace
         }
     }
 
-    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball, Howling Dusk's Blizzard), Long Eclipse's
+    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball), Long Eclipse's
     // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's own
     // spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took it again on hits that carried it).
     void SunMore(Unit* attacker, float& damage, SpellInfo const* spellInfo)
@@ -8588,8 +8588,6 @@ namespace
         else if (state.SunPhase == SUN_DUSK && (mask & SPELL_SCHOOL_MASK_FROST))
         {
             more = HasSunMarker(player, MOD_MIDWINTER) ? SUN_MIDWINTER : SUN_HALF_MORE;
-            if (first == SPELL_BLIZZARD_TICK && HasSunMarker(player, MOD_HOWLING_DUSK))
-                more *= HOWLING_DUSK;
         }
         else if (state.SunPhase == SUN_ECLIPSE && (mask & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST))
             && HasSunMarker(player, MOD_LONG_ECLIPSE))
@@ -8600,7 +8598,7 @@ namespace
     }
 
     // Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt struck (dealt: its hit): Sear at Dawn (and
-    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk), an Orbiting Shard.
+    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk; Howling Dusk's Ice Lance), an Orbiting Shard.
     void SunHit(Player* player, Unit* target, uint32 firstRank, float dealt)
     {
         State& state = StateOf(player);
@@ -8633,6 +8631,14 @@ namespace
                 for (Unit* enemy : EnemiesAround(player, target, SHATTERING_DUSK_RADIUS))
                     if (enemy != target)
                         Strike(player, enemy, SPELL_MOONFROST, echo * SHATTERING_DUSK);
+        }
+        if (state.SunPhase == SUN_DUSK && firstRank == SPELL_ICE_LANCE && dealt > 0.0f && !state.SunHowled
+            && HasSunMarker(player, MOD_HOWLING_DUSK))
+        {
+            state.SunHowled = true;
+            for (Unit* enemy : EnemiesAround(player, target, HOWLING_DUSK_RADIUS))
+                if (enemy != target)
+                    Strike(player, enemy, SPELL_MOONFROST, dealt);
         }
         if (Aura* shards = player->GetAura(SPELL_ORBITING_SHARDS); shards && Valid(player, target))
         {

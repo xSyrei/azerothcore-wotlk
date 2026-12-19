@@ -737,7 +737,7 @@ EmberforgeRunesCatalog = {
         { name = "Kindling Dawn",
           text = "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal 6% more, up to 30%." },
         { name = "Blazing Dawn",
-          text = "Your first Flamestrike each Dawn is instant." },
+          text = "Your first Fireball each Dawn is instant." },
         { name = "Wildfire Dawn",
           text = "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 yards of the target." },
         { name = "Warm Dawn",
@@ -747,7 +747,8 @@ EmberforgeRunesCatalog = {
         { name = "Deep Dusk",
           text = "Moonfrost strikes for 45% of the hit instead of 30%." },
         { name = "Howling Dusk",
-          text = "Blizzard deals 60% more at Dusk." },
+          text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
+              "for its full damage." },
         { name = "Shattering Dusk",
           text = "Moonfrost also bursts on every other enemy within 8 yards of its target for 25% of its damage." },
         { name = "Twilight Ward",
@@ -776,7 +777,7 @@ EmberforgeRunesCatalog = {
           text = "For a pack: Dawn sears everything near your target, Moonfrost bursts through them at Dusk, and " ..
               "each shatter leaves burning ice." },
         { name = "The Frostfire Mage", mods = { "Blazing Dawn", "Midwinter", "Frostfire Eclipse" },
-          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Flamestrike each " ..
+          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Fireball each " ..
               "Dawn, and a hard Dusk." },
       },
     },
