@@ -6,8 +6,9 @@ The rune: Whirlwind sets a Steel Cyclone spinning at its target (8 sec; 2 at mos
 It drifts through the pack, from enemy to enemy, and every second cuts every enemy within 5 yards of it for 60% of
 the Hero's attack power as Physical damage (a rune strike: no miss, no crit, through armor, the Hero's Physical
 bonuses in it). Heroic Strike and Cleave whip the cyclones: each one's next cut deals 100% more (a cyclone holds 2
-whips). Whirlwind first pulls the cyclones already out to the Hero, each cutting at once. With the rune Whirlwind leads (its Rage kept back), and a Heroic Strike or Cleave that would whip is queued
-from 10 spare Rage (45 otherwise).
+whips). Whirlwind first pulls the cyclones already out to the Hero, each cutting at once. With the rune Whirlwind
+leads (its Rage kept back), and a Heroic Strike or Cleave that would whip is queued from 10 spare Rage (45
+otherwise).
 
 The Hero (level 60, Arms) and the kit as in crimson_tempo.py (55_CrimsonTempo.sim.py: the same warrior, the same
 rotation without the rune: Mortal Strike, Whirlwind, Slam, Overpower, Execute, Heroic Strike, Cleave, Rend; their
