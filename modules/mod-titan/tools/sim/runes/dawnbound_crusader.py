@@ -3,7 +3,9 @@ battle healer's. Code: src/runes.cpp DawnTouch, DawnEcho (every Doctrine heals a
 (Judgment echoes), DawnTick; constants after the DawnModifier enum. The echo is bigger (DAWN_POWER) and also strikes
 the mark (DAWN_STRIKE); Judgment sends an echo too; Dawn Vow is off the global cooldown as its tooltip says, so
 Passing the Torch re-vows every 6 sec; Frostfire Dawn gives way to Dawnfire (the strike 50% more, healing for what
-that dealt); Crusader's Flame keeps Flame Shock on the mark. The stored shares are the tooltip's; rune power triples
+that dealt). The own-kit pass: Aegis, Sunfire, Reaffirmation, Lasting Dawn and Searing Vow (the first ability on an
+unmarked enemy) replace Earthen Oath, Crusader's Flame, Chain of Grace, Renewed Oath and Searing Vow (Lava Lash).
+The stored shares are the tooltip's; rune power triples
 the heals and doubles the strikes. Its damage is reported beside its healing (dps in the results). Heals name their
 ally for the effective-healing cap.
 
@@ -33,10 +35,11 @@ Approximations:
 - Sacred Ground: the tank (the vow) stands in it; it ticks 1 sec after it is laid, ends 4 sec after.
 - Passing the Torch: re-vowing an ally every 6 sec only for its 30% costs a global cooldown worth less than Chain
   Heal's, so the vow is sworn once: one heal.
-- Searing Vow: Lava Lash (any weapon: hero_resources.cpp drops its off-hand requirement) on the mark sends an
-  echo too; cast as Crusader Strike is, only when the echo is ready and Crusader Strike is cooling (its 100% weapon
-  damage as Fire the only other thing it brings). Frostfire Dawn (Frostbolt: strikes only) does nothing for a
-  healer; Retribution and Crusader's Flame turn the echo into a strike (damage, not healing).
+- Searing Vow: the one mark's enemy is unmarked when Judgement lands after the mark ran out; that Judgement echoes
+  past the 3 sec (6 sec apart). Retribution and Sunfire turn the echo toward a strike (damage, not healing).
+- Reaffirmation: Dawn Vow (off the global cooldown) sworn again on the tank whenever its 6 sec cooldown is ready.
+- Lasting Dawn: every echo that strikes the mark adds 2 sec to it (6 sec a mark), so Judgement comes later.
+- Sunfire's burn: 6 ticks a second, renewed (not stacked) by each strike.
 - Earth Shield's heal: once every 3 sec on the tank, 6 charges. Absorbs count whole; raw healing.
 
 On Dixecups (1797 Holy spell damage, 1028 attack power: the power is 1797) the echoes are 67% of the Healer's
@@ -51,9 +54,9 @@ import data as D
 RUNE, NAME, ROLE = 29, 'Dawnbound Crusader', 'heal'
 PROFILE = os.environ.get('TITAN_SIM_DAWN_PROFILE', 'healer')
 SLOTS = [
-    ['Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"],
-    ['Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Chain of Grace'],
-    ['Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Renewed Oath', 'Searing Vow'],
+    ['Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'],
+    ['Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'],
+    ['Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow'],
 ]
 
 _e = lambda k, v: float(os.environ.get(k, v))
@@ -66,8 +69,8 @@ RETRIBUTION_POWER, RETRIBUTION_HEAL = _e('DC_RETRI', '1.0'), _e('DC_RETRI_HEAL',
 COMMUNION_HEAL, COMMUNION_STRIKE = _e('DC_COMM_HEAL', '1.55'), _e('DC_COMM_STRIKE', '1.0')
 COMMUNION_LOW = _e('DC_COMM_LOW', '0.9')
 FLAME_HEAL = _e('DC_FLAME_HEAL', '1.05')
-EARTHEN_OATH_POWER, EARTHEN_OATH_WARD = _e('DC_OATH', '1.4'), _e('DC_WARD', '0.25')
-CRUSADERS_FLAME_POWER, CRUSADERS_FIRE_POWER = _e('DC_FLAME', '0.8'), _e('DC_FIRE', '0.5')
+AEGIS_POWER, AEGIS_WARD = _e('DC_AEGIS', '1.2'), _e('DC_WARD', '0.25')
+SUNFIRE_POWER, SUNFIRE_BURN, SUNFIRE_S = _e('DC_FLAME', '0.8'), _e('DC_FIRE', '0.5'), 6
 DAWNWAVE_SHARE, SUNBURST_SHARE = _e('DC_WAVE', '0.7'), _e('DC_SUN', '0.25')
 SACRED_POWER, SACRED_S = _e('DC_SACRED', '0.1'), 4.0
 DAWN_GRACE_SHARE, PILGRIMAGE_SHARE = 0.4, 0.4
@@ -76,7 +79,7 @@ DAWNFIRE_MORE = _e('DC_DAWNFIRE_MORE', '0.5')      # Dawnfire: the strike this m
 DAWNFIRE_SHARE = _e('DC_DAWNFIRE', '1.0')          # and heals the most injured near the vow for this much of it
 TORCH_EVERY = 6.0                                  # Passing the Torch: Dawn Vow's cooldown, off the global cooldown
 DAWNWAVE_TARGETS, SUNBURST_TARGETS = 1000, 2
-AFTERIMAGE_S, OATH_S, OATH_MOST_S, DAWN_CHARGE_S, OATH_EVERY = 6.0, 2.0, 6.0, 6.0, 6.0
+AFTERIMAGE_S, LASTING_S, LASTING_MOST_S, DAWN_CHARGE_S, SEARING_EVERY = 6.0, 2.0, 6.0, 6.0, 6.0
 
 ALLIES, TANK = 5, 0
 NEAR_VOW, DAWNWAVE_PATH = 3, 2
@@ -84,8 +87,7 @@ BEACON_OTHERS, PILGRIM_EVERY, ES_EVERY, RENEW_EVERY = 0.6, 10.0, 3.0, 5.0
 
 HOLY_SHOCK, HOLY_SHOCK_HEAL = D.rank_at(20473), D.rank_at(25914)
 HOLY_LIGHT, CHAIN_HEAL, EARTH_SHIELD, RENEW = D.rank_at(635), D.rank_at(1064), D.rank_at(974), D.rank_at(139)
-JUDGEMENT, CRUSADER_STRIKE, LAVA_LASH = 20271, 35395, 60103
-FLAME_SHOCK = D.rank_at(8050)
+JUDGEMENT, CRUSADER_STRIKE = 20271, 35395
 ES_CHARGES = D.row(EARTH_SHIELD)[36] or 6
 CHAIN_JUMP = D._float(D.row(CHAIN_HEAL)[D.E['DamageMultiplier']])
 CHAIN_TARGETS = D.row(CHAIN_HEAL)[D.E['ChainTarget']] or 3
@@ -107,8 +109,8 @@ def simulate(sim, picks):
     power = max(sim.p.spell_power, sim.p.attack_power / 2.0)
     st = sim.state
     st.update(vowed=False, mark_until=-1.0, echo_at=-99.0, communion_strike=False, afterimage=-1.0, grace=-1.0,
-              pilgrim=False, oath_at=-99.0, sacred_gen=0, es_charges=0, renew_turn=0,
-              renew={a: [-1.0, 0.0] for a in range(ALLIES)}, flame_until=-1.0)
+              pilgrim=False, sacred_gen=0, es_charges=0, renew_turn=0, mark_more=0.0, searing_at=-99.0,
+              sun_gen=0)
     strike_targets = sim.target.count
 
     def heal_beaconed(source, amount):
@@ -142,11 +144,11 @@ def simulate(sim, picks):
             striking = st['communion_strike']
             st['communion_strike'] = not striking
             heal_part, strike_part = (COMMUNION_LOW, COMMUNION_STRIKE) if striking else (COMMUNION_HEAL, DAWN_STRIKE)
-        elif pick(0, 'Earthen Oath') and st['es_charges'] > 0:
-            heal_part = EARTHEN_OATH_POWER
-            sim.shield('Radiant Ward', p * EARTHEN_OATH_WARD, rune=True)
-        elif pick(0, "Crusader's Flame"):
-            heal_part, strike_part = FLAME_HEAL, CRUSADERS_FLAME_POWER
+        elif pick(0, 'Aegis'):
+            heal_part = AEGIS_POWER
+            sim.shield('Radiant Ward', p * AEGIS_WARD, rune=True)
+        elif pick(0, 'Sunfire'):
+            heal_part, strike_part = FLAME_HEAL, SUNFIRE_POWER
         amount = p * heal_part
         heal = True
         size = NEAR_VOW
@@ -161,8 +163,17 @@ def simulate(sim, picks):
             for _ in range(n):
                 sim.hit('Dawn Echo (strike)', strike * (DAWNWAVE_SHARE if n > 1 else 1.0), 'holy', 'spell',
                         targets=1, rune=True)
-            if pick(0, "Crusader's Flame") and sim.t < st['flame_until']:
-                sim.hit('Dawn Echo (fire)', p * CRUSADERS_FIRE_POWER, 'fire', 'spell', targets=1, rune=True)
+            if pick(0, 'Sunfire'):                          # the mark burns, renewed by each strike
+                st['sun_gen'] += 1
+                gen, tick = st['sun_gen'], power * SUNFIRE_BURN / SUNFIRE_S
+                for i in range(1, SUNFIRE_S + 1):
+                    sim.at(float(i), lambda s, g=gen: g == st['sun_gen'] and s.hit(
+                        'Sunfire', tick, 'fire', 'dot', targets=1, rune=True))
+            if pick(2, 'Lasting Dawn'):
+                more_s = min(LASTING_S, LASTING_MOST_S - st['mark_more'])
+                if more_s > 0:
+                    st['mark_more'] += more_s
+                    st['mark_until'] += more_s
             if pick(1, 'Dawnfire'):
                 # the rework's Dawnfire: the strike deals DAWNFIRE_MORE more and heals for what it dealt
                 dealt = 0.0
@@ -192,21 +203,12 @@ def simulate(sim, picks):
             more(PILGRIMAGE_SHARE)
         if pick(1, 'Sacred Ground'):
             lay_sacred()
-        if pick(2, 'Renewed Oath') and sim.t - st['oath_at'] >= OATH_EVERY - 1e-9:
-            r = st['renew'][TANK]
-            if sim.t < r[0]:
-                st['oath_at'] = sim.t
-                more_s = min(OATH_S, OATH_MOST_S - r[1])
-                if more_s > 0:
-                    r[0] += more_s
-                    r[1] += more_s
-                    sim.heal('Renew (Renewed Oath)', st['renew_tick'] * more_s / 3.0, can_crit=False)
         if scale >= 1.0 and sim.t < st['afterimage']:
             st['afterimage'] = -1.0
             echo(STEADFAST_SHARE)
 
-    def send_echo():
-        if sim.t - st['echo_at'] >= DAWN_EVERY - 1e-9:
+    def send_echo(searing=False):
+        if searing or sim.t - st['echo_at'] >= DAWN_EVERY - 1e-9:
             st['echo_at'] = sim.t
             echo(1.0)
 
@@ -222,27 +224,19 @@ def simulate(sim, picks):
         if sim.t < st['mark_until']:
             send_echo()
 
-    def lava_lash(sim):
-        sim.hit('Lava Lash', sim.weapon() * D.effect(LAVA_LASH, 0) / 100.0, 'fire', 'melee')
-        if sim.t < st['mark_until']:                        # Searing Vow (DawnAbility)
-            send_echo()
-
     def judgement(sim):
+        searing = (pick(2, 'Searing Vow') and sim.t >= st['mark_until']
+                   and sim.t - st['searing_at'] >= SEARING_EVERY - 1e-9)
+        if searing:
+            st['searing_at'] = sim.t
         st['mark_until'] = sim.t + DAWN_MARK
+        st['mark_more'] = 0.0
         if rune and JUDGMENT_ECHO:
-            send_echo()
-
-    def flame_shock(sim):
-        r = FLAME_SHOCK
-        c = D.coefficient(r)
-        sim.hit('Flame Shock', D.effect(r, 0) + (c if c is not None else 0.0) * sim.p.spell_power, 'fire', 'spell')
-        cd = D.coefficient(r, 'dot') or 0.0
-        tick = D.effect(r, 1) + cd * sim.p.spell_power
-        for i in range(1, int(D.duration(r) / 3) + 1):
-            sim.at(3.0 * i, lambda s: s.hit('Flame Shock', tick, 'fire', 'dot'))
-        st['flame_until'] = sim.t + D.duration(r)
+            send_echo(searing)
 
     def vow(sim):
+        if st['vowed'] and pick(1, 'Reaffirmation'):       # sworn again on the vowed tank
+            st['grace'] = sim.t + DAWN_CHARGE_S
         st['vowed'] = True
         if pick(2, 'Passing the Torch'):
             sim.heal('Dawn Echo (Passing the Torch)', power * TORCH_POWER, rune=True, modifiers=False)
@@ -259,8 +253,6 @@ def simulate(sim, picks):
         ally = [TANK, 1, 2][st['renew_turn'] % 3]
         st['renew_turn'] += 1
         tick = D.effect(RENEW, 0) + coef(RENEW, 'dot') * sim.p.healing_power
-        st['renew_tick'] = tick
-        st['renew'][ally] = [sim.t + D.duration(RENEW), 0.0]
         for i in range(1, 6):
             sim.at(3.0 * i, lambda s: s.heal('Renew', tick, can_crit=False))
 
@@ -271,13 +263,10 @@ def simulate(sim, picks):
         primary = direct(sim, CHAIN_HEAL)
         for n in range(CHAIN_TARGETS):
             sim.heal('Chain Heal', primary * CHAIN_JUMP ** n)
-        if pick(1, 'Chain of Grace'):                       # on the vow (runes.cpp:4779)
-            st['grace'] = sim.t + DAWN_CHARGE_S
 
     def pilgrimage(sim):
         st['pilgrim'] = True
 
-    st['renew_tick'] = 0.0
     sim.every(ES_EVERY, es_tick)
     if pick(2, 'Shared Pilgrimage'):
         sim.every(PILGRIM_EVERY, pilgrimage)
@@ -286,7 +275,8 @@ def simulate(sim, picks):
         if not rune and not st['vowed']:
             st['vowed'] = True
             return lambda: sim.use('Beacon of Light', None)
-        if rune and (not st['vowed'] or (pick(2, 'Passing the Torch') and sim.ready('Dawn Vow'))):
+        if rune and (not st['vowed'] or ((pick(2, 'Passing the Torch') or pick(1, 'Reaffirmation'))
+                                         and sim.ready('Dawn Vow'))):
             vow(sim)                                        # off the global cooldown (90891: no GCD)
             sim.counts['Dawn Vow'] += 1
             sim.start_cooldown('Dawn Vow', TORCH_EVERY)
@@ -295,15 +285,9 @@ def simulate(sim, picks):
         if rune:
             if sim.t + sim.gcd() >= st['mark_until'] and sim.ready('Judgement'):
                 return lambda: sim.use('Judgement', judgement, cooldown=D.cooldown(JUDGEMENT))
-            if pick(0, "Crusader's Flame") and sim.ready('Flame Shock') and sim.t >= st['flame_until'] - 1.0 \
-                    and sim.t < st['mark_until']:
-                return lambda: sim.use('Flame Shock', flame_shock, cooldown=D.cooldown(FLAME_SHOCK))
             if sim.ready('Crusader Strike') and sim.t < st['mark_until'] \
                     and sim.t - st['echo_at'] >= DAWN_EVERY - 1e-9:
                 return lambda: sim.use('Crusader Strike', crusader_strike, cooldown=D.cooldown(CRUSADER_STRIKE))
-            if pick(2, 'Searing Vow') and sim.ready('Lava Lash') and sim.t < st['mark_until'] \
-                    and sim.t - st['echo_at'] >= DAWN_EVERY - 1e-9:
-                return lambda: sim.use('Lava Lash', lava_lash, cooldown=D.cooldown(LAVA_LASH))
         if st['es_charges'] <= 0 and sim.ready('Earth Shield'):
             return lambda: sim.use('Earth Shield', earth_shield, cooldown=ES_EVERY)
         if sim.ready('Renew'):

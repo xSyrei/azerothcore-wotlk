@@ -4,8 +4,8 @@ Moonfrost), SunMore (Dawn's and Dusk's 25%), SunTick (the cycle); spell_titan_ru
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
 
-The kit: Fireball (25306), Frostbolt (25304), Fire Blast (10199), Ice Lance (30455); Flamestrike, Blizzard and
-Frostfire Bolt when an option needs them. Without the rune: Fireball.
+The kit: Fireball (25306), Frostbolt (25304), Fire Blast (10199), Ice Lance (30455); Frostfire Bolt when an option
+needs it. Without the rune: Fireball.
 
 The rune (its hits rune strikes):
 - A sun rides over the Hero: it rises with their first Fire or Frost spell (which shatters it), then turns between
@@ -26,7 +26,7 @@ starts); the player's plan by trial: which half they keep (Dawn, Dusk, or each i
 """
 
 import data as D
-from runes._batch_d_caster import best_of, core, flamestrike, power, rune
+from runes._batch_d_caster import best_of, core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 31, 'Shattered Sun', 'damage', 'healer'
 SLOTS = [
@@ -41,11 +41,11 @@ SEAR_SHARE, MOONFROST_SHARE, SHATTER_POWER = 0.15, 0.3, 0.45
 PUSH_S, PUSHES_MOST = 3.0, 1
 # ---- the options ---------------------------------------------------------------------------------------------
 KINDLING_STEP, KINDLING_MOST = 0.06, 5          # Kindling Dawn: each Fireball at Dawn the next 6% more (5 most)
-BLAZING_COUNT = 1                               # Blazing Dawn: an instant Flamestrike a Dawn
+BLAZING_COUNT = 1                               # Blazing Dawn: the Dawn's first Fireball instant
 WILDFIRE_SHARE = 0.18                           # Wildfire Dawn: Sear 18%
 MIDSUMMER_MORE, MIDWINTER_MORE = 1.35, 1.5      # Midsummer 35% more, Midwinter 50%
 DEEP_SHARE = 0.45                               # Deep Dusk: Moonfrost 45%
-HOWLING_MORE = 1.6                              # Howling Dusk: Blizzard 60% more at Dusk
+HOWLING_SHARE = 1.0                             # Howling Dusk: the Dusk's first Ice Lance hits the others in full
 SHATTERING_SHARE = 0.25                         # Shattering Dusk: Moonfrost bursts on the others for half
 LONG_ECLIPSE_S, LONG_SHATTERS, LONG_SECOND = 3.0, 2, 1.0   # Long Eclipse: 3 sec, two shatters
 BURNING_POWER, BURNING_S = 0.12, 4              # Burning Ice: a tick a second
@@ -54,8 +54,7 @@ ORBIT_SHARDS, ORBIT_POWER, ORBIT_S = 3, 0.4, 10.0
 FROSTFIRE_MORE, FROSTFIRE_SHATTER = 1.3, 1.5    # Frostfire Eclipse: 30% more; its shatter 50% more
 
 FIREBALL, FROSTBOLT, ICE_LANCE, FIRE_BLAST = D.rank_at(133), D.rank_at(116), D.rank_at(30455), D.rank_at(2136)
-FROSTFIRE, BLIZZARD = D.rank_at(44614), D.rank_at(10)
-BLIZZARD_TICK = D.row(BLIZZARD)[D.E['Trigger'] + 1]
+FROSTFIRE = D.rank_at(44614)
 FIRE, FROST, BOTH = 'fire', 'frost', 'frostfire'
 
 
@@ -77,7 +76,7 @@ def play(sim, picks, strategy):
     keep, push_plan = strategy if rune_on else ('dawn', 0)
     eclipse_s = LONG_ECLIPSE_S if pick(2, 'Long Eclipse') else ECLIPSE_S
     st.update(phase='down', ends=0.0, last='dusk', pushes=0, kindled=0, shattered=0, shatters=0, orbits=0,
-              orbit_until=0.0, blazing=0, burning_until=0.0)
+              orbit_until=0.0, blazing=0, howled=0, burning_until=0.0)
 
     # ---- the sun ------------------------------------------------------------------------------------------------
     def half_more(half):
@@ -92,7 +91,7 @@ def play(sim, picks, strategy):
             st['shattered'] = 0
         else:
             st['ends'] = sim.t + HALF_S
-            st['last'], st['pushes'], st['kindled'], st['blazing'] = phase, 0, 0, 0
+            st['last'], st['pushes'], st['kindled'], st['blazing'], st['howled'] = phase, 0, 0, 0, 0
 
     def advance():
         while st['phase'] != 'down' and sim.t >= st['ends'] - 1e-9:
@@ -196,44 +195,33 @@ def play(sim, picks, strategy):
                 if pick(0, 'Kindling Dawn') and st['phase'] == 'dawn':
                     st['kindled'] = min(KINDLING_MOST, st['kindled'] + 1)
             after_hit(school, dealt)
+            if spell == ICE_LANCE and rune_on and st['phase'] == 'dusk' and pick(1, 'Howling Dusk') \
+                    and not st['howled']:
+                st['howled'] = 1
+                if pack:
+                    rune(sim, 'Howling Dusk', dealt * HOWLING_SHARE, 'frost', targets=n - 1, can_crit=False)
             if spell in (FIRE_BLAST, ICE_LANCE):
                 push()
         return land
 
+    def blazing(at):
+        return pick(0, 'Blazing Dawn') and phase_at(at) == 'dawn' and st['blazing'] < BLAZING_COUNT
+
     def fireball_cast(at):
         cast = D.cast_time(FIREBALL)
+        if blazing(at):
+            return 0.0
         return cast * HALF_QUICK if rune_on and phase_at(at) == 'dawn' else cast
 
     def frostbolt_cast(at):
         cast = D.cast_time(FROSTBOLT)
         return cast * HALF_QUICK if rune_on and phase_at(at) == 'dusk' else cast
 
-    def flamestrike_now(sim):
-        cast_done(FIRE)
-        more = more_for(FIRE)
-        flamestrike(sim, n) if more == 1.0 else _flamestrike_more(sim, more)
-
-    def _flamestrike_more(sim, more):
-        fs = D.rank_at(2120)
-        core(sim, 'Flamestrike', power(sim, D.effect(fs, 0), D.coefficient(fs)) * 1.15 * more, 'fire', targets=n)
-        per_tick = power(sim, D.effect(fs, 1), D.coefficient(fs, 'dot') or 0.0) * 1.15 * more
-        period = D.amplitude(fs, 1) / 1000.0
-        for i in range(1, int(round(D.duration(fs) / period)) + 1):
-            sim.at(period * i, lambda s: core(s, 'Flamestrike', per_tick * s.spell_land(), 'fire', targets=n,
-                                              kind='dot'))
-
-    def blizzard(sim):
-        cast_done(FROST)
-        tick = power(sim, D.effect(BLIZZARD_TICK, 0), D.coefficient(BLIZZARD_TICK))
-        ticks = int(round(D.duration(BLIZZARD) / (D.amplitude(BLIZZARD, 1) / 1000.0)))
-
-        def on_tick(s):
-            more = more_for(FROST) * (HOWLING_MORE if pick(1, 'Howling Dusk') and st['phase'] == 'dusk' else 1.0)
-            core(s, 'Blizzard', tick * more, 'frost', targets=n)
-        sim.channel('Blizzard', D.duration(BLIZZARD), ticks, on_tick)
-
     def use_fireball():
-        return lambda: sim.use('Fireball', bolt('Fireball', FIREBALL, 0, FIRE), cast=fireball_cast(sim.t))
+        cast = fireball_cast(sim.t)
+        if blazing(sim.t):
+            st['blazing'] += 1
+        return lambda: sim.use('Fireball', bolt('Fireball', FIREBALL, 0, FIRE), cast=cast)
 
     def use_frostbolt():
         return lambda: sim.use('Frostbolt', bolt('Frostbolt', FROSTBOLT, 1, FROST), cast=frostbolt_cast(sim.t))
@@ -269,11 +257,8 @@ def play(sim, picks, strategy):
                 return use_fire_blast()
             return use_ice_lance()
         left = st['ends'] - sim.t
-        if pick(0, 'Blazing Dawn') and phase == 'dawn' and st['blazing'] < BLAZING_COUNT and pack:
-            st['blazing'] += 1
-            return lambda: sim.use('Flamestrike', flamestrike_now)
-        if pick(1, 'Howling Dusk') and phase == 'dusk' and pack and left > 4.0:
-            return _blizzard_now()
+        if pick(1, 'Howling Dusk') and phase == 'dusk' and pack and not st['howled']:
+            return use_ice_lance()
         if st['pushes'] < push_plan and left > PUSH_S:
             if phase == 'dawn' and sim.ready('Fire Blast'):
                 return use_fire_blast()
@@ -288,10 +273,5 @@ def play(sim, picks, strategy):
         if frostfire and phase_at(sim.t + sim.hasted(D.cast_time(FROSTFIRE))) == phase:
             return use_frostfire()
         return use_fireball() if phase == 'dawn' else use_frostbolt()
-
-    def _blizzard_now():
-        def go():
-            blizzard(sim)
-        return go
 
     sim.run(rotation)

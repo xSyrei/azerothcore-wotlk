@@ -2,7 +2,7 @@
 TidalSurge, TideTick, TeachTide), spell_titan_rune_tidewell_totem and spell_titan_rune_totemic_recall; constants
 after the TideModifier enum. Healing Stream Totem becomes the Tidewell Totem (20 sec cooldown, 15 sec up): it heals
 as the Hero's Healing Stream Totem does, and a share of every heal the Hero casts on an ally within 30 yards of it is
-stored as Tide (TIDE_SHARE, Healing Wave WAVE_SHARE, an Earth Shield charge ES_SHARE), overhealing too, up to
+stored as Tide (TIDE_SHARE, Healing Wave WAVE_SHARE; an Earth Shield charge like any heal), overhealing too, up to
 TIDE_MOST of spell power. As it fades or is planted again (or Totemic Recall takes it back) the Tidal Surge splits the
 Tide among the 6 most injured allies near it, the most injured healed most (shares n:n-1:...:1). The shares are the
 code's: rune power triples the surge (the card's numbers are three times these, as the Wellspring's). The healer's
@@ -16,16 +16,19 @@ standing the whole fight.
 
 Approximations:
 - Allies near the totem: NEAR of the heals land within 30 yards of it (Wandering Spring: all, the totem following
-  the Hero; the ally carrying Earth Shield with Earthen Tide: always).
+  the Hero). Wave Anchor: Healing Wave's own heals always count as near and store WAVE_ANCHOR_SHARE (the anchored
+  ally's other heals are not followed).
 - Overhealing (stored like any heal; Overflow at 50%; Breaking Wave's shield) is the effective view's: what a heal
   landed beyond its ally's missing health (engine.py's deficits; raw runs keep them too).
 - Earthliving: a fifth of the direct heals leave its heal over time (4 ticks, 3 sec apart) on their ally, rune or not.
-- Nature's Swiftness (Swift Tide): every 2 min an instant Healing Wave (stores three times as much). Tidal Force
-  (Tidal Force Spring): every 3 min, the next 3 heals store twice as much.
+- Nature's Swiftness: every 2 min an instant Healing Wave. Swift Tide: a Healing Wave's crit stores three times as
+  much, taken at its average (the profile's spell crit). Spring Tide: the totem's last 5 sec store twice as much.
+- Living Tide: the stream's own heals (every 2 sec on each ally) store LIVING_SHARE.
+- Lingering Swell: the 2 most injured the surge heals: 40% of their share again over 6 sec (6 ticks).
 - Tidal Recall: Totemic Recall (a global cooldown) 12 sec into each Tidewell: the surge 20% more and 10 sec off the
   cooldown, so the next is planted at once.
 - Cresting Surge reaches nobody more in a 5-ally group (6 already reach them all); Cleansing Spring, Spring of Plenty
-  and the Mana Tide share are mana and dispels (not scored).
+  and the surge's mana (from a Tide at least 75% full) are mana and dispels (not scored).
 - Undertow's damage is scored as damage (a healer's score ignores it).
 """
 
@@ -35,9 +38,9 @@ import data as D
 
 RUNE, NAME, ROLE, PROFILE = 87, 'Rising Tide', 'heal', 'healer'
 SLOTS = [
-    ['Deep Well', 'Overflow', 'Earthen Tide', 'Swift Tide', 'Living Tide'],
-    ['Cresting Surge', 'Breaking Wave', 'Undertow', 'Riptide Surge', 'Tidal Recall'],
-    ['Rooted Spring', 'Wandering Spring', 'Tidal Force Spring', 'Cleansing Spring', 'Spring of Plenty'],
+    ['Deep Well', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'],
+    ['Cresting Surge', 'Breaking Wave', 'Undertow', 'Lingering Swell', 'Tidal Recall'],
+    ['Rooted Spring', 'Wandering Spring', 'Spring Tide', 'Cleansing Spring', 'Spring of Plenty'],
 ]
 _e = lambda k, v: float(os.environ.get(k, v))
 
@@ -48,13 +51,14 @@ _e = lambda k, v: float(os.environ.get(k, v))
 SCALE = _e('TT_SCALE', '1.0')                 # every share at once (the tuning)
 TIDE_SHARE = 0.5 * SCALE                        # of every heal near the totem
 WAVE_SHARE = 1.0 * SCALE                        # Healing Wave's
-ES_SHARE, EARTHEN_SHARE = 2.0 * SCALE, 4.0 * SCALE
+WAVE_ANCHOR_SHARE = 1.5 * SCALE
 TIDE_MOST = _e('TT_MOST', '12.0')              # of spell power
 DEEP_WELL_MOST = TIDE_MOST * 1.5
-OVERFLOW_SHARE, SWIFT_MORE, LIVING_SHARE, TIDAL_FORCE_MORE = 1.0 * SCALE, 3.0, 1.0 * SCALE, 2.0
+OVERFLOW_SHARE, SWIFT_MORE, LIVING_SHARE, SPRING_TIDE_MORE, SPRING_TIDE_S = 1.0 * SCALE, 3.0, 1.0 * SCALE, 2.0, 5.0
+SWELL_SHARE, SWELL_TICKS, SWELL_ALLIES = 0.4, 6, 2
 UNDERTOW_SHARE, RECALL_MORE, RECALL_CUT = 0.3, 1.2, 10.0
 TIDEWELL_S, ROOTED_S, TIDEWELL_CD = 15.0, 20.0, 20.0
-SURGE_ALLIES, CRESTING_ALLIES, RIPTIDE_SURGE_ALLIES = 6, 8, 2
+SURGE_ALLIES, CRESTING_ALLIES = 6, 8
 SURGE_CUT = os.environ.get('TT_SURGE_CUT', '1') == '1'
 
 ALLIES, TANK = 5, 0
@@ -62,7 +66,7 @@ NEAR = _e('TT_NEAR', '0.9')
 FILLER = os.environ.get('TT_FILLER', 'both')
 ES_EVERY = 3.0
 EARTHLIVING_CHANCE, EARTHLIVING_TICKS, EARTHLIVING_EVERY = 0.2, 4, 3.0
-NS_EVERY, TF_EVERY, TF_HEALS = 120.0, 180.0, 3
+NS_EVERY = 120.0
 RECALL_AT = 12.0
 HST_EVERY = 2.0
 
@@ -91,8 +95,7 @@ def simulate(sim, picks):
     most = power * (DEEP_WELL_MOST if pick(0, 'Deep Well') else TIDE_MOST)
     lasts = ROOTED_S if pick(2, 'Rooted Spring') else TIDEWELL_S
     near = 1.0 if pick(2, 'Wandering Spring') else NEAR
-    st.update(tide=0.0, totem_until=-1.0, totem_gen=0, es_charges=0, swift=False, tf_heals=0, filler=0,
-              hst_on=not rune)
+    st.update(tide=0.0, totem_until=-1.0, totem_gen=0, es_charges=0, filler=0, hst_on=not rune)
 
     def standing():
         return sim.t < st['totem_until'] - 1e-9
@@ -112,10 +115,8 @@ def simulate(sim, picks):
             return
         over_share = max(share, OVERFLOW_SHARE) if pick(0, 'Overflow') else share
         more = (got - over) * share + over * over_share
-        if st['tf_heals'] > 0:
-            st['tf_heals'] -= 1
-            if pick(2, 'Tidal Force Spring'):
-                more *= TIDAL_FORCE_MORE
+        if pick(2, 'Spring Tide') and st['totem_until'] - sim.t <= SPRING_TIDE_S + 1e-9:
+            more *= SPRING_TIDE_MORE
         st['tide'] = min(most, st['tide'] + more * (1.0 if always else near))
 
     def hot(source, tick, ticks, every, ally, share):
@@ -124,8 +125,7 @@ def simulate(sim, picks):
 
     def earthliving(ally):
         tick = (D.effect(EARTHLIVING, 0) + coef(EARTHLIVING, 'dot') * power) * EARTHLIVING_CHANCE
-        hot('Earthliving', tick, EARTHLIVING_TICKS, EARTHLIVING_EVERY, ally,
-            LIVING_SHARE if pick(0, 'Living Tide') else TIDE_SHARE)
+        hot('Earthliving', tick, EARTHLIVING_TICKS, EARTHLIVING_EVERY, ally, TIDE_SHARE)
 
     def surge(recalled=False):
         """TidalSurge: the Tide to the most injured allies, the lowest most; then the totem is gone."""
@@ -151,13 +151,15 @@ def simulate(sim, picks):
             over = max(0.0, got - (sim.effective['Tidal Surge'] - before))
             if pick(1, 'Breaking Wave') and over > 0:
                 sim.shield('Breaking Wave', over / 3.0, rune=True)     # the overhealing as it landed
+            if pick(1, 'Lingering Swell') and i < SWELL_ALLIES:
+                tick = give * SWELL_SHARE / SWELL_TICKS
+                for k in range(1, SWELL_TICKS + 1):
+                    sim.at(float(k), lambda s, a=ally, t=tick: s.heal('Lingering Swell', t, rune=True,
+                                                                      modifiers=False, can_crit=False, ally=a))
         if pick(1, 'Undertow'):
             count = sim.target.count                       # split among the enemies near the totem
             sim.hit('Undertow', landed_all * UNDERTOW_SHARE / 2.0 / count, school='nature', targets=count,
                     rune=True, can_crit=False, landed=1.0)
-        if pick(1, 'Riptide Surge'):
-            for ally in order[:RIPTIDE_SURGE_ALLIES]:
-                riptide_on(ally, store=False)
 
     def plant(sim):
         if standing():
@@ -180,21 +182,23 @@ def simulate(sim, picks):
             return
         amount = D.effect(HST_TICK, 0) + coef(52042) * power
         for ally in range(ALLIES):
-            sim.heal('Healing Stream Totem', amount, can_crit=False, ally=ally)
+            if rune and pick(0, 'Living Tide'):                # Living Tide: the stream's own heals store
+                landed_heal('Healing Stream Totem', amount, ally=ally, can_crit=False, store=LIVING_SHARE)
+            else:
+                sim.heal('Healing Stream Totem', amount, can_crit=False, ally=ally)
 
     def es_tick(sim):
         if st['es_charges'] <= 0:
             return
         st['es_charges'] -= 1
-        share = EARTHEN_SHARE if pick(0, 'Earthen Tide') else ES_SHARE
         before = sim.effective['Earth Shield']
         got = sim.heal('Earth Shield', (D.effect(EARTH_SHIELD, 0) + coef(EARTH_SHIELD) * power)
                        * sim.p.healing_done, modifiers=False, ally=TANK)
         over = max(0.0, got - (sim.effective['Earth Shield'] - before))
-        fill(got, over, share, always=pick(0, 'Earthen Tide'))
+        fill(got, over, TIDE_SHARE)
 
-    def riptide_on(ally, store=True):
-        got = landed_heal('Riptide', direct(sim, RIPTIDE), ally=ally, store=TIDE_SHARE if store else None)
+    def riptide_on(ally):
+        got = landed_heal('Riptide', direct(sim, RIPTIDE), ally=ally, store=TIDE_SHARE)
         tick = D.effect(RIPTIDE, 1) + coef(RIPTIDE, 'dot') * power
         hot('Riptide', tick, 5, 3.0, ally, TIDE_SHARE)
         earthliving(ally)
@@ -211,24 +215,22 @@ def simulate(sim, picks):
             landed_heal('Chain Heal', primary * CHAIN_JUMP ** n, store=TIDE_SHARE)
 
     def healing_wave(sim):
-        share = WAVE_SHARE
-        if st['swift']:
-            st['swift'] = False
-            if pick(0, 'Swift Tide'):
-                share *= SWIFT_MORE
+        anchor = pick(0, 'Wave Anchor')
+        share = WAVE_ANCHOR_SHARE if anchor else WAVE_SHARE
+        if pick(0, 'Swift Tide'):                       # a crit stores three times as much (its average)
+            share *= 1.0 + sim.p.spell_crit * (SWIFT_MORE - 1.0)
         sim._bleed()
         ally = max(range(ALLIES), key=lambda a: sim.deficit[a])
-        landed_heal('Healing Wave', direct(sim, HEALING_WAVE), ally=ally, store=share)
+        before = sim.effective['Healing Wave']
+        got = sim.heal('Healing Wave', direct(sim, HEALING_WAVE), ally=ally)
+        fill(got, max(0.0, got - (sim.effective['Healing Wave'] - before)), share, always=anchor)
         earthliving(ally)
 
     def earth_shield(sim):
         st['es_charges'] = ES_CHARGES
 
     def natures_swiftness(sim):
-        st['swift'] = True
-
-    def tidal_force(sim):
-        st['tf_heals'] = TF_HEALS
+        pass
 
     sim.every(ES_EVERY, es_tick)
     sim.every(HST_EVERY, hst_tick)
@@ -238,8 +240,6 @@ def simulate(sim, picks):
             return lambda: sim.use('Earth Shield', earth_shield, cooldown=ES_EVERY)
         if rune and sim.ready('Tidewell Totem'):
             return lambda: sim.use('Tidewell Totem', plant, cooldown=TIDEWELL_CD, gcd=1.0)
-        if sim.ready('Tidal Force'):
-            return lambda: sim.use('Tidal Force', tidal_force, cooldown=TF_EVERY, gcd=0.0)
         if sim.ready('Riptide'):
             return lambda: sim.use('Riptide', riptide, cooldown=D.cooldown(RIPTIDE))
         if sim.ready("Nature's Swiftness"):

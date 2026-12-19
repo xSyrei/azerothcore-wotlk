@@ -331,8 +331,8 @@ BUILT = {
         'core': 'Consecration becomes the **Sanctified Paragon**: an **aura** you turn on and off that follows you, '
                 'costing **1% of your base mana** a second. Every second it deals Holy damage to each enemy within '
                 '**8 yards**: a second of your **Consecration** plus 15% of your power, **5% more** for each other '
-                'enemy in it. **Judgment**, **Crusader Strike**, **Holy Shock** and **Shield of Righteousness** used '
-                'in it give extra.',
+                'enemy in it. Turning it on **bursts** for 2 seconds of its damage (once every **15 sec**), and an '
+                'enemy that stays in it for **3 sec** takes **10% more** from it.',
         'slots': ['Presence', 'Manifestation', 'Covenant'],
         'asks': ['How the aura covers the ground', 'Whether it damages, heals or shields', 'What else it gives you'],
         'texts': [
@@ -340,9 +340,8 @@ BUILT = {
             'The aura shrinks to 4 yards, but as you move you leave holy footprints, 4 yards around, that last 2 sec '
             "and deal the aura's damage. An enemy is hit once a second, however many it stands in.",
             "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
-            'After you Charge, the aura reaches 4 yards farther for 4 sec and its next hit is 15% stronger. Once '
-            'every 12 sec.',
-            'Divine Shield while the aura is on makes its next 3 seconds cost no mana. Once every 60 sec.',
+            'Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec.',
+            'While the aura hits 3 or more enemies, it costs half as much mana each second.',
             'Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to 15% at '
             '5 stacks. The stacks fade 2 sec after it leaves the aura.',
             'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
@@ -350,36 +349,37 @@ BUILT = {
             'Protection: the aura no longer deals damage. Every 5 sec it shields the most injured party member in it '
             '(you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each second '
             'plus 48% of your spell power. One shield at a time.',
-            "Damage: Judgment's extra hit in the aura is a whole second of the aura's damage instead of half. The "
-            'aura keeps dealing damage.',
+            'Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double damage. '
+            'The aura keeps dealing damage.',
             'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
-            'for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. Your Flash Heal on the '
-            'most injured of them heals them again for 90% of its amount, once every 8 sec.',
-            "The aura's damage, and Judgment's extra hit, cause 50% more threat. Needs Sanctified Condemnation or "
-            'Radiant Judgment, which keep the aura dealing damage.',
+            'for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it who drops '
+            'below 35% health is healed at once for three seconds of that healing, once every 8 sec per ally.',
+            "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not attacking "
+            'you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.',
             'An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs Sanctified '
-            'Condemnation or Radiant Judgment, which keep the aura dealing damage.',
+            'Condemnation or Radiant Pulse, which keep the aura dealing damage.',
             'The aura costs 0.75% of your base mana a second instead of 1%.',
-            "When Holy Shock's heal spreads to a second ally in the aura, that ally is also shielded for 20% of that "
-            'second heal for 4 sec, once every 8 sec.',
-            "Shield of Righteousness's shield in the aura absorbs 12% of your maximum health instead of 9%.",
+            "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage for 4 "
+            'sec, once every 12 sec per ally.',
+            'Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 sec, once '
+            'every 15 sec.',
         ],
         'abilities': [
             'Radius',
             'Footsteps',
             'Standing still',
-            'Charge',
-            'Divine Shield',
+            'Rekindle',
+            'Mana',
             'Condemnation',
             'Healing',
             'Shields',
-            'Judgment',
-            'Flash Heal',
+            'Pulse',
+            'Mercy',
             'Threat',
             'Slow',
             'Mana',
-            'Holy Shock',
-            'Shield of Righteousness',
+            'Dawnward',
+            'Aegis',
         ],
         'icons': [
             'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
@@ -414,8 +414,8 @@ BUILT = {
             'Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 40% of its damage '
             'each, instead of one for 20%.',
             'Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2.',
-            'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly), plus 1 more for each Maelstrom Weapon '
-            'stack it uses up.',
+            'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits adds 1 '
+            'more.',
             'While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you every 2 sec '
             'for 30% of your power. It uses up no charges.',
             'Each charge you gain while your shield is already full strikes your target at once for 40% of your power '
@@ -440,7 +440,7 @@ BUILT = {
             '25%',
             '2 arcs',
             'Chain Lightning',
-            'Maelstrom',
+            'Crits',
             '6 charges',
             'Full',
             'Rod',
@@ -481,39 +481,38 @@ BUILT = {
             "Stormstep makes you dodge and parry your target's attacks 5% more often each instead of 3%.",
             'A blocked attack adds 22% of the blow to your Thunder instead of 13%.',
             'Thunder Clap first adds 2% of your maximum health to your Thunder, then releases it.',
-            "Each time an enemy's hit uses up one of your Lightning Shield orbs, you gain Thunder equal to 1% of your "
-            'maximum health, once every 3 sec.',
-            'While you stand in your own Consecration, attacks you dodge, parry or block add 30% more Thunder.',
+            'Each attack you fail to dodge, parry or block adds 5% of the blow to your Thunder, once every 2 sec.',
+            'While you stand in your Thunderfield, attacks you dodge, parry or block add 30% more Thunder.',
             "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%.",
             "Revenge's Thunder Ward is 15% larger.",
             'Enemies hit by a Thunder Strike attack 4% slower for 6 sec.',
-            "A Thunder Strike on an enemy with your Flame Shock also burns it for 40% of the strike's damage over 6 "
-            'sec.',
-            'A Thunder Strike on an enemy with your Frost Fever also deals 25% of your attack power as Frost damage '
-            'and slows its movement by 25% for 3 sec.',
+            "A Thunder Strike on an enemy standing in your Thunderfield also shocks it for 40% of the strike's damage "
+            'as Nature over 6 sec.',
+            'A Thunder Strike that releases Thunder worth 10% of your maximum health or more also deals 25% of your '
+            "attack power as Nature damage and slows its target's movement by 25% for 3 sec.",
             "Revenge's Thunder Strike deals 10% more and causes twice the threat, and its target deals you 3% less "
             'damage for 6 sec.',
             'Every Thunder Ward, from Revenge or Thunder Clap, absorbs 15% more.',
             "Enemies with your Thunder Clap's slow on them deal you 4% less physical damage.",
             "Revenge's Thunder Ward is 35% larger. Revenge also gives you 10 Rage, once every 8 sec.",
-            'When your Earth Shield heals you, you gain Thunder equal to 8% of the heal, once every 6 sec.',
+            'When a Thunder Ward breaks, you gain Thunder equal to 10% of the damage it absorbed, once every 6 sec.',
         ],
         'abilities': [
             'Dodge, parry',
             'Block',
             'Thunder Clap',
-            'Lightning Shield',
-            'Consecration',
+            'Hits taken',
+            'Thunderfield',
             'Thunder Clap',
             'Revenge',
             'Slow',
-            'Flame Shock',
-            'Icy Touch',
+            'Thunderfield',
+            'Big release',
             'Revenge',
             'Ward',
             'Thunder Clap',
             'Revenge',
-            'Earth Shield',
+            'Ward breaks',
         ],
         'icons': [
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
@@ -546,40 +545,40 @@ BUILT = {
             'The Wellspring holds 30% more: up to 1170% of your spell power.',
             'The release reaches 18 yards instead of 12.5, and each ally it heals is also healed for 30% of your '
             'spell power over 6 sec.',
-            'Healing Wave on the bearer also heals the most injured ally within 10 yards of them for 75% of your '
-            'spell power, once every 8 sec.',
-            "Your Renew's healing on the bearer fills the Wellspring three times as much (540% of each heal).",
+            'Riptide on the bearer while the Wellspring is over half full also heals the most injured ally within '
+            '10 yards of them for 75% of your spell power, once every 8 sec.',
+            "Your Riptide's healing over time on the bearer fills the Wellspring three times as much (540% of each "
+            'tick).',
             'The release heals 40% more on an ally below half health and 10% more on anyone else.',
             'The release heals 30% more in total, but no single ally gets more than half of it.',
             'The first ally the release reaches is healed 30% more.',
             'When a heal would overfill the Wellspring, 70% of what does not fit heals the most injured ally within '
             '12.5 yards of the bearer at once.',
-            'Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally, for 25% of '
-            'the release.',
+            'A release made while the Wellspring is at least 75% full also heals one more ally, for 25% of the '
+            'release.',
             'Each ally the release heals is also shielded for 25% of that heal for 4 sec.',
             'The release reaches 20 yards instead of 12.5 and heals 20% more.',
             'Each ally the release heals is healed for 25% of that heal again over 4 sec.',
-            'The first two Chain Heals you cast on your Soothing Mist target while channelling it go off at once '
-            'without breaking the channel. Soothing Mist on the bearer fills the Wellspring like any heal.',
-            'An ally the release heals who has your Power Word: Shield is also shielded for 30% of that heal for 4 '
-            'sec.',
+            'A release that leaves the Wellspring below 10% full makes your next Chain Heal within 6 sec cast 50% '
+            'faster.',
+            'An ally the release heals to full health is shielded for 40% of the overhealing for 4 sec.',
         ],
         'abilities': [
             'Every 6 sec',
             '30% more',
             '18 yards',
-            'Riptide',
-            'Renew',
+            'Half full',
+            'Riptide ticks',
             'Low health',
             'Split',
             'First ally',
             'Overflow',
-            'Holy Shock',
+            '75% full',
             'Shield',
             '20 yards',
             'Over time',
-            'Soothing Mist',
-            'Power Word: Shield',
+            'Below 10%',
+            'Overhealing',
         ],
         'icons': [
             'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v10M7 12h10',
@@ -609,24 +608,24 @@ BUILT = {
         'texts': [
             'The Tide holds up to 5400% of your spell power.',
             'Overhealing near the totem is stored at 300%, whatever the heal.',
-            'Each Earth Shield charge that heals stores 1200% instead of 600%, and the ally carrying your Earth '
-            'Shield counts as near the totem wherever they are.',
-            "A Healing Wave cast with Nature's Swiftness stores three times as much.",
-            'Your Earthliving heals store 300% instead of 150%.',
+            'An ally you heal with Healing Wave counts as near the totem wherever they are for 10 sec, and your '
+            'Healing Waves on them store 450% instead of 300%.',
+            'A Healing Wave that crits stores three times as much.',
+            "The Tidewell Totem's own healing stores Tide too, at 300% of each heal.",
             'The Tidal Surge reaches up to 8 allies.',
             "The surge's overhealing on each ally becomes a shield for 8 sec.",
             '30% of what the surge heals is also dealt as Nature damage, split among the enemies within 10 yards '
             'of the totem.',
-            'The 2 most injured allies the surge heals also get your Riptide.',
+            'The 2 most injured allies the surge heals are healed for 40% as much again over 6 sec.',
             "A surge released by Totemic Recall heals 20% more and takes 10 sec off the Tidewell Totem's cooldown.",
             'The Tidewell Totem stands for 20 sec.',
             'The Tidewell Totem follows you, 4 yards behind.',
-            'While Tidal Force is on you, every heal stores twice as much.',
+            'For the last 5 sec before the Tidewell Totem fades, every heal near it stores twice as much.',
             'Each surge removes one poison and one disease from every ally it heals.',
             'Each surge restores 1% of your maximum mana for every ally it heals.',
         ],
-        'abilities': ['5400%', 'Overflow', 'Earth Shield', "Nature's Swiftness", 'Earthliving', '8 allies',
-                      'Shield', 'Undertow', 'Riptide', 'Totemic Recall', '20 sec', 'Follows', 'Tidal Force',
+        'abilities': ['5400%', 'Overflow', 'Anchor', 'Crits', 'Totem heals', '8 allies',
+                      'Shield', 'Undertow', 'Over time', 'Totemic Recall', '20 sec', 'Follows', 'Last 5 sec',
                       'Cleansing Totem', 'Water Shield'],
         'icons': [],
     },
@@ -642,39 +641,38 @@ BUILT = {
             'Each Wandering Mist heals the 2 most injured allies instead of 1, for 60% as much each (108% of your '
             'heal).',
             'Wandering Mist heals allies below half health for 60% more.',
-            'A Wandering Mist on an ally with your Renew makes that Renew last 2 sec longer (up to 6 sec more per '
-            'Renew), once every 3 sec.',
-            'A Wandering Mist on an ally with your Riptide also heals the most injured ally within 8 yards of them '
-            'for 150% of it, once every 6 sec.',
+            'A Wandering Mist on an ally with your Enveloping Mist makes that Enveloping Mist last 2 sec longer (up '
+            'to 6 sec more per Enveloping Mist), once every 3 sec.',
+            'Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for 150% of '
+            'it.',
             'Enveloping Mist cast on your Soothing Mist target also wraps the most injured ally within 20 yards of '
             'them in a Lesser Enveloping Mist that heals 90% as much over 6 sec. One at a time.',
             'Vivify cast on your Soothing Mist target while you channel heals 15% more.',
             'Soothing Mist heals 60% more on an ally who has your Enveloping Mist.',
-            'Holy Shock on your Soothing Mist target goes off at once without breaking the channel, and its Wandering '
-            'Mist heals twice as much.',
-            'Chain Heal on your Soothing Mist target goes off at once without breaking the channel, once every 8 sec.',
+            'Vivify cast on your Soothing Mist target makes its Wandering Mist heal twice as much, once every 6 sec.',
+            'Every fourth second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as much.',
             'Each Wandering Mist also heals its ally for 15% of it again over 4 sec.',
             'Starting Soothing Mist on a new ally within 1 sec of ending it on the last one leaves that last ally 4 '
             "more seconds of healing at three times Soothing Mist's rate, once every 12 sec.",
             'Every Wandering Mist also shields its ally for 15% of its healing for 4 sec.',
-            'A Wandering Mist on an ally with your Renew heals 60% more instead of 15%.',
+            'A Wandering Mist on an ally with your Enveloping Mist heals 60% more instead of 15%.',
             'A Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec.',
         ],
         'abilities': [
             '30 yards',
             '2 allies',
             'Below half',
-            'Renew',
-            'Riptide',
+            'Clinging',
+            'Every fifth',
             'Enveloping Mist',
             'Vivify',
             'Enveloping Mist',
-            'Holy Shock',
-            'Chain Heal',
+            'Surging Vivify',
+            'Every 4 sec',
             'Over time',
             'Rolling',
             'Shield',
-            'Renew',
+            'Enveloped',
             'Below half',
         ],
         'icons': [
@@ -705,23 +703,24 @@ BUILT = {
         'texts': [
             'Each Tiger Palm gives 2 Teachings instead of 1, and your Teachings stack up to 6 instead of 4.',
             'Tiger Palm also heals your most injured ally within 30 yards for 75% of your spell power.',
-            'Every Spinning Crane Kick spin that hits 3 or more enemies gives a Teaching, not just the first one.',
-            "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off Rising Sun Kick's cooldown.",
+            'Every third Tiger Palm in a row on the same enemy gives 1 more Teaching.',
+            'A Tiger Palm that crits gives 1 more Teaching and makes your next Gust of Mist heal 20% more.',
             'Rising Sun Kick also gives you 2 Teachings.',
             'Each Gust of Mist also heals your next most injured ally for 40% as much.',
             'A Gust of Mist on an ally below 35% health also shields them for 5% of their maximum health for 6 sec.',
             'A Gust of Mist on an ally without your Renewing Mist gives them one for 6 sec.',
-            'Allies your Essence Font touched in the last 8 sec take 50% more healing from your gusts.',
-            'While Chi-Ji is out, Blackout Kick counts 2 more Teachings.',
+            'A Gust of Mist on an ally your Rising Mist healed in the last 8 sec heals 40% more.',
+            'Each extra kick from a Teaching has a 25% chance to send a second Gust of Mist.',
             'Rising Mist makes your mists last 6 sec longer instead of 4.',
             'Rising Mist heals 5% more for each ally it reaches, up to 50% more.',
-            'Rising Sun Kick renews your Refreshing Jade Wind to its full length while it is up.',
-            "Each Rising Sun Kick takes 8 sec off Life Cocoon's cooldown.",
-            "Each Rising Sun Kick takes 6 sec off Revival's cooldown, and Revival is a Rising Mist too.",
+            'Each ally Rising Mist heals is healed again for 40% of it over 6 sec.',
+            'Rising Mist on an ally below 35% health also shields them for 100% of its heal for 6 sec, once every 20 '
+            'sec per ally.',
+            "Each extra kick from a Teaching takes 1 sec off Rising Sun Kick's cooldown.",
         ],
-        'abilities': ['Six', 'Palm', 'Spinning Crane Kick', 'Thunder Focus Tea', 'Vivify', 'Twin', 'Shield',
-                      'Renewing Mist', 'Essence Font', 'Invoke Chi-Ji', 'Deeper', 'Burst', 'Jade Wind',
-                      'Life Cocoon', 'Revival'],
+        'abilities': ['Six', 'Palm', 'Patient', 'Crit', 'Vivify', 'Twin', 'Shield',
+                      'Renewing Mist', 'Risen', 'Wings', 'Deeper', 'Burst', 'Echo',
+                      'Cocoon', 'Wheel'],
         'icons': [],
     },
     28: {
@@ -779,10 +778,10 @@ BUILT = {
             '420%.',
             'Echoes take turns: one heals for 465% of your power and strikes for 15%, the next heals for 270% and '
             'strikes for 100%.',
-            'While your Earth Shield is on your vowed ally, each echo also shields them for 75% of your power for 4 '
-            'sec. The heal stays at 420%.',
-            'The echo strikes your marked enemy for 80% of your power and heals for 315%. If your Flame Shock is on '
-            'that enemy, it also deals 50% of your power as Fire damage.',
+            'Each echo also shields your vowed ally for 75% of your power for 4 sec, and heals for 360% of your power '
+            'instead of 420%. Its strike stays at 15%.',
+            'The echo strikes your marked enemy for 80% of your power and heals for 315%. Each strike also burns the '
+            'marked enemy for 50% of your power as Fire damage over 6 sec.',
             'The echo runs in a line from your vowed ally to your marked enemy, healing up to 3 allies and striking '
             'every enemy along it for 70% each. A lone marked enemy takes the full strike.',
             'Each echo also heals up to 2 more allies near your vow for 25% of its heal each.',
@@ -790,32 +789,34 @@ BUILT = {
             'injured ally standing in it for 30% of your power.',
             "The echo's strike deals 50% more as an extra Dawnfire hit, and the most injured ally near your vow is "
             'healed for what that extra hit dealt.',
-            'Chain Heal on your vowed ally makes your next echo within 6 sec heal one more ally for 40% of its heal.',
+            'Casting Dawn Vow again on the ally already vowed makes your next echo within 6 sec heal one more ally for '
+            '40% of its heal.',
             'Holy Shock leaves an afterimage on your vowed ally for 6 sec: the next echo after it goes off a second '
             'time at 30% strength.',
             'Moving your Dawn Vow to a different ally heals them for 90% of your power.',
             'Once you or your vowed ally have moved 8 yards since the last echo, the next echo heals one more ally '
             'for 40% of its heal (the most injured again if no one else is hurt).',
-            'Every echo while your Renew is on your vowed ally makes that Renew last 2 sec longer (up to 6 sec more '
-            'per Renew).',
-            'Lava Lash on your marked enemy also sends an echo (still at most once every 3 sec).',
+            'Every echo that strikes your marked enemy makes its Dawn Mark last 2 sec longer (up to 6 sec more per '
+            'mark).',
+            'The first Judgment, Crusader Strike or Holy Shock on an enemy without your Dawn Mark sends an echo even '
+            'within the 3 sec limit, once every 6 sec.',
         ],
         'abilities': [
             'Heal',
             'Strike',
             'Both',
-            'Earth Shield',
-            'Flame Shock',
+            'Aegis',
+            'Sunfire',
             'Path',
             '2 more',
             'Ground',
             'Dawnfire',
-            'Chain Heal',
+            'Vow again',
             'Holy Shock',
             'Vow',
             '8 yards',
-            'Renew',
-            'Lava Lash',
+            'Longer mark',
+            'First strike',
         ],
         'icons': [
             'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z',
@@ -850,8 +851,8 @@ BUILT = {
             'Your acolytes stay where they were raised instead of following you, reach enemies 10 yards farther, and '
             'their Hollow Bolts deal 20% more damage.',
             'Your acolytes cast their Sermon all at once, and it deals 25% more damage.',
-            'Each acolyte casts its Sermon at a different enemy with your Shadow Word: Pain, your target first. '
-            'Acolytes left over cast at your target.',
+            'Each acolyte casts its Sermon at a different enemy carrying one of your damage over time effects, your '
+            'target first. Acolytes left over cast at your target.',
             'Instead of Mind Blast, each acolyte screams in a line through your target, hitting every enemy along it '
             "for 80% of the Sermon's damage.",
             "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 30% more damage.",
@@ -891,12 +892,13 @@ BUILT = {
         'asks': ['What Dawn gives', 'What Dusk gives', 'What the Eclipse brings'],
         'texts': [
             'Each Fireball you cast at Dawn makes your next Fireball that Dawn deal 6% more, up to 30%.',
-            'Your first Flamestrike each Dawn is instant.',
+            'Your first Fireball each Dawn is instant.',
             'Dawn sears harder and wider: 18% of the hit, to every enemy within 10 yards of the target.',
             'Dawn mends you for 1% of your maximum health every second.',
             'Your Fire spells deal 35% more at Dawn instead of 25%.',
             'Moonfrost strikes for 45% of the hit instead of 30%.',
-            'Blizzard deals 60% more at Dusk.',
+            'Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target for its '
+            'full damage.',
             'Moonfrost also bursts on every other enemy within 8 yards of its target for 25% of its damage.',
             'Dusk shields you for 10% of your maximum health for 8 sec as it begins.',
             'Your Frost spells deal 50% more at Dusk instead of 25%.',
@@ -911,12 +913,12 @@ BUILT = {
         ],
         'abilities': [
             'Kindle',
-            'Flamestrike',
+            'Fireball',
             'Wildfire',
             'Warmth',
             'Midsummer',
             'Deep Dusk',
-            'Blizzard',
+            'Ice Lance',
             'Shatter',
             'Ward',
             'Midwinter',

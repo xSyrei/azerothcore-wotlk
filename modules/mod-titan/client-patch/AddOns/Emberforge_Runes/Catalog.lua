@@ -7,8 +7,7 @@ EmberforgeRunesCatalog = {
       role = "Any (Consecration)",
       roles = { "DAMAGER", "HEALER", "TANK" },
       icon = "Ability_Rune_SanctifiedParagon",
-      keywords = "paladin holy consecration ground light aura judgment holy shock shield of righteousness charge " ..
-          "divine shield flash heal",
+      keywords = "paladin holy consecration ground light aura burst pulse threat shield heal",
       slots = { "Presence", "Manifestation", "Covenant" },
       builtFrom = "Consecration",
       spentWith = "Consecration (on and off)",
@@ -17,11 +16,10 @@ EmberforgeRunesCatalog = {
           "it on (paying its mana and cooldown), and again to turn it off for free. While on, it follows you and " ..
           "costs 1% of your base mana each second, ending if you run out. Every second it deals Holy damage to each " ..
           "enemy within 8 yards: one second of your Consecration's damage plus 15% of your power (your Holy spell " ..
-          "power, or half your attack power if higher), 5% more for each other enemy in it (20% more with 4). In " ..
-          "the aura, Judgment adds half a second of its damage, once every 6 sec; Crusader Strike doubles its next " ..
-          "hit on that enemy; Holy Shock healing an ally also heals the most injured ally within 8 yards of them " ..
-          "for 45% as much, once every 8 sec; Shield of Righteousness shields you for 9% of your maximum health for " ..
-          "4 sec, once every 8 sec.",
+          "power, or half your attack power if higher), 5% more for each other enemy in it (20% more with 4). " ..
+          "Turning the aura on bursts for 2 seconds of its damage on every enemy within 8 yards, at most once " ..
+          "every 15 sec (so toggling it off and on between attacks does nothing). An enemy that stays in the aura " ..
+          "for 3 sec in a row takes 10% more damage from it while it stays in.",
       loop = "Turn the aura on with Consecration, then choose whether it damages, heals or shields your group.",
       mods = {
         {
@@ -38,11 +36,10 @@ EmberforgeRunesCatalog = {
           name = "Seat of the Paragon",
           text = "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
         },
-        { name = "Consecrated Charge",
-          text = "After you Charge, the aura reaches 4 yards farther for 4 sec and its next hit is 15% stronger. " ..
-              "Once every 12 sec." },
-        { name = "Sanctuary March",
-          text = "Divine Shield while the aura is on makes its next 3 seconds cost no mana. Once every 60 sec." },
+        { name = "Rekindled Presence",
+          text = "Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec." },
+        { name = "Tithe of the Throng",
+          text = "While the aura hits 3 or more enemies, it costs half as much mana each second." },
         {
           name = "Sanctified Condemnation",
           text = "Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to " ..
@@ -59,32 +56,34 @@ EmberforgeRunesCatalog = {
               "in it (you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each " ..
               "second plus 48% of your spell power. One shield at a time.",
         },
-        { name = "Radiant Judgment",
-          text = "Damage: Judgment's extra hit in the aura is a whole second of the aura's damage instead of half. " ..
-              "The aura keeps dealing damage." },
-        { name = "Healing Light",
+        { name = "Radiant Pulse",
+          text = "Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double " ..
+              "damage. The aura keeps dealing damage." },
+        { name = "Paragon's Mercy",
           text = "Healing: the aura no longer deals damage. Every second it heals you and each injured party member " ..
-              "in it for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. Your Flash Heal " ..
-              "on the most injured of them heals them again for 90% of its amount, once every 8 sec." },
+              "in it for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it " ..
+              "who drops below 35% health is healed at once for three seconds of that healing, once every 8 sec " ..
+              "per ally." },
         {
           name = "Bastion of Faith",
-          text = "The aura's damage, and Judgment's extra hit, cause 50% more threat. Needs Sanctified Condemnation " ..
-              "or Radiant Judgment, which keep the aura dealing damage.",
+          text = "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not " ..
+              "attacking you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
         },
         {
           name = "Weight of the Unworthy",
           text = "An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs " ..
-              "Sanctified Condemnation or Radiant Judgment, which keep the aura dealing damage.",
+              "Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
         },
         {
           name = "Measured Devotion",
           text = "The aura costs 0.75% of your base mana a second instead of 1%.",
         },
         { name = "Dawnward",
-          text = "When Holy Shock's heal spreads to a second ally in the aura, that ally is also shielded for 20% " ..
-              "of that second heal for 4 sec, once every 8 sec." },
+          text = "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage " ..
+              "for 4 sec, once every 12 sec per ally." },
         { name = "Paragon's Aegis",
-          text = "Shield of Righteousness's shield in the aura absorbs 12% of your maximum health instead of 9%." },
+          text = "Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 " ..
+              "sec, once every 15 sec." },
       },
       builds = {
         {
@@ -139,8 +138,8 @@ EmberforgeRunesCatalog = {
         { name = "Supercharge",
           text = "Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2." },
         { name = "Maelstrom Conduit",
-          text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly), plus 1 more for each Maelstrom " ..
-              "Weapon stack it uses up." },
+          text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits " ..
+              "adds 1 more." },
         { name = "Static Field",
           text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
               "every 2 sec for 30% of your power. It uses up no charges." },
@@ -178,8 +177,8 @@ EmberforgeRunesCatalog = {
           text = "Fill the shield fast with Overload, hit harder while it is full, and get an instant bolt after " ..
               "each big release." },
         { name = "The Stormblade", mods = { "Maelstrom Conduit", "Storm Battery", "Chain Fulmination" },
-          text = "For melee shamans: Maelstrom Weapon and time in combat fill the shield, and Fulmination arcs to " ..
-              "more enemies." },
+          text = "For melee shamans: every Lightning Bolt and time in combat fill the shield, and Fulmination arcs " ..
+              "to more enemies." },
       },
     },
     { id = 24,
@@ -188,7 +187,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_EchoingThunder",
       keywords = "warrior protection thunder nature shield avoidance dodge parry block revenge thunder clap ward " ..
-          "thunderfield lightning shield consecration flame shock icy touch frost fever earth shield",
+          "thunderfield strike slow",
       slots = { "Charge", "Release", "Resonance" },
       builtFrom = "Attacks you dodge, parry or block",
       spentWith = "Revenge, Thunder Clap",
@@ -211,23 +210,23 @@ EmberforgeRunesCatalog = {
           text = "A blocked attack adds 22% of the blow to your Thunder instead of 13%." },
         { name = "Rolling Front",
           text = "Thunder Clap first adds 2% of your maximum health to your Thunder, then releases it." },
-        { name = "Stormheart",
-          text = "Each time an enemy's hit uses up one of your Lightning Shield orbs, you gain Thunder equal to 1% " ..
-              "of your maximum health, once every 3 sec." },
-        { name = "Consecrated Storm",
-          text = "While you stand in your own Consecration, attacks you dodge, parry or block add 30% more Thunder." },
+        { name = "Rumbling Heart",
+          text = "Each attack you fail to dodge, parry or block adds 5% of the blow to your Thunder, once every 2 " ..
+              "sec." },
+        { name = "Eye of the Storm",
+          text = "While you stand in your Thunderfield, attacks you dodge, parry or block add 30% more Thunder." },
         { name = "Reverberating Impact",
           text = "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%." },
         { name = "Focused Peal",
           text = "Revenge's Thunder Ward is 15% larger." },
         { name = "Deafening Peal",
           text = "Enemies hit by a Thunder Strike attack 4% slower for 6 sec." },
-        { name = "Flame Echo",
-          text = "A Thunder Strike on an enemy with your Flame Shock also burns it for 40% of the strike's damage " ..
-              "over 6 sec." },
-        { name = "Frost Echo",
-          text = "A Thunder Strike on an enemy with your Frost Fever also deals 25% of your attack power as Frost " ..
-              "damage and slows its movement by 25% for 3 sec." },
+        { name = "Grounding Echo",
+          text = "A Thunder Strike on an enemy standing in your Thunderfield also shocks it for 40% of the strike's " ..
+              "damage as Nature over 6 sec." },
+        { name = "Heavy Peal",
+          text = "A Thunder Strike that releases Thunder worth 10% of your maximum health or more also deals 25% of " ..
+              "your attack power as Nature damage and slows its target's movement by 25% for 3 sec." },
         { name = "Commanding Thunder",
           text = "Revenge's Thunder Strike deals 10% more and causes twice the threat, and its target deals you 3% " ..
               "less damage for 6 sec." },
@@ -237,8 +236,9 @@ EmberforgeRunesCatalog = {
           text = "Enemies with your Thunder Clap's slow on them deal you 4% less physical damage." },
         { name = "Revenge of the Storm",
           text = "Revenge's Thunder Ward is 35% larger. Revenge also gives you 10 Rage, once every 8 sec." },
-        { name = "Tidal Shield",
-          text = "When your Earth Shield heals you, you gain Thunder equal to 8% of the heal, once every 6 sec." },
+        { name = "Resounding Ward",
+          text = "When a Thunder Ward breaks, you gain Thunder equal to 10% of the damage it absorbed, once every 6 " ..
+              "sec." },
       },
       builds = {
         { name = "The Storm Wall", mods = { "Bulwark Thunder", "Reverberating Impact", "Sheltering Reverberation" },
@@ -280,11 +280,12 @@ EmberforgeRunesCatalog = {
         { name = "Widening Waters",
           text = "The release reaches 18 yards instead of 12.5, and each ally it heals is also healed for 30% of " ..
               "your spell power over 6 sec." },
-        { name = "Riptide Spring",
-          text = "Healing Wave on the bearer also heals the most injured ally within 10 yards of them for 75% of " ..
-              "your spell power, once every 8 sec." },
-        { name = "Renewing Spring",
-          text = "Your Renew's healing on the bearer fills the Wellspring three times as much (540% of each heal)." },
+        { name = "Bursting Spring",
+          text = "Riptide on the bearer while the Wellspring is over half full also heals the most injured ally " ..
+              "within 10 yards of them for 75% of your spell power, once every 8 sec." },
+        { name = "Undying Tide",
+          text = "Your Riptide's healing over time on the bearer fills the Wellspring three times as much (540% of " ..
+              "each tick)." },
         { name = "Deep Current",
           text = "The release heals 40% more on an ally below half health and 10% more on anyone else." },
         { name = "Split Tributary",
@@ -294,29 +295,28 @@ EmberforgeRunesCatalog = {
         { name = "Overflow",
           text = "When a heal would overfill the Wellspring, 70% of what does not fit heals the most injured ally " ..
               "within 12.5 yards of the bearer at once." },
-        { name = "Guided Current",
-          text = "Holy Shock healing the bearer makes the next release within 8 sec also heal one more ally, for " ..
-              "25% of the release." },
+        { name = "Brimming Current",
+          text = "A release made while the Wellspring is at least 75% full also heals one more ally, for 25% of " ..
+              "the release." },
         { name = "Tidal Shelter",
           text = "Each ally the release heals is also shielded for 25% of that heal for 4 sec." },
         { name = "Long Reach",
           text = "The release reaches 20 yards instead of 12.5 and heals 20% more." },
         { name = "Renewing Current",
           text = "Each ally the release heals is healed for 25% of that heal again over 4 sec." },
-        { name = "Jade Current",
-          text = "The first two Chain Heals you cast on your Soothing Mist target while channelling it go off at " ..
-              "once without breaking the channel. Soothing Mist on the bearer fills the Wellspring like any heal." },
-        { name = "Shielded Spring",
-          text = "An ally the release heals who has your Power Word: Shield is also shielded for 30% of that heal " ..
-              "for 4 sec." },
+        { name = "Ebb and Flow",
+          text = "A release that leaves the Wellspring below 10% full makes your next Chain Heal within 6 sec cast " ..
+              "50% faster." },
+        { name = "Spillway Shield",
+          text = "An ally the release heals to full health is shielded for 40% of the overhealing for 4 sec." },
       },
       builds = {
         { name = "The Deep Well", mods = { "Lasting Spring", "Deep Current", "Tidal Shelter" },
           text = "A bigger Wellspring that heals allies in danger harder and shields everyone it reaches." },
         { name = "The Wide River", mods = { "Widening Waters", "Split Tributary", "Renewing Current" },
           text = "The release reaches farther, spreads over more allies and keeps healing them over time." },
-        { name = "The Tidecaller", mods = { "Riptide Spring", "Overflow", "Long Reach" },
-          text = "Healing Wave and an overfilled Wellspring heal extra allies, and the release reaches 20 yards." },
+        { name = "The Tidecaller", mods = { "Bursting Spring", "Overflow", "Long Reach" },
+          text = "Riptide and an overfilled Wellspring heal extra allies, and the release reaches 20 yards." },
       },
     },
     { id = 87,
@@ -324,7 +324,7 @@ EmberforgeRunesCatalog = {
       role = "Healer (Healing Stream Totem, Healing Wave)",
       roles = { "HEALER" },
       icon = "Ability_Rune_RisingTide",
-      keywords = "shaman restoration water nature totem healing stream healing wave earth shield chain heal " ..
+      keywords = "shaman restoration water nature totem healing stream healing wave chain heal " ..
           "tidewell tide surge group",
       slots = { "Tide", "Surge", "Totem" },
       builtFrom = "Your heals on allies near your Tidewell Totem",
@@ -332,26 +332,25 @@ EmberforgeRunesCatalog = {
       resource = "The Tide, up to 3600% of your spell power",
       core = "Healing Stream Totem becomes the Tidewell Totem (20 sec cooldown). It stands for 15 sec and heals " ..
           "as your Healing Stream Totem does. 150% of every heal you cast on an ally within 30 yards of it is " ..
-          "stored as Tide, overhealing too: Healing Wave stores 300%, and each Earth Shield charge that heals " ..
-          "there stores 600%. Each Chain Heal jump near it counts as its own heal. The Tide holds up to 3600% of " ..
-          "your spell power, and the number on your Tidewell buff shows how full it is, in percent. When the " ..
-          "totem fades, or you plant a new one, the Tidal Surge splits the Tide among the 6 most injured allies " ..
-          "within 30 yards of it, the most injured getting the most. Totemic Recall takes it back and releases the " ..
-          "surge at once, at full strength. While Mana Tide Totem also stands, every ally the surge heals regains " ..
-          "2% of their mana.",
+          "stored as Tide, overhealing too: Healing Wave stores 300%. Each Chain Heal jump near it counts as its " ..
+          "own heal. The Tide holds up to 3600% of your spell power, and the number on your Tidewell buff shows " ..
+          "how full it is, in percent. When the totem fades, or you plant a new one, the Tidal Surge splits the " ..
+          "Tide among the 6 most injured allies within 30 yards of it, the most injured getting the most. Totemic " ..
+          "Recall takes it back and releases the surge at once, at full strength. A surge from a Tide at least 75% " ..
+          "full also restores 2% of their mana to every ally it heals.",
       loop = "Plant the Tidewell where the group stands, heal through it, then let the surge land as damage peaks.",
       mods = {
         { name = "Deep Well",
           text = "The Tide holds up to 5400% of your spell power." },
         { name = "Overflow",
           text = "Overhealing near the totem is stored at 300%, whatever the heal." },
-        { name = "Earthen Tide",
-          text = "Each Earth Shield charge that heals stores 1200% instead of 600%, and the ally carrying your " ..
-              "Earth Shield counts as near the totem wherever they are." },
+        { name = "Wave Anchor",
+          text = "An ally you heal with Healing Wave counts as near the totem wherever they are for 10 sec, and " ..
+              "your Healing Waves on them store 450% instead of 300%." },
         { name = "Swift Tide",
-          text = "A Healing Wave cast with Nature's Swiftness stores three times as much." },
+          text = "A Healing Wave that crits stores three times as much." },
         { name = "Living Tide",
-          text = "Your Earthliving heals store 300% instead of 150%." },
+          text = "The Tidewell Totem's own healing stores Tide too, at 300% of each heal." },
         { name = "Cresting Surge",
           text = "The Tidal Surge reaches up to 8 allies." },
         { name = "Breaking Wave",
@@ -359,8 +358,8 @@ EmberforgeRunesCatalog = {
         { name = "Undertow",
           text = "30% of what the surge heals is also dealt as Nature damage, split among the enemies within 10 " ..
               "yards of the totem." },
-        { name = "Riptide Surge",
-          text = "The 2 most injured allies the surge heals also get your Riptide." },
+        { name = "Lingering Swell",
+          text = "The 2 most injured allies the surge heals are healed for 40% as much again over 6 sec." },
         { name = "Tidal Recall",
           text = "A surge released by Totemic Recall heals 20% more and takes 10 sec off the Tidewell Totem's " ..
               "cooldown." },
@@ -368,8 +367,8 @@ EmberforgeRunesCatalog = {
           text = "The Tidewell Totem stands for 20 sec." },
         { name = "Wandering Spring",
           text = "The Tidewell Totem follows you, 4 yards behind." },
-        { name = "Tidal Force Spring",
-          text = "While Tidal Force is on you, every heal stores twice as much." },
+        { name = "Spring Tide",
+          text = "For the last 5 sec before the Tidewell Totem fades, every heal near it stores twice as much." },
         { name = "Cleansing Spring",
           text = "Each surge removes one poison and one disease from every ally it heals." },
         { name = "Spring of Plenty",
@@ -378,10 +377,10 @@ EmberforgeRunesCatalog = {
       builds = {
         { name = "The Reservoir", mods = { "Deep Well", "Cresting Surge", "Rooted Spring" },
           text = "Fill longer, hold more, flood the whole raid every 20 sec." },
-        { name = "The Earthwarden", mods = { "Earthen Tide", "Breaking Wave", "Wandering Spring" },
+        { name = "The Earthwarden", mods = { "Wave Anchor", "Breaking Wave", "Wandering Spring" },
           text = "Tank healing fills the well wherever you go; the surge shields the group." },
-        { name = "The Tidecaller", mods = { "Swift Tide", "Tidal Recall", "Tidal Force Spring" },
-          text = "Burst-fill on demand and recall the surge exactly when the damage lands." },
+        { name = "The Tidecaller", mods = { "Swift Tide", "Tidal Recall", "Spring Tide" },
+          text = "Fill it in a rush at the end and recall the surge exactly when the damage lands." },
       },
     },
     { id = 26,
@@ -389,7 +388,7 @@ EmberforgeRunesCatalog = {
       role = "Healer (Soothing Mist)",
       roles = { "HEALER" },
       icon = "Ability_Rune_WanderingMist",
-      keywords = "monk mistweaver mist nature heal soothing vivify enveloping renew riptide holy shock chain heal",
+      keywords = "monk mistweaver mist nature heal soothing vivify enveloping channel",
       slots = { "Mistflow", "Technique", "Approach" },
       builtFrom = "Your heals on your Soothing Mist target",
       spentWith = "Wandering Mist, Enveloping Mist and Vivify",
@@ -398,7 +397,7 @@ EmberforgeRunesCatalog = {
           "Mist heals your most injured other ally within 20 yards of them for 180% of that heal. That counts each " ..
           "second of Soothing Mist's own healing, and Vivify, Enveloping Mist or any other heal you cast on them. " ..
           "Vivify and Enveloping Mist cast on your Soothing Mist target go off at once, without breaking the " ..
-          "channel. A Wandering Mist that lands on an ally with your Renew heals 15% more.",
+          "channel. A Wandering Mist that lands on an ally with your Enveloping Mist heals 15% more.",
       loop = "Channel Soothing Mist on whoever needs it most and weave heals into it; the mist finds the next ally.",
       mods = {
         { name = "Flowing Currents",
@@ -409,12 +408,12 @@ EmberforgeRunesCatalog = {
               "your heal)." },
         { name = "Gathering Mists",
           text = "Wandering Mist heals allies below half health for 60% more." },
-        { name = "Renewing Mist",
-          text = "A Wandering Mist on an ally with your Renew makes that Renew last 2 sec longer (up to 6 sec more " ..
-              "per Renew), once every 3 sec." },
-        { name = "Tidal Mist",
-          text = "A Wandering Mist on an ally with your Riptide also heals the most injured ally within 8 yards of " ..
-              "them for 150% of it, once every 6 sec." },
+        { name = "Clinging Mist",
+          text = "A Wandering Mist on an ally with your Enveloping Mist makes that Enveloping Mist last 2 sec " ..
+              "longer (up to 6 sec more per Enveloping Mist), once every 3 sec." },
+        { name = "Rippling Mist",
+          text = "Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for " ..
+              "150% of it." },
         { name = "Comforting Veil",
           text = "Enveloping Mist cast on your Soothing Mist target also wraps the most injured ally within 20 " ..
               "yards of them in a Lesser Enveloping Mist that heals 90% as much over 6 sec. One at a time." },
@@ -422,12 +421,12 @@ EmberforgeRunesCatalog = {
           text = "Vivify cast on your Soothing Mist target while you channel heals 15% more." },
         { name = "Peaceful Focus",
           text = "Soothing Mist heals 60% more on an ally who has your Enveloping Mist." },
-        { name = "Holy Thread",
-          text = "Holy Shock on your Soothing Mist target goes off at once without breaking the channel, and its " ..
-              "Wandering Mist heals twice as much." },
-        { name = "Chain of Jade",
-          text = "Chain Heal on your Soothing Mist target goes off at once without breaking the channel, once every " ..
-              "8 sec." },
+        { name = "Surging Thread",
+          text = "Vivify cast on your Soothing Mist target makes its Wandering Mist heal twice as much, once every " ..
+              "6 sec." },
+        { name = "Deepening Channel",
+          text = "Every fourth second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as " ..
+              "much." },
         { name = "Lingering Mist",
           text = "Each Wandering Mist also heals its ally for 15% of it again over 4 sec." },
         { name = "Rolling Mist",
@@ -435,8 +434,8 @@ EmberforgeRunesCatalog = {
               "ally 4 more seconds of healing at three times Soothing Mist's rate, once every 12 sec." },
         { name = "Jade Shelter",
           text = "Every Wandering Mist also shields its ally for 15% of its healing for 4 sec." },
-        { name = "Renewing Breath",
-          text = "A Wandering Mist on an ally with your Renew heals 60% more instead of 15%." },
+        { name = "Enveloped Breath",
+          text = "A Wandering Mist on an ally with your Enveloping Mist heals 60% more instead of 15%." },
         { name = "Earthen Cocoon",
           text = "A Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec." },
       },
@@ -456,7 +455,7 @@ EmberforgeRunesCatalog = {
       roles = { "HEALER" },
       icon = "Ability_Rune_CranesTeachings",
       keywords = "monk mistweaver melee fistweaving tiger palm blackout kick rising sun kick gust mist renewing " ..
-          "enveloping thunder focus tea chi-ji crane heal",
+          "enveloping spinning crane kick spin crane heal",
       slots = { "Teachings", "Gust", "Rising Mist" },
       builtFrom = "Tiger Palm (a Teaching each)",
       spentWith = "Blackout Kick (a kick and a Gust of Mist each)",
@@ -467,11 +466,10 @@ EmberforgeRunesCatalog = {
           "most injured ally within 30 yards, healing them for 225% of your spell power, 20% more if they have " ..
           "your Renewing Mist. Rising Sun Kick becomes a Rising Mist: every ally within 40 yards with your " ..
           "Renewing Mist or Enveloping Mist is healed for 150% of your spell power, and each of those mists lasts " ..
-          "4 sec longer (up to twice its full length). Thunder Focus Tea makes your next Blackout Kick count as 4 " ..
-          "Teachings without spending yours, and its gusts heal 50% more. A Spinning Crane Kick spin that hits 3 " ..
-          "or more enemies gives a Teaching (once per Spinning Crane Kick). A gust on an ally whose Renewing Mist " ..
-          "has 3 sec or less left renews it for 6 sec. While Chi-Ji is out, every gust also heals a second injured " ..
-          "ally.",
+          "4 sec longer (up to twice its full length). A Blackout Kick that spends a full 4 Teachings makes its " ..
+          "gusts heal 30% more. Spinning Crane Kick becomes a Crane Spin: every spin heals each injured ally within " ..
+          "8 yards for 40% of your spell power, and a spin that hits 3 or more enemies gives a Teaching (once per " ..
+          "Spinning Crane Kick). A gust on an ally whose Renewing Mist has 3 sec or less left renews it for 6 sec.",
       loop = "Tiger Palm to learn, Blackout Kick to send the lessons out as healing gusts, and Rising Sun Kick to " ..
           "swell every Renewing Mist and Enveloping Mist you have laid.",
       mods = {
@@ -479,12 +477,10 @@ EmberforgeRunesCatalog = {
           text = "Each Tiger Palm gives 2 Teachings instead of 1, and your Teachings stack up to 6 instead of 4." },
         { name = "Palm of the Crane",
           text = "Tiger Palm also heals your most injured ally within 30 yards for 75% of your spell power." },
-        { name = "Whirling Lessons",
-          text = "Every Spinning Crane Kick spin that hits 3 or more enemies gives a Teaching, not just the first " ..
-              "one. Needs Spinning Crane Kick." },
-        { name = "Focused Study",
-          text = "Thunder Focus Tea also gives you 4 Teachings and takes 5 sec off Rising Sun Kick's cooldown. " ..
-              "Needs Thunder Focus Tea." },
+        { name = "Patient Lessons",
+          text = "Every third Tiger Palm in a row on the same enemy gives 1 more Teaching." },
+        { name = "Sharp Lesson",
+          text = "A Tiger Palm that crits gives 1 more Teaching and makes your next Gust of Mist heal 20% more." },
         { name = "Quickened Lesson",
           text = "Rising Sun Kick also gives you 2 Teachings." },
         { name = "Twin Gusts",
@@ -495,31 +491,30 @@ EmberforgeRunesCatalog = {
         { name = "Renewing Gust",
           text = "A Gust of Mist on an ally without your Renewing Mist gives them one for 6 sec. Needs Renewing " ..
               "Mist." },
-        { name = "Font Gust",
-          text = "Allies your Essence Font touched in the last 8 sec take 50% more healing from your gusts. Needs " ..
-              "Essence Font." },
+        { name = "Risen Gust",
+          text = "A Gust of Mist on an ally your Rising Mist healed in the last 8 sec heals 40% more." },
         { name = "Crane Wings",
-          text = "While Chi-Ji is out, Blackout Kick counts 2 more Teachings. Needs Invoke Chi-Ji." },
+          text = "Each extra kick from a Teaching has a 25% chance to send a second Gust of Mist." },
         { name = "Deep Rising",
           text = "Rising Mist makes your mists last 6 sec longer instead of 4." },
         { name = "Mist Burst",
           text = "Rising Mist heals 5% more for each ally it reaches, up to 50% more." },
-        { name = "Jade Rising",
-          text = "Rising Sun Kick renews your Refreshing Jade Wind to its full length while it is up. Needs " ..
-              "Refreshing Jade Wind." },
-        { name = "Woven Cocoon",
-          text = "Each Rising Sun Kick takes 8 sec off Life Cocoon's cooldown. Needs Life Cocoon." },
-        { name = "Echo of Revival",
-          text = "Each Rising Sun Kick takes 6 sec off Revival's cooldown, and Revival is a Rising Mist too. Needs " ..
-              "Revival." },
+        { name = "Rising Echo",
+          text = "Each ally Rising Mist heals is healed again for 40% of it over 6 sec." },
+        { name = "Cocooning Rise",
+          text = "Rising Mist on an ally below 35% health also shields them for 100% of its heal for 6 sec, once " ..
+              "every 20 sec per ally." },
+        { name = "Turning Wheel",
+          text = "Each extra kick from a Teaching takes 1 sec off Rising Sun Kick's cooldown." },
       },
       builds = {
         { name = "The Flurry", mods = { "Diligent Student", "Twin Gusts", "Mist Burst" },
           text = "Long kick chains, two gusts a kick: the raid healer." },
         { name = "The Weaver", mods = { "Palm of the Crane", "Renewing Gust", "Deep Rising" },
           text = "Kicks plant Renewing Mists and Rising Sun Kick keeps them all up." },
-        { name = "The Red Crane", mods = { "Focused Study", "Crane Wings", "Woven Cocoon" },
-          text = "Cooldown windows: Thunder Focus Tea and Chi-Ji turn every kick into a storm of gusts." },
+        { name = "The Red Crane", mods = { "Sharp Lesson", "Crane Wings", "Turning Wheel" },
+          text = "Every lesson a kick: crits teach more, and extra kicks send more gusts and bring Rising Sun " ..
+              "Kick back sooner." },
       },
     },
     { id = 28,
@@ -577,8 +572,8 @@ EmberforgeRunesCatalog = {
       role = "Healer or Melee DPS (Crusader Strike, Holy Shock)",
       roles = { "HEALER", "DAMAGER" },
       icon = "Ability_Rune_DawnboundCrusader",
-      keywords = "paladin retribution holy light crusader echo dawn vow beacon of light judgment mark echo earth " ..
-          "shield flame shock dawnfire chain heal renew lava lash battle healer",
+      keywords = "paladin retribution holy light crusader echo dawn vow beacon of light judgment mark echo aegis " ..
+          "sunfire dawnfire battle healer",
       slots = { "Doctrine", "Dawn", "Pilgrimage" },
       builtFrom = "Dawn Vow (Beacon of Light), Judgment",
       spentWith = "Judgment, Crusader Strike on your mark, Holy Shock",
@@ -602,12 +597,12 @@ EmberforgeRunesCatalog = {
         { name = "Communion",
           text = "Echoes take turns: one heals for 465% of your power and strikes for 15%, the next heals for 270% " ..
               "and strikes for 100%." },
-        { name = "Earthen Oath",
-          text = "While your Earth Shield is on your vowed ally, each echo also shields them for 75% of your power " ..
-              "for 4 sec. The heal stays at 420%." },
-        { name = "Crusader's Flame",
-          text = "The echo strikes your marked enemy for 80% of your power and heals for 315%. If your Flame Shock " ..
-              "is on that enemy, it also deals 50% of your power as Fire damage." },
+        { name = "Aegis",
+          text = "Each echo also shields your vowed ally for 75% of your power for 4 sec, and heals for 360% of " ..
+              "your power instead of 420%. Its strike stays at 15%." },
+        { name = "Sunfire",
+          text = "The echo strikes your marked enemy for 80% of your power and heals for 315%. Each strike also " ..
+              "burns the marked enemy for 50% of your power as Fire damage over 6 sec." },
         { name = "Dawnwave",
           text = "The echo runs in a line from your vowed ally to your marked enemy, healing up to 3 allies and " ..
               "striking every enemy along it for 70% each. A lone marked enemy takes the full strike." },
@@ -619,9 +614,9 @@ EmberforgeRunesCatalog = {
         { name = "Dawnfire",
           text = "The echo's strike deals 50% more as an extra Dawnfire hit, and the most injured ally near your " ..
               "vow is healed for what that extra hit dealt." },
-        { name = "Chain of Grace",
-          text = "Chain Heal on your vowed ally makes your next echo within 6 sec heal one more ally for 40% of its " ..
-              "heal." },
+        { name = "Reaffirmation",
+          text = "Casting Dawn Vow again on the ally already vowed makes your next echo within 6 sec heal one more " ..
+              "ally for 40% of its heal." },
         { name = "Steadfast",
           text = "Holy Shock leaves an afterimage on your vowed ally for 6 sec: the next echo after it goes off a " ..
               "second time at 30% strength." },
@@ -630,11 +625,12 @@ EmberforgeRunesCatalog = {
         { name = "Shared Pilgrimage",
           text = "Once you or your vowed ally have moved 8 yards since the last echo, the next echo heals one more " ..
               "ally for 40% of its heal (the most injured again if no one else is hurt)." },
-        { name = "Renewed Oath",
-          text = "Every echo while your Renew is on your vowed ally makes that Renew last 2 sec longer (up to 6 sec " ..
-              "more per Renew)." },
+        { name = "Lasting Dawn",
+          text = "Every echo that strikes your marked enemy makes its Dawn Mark last 2 sec longer (up to 6 sec " ..
+              "more per mark)." },
         { name = "Searing Vow",
-          text = "Lava Lash on your marked enemy also sends an echo (still at most once every 3 sec)." },
+          text = "The first Judgment, Crusader Strike or Holy Shock on an enemy without your Dawn Mark sends an " ..
+              "echo even within the 3 sec limit, once every 6 sec." },
       },
       builds = {
         { name = "The Merciful", mods = { "Mercy", "Sunburst", "Steadfast" },
@@ -682,8 +678,8 @@ EmberforgeRunesCatalog = {
         { name = "Unison",
           text = "Your acolytes cast their Sermon all at once, and it deals 25% more damage." },
         { name = "Dissonance",
-          text = "Each acolyte casts its Sermon at a different enemy with your Shadow Word: Pain, your target " ..
-              "first. Acolytes left over cast at your target." },
+          text = "Each acolyte casts its Sermon at a different enemy carrying one of your damage over time " ..
+              "effects, your target first. Acolytes left over cast at your target." },
         { name = "Accusation",
           text = "Instead of Mind Blast, each acolyte screams in a line through your target, hitting every enemy " ..
               "along it for 80% of the Sermon's damage." },
@@ -741,7 +737,7 @@ EmberforgeRunesCatalog = {
         { name = "Kindling Dawn",
           text = "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal 6% more, up to 30%." },
         { name = "Blazing Dawn",
-          text = "Your first Flamestrike each Dawn is instant." },
+          text = "Your first Fireball each Dawn is instant." },
         { name = "Wildfire Dawn",
           text = "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 yards of the target." },
         { name = "Warm Dawn",
@@ -751,7 +747,8 @@ EmberforgeRunesCatalog = {
         { name = "Deep Dusk",
           text = "Moonfrost strikes for 45% of the hit instead of 30%." },
         { name = "Howling Dusk",
-          text = "Blizzard deals 60% more at Dusk." },
+          text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
+              "for its full damage." },
         { name = "Shattering Dusk",
           text = "Moonfrost also bursts on every other enemy within 8 yards of its target for 25% of its damage." },
         { name = "Twilight Ward",
@@ -780,7 +777,7 @@ EmberforgeRunesCatalog = {
           text = "For a pack: Dawn sears everything near your target, Moonfrost bursts through them at Dusk, and " ..
               "each shatter leaves burning ice." },
         { name = "The Frostfire Mage", mods = { "Blazing Dawn", "Midwinter", "Frostfire Eclipse" },
-          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Flamestrike each " ..
+          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Fireball each " ..
               "Dawn, and a hard Dusk." },
       },
     },

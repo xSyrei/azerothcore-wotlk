@@ -2057,10 +2057,10 @@ EXTENDED_MODIFIERS = [
                                 'Earthen Communion'),
                                ('Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Thunderheart',
                                 'Runic Renewal')]),
-    (93050, PARAGON_ICON, [('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon', 'Consecrated Charge',
-                            'Sanctuary March'),
-                           ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon', 'Radiant Judgment',
-                            'Healing Light'),
+    (93050, PARAGON_ICON, [('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon', 'Rekindled Presence',
+                            'Tithe of the Throng'),
+                           ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon', 'Radiant Pulse',
+                            "Paragon's Mercy"),
                            ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
                             "Paragon's Aegis")]),
     (93100, COVENANT_ICON, [('Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Blood Pact', 'Earthen Pact'),
@@ -2068,24 +2068,25 @@ EXTENDED_MODIFIERS = [
                              'Frostbound Siphon'),
                             ('Guardian Manifest', "Legion's Rebuke", 'Frequent Petition', 'Judgment of the Void',
                              'Blood Intercession')]),
-    (93125, MIST_ICON, [('Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Renewing Mist', 'Tidal Mist'),
-                        ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Holy Thread', 'Chain of Jade'),
-                        ('Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath',
+    (93125, MIST_ICON, [('Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Clinging Mist', 'Rippling Mist'),
+                        ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Surging Thread',
+                         'Deepening Channel'),
+                        ('Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Enveloped Breath',
                          'Earthen Cocoon')]),
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Marked Alpha', 'Frostfang'),
                         ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Arcane Hunt', 'Storm Hunt'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion')]),
-    (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Riptide Spring',
-                                'Renewing Spring'),
+    (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Bursting Spring',
+                                'Undying Tide'),
                                ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow',
-                                'Guided Current'),
-                               ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Jade Current',
-                                'Shielded Spring')]),
-    (93200, THUNDER_ICON, [('Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Stormheart',
-                            'Consecrated Storm'),
-                           ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Flame Echo', 'Frost Echo'),
+                                'Brimming Current'),
+                               ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Ebb and Flow',
+                                'Spillway Shield')]),
+    (93200, THUNDER_ICON, [('Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Rumbling Heart',
+                            'Eye of the Storm'),
+                           ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Grounding Echo', 'Heavy Peal'),
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
-                            'Revenge of the Storm', 'Tidal Shield')]),
+                            'Revenge of the Storm', 'Resounding Ward')]),
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
@@ -2101,9 +2102,9 @@ EXTENDED_MODIFIERS = [
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
-    (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Earthen Oath', "Crusader's Flame"),
-                        ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Chain of Grace'),
-                        ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Renewed Oath', 'Searing Vow')]),
+    (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
+                        ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
+                        ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Spread', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
@@ -2288,10 +2289,10 @@ SPELLS += [
     absorb(93041, 'Consecrated Heart', 'Spell_Holy_InnerFire', DURATION_4S),
     heal(93042, 'Runic Renewal', 'Spell_Shadow_DeathCoil', 'The Worldheart renews you.'),
     # The Sanctified Paragon.
-    strike(93065, 'Sanctified Judgment', 'Spell_Holy_RighteousFury', HOLY, VISUAL_HOLY_SHOCK),
-    heal(93066, "Paragon's Mend", 'Spell_Holy_SearingLight', 'The aura mends you.'),
+    strike(93065, 'Sanctified Burst', 'Spell_Holy_RighteousFury', HOLY, VISUAL_HOLY_SHOCK),
+    heal(93066, "Paragon's Mercy", 'Spell_Holy_SearingLight', 'The aura mends you.'),
     absorb(93067, 'Dawnward', 'Spell_Holy_PowerWordShield', DURATION_4S),
-    absorb(93068, 'Righteous Ward', 'Ability_Paladin_ShieldofVengeance', DURATION_4S),
+    absorb(93068, "Paragon's Aegis", 'Ability_Paladin_ShieldofVengeance', DURATION_4S),
     # The Stormreaver (its redesign: 93091 and 93093, the abilities it teaches, below).
     buff(93090, 'Molten Charge', 'Ability_Warlock_MoltenCore', 'Your next Lava Lash deals 40% more damage.',
          DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}),
@@ -2311,7 +2312,7 @@ SPELLS += [
     harmful(93119, 'Hollowed', SIPHON_ICON, 'Damage dealt to the warlock reduced.', DURATION_15S,
             aura(AURA_DUMMY, 1, 0), SHADOW),
     # The Wandering Mist.
-    heal(93140, 'Tidal Mist', 'Spell_Nature_HealingWaveGreater', 'The tide carries the mist.'),
+    heal(93140, 'Rippling Mist', 'Spell_Nature_HealingWaveGreater', 'The mist ripples outward.'),
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
     periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
@@ -2326,17 +2327,18 @@ SPELLS += [
      'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 100}},
     heal(93191, 'Flowing Waters', 'Spell_Nature_HealingWaveGreater', 'The waters flow on.'),
     periodic_heal(93192, 'Widening Waters', 'Spell_Nature_Rejuvenation', 'Healing every second.', DURATION_6S),
-    heal(93193, 'Riptide Spring', 'Spell_Nature_HealingWaveGreater', 'The spring rises.'),
-    heal(93194, 'Jade Current', 'Ability_Monk_SoothingMists', 'The mist joins the current.'),
-    absorb(93195, 'Shielded Spring', 'Spell_Holy_PowerWordShield', DURATION_4S),
+    heal(93193, 'Bursting Spring', 'Spell_Nature_HealingWaveGreater', 'The spring rises.'),
+    family_mod(93194, 'Ebb and Flow', 'Spell_Nature_HealingWaveLesser', 'Your next Chain Heal casts 50% faster.',
+               DURATION_6S, SHAMAN_FAMILY, (0x100, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50),
+    absorb(93195, 'Spillway Shield', 'Spell_Frost_SummonWaterElemental', DURATION_4S),
     # Echoing Thunder.
     ground(93215, 'Thunderfield', 'Spell_Nature_ThunderClap', 'Thunderfield', DURATION_10S),
     # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo.
-    dot(93218, 'Flame Echo', 'Spell_Fire_FlameShock', FIRE, DURATION_6S, 'Fire damage every second.'),
-    strike(93219, 'Flame Echo', 'Spell_Fire_FlameShock', FIRE),
-    strike(93220, 'Frost Echo', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    harmful(93221, 'Frost Echo', 'Spell_DeathKnight_IceTouch', 'Movement speed reduced by 25%.', DURATION_3S,
-            aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
+    dot(93218, 'Grounding Echo', 'Spell_Nature_EarthShock', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(93219, 'Grounding Echo', 'Spell_Nature_EarthShock', NATURE),
+    strike(93220, 'Heavy Peal', 'Spell_Nature_ThunderClap', NATURE, VISUAL_THUNDER_HIT),
+    harmful(93221, 'Heavy Peal', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 25%.', DURATION_3S,
+            aura(AURA_MOD_DECREASE_SPEED, -25, 0), NATURE),
     # 93222 (Tidal Shield's absorb) went with the echo: Tidal Shield charges Thunder.
     # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it teaches, below).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
@@ -2368,8 +2370,8 @@ SPELLS += [
     strike(93266, 'Moonfrost', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
     strike(93267, 'Burning Ice', 'Spell_Fire_Incinerate', FROSTFIRE),
     strike(93268, 'Orbiting Shard', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE),
-    quickening(93269, 'Blazing Dawn', 'Spell_Fire_SelfDestruct', 'Your next Flamestrike is instant.',
-               DURATION_10S, FLAMESTRIKE_FLAG, 100, charges=1),
+    quickening(93269, 'Blazing Dawn', 'Spell_Fire_SelfDestruct', 'Your next Fireball is instant.',
+               DURATION_10S, FIREBALL_FLAG, 100, charges=1),
     absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),
     buff(93271, 'Kindling', 'Spell_Fire_Fireball02', 'Your Fireball deals 6% more for each application.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
@@ -2380,7 +2382,9 @@ SPELLS += [
     # The Dawnbound Crusader.
     harmful(93290, 'Dawn Mark', 'Spell_Holy_SearingLight', 'Marked by the dawn.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
-    strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),
+    strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),   # retired
+    harmful(96004, 'Sunfire', 'Spell_Fire_FlameShock', 'Fire damage every second.', DURATION_6S,
+            {**aura(AURA_PERIODIC_DAMAGE, 0, 0), 'Amplitude': 1000}, FIRE),
     strike(93292, 'Dawnfire', 'Spell_Holy_SearingLight', HOLY),
     {**shown(93293, 'Dawn Afterimage', 'Spell_Holy_SearingLight', 'Your next Dawn Echo goes off again.',
              DURATION_6S, key='DawnAfterimage'), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
@@ -3731,8 +3735,8 @@ BORROWED_VISUALS = {
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90865, 90926, 91178),  # Flash Heal: heals
     3239: (90733, 91308, 91322, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
-    3444: (91919,),  # Earth Shock: Nature hits
-    3445: (91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
+    3444: (91919, 93218),  # Earth Shock: Nature hits (Grounding Echo's shock)
+    3445: (91405, 91421, 91423, 91635),  # Flame Shock: Fire damage over time
     4599: (91182,),  # Death Wish: damage done
     5119: (91132, 91171, 91177, 93015),  # Hemorrhage: physical hits
     7660: (91321,),  # Stormstrike: Nature marks
@@ -3740,7 +3744,7 @@ BORROWED_VISUALS = {
     8629: (91735, 91739),  # Corruption: Shadow damage over time
     11956: (90735, 91502, 91540),  # Sacred Shield: defences
     # Chains of Ice: Frost marks, slows and damage over time
-    12328: (91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811, 93221),
+    12328: (91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811),
     12994: (93190,),  # Riptide: the Wellspring
     13635: (91172,),  # Arcane hits
 }
@@ -5166,13 +5170,13 @@ ICONS += [BASTION_ICON]
 # Its modifier markers (94751 + slot x 5 + choice), the Teachings (a stack each, 20 sec), the extra kicks (Blackout
 # Kick's look; the Hero's own Blackout Kick in a share, not the rune's output: rune_power.py HEROS_OWN), the gusts and
 # their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, Palm of the Crane,
-# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings) and Thunder Focus
-# Tea's lesson.
+# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings), the retired
+# Thunder Focus Tea lesson, the Crane Spin's heal (96001), Rising Echo (96002) and Cocooning Rise (96003).
 # The heals and the shield are the script's amounts; the tooltips' numbers are as they land (rune power x3).
 CRANES_ICON = 'Ability_Rune_CranesTeachings'
-CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Whirling Lessons', 'Focused Study', 'Quickened Lesson'),
-                   ('Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Font Gust', 'Crane Wings'),
-                   ('Deep Rising', 'Mist Burst', 'Jade Rising', 'Woven Cocoon', 'Echo of Revival')]
+CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Patient Lessons', 'Sharp Lesson', 'Quickened Lesson'),
+                   ('Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Risen Gust', 'Crane Wings'),
+                   ('Deep Rising', 'Mist Burst', 'Rising Echo', 'Cocooning Rise', 'Turning Wheel')]
 CRANE_GUST_SPEED = 20.0                             # Crane's Gust's (patch_monk.py 90312)
 CRANE_SPELLS = [buff(94751 + slot * 5 + choice, name, CRANES_ICON, '', DURATION_INFINITE,
                      {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -5209,15 +5213,19 @@ CRANE_SPELLS += [
     crane_heal(94771, 'Palm of the Crane', 'Ability_Monk_TigerPalm', 'A lesson that heals.'),
     absorb(94772, 'Sheltering Gust', CRANES_ICON, DURATION_6S),
     QUICKENED_LESSON,
-    buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea',
-         'Your next Blackout Kick counts as 4 Teachings without spending yours, and its Gusts of Mist heal 50% more.',
-         DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea', '', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),  # retired: nothing applies it
+    crane_heal(96001, 'Crane Spin', 'Ability_Monk_CraneKick', 'The spin heals those near.'),
+    periodic_heal(96002, 'Rising Echo', 'Ability_Monk_RisingSunKick', 'Healing over time.', DURATION_6S),
+    absorb(96003, 'Cocooning Rise', 'Ability_Monk_ChiCocoon', DURATION_6S),
 ]
 for _spell in CRANE_SPELLS:
     if _spell['id'] == 94750:                       # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
     if _spell['id'] == 94769:                       # the gust flies as Chi-Ji's does
         _spell['set'] = {**_spell['set'], 'Speed': CRANE_GUST_SPEED}
+    if _spell['id'] == 96002:                       # Rising Echo: Rejuvenation's look (a heal over time)
+        _spell['set'] = {**_spell['set'], 'SpellVisual': 32}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += CRANE_SPELLS
 BATCH2_PAINTINGS[94750] = CRANES_ICON
@@ -5235,9 +5243,9 @@ ICONS += [COILED_ICON, 'Ability_Hunter_Quickshot', 'Ability_Hunter_ChimeraShot2'
 # bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield, Undertow and
 # looks. Its icon: the user's painting of the rune; the button wears Healing Stream Totem's own.
 TIDE_ICON, TIDEWELL_ICON = 'Ability_Rune_RisingTide', 'INV_Spear_04'
-TIDE_MODIFIERS = [('Deep Well', 'Overflow', 'Earthen Tide', 'Swift Tide', 'Living Tide'),
-                  ('Cresting Surge', 'Breaking Wave', 'Undertow', 'Riptide Surge', 'Tidal Recall'),
-                  ('Rooted Spring', 'Wandering Spring', 'Tidal Force Spring', 'Cleansing Spring', 'Spring of Plenty')]
+TIDE_MODIFIERS = [('Deep Well', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'),
+                  ('Cresting Surge', 'Breaking Wave', 'Undertow', 'Lingering Swell', 'Tidal Recall'),
+                  ('Rooted Spring', 'Wandering Spring', 'Spring Tide', 'Cleansing Spring', 'Spring of Plenty')]
 SPELL_ATTR7_CAN_BE_MULTI_CAST = 0x20
 VISUAL_HEALING_STREAM, VISUAL_HEALING_STREAM_TOTEM = 366, 319
 VISUAL_WATER_NOVA, VISUAL_GEYSER = 11731, 7680
@@ -5246,8 +5254,8 @@ TIDE_SPELLS = [buff(94791 + slot * 5 + choice, name, TIDE_ICON, '', DURATION_INF
                for slot, names in enumerate(TIDE_MODIFIERS) for choice, name in enumerate(names)]
 TIDEWELL_TOTEM = action(94806, 'Tidewell Totem', TIDEWELL_ICON,
                         'Plant a Tidewell Totem for 15 sec. It heals as your Healing Stream Totem does, and 150% of '
-                        'every heal you cast on an ally within 30 yards of it is stored as Tide (Healing Wave 300%, an '
-                        'Earth Shield charge 600%), up to 3600% of your spell power. When it fades, or you plant '
+                        'every heal you cast on an ally within 30 yards of it is stored as Tide (Healing Wave '
+                        '300%), up to 3600% of your spell power. When it fades, or you plant '
                         'another, the Tidal Surge heals the 6 most injured allies within 30 yards of it for the Tide, '
                         'the most injured healed most.', 20000, visual=VISUAL_HEALING_STREAM_TOTEM)
 TIDEWELL_TOTEM['set'] = {**TIDEWELL_TOTEM['set'], 'ManaCost': 0, 'ManaCostPercentage': 3, 'SchoolMask': NATURE,
@@ -5279,10 +5287,13 @@ TIDE_SPELLS += [
     strike(94812, 'Undertow', TIDE_ICON, NATURE),
     look(94813, 'Tidal Surge', TIDE_ICON, 0),
     look(94814, 'Spring of Plenty', 'Ability_Shaman_WaterShield', 0),
+    periodic_heal(96000, 'Lingering Swell', TIDE_ICON, 'Healing over time.', DURATION_6S),
 ]
 for _spell in TIDE_SPELLS:
     if _spell['id'] == 94790:                       # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    if _spell['id'] == 96000:                       # Lingering Swell: Rejuvenation's look (a heal over time)
+        _spell['set'] = {**_spell['set'], 'SpellVisual': 32}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += TIDE_SPELLS
 BATCH2_PAINTINGS[94790] = TIDE_ICON

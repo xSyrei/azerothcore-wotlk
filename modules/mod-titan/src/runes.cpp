@@ -201,9 +201,9 @@ namespace
         // 90740-90748: its first 9 markers, retired (the Extended Options' block, 93050); 90740-90743 its ring since:
         // the storm wall and embers at a reach each (ParagonRing), hidden; 90744-90748 free.
         SPELL_PARAGON_RING_4            = 90740,    // Hallowed Footsteps
-        SPELL_PARAGON_RING_8            = 90741,    // the aura's own (Hallowed Footsteps and Consecrated Charge)
-        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity, or Consecrated Charge
-        SPELL_PARAGON_RING_16           = 90743,    // Boundless Sanctity and Consecrated Charge
+        SPELL_PARAGON_RING_8            = 90741,    // the aura's own (Hallowed Footsteps and Rekindled Presence)
+        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity, or Rekindled Presence
+        SPELL_PARAGON_RING_16           = 90743,    // Boundless Sanctity and Rekindled Presence
         SPELL_PARAGON_AWAKEN            = 90749,    // its look as it turns on (a shockwave and a flash)
 
         SPELL_RUNE_STORMBOUND_CONDUIT   = 90750,
@@ -239,10 +239,10 @@ namespace
         SPELL_THUNDERFIELD              = 93215,    // the field laid on the ground (its look)
         // 90772 (the field about the Hero), 93216 (Thunder Burst), 93217 (Stormheart's strike) and 93222 (Tidal
         // Shield's absorb) went with the echo.
-        SPELL_FLAME_ECHO                = 93218,    // its tick 93219
-        SPELL_FLAME_ECHO_TICK           = 93219,
-        SPELL_FROST_ECHO                = 93220,
-        SPELL_FROST_ECHO_SLOW           = 93221,
+        SPELL_GROUNDING_ECHO            = 93218,    // its tick 93219 (it was Flame Echo)
+        SPELL_GROUNDING_ECHO_TICK       = 93219,
+        SPELL_HEAVY_PEAL                = 93220,    // it was Frost Echo
+        SPELL_HEAVY_PEAL_SLOW           = 93221,
 
         SPELL_RUNE_WELLSPRING           = 90790,
         SPELL_WELLSPRING_HEAL           = 90792,    // the additional jump
@@ -253,15 +253,16 @@ namespace
         SPELL_WELLSPRING_MARK           = 93190,    // the Wellspring on the Hero's Riptide target
         SPELL_FLOWING_WATERS            = 93191,
         SPELL_WIDENING_WATERS           = 93192,
-        SPELL_RIPTIDE_SPRING            = 93193,
-        SPELL_SHIELDED_SPRING           = 93195,
+        SPELL_BURSTING_SPRING           = 93193,    // it was Riptide Spring's heal
+        SPELL_EBB_AND_FLOW              = 93194,    // the next Chain Heal 50% faster (it was Jade Current's heal)
+        SPELL_SPILLWAY_SHIELD           = 93195,    // it was Shielded Spring's absorb
         SPELL_RUNE_WANDERING_MIST       = 90810,
         SPELL_WANDERING_MIST            = 90811,
         SPELL_LESSER_ENVELOPING_MIST    = 90812,
         SPELL_ROLLING_MIST              = 90813,
         SPELL_JADE_SHELTER              = 90814,
         SPELL_MIST_MODIFIER_FIRST       = 93125,    // + slot * 5 + choice (90820-90828 retired)
-        SPELL_TIDAL_MIST                = 93140,
+        SPELL_RIPPLING_MIST             = 93140,    // it was Tidal Mist's heal
         SPELL_EARTHEN_COCOON            = 93142,
         SPELL_LINGERING_MIST            = 93143,    // the rework's: 15% of a Wandering Mist again over 4 sec
 
@@ -291,7 +292,8 @@ namespace
         SPELL_RADIANT_WARD              = 90900,
         SPELL_DAWN_MODIFIER_FIRST       = 93275,    // + slot * 5 + choice (90910-90918 retired)
         SPELL_DAWN_MARK                 = 93290,    // Judgment's mark
-        SPELL_CRUSADERS_FLAME           = 93291,
+        SPELL_CRUSADERS_FLAME           = 93291,    // retired (Crusader's Flame's Fire hit)
+        SPELL_SUNFIRE                   = 96004,    // Sunfire: the mark's burn, 6 sec
         SPELL_DAWNFIRE                  = 93292,    // Frostfire Dawn's id, its strike Holy now
         SPELL_DAWN_AFTERIMAGE           = 93293,    // Steadfast, on the vowed ally
         SPELL_BEACON_OF_LIGHT           = 53563,
@@ -318,12 +320,11 @@ namespace
         SPELL_MOONFROST                 = 93266,
         SPELL_BURNING_ICE_TICK          = 93267,
         SPELL_ORBITING_SHARD            = 93268,
-        SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Flamestrike instant
+        SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Fireball instant
         SPELL_TWILIGHT_WARD             = 93270,
         SPELL_KINDLING                  = 93271,    // Kindling Dawn's stacks
         SPELL_WARM_DAWN                 = 93272,
         SPELL_ORBITING_SHARDS           = 93273,    // their stacks
-        SPELL_BLIZZARD_TICK             = 42208,    // Blizzard's hits (first rank)
         SPELL_FROSTFIRE_BOLT            = 44614,    // first rank (a Hero's from 55)
 
         SPELL_RUNE_SPECTRAL_BLADE       = 90980,
@@ -526,10 +527,10 @@ namespace
         // The Extended Options continue at 93000 (91920 on is full): 25 ids a rune, Red Communion 93000 and the
         // Primal Worldwarden 93025 (tank_runes.cpp), the Sanctified Paragon 93050, the Stormreaver 93075.
         SPELL_PARAGON_MODIFIER_FIRST    = 93050,
-        SPELL_PARAGON_JUDGMENT          = 93065,    // Judgment in the aura: a share of its tick
-        SPELL_PARAGON_MEND              = 93066,    // Holy Shock's second heal, Healing Light's Flash Heal
+        SPELL_PARAGON_BURST             = 93065,    // the aura's burst as it turns on
+        SPELL_PARAGON_MEND              = 93066,    // Paragon's Mercy's heal at once
         SPELL_DAWNWARD                  = 93067,
-        SPELL_RIGHTEOUS_WARD            = 93068,    // Shield of Righteousness in the aura: the absorb
+        SPELL_PARAGONS_AEGIS            = 93068,    // Paragon's Aegis: the absorb
         SPELL_STORMREAVER_MODIFIER_FIRST = 93075,
         // Its redesign (93090 on; Storm Surge, Frozen Front, Stormhammer, Warstorm and Static Strike, retired, had
         // 93090-93095).
@@ -1335,27 +1336,30 @@ namespace
     // (Its Extended Options: slot x 5 + choice, the first three of each the ones it had.)
     enum ParagonModifier : uint8
     {
-        MOD_BOUNDLESS_SANCTITY, MOD_HALLOWED_FOOTSTEPS, MOD_SEAT_OF_THE_PARAGON, MOD_CONSECRATED_CHARGE,
-        MOD_SANCTUARY_MARCH,
-        MOD_SANCTIFIED_CONDEMNATION, MOD_MERCIFUL_GROUND, MOD_SHELTER_OF_THE_PARAGON, MOD_RADIANT_JUDGMENT,
-        MOD_HEALING_LIGHT,
+        MOD_BOUNDLESS_SANCTITY, MOD_HALLOWED_FOOTSTEPS, MOD_SEAT_OF_THE_PARAGON, MOD_REKINDLED_PRESENCE,
+        MOD_TITHE_OF_THE_THRONG,
+        MOD_SANCTIFIED_CONDEMNATION, MOD_MERCIFUL_GROUND, MOD_SHELTER_OF_THE_PARAGON, MOD_RADIANT_PULSE,
+        MOD_PARAGONS_MERCY,
         MOD_BASTION_OF_FAITH, MOD_WEIGHT_OF_THE_UNWORTHY, MOD_MEASURED_DEVOTION, MOD_DAWNWARD, MOD_PARAGONS_AEGIS,
     };
 
-    // The Sanctified Paragon's Extended Options. Its interactions: Judgment on an enemy in the aura, 50% of a tick
-    // more (6 sec apart; Radiant Judgment 100%); a Holy Shock heal on an injured ally in it, 15% of it to another
-    // within 8 yards (8 sec apart); Shield of Righteousness on an enemy in it, an absorb of 3% of maximum health for
-    // 4 sec (8 sec apart; Paragon's Aegis 4%). Consecrated Charge: after Charge, 4 yards more for 4 sec and the next
-    // tick 15% more (12 sec apart); Sanctuary March: Divine Shield, 3 ticks free (60 sec apart); Healing Light: the
-    // injured allies healed for 45% of a tick a second, a Flash Heal on them 30% more (8 sec apart); Dawnward: Holy
-    // Shock's second heal also shields for 20% of it (4 sec).
-    constexpr uint32 PARAGON_JUDGMENT_EVERY_MS = 6000, PARAGON_SHOCK_EVERY_MS = 8000, RIGHTEOUS_EVERY_MS = 8000;
-    constexpr uint32 CHARGE_EVERY_MS = 12000, PARAGON_CHARGE_MS = 4000, MARCH_EVERY_MS = 60000, LIGHT_EVERY_MS = 8000;
-    constexpr uint32 DAWNWARD_EVERY_MS = 8000;
-    constexpr uint8 MARCH_TICKS = 3;
-    constexpr float PARAGON_JUDGMENT = 0.5f, RADIANT_JUDGMENT = 1.0f, PARAGON_SHOCK_SHARE = 0.15f;
-    constexpr float PARAGON_SHOCK_RANGE = 8.0f, RIGHTEOUS_PCT = 3.0f, AEGIS_PCT = 4.0f, CHARGE_RADIUS = 4.0f;
-    constexpr float CHARGE_TICK = 1.15f, HEALING_LIGHT_SHARE = 0.75f, LIGHT_FLASH = 0.3f, DAWNWARD_SHARE = 0.2f;
+    // The Sanctified Paragon's Extended Options (the own-kit rework: every line plays on the aura itself). Turning
+    // the aura on bursts for two of its ticks on every enemy in it (15 sec apart, so toggling between attacks does
+    // nothing); an enemy in it 3 ticks in a row takes 10% more from it while it stays. Rekindled Presence: turning
+    // it on, 4 yards more and 15% more for 6 sec; Tithe of the Throng: half the upkeep while the last tick struck 3
+    // or more; Radiant Pulse: every fifth tick doubled; Paragon's Mercy: the injured healed for 75% of Merciful
+    // Ground's pulse, an ally in it below 35% healed for three of those at once (8 sec apart an ally); Bastion of
+    // Faith: 50% more threat, 100% on an enemy not attacking the Hero; Dawnward: a party member 4 ticks in it shielded
+    // for three of its ticks' damage (12 sec apart an ally); Paragon's Aegis: a tick striking 2 or more shields the
+    // Hero for 6% of maximum health (15 sec apart). Shields carry RUNE_SHIELD_POWER (3), damage RUNE_DAMAGE_POWER
+    // (2): a shield of three ticks' damage is two ticks here; 2% of maximum health reads 6%.
+    constexpr uint32 PARAGON_BURST_EVERY_MS = 15000, REKINDLED_MS = 6000, MERCY_EVERY_MS = 8000;
+    constexpr uint32 DAWNWARD_EVERY_MS = 12000, AEGIS_EVERY_MS = 15000;
+    constexpr uint8 PARAGON_DWELL_TICKS = 3, RADIANT_PULSE_EVERY = 5, DAWNWARD_STAY_TICKS = 4;
+    constexpr std::size_t TITHE_ENEMIES = 3, AEGIS_ENEMIES = 2;
+    constexpr float PARAGON_BURST = 2.0f, PARAGON_DWELL = 1.1f, REKINDLED_RADIUS = 4.0f, REKINDLED_OUTPUT = 1.15f;
+    constexpr float TITHE_UPKEEP = 0.5f, RADIANT_PULSE = 2.0f, MERCY_SHARE = 0.75f, MERCY_BELOW_PCT = 35.0f;
+    constexpr float MERCY_TICKS = 3.0f, BASTION_LOOSE_THREAT = 1.0f, DAWNWARD_TICKS = 2.0f, AEGIS_PCT = 2.0f;
 
     // The Stormbound Conduit's modifiers (its second redesign): slot (0 the Bolt, 1 the Shield, 2 the Release) x 5 +
     // choice; its picks reset (titan_runes_zz_extended_reset7.sql).
@@ -1380,7 +1384,7 @@ namespace
     // yards for 10% of power every 0.5 sec on its way, then bursting for 38% on its target and half that on the
     // others within 8 yards; 2 charges), Overload (25%: the bolt again at half, a charge more), Forked Conduit
     // (Lightning Bolt 20% more; 2 arcs, 40% each), Supercharge (Chain Lightning 1 more charge an enemy it hits),
-    // Maelstrom Conduit (Lightning Bolt 2 charges, and one for each Maelstrom Weapon stack it spends). The Shield:
+    // Maelstrom Conduit (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits). The Shield:
     // Static Field (6 charges or more: a zap at an enemy within 10 yards every 2 sec in combat, 30% of power,
     // nothing spent), Reflux (each charge gained past full released at once at the Hero's target, 40% of power),
     // Lightning Rod (Earth Shock or Storm Lance marks its target 6 sec: Lightning Bolts at it 1 charge more),
@@ -1399,7 +1403,7 @@ namespace
     constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000, STORM_BATTERY_MS = 3000;
     constexpr int32 LIGHTNING_ROD_MS = 6000, CONDUIT_AFTERSHOCK_MS = 6000;
     constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 1, MAELSTROM_CONDUIT_CHARGES = 2, LIGHTNING_ROD_CHARGES = 1;
-    constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5;
+    constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5, MAELSTROM_CONDUIT_CRIT_CHARGES = 1;
     // The runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
     constexpr std::size_t UNCAPPED = 1000;
     constexpr std::size_t FORKED_ARCS = UNCAPPED;
@@ -1412,10 +1416,10 @@ namespace
     // choice.
     enum ThunderModifier : uint8
     {
-        MOD_STORM_REFLEXES, MOD_BULWARK_THUNDER, MOD_ROLLING_FRONT, MOD_STORMHEART, MOD_CONSECRATED_STORM,
-        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DEAFENING_PEAL, MOD_FLAME_ECHO, MOD_FROST_ECHO,
+        MOD_STORM_REFLEXES, MOD_BULWARK_THUNDER, MOD_ROLLING_FRONT, MOD_RUMBLING_HEART, MOD_EYE_OF_THUNDERFIELD,
+        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DEAFENING_PEAL, MOD_GROUNDING_ECHO, MOD_HEAVY_PEAL,
         MOD_COMMANDING_THUNDER, MOD_SHELTERING_REVERBERATION, MOD_DEAFENING_IMPACT, MOD_REVENGE_OF_THE_STORM,
-        MOD_TIDAL_SHIELD,
+        MOD_RESOUNDING_WARD,
     };
 
     // Echoing Thunder's tuning: each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one
@@ -1432,33 +1436,35 @@ namespace
     constexpr std::size_t CLAP_TARGETS = UNCAPPED;
     constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
     // Its options: Storm Reflexes (Stormstep 5% each), Bulwark Thunder (a block 22%), Rolling Front (Thunder Clap
-    // charges 2% of maximum health before it releases), Stormheart (each Lightning Shield orb an enemy's hit takes:
-    // 1% of maximum health, 3 sec apart), Consecrated Storm (in their Consecration: 30% more); Reverberating Impact
-    // (Thunder Clap's strike 50% of the Thunder, up to 8), Focused Peal (Revenge's ward 15% larger), Deafening Peal
-    // (those a strike hits attack 4% slower for 6 sec), Flame Echo (their Flame Shock target: 40% of the strike over
-    // 6 sec), Frost Echo (their Frost Fever target: 25% of attack power as Frost, 25% slower for 3 sec); Commanding
-    // Thunder (Revenge's strike: twice the threat, 10% more, its target 3% less to the Hero for 6 sec), Sheltering
-    // Reverberation (the ward 15% more), Deafening Impact (their Thunder Clap's victims deal them 4% less physical
-    // damage), Revenge of the Storm (Revenge's ward 35% larger and 10 Rage, 8 sec apart), Tidal Shield (their Earth
-    // Shield healing them charges 8% of the heal, 6 sec apart).
+    // charges 2% of maximum health before it releases), Rumbling Heart (an attack that lands, neither dodged,
+    // parried nor blocked: 5% of its blow, 2 sec apart), Eye of the Storm (in their Thunderfield: 30% more);
+    // Reverberating Impact (Thunder Clap's strike 50% of the Thunder, up to 8), Focused Peal (Revenge's ward 15%
+    // larger), Deafening Peal (those a strike hits attack 4% slower for 6 sec), Grounding Echo (an enemy in their
+    // Thunderfield: 40% of the strike as Nature over 6 sec), Heavy Peal (a strike releasing 10% of maximum health or
+    // more: 25% of attack power as Nature, 25% slower for 3 sec); Commanding Thunder (Revenge's strike: twice the
+    // threat, 10% more, its target 3% less to the Hero for 6 sec), Sheltering Reverberation (the ward 15% more),
+    // Deafening Impact (their Thunder Clap's victims deal them 4% less physical damage), Revenge of the Storm
+    // (Revenge's ward 35% larger and 10 Rage, 8 sec apart), Resounding Ward (a Thunder Ward broken: 10% of what it
+    // absorbed back as Thunder, 6 sec apart).
     constexpr int32 REFLEXES_CHANCE = 500;
-    constexpr float BULWARK_BLOCKED = 0.22f, ROLLING_FRONT_PCT = 2.0f, STORMHEART_PCT = 1.0f, CONSECRATED_MORE = 1.3f;
+    constexpr float BULWARK_BLOCKED = 0.22f, ROLLING_FRONT_PCT = 2.0f, RUMBLING_SHARE = 0.05f, EYE_MORE = 1.3f;
     constexpr float REVERBERATING_SHARE = 0.5f, FOCUSED_WARD = 1.15f;
-    constexpr float FLAME_ECHO_SHARE = 0.4f, FROST_ECHO_AP = 0.25f, COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
+    constexpr float GROUNDING_ECHO_SHARE = 0.4f, HEAVY_PEAL_AP = 0.25f, HEAVY_PEAL_PCT = 10.0f;
+    constexpr float COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
     constexpr float COMMANDING_LESS_PCT = 3.0f, SHELTERING_WARD = 1.15f, DEAFENING_IMPACT_LESS_PCT = 4.0f;
-    constexpr float STORM_REVENGE_WARD = 1.35f, TIDAL_SHIELD_SHARE = 0.08f;
+    constexpr float STORM_REVENGE_WARD = 1.35f, RESOUNDING_SHARE = 0.1f;
     constexpr std::size_t REVERBERATING_TARGETS = UNCAPPED;
-    constexpr int32 DEAFENING_PEAL_MS = 6000, FLAME_ECHO_MS = 6000, FROST_ECHO_MS = 3000, COMMANDING_MS = 6000;
+    constexpr int32 DEAFENING_PEAL_MS = 6000, GROUNDING_MS = 6000, HEAVY_PEAL_MS = 3000, COMMANDING_MS = 6000;
     constexpr int32 STORM_REVENGE_RAGE = 100;       // Rage in tenths
-    constexpr uint32 STORMHEART_EVERY_MS = 3000, STORM_REVENGE_EVERY_MS = 8000, TIDAL_SHIELD_EVERY_MS = 6000;
+    constexpr uint32 RUMBLING_EVERY_MS = 2000, STORM_REVENGE_EVERY_MS = 8000, RESOUNDING_EVERY_MS = 6000;
 
     // The Wellspring's modifiers (its Extended Options, a redesign): slot (0 Spring, 1 Current, 2 Undertow) x 5 +
     // choice (the rework: Overflow took Tidal Surge's place).
     enum WellspringModifier : uint8
     {
-        MOD_FLOWING_WATERS, MOD_LASTING_SPRING, MOD_WIDENING_WATERS, MOD_RIPTIDE_SPRING, MOD_RENEWING_SPRING,
-        MOD_DEEP_CURRENT, MOD_SPLIT_TRIBUTARY, MOD_CONCENTRATED_CURRENT, MOD_WELL_OVERFLOW, MOD_GUIDED_CURRENT,
-        MOD_TIDAL_SHELTER, MOD_LONG_REACH, MOD_RENEWING_CURRENT, MOD_JADE_CURRENT, MOD_SHIELDED_SPRING,
+        MOD_FLOWING_WATERS, MOD_LASTING_SPRING, MOD_WIDENING_WATERS, MOD_BURSTING_SPRING, MOD_UNDYING_TIDE,
+        MOD_DEEP_CURRENT, MOD_SPLIT_TRIBUTARY, MOD_CONCENTRATED_CURRENT, MOD_WELL_OVERFLOW, MOD_BRIMMING_CURRENT,
+        MOD_TIDAL_SHELTER, MOD_LONG_REACH, MOD_RENEWING_CURRENT, MOD_EBB_AND_FLOW, MOD_SPILLWAY_SHIELD,
     };
 
     // The Wellspring's tuning (the rework: a reservoir). The Hero's Riptide places their Wellspring on its target
@@ -1476,22 +1482,22 @@ namespace
     constexpr std::size_t WELL_FLOW_ALLIES = 3;
     // Its options: Flowing Waters (every 6 sec, 20% of healing power to the most injured within 8 yards of the
     // bearer), Lasting Spring (it holds 30% more), Widening Waters (18 yards, and 10% of healing power over 6 sec),
-    // Riptide Spring (Healing Wave on the bearer heals another within 10 yards for 25%, 8 sec apart), Renewing Spring
-    // (Renew on the bearer fills it three times as much); Deep Current (40% more below half health, else 10%), Split
-    // Tributary (30% more, no ally more than half), Concentrated Current (the first ally 30% more), Overflow (what it
-    // cannot hold: 70% of it to the most injured other ally at once), Guided Current (Holy Shock's heal on the
-    // bearer: the next release within 8 sec one more ally for 25%); Tidal Shelter (25% as a 4 sec absorb), Long
-    // Reach (20 yards, 20% more), Renewing Current (25% over 4 sec), Jade Current (their Soothing Mist fills it; the
-    // first two Chain Heals cast on the mist's own target while channelling it are cast at once into the channel),
-    // Shielded Spring (their Power Word: Shield there: 30% as a 4 sec absorb).
+    // Bursting Spring (Riptide on the bearer while it is over half full heals another within 10 yards for 25%, 8 sec
+    // apart), Undying Tide (Riptide's heal over time on the bearer fills it three times as much); Deep Current (40%
+    // more below half health, else 10%), Split Tributary (30% more, no ally more than half), Concentrated Current (the
+    // first ally 30% more), Overflow (what it cannot hold: 70% of it to the most injured other ally at once),
+    // Brimming Current (a release from at least 75% full: one more ally for 25%); Tidal Shelter (25% as a 4 sec
+    // absorb), Long Reach (20 yards, 20% more), Renewing Current (25% over 4 sec), Ebb and Flow (a release leaving it
+    // below 10% full: the next Chain Heal within 6 sec cast 50% faster), Spillway Shield (an ally the release heals
+    // to full: 40% of the overhealing as a 4 sec absorb).
     constexpr float FLOWING_POWER = 0.2f, FLOWING_RANGE_WELL = 8.0f, LASTING_MOST = 1.3f, WIDENING_POWER = 0.1f;
-    constexpr float RIPTIDE_SPRING_POWER = 0.25f, RIPTIDE_SPRING_RANGE = 10.0f, RENEWING_FILL = 3.0f;
+    constexpr float BURSTING_POWER = 0.25f, BURSTING_RANGE = 10.0f, BURSTING_FULL = 0.5f, UNDYING_FILL = 3.0f;
     constexpr float DEEP_CURRENT = 1.4f, DEEP_CURRENT_ABOVE = 1.1f, DEEP_CURRENT_BELOW_PCT = 50.0f;
-    constexpr float SPLIT_MORE = 1.3f, CONCENTRATED_CURRENT = 1.3f, OVERFLOW_SHARE = 0.7f, GUIDED_SHARE = 0.25f;
-    constexpr float UNDERTOW_SHARE = 0.25f, LONG_REACH_MORE = 1.2f, SHIELDED_SHARE = 0.3f;
+    constexpr float SPLIT_MORE = 1.3f, CONCENTRATED_CURRENT = 1.3f, OVERFLOW_SHARE = 0.7f, BRIMMING_SHARE = 0.25f;
+    constexpr float BRIMMING_FULL = 0.75f, EBB_BELOW = 0.1f, SPILLWAY_SHARE = 0.4f;
+    constexpr float UNDERTOW_SHARE = 0.25f, LONG_REACH_MORE = 1.2f;
     constexpr int32 UNDERTOW_TICKS = 4, WIDENING_TICKS = 6;
-    constexpr uint32 FLOWING_EVERY_MS = 6000, RIPTIDE_SPRING_EVERY_MS = 8000, GUIDED_MS = 8000;
-    constexpr uint8 JADE_WEAVES = 2;
+    constexpr uint32 FLOWING_EVERY_MS = 6000, BURSTING_EVERY_MS = 8000;
 
     // ---- The Rune of the Rising Tide (87): its spells (94790 on), its modifiers and tuning -------------------------
     enum TideSpells : uint32
@@ -1505,17 +1511,12 @@ namespace
         SPELL_TIDEWELL_COLUMN           = 94810,    // the totem's water column as the Tide rises (look)
         SPELL_BREAKING_WAVE             = 94811,
         SPELL_TIDE_UNDERTOW             = 94812,
-        SPELL_TIDAL_SURGE_MANA          = 94813,    // a surge's mana with Mana Tide Totem standing
+        SPELL_TIDAL_SURGE_MANA          = 94813,    // a surge's mana from a Tide at least 75% full
         SPELL_SPRING_OF_PLENTY          = 94814,
+        SPELL_LINGERING_SWELL           = 96000,    // the surge's heal again over 6 sec
         // The Shaman's (first ranks): what the rune plays into.
         SPELL_HEALING_STREAM_TOTEM      = 5394,
-        SPELL_TIDE_NATURES_SWIFTNESS    = 16188,
-        SPELL_TIDE_TIDAL_FORCE          = 55198,
-        SPELL_TIDE_TIDAL_FORCE_BUFF     = 55166,
-        SPELL_TIDE_EARTHLIVING_WEAPON   = 51730,
-        SPELL_TIDE_EARTHLIVING          = 51945,    // its heal over time
         SPELL_TIDE_TOTEMIC_RECALL       = 36936,
-        SPELL_TIDE_MANA_TIDE_TOTEM      = 16190,
         SPELL_TIDE_CLEANSING_TOTEM      = 8170,
         SPELL_TIDE_WATER_SHIELD         = 52127,
     };
@@ -1524,51 +1525,51 @@ namespace
     // The Rising Tide's modifiers: slot (0 Tide, 1 Surge, 2 Totem) x 5 + choice.
     enum TideModifier : uint8
     {
-        MOD_TIDE_DEEP_WELL, MOD_TIDE_OVERFLOW, MOD_TIDE_EARTHEN, MOD_TIDE_SWIFT, MOD_TIDE_LIVING,
-        MOD_TIDE_CRESTING, MOD_TIDE_BREAKING_WAVE, MOD_TIDE_UNDERTOW, MOD_TIDE_RIPTIDE, MOD_TIDE_RECALL,
-        MOD_TIDE_ROOTED, MOD_TIDE_WANDERING, MOD_TIDE_TIDAL_FORCE, MOD_TIDE_CLEANSING, MOD_TIDE_PLENTY,
+        MOD_TIDE_DEEP_WELL, MOD_TIDE_OVERFLOW, MOD_TIDE_WAVE_ANCHOR, MOD_TIDE_SWIFT, MOD_TIDE_LIVING,
+        MOD_TIDE_CRESTING, MOD_TIDE_BREAKING_WAVE, MOD_TIDE_UNDERTOW, MOD_TIDE_LINGERING_SWELL, MOD_TIDE_RECALL,
+        MOD_TIDE_ROOTED, MOD_TIDE_WANDERING, MOD_TIDE_SPRING_TIDE, MOD_TIDE_CLEANSING, MOD_TIDE_PLENTY,
     };
 
     // The Rising Tide's tuning (tools/sim/runes/rising_tide.py). Healing Stream Totem becomes the Tidewell Totem
     // (20 sec cooldown): it stands 15 sec and heals as the Hero's Healing Stream Totem does (their rank's). 50% of
     // every heal the Hero casts on an ally within 30 yards of it is stored as Tide, overhealing too (Healing Wave
-    // 100%, an Earth Shield charge 200%), up to 1200% of their spell power. When it fades or is planted again, or
-    // Totemic Recall takes it back, the Tidal Surge splits the Tide among the 6 most injured allies within 30 yards
-    // of it, the most injured healed most (shares 6:5:4:3:2:1). With Mana Tide Totem standing too, every ally the
-    // surge heals regains 2% of their mana. The shares are the code's: rune power triples the surge, the card's
-    // numbers three times these (as the Wellspring's). The design's (25%, 50%, 100%, 600%) left the rune far behind
-    // the other healers in the sim: every share doubled, the most twice that.
-    constexpr float TIDE_SHARE = 0.5f, TIDE_WAVE_SHARE = 1.0f, TIDE_EARTH_SHIELD_SHARE = 2.0f;
+    // 100%), up to 1200% of their spell power. When it fades or is planted again, or Totemic Recall takes it back,
+    // the Tidal Surge splits the Tide among the 6 most injured allies within 30 yards of it, the most injured healed
+    // most (shares 6:5:4:3:2:1). A surge from a Tide at least 75% full: every ally it heals regains 2% of their
+    // mana. The shares are the code's: rune power triples the surge, the card's numbers three times these (as the
+    // Wellspring's). The design's (25%, 50%, 100%) left the rune far behind the other healers in the sim: every share
+    // doubled, the most twice that.
+    constexpr float TIDE_SHARE = 0.5f, TIDE_WAVE_SHARE = 1.0f, TIDE_MANA_FULL = 0.75f;
     constexpr float TIDE_MOST_POWER = 12.0f, TIDEWELL_RANGE = 30.0f, TIDEWELL_AHEAD = 2.0f, TIDE_MANA_PCT = 2.0f;
     constexpr float TIDE_DAMAGE_POWER = 2.0f;       // rune_power.cpp's damage power on Undertow
     constexpr uint32 TIDEWELL_MS = 15000;
     constexpr std::size_t TIDE_SURGE_ALLIES = 6;
     // Its options. Tide: Deep Well (it holds 1800% of spell power), Overflow (overhealing stored at 100% whatever the
-    // heal), Earthen Tide (an Earth Shield charge stores 400%, its bearer near the totem wherever they are), Swift
-    // Tide (Healing Wave after Nature's Swiftness stores three times as much), Living Tide (Earthliving's heals
-    // store 100%). Surge: Cresting Surge (8 allies), Breaking Wave (its overhealing an absorb, 8 sec), Undertow (30%
-    // of what it healed as Nature damage split among the enemies within 10 yards of the totem), Riptide Surge (the 2
-    // most injured it heals get the Hero's Riptide), Tidal Recall (the surge Totemic Recall releases heals 20% more
-    // and takes 10 sec off the Tidewell's cooldown). Totem: Rooted Spring (20 sec), Wandering Spring (it follows 4
-    // yards behind the Hero), Tidal Force Spring (with Tidal Force on the Hero every heal stores twice as much),
-    // Cleansing Spring (the surge takes a poison and a disease off every ally it heals), Spring of Plenty (the Hero
-    // regains 1% of their mana for every ally the surge heals).
-    constexpr float DEEP_WELL_POWER = 18.0f, OVERFLOW_TIDE_SHARE = 1.0f, EARTHEN_TIDE_SHARE = 4.0f;
+    // heal), Wave Anchor (an ally the Hero heals with Healing Wave counts as near the totem for 10 sec, and their
+    // Healing Waves there store 150%), Swift Tide (a Healing Wave that crits stores three times as much), Living
+    // Tide (the totem's own healing stores 100%). Surge: Cresting Surge (8 allies), Breaking Wave (its overhealing an
+    // absorb, 8 sec), Undertow (30% of what it healed as Nature damage split among the enemies within 10 yards of the
+    // totem), Lingering Swell (the 2 most injured it heals: 40% of it again over 6 sec), Tidal Recall (the surge
+    // Totemic Recall releases heals 20% more and takes 10 sec off the Tidewell's cooldown). Totem: Rooted Spring (20
+    // sec), Wandering Spring (it follows 4 yards behind the Hero), Spring Tide (its last 5 sec every heal stores
+    // twice as much), Cleansing Spring (the surge takes a poison and a disease off every ally it heals), Spring of
+    // Plenty (the Hero regains 1% of their mana for every ally the surge heals).
+    constexpr float DEEP_WELL_POWER = 18.0f, OVERFLOW_TIDE_SHARE = 1.0f, WAVE_ANCHOR_SHARE = 1.5f;
     constexpr float SWIFT_TIDE_MORE = 3.0f, LIVING_TIDE_SHARE = 1.0f, TIDE_UNDERTOW_SHARE = 0.3f;
-    constexpr float TIDE_UNDERTOW_RADIUS = 10.0f, TIDAL_RECALL_MORE = 1.2f, TIDAL_FORCE_TIDE = 2.0f;
-    constexpr float TIDEWELL_FOLLOW = 4.0f, PLENTY_PCT = 1.0f;
-    constexpr uint32 ROOTED_SPRING_MS = 20000, SWIFT_TIDE_MS = 2000;
-    constexpr int32 TIDAL_RECALL_CUT_MS = 10000;
-    constexpr std::size_t CRESTING_SURGE_ALLIES = 8, RIPTIDE_SURGE_ALLIES = 2;
+    constexpr float TIDE_UNDERTOW_RADIUS = 10.0f, TIDAL_RECALL_MORE = 1.2f, SPRING_TIDE_MORE = 2.0f;
+    constexpr float TIDEWELL_FOLLOW = 4.0f, PLENTY_PCT = 1.0f, LINGERING_SWELL_SHARE = 0.4f;
+    constexpr uint32 ROOTED_SPRING_MS = 20000, SWIFT_TIDE_MS = 2000, WAVE_ANCHOR_MS = 10000, SPRING_TIDE_MS = 5000;
+    constexpr int32 TIDAL_RECALL_CUT_MS = 10000, LINGERING_SWELL_TICKS = 6;
+    constexpr std::size_t CRESTING_SURGE_ALLIES = 8, LINGERING_SWELL_ALLIES = 2;
 
     // The Wandering Mist's modifiers: slot (0 Mistflow, 1 Technique, 2 Approach) x 5 + choice (its Extended Options:
     // Jade Shelter moved to the third slot, Lingering Mist and Deep Breath gone; the rework: Lingering Mist back in
     // Effortless Breathing's place).
     enum MistModifier : uint8
     {
-        MOD_FLOWING_CURRENTS, MOD_DRIFTING_MIST, MOD_GATHERING_MISTS, MOD_RENEWING_MIST, MOD_TIDAL_MIST,
-        MOD_COMFORTING_VEIL, MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_HOLY_THREAD, MOD_CHAIN_OF_JADE,
-        MOD_LINGERING_MIST, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_RENEWING_BREATH, MOD_EARTHEN_COCOON,
+        MOD_FLOWING_CURRENTS, MOD_DRIFTING_MIST, MOD_GATHERING_MISTS, MOD_CLINGING_MIST, MOD_RIPPLING_MIST,
+        MOD_COMFORTING_VEIL, MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_SURGING_THREAD, MOD_DEEPENING_CHANNEL,
+        MOD_LINGERING_MIST, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_ENVELOPED_BREATH, MOD_EARTHEN_COCOON,
     };
 
     // The Wandering Mist's tuning (the rework): every heal of the Hero's on their Soothing Mist target while they
@@ -1578,23 +1579,24 @@ namespace
     constexpr float FLOWING_JUMP = 0.2f, JADE_SHELTER_SHARE = 0.15f, VEIL_SHARE = 0.3f, VIVACIOUS_MORE = 1.15f;
     constexpr float SECONDARY_RANGE = 20.0f, PEACEFUL_PCT = 60.0f, MIST_LINGERING_SHARE = 0.15f;
     constexpr int32 ROLLING_TICKS = 4, MIST_LINGERING_TICKS = 4;
-    // Its interaction and Extended Options: a Mist on the Hero's Renew target 15% more; Flowing Currents (30 yards,
-    // and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each), Gathering
-    // Mists (below half health: 60% more), Renewing Mist (their Renew 2 sec longer, 6 sec an application, 3 sec
-    // apart), Tidal Mist (their Riptide target: 150% of it to another injured ally within 8 yards, 6 sec apart);
-    // Comforting Veil (woven Enveloping Mist: a lesser one on the most injured ally nearby, 30%), Vivacious Flow
-    // (woven Vivify 15% more), Peaceful Focus (Soothing Mist 60% more on their Enveloping Mist's target), Holy Thread
-    // (Holy Shock on the channel target woven, its Mist twice as much), Chain of Jade (Chain Heal on it woven, 8 sec
-    // apart); Lingering Mist (15% of each Mist again over 4 sec), Rolling Mist (a switch leaves four ticks over 4 sec
-    // on the last target, 12 sec apart), Jade Shelter (15% of every Mist as a 4 sec absorb), Renewing Breath (a Mist
-    // on their Renew target 60% more instead), Earthen Cocoon (a Mist on an ally below half health: 60% as an
-    // absorb, 4 sec).
-    constexpr float MIST_RENEW = 1.15f, BREATH_RENEW = 1.6f, GATHERING_MISTS = 1.6f, GATHERING_BELOW_PCT = 50.0f;
-    constexpr float TIDAL_MIST_SHARE = 1.5f, TIDAL_MIST_RANGE = 8.0f, HOLY_THREAD_MORE = 2.0f;
+    // Its interaction and Extended Options: a Mist on the Hero's Enveloping Mist target 15% more; Flowing Currents
+    // (30 yards, and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each),
+    // Gathering Mists (below half health: 60% more), Clinging Mist (their Enveloping Mist 2 sec longer, 6 sec an
+    // application, 3 sec apart), Rippling Mist (every fifth Mist: 150% of it to the most injured ally within 8 yards
+    // of its target); Comforting Veil (woven Enveloping Mist: a lesser one on the most injured ally nearby, 30%),
+    // Vivacious Flow (woven Vivify 15% more), Peaceful Focus (Soothing Mist 60% more on their Enveloping Mist's
+    // target), Surging Thread (Vivify on the channel target: its Mist twice as much, 6 sec apart), Deepening Channel
+    // (every fourth second of one channel: that tick's Mist twice as much); Lingering Mist (15% of each Mist again
+    // over 4 sec), Rolling Mist (a switch leaves four ticks over 4 sec on the last target, 12 sec apart), Jade
+    // Shelter (15% of every Mist as a 4 sec absorb), Enveloped Breath (a Mist on their Enveloping Mist target 60%
+    // more instead), Earthen Cocoon (a Mist on an ally below half health: 60% as an absorb, 4 sec).
+    constexpr float MIST_ENVELOPED = 1.15f, BREATH_ENVELOPED = 1.6f, GATHERING_MISTS = 1.6f;
+    constexpr float GATHERING_BELOW_PCT = 50.0f, RIPPLING_SHARE = 1.5f, RIPPLING_RANGE = 8.0f;
+    constexpr float SURGING_THREAD_MORE = 2.0f, DEEPENING_MORE = 2.0f;
     constexpr float EARTHEN_COCOON_SHARE = 0.6f, COCOON_BELOW_PCT = 50.0f;
-    constexpr int32 MIST_RENEW_MS = 2000, MIST_RENEW_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000;
-    constexpr uint32 RENEWING_MIST_EVERY_MS = 3000, TIDAL_MIST_EVERY_MS = 6000, CHAIN_OF_JADE_EVERY_MS = 8000;
-    constexpr uint32 ROLLING_EVERY_MS = 12000;
+    constexpr int32 CLINGING_MS = 2000, CLINGING_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000, DEEPENING_EVERY_MS = 4000;
+    constexpr uint32 CLINGING_EVERY_MS = 3000, SURGING_THREAD_EVERY_MS = 6000, ROLLING_EVERY_MS = 12000;
+    constexpr uint8 RIPPLING_EVERY = 5;
 
     // The Crane's Teachings' spells (client-patch/patch_runes.py).
     enum CraneSpells : uint32
@@ -1609,24 +1611,20 @@ namespace
         SPELL_PALM_OF_THE_CRANE         = 94771,
         SPELL_SHELTERING_GUST           = 94772,
         SPELL_QUICKENED_LESSON          = 94773,    // retired (Quickened Lesson's old instant Vivify), taken off
-        SPELL_FOCUSED_LESSON            = 94774,    // Thunder Focus Tea's: the next Blackout Kick counts 4
+        SPELL_FOCUSED_LESSON            = 94774,    // retired (Thunder Focus Tea's lesson), taken off
+        SPELL_CRANE_SPIN                = 96001,    // Spinning Crane Kick's heal: every injured ally within 8 yards
+        SPELL_RISING_ECHO               = 96002,    // Rising Mist's heal again over 6 sec
+        SPELL_COCOONING_RISE            = 96003,    // Rising Mist's shield on an ally below 35% health
         // The Monk's (first ranks): what the rune plays into.
         SPELL_CRANE_RENEWING_MIST       = 90302,
-        SPELL_CRANE_ESSENCE_FONT        = 90304,
-        SPELL_CRANE_ESSENCE_FONT_BOLT   = 90305,
-        SPELL_CRANE_LIFE_COCOON         = 90306,
-        SPELL_CRANE_REVIVAL             = 90307,
-        SPELL_CRANE_THUNDER_FOCUS_TEA   = 90308,
-        SPELL_CRANE_CHI_JI              = 90311,
-        SPELL_CRANE_JADE_WIND           = 90313,
     };
 
     // The Crane's Teachings' modifiers: slot (0 Teachings, 1 Gust, 2 Rising Mist) x 5 + choice.
     enum CraneModifier : uint8
     {
-        MOD_CRANE_DILIGENT, MOD_CRANE_PALM, MOD_CRANE_WHIRLING, MOD_CRANE_FOCUSED, MOD_CRANE_QUICKENED,
-        MOD_CRANE_TWIN, MOD_CRANE_SHELTERING, MOD_CRANE_RENEWING, MOD_CRANE_FONT, MOD_CRANE_WINGS,
-        MOD_CRANE_DEEP, MOD_CRANE_BURST, MOD_CRANE_JADE, MOD_CRANE_COCOON, MOD_CRANE_REVIVAL,
+        MOD_CRANE_DILIGENT, MOD_CRANE_PALM, MOD_CRANE_PATIENT, MOD_CRANE_SHARP, MOD_CRANE_QUICKENED,
+        MOD_CRANE_TWIN, MOD_CRANE_SHELTERING, MOD_CRANE_RENEWING, MOD_CRANE_RISEN, MOD_CRANE_WINGS,
+        MOD_CRANE_DEEP, MOD_CRANE_BURST, MOD_CRANE_ECHO, MOD_CRANE_COCOON, MOD_CRANE_WHEEL,
     };
 
     // The Crane's Teachings' tuning (tools/sim/runes/cranes_teachings.py). Each Tiger Palm that hits gives a
@@ -1640,33 +1638,31 @@ namespace
     constexpr int32 CRANE_TEACHING_MS = 20000, CRANE_RISING_MS = 4000, CRANE_KICK_DELAY_MS = 300;
     constexpr float CRANE_KICK_SHARE = 0.6f, CRANE_GUST_RANGE = 30.0f, CRANE_GUST_POWER = 0.75f;
     constexpr float CRANE_GUST_RENEWING_MORE = 1.2f, CRANE_RISING_RANGE = 40.0f, CRANE_RISING_POWER = 0.5f;
-    // Its interactions: Thunder Focus Tea (the next Blackout Kick counts 4 Teachings and keeps the ones held, its
-    // gusts 50% more), Spinning Crane Kick (a spin striking 3 or more enemies gives a Teaching, once a channel),
-    // Renewing Mist (a gust on an ally whose Renewing Mist has 3 sec or less left renews it for 6 sec), Invoke
-    // Chi-Ji (while Chi-Ji is out each gust heals one more ally, for all of it).
-    constexpr uint8 CRANE_FOCUS_TEACHINGS = 4;
-    constexpr float CRANE_FOCUS_MORE = 1.5f;
+    // Its interactions, all its own: a Blackout Kick spending a full 4 Teachings (its gusts 30% more), Spinning
+    // Crane Kick as a Crane Spin (every spin heals each injured ally within 8 yards for 40%/3 of spell power: the
+    // tooltip's 40%; a spin striking 3 or more enemies gives a Teaching, once a channel), Renewing Mist (a gust on an
+    // ally whose Renewing Mist has 3 sec or less left renews it for 6 sec).
+    constexpr uint8 CRANE_FULL_TEACHINGS = 4;
+    constexpr float CRANE_FULL_MORE = 1.3f, CRANE_SPIN_POWER = 0.4f / 3.0f, CRANE_SPIN_RANGE = 8.0f;
     constexpr int32 CRANE_RENEW_LEFT_MS = 3000, CRANE_RENEW_FOR_MS = 6000;
     // Its options. Teachings: Diligent Student (Tiger Palm gives 2 Teachings, 6 at most), Palm of the Crane (Tiger
-    // Palm heals the most injured ally within 30 yards for 25% of spell power: 75%), Whirling Lessons (every spin
-    // striking 3, not once a channel), Focused Study (Thunder Focus Tea gives 4 Teachings and takes 5 sec off Rising
-    // Sun Kick's cooldown), Quickened Lesson (Rising Sun Kick gives 2 Teachings). The first versions of those two (6
-    // at most; 3 spent on an instant Vivify) did nothing: Teachings rarely passed 2 with Blackout Kick ready every 4
-    // sec. Gust: Twin Gusts (the next most injured ally too, 40%), Sheltering Gust (an ally below 35% health shielded
-    // for 5% of their maximum health, 6 sec), Renewing Gust (an ally without the Hero's Renewing Mist given one for 6
-    // sec), Font Gust (an ally the Hero's Essence Font touched in the last 8 sec 50% more), Crane Wings (while Chi-Ji
-    // is out Blackout Kick counts 2 more). Rising Mist: Deep Rising (6 sec), Mist Burst (5% more for each ally
-    // reached, 50% at most), Jade Rising (Refreshing Jade Wind renewed at full length), Woven Cocoon (8 sec off Life
-    // Cocoon's cooldown), Echo of Revival (6 sec off Revival's, and Revival is a Rising Mist too).
-    constexpr uint8 CRANE_DILIGENT_MOST = 6, CRANE_DILIGENT_PALM = 2, CRANE_FOCUSED_TEACHINGS = 4;
+    // Palm heals the most injured ally within 30 yards for 25% of spell power: 75%), Patient Lessons (every third
+    // Tiger Palm in a row on one enemy gives 1 more), Sharp Lesson (a Tiger Palm crit gives 1 more and the next gust
+    // 20% more), Quickened Lesson (Rising Sun Kick gives 2 Teachings). Gust: Twin Gusts (the next most injured ally
+    // too, 40%), Sheltering Gust (an ally below 35% health shielded for 5% of their maximum health, 6 sec), Renewing
+    // Gust (an ally without the Hero's Renewing Mist given one for 6 sec), Risen Gust (an ally the Hero's Rising Mist
+    // healed in the last 8 sec 40% more), Crane Wings (each extra kick: a 25% chance of a second gust). Rising Mist:
+    // Deep Rising (6 sec), Mist Burst (5% more for each ally reached, 50% at most), Rising Echo (40% of it again over
+    // 6 sec), Cocooning Rise (an ally below 35% health shielded for all of it, 6 sec, 20 sec apart an ally), Turning
+    // Wheel (each extra kick takes 1 sec off Rising Sun Kick's cooldown).
+    constexpr uint8 CRANE_DILIGENT_MOST = 6, CRANE_DILIGENT_PALM = 2, CRANE_PATIENT_EVERY = 3;
     constexpr uint8 CRANE_QUICKENED_TEACHINGS = 2;
-    constexpr uint8 CRANE_WINGS_TEACHINGS = 2;
-    constexpr float CRANE_PALM_POWER = 0.25f, CRANE_TWIN_SHARE = 0.4f, CRANE_FONT_MORE = 1.5f;
-    constexpr float CRANE_BURST_PER = 0.05f, CRANE_BURST_MOST = 0.5f;
+    constexpr float CRANE_PALM_POWER = 0.25f, CRANE_TWIN_SHARE = 0.4f, CRANE_RISEN_MORE = 1.4f;
+    constexpr float CRANE_BURST_PER = 0.05f, CRANE_BURST_MOST = 0.5f, CRANE_SHARP_MORE = 1.2f;
+    constexpr float CRANE_ECHO_SHARE = 0.4f, CRANE_COCOON_BELOW_PCT = 35.0f;
     constexpr int32 CRANE_SHELTER_BELOW_PCT = 35, CRANE_SHELTER_PCT = 5, CRANE_RENEWING_GUST_MS = 6000;
-    constexpr int32 CRANE_FOCUSED_SOONER_MS = 5000, CRANE_DEEP_MS = 6000, CRANE_COCOON_SOONER_MS = 8000;
-    constexpr int32 CRANE_REVIVAL_SOONER_MS = 6000;
-    constexpr uint32 CRANE_FONT_MS = 8000;
+    constexpr int32 CRANE_DEEP_MS = 6000, CRANE_ECHO_TICKS = 6, CRANE_WHEEL_SOONER_MS = 1000, CRANE_WINGS_PCT = 25;
+    constexpr uint32 CRANE_RISEN_MS = 8000, CRANE_COCOON_EVERY_MS = 20000;
 
     // Unbroken Onslaught's modifiers: slot (0 Wake, 1 Follow-Through, 2 Pursuit) x 3 + choice.
     enum OnslaughtModifier : uint8
@@ -1695,9 +1691,9 @@ namespace
     // Frostfire Dawn's place, its picks reset).
     enum DawnModifier : uint8
     {
-        MOD_MERCY, MOD_RETRIBUTION, MOD_COMMUNION, MOD_EARTHEN_OATH, MOD_CRUSADERS_FLAME,
-        MOD_DAWNWAVE, MOD_SUNBURST, MOD_SACRED_GROUND, MOD_DAWNFIRE, MOD_CHAIN_OF_GRACE,
-        MOD_STEADFAST, MOD_PASSING_THE_TORCH, MOD_SHARED_PILGRIMAGE, MOD_RENEWED_OATH, MOD_SEARING_VOW,
+        MOD_MERCY, MOD_RETRIBUTION, MOD_COMMUNION, MOD_AEGIS, MOD_SUNFIRE,
+        MOD_DAWNWAVE, MOD_SUNBURST, MOD_SACRED_GROUND, MOD_DAWNFIRE, MOD_REAFFIRMATION,
+        MOD_STEADFAST, MOD_PASSING_THE_TORCH, MOD_SHARED_PILGRIMAGE, MOD_LASTING_DAWN, MOD_SEARING_VOW,
     };
 
     // The Dawnbound Crusader's tuning (its Extended Options, a redesign; the rework: every echo heals and strikes):
@@ -1710,21 +1706,21 @@ namespace
     constexpr float DAWN_POWER = 1.4f, DAWN_STRIKE = 0.15f, DAWN_REACH = 10.0f, DAWN_STRIKE_REACH = 20.0f;
     constexpr int32 DAWN_MARK_MS = 10000;
     constexpr uint32 DAWN_EVERY_MS = 3000;
-    // Its options: Mercy (heals 155%), Retribution (strikes 100%, heals 105%), Communion (by turns a 155% heal with
-    // the 15% strike, then a 90% heal with a 100% strike), Earthen Oath (their Earth Shield on the vow: heals 140%
-    // and shields the vow for 25%, 4 sec), Crusader's Flame (strikes 80%, their Flame Shock on it 50% as Fire too;
-    // heals 105%); Dawnwave (from the vow toward the marked enemy: up to 3 on the way, 70% each, allies healed and
-    // enemies struck), Sunburst (2 more allies near the vow, 25% each), Sacred Ground (4 yards at the vow, 4 sec: one
-    // injured ally healed for 10% a second), Dawnfire (the strike 50% more, and the most injured ally near the vow
-    // healed for what that dealt), Chain of Grace (Chain Heal on the vow: the next echo one more ally for 40%, 6
-    // sec); Steadfast (Holy Shock: the vow's afterimage, 6 sec: their next echo again at 30%), Passing the Torch (a
-    // new vow healed for 30%), Shared Pilgrimage (the Hero or the vow 8 yards on: the next echo one more for 40%),
-    // Renewed Oath (every echo with their Renew on the vow: 2 sec longer, 6 sec an application), Searing
-    // Vow (Lava Lash on the marked enemy sends an echo).
+    // Its options: Mercy (heals 155%), Retribution (strikes 100%, heals 105%), Communion (by turns a 155% heal with the
+    // 15% strike, then a 90% heal with a 100% strike), Aegis (heals 120% and shields the vow for 25%, 4 sec), Sunfire
+    // (strikes 80%, each strike burning the mark for 50% as Fire over 6 sec; heals 105%); Dawnwave (from the vow toward
+    // the marked enemy: up to 3 on the way, 70% each, allies healed and enemies struck), Sunburst (2 more allies near
+    // the vow, 25% each), Sacred Ground (4 yards at the vow, 4 sec: one injured ally healed for 10% a second), Dawnfire
+    // (the strike 50% more, and the most injured ally near the vow healed for what that dealt), Reaffirmation (Dawn Vow
+    // again on the vowed ally: the next echo one more ally for 40%, 6 sec); Steadfast (Holy Shock: the vow's
+    // afterimage, 6 sec: their next echo again at 30%), Passing the Torch (a new vow healed for 30%), Shared Pilgrimage
+    // (the Hero or the vow 8 yards on: the next echo one more for 40%), Lasting Dawn (every echo striking the mark: its
+    // Dawn Mark 2 sec longer, 6 sec a mark), Searing Vow (the first Judgment, Crusader Strike or Holy Shock on an
+    // unmarked enemy echoes past the 3 sec, 6 sec apart).
     constexpr float MERCY_POWER = 1.55f, RETRIBUTION_POWER = 1.0f, RETRIBUTION_HEAL = 1.05f, COMMUNION_HEAL = 1.55f;
-    constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, EARTHEN_OATH_POWER = 1.4f;
-    constexpr float EARTHEN_OATH_WARD = 0.25f;
-    constexpr float CRUSADERS_FLAME_POWER = 0.8f, CRUSADERS_FIRE_POWER = 0.5f, FLAME_HEAL = 1.05f;
+    constexpr float COMMUNION_LOW = 0.9f, COMMUNION_STRIKE = 1.0f, DAWN_AEGIS_POWER = 1.2f;
+    constexpr float DAWN_AEGIS_WARD = 0.25f;
+    constexpr float SUNFIRE_POWER = 0.8f, SUNFIRE_BURN = 0.5f, SUNFIRE_HEAL = 1.05f;
     constexpr float DAWNWAVE_SHARE = 0.7f, DAWNWAVE_HALF_WIDTH = 3.0f, SUNBURST_SHARE = 0.25f;
     constexpr float SACRED_RADIUS = 4.0f, SACRED_POWER = 0.1f, DAWNFIRE_MORE = 0.5f, DAWNFIRE_SHARE = 1.0f;
     constexpr float DAWN_GRACE_SHARE = 0.4f, STEADFAST_SHARE = 0.3f, TORCH_POWER = 0.3f;
@@ -1733,8 +1729,9 @@ namespace
     // list (tripled), so it is stored as a third.
     constexpr float DAWNFIRE_DEALT = 2.0f;
     constexpr std::size_t DAWNWAVE_TARGETS = UNCAPPED, DAWNWAVE_ALLIES = 3, SUNBURST_TARGETS = 2;
-    constexpr int32 EARTHEN_OATH_MS = 4000, AFTERIMAGE_MS = 6000, OATH_MS = 2000, OATH_MOST_MS = 6000;
-    constexpr uint32 SACRED_MS = 4000, DAWN_CHARGE_MS = 6000;
+    constexpr int32 DAWN_AEGIS_MS = 4000, AFTERIMAGE_MS = 6000, LASTING_DAWN_MS = 2000, LASTING_DAWN_MOST_MS = 6000;
+    constexpr int32 SUNFIRE_MS = 6000;
+    constexpr uint32 SACRED_MS = 4000, DAWN_CHARGE_MS = 6000, SEARING_VOW_EVERY_MS = 6000;
 
     // The Hungering Rift's modifiers: slot (0 Maw, 1 Anchor, 2 Appetite) x 5 + choice.
     enum RiftModifier : uint8
@@ -3622,7 +3619,7 @@ namespace
     // Its options: Swelling Choir (8 acolytes), Zealots (a bolt every sec, 15 sec acolytes), Fervor (each acolyte's
     // bolts 4% more for each other acolyte), Twin Shadows (Mind Flay raises 2, their bolts 15% less), Haunted Ground
     // (they stay where raised, 10 yards farther, 20% more); Unison (the Sermon at once, 25% more), Dissonance (each
-    // acolyte's Sermon at a different enemy with the Hero's Shadow Word: Pain, the target first), Accusation (the
+    // acolyte's Sermon at a different enemy with a damage over time of the Hero's, the target first), Accusation (the
     // Sermon a scream along a line through its enemy, 80% to every enemy on it), Litany (the bolts 30% more for 6 sec
     // after a Sermon), Procession (0.5 sec off Mind Blast an acolyte, 3 at most); Last Word (an acolyte fading at its
     // time detonates for half), Martyrdom (Last Rites heals the Hero 5% of their health an acolyte), Rising Again (the
@@ -3663,19 +3660,20 @@ namespace
     constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.3f;
     constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
     // Its options: Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most), Blazing Dawn (the Dawn's
-    // first Flamestrike instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at
-    // Dawn), Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (Blizzard 60% more at
-    // Dusk), Shattering Dusk (Moonfrost bursts on every other enemy within 8 yards for 25% of it), Twilight Ward
-    // (Dusk shields 10% of maximum health, 8 sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both
-    // halves' 25% held in it, two spells shatter it), Burning Ice (the shatter's ground: 12% of spell power a second
-    // for 4 sec), Total Eclipse (every third shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear
-    // or Moonfrost spell's hit sends one, 40% of spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more,
-    // its shatter 50% more).
+    // first Fireball instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at Dawn),
+    // Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (the Dusk's first Ice Lance strikes
+    // every other enemy within 8 yards of its target as Moonfrost for 100% of its hit), Shattering Dusk (Moonfrost
+    // bursts on every other enemy within 8 yards for 25% of it), Twilight Ward (Dusk shields 10% of maximum health, 8
+    // sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25% held in it, two spells shatter
+    // it), Burning Ice (the shatter's ground: 12% of spell power a second for 4 sec), Total Eclipse (every third
+    // shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear or Moonfrost spell's hit sends one, 40% of
+    // spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more, its shatter 50% more).
     // The Dawn's three were cut 2026-12-13 (Midsummer 50%, Kindling 10% a Fireball, Wildfire 22% at 12 yards: every
     // Fire hit and tick of a Fire kit took them, Dawn held four fifths of the time). Ignite takes no more of its own
     // (SUN_UNBOOSTED): it is a share of hits that took it already.
     constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.18f, WILDFIRE_RADIUS = 10.0f, WARM_DAWN_PCT = 1.0f;
-    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.45f, HOWLING_DUSK = 1.6f, SHATTERING_DUSK = 0.25f;
+    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.45f, SHATTERING_DUSK = 0.25f;
+    constexpr float HOWLING_DUSK_RADIUS = 8.0f;
     constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
     constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
     constexpr float FROSTFIRE_ECLIPSE = 1.3f, FROSTFIRE_SHATTER = 1.5f;
@@ -4234,7 +4232,6 @@ namespace
     constexpr float SUPPORT_SHARE = 0.4f;                       // of a Consecration tick, a second (heals, shields)
     constexpr float DENSITY = 0.05f, BOUNDLESS_DENSITY = 0.08f; // more for each other enemy in the aura
     constexpr std::size_t DENSITY_MOST = 4;
-    constexpr float CRUSADER_TICK = 2.0f;                       // the tick after Crusader Strike on its enemy
     constexpr float PARAGON_POWER = 0.15f;                      // spell power in a tick: 6% of it a second
     constexpr float UPKEEP_PCT = 1.0f;                          // of base mana, a second
     constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 1.0f;
@@ -4885,8 +4882,6 @@ namespace
         if (rune == RUNE_SHATTERED_SUN)
             switch (modifier)
             {
-                case MOD_BLAZING_DAWN: return { { SPELL_FLAMESTRIKE } };
-                case MOD_HOWLING_DUSK: return { { SPELL_BLIZZARD } };
                 case MOD_FROSTFIRE_ECLIPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
@@ -4899,32 +4894,12 @@ namespace
         if (rune == RUNE_ECHOING_THUNDER)
             switch (modifier)
             {
-                case MOD_STORMHEART: return { { SPELL_LIGHTNING_SHIELD } };
-                case MOD_CONSECRATED_STORM: return { { SPELL_CONSECRATION } };
-                case MOD_FLAME_ECHO: return { { SPELL_FLAME_SHOCK } };
-                case MOD_FROST_ECHO: return { { SPELL_ICY_TOUCH } };
-                case MOD_TIDAL_SHIELD: return { { SPELL_EARTH_SHIELD } };
-                default: break;
-            }
-        if (rune == RUNE_WELLSPRING)
-            switch (modifier)
-            {
-                case MOD_RENEWING_SPRING: return { { SPELL_RENEW } };
-                case MOD_GUIDED_CURRENT: return { { SPELL_HOLY_SHOCK } };
-                case MOD_JADE_CURRENT: return { { SPELL_SOOTHING_MIST } };
-                case MOD_SHIELDED_SPRING: return { { SPELL_POWER_WORD_SHIELD } };
-                case MOD_RIPTIDE_SPRING: return { { SPELL_HEALING_WAVE } };
                 default: break;
             }
         if (rune == RUNE_RISING_TIDE)
             switch (modifier)
             {
-                case MOD_TIDE_EARTHEN: return { { SPELL_EARTH_SHIELD } };
-                case MOD_TIDE_SWIFT: return { { SPELL_TIDE_NATURES_SWIFTNESS } };
-                case MOD_TIDE_LIVING: return { { SPELL_TIDE_EARTHLIVING_WEAPON } };
-                case MOD_TIDE_RIPTIDE: return { { SPELL_RIPTIDE } };
                 case MOD_TIDE_RECALL: return { { SPELL_TIDE_TOTEMIC_RECALL } };
-                case MOD_TIDE_TIDAL_FORCE: return { { SPELL_TIDE_TIDAL_FORCE } };
                 case MOD_TIDE_CLEANSING: return { { SPELL_TIDE_CLEANSING_TOTEM } };
                 case MOD_TIDE_PLENTY: return { { SPELL_TIDE_WATER_SHIELD } };
                 default: break;
@@ -4934,39 +4909,23 @@ namespace
             {
                 case MOD_COMFORTING_VEIL: case MOD_PEACEFUL_FOCUS: return { { SPELL_ENVELOPING_MIST } };
                 case MOD_VIVACIOUS_FLOW: return { { SPELL_VIVIFY } };
-                case MOD_RENEWING_MIST: case MOD_RENEWING_BREATH: return { { SPELL_RENEW } };
-                case MOD_TIDAL_MIST: return { { SPELL_RIPTIDE } };
-                case MOD_HOLY_THREAD: return { { SPELL_HOLY_SHOCK } };
-                case MOD_CHAIN_OF_JADE: return { { SPELL_CHAIN_HEAL } };
+                case MOD_CLINGING_MIST: case MOD_ENVELOPED_BREATH: return { { SPELL_ENVELOPING_MIST } };
+                case MOD_SURGING_THREAD: return { { SPELL_VIVIFY } };
                 default: break;
             }
         if (rune == RUNE_CRANES_TEACHINGS)
             switch (modifier)
             {
-                case MOD_CRANE_WHIRLING: return { { SPELL_SPINNING_CRANE_KICK } };
-                case MOD_CRANE_FOCUSED: return { { SPELL_CRANE_THUNDER_FOCUS_TEA } };
                 case MOD_CRANE_QUICKENED: return { { SPELL_RISING_SUN_KICK } };
                 case MOD_CRANE_RENEWING: return { { SPELL_CRANE_RENEWING_MIST } };
-                case MOD_CRANE_FONT: return { { SPELL_CRANE_ESSENCE_FONT } };
-                case MOD_CRANE_WINGS: return { { SPELL_CRANE_CHI_JI } };
-                case MOD_CRANE_JADE: return { { SPELL_CRANE_JADE_WIND } };
-                case MOD_CRANE_COCOON: return { { SPELL_CRANE_LIFE_COCOON } };
-                case MOD_CRANE_REVIVAL: return { { SPELL_CRANE_REVIVAL } };
                 default: break;
             }
         if (rune == RUNE_DAWNBOUND_CRUSADER)
             switch (modifier)
             {
-                case MOD_EARTHEN_OATH: return { { SPELL_EARTH_SHIELD } };
-                case MOD_CRUSADERS_FLAME: return { { SPELL_FLAME_SHOCK } };
-                case MOD_CHAIN_OF_GRACE: return { { SPELL_CHAIN_HEAL } };
                 case MOD_STEADFAST: return { { SPELL_HOLY_SHOCK } };
-                case MOD_RENEWED_OATH: return { { SPELL_RENEW } };
-                case MOD_SEARING_VOW: return { { SPELL_LAVA_LASH } };
                 default: break;
             }
-        if (rune == RUNE_HOLLOW_CONGREGATION && modifier == MOD_DISSONANCE)
-            return { { SPELL_SHADOW_WORD_PAIN } };
         if (rune == RUNE_WILD_HUNT)
             switch (modifier)
             {
@@ -5047,13 +5006,6 @@ namespace
         if (rune == RUNE_SANCTIFIED_PARAGON)
             switch (modifier)
             {
-                case MOD_CONSECRATED_CHARGE: return { { SPELL_CHARGE } };
-                case MOD_SANCTUARY_MARCH: return { { SPELL_DIVINE_SHIELD } };
-                case MOD_RADIANT_JUDGMENT:
-                    return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
-                case MOD_HEALING_LIGHT: return { { SPELL_FLASH_HEAL } };
-                case MOD_DAWNWARD: return { { SPELL_HOLY_SHOCK } };
-                case MOD_PARAGONS_AEGIS: return { { SPELL_SHIELD_OF_RIGHTEOUSNESS } };
                 default: return {};
             }
         if (rune == RUNE_STORMREAVER)
@@ -5156,7 +5108,6 @@ namespace
         if (rune == RUNE_HOLLOW_CONGREGATION)
             switch (modifier)
             {
-                case MOD_DISSONANCE: return { { SPELL_SHADOW_WORD_PAIN } };
                 case MOD_RISING_AGAIN: case MOD_MARTYRDOM: case MOD_UNHOLY_DETONATION: case MOD_VOID_COMMUNION:
                     return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
@@ -5218,20 +5169,18 @@ namespace
         bool HasLastPosition = false;
         uint32 StillSince = 0;                      // game ms
         float ParagonOutput = 0.0f;                 // the aura's last tick (before its target's mitigation)
-        uint8 FreeTicks = 0;                        // Sanctuary March: ticks without upkeep
-        bool ChargeTick = false;                    // Consecrated Charge: the next tick 15% more
-        ObjectGuid LightAlly;                       // Healing Light's last ally
-        ObjectGuid CrusadedEnemy;                   // Crusader Strike's: the aura's next tick on it doubled
-        uint32 ParagonJudgmentAt = 0, ParagonShockAt = 0, DawnwardAt = 0, RighteousAt = 0, ChargeUntil = 0;
-        uint32 ConsecratedChargeAt = 0, MarchAt = 0, LightFlashAt = 0;     // game ms
+        std::size_t ParagonStruck = 0;              // the enemies its last damaging tick struck (Tithe of the Throng)
+        uint32 ParagonPulses = 0;                   // its damaging ticks since it turned on (Radiant Pulse)
+        uint32 ParagonBurstAt = 0, RekindledUntil = 0, AegisAt = 0;         // game ms
+        std::unordered_map<ObjectGuid, uint32> ParagonMercyAt, ParagonDawnwardAt;     // ally -> game ms
+        std::unordered_map<ObjectGuid, uint8> Dwelling;                     // ally -> ticks in the aura in a row
         uint32 LastShelter = 0;
         ObjectGuid Sheltered;                                       // the one ally holding its shield
         std::vector<std::pair<Position, uint32>> Trail;             // footsteps: where, when
         std::unordered_map<ObjectGuid, uint8> Weighed;              // enemy -> damaging ticks in a row
 
-        // The Stormbound Conduit: Static Field's timer; the Maelstrom Weapon stacks a bolt began with; its orbs.
+        // The Stormbound Conduit: Static Field's timer; its orbs.
         uint32 StaticFieldTimer = 0, BatteryTimer = 0;  // Static Field's zap, Storm Battery's charge
-        uint8 MaelstromBefore = 0;
         struct Ball
         {
             ObjectGuid Orb, Victim;
@@ -5243,32 +5192,42 @@ namespace
         // Echoing Thunder: the Thunder held, the field laid (where, until), the options' times (game ms).
         float Thunder = 0.0f;
         Position FieldAt;
-        uint32 FieldMap = 0, FieldUntil = 0, StormheartAt = 0, StormRageAt = 0, TidalShieldAt = 0;
+        uint32 FieldMap = 0, FieldUntil = 0, RumblingAt = 0, StormRageAt = 0, ResoundingAt = 0;
+        float RumblingBlow = 0.0f;                  // Rumbling Heart: an attack that landed, unless it was blocked
+        float WardHeld = 0.0f;                      // the Thunder Ward's absorb as it was laid (Resounding Ward)
+        ObjectGuid RumblingBy;
 
 
         // The Wandering Mist.
         int32 MistTickAmount = 0;                   // Soothing Mist's last tick (Rolling Mist)
+        bool MistDeepTick = false;                  // Deepening Channel: this tick's Mist twice as much
+        uint8 MistRipples = 0;                      // Rippling Mist: Wandering Mists toward the fifth
         ObjectGuid LesserTarget;                    // the lesser Enveloping Mist's (Comforting Veil)
         // The Crane's Teachings: a spin of this Spinning Crane Kick channel has given its Teaching; the allies the
         // Hero's Essence Font touched, and when (game ms; Font Gust).
         bool CraneSpun = false;
-        std::map<ObjectGuid, uint32> CraneFont;
-        // The Wellspring: its bearer and what it holds; Riptide's charge (until), Guided Current's (until), Flowing
-        // Waters' and Riptide Spring's last (game ms); Jade Current's Chain Heals woven into this channel.
+        bool CraneSharp = false;                    // Sharp Lesson: the next gust 20% more
+        uint8 CranePalmRow = 0;                     // Patient Lessons: Tiger Palms in a row on CranePalmOn
+        ObjectGuid CranePalmOn;
+        std::map<ObjectGuid, uint32> CraneRisen;    // Risen Gust: the allies Rising Mist healed (when)
+        std::map<ObjectGuid, uint32> CraneCocoonAt; // Cocooning Rise: each ally's last shield (game ms)
+        // The Wellspring: its bearer and what it holds; Riptide's charge (until), Flowing Waters' and Bursting
+        // Spring's last (game ms); a tick of Riptide's heal over time landing now (Undying Tide).
         ObjectGuid WellBearer;
         float WellStored = 0.0f;
-        uint32 WellRiptideUntil = 0, GuidedUntil = 0, FlowingAt = 0, RiptideSpringAt = 0;
-        uint8 WellWoven = 0;
-        bool WellWeaving = false;                   // Jade Current: their Chain Heal cast into Soothing Mist now
+        uint32 WellRiptideUntil = 0, FlowingAt = 0, BurstingAt = 0;
+        bool WellRiptideTick = false;
         // The Rising Tide: its Tidewell Totem and when it fades (game ms), the Tide it holds (the surge's heal before
-        // rune power), the columns shown (a quarter each), Swift Tide's charge (until).
+        // rune power), the columns shown (a quarter each), Swift Tide's charge (until: a Healing Wave's crit landing
+        // now); Wave Anchor's allies (until).
         ObjectGuid Tidewell;
         uint32 TidewellUntil = 0, SwiftTideUntil = 0;
+        std::unordered_map<ObjectGuid, uint32> WaveAnchored;
         float Tide = 0.0f;
         uint8 TideColumns = 0;
         ObjectGuid MistLast;                        // the last channel's target
         uint32 MistGoneAt = 0;                      // game ms
-        uint32 RenewingMistAt = 0, TidalMistAt = 0, ChainOfJadeAt = 0, RollingAt = 0;
+        uint32 ClingingMistAt = 0, SurgingThreadAt = 0, RollingAt = 0;
 
         // Unbroken Onslaught: the wake, a line From..To or a crescent at From facing Facing.
         bool Wake = false, WakeCrescent = false;
@@ -5557,7 +5516,7 @@ namespace
         // The Dawnbound Crusader: the vow, the mark, the echo's time and charges (game ms), Communion's turn,
         // Shared Pilgrimage's places.
         ObjectGuid Vow, DawnMark;
-        uint32 DawnEchoAt = 0, GraceUntil = 0;
+        uint32 DawnEchoAt = 0, GraceUntil = 0, SearingVowAt = 0;
         bool CommunionStrike = false, PilgrimCharge = false;
         Position PilgrimHero, PilgrimVow;
         Position SacredAt;                          // Sacred Ground's patch (SacredUntil 0: none)
@@ -5582,6 +5541,7 @@ namespace
         // Ice's ground.
         uint8 SunPhase = 0, SunLast = 2, SunNext = 1;
         uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0, WarmTimer = 0;
+        bool SunHowled = false;                         // Howling Dusk's Ice Lance, spent this Dusk
         Position BurnAt;
         uint32 BurnMap = 0, BurnUntil = 0, BurnTimer = 0;
         float BurnTick = 0.0f;
@@ -5929,6 +5889,7 @@ namespace
             player->RemoveAurasDueToSpell(spell);
         state.Trail.clear();
         state.Weighed.clear();
+        state.Dwelling.clear();
         state.HasLastPosition = false;
     }
 
@@ -6027,12 +5988,12 @@ namespace
         return allies;
     }
 
-    // The aura's reach: 8 yards (Boundless Sanctity 12, Hallowed Footsteps 4); Consecrated Charge 4 more a while.
+    // The aura's reach: 8 yards (Boundless Sanctity 12, Hallowed Footsteps 4); Rekindled Presence 4 more a while.
     float ParagonRadius(Player* player)
     {
         float radius = HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY) ? BOUNDLESS_RADIUS
             : HasParagonMarker(player, MOD_HALLOWED_FOOTSTEPS) ? FOOTSTEPS_RADIUS : PARAGON_RADIUS;
-        return radius + (Now() < StateOf(player).ChargeUntil ? CHARGE_RADIUS : 0.0f);
+        return radius + (Now() < StateOf(player).RekindledUntil ? REKINDLED_RADIUS : 0.0f);
     }
 
     // The aura's look at its reach: one ring (the storm wall and embers, a model a size) while it is on, none without
@@ -6063,95 +6024,63 @@ namespace
             && player->IsWithinDistInMap(unit, ParagonRadius(player));
     }
 
-    // Judgment on an enemy in the aura: a Holy hit of half a tick (Radiant Judgment a whole one; Bastion of Faith 50%
-    // more threat), 6 sec apart. None while a healing or shielding Manifestation keeps the aura from dealing damage.
-    void ParagonJudgment(Player* player, Unit* enemy)
+    // The aura keeps from dealing damage: a healing or shielding Manifestation.
+    bool ParagonHarmless(Player* player)
     {
-        State& state = StateOf(player);
-        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON)
-            || HasParagonMarker(player, MOD_HEALING_LIGHT))
-            return;
-        if (!InParagon(player, enemy) || !Ready(state.ParagonJudgmentAt, PARAGON_JUDGMENT_EVERY_MS))
-            return;
-        state.ParagonJudgmentAt = Now();
-        float hit = state.ParagonOutput
-            * (HasParagonMarker(player, MOD_RADIANT_JUDGMENT) ? RADIANT_JUDGMENT : PARAGON_JUDGMENT);
-        Strike(player, enemy, SPELL_PARAGON_JUDGMENT, hit);
-        if (HasParagonMarker(player, MOD_BASTION_OF_FAITH) && enemy->IsAlive() && enemy->CanHaveThreatList())
-            enemy->AddThreat(player, hit * BASTION_THREAT, SPELL_SCHOOL_MASK_HOLY);
+        return HasParagonMarker(player, MOD_MERCIFUL_GROUND) || HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON)
+            || HasParagonMarker(player, MOD_PARAGONS_MERCY);
     }
 
-    // A Holy Shock heal on an injured ally in the aura: 15% of it to another injured ally within 8 yards (8 sec
-    // apart); Dawnward, that one also shielded for 20% of it (4 sec, 8 sec apart).
-    void ParagonHolyShock(Player* player, Unit* ally, float heal)
+    // The aura turned on: its burst, two ticks' damage on every enemy in it, at most once every 15 sec (none while
+    // it deals no damage); Rekindled Presence, 4 yards more and 15% more for 6 sec. Its damaging ticks count afresh
+    // (Radiant Pulse).
+    void ParagonAwaken(Player* player)
     {
         State& state = StateOf(player);
-        if (!InParagon(player, ally) || heal <= 0.0f || !Ready(state.ParagonShockAt, PARAGON_SHOCK_EVERY_MS))
+        state.ParagonPulses = 0;
+        if (HasParagonMarker(player, MOD_REKINDLED_PRESENCE))
+            state.RekindledUntil = Now() + REKINDLED_MS;
+        ParagonRing(player);
+        if (ParagonHarmless(player) || !Ready(state.ParagonBurstAt, PARAGON_BURST_EVERY_MS))
             return;
-        for (Unit* other : MostInjured(player, STAR_RANGE))
-            if (other != ally && other->IsWithinDistInMap(ally, PARAGON_SHOCK_RANGE))
-            {
-                state.ParagonShockAt = Now();
-                float second = heal * PARAGON_SHOCK_SHARE;
-                Mend(player, other, SPELL_PARAGON_MEND, second);
-                if (HasParagonMarker(player, MOD_DAWNWARD) && Ready(state.DawnwardAt, DAWNWARD_EVERY_MS))
-                {
-                    state.DawnwardAt = Now();
-                    Ward(player, other, SPELL_DAWNWARD, second * DAWNWARD_SHARE);
-                }
-                return;
-            }
+        state.ParagonBurstAt = Now();
+        float burst = ParagonTick(player) * PARAGON_SHARE * PARAGON_BURST
+            * (Now() < state.RekindledUntil ? REKINDLED_OUTPUT : 1.0f);
+        for (Unit* enemy : EnemiesAround(player, player, ParagonRadius(player)))
+            Strike(player, enemy, SPELL_PARAGON_BURST, burst);
     }
 
-    // Shield of Righteousness on an enemy in the aura: an absorb of 3% of maximum health (Paragon's Aegis 4%), 4 sec,
-    // 8 sec apart.
-    void ParagonRighteous(Player* player, Unit* enemy)
+    // Dawnward: a party member in the aura 4 ticks in a row shielded for three ticks' damage (4 sec), 12 sec apart an
+    // ally; the count lost as they leave it.
+    void ParagonDawnward(Player* player, float output, float radius)
     {
         State& state = StateOf(player);
-        if (!InParagon(player, enemy) || !Ready(state.RighteousAt, RIGHTEOUS_EVERY_MS))
-            return;
-        state.RighteousAt = Now();
-        Ward(player, player, SPELL_RIGHTEOUS_WARD, float(player->CountPctFromMaxHealth(
-            int32(HasParagonMarker(player, MOD_PARAGONS_AEGIS) ? AEGIS_PCT : RIGHTEOUS_PCT))));
-    }
-
-    // Consecrated Charge (Charge), Sanctuary March (Divine Shield), Healing Light (Flash Heal on the ally it heals);
-    // Crusader Strike on an enemy in the aura: its next tick on that enemy doubled.
-    void ParagonAbility(Player* player, Unit* target, uint32 firstRank, float heal)
-    {
-        State& state = StateOf(player);
-        if (firstRank == SPELL_CRUSADER_STRIKE && target && InParagon(player, target))
-            state.CrusadedEnemy = target->GetGUID();
-        if (firstRank == SPELL_CHARGE && HasParagonMarker(player, MOD_CONSECRATED_CHARGE)
-            && Ready(state.ConsecratedChargeAt, CHARGE_EVERY_MS))
+        bool dawnward = HasParagonMarker(player, MOD_DAWNWARD);
+        std::unordered_map<ObjectGuid, uint8> dwelling;
+        for (Unit* ally : AlliesAround(player, radius))
         {
-            state.ConsecratedChargeAt = Now();
-            state.ChargeUntil = Now() + PARAGON_CHARGE_MS;
-            state.ChargeTick = true;
-            ParagonRing(player);                    // 4 yards more: its ring with it (the tick after it ends, back)
+            auto itr = state.Dwelling.find(ally->GetGUID());
+            uint8 ticks = uint8(std::min<uint32>((itr != state.Dwelling.end() ? itr->second : 0) + 1, 255));
+            dwelling[ally->GetGUID()] = ticks;
+            if (!dawnward || ticks < DAWNWARD_STAY_TICKS)
+                continue;
+            uint32& at = state.ParagonDawnwardAt[ally->GetGUID()];
+            if (!Ready(at, DAWNWARD_EVERY_MS))
+                continue;
+            at = Now();
+            Ward(player, ally, SPELL_DAWNWARD, output * DAWNWARD_TICKS);
         }
-        if (firstRank == SPELL_DIVINE_SHIELD && HasParagonMarker(player, MOD_SANCTUARY_MARCH)
-            && player->HasAura(SPELL_SANCTIFIED_PARAGON) && Ready(state.MarchAt, MARCH_EVERY_MS))
-        {
-            state.MarchAt = Now();
-            state.FreeTicks = MARCH_TICKS;
-        }
-        if (firstRank == SPELL_FLASH_HEAL && HasParagonMarker(player, MOD_HEALING_LIGHT) && target && heal > 0.0f
-            && target->GetGUID() == state.LightAlly && Ready(state.LightFlashAt, LIGHT_EVERY_MS))
-        {
-            state.LightFlashAt = Now();
-            Mend(player, target, SPELL_PARAGON_MEND, heal * LIGHT_FLASH);
-        }
+        state.Dwelling = std::move(dwelling);
     }
 
     // A second of the aura (90731's tick): its upkeep (1% of base mana, 0.75% with
     // Measured Devotion; the aura ends when it cannot be paid), then one pulse, through the Manifestation picked:
     // damage, a whole Consecration tick, 5% more for each other enemy in it (8% with Boundless Sanctity; up to 4), to
     // each enemy within 8 yards (12 with Boundless Sanctity, 4 and the footsteps' patches with Hallowed Footsteps;
-    // an enemy once a pulse however many it stands in; Crusader Strike's enemy twice); or, at 40% of a tick, a heal
-    // on every injured party member (Merciful Ground), or a shield every 5 sec on one (Shelter of the
-    // Paragon).
-    // Nothing a modifier makes sets off another; toggling neither pulses at once nor resets their timers.
+    // an enemy once a pulse however many it stands in; 10% more on one in it 3 ticks in a row); or, at 40% of a
+    // tick, a heal on every injured party member (Merciful Ground; Paragon's Mercy 75% of it), or a shield every 5
+    // sec on one (Shelter of the Paragon).
+    // Nothing a modifier makes sets off another; only turning it on bursts (ParagonAwaken).
     // false: the upkeep could not be paid (the aura's script ends it).
     bool SanctifiedGround(Player* player)
     {
@@ -6161,19 +6090,16 @@ namespace
         uint32 now = GameTime::GetGameTimeMS().count();
 
         bool devotion = HasParagonMarker(player, MOD_MEASURED_DEVOTION);
+        bool tithe = HasParagonMarker(player, MOD_TITHE_OF_THE_THRONG) && state.ParagonStruck >= TITHE_ENEMIES;
         int32 upkeep = std::max<int32>(1, int32(player->GetCreateMana() * UPKEEP_PCT / 100.0f
-            * (devotion ? DEVOTION_UPKEEP : 1.0f)));
-        if (state.FreeTicks)
-            --state.FreeTicks;                      // Sanctuary March
-        else
+            * (devotion ? DEVOTION_UPKEEP : 1.0f) * (tithe ? TITHE_UPKEEP : 1.0f)));
+        if (player->GetPower(POWER_MANA) < upkeep)
         {
-            if (player->GetPower(POWER_MANA) < upkeep)
-            {
-                ChatHandler(player->GetSession()).SendSysMessage("|cffa335eeSanctified Paragon:|r out of mana.");
-                return false;
-            }
-            player->ModifyPower(POWER_MANA, -upkeep);
+            ChatHandler(player->GetSession()).SendSysMessage("|cffa335eeSanctified Paragon:|r out of mana.");
+            return false;
         }
+        player->ModifyPower(POWER_MANA, -upkeep);
+        state.ParagonStruck = 0;
 
         bool boundless = HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY);
         bool footsteps = HasParagonMarker(player, MOD_HALLOWED_FOOTSTEPS);
@@ -6205,28 +6131,31 @@ namespace
         float output = ParagonTick(player) * PARAGON_SHARE * (boundless ? BOUNDLESS_OUTPUT : 1.0f)
             * (seated ? SEAT_OUTPUT : 1.0f) * (devotion ? DEVOTION_OUTPUT : 1.0f);
         state.ParagonOutput = output;
-        if (state.ChargeTick)
-        {
-            state.ChargeTick = false;
-            output *= CHARGE_TICK;
-        }
+        if (now < state.RekindledUntil)
+            output *= REKINDLED_OUTPUT;             // Rekindled Presence
+        ParagonDawnward(player, output, radius);
 
-        // Merciful Ground (Healing Light: 75% of it): no damage; every injured party member within range healed
-        // (Healing Light's ally the most injured of them).
-        bool light = HasParagonMarker(player, MOD_HEALING_LIGHT);
-        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || light)
+        // Merciful Ground (Paragon's Mercy: 75% of it): no damage; every injured party member within range healed.
+        // Paragon's Mercy: one below 35% is healed for three of those at once (8 sec apart an ally).
+        bool mercy = HasParagonMarker(player, MOD_PARAGONS_MERCY);
+        if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || mercy)
         {
             int32 heal = std::max<int32>(1, int32(ParagonSupport(player, output, false)
-                * (light ? HEALING_LIGHT_SHARE : MERCIFUL_SHARE)));
-            bool first = true;
+                * (mercy ? MERCY_SHARE : MERCIFUL_SHARE)));
             for (Unit* ally : MostInjured(player, radius))
             {
                 if (ally->IsFullHealth())
                     continue;
+                if (mercy && ally->GetHealthPct() < MERCY_BELOW_PCT)
+                {
+                    uint32& at = state.ParagonMercyAt[ally->GetGUID()];
+                    if (Ready(at, MERCY_EVERY_MS))
+                    {
+                        at = Now();
+                        Mend(player, ally, SPELL_PARAGON_MEND, float(heal) * MERCY_TICKS);
+                    }
+                }
                 player->CastCustomSpell(ally, SPELL_MERCIFUL_GROUND, &heal, nullptr, nullptr, true);
-                if (first)
-                    state.LightAlly = ally->GetGUID();
-                first = false;
             }
             return true;
         }
@@ -6267,17 +6196,29 @@ namespace
         bool weight = HasParagonMarker(player, MOD_WEIGHT_OF_THE_UNWORTHY);
         bool bastion = HasParagonMarker(player, MOD_BASTION_OF_FAITH);
         std::unordered_map<ObjectGuid, uint8> weighed;
+        state.ParagonStruck = enemies.size();
         if (!enemies.empty())
             output *= 1.0f + (boundless ? BOUNDLESS_DENSITY : DENSITY)
                 * float(std::min(DENSITY_MOST, enemies.size() - 1));
+        // Radiant Pulse: every fifth damaging tick doubled.
+        if (!enemies.empty() && ++state.ParagonPulses % RADIANT_PULSE_EVERY == 0
+            && HasParagonMarker(player, MOD_RADIANT_PULSE))
+            output *= RADIANT_PULSE;
+        // Paragon's Aegis: a tick striking 2 or more shields the Hero for 6% of maximum health (15 sec apart).
+        if (enemies.size() >= AEGIS_ENEMIES && HasParagonMarker(player, MOD_PARAGONS_AEGIS)
+            && Ready(state.AegisAt, AEGIS_EVERY_MS))
+        {
+            state.AegisAt = Now();
+            Ward(player, player, SPELL_PARAGONS_AEGIS, float(player->CountPctFromMaxHealth(int32(AEGIS_PCT))));
+        }
         for (Unit* enemy : enemies)
         {
             float amount = output;
-            if (enemy->GetGUID() == state.CrusadedEnemy)
-            {
-                state.CrusadedEnemy.Clear();
-                amount *= CRUSADER_TICK;
-            }
+            // In the aura 3 ticks in a row already: 10% more while it stays.
+            auto dwelt = state.Weighed.find(enemy->GetGUID());
+            uint8 ticks = uint8(std::min<uint32>((dwelt != state.Weighed.end() ? dwelt->second : 0) + 1, 255));
+            if (ticks > PARAGON_DWELL_TICKS)
+                amount *= PARAGON_DWELL;
             if (condemnation)
                 if (Aura* condemned = enemy->GetAura(SPELL_CONDEMNATION, player->GetGUID()))
                     amount *= 1.0f + CONDEMNATION_PCT * condemned->GetStackAmount() / 100.0f;
@@ -6296,16 +6237,13 @@ namespace
                     condemned->RefreshDuration();
             }
             // Weight of the Unworthy: slowed from the third damaging tick in a row, while it stays in the aura.
-            if (weight)
-            {
-                auto itr = state.Weighed.find(enemy->GetGUID());
-                uint8 ticks = uint8(std::min<uint32>((itr != state.Weighed.end() ? itr->second : 0) + 1, 255));
-                weighed[enemy->GetGUID()] = ticks;
-                if (ticks >= WEIGHT_TICKS)
-                    player->CastSpell(enemy, SPELL_WEIGHT_OF_THE_UNWORTHY, true);
-            }
+            weighed[enemy->GetGUID()] = ticks;
+            if (weight && ticks >= WEIGHT_TICKS)
+                player->CastSpell(enemy, SPELL_WEIGHT_OF_THE_UNWORTHY, true);
+            // Bastion of Faith: 50% more threat, twice that on an enemy not attacking the Hero.
             if (bastion && enemy->CanHaveThreatList())
-                enemy->AddThreat(player, float(damage) * BASTION_THREAT, SPELL_SCHOOL_MASK_HOLY);
+                enemy->AddThreat(player, float(damage)
+                    * (enemy->GetVictim() == player ? BASTION_THREAT : BASTION_LOOSE_THREAT), SPELL_SCHOOL_MASK_HOLY);
         }
         // Those not struck this second lose the count and the slow.
         for (auto const& [guid, ticks] : state.Weighed)
@@ -6351,16 +6289,6 @@ namespace
         State& state = StateOf(player);
         return state.FieldUntil && Now() < state.FieldUntil && state.FieldMap == player->GetMapId()
             && unit->GetExactDist2d(&state.FieldAt) <= THUNDERFIELD_RADIUS;
-    }
-
-    // The Hero stands in their own Consecration (any rank).
-    bool InOwnConsecration(Player* player)
-    {
-        for (uint32 id = SPELL_CONSECRATION; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (DynamicObject* ground = player->GetDynObject(id);
-                ground && player->GetExactDist2d(ground) <= ground->GetRadius())
-                return true;
-        return false;
     }
 
     // Thunder shown as it is: a stack of Thunder for each 1% of maximum health it holds, and Stormstep while it
@@ -6414,7 +6342,8 @@ namespace
     }
 
     // An attack the Hero dodged or parried charges 27% of its blow, one they blocked 13% (Bulwark Thunder 22%); an
-    // enemy other than their target's 40% as much; in their Consecration (Consecrated Storm) 30% more.
+    // enemy other than their target's 40% as much; in their Thunderfield (Eye of the Storm) 30% more. A block lets
+    // go of Rumbling Heart's blow (it was blocked).
     // (The charge, given by the caller: ChargeThunder.)
     float ThunderAvoided(Player* player, Unit* attacker, uint32 hitMask, DamageInfo* damage)
     {
@@ -6425,10 +6354,12 @@ namespace
             share = HasThunderMarker(player, MOD_BULWARK_THUNDER) ? BULWARK_BLOCKED : CHARGE_BLOCKED;
         if (share <= 0.0f || !attacker || attacker == player)
             return 0.0f;
+        if (StateOf(player).RumblingBy == attacker->GetGUID())
+            StateOf(player).RumblingBy.Clear();
         if (attacker->GetGUID() != player->GetTarget())
             share *= OTHERS_CHARGE;
-        if (HasThunderMarker(player, MOD_CONSECRATED_STORM) && InOwnConsecration(player))
-            share *= CONSECRATED_MORE;
+        if (HasThunderMarker(player, MOD_EYE_OF_THUNDERFIELD) && InThunderfield(player, player))
+            share *= EYE_MORE;
         return ThunderBlow(player, attacker, damage) * share;
     }
 
@@ -6478,27 +6409,18 @@ namespace
             aura->SetMaxDuration(THUNDER_WARD_MS);
             aura->SetDuration(THUNDER_WARD_MS);
         }
+        if (AuraEffect* laid = player->GetAuraEffect(SPELL_THUNDER_WARD, EFFECT_0, player->GetGUID()))
+            state.WardHeld = float(laid->GetAmount());
         return thunder;
     }
 
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap);
 
     // Revenge releases the Thunder with the strike on its target (Focused Peal: the ward 15% larger; Revenge of the
-    // Storm 35% larger and 10 Rage, 8 sec apart). Earth Shield healing the Hero: Tidal Shield's 8% of it as Thunder
-    // (6 sec apart).
-    void ThunderAbility(Player* player, Unit* target, uint32 firstRank, int32 heal)
+    // Storm 35% larger and 10 Rage, 8 sec apart).
+    void ThunderAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
-        if (firstRank == SPELL_EARTH_SHIELD_HEAL)
-        {
-            if (target == player && heal > 0 && HasThunderMarker(player, MOD_TIDAL_SHIELD)
-                && Ready(state.TidalShieldAt, TIDAL_SHIELD_EVERY_MS))
-            {
-                state.TidalShieldAt = Now();
-                ChargeThunder(player, float(heal) * TIDAL_SHIELD_SHARE);
-            }
-            return;
-        }
         if (firstRank != SPELL_REVENGE)
             return;
         float more = HasThunderMarker(player, MOD_FOCUSED_PEAL) ? FOCUSED_WARD : 1.0f;
@@ -6514,23 +6436,48 @@ namespace
         ThunderStrike(player, target, ReleaseThunder(player, more), false);
     }
 
-    // Each Lightning Shield orb an enemy's hit takes (Stormheart): 1% of maximum health of Thunder, 3 sec apart.
-    void ThunderOrb(Player* player)
+    // Rumbling Heart: an enemy's attack landing on the Hero (direct damage), kept until the procs have run; a block
+    // lets it go (ThunderAvoided), else 5% of its blow charges Thunder, 2 sec apart.
+    void ThunderLanded(Player* player, Unit* attacker, uint32 damage)
+    {
+        if (!HasThunderMarker(player, MOD_RUMBLING_HEART) || !damage || !attacker || attacker == player
+            || !Ready(StateOf(player).RumblingAt, RUMBLING_EVERY_MS))
+            return;
+        State& state = StateOf(player);
+        state.RumblingBy = attacker->GetGUID();
+        state.RumblingBlow = float(damage);
+        ObjectGuid by = attacker->GetGUID();
+        player->m_Events.AddEventAtOffset([player, by]()
+        {
+            State& landed = StateOf(player);
+            if (landed.RumblingBy != by || !Ready(landed.RumblingAt, RUMBLING_EVERY_MS))
+                return;
+            landed.RumblingBy.Clear();
+            landed.RumblingAt = Now();
+            ChargeThunder(player, landed.RumblingBlow * RUMBLING_SHARE);
+        }, 0ms);
+    }
+
+    // Resounding Ward: a Thunder Ward broken (used up) gives back 10% of what it absorbed as Thunder, 6 sec apart.
+    void ThunderWardBroken(Player* player, float absorbed)
     {
         State& state = StateOf(player);
-        if (!HasThunderMarker(player, MOD_STORMHEART) || !Ready(state.StormheartAt, STORMHEART_EVERY_MS))
+        if (!HasThunderMarker(player, MOD_RESOUNDING_WARD) || absorbed <= 0.0f
+            || !Ready(state.ResoundingAt, RESOUNDING_EVERY_MS))
             return;
-        state.StormheartAt = Now();
-        ChargeThunder(player, float(player->GetMaxHealth()) * STORMHEART_PCT / 100.0f);
+        state.ResoundingAt = Now();
+        ChargeThunder(player, absorbed * RESOUNDING_SHARE);
     }
 
     // The release's Thunder Strike, Nature damage: Revenge's on its target, 50% of attack power plus 50% of the
     // Thunder released (Commanding Thunder: twice the threat, 10% more, and the target deals the Hero 3% less for 6
     // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, up to 5, 25% plus 25%
-    // (Reverberating Impact: 50% of the Thunder, up to 8). Deafening Peal, Flame Echo and Frost Echo on those struck.
+    // (Reverberating Impact: 50% of the Thunder, up to 8). Deafening Peal, Grounding Echo and Heavy Peal on those
+    // struck.
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap)
     {
-        ObjectGuid me = player->GetGUID();
+        bool heavy = HasThunderMarker(player, MOD_HEAVY_PEAL)
+            && thunder >= float(player->GetMaxHealth()) * HEAVY_PEAL_PCT / 100.0f;
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
         bool reverberating = clap && HasThunderMarker(player, MOD_REVERBERATING_IMPACT);
         bool commanding = !clap && HasThunderMarker(player, MOD_COMMANDING_THUNDER);
@@ -6571,13 +6518,14 @@ namespace
             }
             if (HasThunderMarker(player, MOD_DEAFENING_PEAL))
                 Lasting(player, enemy, SPELL_DEAFENING_PEAL, DEAFENING_PEAL_MS, nullptr);
-            if (HasThunderMarker(player, MOD_FLAME_ECHO) && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-                AddDot(player, enemy, SPELL_FLAME_ECHO, float(points) * FLAME_ECHO_SHARE, FLAME_ECHO_MS);
-            if (HasThunderMarker(player, MOD_FROST_ECHO) && enemy->HasAura(SPELL_FROST_FEVER, me))
+            if (HasThunderMarker(player, MOD_GROUNDING_ECHO) && InThunderfield(player, enemy))
+                AddDot(player, enemy, SPELL_GROUNDING_ECHO, float(points) * GROUNDING_ECHO_SHARE, GROUNDING_MS);
+            if (heavy)
             {
-                Strike(player, enemy, SPELL_FROST_ECHO, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                    * FROST_ECHO_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
-                Lasting(player, enemy, SPELL_FROST_ECHO_SLOW, FROST_ECHO_MS, nullptr);
+                Strike(player, enemy, SPELL_HEAVY_PEAL, player->GetTotalAttackPowerValue(BASE_ATTACK) * HEAVY_PEAL_AP
+                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
+                if (enemy->IsAlive())
+                    Lasting(player, enemy, SPELL_HEAVY_PEAL_SLOW, HEAVY_PEAL_MS, nullptr);
             }
         }
     }
@@ -6714,18 +6662,23 @@ namespace
         ShowWell(player);
     }
 
-    // One release's heal on an ally and its Undertow (Tidal Shelter, Renewing Current, Shielded Spring), Deep
+    // One release's heal on an ally and its Undertow (Tidal Shelter, Renewing Current, Spillway Shield), Deep
     // Current and Widening Waters.
     void WellHeal(Player* player, Unit* from, Unit* ally, float amount)
     {
-        ObjectGuid me = player->GetGUID();
         if (HasWellMarker(player, MOD_DEEP_CURRENT))
             amount *= ally->GetHealthPct() < DEEP_CURRENT_BELOW_PCT ? DEEP_CURRENT : DEEP_CURRENT_ABOVE;
         int32 heal = std::max<int32>(1, int32(amount));
         int32 effective = Effective(ally, heal);
         if (from != ally)
             from->CastSpell(ally, SPELL_WELLSPRING_JUMP, true);
+        float missing = float(ally->GetMaxHealth() - ally->GetHealth());
         player->CastCustomSpell(ally, SPELL_WELLSPRING_HEAL, &heal, nullptr, nullptr, true);
+        // Spillway Shield: healed to full, 40% of the overhealing as a 4 sec absorb.
+        if (HasWellMarker(player, MOD_SPILLWAY_SHIELD) && ally->IsFullHealth())
+            if (float landed = float(LegendaryRunes::LandedHeal(SPELL_WELLSPRING_HEAL)); landed > missing)
+                Ward(player, ally, SPELL_SPILLWAY_SHIELD, (landed - missing) * SPILLWAY_SHARE
+                    / LegendaryRunes::ShieldPower(player, SPELL_SPILLWAY_SHIELD));
         if (HasWellMarker(player, MOD_WIDENING_WATERS))
             Refresh(player, ally, SPELL_WIDENING_WATERS,
                 std::max<int32>(1, int32(WellPower(player) * WIDENING_POWER / WIDENING_TICKS)));
@@ -6736,27 +6689,25 @@ namespace
         if (HasWellMarker(player, MOD_RENEWING_CURRENT))
             Refresh(player, ally, SPELL_RENEWING_CURRENT,
                 int32(TickBeforeHealingDone(player, effective * UNDERTOW_SHARE / UNDERTOW_TICKS)));
-        if (HasWellMarker(player, MOD_SHIELDED_SPRING) && ally->GetAuraOfRankedSpell(SPELL_POWER_WORD_SHIELD, me))
-            Refresh(player, ally, SPELL_SHIELDED_SPRING, int32(effective * SHIELDED_SHARE));
     }
 
     // The Wellspring's own heals (they never fill it).
     bool WellOwnHeal(uint32 spellId)
     {
         return spellId == SPELL_WELLSPRING_HEAL || spellId == SPELL_RENEWING_CURRENT
-            || spellId == SPELL_FLOWING_WATERS || spellId == SPELL_WIDENING_WATERS || spellId == SPELL_RIPTIDE_SPRING;
+            || spellId == SPELL_FLOWING_WATERS || spellId == SPELL_WIDENING_WATERS || spellId == SPELL_BURSTING_SPRING;
     }
 
     // A heal of the Hero's on the bearer (healed: what it healed, no overhealing) fills the Wellspring with 60% of
-    // it (Renewing Spring: their Renew three times as much). Overflow: what it cannot hold, 70% of it to the most
-    // injured other ally at once.
-    void WellFill(Player* player, Unit* bearer, uint32 firstRank, float healed)
+    // it (Undying Tide: their Riptide's heal over time three times as much; tick: a heal over time's tick).
+    // Overflow: what it cannot hold, 70% of it to the most injured other ally at once.
+    void WellFill(Player* player, Unit* bearer, uint32 firstRank, float healed, bool tick)
     {
         if (healed <= 0.0f)
             return;
         float more = healed * WELL_FILL;
-        if (firstRank == SPELL_RENEW && HasWellMarker(player, MOD_RENEWING_SPRING))
-            more *= RENEWING_FILL;
+        if (tick && firstRank == SPELL_RIPTIDE && HasWellMarker(player, MOD_UNDYING_TIDE))
+            more *= UNDYING_FILL;
         State& state = StateOf(player);
         float room = std::max(0.0f, WellMost(player) - state.WellStored);
         state.WellStored += std::min(more, room);
@@ -6769,31 +6720,26 @@ namespace
         }
     }
 
-    // A Riptide, Healing Wave or Holy Shock of the Hero's (direct): Riptide places the Wellspring there and charges
-    // the next release; Healing Wave on the bearer, Riptide Spring; Holy Shock's heal on the bearer, Guided Current.
+    // The Hero's Riptide (direct): the Wellspring placed there, the next release charged. Bursting Spring: Riptide
+    // on the bearer while it is over half full heals the most injured other ally within 10 yards (8 sec apart).
     void WellTouch(Player* player, Unit* ally, uint32 firstRank)
     {
+        if (firstRank != SPELL_RIPTIDE)
+            return;
         State& state = StateOf(player);
-        if (firstRank == SPELL_RIPTIDE)
+        if (ally == WellBearer(player) && HasWellMarker(player, MOD_BURSTING_SPRING)
+            && state.WellStored > WellMost(player) * BURSTING_FULL && Ready(state.BurstingAt, BURSTING_EVERY_MS))
         {
-            PlaceWell(player, ally);
-            if (WellOn(player, ally))
-                state.WellRiptideUntil = Now() + WELL_CHARGE_MS;
+            std::vector<Unit*> others = InjuredAllies(player, ally, BURSTING_RANGE, ally);
+            if (!others.empty())
+            {
+                state.BurstingAt = Now();
+                Mend(player, others.front(), SPELL_BURSTING_SPRING, WellPower(player) * BURSTING_POWER);
+            }
         }
-        else if (firstRank == SPELL_HEALING_WAVE)
-        {
-            if (ally != WellBearer(player) || !HasWellMarker(player, MOD_RIPTIDE_SPRING)
-                || !Ready(state.RiptideSpringAt, RIPTIDE_SPRING_EVERY_MS))
-                return;
-            std::vector<Unit*> others = InjuredAllies(player, ally, RIPTIDE_SPRING_RANGE, ally);
-            if (others.empty())
-                return;
-            state.RiptideSpringAt = Now();
-            Mend(player, others.front(), SPELL_RIPTIDE_SPRING, WellPower(player) * RIPTIDE_SPRING_POWER);
-        }
-        else if (firstRank == SPELL_HOLY_SHOCK_HEAL && ally == WellBearer(player)
-            && HasWellMarker(player, MOD_GUIDED_CURRENT))
-            state.GuidedUntil = Now() + GUIDED_MS;
+        PlaceWell(player, ally);
+        if (WellOn(player, ally))
+            state.WellRiptideUntil = Now() + WELL_CHARGE_MS;
     }
 
     // Each tick of the Hero with the Wellspring: Flowing Waters every 6 sec; out of combat the store drains.
@@ -6819,7 +6765,8 @@ namespace
     // Chain Heal on the bearer releases the Wellspring: to the most injured other ally within 12.5 yards (Widening
     // Waters 18, Long Reach 20), at most 150% of spell power each, then on to the next, up to 3 (no one else there:
     // the bearer themselves); what is left stays. Riptide's charge 20% more; Long Reach 20% more; Split Tributary 30%
-    // more, no ally more than half; Concentrated Current the first 30% more; Guided Current one more ally for 25%.
+    // more, no ally more than half; Concentrated Current the first 30% more; Brimming Current (from at least 75%
+    // full) one more ally for 25%; Ebb and Flow (left below 10% full) the next Chain Heal 50% faster.
     void ReleaseWell(Player* player, Unit* bearer)
     {
         State& state = StateOf(player);
@@ -6831,6 +6778,7 @@ namespace
         if (state.WellStored <= 0.0f)
             return;
         float amount = state.WellStored;
+        bool brimming = HasWellMarker(player, MOD_BRIMMING_CURRENT) && amount >= WellMost(player) * BRIMMING_FULL;
         state.WellStored = 0.0f;
         if (HasWellMarker(player, MOD_LONG_REACH))
             amount *= LONG_REACH_MORE;
@@ -6840,8 +6788,6 @@ namespace
         bool split = HasWellMarker(player, MOD_SPLIT_TRIBUTARY);
         if (split)
             amount *= SPLIT_MORE;
-        bool guided = state.GuidedUntil && Now() < state.GuidedUntil;
-        state.GuidedUntil = 0;
         float each = WellPower(player) * WELL_FLOW_EACH;
         float left = amount;
         std::size_t reached = 0;
@@ -6858,8 +6804,10 @@ namespace
             ++reached;
         }
         state.WellStored = std::min(WellMost(player), std::max(0.0f, left));
-        if (guided && allies.size() > reached)
-            WellHeal(player, bearer, allies[reached], amount * GUIDED_SHARE);
+        if (brimming && allies.size() > reached)
+            WellHeal(player, bearer, allies[reached], amount * BRIMMING_SHARE);
+        if (HasWellMarker(player, MOD_EBB_AND_FLOW) && state.WellStored < WellMost(player) * EBB_BELOW)
+            Renew(player, SPELL_EBB_AND_FLOW);
         ShowWell(player);
     }
 
@@ -6937,24 +6885,17 @@ namespace
                 summon->UnSummon();
         state.Tidewell.Clear();
         state.TidewellUntil = state.SwiftTideUntil = 0;
+        state.WaveAnchored.clear();
         state.Tide = 0.0f;
         state.TideColumns = 0;
         player->RemoveAurasDueToSpell(SPELL_TIDEWELL);
     }
 
-    // The surge's own heals and the totem's stream (cast by the totem, not the Hero) never fill it.
+    // The surge's own heals (and Lingering Swell's) never fill it; the totem's stream (cast by the totem, not the
+    // Hero) only with Living Tide.
     bool TideOwnHeal(uint32 spellId)
     {
-        return spellId == SPELL_TIDAL_SURGE;
-    }
-
-    // Mana Tide Totem of the Hero's standing (its water totem).
-    bool ManaTideStands(Player* player)
-    {
-        ObjectGuid guid = player->m_SummonSlot[SUMMON_SLOT_TOTEM_WATER];
-        Creature* totem = guid ? ObjectAccessor::GetCreature(*player, guid) : nullptr;
-        return totem && totem->IsAlive()
-            && totem->GetUInt32Value(UNIT_CREATED_BY_SPELL) == SPELL_TIDE_MANA_TIDE_TOTEM;
+        return spellId == SPELL_TIDAL_SURGE || spellId == SPELL_LINGERING_SWELL;
     }
 
     // A harmful aura of the kind off the ally (Cleansing Spring: a poison, a disease).
@@ -6969,14 +6910,15 @@ namespace
     }
 
     // The Tidal Surge: the Tide split among the 6 most injured allies within 30 yards of the totem (Cresting Surge
-    // 8), the most injured healed most (n:n-1:...:1). Tidal Recall: Totemic Recall's 20% more, and 10 sec off the
-    // Tidewell's cooldown. Then the totem is gone.
+    // 8), the most injured healed most (n:n-1:...:1); from a Tide at least 75% full, 2% of their mana each. Tidal
+    // Recall: Totemic Recall's 20% more, and 10 sec off the Tidewell's cooldown. Lingering Swell: the 2 most injured
+    // healed 40% of it again over 6 sec. Then the totem is gone.
     void TidalSurge(Player* player, bool recalled)
     {
         State& state = StateOf(player);
         Creature* totem = Tidewell(player);
         float tide = state.Tide;
-        std::vector<Unit*> healed;
+        bool brimming = tide >= TideMost(player) * TIDE_MANA_FULL;
         if (totem && recalled && HasTideMarker(player, MOD_TIDE_RECALL))
         {
             tide *= TIDAL_RECALL_MORE;
@@ -6992,7 +6934,7 @@ namespace
             float weights = float(count * (count + 1)) / 2.0f;
             bool breaking = HasTideMarker(player, MOD_TIDE_BREAKING_WAVE);
             bool cleansing = HasTideMarker(player, MOD_TIDE_CLEANSING);
-            bool manaTide = ManaTideStands(player);
+            bool swell = HasTideMarker(player, MOD_TIDE_LINGERING_SWELL);
             float landedAll = 0.0f;
             if (count)
                 totem->CastSpell(totem, SPELL_TIDAL_SURGE_RING, true);
@@ -7014,10 +6956,12 @@ namespace
                     CleanseOne(ally, DISPEL_POISON);
                     CleanseOne(ally, DISPEL_DISEASE);
                 }
-                if (manaTide && ally->getPowerType() == POWER_MANA)
+                if (brimming && ally->getPowerType() == POWER_MANA)
                     player->EnergizeBySpell(ally, SPELL_TIDAL_SURGE_MANA,
                         uint32(ally->GetMaxPower(POWER_MANA) * TIDE_MANA_PCT / 100.0f), POWER_MANA);
-                healed.push_back(ally);
+                if (swell && i < LINGERING_SWELL_ALLIES)
+                    Refresh(player, ally, SPELL_LINGERING_SWELL,
+                        int32(TickBeforeHealingDone(player, give * LINGERING_SWELL_SHARE / LINGERING_SWELL_TICKS)));
             }
             if (count && HasTideMarker(player, MOD_TIDE_PLENTY) && player->GetMaxPower(POWER_MANA))
                 player->EnergizeBySpell(player, SPELL_SPRING_OF_PLENTY,
@@ -7031,12 +6975,6 @@ namespace
             }
         }
         ClearTide(player);
-        // Riptide Surge after the totem is gone (its Riptides fill nothing).
-        if (HasTideMarker(player, MOD_TIDE_RIPTIDE))
-            if (uint32 riptide = KnownRank(player, SPELL_RIPTIDE))
-                for (std::size_t i = 0; i < healed.size() && i < RIPTIDE_SURGE_ALLIES; ++i)
-                    if (healed[i]->IsAlive())
-                        player->CastSpell(healed[i], riptide, true);
     }
 
     // The Tidewell Totem cast: the last one surges, a new one stands 2 yards ahead of the Hero (Wandering Spring:
@@ -7085,48 +7023,52 @@ namespace
     }
 
     // A heal of the Hero's (heal: as it lands, overhealing included) on an ally within 30 yards of the Tidewell
-    // stores its share as Tide: 50%, Healing Wave 100% (Swift Tide: after Nature's Swiftness three times as much),
-    // an Earth Shield charge 200% (Earthen Tide 400%, its bearer anywhere), Earthliving's with Living Tide 100%.
-    // Overflow: the overhealing at 100% at least. Tidal Force Spring: twice as much with Tidal Force on the Hero.
-    void TideFill(Player* player, Unit* ally, SpellInfo const* spellInfo, uint32 heal)
+    // stores its share as Tide: 50%, Healing Wave 100% (Swift Tide: a crit three times as much; Wave Anchor: an
+    // anchored ally counts as near, their Healing Waves 150%); stream: the totem's own heal (Living Tide, 100%).
+    // Overflow: the overhealing at 100% at least. Spring Tide: twice as much in the totem's last 5 sec.
+    void TideFill(Player* player, Unit* ally, SpellInfo const* spellInfo, uint32 heal, bool stream = false)
     {
         Creature* totem = Tidewell(player);
         if (!totem || !heal || TideOwnHeal(spellInfo->Id))
             return;
-        uint32 first = LegendaryRunes::StandsFor(spellInfo->Id);
-        bool earthen = first == SPELL_EARTH_SHIELD_HEAL && HasTideMarker(player, MOD_TIDE_EARTHEN);
-        if (!earthen && (!ally->IsInMap(totem) || !ally->IsWithinDistInMap(totem, TIDEWELL_RANGE)))
-            return;
         State& state = StateOf(player);
+        uint32 first = LegendaryRunes::StandsFor(spellInfo->Id);
+        auto anchor = state.WaveAnchored.find(ally->GetGUID());
+        bool anchored = anchor != state.WaveAnchored.end() && Now() < anchor->second;
+        if (!anchored && (!ally->IsInMap(totem) || !ally->IsWithinDistInMap(totem, TIDEWELL_RANGE)))
+            return;
         float share = TIDE_SHARE;
-        if (first == SPELL_HEALING_WAVE)
+        if (stream)
+            share = LIVING_TIDE_SHARE;
+        else if (first == SPELL_HEALING_WAVE)
         {
-            share = TIDE_WAVE_SHARE;
+            share = anchored ? WAVE_ANCHOR_SHARE : TIDE_WAVE_SHARE;
             if (state.SwiftTideUntil && Now() < state.SwiftTideUntil)
                 share *= SWIFT_TIDE_MORE;
             state.SwiftTideUntil = 0;
         }
-        else if (first == SPELL_EARTH_SHIELD_HEAL)
-            share = earthen ? EARTHEN_TIDE_SHARE : TIDE_EARTH_SHIELD_SHARE;
-        else if (first == SPELL_TIDE_EARTHLIVING && HasTideMarker(player, MOD_TIDE_LIVING))
-            share = LIVING_TIDE_SHARE;
         float room = float(ally->GetMaxHealth() - ally->GetHealth());
         float healed = std::min(float(heal), room), over = float(heal) - healed;
         float overShare = HasTideMarker(player, MOD_TIDE_OVERFLOW) ? std::max(share, OVERFLOW_TIDE_SHARE) : share;
         float more = healed * share + over * overShare;
-        if (HasTideMarker(player, MOD_TIDE_TIDAL_FORCE)
-            && (player->HasAura(SPELL_TIDE_TIDAL_FORCE) || player->HasAura(SPELL_TIDE_TIDAL_FORCE_BUFF)))
-            more *= TIDAL_FORCE_TIDE;
+        if (HasTideMarker(player, MOD_TIDE_SPRING_TIDE) && state.TidewellUntil <= Now() + SPRING_TIDE_MS)
+            more *= SPRING_TIDE_MORE;
         state.Tide = std::min(TideMost(player), state.Tide + more);
         ShowTide(player);
     }
 
-    // Healing Wave begun with Nature's Swiftness on the Hero (Swift Tide): its heal stores three times as much.
-    void TideBegin(Player* player, uint32 firstRank)
+    // The Hero's Healing Wave about to land on an ally (crit: it crits). Wave Anchor: the ally counts as near the
+    // totem for 10 sec; Swift Tide: a crit stores three times as much.
+    void TideWave(Player* player, Unit* ally, bool crit)
     {
-        if (firstRank == SPELL_HEALING_WAVE && HasTideMarker(player, MOD_TIDE_SWIFT)
-            && player->HasAura(SPELL_TIDE_NATURES_SWIFTNESS))
-            StateOf(player).SwiftTideUntil = Now() + SWIFT_TIDE_MS;
+        State& state = StateOf(player);
+        if (HasTideMarker(player, MOD_TIDE_WAVE_ANCHOR))
+        {
+            std::erase_if(state.WaveAnchored, [](auto const& entry) { return Now() >= entry.second; });
+            state.WaveAnchored[ally->GetGUID()] = Now() + WAVE_ANCHOR_MS;
+        }
+        if (crit && HasTideMarker(player, MOD_TIDE_SWIFT))
+            state.SwiftTideUntil = Now() + SWIFT_TIDE_MS;
     }
 
     // Each tick of the Hero with a Tidewell: it surges as it fades; gone another way (a map change), no surge.
@@ -7171,7 +7113,7 @@ namespace
         return allies.empty() ? nullptr : allies.front();
     }
 
-    // One Wandering Mist's heal on the ally, and what follows it: Renewing Mist, Tidal Mist, Lingering Mist, Jade
+    // One Wandering Mist's heal on the ally, and what follows it: Clinging Mist, Rippling Mist, Lingering Mist, Jade
     // Shelter, Earthen Cocoon.
     void MistHeal(Player* player, Unit* ally, float raw)
     {
@@ -7181,26 +7123,25 @@ namespace
         int32 effective = Effective(ally, amount);
         bool low = ally->GetHealthPct() < COCOON_BELOW_PCT;
         player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &amount, nullptr, nullptr, true);
-        if (HasMistMarker(player, MOD_RENEWING_MIST) && Ready(state.RenewingMistAt, RENEWING_MIST_EVERY_MS))
-            if (Aura* renew = OwnRenew(ally, me))
+        if (HasMistMarker(player, MOD_CLINGING_MIST) && Ready(state.ClingingMistAt, CLINGING_EVERY_MS))
+            if (Aura* mist = ally->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, me))
             {
-                state.RenewingMistAt = Now();
-                ExtendAura(renew, MIST_RENEW_MS, MIST_RENEW_MOST_MS);
+                state.ClingingMistAt = Now();
+                ExtendAura(mist, CLINGING_MS, CLINGING_MOST_MS);
             }
         if (HasMistMarker(player, MOD_LINGERING_MIST))
             Refresh(player, ally, SPELL_LINGERING_MIST, std::max<int32>(1,
                 int32(TickBeforeHealingDone(player, raw * MIST_LINGERING_SHARE / MIST_LINGERING_TICKS))));
         if (effective <= 0)
             return;
-        if (HasMistMarker(player, MOD_TIDAL_MIST) && ally->GetAuraOfRankedSpell(SPELL_RIPTIDE, me)
-            && Ready(state.TidalMistAt, TIDAL_MIST_EVERY_MS))
+        if (HasMistMarker(player, MOD_RIPPLING_MIST) && ++state.MistRipples >= RIPPLING_EVERY)
         {
-            std::vector<Unit*> others = InjuredAllies(player, ally, TIDAL_MIST_RANGE, ally);
+            state.MistRipples = 0;
+            std::vector<Unit*> others = InjuredAllies(player, ally, RIPPLING_RANGE, ally);
             if (!others.empty())
             {
-                state.TidalMistAt = Now();
-                int32 heal = std::max<int32>(1, int32(effective * TIDAL_MIST_SHARE));
-                player->CastCustomSpell(others.front(), SPELL_TIDAL_MIST, &heal, nullptr, nullptr, true);
+                int32 heal = std::max<int32>(1, int32(effective * RIPPLING_SHARE));
+                player->CastCustomSpell(others.front(), SPELL_RIPPLING_MIST, &heal, nullptr, nullptr, true);
             }
         }
         if (HasMistMarker(player, MOD_JADE_SHELTER))
@@ -7213,19 +7154,26 @@ namespace
     bool MistOwnHeal(uint32 spellId)
     {
         return spellId == SPELL_WANDERING_MIST || spellId == SPELL_LESSER_ENVELOPING_MIST
-            || spellId == SPELL_ROLLING_MIST || spellId == SPELL_TIDAL_MIST || spellId == SPELL_LINGERING_MIST
+            || spellId == SPELL_ROLLING_MIST || spellId == SPELL_RIPPLING_MIST || spellId == SPELL_LINGERING_MIST
             || spellId == SPELL_VIVIFY_SPLASH;
     }
 
     // A heal of the Hero's on their Soothing Mist target while they channel it (heal: as it landed, before
     // overhealing) spills over: a Wandering Mist of 60% of it to the most injured other ally within 20 yards of the
     // target (Flowing Currents: 30, and on to one more for 20%; Drifting Mist: 2 allies, 60% each); 15% more on the
-    // Hero's Renew target (Renewing Breath: 60%), 60% more below half health (Gathering Mists); Holy Thread's Holy
-    // Shock twice as much.
+    // Hero's Enveloping Mist target (Enveloped Breath: 60%), 60% more below half health (Gathering Mists); Surging
+    // Thread's Vivify (6 sec apart) and Deepening Channel's every fourth second twice as much.
     void Wander(Player* player, Unit* channelTarget, uint32 firstRank, float heal)
     {
-        if (firstRank == SPELL_HOLY_SHOCK_HEAL && HasMistMarker(player, MOD_HOLY_THREAD))
-            heal *= HOLY_THREAD_MORE;
+        State& state = StateOf(player);
+        if (firstRank == SPELL_VIVIFY && HasMistMarker(player, MOD_SURGING_THREAD)
+            && Ready(state.SurgingThreadAt, SURGING_THREAD_EVERY_MS))
+        {
+            state.SurgingThreadAt = Now();
+            heal *= SURGING_THREAD_MORE;
+        }
+        if (firstRank == SPELL_SOOTHING_MIST && std::exchange(state.MistDeepTick, false))
+            heal *= DEEPENING_MORE;
         bool flowing = HasMistMarker(player, MOD_FLOWING_CURRENTS);
         std::vector<Unit*> allies = InjuredAllies(player, channelTarget, flowing ? FLOWING_RANGE : WANDER_RANGE,
             channelTarget);
@@ -7235,30 +7183,14 @@ namespace
         {
             Unit* ally = allies[i];
             float amount = heal * WANDER_SHARE * (drifting ? DRIFTING_SHARE : 1.0f);
-            if (OwnRenew(ally, player->GetGUID()))
-                amount *= HasMistMarker(player, MOD_RENEWING_BREATH) ? BREATH_RENEW : MIST_RENEW;
+            if (ally->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, player->GetGUID()))
+                amount *= HasMistMarker(player, MOD_ENVELOPED_BREATH) ? BREATH_ENVELOPED : MIST_ENVELOPED;
             if (HasMistMarker(player, MOD_GATHERING_MISTS) && ally->GetHealthPct() < GATHERING_BELOW_PCT)
                 amount *= GATHERING_MISTS;
             MistHeal(player, ally, amount);
             if (flowing && allies.size() > reach + i)
                 MistHeal(player, allies[reach + i], amount * FLOWING_JUMP);
         }
-    }
-
-    // Holy Shock (Holy Thread) or Chain Heal (Chain of Jade, once every 8 sec) begun on the Soothing Mist target:
-    // woven into the channel (true: cast at once, the channel kept).
-    bool MistWeave(Player* player, Unit* target, uint32 firstRank)
-    {
-        if (!target || target != MistChannelTarget(player))
-            return false;
-        if (firstRank == SPELL_HOLY_SHOCK)
-            return HasMistMarker(player, MOD_HOLY_THREAD);
-        State& state = StateOf(player);
-        if (firstRank != SPELL_CHAIN_HEAL || !HasMistMarker(player, MOD_CHAIN_OF_JADE)
-            || !Ready(state.ChainOfJadeAt, CHAIN_OF_JADE_EVERY_MS))
-            return false;
-        state.ChainOfJadeAt = Now();
-        return true;
     }
 
     // ---- The Crane's Teachings ---------------------------------------------------------------------------------
@@ -7291,7 +7223,7 @@ namespace
         SetStacks(player, player, SPELL_CRANE_TEACHING, count, renew ? CRANE_TEACHING_MS : 0, 0);
     }
 
-    // Teachings gained (Tiger Palm, a spin, Focused Study), up to 4 (Diligent Student: 6).
+    // Teachings gained (Tiger Palm, a spin, Rising Sun Kick), up to 4 (Diligent Student: 6).
     void CraneTeach(Player* player, uint8 count)
     {
         uint8 held = uint8(std::min<int32>(CraneMost(player), Teachings(player) + count));
@@ -7306,20 +7238,23 @@ namespace
             from->CastSpell(ally, SPELL_GUST_FLIGHT, true);
     }
 
-    // One Gust of Mist on the ally (amount: before its Renewing Mist's 20% and Font Gust's 50%), and what follows
-    // it: Sheltering Gust, the Renewing Mist renewed (3 sec or less left: 6 sec) or given (Renewing Gust).
+    // One Gust of Mist on the ally (amount: before its Renewing Mist's 20%, Risen Gust's 40% and Sharp Lesson's
+    // 20%), and what follows it: Sheltering Gust, the Renewing Mist renewed (3 sec or less left: 6 sec) or given
+    // (Renewing Gust).
     void GustOn(Player* player, Unit* from, Unit* ally, float amount)
     {
         State& state = StateOf(player);
         Aura* mist = ally->GetAuraOfRankedSpell(SPELL_CRANE_RENEWING_MIST, player->GetGUID());
         if (mist)
             amount *= CRANE_GUST_RENEWING_MORE;
-        if (HasCraneMarker(player, MOD_CRANE_FONT))
+        if (HasCraneMarker(player, MOD_CRANE_RISEN))
         {
-            auto touched = state.CraneFont.find(ally->GetGUID());
-            if (touched != state.CraneFont.end() && !Ready(touched->second, CRANE_FONT_MS))
-                amount *= CRANE_FONT_MORE;
+            auto risen = state.CraneRisen.find(ally->GetGUID());
+            if (risen != state.CraneRisen.end() && !Ready(risen->second, CRANE_RISEN_MS))
+                amount *= CRANE_RISEN_MORE;
         }
+        if (std::exchange(state.CraneSharp, false))
+            amount *= CRANE_SHARP_MORE;
         bool low = ally->GetHealthPct() < float(CRANE_SHELTER_BELOW_PCT);
         GustFlight(from, ally);
         Mend(player, ally, SPELL_GUST_OF_MIST, amount);
@@ -7344,13 +7279,11 @@ namespace
                 }
     }
 
-    // A kick's gusts: the most injured ally within 30 yards of the Hero (full health too), then one more while
-    // Chi-Ji is out (all of it) and with Twin Gusts (40%); more: Thunder Focus Tea's.
+    // A kick's gusts: the most injured ally within 30 yards of the Hero (full health too), then one more with Twin
+    // Gusts (40%); more: a full 4 Teachings' 30%.
     void CraneGust(Player* player, Unit* from, float more)
     {
         std::vector<float> shares = { 1.0f };
-        if (player->HasAura(SPELL_CRANE_CHI_JI))
-            shares.push_back(1.0f);
         if (HasCraneMarker(player, MOD_CRANE_TWIN))
             shares.push_back(CRANE_TWIN_SHARE);
         std::vector<Unit*> allies = InjuredAllies(player, player, CRANE_GUST_RANGE, nullptr);
@@ -7359,10 +7292,29 @@ namespace
             GustOn(player, from, allies[i], amount * shares[i]);
     }
 
-    // Tiger Palm landed on the target: a Teaching (Diligent Student: 2); Palm of the Crane's heal.
-    void CranePalm(Player* player, Unit* target)
+    // Tiger Palm landed on the target (crit: it crit): a Teaching (Diligent Student: 2; Patient Lessons: every third
+    // in a row on one enemy 1 more; Sharp Lesson: a crit 1 more, and the next gust 20% more); Palm of the Crane's
+    // heal.
+    void CranePalm(Player* player, Unit* target, bool crit)
     {
-        CraneTeach(player, HasCraneMarker(player, MOD_CRANE_DILIGENT) ? CRANE_DILIGENT_PALM : 1);
+        State& state = StateOf(player);
+        uint8 count = HasCraneMarker(player, MOD_CRANE_DILIGENT) ? CRANE_DILIGENT_PALM : 1;
+        if (HasCraneMarker(player, MOD_CRANE_PATIENT))
+        {
+            state.CranePalmRow = state.CranePalmOn == target->GetGUID() ? state.CranePalmRow + 1 : 1;
+            state.CranePalmOn = target->GetGUID();
+            if (state.CranePalmRow >= CRANE_PATIENT_EVERY)
+            {
+                state.CranePalmRow = 0;
+                ++count;
+            }
+        }
+        if (crit && HasCraneMarker(player, MOD_CRANE_SHARP))
+        {
+            state.CraneSharp = true;
+            ++count;
+        }
+        CraneTeach(player, count);
         if (!HasCraneMarker(player, MOD_CRANE_PALM))
             return;
         std::vector<Unit*> allies = InjuredAllies(player, player, CRANE_GUST_RANGE, nullptr);
@@ -7374,25 +7326,14 @@ namespace
     }
 
     // Blackout Kick landed on the target (kick: its hit before armor). Its gust; the Teachings spent, a kick (60% of
-    // it) and a gust for each, 0.3 sec apart. Thunder Focus Tea's: it counts 4 and keeps the ones held, its gusts 50%
-    // more; Crane Wings: 2 more while Chi-Ji is out. Should the enemy fall, the gusts still go (from the Hero).
+    // it) and a gust for each, 0.3 sec apart; a full 4 spent: its gusts 30% more. Each extra kick: Crane Wings (a 25%
+    // chance of a second gust), Turning Wheel (1 sec off Rising Sun Kick's cooldown). Should the enemy fall, the
+    // gusts still go (from the Hero).
     void CraneKick(Player* player, Unit* target, float kick)
     {
-        uint8 count = 0;
-        float more = 1.0f;
-        if (player->HasAura(SPELL_FOCUSED_LESSON))
-        {
-            player->RemoveAurasDueToSpell(SPELL_FOCUSED_LESSON);
-            count = CRANE_FOCUS_TEACHINGS;
-            more = CRANE_FOCUS_MORE;
-        }
-        else
-        {
-            count = Teachings(player);
-            SetTeachings(player, 0, false);
-        }
-        if (HasCraneMarker(player, MOD_CRANE_WINGS) && player->HasAura(SPELL_CRANE_CHI_JI))
-            count += CRANE_WINGS_TEACHINGS;
+        uint8 count = Teachings(player);
+        SetTeachings(player, 0, false);
+        float more = count >= CRANE_FULL_TEACHINGS ? CRANE_FULL_MORE : 1.0f;
         CraneGust(player, target, more);
         ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
         float extra = kick * CRANE_KICK_SHARE;
@@ -7408,26 +7349,35 @@ namespace
                 else if (extra >= 1.0f)
                     Strike(player, enemy, SPELL_CRANE_KICK, extra);
                 CraneGust(player, enemy, more);
+                if (HasCraneMarker(player, MOD_CRANE_WINGS) && roll_chance_i(CRANE_WINGS_PCT))
+                    CraneGust(player, enemy, more);
+                if (HasCraneMarker(player, MOD_CRANE_WHEEL))
+                    Sooner(player, SPELL_RISING_SUN_KICK, CRANE_WHEEL_SOONER_MS);
             }, Milliseconds(CRANE_KICK_DELAY_MS * i));
         Trace(player, Acore::StringFormat("Blackout Kick: {} more kicks", count));
     }
 
-    // A strike of Spinning Crane Kick's (struck: the enemies it hit): 3 or more give a Teaching, once a channel
-    // (Whirling Lessons: every strike).
+    // A strike of Spinning Crane Kick's, the Crane Spin (struck: the enemies it hit): it heals each injured ally
+    // within 8 yards of the Hero; 3 or more struck give a Teaching, once a channel.
     void CraneSpin(Player* player, uint8 struck)
     {
+        float heal = RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * CRANE_SPIN_POWER;
+        for (Unit* ally : InjuredAllies(player, player, CRANE_SPIN_RANGE, nullptr))
+            Mend(player, ally, SPELL_CRANE_SPIN, heal);
         State& state = StateOf(player);
-        if (struck < CRANE_SPIN_ENEMIES || (state.CraneSpun && !HasCraneMarker(player, MOD_CRANE_WHIRLING)))
+        if (struck < CRANE_SPIN_ENEMIES || state.CraneSpun)
             return;
         state.CraneSpun = true;
         CraneTeach(player, 1);
     }
 
-    // A Rising Mist (Rising Sun Kick; Revival with Echo of Revival): every ally within 40 yards with the Hero's
-    // Renewing or Enveloping Mist healed for 50% of spell power (Mist Burst: 5% more an ally, 50% at most), each of
-    // those mists 4 sec longer (Deep Rising: 6), twice its full length at most.
+    // A Rising Mist (Rising Sun Kick): every ally within 40 yards with the Hero's Renewing or Enveloping Mist healed
+    // for 50% of spell power (Mist Burst: 5% more an ally, 50% at most), each of those mists 4 sec longer (Deep
+    // Rising: 6), twice its full length at most. Risen Gust marks them 8 sec; Rising Echo heals 40% of it again over
+    // 6 sec; Cocooning Rise shields an ally below 35% health for all of it (6 sec, 20 sec apart an ally).
     void RisingMist(Player* player)
     {
+        State& state = StateOf(player);
         ObjectGuid me = player->GetGUID();
         int32 ms = HasCraneMarker(player, MOD_CRANE_DEEP) ? CRANE_DEEP_MS : CRANE_RISING_MS;
         std::vector<Unit*> reached;
@@ -7448,13 +7398,31 @@ namespace
         float more = HasCraneMarker(player, MOD_CRANE_BURST)
             ? 1.0f + std::min(CRANE_BURST_MOST, CRANE_BURST_PER * float(reached.size())) : 1.0f;
         float amount = RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * CRANE_RISING_POWER * more;
+        if (HasCraneMarker(player, MOD_CRANE_RISEN))
+            std::erase_if(state.CraneRisen, [](auto const& entry) { return Ready(entry.second, CRANE_RISEN_MS); });
         for (Unit* ally : reached)
+        {
+            bool low = ally->GetHealthPct() < CRANE_COCOON_BELOW_PCT;
             Mend(player, ally, SPELL_RISING_MIST_HEAL, amount);
+            if (HasCraneMarker(player, MOD_CRANE_RISEN))
+                state.CraneRisen[ally->GetGUID()] = Now();
+            if (HasCraneMarker(player, MOD_CRANE_ECHO))
+                Refresh(player, ally, SPELL_RISING_ECHO,
+                    int32(TickBeforeHealingDone(player, amount * CRANE_ECHO_SHARE / CRANE_ECHO_TICKS)));
+            if (low && HasCraneMarker(player, MOD_CRANE_COCOON) && Ready(state.CraneCocoonAt[ally->GetGUID()],
+                CRANE_COCOON_EVERY_MS))
+                if (float landed = float(LegendaryRunes::LandedHeal(SPELL_RISING_MIST_HEAL)); landed > 0.0f)
+                {
+                    state.CraneCocoonAt[ally->GetGUID()] = Now();
+                    Ward(player, ally, SPELL_COCOONING_RISE,
+                        landed / LegendaryRunes::ShieldPower(player, SPELL_COCOONING_RISE));
+                }
+        }
         Trace(player, Acore::StringFormat("Rising Mist: {} allies", reached.size()));
     }
 
-    // A cast of the Hero's own (AfterCast): Rising Sun Kick's Rising Mist and its options, Thunder Focus Tea's
-    // lesson (Focused Study), Revival (Echo of Revival), a new Spinning Crane Kick channel.
+    // A cast of the Hero's own (AfterCast): Rising Sun Kick's Rising Mist and its options, a new Spinning Crane Kick
+    // channel.
     void CraneCast(Player* player, uint32 first)
     {
         switch (first)
@@ -7463,26 +7431,6 @@ namespace
                 RisingMist(player);
                 if (HasCraneMarker(player, MOD_CRANE_QUICKENED))
                     CraneTeach(player, CRANE_QUICKENED_TEACHINGS);
-                if (HasCraneMarker(player, MOD_CRANE_JADE))
-                    if (Aura* wind = player->GetAura(SPELL_CRANE_JADE_WIND, player->GetGUID()))
-                        wind->RefreshDuration();
-                if (HasCraneMarker(player, MOD_CRANE_COCOON))
-                    Sooner(player, SPELL_CRANE_LIFE_COCOON, CRANE_COCOON_SOONER_MS);
-                if (HasCraneMarker(player, MOD_CRANE_REVIVAL))
-                    Sooner(player, SPELL_CRANE_REVIVAL, CRANE_REVIVAL_SOONER_MS);
-                break;
-            case SPELL_CRANE_THUNDER_FOCUS_TEA:
-                player->RemoveAurasDueToSpell(SPELL_FOCUSED_LESSON);
-                player->AddAura(SPELL_FOCUSED_LESSON, player);
-                if (HasCraneMarker(player, MOD_CRANE_FOCUSED))
-                {
-                    CraneTeach(player, CRANE_FOCUSED_TEACHINGS);
-                    Sooner(player, SPELL_RISING_SUN_KICK, CRANE_FOCUSED_SOONER_MS);
-                }
-                break;
-            case SPELL_CRANE_REVIVAL:
-                if (HasCraneMarker(player, MOD_CRANE_REVIVAL))
-                    RisingMist(player);
                 break;
             case SPELL_SPINNING_CRANE_KICK:
                 StateOf(player).CraneSpun = false;
@@ -7492,23 +7440,17 @@ namespace
         }
     }
 
-    // Essence Font's bolt on an ally (Font Gust): touched now.
-    void CraneFontTouch(Player* player, Unit* ally)
-    {
-        State& state = StateOf(player);
-        for (auto it = state.CraneFont.begin(); it != state.CraneFont.end();)
-            it = Ready(it->second, CRANE_FONT_MS) ? state.CraneFont.erase(it) : std::next(it);
-        state.CraneFont[ally->GetGUID()] = Now();
-    }
-
     // What it leaves (death, logout, a rune or spec change).
     void ClearCranes(Player* player)
     {
         for (uint32 spell : { SPELL_CRANE_TEACHING, SPELL_QUICKENED_LESSON, SPELL_FOCUSED_LESSON })
             player->RemoveAurasDueToSpell(spell);
         State& state = StateOf(player);
-        state.CraneSpun = false;
-        state.CraneFont.clear();
+        state.CraneSpun = state.CraneSharp = false;
+        state.CranePalmRow = 0;
+        state.CranePalmOn.Clear();
+        state.CraneRisen.clear();
+        state.CraneCocoonAt.clear();
     }
 
     // ---- Shared by the runes below ----------------------------------------------------------------------------
@@ -7644,7 +7586,7 @@ namespace
             case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
-            case SPELL_FLAME_ECHO: return SPELL_FLAME_ECHO_TICK;
+            case SPELL_GROUNDING_ECHO: return SPELL_GROUNDING_ECHO_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
             case SPELL_RENDING_IMPACT: return SPELL_RENDING_IMPACT_TICK;
@@ -7915,10 +7857,13 @@ namespace
         return vow;
     }
 
-    // Dawn Vow on the ally (or the Hero): the last vow let go; Passing the Torch.
+    // Dawn Vow on the ally (or the Hero): the last vow let go; Passing the Torch; Reaffirmation (the vowed ally
+    // again: the next echo within 6 sec one more ally).
     void SwearVow(Player* player, Unit* ally)
     {
         State& state = StateOf(player);
+        if (VowOf(player) == ally && state.Vow == ally->GetGUID() && HasDawnMarker(player, MOD_REAFFIRMATION))
+            state.GraceUntil = Now() + DAWN_CHARGE_MS;
         if (Unit* old = state.Vow ? ObjectAccessor::GetUnit(*player, state.Vow) : nullptr)
             old->RemoveAurasDueToSpell(SPELL_DAWN_VOWED, player->GetGUID());
         bool moved = state.Vow != ally->GetGUID();
@@ -7945,7 +7890,8 @@ namespace
         return Valid(player, mark) && mark->GetAura(SPELL_DAWN_MARK, player->GetGUID()) ? mark : nullptr;
     }
 
-    // One echo's touch on a unit from the vow: a heal, or a strike (Crusader's Flame: Fire too on their Flame Shock).
+    // One echo's touch on a unit from the vow: a heal, or a strike (Sunfire: the marked enemy burns for 50% as Fire
+    // over 6 sec; Lasting Dawn: its Dawn Mark 2 sec longer).
     void DawnTouch(Player* player, Unit* from, Unit* unit, float amount, bool heal)
     {
         ObjectGuid me = player->GetGUID();
@@ -7956,9 +7902,17 @@ namespace
             return;
         }
         Strike(player, unit, SPELL_DAWN_ECHO_DAMAGE, amount * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY));
-        if (HasDawnMarker(player, MOD_CRUSADERS_FLAME) && unit->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-            Strike(player, unit, SPELL_CRUSADERS_FLAME, DawnPower(player) * CRUSADERS_FIRE_POWER
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
+        if (unit != DawnMarked(player))
+            return;
+        if (HasDawnMarker(player, MOD_SUNFIRE))
+        {
+            int32 tick = std::max<int32>(1, int32(DawnPower(player) * SUNFIRE_BURN
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE) / float(SUNFIRE_MS / 1000)));
+            Lasting(player, unit, SPELL_SUNFIRE, SUNFIRE_MS, &tick);
+        }
+        if (HasDawnMarker(player, MOD_LASTING_DAWN))
+            if (Aura* mark = unit->GetAura(SPELL_DAWN_MARK, me))
+                ExtendAura(mark, LASTING_DAWN_MS, LASTING_DAWN_MOST_MS);
     }
 
     // A Dawn Echo from the vow (scale: Steadfast's again): it heals the most injured ally within 10 yards of the vow
@@ -7982,18 +7936,18 @@ namespace
             healPart = striking ? COMMUNION_LOW : COMMUNION_HEAL;
             strikePart = striking ? COMMUNION_STRIKE : DAWN_STRIKE;
         }
-        else if (HasDawnMarker(player, MOD_EARTHEN_OATH) && vow->GetAuraOfRankedSpell(SPELL_EARTH_SHIELD, me))
+        else if (HasDawnMarker(player, MOD_AEGIS))
         {
-            healPart = EARTHEN_OATH_POWER;
-            Ward(player, vow, SPELL_RADIANT_WARD, power * EARTHEN_OATH_WARD);
+            healPart = DAWN_AEGIS_POWER;
+            Ward(player, vow, SPELL_RADIANT_WARD, power * DAWN_AEGIS_WARD);
             if (Aura* ward = vow->GetAura(SPELL_RADIANT_WARD, me))
             {
-                ward->SetMaxDuration(EARTHEN_OATH_MS);
-                ward->SetDuration(EARTHEN_OATH_MS);
+                ward->SetMaxDuration(DAWN_AEGIS_MS);
+                ward->SetDuration(DAWN_AEGIS_MS);
             }
         }
-        else if (HasDawnMarker(player, MOD_CRUSADERS_FLAME))
-            healPart = FLAME_HEAL, strikePart = CRUSADERS_FLAME_POWER;
+        else if (HasDawnMarker(player, MOD_SUNFIRE))
+            healPart = SUNFIRE_HEAL, strikePart = SUNFIRE_POWER;
         float heal = power * healPart, strike = power * strikePart;
         Unit* mark = DawnMarked(player);
         if (mark && !mark->IsWithinDistInMap(vow, DAWN_STRIKE_REACH))
@@ -8048,7 +8002,7 @@ namespace
         }
         if (dealt > 0.0f && !allies.empty())
             Mend(player, allies.front(), SPELL_DAWN_ECHO_HEAL, dealt * DAWNFIRE_SHARE * RUNE_THIRD);
-        // One more healed (Sunburst, Chain of Grace, Shared Pilgrimage): the next injured ally near the vow; none
+        // One more healed (Sunburst, Reaffirmation, Shared Pilgrimage): the next injured ally near the vow; none
         // left, the most injured again (the vow if no one is hurt), so the share is never lost.
         std::size_t next = healed;
         auto more = [&](float part)
@@ -8084,9 +8038,6 @@ namespace
             state.SacredTimer = 0;
             PlaceDecals(player, SPELL_SACRED_GROUND, { state.SacredAt });
         }
-        if (HasDawnMarker(player, MOD_RENEWED_OATH))
-            if (Aura* renew = OwnRenew(vow, me))
-                ExtendAura(renew, OATH_MS, OATH_MOST_MS);
         if (scale >= 1.0f && vow->GetAura(SPELL_DAWN_AFTERIMAGE, me))
         {
             vow->RemoveAurasDueToSpell(SPELL_DAWN_AFTERIMAGE, me);
@@ -8094,19 +8045,19 @@ namespace
         }
     }
 
-    // Judgment, Crusader Strike on the marked enemy, Holy Shock, Searing Vow's Lava Lash: an echo (3 sec apart).
-    void SendEcho(Player* player)
+    // Judgment, Crusader Strike, Holy Shock: an echo (3 sec apart; searing: Searing Vow's, past them).
+    void SendEcho(Player* player, bool searing = false)
     {
         State& state = StateOf(player);
-        if (!Ready(state.DawnEchoAt, DAWN_EVERY_MS))
+        if (!searing && !Ready(state.DawnEchoAt, DAWN_EVERY_MS))
             return;
         state.DawnEchoAt = Now();
         DawnEcho(player, 1.0f);
     }
 
     // The Dawnbound Crusader's other abilities (the Hero's own): Judgment, Crusader Strike and Holy Shock on an enemy
-    // mark it, and each echoes (Holy Shock then leaves Steadfast's afterimage for the next one); Lava Lash on the mark
-    // (Searing Vow) echoes; Chain Heal on the vow (Chain of Grace).
+    // mark it, and each echoes (Holy Shock then leaves Steadfast's afterimage for the next one). Searing Vow: the
+    // first of them on an enemy without the Hero's Dawn Mark echoes past the 3 sec (6 sec apart).
     void DawnAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -8114,26 +8065,28 @@ namespace
         bool judgment = firstRank == SPELL_JUDGEMENT_OF_LIGHT || firstRank == SPELL_JUDGEMENT_OF_WISDOM
             || firstRank == SPELL_JUDGEMENT_OF_JUSTICE;
         bool marking = judgment || firstRank == SPELL_CRUSADER_STRIKE || firstRank == SPELL_HOLY_SHOCK;
+        bool searing = false;
         if (marking && Valid(player, target))
         {
+            if (!target->GetAura(SPELL_DAWN_MARK, me) && HasDawnMarker(player, MOD_SEARING_VOW)
+                && Ready(state.SearingVowAt, SEARING_VOW_EVERY_MS))
+            {
+                state.SearingVowAt = Now();
+                searing = true;
+            }
             if (Unit* old = DawnMarked(player); old && old != target)
                 old->RemoveAurasDueToSpell(SPELL_DAWN_MARK, me);
             state.DawnMark = target->GetGUID();
             Lasting(player, target, SPELL_DAWN_MARK, DAWN_MARK_MS);
         }
-        Unit* mark = DawnMarked(player);
         if (judgment || firstRank == SPELL_CRUSADER_STRIKE)
-            SendEcho(player);
+            SendEcho(player, searing);
         else if (firstRank == SPELL_HOLY_SHOCK)
         {
-            SendEcho(player);
+            SendEcho(player, searing);
             if (HasDawnMarker(player, MOD_STEADFAST))
                 Lasting(player, VowOf(player), SPELL_DAWN_AFTERIMAGE, AFTERIMAGE_MS);
         }
-        else if (firstRank == SPELL_LAVA_LASH && target == mark && HasDawnMarker(player, MOD_SEARING_VOW))
-            SendEcho(player);
-        else if (firstRank == SPELL_CHAIN_HEAL && target == VowOf(player) && HasDawnMarker(player, MOD_CHAIN_OF_GRACE))
-            state.GraceUntil = Now() + DAWN_CHARGE_MS;
     }
 
     // Sacred Ground's ticks (one injured ally in it a second); Shared Pilgrimage's 8 yards.
@@ -8297,7 +8250,7 @@ namespace
     }
 
     // Mind Blast's Sermon: every acolyte casts its own Mind Blast at the target (Dissonance: each at another enemy
-    // with the Hero's Shadow Word: Pain, the target first; Accusation: a scream along the line through it), one
+    // with a damage over time of the Hero's, the target first; Accusation: a scream along the line through it), one
     // after another (Unison: together, 25% more); their time starts over. Litany, Procession.
     void HollowSermon(Player* player, Unit* target)
     {
@@ -8308,10 +8261,7 @@ namespace
         std::vector<Unit*> victims;
         if (HasHollowMarker(player, MOD_DISSONANCE))
         {
-            auto pained = [player](Unit* enemy)
-            {
-                return enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, player->GetGUID()) != nullptr;
-            };
+            auto pained = [player](Unit* enemy) { return HollowDotsOn(player, enemy) > 0; };
             if (pained(target))
                 victims.push_back(target);
             for (Unit* enemy : EnemiesAround(player, player, HOLLOW_RANGE))
@@ -8419,8 +8369,8 @@ namespace
             player->RemoveAurasDueToSpell(spell);
     }
 
-    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Flamestrike, Twilight Ward's shield), or the
-    // Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
+    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Fireball, Howling Dusk's Ice Lance, Twilight Ward's
+    // shield), or the Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
     void SunBegin(Player* player, uint8 turn)
     {
         State& state = StateOf(player);
@@ -8439,6 +8389,7 @@ namespace
         state.SunEnds = Now() + SUN_HALF_MS;
         state.SunLast = turn;
         state.SunPushes = 0;
+        state.SunHowled = false;
         Lasting(player, player, turn == SUN_DAWN ? SPELL_DAWN : SPELL_DUSK, int32(SUN_HALF_MS));
         if (turn == SUN_DAWN && HasSunMarker(player, MOD_BLAZING_DAWN))
             Lasting(player, player, SPELL_BLAZING_DAWN, int32(SUN_HALF_MS));
@@ -8558,7 +8509,7 @@ namespace
         }
     }
 
-    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball, Howling Dusk's Blizzard), Long Eclipse's
+    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball), Long Eclipse's
     // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's own
     // spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took it again on hits that carried it).
     void SunMore(Unit* attacker, float& damage, SpellInfo const* spellInfo)
@@ -8582,8 +8533,6 @@ namespace
         else if (state.SunPhase == SUN_DUSK && (mask & SPELL_SCHOOL_MASK_FROST))
         {
             more = HasSunMarker(player, MOD_MIDWINTER) ? SUN_MIDWINTER : SUN_HALF_MORE;
-            if (first == SPELL_BLIZZARD_TICK && HasSunMarker(player, MOD_HOWLING_DUSK))
-                more *= HOWLING_DUSK;
         }
         else if (state.SunPhase == SUN_ECLIPSE && (mask & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST))
             && HasSunMarker(player, MOD_LONG_ECLIPSE))
@@ -8594,7 +8543,7 @@ namespace
     }
 
     // Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt struck (dealt: its hit): Sear at Dawn (and
-    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk), an Orbiting Shard.
+    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk; Howling Dusk's Ice Lance), an Orbiting Shard.
     void SunHit(Player* player, Unit* target, uint32 firstRank, float dealt)
     {
         State& state = StateOf(player);
@@ -8627,6 +8576,14 @@ namespace
                 for (Unit* enemy : EnemiesAround(player, target, SHATTERING_DUSK_RADIUS))
                     if (enemy != target)
                         Strike(player, enemy, SPELL_MOONFROST, echo * SHATTERING_DUSK);
+        }
+        if (state.SunPhase == SUN_DUSK && firstRank == SPELL_ICE_LANCE && dealt > 0.0f && !state.SunHowled
+            && HasSunMarker(player, MOD_HOWLING_DUSK))
+        {
+            state.SunHowled = true;
+            for (Unit* enemy : EnemiesAround(player, target, HOWLING_DUSK_RADIUS))
+                if (enemy != target)
+                    Strike(player, enemy, SPELL_MOONFROST, dealt);
         }
         if (Aura* shards = player->GetAura(SPELL_ORBITING_SHARDS); shards && Valid(player, target))
         {
@@ -18638,21 +18595,12 @@ namespace
         Strike(player, enemy, spellId, damage);
     }
 
-    // Lightning Bolt's (or Ball Lightning's) start: the Maelstrom Weapon stacks it begins with.
-    void ConduitWatch(Player* player)
-    {
-        Aura* maelstrom = player->GetAura(SPELL_MAELSTROM_WEAPON);
-        StateOf(player).MaelstromBefore = maelstrom ? maelstrom->GetStackAmount() : 0;
-    }
-
     // Lightning Bolt cast (or Ball Lightning): its charges (Maelstrom Conduit: a Lightning Bolt's 2; Lightning Rod:
-    // one more at a rodded target), twice as many cast instantly; Maelstrom Conduit, one more for each Maelstrom
-    // Weapon stack it spent.
+    // one more at a rodded target), twice as many cast instantly.
     void ConduitCast(Player* player, Spell const* spell, uint8 charges)
     {
-        State& state = StateOf(player);
-        bool maelstrom = HasStormMarker(player, MOD_MAELSTROM_CONDUIT);
-        if (maelstrom && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
+        if (HasStormMarker(player, MOD_MAELSTROM_CONDUIT)
+            && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
             charges = MAELSTROM_CONDUIT_CHARGES;
         Unit* target = spell->m_targets.GetUnitTarget();
         if (target && HasStormMarker(player, MOD_LIGHTNING_ROD)
@@ -18660,21 +18608,15 @@ namespace
             charges += LIGHTNING_ROD_CHARGES;
         if (!spell->GetCastTime())
             charges *= 2;
-        if (maelstrom)
-        {
-            Aura* stacks = player->GetAura(SPELL_MAELSTROM_WEAPON);
-            uint8 left = stacks ? stacks->GetStackAmount() : 0;
-            if (left < state.MaelstromBefore)
-                charges += state.MaelstromBefore - left;
-        }
-        state.MaelstromBefore = 0;
         AddCharges(player, charges);
     }
 
     // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: all at 40%),
-    // Overload.
-    void ConduitBolt(Player* player, Unit* target, float hit)
+    // Overload; Maelstrom Conduit, a charge more for a critical bolt.
+    void ConduitBolt(Player* player, Unit* target, float hit, bool crit)
     {
+        if (crit && HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
+            AddCharges(player, MAELSTROM_CONDUIT_CRIT_CHARGES);
         bool forked = HasStormMarker(player, MOD_FORKED_CONDUIT);
         std::size_t count = forked ? FORKED_ARCS : 1;
         for (Unit* enemy : EnemiesAround(player, target, ARC_RANGE))
@@ -18860,12 +18802,12 @@ namespace
     // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Chain Lightning (Supercharge, a charge
     // an enemy it hits; its own 2 come as it is cast), Earth Shock (Lightning Rod, Fulmination). A hit that killed
     // its target counts: the arcs and the chain go on from the body.
-    void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage)
+    void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage, bool crit)
     {
         if (!Hostile(player, target))
             return;
         if (firstRank == SPELL_LIGHTNING_BOLT && damage > 0.0f)
-            ConduitBolt(player, target, damage);
+            ConduitBolt(player, target, damage, crit);
         else if (firstRank == SPELL_CHAIN_LIGHTNING && HasStormMarker(player, MOD_SUPERCHARGE))
             AddCharges(player, SUPERCHARGE_CHARGES);
         else if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
@@ -25742,19 +25684,19 @@ namespace
         if (Missing(player, ModifierNeeds(choice.Rune, slot - 1, pick - 1)) != "-")
             return Refuse(player, "You lack an ability this modifier needs.");
         // The Sanctified Paragon: Bastion of Faith and Weight of the Unworthy work on its damage only (a damaging
-        // Manifestation: Sanctified Condemnation or Radiant Judgment); another Manifestation lets go of either.
+        // Manifestation: Sanctified Condemnation or Radiant Pulse); another Manifestation lets go of either.
         if (choice.Rune == RUNE_SANCTIFIED_PARAGON)
         {
             auto damaging = [](uint8 manifestation)
             {
                 return manifestation == MOD_SANCTIFIED_CONDEMNATION % MAX_CHOICES + 1
-                    || manifestation == MOD_RADIANT_JUDGMENT % MAX_CHOICES + 1;
+                    || manifestation == MOD_RADIANT_PULSE % MAX_CHOICES + 1;
             };
             auto damageOnly = [](uint8 covenant) { return covenant == MOD_BASTION_OF_FAITH % MAX_CHOICES + 1
                 || covenant == MOD_WEIGHT_OF_THE_UNWORTHY % MAX_CHOICES + 1; };
             if (slot == 3 && damageOnly(pick) && !damaging(choice.Mods[1]))
                 return Refuse(player, "That modifier needs a damaging Manifestation (Sanctified Condemnation or "
-                    "Radiant Judgment).");
+                    "Radiant Pulse).");
             if (slot == 2 && !damaging(pick) && damageOnly(choice.Mods[2]))
             {
                 choice.Mods[2] = 0;
@@ -26615,9 +26557,9 @@ class spell_titan_rune_consecration : public SpellScript
             return;
         PreventHitDefaultEffect(effIndex);
         caster->AddAura(SPELL_SANCTIFIED_PARAGON, caster);
-        if (Player* player = caster->ToPlayer())
-            ParagonRing(player);
         caster->CastSpell(caster, SPELL_PARAGON_AWAKEN, true);
+        if (Player* player = caster->ToPlayer())
+            ParagonAwaken(player);                  // its ring, its burst, Rekindled Presence
     }
 
     void Register() override
@@ -26639,7 +26581,7 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
         {
             if (!player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON) || !SanctifiedGround(player))
                 return Remove();
-            ParagonRing(player);                    // its reach this tick (Consecrated Charge's ending, a relog)
+            ParagonRing(player);                    // its reach this tick (Rekindled Presence's ending, a relog)
         }
     }
 
@@ -26653,6 +26595,7 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
             ParagonRing(player, true);              // the aura gone: its ring too
             State& state = StateOf(player);
             state.Trail.clear();
+            state.Dwelling.clear();
             state.HasLastPosition = false;
         }
     }
@@ -26682,13 +26625,12 @@ class spell_titan_rune_stormbound_conduit : public AuraScript
     }
 };
 
-// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it; Echoing Thunder's Stormheart).
+// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it).
 class spell_titan_rune_lightning_shield : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_lightning_shield);
 
-    // The Stormreaver: the shield keeps the charge its proc took. Echoing Thunder's Stormheart: an orb an enemy's
-    // hit took charges Thunder.
+    // The Stormreaver: the shield keeps the charge its proc took.
     void Keep(ProcEventInfo& /*eventInfo*/)
     {
         Unit* caster = GetCaster();
@@ -26696,8 +26638,6 @@ class spell_titan_rune_lightning_shield : public AuraScript
             return;
         if (caster->HasAura(SPELL_RUNE_STORMREAVER))
             GetAura()->ModCharges(1);
-        if (Player* player = caster->ToPlayer(); player && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-            ThunderOrb(player);
     }
 
     void Register() override
@@ -26725,30 +26665,10 @@ class spell_titan_rune_thunder_clap : public SpellScript
 };
 
 // Chain Heal (every rank) with the Wellspring, the Hero's own cast: 20% more on their Wellspring's bearer; there it
-// releases the Wellspring first (once a cast; its own heal fills it again as it lands). Jade Current: the first two
-// cast on the Hero's Soothing Mist target while they channel it are cast at once (their mana as ever) without
-// breaking the channel.
+// releases the Wellspring first (once a cast; its own heal fills it again as it lands).
 class spell_titan_rune_chain_heal : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_chain_heal);
-
-    SpellCastResult Weave()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetExplTargetUnit();
-        if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_WELLSPRING)
-            || !HasWellMarker(player, MOD_JADE_CURRENT) || target != MistChannelTarget(player))
-            return SPELL_CAST_OK;
-        State& state = StateOf(player);
-        if (state.WellWoven >= JADE_WEAVES)
-            return SPELL_CAST_OK;
-        ++state.WellWoven;
-        state.WellWeaving = true;
-        player->CastSpell(target, GetSpellInfo()->Id, TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS
-            | TRIGGERED_CAST_DIRECTLY));
-        state.WellWeaving = false;
-        return SPELL_FAILED_DONT_REPORT;
-    }
 
     // The bearer's Riptide as Chain Heal reaches them: the core's Chain Heal consumes it (25% more), and it is the
     // Wellspring's own; Flow puts it back.
@@ -26776,7 +26696,7 @@ class spell_titan_rune_chain_heal : public SpellScript
             if (Aura* riptide = player->AddAura(_riptide, target))
                 riptide->SetDuration(std::max(1, _riptideMs));
         _riptide = 0;
-        if (GetSpell()->IsTriggered() && !StateOf(player).WellWeaving)
+        if (GetSpell()->IsTriggered())
             return;
         SetHitHeal(int32(GetHitHeal() * WEARER_BONUS));
         if (!_released)
@@ -26788,7 +26708,6 @@ class spell_titan_rune_chain_heal : public SpellScript
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_chain_heal::Weave);
         BeforeHit += BeforeSpellHitFn(spell_titan_rune_chain_heal::Keep);
         OnHit += SpellHitFn(spell_titan_rune_chain_heal::Flow);
     }
@@ -26835,26 +26754,9 @@ class spell_titan_rune_totemic_recall : public SpellScript
     }
 };
 
-// Soothing Mist's cast: a new channel for the Wellspring's Jade Current (two Chain Heals woven into it).
-class spell_titan_rune_soothing_mist_cast : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_soothing_mist_cast);
-
-    void Cast()
-    {
-        if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_WELLSPRING))
-            StateOf(player).WellWoven = 0;
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_titan_rune_soothing_mist_cast::Cast);
-    }
-};
-
-// Soothing Mist's ticks with the Wandering Mist (their spill is the heal hook's: titan_runes_unit). Rolling Mist: a
-// channel begun on another ally within a second of the last one's end leaves four ticks over 4 sec on the last
-// target (12 sec apart).
+// Soothing Mist's ticks with the Wandering Mist (their spill is the heal hook's: titan_runes_unit). Deepening
+// Channel: the tick on each fourth second of one channel spills twice as much. Rolling Mist: a channel begun on
+// another ally within a second of the last one's end leaves four ticks over 4 sec on the last target (12 sec apart).
 class spell_titan_rune_soothing_mist : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_soothing_mist);
@@ -26865,7 +26767,11 @@ class spell_titan_rune_soothing_mist : public AuraScript
         Player* player = caster ? caster->ToPlayer() : nullptr;
         if (!player || !player->HasAura(SPELL_RUNE_WANDERING_MIST))
             return;
-        StateOf(player).MistTickAmount = aurEff->GetAmount();
+        State& state = StateOf(player);
+        state.MistTickAmount = aurEff->GetAmount();
+        int32 every = std::max(1, aurEff->GetAmplitude()), ticks = int32(aurEff->GetTickNumber());
+        state.MistDeepTick = HasMistMarker(player, MOD_DEEPENING_CHANNEL)
+            && ticks * every / DEEPENING_EVERY_MS > (ticks - 1) * every / DEEPENING_EVERY_MS;
     }
 
     void Begun(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -27768,7 +27674,7 @@ public:
             Stormbringer(player);
     }
 
-    // A tick of the Hero's Flame Shock with the Stormreaver: Lava Lash's reset.
+    // A tick of the Hero's Flame Shock with the Stormreaver: Lava Lash's reset. Their Riptide's tick: Undying Tide.
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
         override
     {
@@ -27786,6 +27692,10 @@ public:
         if (player && target && damage && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_FLAME_SHOCK
             && player->HasAura(SPELL_RUNE_STORMREAVER))
             LavaReset(player);
+        // Undying Tide: this tick of the Hero's Riptide fills their Wellspring as a tick (read by the heal next).
+        if (player && damage && spellInfo && spellInfo->GetFirstRankSpell()->Id == SPELL_RIPTIDE
+            && player->HasAura(SPELL_RUNE_WELLSPRING))
+            StateOf(player).WellRiptideTick = true;
     }
 
     // Peaceful Focus (the Wandering Mist): Soothing Mist 60% stronger on a target wearing the Hero's Enveloping Mist.
@@ -27797,13 +27707,23 @@ public:
             && player->HasAura(SPELL_RUNE_EVERGROVE))
             heal = uint32(GroveTick(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal)));
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
-            && !WellOwnHeal(spellInfo->Id) && player->HasAura(SPELL_RUNE_WELLSPRING) && target == WellBearer(player))
-            WellFill(player, target, LegendaryRunes::StandsFor(spellInfo->Id),
-                float(Effective(target, int32(heal))));
+            && player->HasAura(SPELL_RUNE_WELLSPRING))
+        {
+            bool tick = std::exchange(StateOf(player).WellRiptideTick, false);
+            if (!WellOwnHeal(spellInfo->Id) && target == WellBearer(player))
+                WellFill(player, target, LegendaryRunes::StandsFor(spellInfo->Id),
+                    float(Effective(target, int32(heal))), tick);
+        }
         // The Rising Tide: a heal of the Hero's near their Tidewell Totem stores its share as Tide.
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
             && StateOf(player).Tidewell && player->HasAura(SPELL_RUNE_RISING_TIDE))
             TideFill(player, target, spellInfo, heal);
+        // Living Tide: the Tidewell Totem's own healing stores Tide too.
+        if (Player* player = healer && healer->GetEntry() == NPC_TIDEWELL_TOTEM
+                ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+            player && target && spellInfo && heal && StateOf(player).Tidewell == healer->GetGUID()
+            && HasTideMarker(player, MOD_TIDE_LIVING) && player->HasAura(SPELL_RUNE_RISING_TIDE))
+            TideFill(player, target, spellInfo, heal, true);
         // Guardian Flare: every ally the Flare heals takes 40% more of the Seraphic Hero's healing.
         if (target && healer && heal && target->HasAura(SPELL_GUARDIAN_FLARE, healer->GetGUID()))
             heal = uint32(float(heal) * GUARDIAN_FLARE_MORE);
@@ -27915,6 +27835,35 @@ public:
             || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
             return;
         Scale(damage, Share(target, attacker, spellInfo->GetSchoolMask()));
+    }
+};
+
+// Echoing Thunder: an enemy's attack landing on the Hero (Rumbling Heart, unless the procs find it blocked), and their
+// Thunder Ward used up (Resounding Ward).
+class titan_runes_thunder_unit : public UnitScript
+{
+public:
+    titan_runes_thunder_unit() : UnitScript("titan_runes_thunder_unit", true, { UNITHOOK_ON_AURA_REMOVE }) { }
+
+    uint32 DealDamage(Unit* attacker, Unit* victim, uint32 damage, DamageEffectType type) override
+    {
+        if (type != DIRECT_DAMAGE || !damage || !attacker || !victim || !victim->IsPlayer())
+            return damage;
+        if (Player* player = victim->ToPlayer(); player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            ThunderLanded(player, attacker, damage);
+        return damage;
+    }
+
+    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode mode) override
+    {
+        if (mode != AURA_REMOVE_BY_ENEMY_SPELL || !unit || !aurApp)
+            return;
+        Aura* aura = aurApp->GetBase();
+        Player* player = unit->ToPlayer();
+        if (!player || aura->GetId() != SPELL_THUNDER_WARD || aura->GetCasterGUID() != player->GetGUID()
+            || !player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            return;
+        ThunderWardBroken(player, StateOf(player).WardHeld);
     }
 };
 
@@ -28797,37 +28746,16 @@ class spell_titan_rune_extended_hit : public SpellScript
             && (first == SPELL_MANGLE_BEAR || first == SPELL_SWIPE_BEAR || first == TankRunes::SPELL_EARTH_SHOCK
                 || first == SPELL_THUNDER_CLAP || (first == SPELL_EARTH_SHIELD_HEAL && target == player)))
             UrsocAbility(player, target, first);
-        if (player->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON))
-        {
-            if (first == SPELL_CHARGE || first == SPELL_DIVINE_SHIELD || first == SPELL_FLASH_HEAL
-                || (first == SPELL_CRUSADER_STRIKE && GetHitDamage() > 0 && player->IsValidAttackTarget(target)))
-                ParagonAbility(player, target, first, _castHeal);
-            if (first == SPELL_HOLY_SHOCK_HEAL)
-                ParagonHolyShock(player, target, _castHeal);
-            // Judgement itself deals nothing (its seal's damage is another spell): the bonus goes with it landing on
-            // an enemy.
-            if ((first == SPELL_JUDGEMENT_OF_LIGHT || first == SPELL_JUDGEMENT_OF_WISDOM
-                || first == SPELL_JUDGEMENT_OF_JUSTICE) && LegendaryRunes::IsOriginal(GetSpell())
-                && player->IsValidAttackTarget(target))
-                ParagonJudgment(player, target);
-            if (GetHitDamage() > 0 && first == SPELL_SHIELD_OF_RIGHTEOUSNESS)
-                ParagonRighteous(player, target);
-        }
-        if ((first == SPELL_REVENGE || first == SPELL_EARTH_SHIELD_HEAL)
-            && (first == SPELL_EARTH_SHIELD_HEAL || LegendaryRunes::IsOriginal(GetSpell()))
+        if (first == SPELL_REVENGE && LegendaryRunes::IsOriginal(GetSpell())
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-            ThunderAbility(player, target, first, int32(_castHeal));
-        if ((first == SPELL_RIPTIDE || first == SPELL_HEALING_WAVE || first == SPELL_HOLY_SHOCK_HEAL)
-            && (first == SPELL_HOLY_SHOCK_HEAL || !GetSpell()->IsTriggered()) && player->HasAura(SPELL_RUNE_WELLSPRING))
+            ThunderAbility(player, target, first);
+        if (first == SPELL_RIPTIDE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTouch(player, target, first);
         // Ball Lightning's burst on its victim is Lightning Bolt's hit (its arcs and Overload); Storm Lance's
         // Fulmination is in its own hit.
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
             && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
-            ConduitHit(player, target, first, HitDamage(this));
-        if ((first == SPELL_CHAIN_HEAL || first == SPELL_LAVA_LASH)
-            && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
-            DawnAbility(player, target, first);
+            ConduitHit(player, target, first, HitDamage(this), HitCrit(GetSpell(), target));
         bool hostile = player->IsValidAttackTarget(target);
         if (first == SPELL_HORN_OF_WINTER && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
             NorthHorn(player);
@@ -28870,20 +28798,15 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (!GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
             IronAbility(player, target, first, HitDamage(this));
         // The Crane's Teachings: Tiger Palm's Teaching, Blackout Kick's kicks and gusts, the enemies a Spinning Crane
-        // Kick strike hit; Essence Font's bolts on allies (Font Gust).
+        // Kick strike hit.
         if (player->HasAura(SPELL_RUNE_CRANES_TEACHINGS))
         {
-            if (GetSpellInfo()->Id == SPELL_CRANE_ESSENCE_FONT_BOLT)
-            {
-                if (player->IsFriendlyTo(target) && HasCraneMarker(player, MOD_CRANE_FONT))
-                    CraneFontTouch(player, target);
-            }
-            else if (hostile && GetSpellInfo()->Id == SPELL_SPINNING_CRANE_STRIKE)
+            if (hostile && GetSpellInfo()->Id == SPELL_SPINNING_CRANE_STRIKE)
                 ++_striker.Spun;
             else if (hostile && LegendaryRunes::IsOriginal(GetSpell()))
             {
                 if (first == SPELL_TIGER_PALM)
-                    CranePalm(player, target);
+                    CranePalm(player, target, HitCrit(GetSpell(), target));
                 else if (first == SPELL_BLACKOUT_KICK)
                     CraneKick(player, target, _striker.Kick);
             }
@@ -28986,23 +28909,9 @@ class spell_titan_rune_extended_hit : public SpellScript
         SetHitDamage(int32(damage));
     }
 
-    // Holy Shock or Chain Heal begun on the Wandering Mist's channel target (it ends the channel).
+    // The striker runes' checks as a cast begins.
     SpellCastResult Watch()
     {
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        // The Wandering Mist: Holy Shock (Holy Thread) or Chain Heal (Chain of Jade) on the channel target, cast at
-        // once (its mana and cooldown as ever) without breaking the channel.
-        if (Player* player = GetCaster()->ToPlayer(); player && (first == SPELL_HOLY_SHOCK || first == SPELL_CHAIN_HEAL)
-            && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WANDERING_MIST)
-            && MistWeave(player, GetExplTargetUnit(), first))
-        {
-            player->CastSpell(GetExplTargetUnit(), GetSpellInfo()->Id,
-                TriggerCastFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_CAST_DIRECTLY));
-            return SPELL_FAILED_DONT_REPORT;
-        }
-        if (Player* player = GetCaster()->ToPlayer(); player && first == SPELL_LIGHTNING_BOLT
-            && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            ConduitWatch(player);
         if (Player* player = GetCaster()->ToPlayer(); player && StrikerCheck(player, GetSpell(), _striker))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
@@ -29037,10 +28946,6 @@ class spell_titan_rune_extended_hit : public SpellScript
     {
         if (Player* player = GetCaster()->ToPlayer())
             StrikerBefore(player, GetSpell(), GetExplTargetUnit());
-        // The Rising Tide's Swift Tide: Healing Wave cast with Nature's Swiftness.
-        if (Player* player = GetCaster()->ToPlayer(); player && !GetSpell()->IsTriggered()
-            && player->HasAura(SPELL_RUNE_RISING_TIDE))
-            TideBegin(player, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
@@ -29051,6 +28956,10 @@ class spell_titan_rune_extended_hit : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
+        // The Rising Tide: the Hero's Healing Wave about to land (Wave Anchor, Swift Tide).
+        if (player && target && first == SPELL_HEALING_WAVE && StateOf(player).Tidewell
+            && player->HasAura(SPELL_RUNE_RISING_TIDE))
+            TideWave(player, target, HitCrit(GetSpell(), target));
         if (!player || !target || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_EVERGROVE)
             || (first != SPELL_REJUVENATION && first != SPELL_SWIFTMEND))
             return;
@@ -31411,13 +31320,6 @@ class spell_titan_rune_ball_lightning : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_ball_lightning);
 
-    SpellCastResult Watch()
-    {
-        if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            ConduitWatch(player);
-        return SPELL_CAST_OK;
-    }
-
     void Loose(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster()->ToPlayer();
@@ -31434,7 +31336,6 @@ class spell_titan_rune_ball_lightning : public SpellScript
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_ball_lightning::Watch);
         OnEffectHitTarget += SpellEffectFn(spell_titan_rune_ball_lightning::Loose, EFFECT_0, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_titan_rune_ball_lightning::Charge);
     }
@@ -31825,7 +31726,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_chain_heal);
     RegisterSpellScript(spell_titan_rune_tidewell_totem);
     RegisterSpellScript(spell_titan_rune_totemic_recall);
-    RegisterSpellScript(spell_titan_rune_soothing_mist_cast);
     RegisterSpellScript(spell_titan_rune_soothing_mist);
     RegisterSpellScript(spell_titan_rune_mist_technique);
     RegisterSpellScript(spell_titan_rune_dot);
@@ -31922,6 +31822,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_echoing_thunder);
     RegisterSpellScript(spell_titan_rune_iron_reckoning);
     new titan_runes_taken();
+    new titan_runes_thunder_unit();
     RegisterSpellScript(spell_titan_rune_sinister_strike);
     RegisterSpellScript(spell_titan_rune_pistol_shot);
     RegisterSpellScript(spell_titan_rune_broadside);

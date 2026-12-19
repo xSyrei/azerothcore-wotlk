@@ -1,34 +1,33 @@
 """Rune of the Crane's Teachings (86), healer: the Mistweaver who heals with her fists, never Soothing Mist.
-Code: src/runes.cpp's Crane's Teachings section (CraneTeach, CraneGust, CraneKick, RisingMist, ...), the extended
-hit's Crane calls (Tiger Palm, Blackout Kick, Rising Sun Kick, Spinning Crane Kick's strikes, Thunder Focus Tea,
-Revival, Essence Font's bolts) and spell_titan_rune_mist_technique's Quickened Lesson; constants after the
-CraneModifier enum. The stored shares are the tooltip's thirds: rune power triples them.
+Code: src/runes.cpp's Crane's Teachings section (CraneTeach, CraneGust, CraneKick, CraneSpin, RisingMist, ...), the
+extended hit's Crane calls (Tiger Palm, Blackout Kick, Rising Sun Kick, Spinning Crane Kick's strikes); constants
+after the CraneModifier enum. The stored shares are the tooltip's thirds: rune power triples them.
 
 The rune: each Tiger Palm that hits gives a Teaching (4 most, 20 sec, renewed as one comes). Blackout Kick spends
 them all and strikes once more for each (60% of its damage); every kick, the first too, sends a Gust of Mist to the
 most injured ally within 30 yards (GUST_POWER of spell power, 20% more on an ally with the Hero's Renewing Mist).
 Rising Sun Kick is a Rising Mist: every ally with the Hero's Renewing or Enveloping Mist healed for RISING_POWER of
-spell power, each of those mists 4 sec longer (twice its full length at most). Thunder Focus Tea: the next Blackout
-Kick counts 4 Teachings and keeps the ones held, its gusts 50% more. Spinning Crane Kick: a spin that strikes 3 or more
-enemies gives a Teaching (once a channel). Renewing Mist: a gust on an ally whose Renewing Mist has 3 sec or less
-left renews it for 6 sec. Invoke Chi-Ji: while Chi-Ji is out each gust heals a second ally too.
+spell power, each of those mists 4 sec longer (twice its full length at most). A Blackout Kick spending a full 4
+Teachings: its gusts 30% more. Spinning Crane Kick is a Crane Spin: every spin heals each injured ally within 8 yards
+(SPIN_POWER of spell power), and a spin that strikes 3 or more enemies gives a Teaching (once a channel). Renewing
+Mist: a gust on an ally whose Renewing Mist has 3 sec or less left renews it for 6 sec.
 
 The Hero heals a 5-ally group (0 the tank). Without the rune: the Wandering Mist's kit rotation (Renewing Mist,
 Holy Shock, Riptide on cooldown, Renew on three others, Enveloping Mist kept on the tank, Vivify), its baseline.
-With the rune: Thunder Focus Tea and Invoke Chi-Ji on cooldown (both on the global cooldown); Renewing Mist, Riptide
-and Holy Shock on cooldown; Rising Sun Kick, Blackout Kick on cooldown; Tiger Palm with 50 Energy (100 most, 10 a
-second, the Rogue's: hero_resources.cpp); on a pack Spinning Crane Kick at 5 combo points (Tiger Palm's 2); Renew,
-Enveloping Mist on the tank (a Rising Mist's target), then Vivify. Options asking for a cooldown use it on cooldown
-(Essence Font for Font Gust, Refreshing Jade Wind for Jade Rising, Life Cocoon for Woven Cocoon, Revival for Echo
-of Revival); its own healing counts.
+With the rune: Renewing Mist, Riptide and Holy Shock on cooldown; Rising Sun Kick, Blackout Kick on cooldown; Tiger
+Palm with 50 Energy (100 most, 10 a second, the Rogue's: hero_resources.cpp); on a pack Spinning Crane Kick at 5
+combo points (Tiger Palm's 2); Renew, Enveloping Mist on the tank (a Rising Mist's target), then Vivify.
 
 Approximations:
 - Gusts' allies: the most injured by the engine's deficits (the tank first while none is hurt is fine: full-health
   heals count raw).
 - Renewing Mist goes on the most injured ally without one; it never jumps. Its ticks every 2 sec while it lasts, so
   extensions heal on.
-- Chi-Ji's own Crane's Gust, the kicks' damage, Thunder Focus Tea's free Vivify: not modelled (the score is
-  healing).
+- The kicks' damage: not modelled (the score is healing).
+- The Crane Spin's allies within 8 yards: the tank and the Hero (melee), when injured.
+- Chances (Sharp Lesson's Tiger Palm crit at the profile's melee crit, Crane Wings' 25%) come due on an accumulator:
+  every 1/chance-th one, deterministic. Patient Lessons: every Tiger Palm is on the same enemy.
+- Cocooning Rise: an ally below 35% health by the deficits; the shield is the Rising Mist's heal as it lands.
 - Sheltering Gust: an ally below 35% health by the deficits (12000 health); 5% of it, rune power taken out by the
   server (the shield is 5% as it lands).
 - Raw healing, absorbs whole.
@@ -42,9 +41,9 @@ from engine import ALLY_HEALTH
 
 RUNE, NAME, ROLE, PROFILE = 86, "Crane's Teachings", 'heal', 'healer'
 SLOTS = [
-    ['Diligent Student', 'Palm of the Crane', 'Whirling Lessons', 'Focused Study', 'Quickened Lesson'],
-    ['Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Font Gust', 'Crane Wings'],
-    ['Deep Rising', 'Mist Burst', 'Jade Rising', 'Woven Cocoon', 'Echo of Revival'],
+    ['Diligent Student', 'Palm of the Crane', 'Patient Lessons', 'Sharp Lesson', 'Quickened Lesson'],
+    ['Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Risen Gust', 'Crane Wings'],
+    ['Deep Rising', 'Mist Burst', 'Rising Echo', 'Cocooning Rise', 'Turning Wheel'],
 ]
 _e = lambda k, v: float(os.environ.get(k, v))
 
@@ -53,36 +52,37 @@ TEACHINGS_MOST, DILIGENT_MOST, TEACHING_S = 4, 6, 20.0
 GUST_POWER = _e('CT_GUST', '0.75')              # each gust
 RISING_POWER = _e('CT_RISING', '0.5')           # each ally a Rising Mist reaches
 GUST_RENEWING_MORE = 1.2                        # on an ally with the Hero's Renewing Mist
-FOCUS_TEACHINGS, FOCUS_MORE = 4, 1.5            # Thunder Focus Tea's next Blackout Kick
+FULL_TEACHINGS, FULL_MORE = 4, 1.3              # a Blackout Kick spending a full 4: its gusts
+SPIN_POWER, SPIN_ALLIES = 0.4 / 3.0, (0, 4)     # the Crane Spin: each injured ally within 8 yards
 RISING_S, RENEW_LEFT_S, RENEW_FOR_S = 4.0, 3.0, 6.0
 KICK_DELAY = 0.3
 # Slot 1.
 PALM_POWER = _e('CT_PALM', '0.25')              # Palm of the Crane
-FOCUSED_TEACHINGS, FOCUSED_RSK_S = 4, 5.0
+PATIENT_EVERY, SHARP_MORE = 3, 1.2
 QUICKENED_TEACHINGS, DILIGENT_PALM = 2, 2
 # Slot 2.
 TWIN_SHARE = _e('CT_TWIN', '0.4')
 SHELTER_BELOW, SHELTER_PCT = 0.35, 0.05
 RENEWING_GUST_S = 6.0
-FONT_MORE, FONT_S = _e('CT_FONT', '1.5'), 8.0
-WINGS_TEACHINGS = 2
+RISEN_MORE, RISEN_S = _e('CT_RISEN', '1.4'), 8.0
+WINGS_CHANCE = 0.25
 # Slot 3.
 DEEP_S = 6.0
 BURST_PER, BURST_MOST = 0.05, 0.5
-COCOON_S, REVIVAL_S = 8.0, 6.0
+ECHO_SHARE, ECHO_TICKS = 0.4, 6
+COCOON_BELOW, COCOON_EVERY = 0.35, 20.0
+WHEEL_S = 1.0
 
 ALLIES, TANK, OTHERS = 5, 0, [1, 2, 3, 4]
 RENEW_EVERY = 5.0
 
 TIGER_PALM, BLACKOUT_KICK, RSK = D.rank_at(90320), D.rank_at(90321), D.rank_at(90322)
 VIVIFY, RENEWING_MIST, ENVELOPING_MIST = D.rank_at(90301), D.rank_at(90302), D.rank_at(90303)
-ESSENCE_FONT, FONT_BOLT, LIFE_COCOON, REVIVAL = 90304, 90305, 90306, D.rank_at(90307)
-TFT, CHI_JI, JADE_WIND, JADE_WIND_HEAL, SCK = 90308, 90311, 90313, 90314, 90325
+SCK = 90325
 RIPTIDE, HOLY_SHOCK, HOLY_SHOCK_HEAL = D.rank_at(61295), D.rank_at(20473), D.rank_at(25914)
 RENEW = D.rank_at(139)
 TP_ENERGY = D.row(TIGER_PALM)[D.F['ManaCost']]
 ENVELOPING_PCT, SPLASH_PCT = 0.3, 0.5           # monk.cpp:648, 152
-COCOON_PCT = 0.3                                # Life Cocoon: 30% of the Monk's maximum health (monk.cpp)
 
 
 def coef(spell_id, kind='direct'):
@@ -99,8 +99,9 @@ def simulate(sim, picks):
     rm_full = D.duration(RENEWING_MIST)
     env_full = D.duration(ENVELOPING_MIST)
     st.update(rm={a: [-1.0, 0.0] for a in range(ALLIES)}, env={a: [-1.0, 0.0] for a in range(ALLIES)},
-              renew={a: -1.0 for a in range(ALLIES)}, renew_turn=0, teach=0, teach_until=-1.0, focused=False,
-              chi_until=-1.0, font={a: -1.0 for a in range(ALLIES)}, rjw_until=-1.0, cp=0)
+              renew={a: -1.0 for a in range(ALLIES)}, renew_turn=0, teach=0, teach_until=-1.0, cp=0,
+              risen={a: -1.0 for a in range(ALLIES)}, cocoon={a: -99.0 for a in range(ALLIES)}, sharp=False,
+              palms=0, crit_acc=0.0, wings_acc=0.0)
     sim.resource('energy', 100, 100, 10)
     most = DILIGENT_MOST if pick(0, 'Diligent Student') else TEACHINGS_MOST
 
@@ -158,8 +159,11 @@ def simulate(sim, picks):
         amount = hp * GUST_POWER * share * more
         if active('rm', a):
             amount *= GUST_RENEWING_MORE
-        if pick(1, 'Font Gust') and st['font'][a] > sim.t + 1e-9:
-            amount *= FONT_MORE
+        if pick(1, 'Risen Gust') and st['risen'][a] > sim.t + 1e-9:
+            amount *= RISEN_MORE
+        if st['sharp']:
+            st['sharp'] = False
+            amount *= SHARP_MORE
         if pick(1, 'Sheltering Gust') and sim.deficit[a] > (1.0 - SHELTER_BELOW) * ALLY_HEALTH:
             sim.shield('Sheltering Gust', SHELTER_PCT * ALLY_HEALTH)
         sim.heal('Gust of Mist', amount, rune=True, modifiers=False, can_crit=False, ally=a)
@@ -171,8 +175,6 @@ def simulate(sim, picks):
 
     def gust(more=1.0):
         shares = [1.0]
-        if st['chi_until'] > sim.t + 1e-9:
-            shares.append(1.0)
         if pick(1, 'Twin Gusts'):
             shares.append(TWIN_SHARE)
         for a, share in zip(injured(len(shares)), shares):
@@ -182,8 +184,21 @@ def simulate(sim, picks):
         reached = [a for a in range(ALLIES) if active('rm', a) or active('env', a)]
         more = 1.0 + min(BURST_MOST, BURST_PER * len(reached)) if pick(2, 'Mist Burst') else 1.0
         seconds = DEEP_S if pick(2, 'Deep Rising') else RISING_S
+        sim._bleed()
         for a in reached:
-            sim.heal('Rising Mist', hp * RISING_POWER * more, rune=True, modifiers=False, can_crit=False, ally=a)
+            low = sim.deficit[a] > (1.0 - COCOON_BELOW) * ALLY_HEALTH
+            got = sim.heal('Rising Mist', hp * RISING_POWER * more, rune=True, modifiers=False, can_crit=False,
+                           ally=a)
+            if pick(1, 'Risen Gust'):
+                st['risen'][a] = sim.t + RISEN_S
+            if pick(2, 'Rising Echo'):
+                tick = hp * RISING_POWER * more * ECHO_SHARE / ECHO_TICKS
+                for k in range(1, ECHO_TICKS + 1):
+                    sim.at(float(k), lambda s, x=a, t=tick: s.heal('Rising Echo', t, rune=True, modifiers=False,
+                                                                   can_crit=False, ally=x))
+            if pick(2, 'Cocooning Rise') and low and sim.t - st['cocoon'][a] >= COCOON_EVERY - 1e-9:
+                st['cocoon'][a] = sim.t
+                sim.shield('Cocooning Rise', got)
             if active('rm', a):
                 extend('rm', a, seconds, rm_full)
             if active('env', a):
@@ -192,57 +207,61 @@ def simulate(sim, picks):
     # ---- the kit -------------------------------------------------------------------------------------------------
     def tiger_palm(sim):
         st['cp'] = min(5, st['cp'] + 2)
-        teach(DILIGENT_PALM if pick(0, 'Diligent Student') else 1)
+        k = DILIGENT_PALM if pick(0, 'Diligent Student') else 1
+        if pick(0, 'Patient Lessons'):
+            st['palms'] += 1
+            if st['palms'] >= PATIENT_EVERY:
+                st['palms'] = 0
+                k += 1
+        if pick(0, 'Sharp Lesson'):
+            st['crit_acc'] += sim.p.melee_crit
+            if st['crit_acc'] >= 1.0:
+                st['crit_acc'] -= 1.0
+                st['sharp'] = True
+                k += 1
+        teach(k)
         if pick(0, 'Palm of the Crane'):
             a = injured()[0]
             sim.heal('Palm of the Crane', hp * PALM_POWER, rune=True, modifiers=False, can_crit=False, ally=a)
 
     def blackout_kick(sim):
-        more = 1.0
-        if st['focused']:
-            # Thunder Focus Tea's: it counts 4 whatever is held, and leaves those for the next kick.
-            st['focused'] = False
-            count = FOCUS_TEACHINGS
-            more = FOCUS_MORE
-        else:
-            count = teachings()
-            st['teach'] = 0
-        if pick(1, 'Crane Wings') and st['chi_until'] > sim.t + 1e-9:
-            count += WINGS_TEACHINGS
+        count = teachings()
+        st['teach'] = 0
+        more = FULL_MORE if count >= FULL_TEACHINGS else 1.0
         gust(more)
+
+        def extra(s):
+            gust(more)
+            if pick(1, 'Crane Wings'):
+                st['wings_acc'] += WINGS_CHANCE
+                if st['wings_acc'] >= 1.0:
+                    st['wings_acc'] -= 1.0
+                    gust(more)
+            if pick(2, 'Turning Wheel'):
+                s.reduce_cooldown('Rising Sun Kick', WHEEL_S)
         for i in range(1, count + 1):
-            sim.at(KICK_DELAY * i, lambda s: gust(more))
+            sim.at(KICK_DELAY * i, extra)
         sim.reduce_cooldown('Rising Sun Kick', 1.0)
 
     def rising_sun_kick(sim):
         rising_mist()
         if pick(0, 'Quickened Lesson'):
             teach(QUICKENED_TEACHINGS)
-        if pick(2, 'Jade Rising') and st['rjw_until'] > sim.t + 1e-9:
-            jade_wind_until(sim.t + D.duration(JADE_WIND))
-        if pick(2, 'Woven Cocoon'):
-            sim.reduce_cooldown('Life Cocoon', COCOON_S)
-        if pick(2, 'Echo of Revival'):
-            sim.reduce_cooldown('Revival', REVIVAL_S)
 
     def spinning(sim):
         st['cp'] = 0
         st['spun'] = False
 
         def spin(s):
-            if n >= 3 and (pick(0, 'Whirling Lessons') or not st['spun']):
+            if rune:                                    # the Crane Spin: the injured allies within 8 yards
+                s._bleed()
+                for a in SPIN_ALLIES:
+                    if s.deficit[a] > 0:
+                        s.heal('Crane Spin', hp * SPIN_POWER, rune=True, modifiers=False, can_crit=False, ally=a)
+            if n >= 3 and not st['spun']:
                 st['spun'] = True
                 teach(1)
         sim.channel('Spinning Crane Kick', D.duration(SCK), 3, spin)
-
-    def thunder_focus(sim):
-        st['focused'] = True
-        if pick(0, 'Focused Study'):
-            teach(FOCUSED_TEACHINGS)
-            sim.reduce_cooldown('Rising Sun Kick', FOCUSED_RSK_S)
-
-    def chi_ji(sim):
-        st['chi_until'] = sim.t + D.duration(CHI_JI)
 
     def renewing_mist(sim):
         a = next((x for x in injured(ALLIES) if not active('rm', x)), TANK)
@@ -275,37 +294,6 @@ def simulate(sim, picks):
         cast = (D.effect(HOLY_SHOCK_HEAL, 0) + coef(HOLY_SHOCK_HEAL) * hp) * sim.p.healing_done
         sim.heal('Holy Shock', on(TANK, cast), modifiers=False, ally=TANK)
 
-    def essence_font(sim):
-        bolt = D.effect(FONT_BOLT, 0) + coef(FONT_BOLT) * hp
-
-        def pulse(s):
-            for a in range(ALLIES):
-                s.heal('Essence Font', bolt, ally=a)
-                st['font'][a] = s.t + FONT_S
-        sim.channel('Essence Font', D.duration(ESSENCE_FONT), 3, pulse, cooldown=D.cooldown(ESSENCE_FONT))
-
-    jade_tick = D.effect(JADE_WIND_HEAL, 0) + coef(JADE_WIND_HEAL) * hp
-
-    def jade_wind_until(until):
-        start = sim.t if st['rjw_until'] <= sim.t + 1e-9 else st['rjw_until']
-        st['rjw_until'] = until
-        k = 1
-        while start + 0.75 * k <= until + 1e-9:
-            sim.at(start + 0.75 * k - sim.t, lambda s: s.heal('Refreshing Jade Wind', jade_tick, targets=ALLIES))
-            k += 1
-
-    def jade_wind(sim):
-        jade_wind_until(sim.t + D.duration(JADE_WIND))
-
-    def life_cocoon(sim):
-        sim.shield('Life Cocoon', COCOON_PCT * sim.p.max_health)
-
-    def revival(sim):
-        heal = D.effect(REVIVAL, 0) + coef(REVIVAL) * hp
-        sim.heal('Revival', heal, targets=ALLIES)
-        if pick(2, 'Echo of Revival'):
-            rising_mist()
-
     # ---- the rotation --------------------------------------------------------------------------------------------
     def baseline(sim):
         if sim.ready('Renewing Mist'):
@@ -323,18 +311,6 @@ def simulate(sim, picks):
     def rotation(sim):
         if not rune:
             return baseline(sim)
-        if sim.ready('Thunder Focus Tea'):
-            return lambda: sim.use('Thunder Focus Tea', thunder_focus, cooldown=D.cooldown(TFT))
-        if sim.ready('Invoke Chi-Ji'):
-            return lambda: sim.use('Invoke Chi-Ji', chi_ji, cooldown=D.cooldown(CHI_JI))
-        if pick(2, 'Echo of Revival') and sim.ready('Revival'):
-            return lambda: sim.use('Revival', revival, cooldown=D.cooldown(REVIVAL))
-        if pick(2, 'Woven Cocoon') and sim.ready('Life Cocoon'):
-            return lambda: sim.use('Life Cocoon', life_cocoon, cooldown=D.cooldown(LIFE_COCOON))
-        if pick(2, 'Jade Rising') and sim.ready('Refreshing Jade Wind'):
-            return lambda: sim.use('Refreshing Jade Wind', jade_wind, cooldown=D.cooldown(JADE_WIND))
-        if pick(1, 'Font Gust') and sim.ready('Essence Font'):
-            return lambda: essence_font(sim)
         if sim.ready('Renewing Mist'):
             return lambda: sim.use('Renewing Mist', renewing_mist, cooldown=D.cooldown(RENEWING_MIST))
         if sim.ready('Rising Sun Kick'):

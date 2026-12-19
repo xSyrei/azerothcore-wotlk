@@ -48,6 +48,7 @@ OVERLOAD_CHANCE, OVERLOAD_SHARE = 0.25, 0.5                    # runes.cpp:911
 FORKED_ARC, FORKED_BOLT = 0.4, 1.2                             # CHANGED: Forked Conduit, Lightning Bolt 10% more
 SUPERCHARGE_CHARGES = 1                                        # CHANGED: Supercharge, 1 more an enemy hit
 MAELSTROM_BOLT_CHARGES = 2                                     # CHANGED: Maelstrom Conduit, a bolt adds 2
+MAELSTROM_CRIT_CHARGES = 1                                     # own-kit: and 1 more when it crits (no stacks)
 STATIC_FIELD_POWER, STATIC_FIELD_EVERY, STATIC_FIELD_CHARGES = 0.3, 2.0, 6   # runes.cpp:912, 917, 918
 REFLUX_POWER = 0.4                                             # CHANGED: a charge past full, released at once
 ROD_SEC, ROD_CHARGES = 6.0, 1                                  # NEW: Lightning Rod
@@ -121,6 +122,8 @@ def _play(sim, picks, threshold):
         hit = sim.hit('Lightning Bolt', base, 'nature', 'spell')
         if not rune:
             return
+        if has('Maelstrom Conduit'):
+            add(MAELSTROM_CRIT_CHARGES * sim.p.spell_crit * land)   # a critical bolt: a charge more
         if n > 1:
             forked = has('Forked Conduit')
             strike('Stormbound Arc', hit * (FORKED_ARC if forked else CONDUIT_ARC),

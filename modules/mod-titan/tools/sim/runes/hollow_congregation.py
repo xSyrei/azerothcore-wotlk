@@ -24,7 +24,7 @@ Approximations:
   rune_power.h); the Hero's own spells x1.3 (engine).
 - The acolytes' first bolt: a random 0.3 sec to BOLT_S after they rise (taken as half of BOLT_S).
 - Pack: 5 enemies clumped; Accusation's line through the target hits 2 of them; the Hero's dots on the target only
-  (Dissonance's other Shadow Word: Pain targets: none, so it does nothing here).
+  (Dissonance's other targets with the Hero's damage over time: none, so it does nothing here).
 - Not modelled: Haunted Ground's reach (only its 20%), Martyrdom (a heal).
 """
 
