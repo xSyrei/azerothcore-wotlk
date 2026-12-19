@@ -1447,7 +1447,7 @@ SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
          "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire's "
-         'damage and every other enemy nearby for 30% of that. Wrath on its prey calls it back. Up to 3 wait at '
+         'damage and every other enemy nearby for 30% of that. Starfire on its prey calls it back. Up to 3 wait at '
          'once.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
@@ -1462,8 +1462,8 @@ SPELLS += [
     {**buff(91307, 'Guiding Wings', 'Ability_Druid_Dash', 'Movement speed increased by 20%.', DURATION_5S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
-    harmful(91308, 'Twilight Hunt', 'Ability_Druid_TwilightsWrath',
-            'Your next Wrath on this target deals 25% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
+    harmful(91308, 'Twin Moons', 'Ability_Druid_TwilightsWrath',
+            'Your next Starfire on this target deals 15% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
          'Wrath leaves Sunlight. Starfire on Sunlight collides for 100% of your Arcane spell power, and 90% of that '
@@ -2030,9 +2030,9 @@ EXTENDED_MODIFIERS = [
     (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
                          ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
                          ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
-    (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Sentinel of the Hunt', 'Frostfeather'),
-                         ('Swift Judgment', 'Patient Vigil', 'Lunar Guidance', 'Command the Hunt', 'Sun and Moon'),
-                         ('Lunar Wound', 'Guiding Wings', 'Twilight Hunt', "Hunter's Pursuit", "Elune's Chosen")]),
+    (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'),
+                         ('Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'),
+                         ('Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen")]),
     (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
@@ -2213,14 +2213,10 @@ SPELLS += [
     buff(91744, 'Cutthroat Tempo', 'Ability_Rogue_SliceDice',
          'Your next ability that gives a combo point gives 1 more.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Elune's Guardian.
-    harmful(91760, 'Moonlit Prey', 'Spell_Nature_Moonglow', 'Your Wrath on this target calls the owl back.',
+    harmful(91760, 'Moonlit Prey', 'Spell_Nature_Moonglow', 'Your Starfire on this target calls the owl back.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), ARCANE),
-    strike(91761, "Owl's Return", 'Ability_Hunter_Pet_Owl', NATURE, VISUAL_SOLAR_ECLIPSE),
-    strike(91762, 'Frostfeather', 'Spell_Frost_FrostBolt02', FROST, VISUAL_ICE_LANCE),
-    # 91763: Winter's Blessing's Moonfrost, retired.
-    harmful(91764, 'Exposed Prey', 'Ability_Hunter_SniperShot',
-            'Your next Starfire or shot on this target spends it.',
-            DURATION_6S, aura(AURA_DUMMY, 1, 0), ARCANE),
+    strike(91761, "Owl's Return", 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_SOLAR_ECLIPSE),
+    # 91762-91764: Frostfeather, Winter's Blessing's Moonfrost and Exposed Prey, retired.
     # The Hollow Congregation.
     ground(91785, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', 'GraveDiseasedPatch', DURATION_4S),
     strike(91786, 'Hollow Patch', 'Spell_Shadow_ShadowWordPain', SHADOW),

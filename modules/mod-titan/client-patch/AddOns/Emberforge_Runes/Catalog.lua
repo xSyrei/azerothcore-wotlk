@@ -1401,22 +1401,19 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Druid, Balance)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ElunesGuardian",
-      keywords = "druid balance moonkin starfire wrath owl moon lunar arcane wrath moonfire hunters mark frostbolt " ..
-          "arcane shot aimed shot steady shot prey sentinel",
+      keywords = "druid balance moonkin starfire owl moon lunar arcane prey sentinel",
       slots = { "Guardian", "Descent", "Blessing" },
       builtFrom = "Starfire",
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
       core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 75% of that " ..
           "Starfire's damage, strikes every other enemy within 6 yards for 30% of that, and marks its target " ..
-          "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. Your " ..
-          "Wrath on an enemy with Moonlit Prey calls the owl back through it: this return strike deals 30% of your " ..
-          "Nature spell power and uses up the Prey. An owl diving on your Moonfire target makes that Moonfire last " ..
-          "2 sec longer, up to 6 sec more for each cast. Owls dive 20% harder on your Hunter's Mark target, and " ..
-          "there the return strike also hits one other enemy within 8 yards for half. " ..
+          "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. " ..
+          "Starfire hitting an enemy with Moonlit Prey also calls the owl back through it: this return strike " ..
+          "deals 30% of your Arcane spell power and uses up the Prey (the new owl lays fresh Prey when it dives). " ..
           "Opener: after 3 sec out of combat, your first Starfire of the next pull calls 3 owls at once. An " ..
           "opener not used in the first 15 sec of the pull is lost.",
-      loop = "Starfire to send owls diving; Wrath the enemies they mark to call them back.",
+      loop = "Starfire to send owls diving; Starfire the enemies they mark again to call them back.",
       mods = {
         { name = "Moonpiercer",
           text = "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby " ..
@@ -1427,26 +1424,22 @@ EmberforgeRunesCatalog = {
           text = "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike " ..
               "hits nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 " ..
               "sec cost 20% less mana." },
-        { name = "Sentinel of the Hunt",
-          text = "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead of an owl: it strikes your " ..
-              "marked target at once, after 3 sec and after 6 sec, each for 45% of an owl's damage, following the " ..
-              "mark. While it hunts, Starfire calls owls as usual." },
-        { name = "Frostfeather",
-          text = "Half of each dive is Frost damage, and 1 sec later the owl strikes again for 20% of the dive as " ..
-              "Frost. A Frostbolt hit on an enemy an owl is about to dive on bursts for 25% of your Frost spell " ..
-              "power on it and up to 2 others within 6 yards (once per owl)." },
+        { name = "Elder Sentinel",
+          text = "Every fourth Starfire calls a Sentinel instead of an owl: it strikes that enemy at once, after 3 " ..
+              "sec and after 6 sec, each for 45% of an owl's damage, following it." },
+        { name = "Watchful Owl",
+          text = "An owl whose target dies before it dives does not fade: it dives on the nearest enemy within 10 " ..
+              "yards instead, 20% harder." },
         { name = "Swift Judgment",
           text = "Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec " ..
               "cast 10% faster." },
         { name = "Patient Vigil",
           text = "Owls wait 3 sec instead of 1, then dive for 20% more damage." },
-        { name = "Lunar Guidance",
-          text = "Owls dive 15% harder on your Moonfire target and make that Moonfire last 4 sec longer instead of " ..
-              "2, up to 8 sec more for each cast." },
-        { name = "Command the Hunt",
-          text = "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a " ..
-              "Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 " ..
-              "sec." },
+        { name = "Gathering Flight",
+          text = "Your owls hold until 3 are waiting, or 4 sec after the first, then dive together, each 20% " ..
+              "harder." },
+        { name = "Talons of Night",
+          text = "An owl's dive deals 40% more to an enemy below 35% health." },
         { name = "Sun and Moon",
           text = "The return strike also deals 15% of your Nature spell power to every other enemy within 6 " ..
               "yards." },
@@ -1455,13 +1448,12 @@ EmberforgeRunesCatalog = {
               "what is left of the last." },
         { name = "Guiding Wings",
           text = "Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec." },
-        { name = "Twilight Hunt",
-          text = "Your Wrath on Moonlit Prey also calls an owl that dives for 65% of that Wrath's damage, and the " ..
-              "return strike makes your next Wrath on that enemy within 5 sec deal 25% more." },
-        { name = "Hunter's Pursuit",
-          text = "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once " ..
-              "every 4 sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or " ..
-              "Steady Shot on it deals an extra 50% of your Arcane spell power." },
+        { name = "Twin Moons",
+          text = "The return strike also calls an owl that dives on that enemy for 50% of the Starfire's damage, " ..
+              "and makes your next Starfire on it within 5 sec deal 15% more." },
+        { name = "Hunted by Moonlight",
+          text = "Moonlit Prey also makes its enemy take 10% more damage from your Starfire and your owls until it " ..
+              "is used up." },
         { name = "Elune's Chosen",
           text = "Every second owl dives twice: a second full dive 0.5 sec after the first." },
       },
@@ -1470,8 +1462,8 @@ EmberforgeRunesCatalog = {
           text = "Owls that dive almost at once, hit their target harder, and leave a wound." },
         { name = "The Flock", mods = { "Silver Wings", "Patient Vigil", "Guiding Wings" },
           text = "Owls that wait, then hit whole packs, while your Starfire turns instant on the move." },
-        { name = "The Watcher", mods = { "Lunar Flock", "Sun and Moon", "Twilight Hunt" },
-          text = "Owls that strike three times, and Wrath that calls more owls and hits harder." },
+        { name = "The Watcher", mods = { "Lunar Flock", "Sun and Moon", "Twin Moons" },
+          text = "Owls that strike three times, and a return strike that calls more owls and hits harder." },
       },
     },
     { id = 40,

@@ -1402,57 +1402,52 @@ BUILT = {
         ],
     },
     39: {
-        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** of '
-                "the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
-                'Prey**. **Wrath** on Moonlit Prey calls the owl back for **30%** of your spell power.',
+        'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** '
+                "of the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
+                'Prey**. **Starfire** on Moonlit Prey calls the owl back for **30%** of your Arcane spell power.',
         'slots': ['Guardian', 'Descent', 'Blessing'],
         'asks': ['What kind of owl comes', 'When and where the owls strike', 'What the owls give you'],
         'texts': [
-            "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby enemies "
-            'are unchanged.',
+            "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby "
+            'enemies are unchanged.',
             'Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%.',
             'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike hits '
             'nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 sec cost '
             '20% less mana.',
-            "With your Hunter's Mark on an enemy, Starfire calls a Sentinel instead of an owl: it strikes your marked "
-            "target at once, after 3 sec and after 6 sec, each for 45% of an owl's damage, following the mark. While "
-            'it hunts, Starfire calls owls as usual.',
-            'Half of each dive is Frost damage, and 1 sec later the owl strikes again for 20% of the dive as Frost. A '
-            'Frostbolt hit on an enemy an owl is about to dive on bursts for 25% of your Frost spell power on it and '
-            'every other enemy within 6 yards (once per owl).',
+            'Every fourth Starfire calls a Sentinel instead of an owl: it strikes that enemy at once, after 3 sec '
+            "and after 6 sec, each for 45% of an owl's damage, following it.",
+            'An owl whose target dies before it dives does not fade: it dives on the nearest enemy within 10 yards '
+            'instead, 20% harder.',
             'Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec cast '
             '10% faster.',
             'Owls wait 3 sec instead of 1, then dive for 20% more damage.',
-            'Owls dive 15% harder on your Moonfire target and make that Moonfire last 4 sec longer instead of 2, up '
-            'to 8 sec more for each cast.',
-            "Your Arcane Shot or Aimed Shot on your Hunter's Mark target, while an owl is waiting to dive or a "
-            'Sentinel is hunting, makes it strike that target for 25% of your Arcane spell power. Once every 6 sec.',
+            'Your owls hold until 3 are waiting, or 4 sec after the first, then dive together, each 20% harder.',
+            "An owl's dive deals 40% more to an enemy below 35% health.",
             'The return strike also deals 15% of your Nature spell power to every other enemy within 6 yards.',
             'Each owl strike wounds its target for 60% of that strike again over 6 sec. A new wound adds to what is '
             'left of the last.',
             'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
-            "Your Wrath on Moonlit Prey also calls an owl that dives for 65% of that Wrath's damage, and the return "
-            'strike makes your next Wrath on that enemy within 5 sec deal 25% more.',
-            "An owl or Sentinel striking your Hunter's Mark target leaves Exposed Prey on it for 6 sec (once every 4 "
-            'sec): your next Starfire on it deals 25% more, or your next Arcane Shot, Aimed Shot or Steady Shot on it '
-            'deals an extra 50% of your Arcane spell power.',
+            "The return strike also calls an owl that dives on that enemy for 50% of the Starfire's damage, and "
+            'makes your next Starfire on it within 5 sec deal 15% more.',
+            'Moonlit Prey also makes its enemy take 10% more damage from your Starfire and your owls until it is '
+            'used up.',
             'Every second owl dives twice: a second full dive 0.5 sec after the first.',
         ],
         'abilities': [
             'Pierce',
             'Wings',
             'Flock',
-            "Hunter's Mark",
-            'Feather',
+            'Sentinel',
+            'Watchful',
             'Swift',
             'Vigil',
-            'Moonfire',
-            'Arcane Shot',
-            'Wrath',
+            'Gather',
+            'Talons',
+            'Sun',
             'Wound',
             'Guide',
-            'Wrath',
-            "Hunter's Mark",
+            'Twin Moons',
+            'Hunted',
             'Chosen',
         ],
         'icons': [
