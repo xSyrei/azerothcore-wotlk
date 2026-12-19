@@ -233,10 +233,11 @@ def _play(sim, picks, feast_at):
 
     def death_coil(sim):
         m = feast() if rune else 1.0
+        if rune and st['volley'] and pick(2, 'Plague Volley'):
+            m *= VOLLEY_MORE                                            # every coil of the full feast
         deal('Death Coil', coil_damage() * m, 'shadow', 'spell')
         if rune and st['volley']:
-            more_ = VOLLEY_MORE if pick(2, 'Plague Volley') else 1.0
-            deal('Death Coil (volley)', coil_damage() * m * more_, 'shadow', 'spell', targets=2)
+            deal('Death Coil (volley)', coil_damage() * m, 'shadow', 'spell', targets=2)
             if pick(2, 'Plague Volley'):
                 for _ in range(2 * VOLLEY_HUSKS):
                     raise_husk()
