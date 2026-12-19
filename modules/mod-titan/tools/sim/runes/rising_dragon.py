@@ -23,7 +23,7 @@ The rune: each Windwalker strike that is not the same ability as the strike befo
 15 sec); each Coil makes your Windwalker strikes deal COIL_MORE more. Rising Sun Kick with 5 Coils becomes Rising
 Dragon: it spends them, kicks as Rising Sun Kick, and a jade dragon bursts from its target for DRAGON_AP of attack
 power as Nature (a rune strike: melee crit, crits double, no armor, rune power x2). Storm, Earth, and Fire's spirits
-echo the dragon too (35% each, as any strike). Fists of Fury: its strikes count as one ability (a Coil for the
+do not echo the dragon (nor any rune strike). Fists of Fury: its strikes count as one ability (a Coil for the
 channel).
 
 Rotation: Storm, Earth, and Fire on cooldown; Rising Sun Kick when ready (held up to HOLD sec for the 5th Coil with
@@ -39,7 +39,7 @@ RUNE, NAME, ROLE, PROFILE = 63, 'Rising Dragon', 'damage', 'striker'
 SLOTS = [
     ['Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'],
     ['Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"],
-    ['Storm Dragon', 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon'],
+    ["Dragon's Spirit", 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon'],
 ]
 
 TIGER_PALM, BLACKOUT_KICK, RSK = D.rank_at(90320), D.rank_at(90321), D.rank_at(90322)
@@ -68,7 +68,8 @@ COILING_SHARE, COILING_TICKS = 0.40, 6        # of the dragon as dealt, over 6 s
 BREATH_SHARE = 0.25                           # every enemy within 8 yards of the target, the target too
 WAKE_MORE = 0.5                               # Serpent's Wake: Whirling Dragon Punch ready, its next one 50% more
 # Slot 3: Spirit.
-STORM_CUT = 10.0                              # sec off Storm, Earth, and Fire a Rising Dragon
+SPIRIT_SECONDS, SPIRIT_MORE = 8.0, 1.10       # Dragon's Spirit: the Windwalker strikes 10% more for 8 sec
+SERPENT_AP = 0.15                             # and a jade serpent (Nature, a rune strike) for each one that lands
 PEACE_ENERGY = 40
 BLACKOUT_STRIKE_MORE, BLACKOUT_STRIKES = 1.0, 2
 DRAGON_COMBO_POINTS = 3
@@ -81,7 +82,7 @@ def simulate(sim, picks):
     p, n = sim.p, sim.target.count
     ap = p.attack_power
     st = sim.state
-    st.update(coils=0, coils_until=-1.0, last=None, cp=0, sef_until=-1.0, bok_more=0, wake=False)
+    st.update(coils=0, coils_until=-1.0, last=None, cp=0, sef_until=-1.0, bok_more=0, wake=False, spirit_until=-1.0)
     sim.resource('energy', 100, 100, 10)
     coil_more = UNBROKEN_MORE if pick(0, 'Unbroken Flow') else COIL_MORE
 
@@ -101,10 +102,16 @@ def simulate(sim, picks):
             add_coils(k)
         st['last'] = name
 
-    def strike(source, amount, targets=1, school='physical', kind='melee', rune_hit=False, echo=True):
+    def strike(source, amount, targets=1, school='physical', kind='melee', rune_hit=False):
         more = 1.0 + coil_more * coils() if rune and not rune_hit else 1.0
+        spirit = not rune_hit and st['spirit_until'] > sim.t + 1e-9
+        if spirit:
+            more *= SPIRIT_MORE
         dealt = sim.hit(source, amount * more, school, kind, targets=targets, rune=rune_hit)
-        if echo and st['sef_until'] > sim.t + 1e-9:
+        if spirit:
+            sim.hit('Jade Serpent', ap * SERPENT_AP * sim.melee_land(True), 'nature', 'spell', targets=targets,
+                    rune=True)
+        if not rune_hit and st['sef_until'] > sim.t + 1e-9:
             # The spirits' echoes (90330 / 90331): 35% of the hit as dealt each, Nature and Fire (no armor again,
             # no crit: CastCustomSpell's amount); the engine's 1.3 is already in the hit.
             sim.damage['Storm, Earth, and Fire'] += dealt * targets * SEF_ECHO
@@ -134,8 +141,8 @@ def simulate(sim, picks):
         if pick(1, "Serpent's Wake"):
             sim.cooldowns['Whirling Dragon Punch'] = sim.t
             st['wake'] = True
-        if pick(2, 'Storm Dragon'):
-            sim.reduce_cooldown('Storm, Earth, and Fire', STORM_CUT)
+        if pick(2, "Dragon's Spirit"):
+            st['spirit_until'] = sim.t + SPIRIT_SECONDS
         if pick(2, 'Inner Peace'):
             sim.gain('energy', PEACE_ENERGY)
         if pick(2, 'Blackout Strike'):

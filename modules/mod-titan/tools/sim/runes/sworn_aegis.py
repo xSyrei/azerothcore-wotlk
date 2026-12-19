@@ -19,9 +19,10 @@ The rune (designed here; no code yet):
 - Avenger's Shield releases it: STRIKE_SHARE of the Burden as Holy damage to each enemy it hits (a rune hit: x2),
   then an Aegis Ward on you of WARD_SELF of the Burden and on each party member of WARD_ALLY of it (rune shields:
   x3), for WARD_SEC, added to what is left of the last. The Burden empties.
-- Hammer of the Righteous and Shield of Righteousness take AS_SOONER sec off Avenger's Shield's cooldown.
-- Hand of Sacrifice: its ally's next ward is twice the size. Righteous Defense adds RD_BURDEN of your maximum health
-  (plus RD_PER_ENEMY a taunted enemy). Divine Protection: the Burden gathers twice as fast while it is up.
+- Each Holy Shield charge a block spends takes AS_SOONER sec off Avenger's Shield's cooldown.
+- The party member who sent the most through the Oath since the last Avenger's Shield is Sworn: their next ward is
+  twice the size (the allies are alike here: one is Sworn whenever the Oath moved anything). Raising Holy Shield adds
+  RAISE_BURDEN of your maximum health, plus RAISE_PER_ENEMY for each enemy attacking you (3 at most).
 
 The party (the scoring this rune adds, because the simulator scores the tank alone): 4 allies of the healer's health
 (5,641), each taking PARTY_PCT of its maximum health a second, + 10% for each enemy past the first (the tank's pack
@@ -34,7 +35,8 @@ Approximations: the pack all within reach (Avenger's Shield hits 3, Hammer of th
 every ally within 30 yards; Shield of Righteousness without block value (the sheet has none), Hammer of the
 Righteous at 4x the weapon's damage a second; the assumed sheet for blocks (Echoing Thunder's: 25% block, Holy
 Shield +30%, every enemy swinging every 2.0 sec); mana never short; Righteous Defense on cooldown, taunting no
-enemy on a boss and one loose enemy in a pack.
+enemy on a boss and one loose enemy in a pack. Vow of Shelter: one ally below 35% health every 30 sec (its 6 sec in
+each 30); the allies' health is not modelled otherwise.
 """
 
 import data as D
@@ -43,9 +45,9 @@ import profiles
 
 RUNE, NAME, ROLE, PROFILE = 60, 'Sworn Aegis', 'tank', 'dixecups'
 SLOTS = [
-    ['Heavy Oath', "Martyr's Resolve", 'Shield of Grace', 'Consecrated Burden', 'Judged Burden'],
-    ['Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Righteous Echo', "Avenger's Return"],
-    ['Hand of the Sworn', 'Divine Guardian', 'Righteous Intercession', 'Sanctified Oath', 'Unbroken Vow'],
+    ['Heavy Oath', "Martyr's Resolve", 'Shield of Grace', 'Many Hands', 'Returning Burden'],
+    ['Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Renewed Aegis', "Avenger's Return"],
+    ['Oathbound', 'Vow of Shelter', 'Humbling Aegis', 'Sanctified Oath', 'Unbroken Vow'],
 ]
 
 # ---- the tank model (as the tank modules') ----------------------------------------------------------------------
@@ -65,24 +67,22 @@ OATH_SHARE = 0.10
 BURDEN_TARGET, BURDEN_OTHERS, BURDEN_MOST = 0.25, 0.03, 1.00
 STRIKE_SHARE = 0.10
 WARD_SELF, WARD_ALLY, WARD_SEC = 0.50, 0.025, 15.0
-AS_SOONER = 3.0
-RD_BURDEN, RD_PER_ENEMY = 0.03, 0.01
+AS_SOONER = 1.0                         # a Holy Shield charge spent
+RAISE_BURDEN, RAISE_PER_ENEMY, RAISE_MOST = 0.03, 0.01, 3
 # options
 HEAVY_OATH, HEAVY_BURDEN = 0.15, 1.25   # Heavy Oath: the Oath's share; the Burden gathers 125% of it
 MARTYR_TARGET = 0.33                    # Burden from the target
 GRACE_PER_BLOCK = 0.005                 # a block's Burden (of maximum health)
-CONSECRATED_PER_ENEMY, CONSECRATED_MOST = 0.0025, 0.01      # a tick
-JUDGED_BURDEN = 0.05                    # Judged Burden: Judgement adds 5% of maximum health
+HANDS_PER_ENEMY, HANDS_MOST, HANDS_EVERY = 0.005, 0.02, 2.0  # Many Hands: each enemy but the target, a tick
+RETURNING_PER_HIT, RETURNING_MOST = 0.02, 3   # Returning Burden: of maximum health, for each enemy hit (3 at most)
 LASTING_SEC, LASTING_MORE = 22.0, 1.05        # Lasting Aegis: 22 sec, 5% more
 BULWARK_SELF, BULWARK_ALLY = 0.535, 0.0125   # Bulwark of Faith: yours 7% larger, the party's half
 SHARED_SELF, SHARED_ALLY = 0.50, 0.05         # Shared Aegis: the party's twice as large
-ECHO_ADD = 0.015                        # Hammer of the Righteous: to each ward holding (of maximum health)
+RENEWED_ADD, RENEWED_EVERY = 0.01, 1.0   # Renewed Aegis: a block, to your own ward (as shown: after rune power)
 RETURN_TARGETS, RETURN_STRIKE = 1000, 1.6  # Avenger's Return: 2 more enemies, its strike 60% more
-SWORN_CD, SWORN_MORE = 60.0, 1.5        # Hand of the Sworn: 60 sec; the Burden gathers 50% more meanwhile
-GUARDIAN_CD, GUARDIAN_ALLY, GUARDIAN_MORE = 60.0, 0.05, 3.0   # Divine Guardian: 60 sec shorter; allies' wards
-# 5% of your health; the Burden gathers three times as fast in it
-INTERCESSION_BURDEN, INTERCESSION_LESS = 0.05, 0.06   # Righteous Intercession: 5% (not 3%); the target
-# deals you 6% less for 6 sec
+OATHBOUND_MORE, OATHBOUND_LESS = 3.0, 0.10   # Oathbound: the Sworn ally's ward x3 (not x2); 10% less while it holds
+SHELTER_SHARE, SHELTER_SEC, SHELTER_EVERY = 0.30, 6.0, 30.0   # Vow of Shelter: the Oath's share of that ally's
+HUMBLING_LESS, HUMBLING_HEAVY, HUMBLING_AT, HUMBLING_SEC = 0.08, 0.12, 0.20, 6.0   # Humbling Aegis
 SANCTIFIED_LESS = 0.35                  # Sanctified Oath: the Oath's damage reaches you 35% lower
 VOW_HEAL = 0.03                         # Unbroken Vow: your ward used up: 3% (x3)
 
@@ -100,8 +100,9 @@ def simulate(sim, picks):
     grow = 1.0 + PACK_GROWTH * (n - 1)
     st = sim.state
     st.update(burden=0.0, ward=0.0, ward_until=-1e9, ally_ward=0.0, ally_until=-1e9, holy_until=-1e9, charges=0,
-              dp_until=-1e9, hos_until=-1e9, sworn=False, intercession_until=-1e9, party_in=0.0, moved=0.0,
-              ally_absorbed=0.0, oath_taken=0.0, ward_self_absorbed=0.0)
+              hos_until=-1e9, sworn=False, humbled_until=-1e9, humbled=0.0, humbled_share=0.0, party_in=0.0,
+              moved=0.0, ally_absorbed=0.0, oath_taken=0.0, ward_self_absorbed=0.0, oathbound_until=-1e9,
+              oathbound_kept=0.0, renewed_at=-1e9)
     oath_share = HEAVY_OATH if pick(0, 'Heavy Oath') else OATH_SHARE
     target_share = MARTYR_TARGET if pick(0, "Martyr's Resolve") else BURDEN_TARGET
     self_share, ally_share = WARD_SELF, WARD_ALLY
@@ -115,10 +116,6 @@ def simulate(sim, picks):
 
     def add_burden(amount):
         if rune and amount > 0:
-            if sim.t < st['dp_until']:
-                amount *= GUARDIAN_MORE if pick(2, 'Divine Guardian') else 2.0
-            if pick(2, 'Hand of the Sworn') and sim.t < st['hos_until']:
-                amount *= SWORN_MORE
             st['burden'] = min(hp * BURDEN_MOST, st['burden'] + amount)
 
     def tick(sim):
@@ -126,20 +123,31 @@ def simulate(sim, picks):
         # the party
         party = ALLIES * ALLY_HEALTH * PARTY_PCT * grow * TICK
         st['party_in'] += party
-        hos = ALLY_HEALTH * PARTY_PCT * grow * TICK * 0.30 if t < st['hos_until'] else 0.0
-        oath = (party - hos) * oath_share if rune and t < st['holy_until'] else 0.0
+        one = ALLY_HEALTH * PARTY_PCT * grow * TICK
+        hos = one * 0.30 if t < st['hos_until'] else 0.0
+        sheltered = pick(2, 'Vow of Shelter') and t % SHELTER_EVERY < SHELTER_SEC
+        holding = rune and t < st['holy_until']
+        oath = (party - hos - (one if sheltered else 0.0)) * oath_share if holding else 0.0
+        if sheltered:
+            oath += one * SHELTER_SHARE
+        if oath > 0:
+            st['sworn'] = True
         st['moved'] += hos + oath
         left = party - hos - oath
+        if t < st['oathbound_until'] and st['ally_ward'] > 0:
+            kept = min(left, one * OATHBOUND_LESS)
+            st['oathbound_kept'] += kept
+            left -= kept
         if rune and st['ally_ward'] > 0 and t < st['ally_until']:
             used = min(st['ally_ward'], left)
             st['ally_ward'] -= used
             st['ally_absorbed'] += used
         oath_in = oath * (1.0 - SANCTIFIED_LESS if pick(2, 'Sanctified Oath') else 1.0)
-        # the Hero: the enemies' (scored reductions: Righteous Intercession) and what is taken for the party
+        # the Hero: the enemies' (scored reductions: Humbling Aegis) and what is taken for the party
         raw = INCOMING * grow * hp * TICK
-        if t < st['intercession_until']:
-            sim.reduce('Righteous Intercession', INTERCESSION_LESS * grow * min(1.0, 1.0 / n), TICK)
-            raw *= 1.0 - INTERCESSION_LESS * min(1.0, 1.0 / n)
+        if t < st['humbled_until']:
+            sim.reduce('Humbling Aegis', st['humbled'] * grow * st['humbled_share'], TICK)
+            raw *= 1.0 - st['humbled'] * st['humbled_share']
         if rune:
             st['oath_taken'] += oath_in
             add_burden(raw / n * target_share + raw * (n - 1) / n * BURDEN_OTHERS)
@@ -164,14 +172,28 @@ def simulate(sim, picks):
         st['charges'] -= blocks
         sim.hit('Holy Shield', D.effect(HOLY_SHIELD, 1) * blocks + (0.09 * sp + 0.056 * ap) * blocks, 'holy',
                 'spell')
+        if not rune:
+            return
+        sim.reduce_cooldown("Avenger's Shield", AS_SOONER * blocks)
         if pick(0, 'Shield of Grace'):
             add_burden(hp * GRACE_PER_BLOCK * blocks)
+        if pick(1, 'Renewed Aegis') and sim.t < st['ward_until'] and st['ward'] > 0 \
+                and sim.t - st['renewed_at'] >= RENEWED_EVERY - 1e-9:
+            st['renewed_at'] = sim.t
+            st['ward'] += hp * RENEWED_ADD * min(1.0, blocks)
 
     sim.every(0.5, block_tick, first=0.5)
+
+    def many_hands(sim):
+        add_burden(hp * min(HANDS_MOST, HANDS_PER_ENEMY * (n - 1)))
+
+    if pick(0, 'Many Hands') and n > 1:
+        sim.every(HANDS_EVERY, many_hands, first=HANDS_EVERY)
 
     def holy_shield(sim):
         st['holy_until'] = sim.t + D.duration(HOLY_SHIELD)
         st['charges'] = 8
+        add_burden(hp * (RAISE_BURDEN + RAISE_PER_ENEMY * min(n, RAISE_MOST)))
 
     def avengers_shield(sim):
         targets = min(n, 3 + (RETURN_TARGETS if pick(1, "Avenger's Return") else 0))
@@ -186,70 +208,52 @@ def simulate(sim, picks):
         st['ward_until'] = sim.t + ward_sec
         ally = burden * ally_share * ward_more * RUNE_SHIELD * ALLIES
         if st['sworn']:
-            ally += burden * ally_share * ward_more * RUNE_SHIELD      # the Sacrificed ally's: twice
+            more = OATHBOUND_MORE if pick(2, 'Oathbound') else 2.0
+            ally += burden * ally_share * ward_more * RUNE_SHIELD * (more - 1.0)   # the Sworn ally's
             st['sworn'] = False
+            if pick(2, 'Oathbound'):
+                st['oathbound_until'] = sim.t + ward_sec
         st['ally_ward'] = (st['ally_ward'] if sim.t < st['ally_until'] else 0.0) + ally
         st['ally_until'] = sim.t + ward_sec
+        if pick(2, 'Humbling Aegis'):
+            st['humbled'] = HUMBLING_HEAVY if burden >= hp * HUMBLING_AT else HUMBLING_LESS
+            st['humbled_share'] = min(1.0, min(n, 3) / n)
+            st['humbled_until'] = sim.t + HUMBLING_SEC
         st['burden'] = 0.0
-
-    def sooner():
-        if rune:
-            sim.reduce_cooldown("Avenger's Shield", AS_SOONER)
+        if pick(0, 'Returning Burden'):
+            add_burden(hp * RETURNING_PER_HIT * min(n, 3, RETURNING_MOST))
 
     def hotr(sim):
         weapon_dps = sim.weapon() / p.weapon[2]
         sim.hit('Hammer of the Righteous', 4 * weapon_dps, 'holy', 'melee', targets=min(n, 3))
-        sooner()
-        if pick(1, 'Righteous Echo'):
-            if sim.t < st['ward_until'] and st['ward'] > 0:
-                st['ward'] += hp * ECHO_ADD * RUNE_SHIELD
-            if sim.t < st['ally_until'] and st['ally_ward'] > 0:
-                st['ally_ward'] += hp * ECHO_ADD * RUNE_SHIELD * ALLIES
 
     def sor(sim):
         sim.hit('Shield of Righteousness', D.effect(SOR, 0), 'holy', 'melee')
-        sooner()
 
     def consecration(sim):
         for i in range(8):
-            def tick_c(sim):
-                sim.hit('Consecration', D.effect(CONSECRATION, 0) + 0.04 * sp + 0.04 * ap, 'holy', 'dot', targets=n)
-                if pick(0, 'Consecrated Burden'):
-                    add_burden(hp * min(CONSECRATED_PER_ENEMY * n, CONSECRATED_MOST))
-            sim.at(i + 1.0, tick_c)
+            sim.at(i + 1.0, lambda s: s.hit('Consecration', D.effect(CONSECRATION, 0) + 0.04 * sp + 0.04 * ap,
+                                            'holy', 'dot', targets=n))
 
     def judgement(sim):
         sim.hit('Judgement', 1 + 0.25 * sp + 0.16 * ap, 'holy', 'spell')
-        if pick(0, 'Judged Burden'):
-            add_burden(hp * JUDGED_BURDEN)
 
     def divine_protection(sim):
-        st['dp_until'] = sim.t + D.duration(DIVINE_PROTECTION)
-        if pick(2, 'Divine Guardian'):
-            st['ally_ward'] = (st['ally_ward'] if sim.t < st['ally_until'] else 0.0) \
-                + hp * GUARDIAN_ALLY * RUNE_SHIELD * ALLIES
-            st['ally_until'] = max(st['ally_until'], sim.t + D.duration(DIVINE_PROTECTION))
+        pass
 
     def hand_of_sacrifice(sim):
         st['hos_until'] = sim.t + D.duration(HAND_OF_SACRIFICE)
-        st['sworn'] = rune
 
     def righteous_defense(sim):
-        taunted = min(1, n - 1)
-        if not rune:
-            return
-        add_burden(hp * ((INTERCESSION_BURDEN if pick(2, 'Righteous Intercession') else RD_BURDEN)
-                         + RD_PER_ENEMY * taunted))
-        if pick(2, 'Righteous Intercession'):
-            st['intercession_until'] = sim.t + 6.0
+        pass
 
     def seal(sim, hand):
         sim.hit('Seal of Righteousness', p.weapon[2] * (0.022 * ap + 0.044 * sp), 'holy', 'dot')
 
     sim.on_swing.append(seal)
 
-    dp_cd = D.cooldown(DIVINE_PROTECTION) - (GUARDIAN_CD if pick(2, 'Divine Guardian') else 0.0)
-    hos_cd = SWORN_CD if pick(2, 'Hand of the Sworn') else D.cooldown(HAND_OF_SACRIFICE)
+    dp_cd = D.cooldown(DIVINE_PROTECTION)
+    hos_cd = D.cooldown(HAND_OF_SACRIFICE)
 
     def rotation(sim):
         if sim.ready('Divine Protection'):
@@ -278,7 +282,8 @@ def simulate(sim, picks):
     if st['oath_taken'] > 0:
         sim.absorbs['Oath (taken for the party)'] -= st['oath_taken']
     d = sim.duration
-    sim.counts['party_kept_pct_x100'] = round(100 * 100 * (st['moved'] + st['ally_absorbed']) / d / hp)
+    kept = st['moved'] + st['ally_absorbed'] + st['oathbound_kept']
+    sim.counts['party_kept_pct_x100'] = round(100 * 100 * kept / d / hp)
     sim.counts['party_moved_pct_x100'] = round(100 * 100 * st['moved'] / d / hp)
     sim.counts['party_warded_pct_x100'] = round(100 * 100 * st['ally_absorbed'] / d / hp)
-    sim.counts['party_share_x1000'] = round(1000 * (st['moved'] + st['ally_absorbed']) / max(1.0, st['party_in']))
+    sim.counts['party_share_x1000'] = round(1000 * kept / max(1.0, st['party_in']))

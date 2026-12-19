@@ -3422,10 +3422,10 @@ PROC_DONE_HEALS = 0x4000 | 0x40000                                 # helpful spe
 PRIEST_HEALS = (0x10001A40, 0x800024, 0)
 DRUID_HEALS = (0x70, 0x6000012, 0)
 EXTENDED_MODIFIERS_REWORK = [
-    (93751, SWORN_ICON, [('Heavy Oath', "Martyr's Resolve", 'Shield of Grace', 'Consecrated Burden',
-                          'Judged Burden'),
-                         ('Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Righteous Echo', "Avenger's Return"),
-                         ('Hand of the Sworn', 'Divine Guardian', 'Righteous Intercession', 'Sanctified Oath',
+    (93751, SWORN_ICON, [('Heavy Oath', "Martyr's Resolve", 'Shield of Grace', 'Many Hands',
+                          'Returning Burden'),
+                         ('Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Renewed Aegis', "Avenger's Return"),
+                         ('Oathbound', 'Vow of Shelter', 'Humbling Aegis', 'Sanctified Oath',
                           'Unbroken Vow')]),
     (93781, PYRE_ICON, [('Dry Tinder', 'Deep Pyre', 'Searing Kindling', 'Smoldering Brand', 'Doom Kindling'),
                         ('Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'),
@@ -3489,9 +3489,10 @@ SPELLS += [
     ally_buff(93769, 'Oath', 'Spell_Holy_SealOfSacrifice', 'A Sworn Aegis takes 10% of your damage.', DURATION_3S,
               aura(AURA_SPLIT_DAMAGE_PCT, 10, ALL_SCHOOLS)),
     heal(93770, 'Unbroken Vow', 'Spell_Holy_AvengersShield', 'Your vow holds.'),
-    harmful(93771, 'Righteous Intercession', 'INV_Shoulder_37', 'Deals less damage to the Sworn Aegis.', DURATION_6S,
+    harmful(93771, 'Humbling Aegis', 'INV_Shoulder_37', 'Deals less damage to the Sworn Aegis.', DURATION_6S,
             aura(AURA_DUMMY, 1, 0), HOLY),
-    absorb(93772, 'Divine Guardian', 'Spell_Holy_Restoration', DURATION_12S),
+    ally_buff(96402, 'Oathbound', SWORN_ICON, 'Damage taken reduced by 10% while your Aegis Ward holds.',
+              DURATION_15S, aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -10, ALL_SCHOOLS)),
     # The Ashen Pyre.
     {**buff(93780, 'Rune of the Ashen Pyre', PYRE_ICON,
             'Immolate raises a Pyre on its target; Incinerate and Shadow Bolt on that enemy add Cinders that make it '
@@ -3615,7 +3616,7 @@ for _spell in SPELLS:
 # ground; Divine Aegis on the Silver Ward, Holy Nova's ring; Sacred Shield on the Aegis Ward, Avenger's Shield's gold;
 # Psychic Scream's nova and Mind Blast's impact; Avenging Wrath's wings on the seraph, Circle of Healing's ring,
 # Ancestral Awakening's spirit; the soul gem's shadow; the Soul Fragments' circling souls, visual 17046, below).
-for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (11956, (93767, 93772)),
+for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (11956, (93767,)),
                       (784, (93827,)), (3077, (93770, 93829, 93830, 93887, 93948, 93950, 93955)),
                       (12114, (93949, 93951, 93952, 93956)), (7880, (93957,)), (8253, (93947,)),
                       (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805)),
@@ -3800,15 +3801,15 @@ STRIKER_MODIFIERS = [
                              ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', 'Sentence of Steel',
                               'Final Sentence'),
                              ('Blood Price', 'Grim Resolve', 'Open Wounds', "Berserker's Oath", 'Wrathful Oath')]),
-    (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', 'Righteous Cadence', 'Storm of Zeal',
+    (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', "Hammer's Fervor", 'Storm of Zeal',
                             'Swift Judgement'),
-                           ('Heavy Hammer', 'Echoing Verdict', 'Consecrated Verdict', 'Exorcist Verdict',
+                           ('Heavy Hammer', 'Echoing Verdict', 'Storm Verdict', 'Exorcist Verdict',
                             'Crusader Verdict'),
                            ('Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
-                            'Wrathful Verdict')]),
+                            "Hammer's Sentence")]),
     (93841, DRAGON_ICON, [('Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
                           ('Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"),
-                          ('Storm Dragon', 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon')]),
+                          ("Dragon's Spirit", 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon')]),
 ]
 STRIKER_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                        hidden=True)
@@ -3941,12 +3942,16 @@ STRIKER_SPELLS += [
     buff(93861, "Serpent's Wake", 'Ability_Monk_HurricaneStrike',
          'Your next Whirling Dragon Punch deals 50% more.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93862, 'Coiling Dragon', DRAGON_ICON, NATURE),
+    {**buff(96400, "Dragon's Spirit", DRAGON_ICON,
+            'Windwalker strikes deal 10% more damage, and each one that lands looses a jade serpent at its target.',
+            DURATION_8S, {1: {**aura(AURA_ADD_PCT_MODIFIER, 10, SPELLMOD_DAMAGE), 'Mask': WINDWALKER_FLAGS}})},
+    strike(96401, 'Jade Serpent', DRAGON_ICON, NATURE, VISUAL_THUNDER_HIT),
 ]
 for _spell in STRIKER_SPELLS:
     _id = _spell['id']
     if _id in (93600, 93630, 93660, 93690, 93720, 93840):   # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
-    if _id == 93856:                                # the Monk's spells' family: their flags its modifier's
+    if _id in (93856, 96400):                       # the Monk's spells' family: their flags its modifier's
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': MONK_FAMILY}
     if _id == 93676:                                # Recall Glaive: on the global cooldown
         _spell['set'] = {**_spell['set'], 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1500}

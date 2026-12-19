@@ -77,6 +77,9 @@ namespace LegendaryRunes
     bool FreesExecute(Player* player, Unit* target);
     // Kill Shot at any health on the target: the Coiled Serpent's Serpent's Mercy (10 Venom, once every 15 sec).
     bool FreesKillShot(Player* player, Unit* target);
+    // Hammer of Wrath at any health on the target: the Final Verdict's Hammer's Sentence (8 sec on the target of a
+    // Verdict that spent 5 Zeal). Without a target: whether such a window is open on any enemy.
+    bool FreesHammerOfWrath(Player* player, Unit* target);
     // Backstab from any side: the Nightmantle's Unseen Blade (its client spell adds 15 to Backstab's cost).
     bool FreesBackstab(Player* player);
     // An original cast (not triggered), or a replacement's hit counting as its base.

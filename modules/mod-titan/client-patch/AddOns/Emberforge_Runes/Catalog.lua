@@ -2983,7 +2983,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FinalVerdict",
       keywords = "paladin retribution zeal verdict judgement crusader strike divine storm exorcism hammer of wrath " ..
-          "seal of righteousness consecration avenging wrath holy hammer sentence",
+          "holy hammer sentence",
       slots = { "Zeal", "Verdict", "Sentence" },
       builtFrom = "Crusader Strike, Divine Storm, Exorcism, Hammer of Wrath",
       spentWith = "Judgement (the Verdict)",
@@ -2992,18 +2992,17 @@ EmberforgeRunesCatalog = {
           "Zeal lasts 20 sec, renewed each time you gain more. Judgement spends all your Zeal and calls the Verdict " ..
           "on its target: a hammer of Light dealing 40% of your power plus 45% of your power for each Zeal spent " ..
           "(265% at 5), as Holy damage. Your power is the higher of your Holy spell power and half your attack " ..
-          "power. The Verdict can critically strike. While Avenging Wrath is on you, Crusader Strike gives 1 more " ..
-          "Zeal. With Seal of Righteousness on you, the Verdict also strikes with your seal once for each Zeal " ..
-          "spent. A Verdict that leaves its target below 20% health finishes Hammer of Wrath's cooldown.",
+          "power. The Verdict can critically strike. A critical Crusader Strike gives 1 more Zeal. A Verdict that " ..
+          "leaves its target below 20% health finishes Hammer of Wrath's cooldown.",
       loop = "Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath build Zeal; Judgement spends it.",
       mods = {
         { name = "Fervent Strikes",
           text = "Crusader Strike gives 2 Zeal instead of 1." },
         { name = "Exorcist Zeal",
           text = "Exorcism gives 2 Zeal instead of 1, and casts 50% faster." },
-        { name = "Righteous Cadence",
-          text = "Every 4th hit of your Seal of Righteousness gives 1 Zeal (the Verdict's own seal strikes do not " ..
-              "count)." },
+        { name = "Hammer's Fervor",
+          text = "Hammer of Wrath gives 3 Zeal instead of 1. A Verdict that finishes Hammer of Wrath's cooldown " ..
+              "also gives you 1 Zeal." },
         { name = "Storm of Zeal",
           text = "Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it hits only one)." },
         { name = "Swift Judgement",
@@ -3012,9 +3011,9 @@ EmberforgeRunesCatalog = {
           text = "The Verdict deals 25% more." },
         { name = "Echoing Verdict",
           text = "1.5 sec after the Verdict, a second hammer falls on the same enemy for 30% of its damage." },
-        { name = "Consecrated Verdict",
-          text = "The Verdict deals 30% more to an enemy standing in your Consecration, and also hits every other " ..
-              "enemy in it for 20% of that damage." },
+        { name = "Storm Verdict",
+          text = "The Verdict also strikes every other enemy within 8 yards of its target for 25% of its damage, " ..
+              "40% if your Divine Storm hit them in the last 6 sec." },
         { name = "Exorcist Verdict",
           text = "The Verdict finishes Exorcism's cooldown and makes your next Exorcism instant. Exorcism also " ..
               "calls a lesser Verdict at 50% strength for the Zeal you hold, without spending it." },
@@ -3030,16 +3029,17 @@ EmberforgeRunesCatalog = {
           text = "The Verdict's target also burns for 25% of the Verdict's damage over 6 sec." },
         { name = "Zealous Momentum",
           text = "A Verdict that spends 4 or more Zeal gives you 25% attack and casting speed for 6 sec." },
-        { name = "Wrathful Verdict",
-          text = "Each Zeal the Verdict spends takes 4 sec off Avenging Wrath's cooldown." },
+        { name = "Hammer's Sentence",
+          text = "A Verdict that spends 5 Zeal finishes Hammer of Wrath's cooldown and lets you use it on its " ..
+              "target whatever its health for 8 sec." },
       },
       builds = {
         { name = "The Executioner", mods = { "Fervent Strikes", "Heavy Hammer", "Final Judgement" },
           text = "Crusader Strike builds Zeal twice as fast for a heavier Verdict that finishes low-health enemies." },
         { name = "The Exorcist", mods = { "Exorcist Zeal", "Exorcist Verdict", "Sentence" },
           text = "Exorcism builds Zeal fast, and each Verdict readies an instant Exorcism." },
-        { name = "The Consecrator", mods = { "Storm of Zeal", "Consecrated Verdict", "Burning Sentence" },
-          text = "Fight in your Consecration so Divine Storm builds Zeal and the Verdict hits the whole group." },
+        { name = "The Storm", mods = { "Storm of Zeal", "Storm Verdict", "Burning Sentence" },
+          text = "Divine Storm builds Zeal on a pack, and the Verdict crashes through the whole group." },
       },
     },
     { id = 91,
@@ -3121,7 +3121,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_RisingDragon",
       keywords = "monk windwalker dragon coil rising sun kick tiger palm blackout kick fists of fury spinning crane " ..
-          "kick whirling dragon punch storm earth and fire jade nature combo",
+          "kick whirling dragon punch jade serpent nature combo",
       slots = { "Flow", "Dragon", "Spirit" },
       builtFrom = "Every new Windwalker strike (Dragon Coils)",
       spentWith = "Rising Sun Kick (Rising Dragon)",
@@ -3131,8 +3131,7 @@ EmberforgeRunesCatalog = {
           "You hold up to 5 Coils; they last 15 sec, renewed each time you gain one. Each Coil makes your " ..
           "Windwalker strikes deal 2% more. A whole Fists of Fury channel counts as one strike. Rising Sun Kick " ..
           "with 5 Coils becomes Rising Dragon: it kicks as usual, spends the Coils, and a jade dragon bursts from " ..
-          "its target for 75% of your attack power as Nature damage. The dragon can critically strike, and while " ..
-          "Storm, Earth, and Fire is up, your spirits echo it like your other strikes.",
+          "its target for 75% of your attack power as Nature damage. The dragon can critically strike.",
       loop = "Never repeat a strike back to back: each new one adds a Coil. At 5, Rising Sun Kick looses the " ..
           "dragon.",
       mods = {
@@ -3159,8 +3158,9 @@ EmberforgeRunesCatalog = {
         { name = "Serpent's Wake",
           text = "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next Whirling Dragon Punch " ..
               "within 10 sec deals 50% more." },
-        { name = "Storm Dragon",
-          text = "Each Rising Dragon takes 10 sec off Storm, Earth, and Fire's cooldown." },
+        { name = "Dragon's Spirit",
+          text = "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, and each one that lands " ..
+              "looses a jade serpent at its target for 15% of your attack power as Nature damage." },
         { name = "Inner Peace",
           text = "Rising Dragon restores 40 Energy." },
         { name = "Blackout Strike",
@@ -3176,8 +3176,8 @@ EmberforgeRunesCatalog = {
           text = "Tiger Palm builds Coils fast for a bigger dragon that refills your Energy." },
         { name = "The Fist", mods = { "Fists of the Dragon", "Twin Dragons", "Blackout Strike" },
           text = "Fists of Fury fills the Coils in one channel; two dragons and stronger Blackout Kicks follow." },
-        { name = "The Storm", mods = { "Unbroken Flow", "Serpent's Wake", "Storm Dragon" },
-          text = "Keep Storm, Earth, and Fire coming back and follow every dragon with Whirling Dragon Punch." },
+        { name = "The Serpent", mods = { "Unbroken Flow", "Serpent's Wake", "Dragon's Spirit" },
+          text = "Every dragon readies Whirling Dragon Punch and sends jade serpents after each strike that follows." },
       },
     },
     { id = 60,
@@ -3185,9 +3185,8 @@ EmberforgeRunesCatalog = {
       role = "Tank (Paladin, Protection)",
       roles = { "TANK" },
       icon = "Ability_Rune_SwornAegis",
-      keywords = "paladin protection tank holy shield avenger's shield hammer of the righteous shield of " ..
-          "righteousness hand of sacrifice righteous defense divine protection consecration judgement blessing of " ..
-          "sanctuary burden oath aegis ward bodyguard party sworn",
+      keywords = "paladin protection tank holy shield avenger's shield block blessing of sanctuary burden oath " ..
+          "aegis ward bodyguard party sworn shelter",
       slots = { "Burden", "Aegis", "Vow" },
       builtFrom = "The damage you take, and take for your party",
       spentWith = "Avenger's Shield (the Aegis Wards)",
@@ -3197,10 +3196,10 @@ EmberforgeRunesCatalog = {
           "deals you, 3% of what other enemies deal you, and all of what you take for your party. Avenger's Shield " ..
           "releases it: 10% of the Burden as Holy damage to each enemy it hits, then an Aegis Ward (a 15 sec " ..
           "shield, added to any left) on you worth 150% of the Burden and on each party member within 30 yards " ..
-          "worth 7.5%. Hammer of the Righteous and Shield of Righteousness take 3 sec off Avenger's Shield. The " ..
-          "ally you cast Hand of Sacrifice on is Sworn: their next Aegis Ward is twice as large. Righteous Defense " ..
-          "adds 3% of your maximum health to the Burden, plus 1% per enemy attacking its target (up to 3). During " ..
-          "Divine Protection the Burden fills twice as fast.",
+          "worth 7.5%. Each Holy Shield charge you spend by blocking takes 1 sec off Avenger's Shield's cooldown. " ..
+          "The party member who sent you the most damage through the Oath since your last Avenger's Shield is " ..
+          "Sworn: their next Aegis Ward is twice as large. Raising Holy Shield adds 3% of your maximum health to " ..
+          "the Burden, plus 1% for each enemy attacking you (up to 3).",
       loop = "Keep Holy Shield up and take the hits, then throw Avenger's Shield to turn the Burden into shields.",
       mods = {
         { name = "Heavy Oath",
@@ -3210,41 +3209,44 @@ EmberforgeRunesCatalog = {
           text = "The Burden gathers 33% of what your target deals you instead of 25%." },
         { name = "Shield of Grace",
           text = "Each attack you block while Holy Shield is up adds 0.5% of your maximum health to the Burden." },
-        { name = "Consecrated Burden",
-          text = "Each enemy your Consecration damages adds 0.25% of your maximum health to the Burden (1% per " ..
-              "second at most)." },
-        { name = "Judged Burden",
-          text = "Your Judgements add 5% of your maximum health to the Burden." },
+        { name = "Many Hands",
+          text = "Every 2 sec, each enemy other than your target that is attacking you adds 0.5% of your maximum " ..
+              "health to the Burden (2% per tick at most)." },
+        { name = "Returning Burden",
+          text = "After Avenger's Shield releases the Burden, it starts again with 2% of your maximum health for " ..
+              "each enemy the shield hit (6% at most)." },
         { name = "Lasting Aegis",
           text = "Aegis Wards last 22 sec instead of 15 and absorb 5% more." },
         { name = "Bulwark of Faith",
           text = "Your own Aegis Ward is 7% larger; your party's are half as large." },
         { name = "Shared Aegis",
           text = "Your party's Aegis Wards are twice as large (15% of the Burden each)." },
-        { name = "Righteous Echo",
-          text = "Hammer of the Righteous adds 4.5% of your maximum health to every Aegis Ward of yours still " ..
-              "holding." },
+        { name = "Renewed Aegis",
+          text = "Each attack you block while Holy Shield is up adds 1% of your maximum health to your own Aegis " ..
+              "Ward while it holds, at most once every 1 sec." },
         { name = "Avenger's Return",
           text = "Avenger's Shield also hits every other enemy near its target, and its Burden damage is 60% higher." },
-        { name = "Hand of the Sworn",
-          text = "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden fills 50% faster while it lasts." },
-        { name = "Divine Guardian",
-          text = "Divine Protection's cooldown is 1 min shorter. It gives each party member within 30 yards a 12 " ..
-              "sec shield worth 15% of your maximum health, and the Burden fills three times as fast in it." },
-        { name = "Righteous Intercession",
-          text = "Righteous Defense adds 5% instead of 3%, and your target deals you 6% less damage for 6 sec." },
+        { name = "Oathbound",
+          text = "Your Sworn ally's Aegis Ward is three times as large instead of twice, and while it holds they " ..
+              "take 10% less damage." },
+        { name = "Vow of Shelter",
+          text = "When a party member within 30 yards drops below 35% health, the Oath moves 30% of their damage " ..
+              "onto you for 6 sec, even without Holy Shield. Once every 30 sec for each ally." },
+        { name = "Humbling Aegis",
+          text = "Enemies Avenger's Shield hits deal you 8% less damage for 6 sec, 12% if it released a Burden " ..
+              "worth 20% of your maximum health or more." },
         { name = "Sanctified Oath",
           text = "Damage the Oath moves onto you is 35% lower; the Burden still gathers the full amount." },
         { name = "Unbroken Vow",
           text = "When your own Aegis Ward is used up, you are healed for 9% of your maximum health." },
       },
       builds = {
-        { name = "The Shieldwall", mods = { "Martyr's Resolve", "Bulwark of Faith", "Righteous Intercession" },
+        { name = "The Shieldwall", mods = { "Martyr's Resolve", "Bulwark of Faith", "Humbling Aegis" },
           text = "Gather Burden from your target's hits and keep most of the shield for yourself." },
-        { name = "The Bodyguard", mods = { "Heavy Oath", "Shared Aegis", "Divine Guardian" },
+        { name = "The Bodyguard", mods = { "Heavy Oath", "Shared Aegis", "Vow of Shelter" },
           text = "Take more of your party's damage and give them bigger shields in return." },
-        { name = "The Avenger", mods = { "Consecrated Burden", "Avenger's Return", "Righteous Intercession" },
-          text = "Consecrate a group and throw Avenger's Shield to hit more of them with the Burden." },
+        { name = "The Avenger", mods = { "Many Hands", "Avenger's Return", "Humbling Aegis" },
+          text = "Hold a whole group on you and throw Avenger's Shield to hit more of them with the Burden." },
       },
     },
     { id = 61,

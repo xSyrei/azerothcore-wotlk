@@ -758,6 +758,8 @@ namespace
         SPELL_BLACKOUT_STRIKE           = 93860,    // the next 2 Blackout Kicks 100% more
         SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 50% more
         SPELL_COILING_DRAGON_TICK       = 93862,
+        SPELL_DRAGONS_SPIRIT            = 96400,    // Dragon's Spirit: the Windwalker strikes 10% more, 8 sec
+        SPELL_JADE_SERPENT              = 96401,    // its serpent on each Windwalker strike that lands
         // The second batch's new runes (94000 on, 30 ids a rune: 94000 + (rune - 67) x 30). The Spirit Triad.
         SPELL_RUNE_SPIRIT_TRIAD         = 94450,
         SPELL_TRIAD_MODIFIER_FIRST      = 94451,
@@ -905,8 +907,8 @@ namespace
         SPELL_AEGIS_STRIKE              = 93768,
         SPELL_OATH                      = 93769,    // on each party member: a share of their damage onto the Hero
         SPELL_UNBROKEN_VOW              = 93770,
-        SPELL_INTERCESSION              = 93771,    // Righteous Intercession: the enemy deals the Hero less
-        SPELL_DIVINE_GUARDIAN_WARD      = 93772,
+        SPELL_HUMBLING_AEGIS            = 93771,    // Humbling Aegis: the enemy deals the Hero less (its amount)
+        SPELL_OATHBOUND                 = 96402,    // Oathbound: the Sworn ally takes 10% less while their ward holds
         // The Ashen Pyre (93780 on).
         SPELL_RUNE_ASHEN_PYRE           = 93780,
         SPELL_PYRE_MODIFIER_FIRST       = 93781,
@@ -2336,43 +2338,44 @@ namespace
     // The Final Verdict's modifiers: slot (0 Zeal, 1 Verdict, 2 Sentence) x 5 + choice.
     enum VerdictModifier : uint8
     {
-        MOD_VERDICT_FERVENT, MOD_VERDICT_EXORCIST_ZEAL, MOD_VERDICT_CADENCE, MOD_VERDICT_STORM, MOD_VERDICT_SWIFT,
-        MOD_VERDICT_HEAVY, MOD_VERDICT_ECHOING, MOD_VERDICT_CONSECRATED, MOD_VERDICT_EXORCIST, MOD_VERDICT_CRUSADER,
-        MOD_VERDICT_SENTENCE, MOD_VERDICT_FINAL, MOD_VERDICT_BURNING, MOD_VERDICT_MOMENTUM, MOD_VERDICT_WRATHFUL,
+        MOD_VERDICT_FERVENT, MOD_VERDICT_EXORCIST_ZEAL, MOD_VERDICT_HAMMERS_FERVOR, MOD_VERDICT_STORM,
+        MOD_VERDICT_SWIFT, MOD_VERDICT_HEAVY, MOD_VERDICT_ECHOING, MOD_VERDICT_STORM_VERDICT, MOD_VERDICT_EXORCIST,
+        MOD_VERDICT_CRUSADER, MOD_VERDICT_SENTENCE, MOD_VERDICT_FINAL, MOD_VERDICT_BURNING, MOD_VERDICT_MOMENTUM,
+        MOD_VERDICT_HAMMERS_SENTENCE,
     };
 
     // The Final Verdict's tuning: Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath each grant a Zeal (5 at
     // most, 20 sec, renewed). Judgement spends it all on the Verdict: 40% of the Hero's power plus 45% a Zeal, Holy, a
-    // melee strike (it crits); power: the higher of Holy spell power and half the attack power. In Avenging Wrath,
-    // Crusader Strike grants one more; with Seal of Righteousness the Verdict strikes with the seal once a Zeal; on an
-    // enemy below 20% it readies Hammer of Wrath.
-    constexpr uint8 ZEAL_MOST = 5, CADENCE_SEALS = 4, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2, MOMENTUM_ZEAL = 4;
+    // melee strike (it crits); power: the higher of Holy spell power and half the attack power. A critical Crusader
+    // Strike grants one more; on an enemy below 20% the Verdict readies Hammer of Wrath.
+    constexpr uint8 ZEAL_MOST = 5, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2, MOMENTUM_ZEAL = 4;
     constexpr int32 ZEAL_MS = 20000;
     constexpr float VERDICT_POWER = 0.4f, VERDICT_ZEAL = 0.45f, VERDICT_HAMMER_PCT = 20.0f;
-    constexpr float SEAL_AP = 0.022f, SEAL_SP = 0.044f;      // Seal of Righteousness' own (spell_paladin.cpp)
     // Its options: Fervent Strikes (Crusader Strike 2), Exorcist Zeal (Exorcism 2, cast 50% faster: its marker's spell
-    // modifier), Righteous Cadence (every 4th seal hit one), Storm of Zeal (Divine Storm one an enemy, 3 at most, 2 on
-    // a lone one), Swift Judgement (8 sec: its marker's); Heavy Hammer (25% more), Echoing Verdict (30% again 1.5 sec
-    // later), Consecrated Verdict (in their Consecration 30% more, 20% of it to the others there), Exorcist Verdict
-    // (Exorcism ready and instant; Exorcism a lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike
-    // ready, and its next hit 80% of power more as Holy); Sentence (15% more Holy damage from them for 10 sec), Final
-    // Judgement (60% more below 35%), Burning Sentence (25% over 6 sec), Zealous Momentum (4 or more: 25% faster for 6
-    // sec), Wrathful Verdict (4 sec off Avenging Wrath a Zeal).
-    constexpr float HEAVY_HAMMER = 1.25f, ECHOING_VERDICT_SHARE = 0.3f, CONSECRATED_VERDICT = 1.3f;
-    constexpr float CONSECRATED_SHARE = 0.2f;
+    // modifier), Hammer's Fervor (Hammer of Wrath 3; a Verdict readying Hammer of Wrath one), Storm of Zeal (Divine
+    // Storm one an enemy, 3 at most, 2 on a lone one), Swift Judgement (8 sec: its marker's); Heavy Hammer (25% more),
+    // Echoing Verdict (30% again 1.5 sec later), Storm Verdict (the others within 8 yards of its target 25%, 40% if
+    // the Hero's Divine Storm hit them in the last 6 sec), Exorcist Verdict (Exorcism ready and instant; Exorcism a
+    // lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike ready, and its next hit 80% of power
+    // more as Holy); Sentence (15% more Holy damage from them for 10 sec), Final Judgement (60% more below 35%),
+    // Burning Sentence (25% over 6 sec), Zealous Momentum (4 or more: 25% faster for 6 sec), Hammer's Sentence (5
+    // spent: Hammer of Wrath ready, and on its target at any health for 8 sec: LegendaryRunes::FreesHammerOfWrath).
+    constexpr uint8 HAMMERS_FERVOR_ZEAL = 3, HAMMERS_SENTENCE_ZEAL = 5;
+    constexpr float HEAVY_HAMMER = 1.25f, ECHOING_VERDICT_SHARE = 0.3f;
+    constexpr float STORM_VERDICT_REACH = 8.0f, STORM_VERDICT_SHARE = 0.25f, STORM_VERDICT_STORMED_SHARE = 0.4f;
+    constexpr uint32 STORM_VERDICT_STORMED_MS = 6000, HAMMERS_SENTENCE_MS = 8000;
     constexpr float EXORCIST_SHARE = 0.5f, CRUSADER_VERDICT_POWER = 0.8f, VERDICT_SENTENCE_PCT = 15.0f;
     constexpr float FINAL_JUDGEMENT = 1.6f, FINAL_JUDGEMENT_BELOW_PCT = 35.0f, BURNING_SENTENCE_SHARE = 0.25f;
     constexpr int32 VERDICT_SENTENCE_MS = 10000, BURNING_SENTENCE_MS = 6000, ZEALOUS_MOMENTUM_MS = 6000;
-    constexpr int32 CRUSADER_VERDICT_MS = 10000, WRATHFUL_VERDICT_SOONER_MS = 4000;
+    constexpr int32 CRUSADER_VERDICT_MS = 10000;
     constexpr uint32 ECHOING_VERDICT_MS = 1500;
-    constexpr float VERDICT_GROUND_REACH = 30.0f;    // Consecrated Verdict: the enemies looked for in the ground
 
     // The Rising Dragon's modifiers: slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice.
     enum DragonModifier : uint8
     {
         MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_BLACKOUT_COMBO, MOD_DRAGON_FISTS, MOD_DRAGON_CRANE_FLOW, MOD_DRAGON_UNBROKEN,
         MOD_DRAGON_GREATER, MOD_DRAGON_TWIN, MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE,
-        MOD_DRAGON_STORM, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
+        MOD_DRAGON_SPIRIT, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
     };
 
     // The Rising Dragon's tuning: each Windwalker strike unlike the last adds a Dragon Coil (5 at most, 15 sec,
@@ -2385,7 +2388,8 @@ namespace
     // Coil a Fists of Fury strike), Crane Flow (Spinning Crane Kick a Coil a point past 2), Unbroken Flow (repeats too,
     // 3% a Coil); Greater Dragon (35% more), Twin Dragons (35% again 1 sec later), Coiling Dragon (40% over 6 sec),
     // Dragon's Breath (25% to every enemy within 8 yards of the target, itself too), Serpent's Wake (Whirling Dragon
-    // Punch ready, its next 50% more); Storm Dragon (10 sec off Storm, Earth, and Fire), Inner Peace (40 Energy),
+    // Punch ready, its next 50% more); Dragon's Spirit (8 sec: the Windwalker strikes 10% more, its buff's spell
+    // modifier, and each that lands a jade serpent for 15% of attack power as Nature), Inner Peace (40 Energy),
     // Blackout Strike (Blackout Kick ready, its next 2 100% more), Dragon Combo (3 combo points), Ancient Dragon (60%
     // more below 35%).
     constexpr uint8 TIGER_FLOW_COILS = 2, BLACKOUT_COMBO_COILS = 2, CRANE_FLOW_PAST = 2, BLACKOUT_STRIKES = 2;
@@ -2393,7 +2397,8 @@ namespace
     constexpr float GREATER_DRAGON = 1.35f, TWIN_DRAGON_SHARE = 0.35f, COILING_SHARE = 0.4f, BREATH_SHARE = 0.25f;
     constexpr float BREATH_RANGE = 8.0f, SERPENTS_WAKE = 1.5f, BLACKOUT_STRIKE_MORE = 2.0f, ANCIENT_DRAGON = 1.6f;
     constexpr float ANCIENT_BELOW_PCT = 35.0f;
-    constexpr int32 COILING_MS = 6000, STORM_DRAGON_SOONER_MS = 10000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
+    constexpr int32 COILING_MS = 6000, DRAGONS_SPIRIT_MS = 8000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
+    constexpr float JADE_SERPENT_AP = 0.15f;
     constexpr uint32 TWIN_DRAGON_MS = 1000, SERPENT_SPIN_MS = 1500;
 
     // The Spirit Triad's modifiers: slot (0 Call, 1 Echo, 2 Triad) x 5 + choice.
@@ -2462,9 +2467,9 @@ namespace
     // The Sworn Aegis's modifiers: slot (0 Burden, 1 Aegis, 2 Vow) x 5 + choice.
     enum SwornModifier : uint8
     {
-        MOD_HEAVY_OATH, MOD_MARTYRS_RESOLVE, MOD_SHIELD_OF_GRACE, MOD_CONSECRATED_BURDEN, MOD_JUDGED_BURDEN,
-        MOD_LASTING_AEGIS, MOD_BULWARK_OF_FAITH, MOD_SHARED_AEGIS, MOD_RIGHTEOUS_ECHO, MOD_AVENGERS_RETURN,
-        MOD_HAND_OF_THE_SWORN, MOD_DIVINE_GUARDIAN, MOD_RIGHTEOUS_INTERCESSION, MOD_SANCTIFIED_OATH, MOD_UNBROKEN_VOW,
+        MOD_HEAVY_OATH, MOD_MARTYRS_RESOLVE, MOD_SHIELD_OF_GRACE, MOD_MANY_HANDS, MOD_RETURNING_BURDEN,
+        MOD_LASTING_AEGIS, MOD_BULWARK_OF_FAITH, MOD_SHARED_AEGIS, MOD_RENEWED_AEGIS, MOD_AVENGERS_RETURN,
+        MOD_OATHBOUND, MOD_VOW_OF_SHELTER, MOD_HUMBLING_AEGIS, MOD_SANCTIFIED_OATH, MOD_UNBROKEN_VOW,
     };
 
     // The Sworn Aegis's tuning (60_SwornAegis.md). While Holy Shield is on the Hero, the Oath takes 10% of the damage
@@ -2472,32 +2477,35 @@ namespace
     // target deals them, 3% of what other enemies deal, all they take for their party (the Oath, Hand of Sacrifice); up
     // to their maximum health. Avenger's Shield strikes each enemy it hits for 10% of the Burden as Holy damage, then
     // wards the Hero for 50% of it and each party member within 30 yards for 2.5%, 15 sec, added to what is left; the
-    // Burden empties. Hammer of the Righteous and Shield of Righteousness: 3 sec off Avenger's Shield. Hand of
-    // Sacrifice's ally is Sworn (their next ward twice as large); Righteous Defense adds 3% of maximum health, 1% for
-    // each enemy attacking its ally; in Divine Protection the Burden gathers twice as fast. Every share of a ward or a
-    // heal here is the one before rune power (rune_power.cpp makes it 3 times).
+    // Burden empties. Each Holy Shield charge a block spends: 1 sec off Avenger's Shield. The party member who sent
+    // the Hero the most through the Oath since their last Avenger's Shield is Sworn (their next ward twice as large).
+    // Raising Holy Shield adds 3% of maximum health, 1% for each enemy attacking the Hero (3 at most). Every share of
+    // a ward or a heal here is the one before rune power (rune_power.cpp makes it 3 times).
     constexpr float OATH_PCT = 10.0f, OATH_RANGE = 30.0f, BURDEN_TARGET = 0.25f, BURDEN_OTHERS = 0.03f;
     constexpr float AEGIS_STRIKE_SHARE = 0.10f, AEGIS_SELF_SHARE = 0.50f, AEGIS_PARTY_SHARE = 0.025f;
-    constexpr float SWORN_MORE = 2.0f, DEFENSE_PCT = 3.0f, DEFENSE_PER_ENEMY_PCT = 1.0f, PROTECTION_GATHER = 2.0f;
-    constexpr int32 AEGIS_MS = 15000, AEGIS_SOONER_MS = 3000;
+    constexpr float SWORN_MORE = 2.0f, RAISE_PCT = 3.0f, RAISE_PER_ENEMY_PCT = 1.0f;
+    constexpr int32 AEGIS_MS = 15000, HOLY_SHIELD_SOONER_MS = 1000;
     constexpr uint32 OATH_CHECK_MS = 1000;
-    constexpr std::size_t DEFENSE_MOST_ENEMIES = 3;
+    constexpr std::size_t RAISE_MOST_ENEMIES = 3;
     // Its options: Heavy Oath (15%, its Burden 125%), Martyr's Resolve (the target 33%), Shield of Grace (a block 0.5%
-    // of maximum health), Consecrated Burden (a Consecration tick 0.25% an enemy, 1% at most), Judged Burden (a
-    // Judgement 5%); Lasting Aegis (22 sec, 5% more), Bulwark of Faith (the Hero's 7% larger, the party's half),
-    // Shared Aegis (the party's twice), Righteous Echo (Hammer of the Righteous adds 1.5% of maximum health to every
-    // ward holding), Avenger's Return (all near it, the strike 60% more); Hand of the Sworn (Hand of Sacrifice 1
-    // min sooner, 50% more Burden in it), Divine Guardian (Divine Protection 1 min sooner, each party member a ward of
-    // 5% of maximum health, three times as fast), Righteous Intercession (Righteous Defense 5%, its target 6% less for
-    // 6 sec), Sanctified Oath (the Oath's damage 35% lower, its Burden whole), Unbroken Vow (the Hero's ward used up:
-    // 3% of maximum health healed).
+    // of maximum health), Many Hands (every 2 sec each enemy but the target attacking the Hero 0.5%, 2% at most),
+    // Returning Burden (after the release, 2% for each enemy the shield hit, 6% at most); Lasting Aegis (22 sec, 5%
+    // more), Bulwark of Faith (the Hero's 7% larger, the party's half), Shared Aegis (the party's twice), Renewed
+    // Aegis (a block in Holy Shield adds 1% of maximum health, as shown: after rune power, to the Hero's own ward, once
+    // a second), Avenger's Return (all near it, the strike 60% more); Oathbound (the Sworn ally's three times, and 10%
+    // less damage while it holds: SPELL_OATHBOUND), Vow of Shelter (a party member within 30 yards below 35%: the Oath
+    // takes 30% of theirs for 6 sec, Holy Shield or not; once every 30 sec each), Humbling Aegis (the shield's enemies
+    // deal the Hero 8% less for 6 sec, 12% from a Burden of 20% of maximum health or more), Sanctified Oath (the
+    // Oath's damage 35% lower, its Burden whole), Unbroken Vow (the Hero's ward used up: 3% of maximum health healed).
     constexpr float HEAVY_OATH_PCT = 15.0f, HEAVY_OATH_GATHER = 1.25f, MARTYRS_TARGET = 0.33f, GRACE_PCT = 0.5f;
-    constexpr float CONSECRATED_PCT = 0.25f, CONSECRATED_MOST_PCT = 1.0f, JUDGED_PCT = 5.0f, LASTING_MORE = 1.05f;
-    constexpr float BULWARK_SELF = 1.07f, BULWARK_PARTY = 0.5f, SHARED_PARTY = 2.0f, ECHO_PCT = 1.5f;
-    constexpr float RETURN_STRIKE = 1.6f, SWORN_HAND_GATHER = 1.5f, GUARDIAN_WARD_PCT = 5.0f, GUARDIAN_GATHER = 3.0f;
-    constexpr float INTERCESSION_PCT = 5.0f, INTERCESSION_LESS = 0.94f, SANCTIFIED_LESS = 0.65f, VOW_PCT = 3.0f;
+    constexpr float MANY_HANDS_PCT = 0.5f, MANY_HANDS_MOST_PCT = 2.0f, RETURNING_PCT = 2.0f, LASTING_MORE = 1.05f;
+    constexpr float BULWARK_SELF = 1.07f, BULWARK_PARTY = 0.5f, SHARED_PARTY = 2.0f, RENEWED_PCT = 1.0f;
+    constexpr float RETURN_STRIKE = 1.6f, OATHBOUND_MORE = 3.0f, VOW_BELOW_PCT = 35.0f, VOW_OATH_PCT = 30.0f;
+    constexpr float SANCTIFIED_LESS = 0.65f, VOW_PCT = 3.0f, HUMBLING_BURDEN_PCT = 20.0f;
     constexpr float AVENGERS_RETURN_RANGE = 10.0f;
-    constexpr int32 LASTING_MS = 22000, INTERCESSION_MS = 6000, HAND_SOONER_MS = 60000, GUARDIAN_SOONER_MS = 60000;
+    constexpr int32 LASTING_MS = 22000, HUMBLING_PCT = 8, HUMBLING_HEAVY_PCT = 12;
+    constexpr uint32 MANY_HANDS_MS = 2000, RENEWED_MS = 1000, VOW_SHELTER_MS = 6000, VOW_EVERY_MS = 30000;
+    constexpr uint8 RETURNING_MOST = 3;
     constexpr std::size_t RETURN_MORE = UNCAPPED;
 
     // The Ashen Pyre's modifiers: slot (0 Kindling, 1 Collapse, 2 Ash) x 5 + choice.
@@ -4675,10 +4683,9 @@ namespace
             {
                 case MOD_VERDICT_FERVENT: case MOD_VERDICT_CRUSADER: return { { SPELL_CRUSADER_STRIKE } };
                 case MOD_VERDICT_EXORCIST_ZEAL: case MOD_VERDICT_EXORCIST: return { { SPELL_EXORCISM } };
-                case MOD_VERDICT_CADENCE: return { { SPELL_SEAL_OF_RIGHTEOUSNESS } };
-                case MOD_VERDICT_STORM: return { { SPELL_DIVINE_STORM } };
-                case MOD_VERDICT_CONSECRATED: return { { SPELL_CONSECRATION } };
-                case MOD_VERDICT_WRATHFUL: return { { SPELL_AVENGING_WRATH } };
+                case MOD_VERDICT_HAMMERS_FERVOR: case MOD_VERDICT_HAMMERS_SENTENCE:
+                    return { { SPELL_HAMMER_OF_WRATH } };
+                case MOD_VERDICT_STORM: case MOD_VERDICT_STORM_VERDICT: return { { SPELL_DIVINE_STORM } };
                 default: return {};
             }
         if (rune == RUNE_RISING_DRAGON)
@@ -4690,7 +4697,6 @@ namespace
                 case MOD_DRAGON_FISTS: return { { SPELL_FISTS_OF_FURY } };
                 case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
-                case MOD_DRAGON_STORM: return { { SPELL_STORM_EARTH_AND_FIRE } };
                 default: return {};
             }
         if (rune == RUNE_VENOMWEAVER)
@@ -4726,13 +4732,6 @@ namespace
         if (rune == RUNE_SWORN_AEGIS)
             switch (modifier)
             {
-                case MOD_CONSECRATED_BURDEN: return { { SPELL_CONSECRATION } };
-                case MOD_JUDGED_BURDEN:
-                    return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
-                case MOD_RIGHTEOUS_ECHO: return { { SPELL_HAMMER_OF_THE_RIGHTEOUS } };
-                case MOD_HAND_OF_THE_SWORN: return { { SPELL_HAND_OF_SACRIFICE } };
-                case MOD_DIVINE_GUARDIAN: return { { SPELL_DIVINE_PROTECTION } };
-                case MOD_RIGHTEOUS_INTERCESSION: return { { SPELL_RIGHTEOUS_DEFENSE } };
                 case MOD_SANCTIFIED_OATH: return { { SPELL_BLESSING_OF_SANCTUARY } };
                 default: return {};
             }
@@ -5483,19 +5482,23 @@ namespace
         uint8 GlaiveCharges = 0;
         bool GlaiveRecalling = false;
         uint32 GlaiveEyeAt = 0, GlaiveDanceAt = 0, GlaiveBarrageAt = 0, GlaiveSearAt = 0, GlaiveBlurUntil = 0;
-        // The Final Verdict: Righteous Cadence's seal hits; the Verdict's own seal strikes (not counted).
-        uint8 VerdictSeals = 0;
-        bool VerdictSealing = false;
+        // The Final Verdict: Storm Verdict's enemies the Hero's Divine Storm hit (game ms); Hammer's Sentence's
+        // enemy and its end (game ms).
+        std::unordered_map<ObjectGuid, uint32> VerdictStormed;
+        ObjectGuid VerdictHammerTarget;
+        uint32 VerdictHammerUntil = 0;
         // The Rising Dragon: the last Windwalker strike (a first rank); Serpent's Wake's spin (game ms).
         uint32 DragonLast = 0, SerpentUntil = 0;
         // The Void Knight: its Vampiric Touch's and Devouring Plague's ticks (Vampiric Edge's, Devouring Edge's count).
         uint8 KnightTouchTicks = 0, KnightPlagueTicks = 0;
 
-        // The Sworn Aegis: the Burden held (health), the Sworn ally, the Oath's check, Consecrated Burden's tick.
+        // The Sworn Aegis: the Burden held (health), what each party member sent through the Oath since the last
+        // Avenger's Shield (the Sworn ally), Vow of Shelter's start for each ally (game ms), the Oath's check, Many
+        // Hands' tick, Renewed Aegis' last (game ms).
         float Burden = 0.0f;
-        ObjectGuid SwornAlly;
-        uint32 OathTimer = 0, ConsecratedAt = 0;
-        float ConsecratedGained = 0.0f;
+        std::unordered_map<ObjectGuid, float> OathSent;
+        std::unordered_map<ObjectGuid, uint32> ShelterAt;
+        uint32 OathTimer = 0, ManyHandsTimer = 0, RenewedAt = 0;
         // The Ashen Pyre: its host, its Cinders, the burn and Rain of Ash (game ms).
         ObjectGuid PyreHost;
         uint8 Cinders = 0;
@@ -11567,33 +11570,57 @@ namespace
         SetHeroStacks(player, player, SPELL_BURDEN, std::min<uint32>(stacks, 100));
     }
 
-    // The Hero's Hand of Sacrifice still on the Sworn ally.
-    bool SacrificeHeld(Player* player)
-    {
-        State& state = StateOf(player);
-        Unit* ally = state.SwornAlly ? ObjectAccessor::GetUnit(*player, state.SwornAlly) : nullptr;
-        return ally && ally->GetAura(SPELL_HAND_OF_SACRIFICE, player->GetGUID());
-    }
-
-    // Burden gathered (health): twice as fast in Divine Protection (three times with Divine Guardian), 50% more while
-    // Hand of the Sworn's Hand of Sacrifice lasts; never past the Hero's maximum health.
+    // Burden gathered (health): never past the Hero's maximum health.
     void GatherBurden(Player* player, float amount)
     {
         if (amount <= 0.0f || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
             return;
-        if (player->HasAura(SPELL_DIVINE_PROTECTION))
-            amount *= HasSwornMarker(player, MOD_DIVINE_GUARDIAN) ? GUARDIAN_GATHER : PROTECTION_GATHER;
-        if (HasSwornMarker(player, MOD_HAND_OF_THE_SWORN) && SacrificeHeld(player))
-            amount *= SWORN_HAND_GATHER;
         State& state = StateOf(player);
         state.Burden = std::min(float(player->GetMaxHealth()), state.Burden + amount);
         ShowBurden(player);
     }
 
-    // The Oath on each party member within 30 yards while the Hero's Holy Shield holds (10%, Heavy Oath 15%), off
-    // everyone else; checked every second (the aura lasts 3).
+    // Many Hands, every 2 sec: each enemy attacking the Hero other than their target, 0.5% of maximum health (2% at
+    // most a tick).
+    void ManyHandsTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        state.ManyHandsTimer += diff;
+        if (state.ManyHandsTimer < MANY_HANDS_MS)
+            return;
+        state.ManyHandsTimer = 0;
+        if (!HasSwornMarker(player, MOD_MANY_HANDS) || !player->IsAlive())
+            return;
+        float pct = 0.0f;
+        for (Unit* attacker : player->getAttackers())
+            if (attacker->GetGUID() != player->GetTarget() && attacker->IsAlive())
+                pct = std::min(MANY_HANDS_MOST_PCT, pct + MANY_HANDS_PCT);
+        GatherBurden(player, PctOfHealth(player, pct));
+    }
+
+    // Vow of Shelter: the party member in its 6 sec (opened when they fell below 35% health, once every 30 sec each).
+    bool Sheltered(Player* player, Player* member)
+    {
+        if (!HasSwornMarker(player, MOD_VOW_OF_SHELTER))
+            return false;
+        State& state = StateOf(player);
+        auto at = state.ShelterAt.find(member->GetGUID());
+        if (at != state.ShelterAt.end() && !Ready(at->second, VOW_SHELTER_MS))
+            return true;
+        if (!member->IsAlive() || member->GetHealthPct() >= VOW_BELOW_PCT
+            || (at != state.ShelterAt.end() && !Ready(at->second, VOW_EVERY_MS)))
+            return false;
+        state.ShelterAt[member->GetGUID()] = Now();
+        Trace(player, "Vow of Shelter");
+        return true;
+    }
+
+    // The Oath on each party member within 30 yards while the Hero's Holy Shield holds (10%, Heavy Oath 15%; Vow of
+    // Shelter's ally 30%, Holy Shield or not), off everyone else; checked every second (the aura lasts 3). Many
+    // Hands' tick.
     void OathTick(Player* player, uint32 diff)
     {
+        ManyHandsTick(player, diff);
         State& state = StateOf(player);
         state.OathTimer += diff;
         if (state.OathTimer < OATH_CHECK_MS)
@@ -11603,19 +11630,22 @@ namespace
         if (!group)
             return;
         bool holding = player->IsAlive() && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD);
-        int32 pct = int32(HasSwornMarker(player, MOD_HEAVY_OATH) ? HEAVY_OATH_PCT : OATH_PCT);
+        int32 usual = int32(HasSwornMarker(player, MOD_HEAVY_OATH) ? HEAVY_OATH_PCT : OATH_PCT);
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
             if (!member || member == player || !member->IsInMap(player))
                 continue;
             Aura* oath = member->GetAura(SPELL_OATH, player->GetGUID());
-            if (!holding || !member->IsAlive() || !member->IsWithinDistInMap(player, OATH_RANGE))
+            bool near = player->IsAlive() && member->IsAlive() && member->IsWithinDistInMap(player, OATH_RANGE);
+            bool sheltered = near && Sheltered(player, member);
+            if (!near || (!holding && !sheltered))
             {
                 if (oath)
                     oath->Remove();
                 continue;
             }
+            int32 pct = sheltered ? int32(VOW_OATH_PCT) : usual;
             if (oath)
             {
                 if (AuraEffect* effect = oath->GetEffect(EFFECT_0); effect && effect->GetAmount() != pct)
@@ -11627,10 +11657,28 @@ namespace
         }
     }
 
-    // What the Hero takes from an enemy: 25% of it from their target (Martyr's Resolve 33%), 3% from the others;
-    // Shield of Grace: a blow Holy Shield blocks, 0.5% of maximum health. The Oath's share is counted where it splits.
-    void BurdenTaken(Player* player, Unit* attacker, float taken, bool blocked)
+    // A block that spent a Holy Shield charge: 1 sec off Avenger's Shield; Renewed Aegis' 1% of maximum health (as
+    // shown, after rune power) to the Hero's own Aegis Ward while it holds, once a second.
+    void SwornBlock(Player* player)
     {
+        if (uint32 rank = KnownRank(player, SPELL_AVENGERS_SHIELD); rank && player->GetSpellCooldownDelay(rank))
+            player->ModifySpellCooldown(rank, -HOLY_SHIELD_SOONER_MS);
+        State& state = StateOf(player);
+        if (HasSwornMarker(player, MOD_RENEWED_AEGIS) && Ready(state.RenewedAt, RENEWED_MS))
+            if (AuraEffect* ward = player->GetAuraEffect(SPELL_AEGIS_WARD, EFFECT_0, player->GetGUID()))
+            {
+                state.RenewedAt = Now();
+                ward->ChangeAmount(ward->GetAmount() + int32(PctOfHealth(player, RENEWED_PCT)));
+            }
+    }
+
+    // What the Hero takes from an enemy: 25% of it from their target (Martyr's Resolve 33%), 3% from the others;
+    // Shield of Grace: a blow Holy Shield blocks, 0.5% of maximum health; a Holy Shield charge spent (shielded: the
+    // block landed with Holy Shield on, SwornBlock). The Oath's share is counted where it splits.
+    void BurdenTaken(Player* player, Unit* attacker, float taken, bool blocked, bool shielded)
+    {
+        if (shielded)
+            SwornBlock(player);
         if (Splitting(player))
             return;
         if (blocked && HasSwornMarker(player, MOD_SHIELD_OF_GRACE) && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD))
@@ -11642,8 +11690,8 @@ namespace
     }
 
     // A share of a party member's damage moving onto the Hero (the Oath, or their Hand of Sacrifice): all of it
-    // Burden (the Oath's 125% with Heavy Oath); the Oath's reaches them 35% lower with Sanctified Oath. An ally out of
-    // the Hero's party or reach keeps their damage.
+    // Burden (the Oath's 125% with Heavy Oath); the Oath's reaches them 35% lower with Sanctified Oath, and counts
+    // toward the Sworn ally. An ally out of the Hero's party or reach keeps their damage.
     void OathSplitting(Player* player, Unit* ally, uint32 spellId, uint32& split)
     {
         bool oath = spellId == SPELL_OATH;
@@ -11654,6 +11702,8 @@ namespace
             return;
         }
         float gathered = float(split);
+        if (oath)
+            StateOf(player).OathSent[ally->GetGUID()] += gathered;
         if (oath && HasSwornMarker(player, MOD_HEAVY_OATH))
             gathered *= HEAVY_OATH_GATHER;
         GatherBurden(player, gathered);
@@ -11661,9 +11711,24 @@ namespace
             oath && HasSwornMarker(player, MOD_SANCTIFIED_OATH) ? SANCTIFIED_LESS : 1.0f };
     }
 
+    // The Sworn ally: the party member who sent the Hero the most through the Oath since the last Avenger's Shield.
+    ObjectGuid SwornAlly(Player* player)
+    {
+        ObjectGuid sworn;
+        float most = 0.0f;
+        for (auto const& [guid, sent] : StateOf(player).OathSent)
+            if (sent > most)
+            {
+                most = sent;
+                sworn = guid;
+            }
+        return sworn;
+    }
+
     // Avenger's Shield's return: the Hero warded for 50% of the Burden thrown (Bulwark of Faith 7% more), each party
-    // member within 30 yards for 2.5% (Shared Aegis twice, Bulwark of Faith half, the Sworn ally twice), 15 sec
-    // (Lasting Aegis 22 and 5% more), each added to what is left of the last. The Burden is spent.
+    // member within 30 yards for 2.5% (Shared Aegis twice, Bulwark of Faith half, the Sworn ally twice, Oathbound
+    // three times and 10% less damage while it holds), 15 sec (Lasting Aegis 22 and 5% more), each added to what is
+    // left of the last. The Burden is spent, the Oath's count starts again.
     void AegisReturn(Player* player, float burden)
     {
         State& state = StateOf(player);
@@ -11679,89 +11744,31 @@ namespace
             party *= SHARED_PARTY;
         if (HasSwornMarker(player, MOD_BULWARK_OF_FAITH))
             party *= BULWARK_PARTY;
+        ObjectGuid sworn = SwornAlly(player);
+        bool oathbound = HasSwornMarker(player, MOD_OATHBOUND);
         for (Unit* ally : PartyNear(player, player, OATH_RANGE))
-            if (ally != player && party >= 1.0f)
-                AddWard(player, ally, SPELL_AEGIS_WARD,
-                    party * (ally->GetGUID() == state.SwornAlly ? SWORN_MORE : 1.0f), 0.0f, ms);
-        state.SwornAlly.Clear();
+        {
+            if (ally == player || party < 1.0f)
+                continue;
+            bool isSworn = ally->GetGUID() == sworn;
+            AddWard(player, ally, SPELL_AEGIS_WARD,
+                party * (isSworn ? (oathbound ? OATHBOUND_MORE : SWORN_MORE) : 1.0f), 0.0f, ms);
+            if (isSworn && oathbound)
+                Lasting(player, ally, SPELL_OATHBOUND, ms);
+            else
+                ally->RemoveAurasDueToSpell(SPELL_OATHBOUND, player->GetGUID());
+        }
+        state.OathSent.clear();
         state.Burden = 0.0f;
         ShowBurden(player);
     }
 
-    // Righteous Echo: Hammer of the Righteous adds 1.5% of the Hero's maximum health (before rune power) to every Aegis
-    // Ward of theirs still holding.
-    void RighteousEcho(Player* player)
+    // Holy Shield raised with the Sworn Aegis: 3% of maximum health to the Burden, 1% for each enemy attacking the
+    // Hero (3 at most).
+    void SwornRaise(Player* player)
     {
-        int32 more = int32(PctOfHealth(player, ECHO_PCT) * RUNE_SHIELD_TIMES);
-        for (Unit* ally : AlliesAround(player, 100.0f))
-            if (AuraEffect* ward = ally->GetAuraEffect(SPELL_AEGIS_WARD, EFFECT_0, player->GetGUID()))
-                ward->ChangeAmount(ward->GetAmount() + more);
-    }
-
-    // The Sworn Aegis's other abilities (cast): Hammer of the Righteous and Shield of Righteousness (3 sec off
-    // Avenger's Shield; Righteous Echo), Hand of Sacrifice (its ally Sworn; Hand of the Sworn), Righteous Defense (3%
-    // of maximum health and 1% an enemy at its ally; Righteous Intercession), Divine Protection (Divine Guardian), a
-    // Judgement (Judged Burden).
-    void SwornAbility(Player* player, Unit* target, uint32 firstRank)
-    {
-        switch (firstRank)
-        {
-            case SPELL_HAMMER_OF_THE_RIGHTEOUS:
-            case SPELL_SHIELD_OF_RIGHTEOUSNESS:
-                if (uint32 rank = KnownRank(player, SPELL_AVENGERS_SHIELD); rank && player->GetSpellCooldownDelay(rank))
-                    player->ModifySpellCooldown(rank, -AEGIS_SOONER_MS);
-                if (firstRank == SPELL_HAMMER_OF_THE_RIGHTEOUS && HasSwornMarker(player, MOD_RIGHTEOUS_ECHO))
-                    RighteousEcho(player);
-                break;
-            case SPELL_HAND_OF_SACRIFICE:
-                if (target && target != player)
-                    StateOf(player).SwornAlly = target->GetGUID();
-                if (HasSwornMarker(player, MOD_HAND_OF_THE_SWORN))
-                    CutCooldownSoon(player, SPELL_HAND_OF_SACRIFICE, HAND_SOONER_MS);
-                break;
-            case SPELL_RIGHTEOUS_DEFENSE:
-            {
-                bool intercession = HasSwornMarker(player, MOD_RIGHTEOUS_INTERCESSION);
-                std::size_t pulled = target ? std::min(target->getAttackers().size(), DEFENSE_MOST_ENEMIES) : 0;
-                GatherBurden(player, PctOfHealth(player, (intercession ? INTERCESSION_PCT : DEFENSE_PCT)
-                    + DEFENSE_PER_ENEMY_PCT * float(pulled)));
-                if (intercession)
-                    if (Unit* enemy = player->GetSelectedUnit(); Valid(player, enemy))
-                        Lasting(player, enemy, SPELL_INTERCESSION, INTERCESSION_MS);
-                break;
-            }
-            case SPELL_DIVINE_PROTECTION:
-                if (!HasSwornMarker(player, MOD_DIVINE_GUARDIAN))
-                    break;
-                CutCooldownSoon(player, SPELL_DIVINE_PROTECTION, GUARDIAN_SOONER_MS);
-                for (Unit* ally : PartyNear(player, player, OATH_RANGE))
-                    if (ally != player)
-                        Ward(player, ally, SPELL_DIVINE_GUARDIAN_WARD, PctOfHealth(player, GUARDIAN_WARD_PCT));
-                break;
-            case SPELL_JUDGEMENT_OF_LIGHT:
-            case SPELL_JUDGEMENT_OF_WISDOM:
-            case SPELL_JUDGEMENT_OF_JUSTICE:
-                if (HasSwornMarker(player, MOD_JUDGED_BURDEN))
-                    GatherBurden(player, PctOfHealth(player, JUDGED_PCT));
-                break;
-            default:
-                break;
-        }
-    }
-
-    // Consecrated Burden: each enemy a Consecration tick burns, 0.25% of maximum health, 1% at most a second.
-    void ConsecratedBurden(Player* player)
-    {
-        State& state = StateOf(player);
-        if (Ready(state.ConsecratedAt, 1000))
-        {
-            state.ConsecratedAt = Now();
-            state.ConsecratedGained = 0.0f;
-        }
-        if (state.ConsecratedGained >= CONSECRATED_MOST_PCT)
-            return;
-        state.ConsecratedGained += CONSECRATED_PCT;
-        GatherBurden(player, PctOfHealth(player, CONSECRATED_PCT));
+        std::size_t attackers = std::min(player->getAttackers().size(), RAISE_MOST_ENEMIES);
+        GatherBurden(player, PctOfHealth(player, RAISE_PCT + RAISE_PER_ENEMY_PCT * float(attackers)));
     }
 
     // ---- The Ashen Pyre ----------------------------------------------------------------------------------------
@@ -15331,7 +15338,8 @@ namespace
     {
         State& state = StateOf(player);
         state.Burden = 0.0f;
-        state.SwornAlly.Clear();
+        state.OathSent.clear();
+        state.ShelterAt.clear();
         ClosePyre(player);
         state.AshUntil = 0;
         player->RemoveDynObject(SPELL_RAIN_OF_ASH);
@@ -15391,9 +15399,6 @@ namespace
                 damage = uint32(float(damage) * WhisperTaken(player, target));
             WhisperTick(player, target, first, damage);
         }
-        if (first == SPELL_CONSECRATION && player->HasAura(SPELL_RUNE_SWORN_AEGIS)
-            && HasSwornMarker(player, MOD_CONSECRATED_BURDEN))
-            ConsecratedBurden(player);
         if (player->HasAura(SPELL_RUNE_VOID_KNIGHT))
             KnightTick(player, target, first, damage);
         // The Magma Heart: Smoldering Core's Magma from their Flame Shock (1 a second at most), Shocking Pool's 60%
@@ -15451,13 +15456,14 @@ namespace
     }
 
     // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow, Ashen Brand's 40%
-    // more Immolate and Conflagrate on the Pyre, Branded Harvest; on a Hero, Righteous Intercession's 6% less.
+    // more Immolate and Conflagrate on the Pyre, Branded Harvest; on a Hero, Humbling Aegis' 8% or 12% less.
     void ReworkedHit(Unit* target, Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         if (!target || !attacker || damage <= 0.0f)
             return;
-        if (target->IsPlayer() && attacker->HasAura(SPELL_INTERCESSION, target->GetGUID()))
-            damage *= INTERCESSION_LESS;
+        if (target->IsPlayer())
+            if (AuraEffect const* humbled = attacker->GetAuraEffect(SPELL_HUMBLING_AEGIS, EFFECT_0, target->GetGUID()))
+                damage *= 1.0f - float(humbled->GetAmount()) / 100.0f;
         Player* player = attacker->ToPlayer();
         if (!player || !player->IsValidAttackTarget(target))
             return;
@@ -21676,54 +21682,61 @@ namespace
     }
 
     // A Verdict of zeal on the enemy: 40% of power plus 45% a Zeal, the Holy bonuses, and the options raising it
-    // (Heavy Hammer, Consecrated Verdict, Final Judgement).
+    // (Heavy Hammer, Final Judgement).
     float VerdictAmount(Player* player, Unit* target, uint8 zeal)
     {
         float amount = VerdictPower(player) * (VERDICT_POWER + VERDICT_ZEAL * float(zeal))
             * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
         if (HasVerdictMarker(player, MOD_VERDICT_HEAVY))
             amount *= HEAVY_HAMMER;
-        if (HasVerdictMarker(player, MOD_VERDICT_CONSECRATED) && InOwnGround(player, SPELL_CONSECRATION, target))
-            amount *= CONSECRATED_VERDICT;
         if (HasVerdictMarker(player, MOD_VERDICT_FINAL) && target->GetHealthPct() < FINAL_JUDGEMENT_BELOW_PCT)
             amount *= FINAL_JUDGEMENT;
         return amount;
     }
 
-    // Seal of Righteousness' strike as the seal deals it (2.2% of attack power plus 4.4% of Holy spell power, times
-    // the weapon's speed): the Verdict's own (Righteous Cadence leaves them out).
-    void VerdictSeal(Player* player, Unit* target)
+    // Storm Verdict: every other enemy within 8 yards of the Verdict's target struck for 25% of it, 40% if the Hero's
+    // Divine Storm hit it in the last 6 sec (the stale ones forgotten).
+    void VerdictStorm(Player* player, Unit* target, float amount)
     {
-        float holy = float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)
-            + target->SpellBaseDamageBonusTaken(SPELL_SCHOOL_MASK_HOLY));
-        int32 bp = std::max<int32>(0, int32((AttackPower(player) * SEAL_AP + SEAL_SP * holy)
-            * float(player->GetAttackTime(BASE_ATTACK)) / 1000.0f));
         State& state = StateOf(player);
-        state.VerdictSealing = true;
-        player->CastCustomSpell(SPELL_SEAL_OF_RIGHTEOUSNESS_HIT, SPELLVALUE_BASE_POINT0, bp, target, true);
-        state.VerdictSealing = false;
+        for (auto itr = state.VerdictStormed.begin(); itr != state.VerdictStormed.end();)
+            itr = Ready(itr->second, STORM_VERDICT_STORMED_MS) ? state.VerdictStormed.erase(itr) : std::next(itr);
+        for (Unit* enemy : EnemiesAround(player, target, STORM_VERDICT_REACH))
+        {
+            if (enemy == target)
+                continue;
+            bool stormed = state.VerdictStormed.count(enemy->GetGUID()) != 0;
+            Strike(player, enemy, SPELL_VERDICT, amount
+                * (stormed ? STORM_VERDICT_STORMED_SHARE : STORM_VERDICT_SHARE));
+        }
     }
 
-    // Judgement landing on an enemy: all the Zeal spent on the Verdict, its seal strikes, its options.
+    // Judgement landing on an enemy: all the Zeal spent on the Verdict, its options.
     void VerdictJudged(Player* player, Unit* target)
     {
         uint8 zeal = HeroZeal(player);
         player->RemoveAurasDueToSpell(SPELL_ZEAL);
         float amount = VerdictAmount(player, target, zeal);
-        bool consecrated = HasVerdictMarker(player, MOD_VERDICT_CONSECRATED)
-            && InOwnGround(player, SPELL_CONSECRATION, target);
         if (HasVerdictMarker(player, MOD_VERDICT_SENTENCE))
             Lasting(player, target, SPELL_VERDICT_SENTENCE, VERDICT_SENTENCE_MS);    // the Verdict in its 15% too
         Strike(player, target, SPELL_VERDICT, amount);
-        if (consecrated)
-            for (Unit* enemy : EnemiesAround(player, player, VERDICT_GROUND_REACH))
-                if (enemy != target && InOwnGround(player, SPELL_CONSECRATION, enemy))
-                    Strike(player, enemy, SPELL_VERDICT, amount * CONSECRATED_SHARE);
-        if (player->HasAura(SPELL_SEAL_OF_RIGHTEOUSNESS))
-            for (uint8 i = 0; i < zeal && target->IsAlive(); ++i)
-                VerdictSeal(player, target);
-        if (target->IsAlive() && target->GetHealthPct() < VERDICT_HAMMER_PCT)
+        if (HasVerdictMarker(player, MOD_VERDICT_STORM_VERDICT))
+            VerdictStorm(player, target, amount);
+        bool hammer = target->IsAlive() && target->GetHealthPct() < VERDICT_HAMMER_PCT;
+        if (HasVerdictMarker(player, MOD_VERDICT_HAMMERS_SENTENCE) && zeal >= HAMMERS_SENTENCE_ZEAL
+            && target->IsAlive())
+        {
+            State& state = StateOf(player);
+            state.VerdictHammerTarget = target->GetGUID();
+            state.VerdictHammerUntil = Now() + HAMMERS_SENTENCE_MS;
+            hammer = true;
+        }
+        if (hammer)
+        {
             Sooner(player, SPELL_HAMMER_OF_WRATH, 0);
+            if (HasVerdictMarker(player, MOD_VERDICT_HAMMERS_FERVOR))
+                GainZeal(player, 1);
+        }
         if (HasVerdictMarker(player, MOD_VERDICT_ECHOING))
         {
             ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
@@ -21750,21 +21763,18 @@ namespace
             AddDot(player, target, SPELL_BURNING_SENTENCE, amount * BURNING_SENTENCE_SHARE, BURNING_SENTENCE_MS);
         if (HasVerdictMarker(player, MOD_VERDICT_MOMENTUM) && zeal >= MOMENTUM_ZEAL)
             Lasting(player, player, SPELL_ZEALOUS_MOMENTUM, ZEALOUS_MOMENTUM_MS);
-        if (HasVerdictMarker(player, MOD_VERDICT_WRATHFUL) && zeal)
-            Sooner(player, SPELL_AVENGING_WRATH, WRATHFUL_VERDICT_SOONER_MS * int32(zeal));
         Trace(player, Acore::StringFormat("Verdict: {} Zeal", zeal));
     }
 
-    // The Zeal sources cast (struck: the enemies a Divine Storm struck): Crusader Strike (Fervent Strikes 2, 1 more
-    // in Avenging Wrath), Divine Storm (Storm of Zeal: one an enemy, 3 at most, 2 on a lone one), Exorcism (Exorcist
-    // Zeal 2; Exorcist Verdict's lesser Verdict), Hammer of Wrath.
+    // The Zeal sources cast (struck: the enemies a Divine Storm struck): Crusader Strike (Fervent Strikes 2; a crit's
+    // one more is VerdictHit's), Divine Storm (Storm of Zeal: one an enemy, 3 at most, 2 on a lone one), Exorcism
+    // (Exorcist Zeal 2; Exorcist Verdict's lesser Verdict), Hammer of Wrath (Hammer's Fervor 3).
     void VerdictZeal(Player* player, uint32 first, Unit* target, uint8 struck)
     {
         switch (first)
         {
             case SPELL_CRUSADER_STRIKE:
-                GainZeal(player, (HasVerdictMarker(player, MOD_VERDICT_FERVENT) ? 2 : 1)
-                    + (player->HasAura(SPELL_AVENGING_WRATH) ? 1 : 0));
+                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_FERVENT) ? 2 : 1);
                 break;
             case SPELL_DIVINE_STORM:
                 GainZeal(player, !HasVerdictMarker(player, MOD_VERDICT_STORM) ? 1 : struck <= 1 ? STORM_ZEAL_LONE
@@ -21777,30 +21787,36 @@ namespace
                         * EXORCIST_SHARE);
                 break;
             case SPELL_HAMMER_OF_WRATH:
-                GainZeal(player, 1);
+                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_HAMMERS_FERVOR) ? HAMMERS_FERVOR_ZEAL : 1);
                 break;
             default:
                 break;
         }
     }
 
-    // The Verdict's riders on the Paladin's hits: Crusader Verdict's (the next Crusader Strike 80% of power more as
-    // Holy), Righteous Cadence (every 4th seal strike a Zeal).
-    void VerdictHit(Player* player, Unit* target, uint32 first, bool original)
+    // The Verdict's riders on the Paladin's hits: a critical Crusader Strike's Zeal more, Crusader Verdict's (the next
+    // Crusader Strike 80% of power more as Holy), Storm Verdict's Divine Storm hits remembered.
+    void VerdictHit(Player* player, Unit* target, uint32 first, bool original, bool crit)
     {
-        State& state = StateOf(player);
+        if (first == SPELL_CRUSADER_STRIKE && original && crit)
+            GainZeal(player, 1);
         if (first == SPELL_CRUSADER_STRIKE && original && player->HasAura(SPELL_CRUSADER_VERDICT))
         {
             player->RemoveAurasDueToSpell(SPELL_CRUSADER_VERDICT);
             Strike(player, target, SPELL_CRUSADER_VERDICT_HIT, VerdictPower(player) * CRUSADER_VERDICT_POWER
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY));
         }
-        if (first == SPELL_SEAL_OF_RIGHTEOUSNESS_HIT && !state.VerdictSealing
-            && HasVerdictMarker(player, MOD_VERDICT_CADENCE) && ++state.VerdictSeals >= CADENCE_SEALS)
-        {
-            state.VerdictSeals = 0;
-            GainZeal(player, 1);
-        }
+        if (first == SPELL_DIVINE_STORM && original && HasVerdictMarker(player, MOD_VERDICT_STORM_VERDICT))
+            StateOf(player).VerdictStormed[target->GetGUID()] = Now();
+    }
+
+    // Hammer's Sentence: Hammer of Wrath on the enemy at any health while its 8 sec last (no enemy: any such enemy).
+    bool VerdictFreesHammer(Player* player, Unit* target)
+    {
+        State& state = StateOf(player);
+        return player->HasAura(SPELL_RUNE_FINAL_VERDICT) && HasVerdictMarker(player, MOD_VERDICT_HAMMERS_SENTENCE)
+            && state.VerdictHammerTarget && Now() < state.VerdictHammerUntil
+            && (!target || target->GetGUID() == state.VerdictHammerTarget);
     }
 
     // ---- The Rising Dragon -------------------------------------------------------------------------------------
@@ -21880,8 +21896,8 @@ namespace
             Sooner(player, SPELL_WHIRLING_DRAGON_PUNCH, 0);
             Lasting(player, player, SPELL_SERPENTS_WAKE, SERPENT_MS);
         }
-        if (HasDragonMarker(player, MOD_DRAGON_STORM))
-            Sooner(player, SPELL_STORM_EARTH_AND_FIRE, STORM_DRAGON_SOONER_MS);
+        if (HasDragonMarker(player, MOD_DRAGON_SPIRIT))
+            Lasting(player, player, SPELL_DRAGONS_SPIRIT, DRAGONS_SPIRIT_MS);
         if (HasDragonMarker(player, MOD_DRAGON_INNER_PEACE))
             player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
         if (HasDragonMarker(player, MOD_DRAGON_BLACKOUT_STRIKE))
@@ -21908,6 +21924,23 @@ namespace
         if (spellId == SPELL_WHIRLING_DRAGON_STRIKE && until && Now() < until)
             return SERPENTS_WAKE;
         return 1.0f;
+    }
+
+    // Dragon's Spirit: a Windwalker strike's hit that landed (Tiger Palm, Blackout Kick, Rising Sun Kick, a Fists of
+    // Fury, Spinning Crane Kick or Whirling Dragon Punch strike) looses a jade serpent at its target.
+    void DragonSerpent(Player* player, Unit* target, uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK: case SPELL_RISING_SUN_KICK:
+            case SPELL_FISTS_OF_FURY_STRIKE: case SPELL_SPINNING_CRANE_STRIKE: case SPELL_WHIRLING_DRAGON_STRIKE:
+                break;
+            default:
+                return;
+        }
+        if (player->HasAura(SPELL_DRAGONS_SPIRIT) && Valid(player, target))
+            Strike(player, target, SPELL_JADE_SERPENT, AttackPower(player) * JADE_SERPENT_AP
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
     }
 
     // ---- The Spirit Triad --------------------------------------------------------------------------------------
@@ -22437,7 +22470,7 @@ namespace
                 VerdictJudged(player, target);
             if (first == SPELL_DIVINE_STORM && original)
                 ++cast.Struck;
-            VerdictHit(player, target, first, original);
+            VerdictHit(player, target, first, original, HitCrit(const_cast<Spell*>(spell), target));
         }
         if (player->HasAura(SPELL_RUNE_RADIANT_BLADE) && original)
         {
@@ -22450,6 +22483,8 @@ namespace
             else
                 RadiantHit(player, target, first);
         }
+        if (player->HasAura(SPELL_RUNE_RISING_DRAGON) && damage > 0.0f)
+            DragonSerpent(player, target, info->Id);
         if (player->HasAura(SPELL_RUNE_RISING_DRAGON) && cast.Dragon)
         {
             cast.Dragon = false;
@@ -22658,7 +22693,9 @@ namespace
         ClearTempest(player);
         state.DragonLast = state.SerpentUntil = 0;
         state.KnightTouchTicks = state.KnightPlagueTicks = 0;
-        state.VerdictSeals = 0;
+        state.VerdictStormed.clear();
+        state.VerdictHammerTarget.Clear();
+        state.VerdictHammerUntil = 0;
     }
 
     // ---- The Wildfire Trapper ----------------------------------------------------------------------------------
@@ -25715,6 +25752,11 @@ namespace LegendaryRunes
     bool FreesKillShot(Player* player, Unit* target)
     {
         return player && target && CoiledMercy(player, target);
+    }
+
+    bool FreesHammerOfWrath(Player* player, Unit* target)
+    {
+        return player && VerdictFreesHammer(player, target);
     }
 
     bool FreesBackstab(Player* player)
@@ -30272,11 +30314,13 @@ class spell_titan_rune_sworn_aegis : public AuraScript
             return false;
         float taken = float(damage->GetDamage() + damage->GetAbsorb());
         bool blocked = (eventInfo.GetHitMask() & PROC_HIT_BLOCK) != 0;
-        if (taken > 0.0f)
-            AfterProcs(player, [guid = attacker->GetGUID(), taken, blocked](Player* hero)
+        // A block with Holy Shield on spends one of its charges (seen here, before the last one's aura is gone).
+        bool shielded = blocked && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD);
+        if (taken > 0.0f || shielded)
+            AfterProcs(player, [guid = attacker->GetGUID(), taken, blocked, shielded](Player* hero)
             {
                 if (Unit* enemy = ProcUnit(hero, guid))
-                    BurdenTaken(hero, enemy, taken, blocked);
+                    BurdenTaken(hero, enemy, taken, blocked, shielded);
             });
         return false;
     }
@@ -30310,7 +30354,7 @@ class spell_titan_rune_sworn_oath : public AuraScript
     }
 };
 
-// The Aegis Ward (93767): the Hero's own used up, Unbroken Vow's heal.
+// The Aegis Ward (93767): the Hero's own used up, Unbroken Vow's heal; Oathbound's ally's gone, its 10% less with it.
 class spell_titan_rune_aegis_ward : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_aegis_ward);
@@ -30323,14 +30367,26 @@ class spell_titan_rune_aegis_ward : public AuraScript
             Mend(player, player, SPELL_UNBROKEN_VOW, PctOfHealth(player, VOW_PCT));
     }
 
+    void Removed(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication() && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEFAULT)
+            return;                                 // replaced by a larger ward (AddWard), still holding
+        if (GetCasterGUID() && GetTarget()->HasAura(SPELL_OATHBOUND, GetCasterGUID()))
+            GetTarget()->RemoveAurasDueToSpell(SPELL_OATHBOUND, GetCasterGUID());
+    }
+
     void Register() override
     {
         AfterEffectAbsorb += AuraEffectAbsorbFn(spell_titan_rune_aegis_ward::Absorbed, EFFECT_0);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_aegis_ward::Removed, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
 // Avenger's Shield with the Sworn Aegis: the Burden as it leaves the hand (thrown), 10% of it as Holy damage to each
-// enemy it hits (Avenger's Return: 60% more, and all about its target struck so), the wards as it returns.
+// enemy it hits (Avenger's Return: 60% more, and all about its target struck so; Humbling Aegis: they deal the Hero
+// less), the wards as it returns (Returning Burden: 2% of maximum health for each enemy hit, 3 at most, once the
+// Burden is released).
 class spell_titan_rune_avengers_shield : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_avengers_shield);
@@ -30350,9 +30406,22 @@ class spell_titan_rune_avengers_shield : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!player || !target || _burden < 1.0f || !player->IsValidAttackTarget(target))
+        if (!player || !target || !player->HasAura(SPELL_RUNE_SWORN_AEGIS) || !player->IsValidAttackTarget(target))
             return;
-        Strike(player, target, SPELL_AEGIS_STRIKE, StrikeShare(player));
+        if (HasSwornMarker(player, MOD_HUMBLING_AEGIS))
+        {
+            int32 pct = _burden >= PctOfHealth(player, HUMBLING_BURDEN_PCT) ? HUMBLING_HEAVY_PCT : HUMBLING_PCT;
+            target->RemoveAurasDueToSpell(SPELL_HUMBLING_AEGIS, player->GetGUID());
+            player->CastCustomSpell(target, SPELL_HUMBLING_AEGIS, &pct, nullptr, nullptr, true);
+        }
+        if (HasSwornMarker(player, MOD_RETURNING_BURDEN) && _hits < RETURNING_MOST)
+        {
+            ++_hits;
+            if (_released)
+                GatherBurden(player, PctOfHealth(player, RETURNING_PCT));
+        }
+        if (_burden >= 1.0f)
+            Strike(player, target, SPELL_AEGIS_STRIKE, StrikeShare(player));
     }
 
     void Returned()
@@ -30371,6 +30440,9 @@ class spell_titan_rune_avengers_shield : public SpellScript
                         + DirectDamage(player, about[i], GetSpellInfo()->Id));
             }
         AegisReturn(player, _burden);
+        _released = true;
+        if (_hits)                                  // hits that landed before the release
+            GatherBurden(player, PctOfHealth(player, RETURNING_PCT * float(_hits)));
     }
 
     void Register() override
@@ -30381,30 +30453,8 @@ class spell_titan_rune_avengers_shield : public SpellScript
     }
 
     float _burden = 0.0f;
-};
-
-// The Sworn Aegis's other abilities, as cast (SwornAbility). Challenge (Red Communion's or the Primal Worldwarden's
-// taunt, Righteous Defense's place) is Righteous Defense for a Hero who knows it, the Hero its ally.
-class spell_titan_rune_sworn_ability : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_sworn_ability);
-
-    void Cast()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player || GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first != SPELL_TANK_CHALLENGE)
-            SwornAbility(player, GetExplTargetUnit(), first);
-        else if (Knows(player, SPELL_RIGHTEOUS_DEFENSE))
-            SwornAbility(player, player, SPELL_RIGHTEOUS_DEFENSE);
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_titan_rune_sworn_ability::Cast);
-    }
+    uint8 _hits = 0;
+    bool _released = false;
 };
 
 // The Soul Reliquary: the Demon Hunter's spells, as cast (the spenders, the cooldowns) and on each enemy they hit
@@ -31048,6 +31098,21 @@ public:
                 if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
                     RestlessLegion(caster, info);
         }, 1ms);
+    }
+};
+
+// The Sworn Aegis: Holy Shield raised adds to the Burden (SwornRaise); its ranks carry no script of the rune's.
+class titan_runes_sworn_raise : public PlayerScript
+{
+public:
+    titan_runes_sworn_raise() : PlayerScript("titan_runes_sworn_raise", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (spell->IsTriggered() || spell->GetSpellInfo()->GetFirstRankSpell()->Id != SPELL_HOLY_SHIELD
+            || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
+            return;
+        SwornRaise(player);
     }
 };
 
@@ -31812,7 +31877,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_sworn_oath);
     RegisterSpellScript(spell_titan_rune_aegis_ward);
     RegisterSpellScript(spell_titan_rune_avengers_shield);
-    RegisterSpellScript(spell_titan_rune_sworn_ability);
     RegisterSpellScript(spell_titan_rune_soul_reliquary);
     RegisterSpellScript(spell_titan_rune_immolation_pulses);
     RegisterSpellScript(spell_titan_rune_infernal_bastion);
@@ -31865,6 +31929,7 @@ void AddSC_runes()
     new titan_runes_load();
     new titan_runes_duelist_finisher();
     new titan_runes_restless_legion();
+    new titan_runes_sworn_raise();
     new titan_runes_spellblade_player();
     new titan_runes_spellblade_unit();
     new titan_runes_spellblade_mods();
