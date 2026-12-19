@@ -1452,7 +1452,7 @@ namespace
     constexpr float GROUNDING_ECHO_SHARE = 0.4f, HEAVY_PEAL_AP = 0.25f, HEAVY_PEAL_PCT = 10.0f;
     constexpr float COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
     constexpr float COMMANDING_LESS_PCT = 3.0f, SHELTERING_WARD = 1.15f, DEAFENING_IMPACT_LESS_PCT = 4.0f;
-    constexpr float STORM_REVENGE_WARD = 1.35f, RESOUNDING_SHARE = 0.1f;
+    constexpr float STORM_REVENGE_WARD = 1.35f, RESOUNDING_WARD_SHARE = 0.1f;
     constexpr std::size_t REVERBERATING_TARGETS = UNCAPPED;
     constexpr int32 DEAFENING_PEAL_MS = 6000, GROUNDING_MS = 6000, HEAVY_PEAL_MS = 3000, COMMANDING_MS = 6000;
     constexpr int32 STORM_REVENGE_RAGE = 100;       // Rage in tenths
@@ -6466,7 +6466,7 @@ namespace
             || !Ready(state.ResoundingAt, RESOUNDING_EVERY_MS))
             return;
         state.ResoundingAt = Now();
-        ChargeThunder(player, absorbed * RESOUNDING_SHARE);
+        ChargeThunder(player, absorbed * RESOUNDING_WARD_SHARE);
     }
 
     // The release's Thunder Strike, Nature damage: Revenge's on its target, 50% of attack power plus 50% of the
