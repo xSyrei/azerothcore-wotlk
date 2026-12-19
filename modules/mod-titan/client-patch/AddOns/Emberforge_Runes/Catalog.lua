@@ -2857,20 +2857,21 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Demon Hunter, Havoc)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ReturningGlaive",
-      keywords = "demon hunter havoc throw glaive recall chaos strike charge anchor blade dance eye beam fel rush " ..
-          "felblade chaos nova blur vengeful retreat fel barrage metamorphosis shadow",
+      keywords = "demon hunter havoc throw glaive recall chaos strike charge anchor blade dance ricochet stun " ..
+          "critical rebound attack speed blur shadow",
       slots = { "Anchor", "Recall", "Fury" },
       builtFrom = "Chaos Strike, Blade Dance",
       spentWith = "Recall Glaive",
       resource = "Charges, up to 5 (7)",
       core = "Throw Glaive buries your glaive in its first target for 10 sec. That enemy is Anchored, and while the " ..
           "glaive is buried, Throw Glaive's button becomes Recall Glaive. Hitting the Anchored enemy adds Charges " ..
-          "to the glaive, up to 5: Chaos Strike adds 1 (and deals 15% more for each Charge already there), Blade " ..
-          "Dance adds 1 per dance, and Eye Beam adds 1 every 0.5 sec. Recall Glaive, or the 10 sec running out, " ..
-          "pulls the glaive back to your hand: every enemy within 1.5 yards of the line between you and it takes " ..
-          "120% of your attack power plus 15% for each Charge as Shadow damage, and the Anchored enemy takes 50% " ..
-          "more. This can critically strike and is raised by your Shadow damage bonuses. Fel Rush through the " ..
-          "Anchored enemy also recalls the glaive, at 60% strength, along your dash.",
+          "to the glaive, up to 5: Chaos Strike adds 1 (and deals 15% more for each Charge already there), and " ..
+          "Blade Dance adds 1 per dance. A Chaos Strike that critically strikes the Anchored enemy adds 2 Charges " ..
+          "instead of 1. Recall Glaive, or the 10 sec running out, pulls the glaive back to your hand: every enemy " ..
+          "within 1.5 yards of the line between you and it takes 120% of your attack power plus 15% for each " ..
+          "Charge as Shadow damage, and the Anchored enemy takes 50% more. This can critically strike and is " ..
+          "raised by your Shadow damage bonuses. When the Anchored enemy dies, the glaive recalls at once, at " ..
+          "full strength, from where it fell.",
       loop = "Throw Glaive to bury it, Chaos Strike that enemy to 5 Charges, then Recall Glaive through the line.",
       mods = {
         { name = "Deep Anchor",
@@ -2880,21 +2881,22 @@ EmberforgeRunesCatalog = {
               "shares the first glaive's Charges, and its recall deals 30% of the first's." },
         { name = "Searing Anchor",
           text = "The Anchored enemy takes 4% of your attack power as Shadow damage every second." },
-        { name = "Demonic Anchor",
-          text = "During Metamorphosis, Chaos Strike adds 2 Charges instead of 1." },
-        { name = "Felblade Anchor",
-          text = "Felblade on the Anchored enemy adds 3 Charges." },
+        { name = "Dancing Anchor",
+          text = "Blade Dance on the Anchored enemy adds 2 Charges per dance instead of 1." },
+        { name = "Barbed Anchor",
+          text = "Throw Glaive buries the glaive with 2 Charges already in it." },
         { name = "Wide Recall",
           text = "The recall hits enemies within 3 yards of its line instead of 1.5." },
         { name = "Rending Recall",
           text = "Enemies the recall hits also bleed for 20% of its damage over 6 sec." },
-        { name = "Fel Rush Recall",
-          text = "Fel Rush through the Anchored enemy recalls the glaive at full strength instead of 60%." },
-        { name = "Nova Recall",
-          text = "Chaos Nova within 8 yards of the Anchored enemy adds 3 Charges, then recalls the glaive, stunning " ..
-              "every enemy it hits for 1 sec." },
-        { name = "Eye of the Glaive",
-          text = "Eye Beam adds a Charge every 0.2 sec instead of every 0.5 sec." },
+        { name = "Ricochet Recall",
+          text = "The recall bounces once to the nearest enemy within 10 yards of the Anchored enemy and back, " ..
+              "hitting enemies along both lines for 50% of its damage." },
+        { name = "Shattering Recall",
+          text = "A recall with 5 or more Charges stuns every enemy it hits for 1 sec, and the Anchored enemy for " ..
+              "2 sec." },
+        { name = "Whetted Edge",
+          text = "Each Charge raises the recall's critical strike chance by 4%." },
         { name = "Hungering Glaive",
           text = "Catching the glaive gives you 5 Rage for each Charge it held." },
         { name = "Glaive Momentum",
@@ -2902,18 +2904,19 @@ EmberforgeRunesCatalog = {
         { name = "Blurred Catch",
           text = "Catching the glaive with 5 or more Charges gives you Blur for 4 sec, and your Chaos Strikes deal " ..
               "25% more while it lasts." },
-        { name = "Vengeful Catch",
-          text = "Vengeful Retreat recalls the glaive at full strength as you leap away." },
-        { name = "Barrage Glaive",
-          text = "Fel Barrage within 8 yards of the Anchored enemy adds a Charge every 0.25 sec." },
+        { name = "Rebound Throw",
+          text = "Catching the glaive with 5 or more Charges throws it again at once at the nearest enemy, burying " ..
+              "it with 2 Charges. This can happen once every 15 sec." },
+        { name = "Glaive Frenzy",
+          text = "Catching the glaive raises your attack speed by 3% for each Charge it held, for 8 sec." },
       },
       builds = {
         { name = "The Harpooner", mods = { "Deep Anchor", "Rending Recall", "Hungering Glaive" },
           text = "Build up to 7 Charges for one huge recall that bleeds and refills your Rage." },
         { name = "The Ricochet", mods = { "Twin Glaives", "Wide Recall", "Glaive Momentum" },
           text = "Two glaives and wider recall lines, with Throw Glaive back sooner." },
-        { name = "The Fel Dancer", mods = { "Demonic Anchor", "Fel Rush Recall", "Blurred Catch" },
-          text = "In Metamorphosis, charge the glaive fast, Fel Rush through to recall it, and gain Blur." },
+        { name = "The Fel Dancer", mods = { "Dancing Anchor", "Shattering Recall", "Glaive Frenzy" },
+          text = "Dance the glaive full, shatter the pack with the recall, and swing faster after the catch." },
       },
     },
     { id = 58,

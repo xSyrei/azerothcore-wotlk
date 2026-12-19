@@ -3803,10 +3803,10 @@ STRIKER_MODIFIERS = [
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
                         ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Ghoul Brute')]),
-    (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Demonic Anchor', 'Felblade Anchor'),
-                          ('Wide Recall', 'Rending Recall', 'Fel Rush Recall', 'Nova Recall', 'Eye of the Glaive'),
-                          ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Vengeful Catch',
-                           'Barrage Glaive')]),
+    (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Dancing Anchor', 'Barbed Anchor'),
+                          ('Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'),
+                          ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',
+                           'Glaive Frenzy')]),
     (93691, CONDEMNED_ICON, [('Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'),
                              ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', 'Sentence of Steel',
                               'Final Sentence'),
@@ -3890,8 +3890,8 @@ STRIKER_SPELLS += [
     heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
-         'Throw Glaive buries your glaive in its target; Chaos Strike, Blade Dance and Eye Beam on that enemy add '
-         'Charges. Recall Glaive pulls it back, hitting every enemy on the line, harder for each '
+         'Throw Glaive buries your glaive in its target; Chaos Strike and Blade Dance on that enemy add Charges. '
+         'Recall Glaive pulls it back, hitting every enemy on the line, harder for each '
          'Charge.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {**action(93676, 'Recall Glaive', 'Ability_DemonHunter_ThrowGlaive',
               'Tear your buried glaive back to your hand: every enemy on the line between takes Shadow damage, more '
@@ -3902,8 +3902,13 @@ STRIKER_SPELLS += [
     strike(93679, 'Searing Anchor', 'Spell_Fire_FelFireNova', SHADOW),
     dot(93680, 'Rending Recall', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every 2 sec.'),
     strike(93681, 'Rending Recall', 'Ability_Gouge', PHYSICAL),
-    harmful(93682, 'Nova Recall', 'Spell_Fire_FelFireNova', 'Stunned.', DURATION_3S, aura(AURA_MOD_STUN, 1, 0),
-            SHADOW),
+    harmful(93682, 'Shattering Recall', 'Spell_Fire_FelFireNova', 'Stunned.', DURATION_3S,
+            aura(AURA_MOD_STUN, 1, 0), SHADOW),
+    # Whetted Edge (96308): the recall's crit chance, on the Hero for its cuts only.
+    buff(96308, 'Whetted Edge', GLAIVE_ICON, '', DURATION_3S,
+         {1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1, SHADOW)}, hidden=True),
+    buff(96309, 'Glaive Frenzy', GLAIVE_ICON, 'Attack speed increased.', DURATION_8S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 3, 0)}),
     # The Condemned.
     buff(93690, 'Rune of the Condemned', CONDEMNED_ICON,
          'Rend marks its target Condemned; Mortal Strike, Overpower, Slam and Whirlwind on it carve Wounds. At 5 '
