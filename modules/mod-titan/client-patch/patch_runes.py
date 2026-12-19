@@ -2072,9 +2072,9 @@ EXTENDED_MODIFIERS = [
                         ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Holy Thread', 'Chain of Jade'),
                         ('Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Renewing Breath',
                          'Earthen Cocoon')]),
-    (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Marked Alpha', 'Frostfang'),
-                        ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Arcane Hunt', 'Storm Hunt'),
-                        ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Marked Finale', 'Healing Companion')]),
+    (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'),
+                        ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'),
+                        ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond')]),
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Riptide Spring',
                                 'Renewing Spring'),
                                ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow',
@@ -2310,10 +2310,10 @@ SPELLS += [
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
     periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
-    # The Wild Hunt.
-    strike(93165, 'Frostfang', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    strike(93166, 'Storm Hunt', 'Spell_Nature_Lightning', NATURE, VISUAL_LIGHTNING_BOLT),
-    heal(93167, 'Healing Companion', HUNT_ICON, 'The spectral beast mends your pet.'),
+    # The Wild Hunt (93165: Frostfang's strike, retired by its own-kit rework).
+    buff(93166, 'Spirit Bond', HUNT_ICON, 'Damage dealt increased by 10% for each stack.', DURATION_6S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 10, ALL_SCHOOLS)}, stacks=3),
+    heal(93167, 'Spirit Bond', HUNT_ICON, 'A fading spectral beast melts into your pet.'),
     # The Wellspring.
     {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater',
              "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
@@ -3676,7 +3676,7 @@ for _spell in BASTION_SPELLS:
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += BASTION_SPELLS
 for _spell in SPELLS:
-    if _spell['id'] in (93015, 93065, 93117, 93165, 93166, 93216, 93217, 93219, 93220, 93291,
+    if _spell['id'] in (93015, 93065, 93117, 93216, 93217, 93219, 93220, 93291,
                         93292):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:                               # the runes' procs (spell_proc has their rules)

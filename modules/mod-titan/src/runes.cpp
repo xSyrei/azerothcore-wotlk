@@ -344,10 +344,9 @@ namespace
         SPELL_GHOSTFANG_TICK            = 91134,
         SPELL_FINAL_POUNCE              = 91136,
         SPELL_HUNT_MODIFIER_FIRST       = 93150,    // + slot * 5 + choice (91150-91158 retired)
-        SPELL_FROSTFANG                 = 93165,
-        SPELL_STORM_HUNT                = 93166,
-        SPELL_HEALING_COMPANION         = 93167,
-        SPELL_MEND_PET                  = 136,      // first rank
+        // 93165: Frostfang's strike, retired by its own-kit rework.
+        SPELL_SPIRIT_BOND               = 93166,    // on the pet: 10% more damage a stack, 6 sec, 3 at most
+        SPELL_SPIRIT_BOND_HEAL          = 93167,
 
         SPELL_RUNE_ARCANE_MIND          = 91200,
         SPELL_PRESSURE                  = 91201,    // its stacks: the Arcane damage more (%)
@@ -3679,9 +3678,9 @@ namespace
     // The Wild Hunt's modifiers: slot (0 Spectral Beast, 1 Hunting Behavior, 2 Final Attack) x 5 + choice.
     enum HuntModifier : uint8
     {
-        MOD_ALPHA_PREDATOR, MOD_PACK_RAVAGER, MOD_GHOSTFANG, MOD_MARKED_ALPHA, MOD_FROSTFANG,
-        MOD_FIXED_PREY, MOD_LONG_HUNT, MOD_SCATTERING_VOLLEY, MOD_ARCANE_HUNT, MOD_STORM_HUNT,
-        MOD_FINAL_POUNCE, MOD_FRENZIED_FAREWELL, MOD_PARTING_HOWL, MOD_MARKED_FINALE, MOD_HEALING_COMPANION,
+        MOD_ALPHA_PREDATOR, MOD_PACK_RAVAGER, MOD_GHOSTFANG, MOD_HUNT_PACK_LEADER, MOD_HUNT_PACK_TACTICS,
+        MOD_FIXED_PREY, MOD_LONG_HUNT, MOD_SCATTERING_VOLLEY, MOD_HUNT_VOLLEY_HUNT, MOD_HUNT_CALL_OF_THE_PACK,
+        MOD_FINAL_POUNCE, MOD_FRENZIED_FAREWELL, MOD_PARTING_HOWL, MOD_HUNT_RETURN_TO_MASTER, MOD_HUNT_SPIRIT_BOND,
     };
 
     // The Wild Hunt's tuning: a Spectral Beast bites its prey every 1.5 sec for 11% of the Hero's ranged attack
@@ -3696,27 +3695,29 @@ namespace
     constexpr float BITE_RAP = 0.11f, RAVAGER_SHARE = 0.9f, BEAST_RANGE = 40.0f, RAVAGER_RADIUS = 5.0f;
     constexpr std::size_t RAVAGER_TARGETS = UNCAPPED;
     // Its options: Alpha Predator (bites and tears 25% harder), Pack Ravager (8 yards, 100%), Ghostfang
-    // (each bite and tear a refreshing bleed of 10% of it a second, 4 sec), Marked Alpha (the marked target 50% more
-    // instead of 15%), Frostfang (their Frost Fever target: 2.5% of ranged attack power as Frost a bite); Fixed Prey
-    // (the first prey 20% more), Long Hunt (14 sec; Bestial Wrath's 6), Scattering Volley (Multi-Shot up to 4: its
-    // marker's spell modifier), Arcane Hunt, Storm Hunt; and as a beast fades, Final Pounce (a bite at 150%, its tear
-    // too), Frenzied Farewell (4 quick bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale, Healing
-    // Companion.
+    // (each bite and tear a refreshing bleed of 10% of it a second, 4 sec), Pack Leader (the pet's enemy 50% more
+    // instead of 15%), Pack Tactics (5% more a bite for each other beast on its enemy, 25% at most); Fixed Prey (the
+    // first prey 20% more), Long Hunt (14 sec; Bestial Wrath's 6), Scattering Volley (Multi-Shot up to 4: its
+    // marker's spell modifier), Volley Hunt, Call of the Pack; and as a beast fades, Final Pounce (a bite at 150%, its
+    // tear too), Frenzied Farewell (4 quick bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Return to Master,
+    // Spirit Bond.
     constexpr float PACK_RAVAGER_RADIUS = 8.0f;
-    constexpr float ALPHA_PREDATOR = 1.25f, PACK_RAVAGER_SHARE = 1.0f, GHOSTFANG_SHARE = 0.1f, MARKED_ALPHA = 1.5f;
+    constexpr float ALPHA_PREDATOR = 1.25f, PACK_RAVAGER_SHARE = 1.0f, GHOSTFANG_SHARE = 0.1f, PACK_LEADER = 1.5f;
     constexpr float POUNCE = 1.5f, FAREWELL_SHARE = 0.4f;
     constexpr std::size_t PACK_RAVAGER_TARGETS = UNCAPPED;
     constexpr int32 GHOSTFANG_MS = 4000, PARTING_MULTI_MS = 1000;
     constexpr uint32 LONG_HUNT_MS = 14000, LONG_WRATH_MS = 6000;
-    // Its interactions: the beasts 15% more on the Hero's marked target; Arcane Shot on a beast's target, its next
-    // bite there 20% more (Arcane Hunt 80%; one charge, 6 sec). Frostfang; Fixed Prey; Storm Hunt (Lightning Bolt:
-    // the beasts on its target, the next bite 20% of spell power as Nature, 6 sec apart); Marked Finale (the end: 45%
-    // of ranged attack power on the marked target, half of it to 2 nearby), Healing Companion (the end, their Mend
-    // Pet on the pet: 5% of its health, 40% of ranged attack power to the prey, torn as a bite).
-    constexpr float HUNT_MARK = 1.15f, ARCANE_CHARGE = 1.2f, ARCANE_HUNT = 1.8f;
-    constexpr float FROSTFANG_RAP = 0.025f, FIXED_PREY = 1.2f, STORM_HUNT_SP = 0.2f, MARKED_FINALE_RAP = 0.45f;
-    constexpr float MARKED_FINALE_SHARE = 0.5f, COMPANION_HEAL_PCT = 5.0f, COMPANION_RAP = 0.4f;
-    constexpr uint32 HUNT_CHARGE_MS = 6000, STORM_HUNT_EVERY_MS = 6000;
+    // Its interactions: the beasts 15% more on the pet's enemy; Multi-Shot hitting a beast's prey, the next bite on
+    // it 20% more (Volley Hunt 80%; one charge an enemy, 6 sec). Pack Tactics; Fixed Prey; Call of the Pack (Kill
+    // Command: every beast on the pet's enemy, each one's next bite there 30% more, 6 sec apart); Return to Master
+    // (the end: 45% of ranged attack power on the pet's enemy, half of it to every other enemy within 5 yards),
+    // Spirit Bond (the end: the pet healed 8% of its health and 10% more damage for 6 sec, 3 stacks at most).
+    constexpr float PET_ENEMY_BITE = 1.15f, VOLLEY_CHARGE = 1.2f, VOLLEY_HUNT = 1.8f;
+    constexpr float PACK_TACTICS_EACH = 0.05f, PACK_TACTICS_MOST = 0.25f, FIXED_PREY = 1.2f, CALL_OF_THE_PACK = 1.3f;
+    constexpr float RETURN_TO_MASTER_RAP = 0.45f, RETURN_TO_MASTER_SHARE = 0.5f, SPIRIT_BOND_HEAL_PCT = 8.0f;
+    constexpr uint32 HUNT_CHARGE_MS = 6000, CALL_OF_THE_PACK_EVERY_MS = 6000;
+    constexpr int32 SPIRIT_BOND_MS = 6000, SPIRIT_BOND_DAMAGE = 10;
+    constexpr uint8 SPIRIT_BOND_STACKS = 3;
 
     // Arcane Mind's modifiers (its third rework's): slot (0 Pressure, 1 Steering, 2 Unbound) x 5 + choice.
     enum MindModifier : uint8
@@ -5056,12 +5057,9 @@ namespace
         if (rune == RUNE_WILD_HUNT)
             switch (modifier)
             {
-                case MOD_MARKED_ALPHA: case MOD_MARKED_FINALE: return { { SPELL_HUNTERS_MARK } };
-                case MOD_FROSTFANG: return { { SPELL_ICY_TOUCH } };
-                case MOD_SCATTERING_VOLLEY: case MOD_PARTING_HOWL: return { { SPELL_MULTI_SHOT } };
-                case MOD_ARCANE_HUNT: return { { SPELL_ARCANE_SHOT } };
-                case MOD_STORM_HUNT: return { { SPELL_LIGHTNING_BOLT } };
-                case MOD_HEALING_COMPANION: return { { SPELL_MEND_PET } };
+                case MOD_SCATTERING_VOLLEY: case MOD_PARTING_HOWL: case MOD_HUNT_VOLLEY_HUNT:
+                    return { { SPELL_MULTI_SHOT } };
+                case MOD_HUNT_CALL_OF_THE_PACK: return { { SPELL_KILL_COMMAND } };
                 default: break;
             }
         if (rune == RUNE_GUIDING_LIGHT && modifier == MOD_QUICKENED_LIGHT)
@@ -5630,8 +5628,8 @@ namespace
         // The Wild Hunt: its Spectral Beasts (oldest first), and Bestial Wrath's calling.
         std::vector<ObjectGuid> SpectralBeasts;
         uint32 WrathTimer = 0;
-        ObjectGuid HuntChargePrey;                  // Arcane Shot's charge: its target, until (game ms)
-        uint32 HuntChargeUntil = 0, StormHuntAt = 0, StormChargeUntil = 0;
+        std::map<ObjectGuid, uint32> HuntCharges;   // Multi-Shot's charged next bite: its prey, until (game ms)
+        uint32 CallPackAt = 0;                      // Call of the Pack's last (game ms)
 
         bool Debug = false;                         // .runedebug: the newest runes' steps told in chat
 
@@ -11226,10 +11224,37 @@ namespace
         }
     }
 
-    // Kill Command: a beast for 10 sec. In Bestial Wrath it comes back in 5 sec.
+    // The pet's enemy (none: no living pet, or it fights nothing the Hero may attack).
+    Unit* PetEnemy(Player* player)
+    {
+        Pet* pet = player->GetPet();
+        Unit* enemy = pet && pet->IsAlive() ? pet->GetVictim() : nullptr;
+        return Valid(player, enemy) ? enemy : nullptr;
+    }
+
+    // Call of the Pack: Kill Command sends every beast at the pet's enemy, each one's next bite there 30% more (6 sec
+    // apart).
+    void CallOfThePack(Player* player)
+    {
+        State& state = StateOf(player);
+        Unit* enemy = PetEnemy(player);
+        if (!enemy || !HasHuntMarker(player, MOD_HUNT_CALL_OF_THE_PACK) || !Ready(state.CallPackAt,
+            CALL_OF_THE_PACK_EVERY_MS))
+            return;
+        std::vector<Creature*> beasts = LiveBeasts(player);
+        if (beasts.empty())
+            return;
+        state.CallPackAt = Now();
+        for (Creature* beast : beasts)
+            if (beast->IsAIEnabled)
+                beast->AI()->SetGUID(enemy->GetGUID(), 1);
+    }
+
+    // Kill Command: a beast for 10 sec. In Bestial Wrath it comes back in 5 sec. Then Call of the Pack.
     void KillCommand(Player* player)
     {
         Unleash(player, BEAST_MS);
+        CallOfThePack(player);
         if (!InWrath(player))
             return;
         if (player->GetSpellCooldownDelay(SPELL_KILL_COMMAND) > WRATH_KILL_COMMAND_MS)
@@ -11237,60 +11262,33 @@ namespace
                 int32(WRATH_KILL_COMMAND_MS) - int32(player->GetSpellCooldownDelay(SPELL_KILL_COMMAND)));
     }
 
-    // Multi-Shot: a beast at each enemy it hits (3; Scattering Volley all), for 10 sec.
+    // Multi-Shot: on an enemy a beast already hunts, the next bite on it 20% more (Volley Hunt 80%; 6 sec); then a
+    // beast at each enemy it hits (3; Scattering Volley all), for 10 sec.
     void HuntMultiShot(Player* player, Unit* target)
-    {
-        Unleash(player, BEAST_MS, target);
-    }
-
-    // Arcane Shot on a beast's target: its next bite there 20% more (Arcane Hunt 80%; one charge, 6 sec).
-    void HuntArcane(Player* player, Unit* target)
     {
         for (Creature* beast : LiveBeasts(player))
             if (beast->GetTarget() == target->GetGUID())
             {
-                State& state = StateOf(player);
-                state.HuntChargePrey = target->GetGUID();
-                state.HuntChargeUntil = Now() + HUNT_CHARGE_MS;
-                return;
+                StateOf(player).HuntCharges[target->GetGUID()] = Now() + HUNT_CHARGE_MS;
+                break;
             }
+        Unleash(player, BEAST_MS, target);
     }
 
-    // Storm Hunt: Lightning Bolt sends the beasts to its target, their next bite 20% of spell power as Nature (6 sec
-    // apart).
-    void HuntStorm(Player* player, Unit* target)
-    {
-        State& state = StateOf(player);
-        if (!HasHuntMarker(player, MOD_STORM_HUNT) || !Ready(state.StormHuntAt, STORM_HUNT_EVERY_MS))
-            return;
-        std::vector<Creature*> beasts = LiveBeasts(player);
-        if (beasts.empty())
-            return;
-        state.StormHuntAt = Now();
-        state.StormChargeUntil = Now() + STORM_HUNT_EVERY_MS;
-        for (Creature* beast : beasts)
-            if (beast->IsAIEnabled)
-                beast->AI()->SetGUID(target->GetGUID(), 0);
-    }
-
-    // The bite's share more for Arcane Shot's charge on the prey (spent).
+    // The bite's share more for Multi-Shot's charge on the prey (spent).
     float HuntCharge(Player* player, Unit* prey)
     {
         State& state = StateOf(player);
-        if (state.HuntChargePrey != prey->GetGUID() || Now() >= state.HuntChargeUntil)
+        auto charge = state.HuntCharges.find(prey->GetGUID());
+        if (charge == state.HuntCharges.end())
             return 1.0f;
-        state.HuntChargePrey.Clear();
-        return HasHuntMarker(player, MOD_ARCANE_HUNT) ? ARCANE_HUNT : ARCANE_CHARGE;
-    }
-
-    // Storm Hunt's Nature for the next bite (spent), else 0.
-    float HuntStormCharge(Player* player)
-    {
-        State& state = StateOf(player);
-        if (!state.StormChargeUntil || Now() >= state.StormChargeUntil)
-            return 0.0f;
-        state.StormChargeUntil = 0;
-        return RunePower(player, SPELL_SCHOOL_MASK_NATURE, 0) * STORM_HUNT_SP;
+        bool live = Now() < charge->second;
+        state.HuntCharges.erase(charge);
+        for (auto it = state.HuntCharges.begin(); it != state.HuntCharges.end();)
+            it = Now() >= it->second ? state.HuntCharges.erase(it) : std::next(it);
+        if (!live)
+            return 1.0f;
+        return HasHuntMarker(player, MOD_HUNT_VOLLEY_HUNT) ? VOLLEY_HUNT : VOLLEY_CHARGE;
     }
 
     // Bestial Wrath: Kill Command at most 5 sec away; then a beast a second while it lasts (WrathTick).
@@ -18275,15 +18273,13 @@ namespace
     }
 
     // Pistol Shot, Arcane Shot's place, answering the other rune as Arcane Shot would (once a shot): Trueshot's Aim,
-    // the Wild Hunt's charged bite, Elune's Guardian's Command the Hunt, the Wildfire Trapper's Primed Shells.
+    // Elune's Guardian's Command the Hunt, the Wildfire Trapper's Primed Shells.
     void DuelistAsArcaneShot(Player* player, Unit* target)
     {
         if (player->HasAura(SPELL_RUNE_TRUESHOT))
             TrueshotAimShot(player, SPELL_ARCANE_SHOT, false);
         if (!target->IsAlive())
             return;
-        if (player->HasAura(SPELL_RUNE_WILD_HUNT))
-            HuntArcane(player, target);
         if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
             OwlShot(player, target, SPELL_ARCANE_SHOT);
         if (player->HasAura(SPELL_RUNE_WILDFIRE_TRAPPER))
@@ -28797,8 +28793,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         switch (first)
         {
             case SPELL_LIGHTNING_BOLT:
-                if (player->HasAura(SPELL_RUNE_WILD_HUNT))
-                    HuntStorm(player, target);
                 if (convergence)
                     ConvergenceBolt(player, target,
                         target->IsAlive() ? target->HasAura(SPELL_MOONLIGHT, player->GetGUID()) : _moonlit);
@@ -28832,8 +28826,6 @@ class spell_titan_rune_extended_hit : public SpellScript
                     OwlShot(player, target, first);
                 break;
             case SPELL_ARCANE_SHOT:
-                if (player->HasAura(SPELL_RUNE_WILD_HUNT))
-                    HuntArcane(player, target);
                 if (player->HasAura(SPELL_RUNE_ELUNES_GUARDIAN))
                     OwlShot(player, target, first);
                 break;
@@ -31539,18 +31531,19 @@ class spell_titan_rune_kill_command : public SpellScript
 // attack power (raised as the pet is), tearing every other enemy within 5 yards for 90% as much (Alpha Predator 25% more; Pack
 // Ravager: 3 for 80%; Ghostfang: a refreshing bleed of a tenth of each a second). Its prey dead, it hunts on: the
 // Hero's target, else the nearest enemy. As it fades: Final Pounce (a bite at 150%), Frenzied Farewell (4 quick
-// bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Marked Finale or Healing Companion.
+// bites at 40%), Parting Howl (Multi-Shot 1 sec sooner), Return to Master or Spirit Bond.
 struct npc_titan_rune_spectral_beast : public ScriptedAI
 {
     npc_titan_rune_spectral_beast(Creature* creature) : ScriptedAI(creature) { }
 
     // What raises the pet's damage and not the Hero's (Unleashed Fury, Kindred Spirits, Bestial Wrath, the pet's own
-    // talents) raises the beast's bites as well.
+    // talents) raises the beast's bites as well; Spirit Bond (the beasts' own gift to the pet) does not.
     static float PetBonus(Player* hero, Unit* pet)
     {
         float bonus = 1.0f;
         for (AuraEffect const* effect : pet->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
-            if ((effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL) && !hero->HasAura(effect->GetId()))
+            if ((effect->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL) && !hero->HasAura(effect->GetId())
+                && effect->GetId() != SPELL_SPIRIT_BOND)
                 AddPct(bonus, effect->GetAmount());
         return std::max(0.0f, bonus);
     }
@@ -31585,12 +31578,14 @@ struct npc_titan_rune_spectral_beast : public ScriptedAI
         });
     }
 
-    // Its prey (Unleash, Storm Hunt): the first is the one Fixed Prey bites harder.
-    void SetGUID(ObjectGuid const& guid, int32 /*id*/) override
+    // Its prey (Unleash; id 1: Call of the Pack, its next bite there 30% more): the first is the one Fixed Prey
+    // bites harder.
+    void SetGUID(ObjectGuid const& guid, int32 id) override
     {
         if (!_first)
             _first = guid;
         _prey = guid;
+        _called = id == 1 ? guid : ObjectGuid::Empty;
     }
 
     void AttackStart(Unit* /*who*/) override { }
@@ -31650,23 +31645,31 @@ private:
             }
     }
 
-    // A bite of share (a farewell's), and its tear. The marked target 15% more (Marked Alpha 50%), Arcane Shot's
-    // charge, Storm Hunt's Nature and Frostfang on the prey only.
+    // A bite of share (a farewell's), and its tear. The pet's enemy 15% more (Pack Leader 50%), Pack Tactics,
+    // Multi-Shot's charge and Call of the Pack's on the prey only.
     void Bite(Player* hero, Unit* prey, float share, uint32 spellId = SPELL_SPECTRAL_BITE)
     {
         float amount = _bite * share * (HasHuntMarker(hero, MOD_ALPHA_PREDATOR) ? ALPHA_PREDATOR : 1.0f)
             * (HasHuntMarker(hero, MOD_FIXED_PREY) && prey->GetGUID() == _first ? FIXED_PREY : 1.0f);
         float bitten = amount * HuntCharge(hero, prey);
-        if (prey->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID()))
-            bitten *= HasHuntMarker(hero, MOD_MARKED_ALPHA) ? MARKED_ALPHA : HUNT_MARK;
+        if (prey == PetEnemy(hero))
+            bitten *= HasHuntMarker(hero, MOD_HUNT_PACK_LEADER) ? PACK_LEADER : PET_ENEMY_BITE;
+        if (HasHuntMarker(hero, MOD_HUNT_PACK_TACTICS))
+        {
+            float more = 0.0f;
+            for (Creature* beast : LiveBeasts(hero))
+                if (beast != me && beast->GetTarget() == prey->GetGUID())
+                    more += PACK_TACTICS_EACH;
+            bitten *= 1.0f + std::min(more, PACK_TACTICS_MOST);
+        }
+        if (_called && _called == prey->GetGUID())
+        {
+            _called.Clear();
+            bitten *= CALL_OF_THE_PACK;
+        }
         me->SetFacingToObject(prey);
         me->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
         Smite(prey, spellId, bitten);
-        if (float nature = HuntStormCharge(hero); nature > 0.0f)
-            Smite(prey, SPELL_STORM_HUNT, nature);
-        if (HasHuntMarker(hero, MOD_FROSTFANG) && prey->HasAura(SPELL_FROST_FEVER, hero->GetGUID()))
-            Smite(prey, SPELL_FROSTFANG, hero->GetTotalAttackPowerValue(RANGED_ATTACK) * FROSTFANG_RAP
-                * SchoolBonus(hero, SPELL_SCHOOL_MASK_FROST));
         if (HasHuntMarker(hero, MOD_GHOSTFANG))
         {
             int32 tick = std::max<int32>(1, int32(bitten * GHOSTFANG_SHARE));
@@ -31708,34 +31711,28 @@ private:
         }
         Unit* prey = Prey(hero);
         float rap = hero->GetTotalAttackPowerValue(RANGED_ATTACK) * SchoolBonus(hero, SPELL_SCHOOL_MASK_NORMAL);
-        if (HasHuntMarker(hero, MOD_MARKED_FINALE))
+        if (HasHuntMarker(hero, MOD_HUNT_RETURN_TO_MASTER))
         {
-            Unit* marked = prey && prey->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID()) ? prey
-                : hero->GetSelectedUnit();
-            if (!Valid(hero, marked) || !marked->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, hero->GetGUID())
-                || !me->IsWithinDistInMap(marked, BEAST_RANGE))
+            Unit* enemy = PetEnemy(hero);
+            if (!enemy || !me->IsWithinDistInMap(enemy, BEAST_RANGE))
                 return;
-            float pounce = rap * MARKED_FINALE_RAP;
-            me->SetFacingToObject(marked);
-            Smite(marked, SPELL_FINAL_POUNCE, pounce);
-            std::size_t count = 0;
-            for (Unit* enemy : EnemiesAround(hero, marked, RAVAGER_RADIUS))
-                if (enemy != marked && count++ < RAVAGER_TARGETS)
-                    Smite(enemy, SPELL_FINAL_POUNCE, pounce * MARKED_FINALE_SHARE);
+            float pounce = rap * RETURN_TO_MASTER_RAP;
+            me->SetFacingToObject(enemy);
+            Smite(enemy, SPELL_FINAL_POUNCE, pounce);
+            for (Unit* other : EnemiesAround(hero, enemy, RAVAGER_RADIUS))
+                if (other != enemy)
+                    Smite(other, SPELL_FINAL_POUNCE, pounce * RETURN_TO_MASTER_SHARE);
             return;
         }
-        if (HasHuntMarker(hero, MOD_HEALING_COMPANION))
+        if (HasHuntMarker(hero, MOD_HUNT_SPIRIT_BOND))
         {
             Pet* pet = hero->GetPet();
-            if (!pet || !pet->IsAlive() || !pet->GetAuraOfRankedSpell(SPELL_MEND_PET, hero->GetGUID()))
+            if (!pet || !pet->IsAlive())
                 return;
-            int32 heal = std::max<int32>(1, int32(pet->CountPctFromMaxHealth(int32(COMPANION_HEAL_PCT))));
-            hero->CastCustomSpell(pet, SPELL_HEALING_COMPANION, &heal, nullptr, nullptr, true);
-            if (prey)
-            {
-                Smite(prey, SPELL_SPECTRAL_BITE, rap * COMPANION_RAP);
-                Tear(hero, prey, rap * COMPANION_RAP, SPELL_SPECTRAL_BITE);
-            }
+            int32 heal = std::max<int32>(1, int32(pet->CountPctFromMaxHealth(int32(SPIRIT_BOND_HEAL_PCT))));
+            hero->CastCustomSpell(pet, SPELL_SPIRIT_BOND_HEAL, &heal, nullptr, nullptr, true);
+            uint8 stacks = std::min<uint8>(SPIRIT_BOND_STACKS, StacksOf(hero, pet, SPELL_SPIRIT_BOND) + 1);
+            SetStacks(hero, pet, SPELL_SPIRIT_BOND, stacks, SPIRIT_BOND_MS, SPIRIT_BOND_DAMAGE);
             return;
         }
         if (!prey)
@@ -31752,7 +31749,7 @@ private:
                 });
     }
 
-    ObjectGuid _owner, _prey, _first, _chasing;
+    ObjectGuid _owner, _prey, _first, _chasing, _called;
     float _bite = 1.0f;
 };
 

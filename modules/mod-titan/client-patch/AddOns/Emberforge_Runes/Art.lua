@@ -907,18 +907,18 @@ EmberforgeRunesArt = {
                 "Alpha",
                 "Ravage",
                 "Bleed",
-                "Hunter's Mark",
-                "Icy Touch",
+                "Pet's enemy",
+                "Pack",
                 "Fixed",
                 "Long Hunt",
                 "Multi-Shot",
-                "Arcane Shot",
-                "Lightning Bolt",
+                "Multi-Shot",
+                "Kill Command",
                 "Pounce",
                 "Flurry",
                 "Multi-Shot",
-                "Hunter's Mark",
-                "Mend Pet",
+                "Pet's enemy",
+                "Your pet",
             },
             texts = {
                 "Spectral Beasts bite and tear 25% harder.",
@@ -927,31 +927,29 @@ EmberforgeRunesArt = {
                 "Each bite and tear also makes its enemy bleed for 10% of it every " ..
                         "second for 4 sec. A new bleed refreshes the old one rather than " ..
                         "stacking.",
-                "A beast's bite deals 50% more to an enemy with your Hunter's Mark " ..
-                        "instead of 15%.",
-                "Each bite on an enemy with your Frost Fever also deals 2.5% of your " ..
-                        "ranged attack power as Frost damage.",
+                "A beast's bite deals 50% more to your pet's enemy instead of 15%.",
+                "Each other Spectral Beast hunting the same enemy makes a beast bite it " ..
+                        "5% harder, 25% at most.",
                 "Spectral Beasts bite the first enemy they were sent at 20% harder " ..
                         "(they still hunt on when it dies).",
                 "Spectral Beasts hunt for 14 sec instead of 10, and Bestial Wrath's " ..
                         "beasts for 6 sec instead of 4.",
                 "Multi-Shot hits every enemy, sending a beast at each.",
-                "Arcane Shot's stronger next bite deals 80% more instead of 20%.",
-                "Lightning Bolt sends all your beasts to its target, and the next beast " ..
-                        "bite within 6 sec adds 20% of your spell power as Nature damage. Once " ..
-                        "every 6 sec.",
+                "Multi-Shot's stronger next bite deals 80% more instead of 20%.",
+                "Kill Command sends all your beasts to your pet's enemy, and each one's " ..
+                        "next bite there deals 30% more. Once every 6 sec.",
                 "As a Spectral Beast's time runs out, it pounces for 150% of a bite, " ..
                         "tearing nearby enemies too.",
                 "As a Spectral Beast's time runs out, it bites 4 times in a quick " ..
                         "flurry, each 40% of a bite and each tearing too.",
                 "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 " ..
                         "sec.",
-                "As a Spectral Beast's time runs out, it pounces on the enemy with your " ..
-                        "Hunter's Mark for 45% of your ranged attack power, and every other " ..
-                        "enemy within 5 yards of it for half that.",
-                "As a Spectral Beast's time runs out with your Mend Pet on your pet, it " ..
-                        "heals your pet for 15% of its maximum health and bites its prey for " ..
-                        "40% of your ranged attack power, tearing too.",
+                "As a Spectral Beast's time runs out, it pounces on your pet's enemy " ..
+                        "for 45% of your ranged attack power, and every other enemy within 5 " ..
+                        "yards of it for half that.",
+                "As a Spectral Beast's time runs out, it melts into your pet: your pet " ..
+                        "heals 8% of its maximum health and deals 10% more damage for 6 sec, " ..
+                        "stacking up to 3 times.",
             },
             slots = {
                 "Spectral Beast",

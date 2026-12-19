@@ -858,8 +858,8 @@ EmberforgeRunesCatalog = {
       role = "DPS (Hunter, with a pet)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_WildHunt",
-      keywords = "hunter pet beast spectral wolf companion summon kill command multi-shot bleed physical hunter's " ..
-          "mark arcane shot icy touch frost fever lightning bolt mend pet",
+      keywords = "hunter pet beast spectral wolf companion summon kill command multi-shot bestial wrath bleed " ..
+          "physical pack pounce",
       slots = { "Spectral Beast", "The Hunt", "Final Attack" },
       builtFrom = "Your pet",
       spentWith = "Kill Command, Bestial Wrath, Multi-Shot",
@@ -870,8 +870,8 @@ EmberforgeRunesCatalog = {
           "power and tears every other enemy within 5 yards of it for 90% as much. Up to 8 hunt at once; a new " ..
           "one sends the oldest away. When its prey dies, a beast hunts on: your target, else the nearest enemy. " ..
           "Beasts need a living pet. During Bestial Wrath, Kill Command's cooldown drops to 5 sec, and a beast that " ..
-          "hunts for 4 sec joins every second. A beast's bite deals 15% more to an enemy with your Hunter's Mark. " ..
-          "Arcane Shot on a beast's prey makes the next bite on it within 6 sec deal 20% more.",
+          "hunts for 4 sec joins every second. A beast's bite deals 15% more to your pet's enemy. Multi-Shot " ..
+          "hitting a beast's prey makes the next bite on it within 6 sec deal 20% more.",
       loop = "Multi-Shot and Kill Command whenever they are ready; Bestial Wrath to unleash the whole pack.",
       mods = {
         { name = "Alpha Predator",
@@ -882,11 +882,10 @@ EmberforgeRunesCatalog = {
         { name = "Ghostfang",
           text = "Each bite and tear also makes its enemy bleed for 10% of it every second for 4 sec. A new bleed " ..
               "refreshes the old one rather than stacking." },
-        { name = "Marked Alpha",
-          text = "A beast's bite deals 50% more to an enemy with your Hunter's Mark instead of 15%." },
-        { name = "Frostfang",
-          text = "Each bite on an enemy with your Frost Fever also deals 2.5% of your ranged attack power as Frost " ..
-              "damage." },
+        { name = "Pack Leader",
+          text = "A beast's bite deals 50% more to your pet's enemy instead of 15%." },
+        { name = "Pack Tactics",
+          text = "Each other Spectral Beast hunting the same enemy makes a beast bite it 5% harder, 25% at most." },
         { name = "Fixed Prey",
           text = "Spectral Beasts bite the first enemy they were sent at 20% harder (they still hunt on when it " ..
               "dies)." },
@@ -894,11 +893,11 @@ EmberforgeRunesCatalog = {
           text = "Spectral Beasts hunt for 14 sec instead of 10, and Bestial Wrath's beasts for 6 sec instead of 4." },
         { name = "Scattering Volley",
           text = "Multi-Shot hits every enemy, sending a beast at each." },
-        { name = "Arcane Hunt",
-          text = "Arcane Shot's stronger next bite deals 80% more instead of 20%." },
-        { name = "Storm Hunt",
-          text = "Lightning Bolt sends all your beasts to its target, and the next beast bite within 6 sec adds 20% " ..
-              "of your spell power as Nature damage. Once every 6 sec." },
+        { name = "Volley Hunt",
+          text = "Multi-Shot's stronger next bite deals 80% more instead of 20%." },
+        { name = "Call of the Pack",
+          text = "Kill Command sends all your beasts to your pet's enemy, and each one's next bite there deals 30% " ..
+              "more. Once every 6 sec." },
         { name = "Final Pounce",
           text = "As a Spectral Beast's time runs out, it pounces for 150% of a bite, tearing nearby enemies too." },
         { name = "Frenzied Farewell",
@@ -906,12 +905,12 @@ EmberforgeRunesCatalog = {
               "each tearing too." },
         { name = "Parting Howl",
           text = "As a Spectral Beast's time runs out, Multi-Shot's cooldown drops by 1 sec." },
-        { name = "Marked Finale",
-          text = "As a Spectral Beast's time runs out, it pounces on the enemy with your Hunter's Mark for 45% of " ..
-              "your ranged attack power, and every other enemy within 5 yards of it for half that." },
-        { name = "Healing Companion",
-          text = "As a Spectral Beast's time runs out with your Mend Pet on your pet, it heals your pet for 15% of " ..
-              "its maximum health and bites its prey for 40% of your ranged attack power, tearing too." },
+        { name = "Return to Master",
+          text = "As a Spectral Beast's time runs out, it pounces on your pet's enemy for 45% of your ranged attack " ..
+              "power, and every other enemy within 5 yards of it for half that." },
+        { name = "Spirit Bond",
+          text = "As a Spectral Beast's time runs out, it melts into your pet: your pet heals 8% of its maximum " ..
+              "health and deals 10% more damage for 6 sec, stacking up to 3 times." },
       },
       builds = {
         { name = "The Alpha", mods = { "Alpha Predator", "Fixed Prey", "Final Pounce" },
