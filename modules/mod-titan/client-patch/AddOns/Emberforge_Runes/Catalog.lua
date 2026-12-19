@@ -187,7 +187,7 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_EchoingThunder",
       keywords = "warrior protection thunder nature shield avoidance dodge parry block revenge thunder clap ward " ..
-          "thunderfield lightning shield consecration flame shock icy touch frost fever earth shield",
+          "thunderfield strike slow",
       slots = { "Charge", "Release", "Resonance" },
       builtFrom = "Attacks you dodge, parry or block",
       spentWith = "Revenge, Thunder Clap",
@@ -210,23 +210,23 @@ EmberforgeRunesCatalog = {
           text = "A blocked attack adds 22% of the blow to your Thunder instead of 13%." },
         { name = "Rolling Front",
           text = "Thunder Clap first adds 2% of your maximum health to your Thunder, then releases it." },
-        { name = "Stormheart",
-          text = "Each time an enemy's hit uses up one of your Lightning Shield orbs, you gain Thunder equal to 1% " ..
-              "of your maximum health, once every 3 sec." },
-        { name = "Consecrated Storm",
-          text = "While you stand in your own Consecration, attacks you dodge, parry or block add 30% more Thunder." },
+        { name = "Rumbling Heart",
+          text = "Each attack you fail to dodge, parry or block adds 5% of the blow to your Thunder, once every 2 " ..
+              "sec." },
+        { name = "Eye of the Storm",
+          text = "While you stand in your Thunderfield, attacks you dodge, parry or block add 30% more Thunder." },
         { name = "Reverberating Impact",
           text = "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%." },
         { name = "Focused Peal",
           text = "Revenge's Thunder Ward is 15% larger." },
         { name = "Deafening Peal",
           text = "Enemies hit by a Thunder Strike attack 4% slower for 6 sec." },
-        { name = "Flame Echo",
-          text = "A Thunder Strike on an enemy with your Flame Shock also burns it for 40% of the strike's damage " ..
-              "over 6 sec." },
-        { name = "Frost Echo",
-          text = "A Thunder Strike on an enemy with your Frost Fever also deals 25% of your attack power as Frost " ..
-              "damage and slows its movement by 25% for 3 sec." },
+        { name = "Grounding Echo",
+          text = "A Thunder Strike on an enemy standing in your Thunderfield also shocks it for 40% of the strike's " ..
+              "damage as Nature over 6 sec." },
+        { name = "Heavy Peal",
+          text = "A Thunder Strike that releases Thunder worth 10% of your maximum health or more also deals 25% of " ..
+              "your attack power as Nature damage and slows its target's movement by 25% for 3 sec." },
         { name = "Commanding Thunder",
           text = "Revenge's Thunder Strike deals 10% more and causes twice the threat, and its target deals you 3% " ..
               "less damage for 6 sec." },
@@ -236,8 +236,9 @@ EmberforgeRunesCatalog = {
           text = "Enemies with your Thunder Clap's slow on them deal you 4% less physical damage." },
         { name = "Revenge of the Storm",
           text = "Revenge's Thunder Ward is 35% larger. Revenge also gives you 10 Rage, once every 8 sec." },
-        { name = "Tidal Shield",
-          text = "When your Earth Shield heals you, you gain Thunder equal to 8% of the heal, once every 6 sec." },
+        { name = "Resounding Ward",
+          text = "When a Thunder Ward breaks, you gain Thunder equal to 10% of the damage it absorbed, once every 6 " ..
+              "sec." },
       },
       builds = {
         { name = "The Storm Wall", mods = { "Bulwark Thunder", "Reverberating Impact", "Sheltering Reverberation" },

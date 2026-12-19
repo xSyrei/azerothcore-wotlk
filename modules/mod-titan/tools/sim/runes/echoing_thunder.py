@@ -15,10 +15,13 @@ about 650 at 5). The sheet's own avoidance is in both runs and not scored; Storm
 scored as the damage it avoids. Charges are expected values a swing (no dice).
 
 Approximations: Shield Slam's hit without block value (as before); the Thunderfield always under the Hero (Thunder
-Clap every 6 sec, 16 sec field); every enemy within Thunder Clap's reach (5 at most); Rage never short; Lightning Shield
-loses an orb a landed hit at most every 3 sec; Earth Shield (recast as its charges run out) heals the Hero for its
-rank's base and 53.71% of spell power every 4 sec while hit; the options' abilities (Lightning Shield, Consecration,
-Flame Shock, Icy Touch, Earth Shield) cost their global cooldowns, their own effects left out of both runs.
+Clap every 6 sec, 16 sec field); every enemy within Thunder Clap's reach (5 at most); Rage never short.
+
+Own-kit rework: Rumbling Heart (a landed, unblocked hit charges 5% of what it landed, 2 sec apart), Eye of the Storm
+(in the Thunderfield, which is always under the Hero here: 30% more), Grounding Echo (every enemy struck stands in the
+field: 40% of the strike as Nature), Heavy Peal (a release of 10% of maximum health or more: 25% of attack power as
+Nature), Resounding Ward (a ward used up: 10% of it back as Thunder, 6 sec apart; here each ward is taken to break
+when the next release comes, so 10% of the last ward at most once every 6 sec).
 """
 
 import data as D
@@ -123,29 +126,29 @@ REFLEX_STORMSTEP = 0.05                     # Storm Reflexes: 5% each
 SHIELDWALL_BLOCK = 0.0                      # Bulwark Thunder: a block charges 22% of the blow
 SHIELDWALL_BLOW = 0.22                      # (22% of the blow)
 ROLLING_FRONT_PCT = 2.0                     # Rolling Front: Thunder Clap charges 2% of maximum health
-STORMHEART_PCT, STORMHEART_EVERY = 1.0, 3.0         # Stormheart: an orb lost charges 1% of maximum health
-CONSECRATED_MORE = 1.3                      # Consecrated Storm: in your Consecration, 30% more
+RUMBLING_SHARE, RUMBLING_EVERY = 0.05, 2.0         # Rumbling Heart: a landed hit charges 5% of it, 2 sec apart
+EYE_MORE = 1.3                              # Eye of the Storm: in your Thunderfield, 30% more
 REVERB_SHARE, REVERB_TARGETS = 0.5, 8       # Reverberating Impact: Thunder Clap's strike 50% of the released, 8
 FOCUSED_MORE = 1.15                         # Focused Peal: Revenge's release 15% more ward
 DEAFENING_LESS, DEAFENING_SEC = 0.04, 6.0   # Deafening Peal: those a Thunder Strike hits attack 4% slower
-FLAME_ECHO_SHARE = 0.4                      # Flame Echo: their Flame Shock target burns for 40% of the strike
-FROST_ECHO_AP = 0.25                        # Frost Echo: their Frost Fever target: 25% of AP as Frost
+GROUNDING_SHARE = 0.4                       # Grounding Echo: an enemy in the field shocked for 40% of the strike
+HEAVY_PEAL_AP, HEAVY_PEAL_PCT = 0.25, 10.0  # Heavy Peal: a release of 10% of health or more: 25% of AP as Nature
 COMMANDING_MORE = 1.1                       # Commanding Thunder: Revenge's strike twice the threat, 10% more
 COMMANDING_LESS, COMMANDING_SEC = 0.03, 6.0     # ... and the target deals 3% less to the Hero for 6 sec
 SHELTER_MORE = 1.15                         # Sheltering Reverberation: Thunder Ward 15% more
 DEAF_TC_LESS = 0.04                         # Deafening Impact: Thunder Clap's victims deal 4% less physical
 STORM_REVENGE_MORE = 1.35                   # Revenge of the Storm: Revenge's release 25% more, and 10 Rage
-TIDAL_SHARE, TIDAL_EVERY = 0.08, 6.0        # Tidal Shield: Earth Shield's heal on you charges 10% of it, 6 sec apart
+RESOUNDING_SHARE, RESOUNDING_EVERY = 0.1, 6.0   # Resounding Ward: a broken ward gives back 10% of it, 6 sec apart
 
 THUNDER_CLAP, SHIELD_SLAM, REVENGE = D.rank_at(6343), D.rank_at(23922), D.rank_at(6572)
-DEVASTATE, EARTH_SHIELD = D.rank_at(20243), D.rank_at(974)
+DEVASTATE = D.rank_at(20243)
 
 RUNE, NAME, ROLE, PROFILE = 24, 'Echoing Thunder', 'tank', 'dixecups'
 # The redesign's slots (Charge, Release, Resonance): slot * 5 + choice, as the enum ThunderModifier.
 SLOTS = [
-    ['Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Stormheart', 'Consecrated Storm'],
-    ['Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Flame Echo', 'Frost Echo'],
-    ['Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact', 'Revenge of the Storm', 'Tidal Shield'],
+    ['Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Rumbling Heart', 'Eye of the Storm'],
+    ['Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Grounding Echo', 'Heavy Peal'],
+    ['Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact', 'Revenge of the Storm', 'Resounding Ward'],
 ]
 
 
@@ -161,7 +164,7 @@ def simulate(sim, picks):
     ap, sp = sim.p.attack_power, sim.p.spell_power
     n = sim.target.count
     st = sim.state
-    st.update(thunder=0.0, field_until=-1e9, stormheart_at=-1e9, tidal_at=-1e9)
+    st.update(thunder=0.0, field_until=-1e9, rumbling_at=-1e9, resounding_at=-1e9, last_ward=0.0)
     swings = n / SWING                                          # swings a second, the pack's
     physical = tank.rate * tank.hp * PHYSICAL_SHARE             # physical damage landing a second
     blow = (physical / swings + BLOCK * BLOCK_VALUE) / (1.0 - DODGE - PARRY)
@@ -184,12 +187,12 @@ def simulate(sim, picks):
             return
         stepping = st['thunder'] > 0
         avoid = DODGE + PARRY + (2 * step if stepping else 0.0)
-        more = CONSECRATED_MORE if pick(0, 'Consecrated Storm') else 1.0
+        more = EYE_MORE if pick(0, 'Eye of the Storm') and sim.t < st['field_until'] else 1.0
         each = (avoid * blow * CHARGE_AVOID + BLOCK * (blocked * block_part + blow * block_blow)) * target_share
         charge(each * more)
-        if pick(0, 'Stormheart') and sim.t - st['stormheart_at'] >= STORMHEART_EVERY - 1e-9:
-            st['stormheart_at'] = sim.t             # a landed hit takes an orb (their Lightning Shield kept up)
-            charge(tank.hp * STORMHEART_PCT / 100.0)
+        if pick(0, 'Rumbling Heart') and sim.t - st['rumbling_at'] >= RUMBLING_EVERY - 1e-9:
+            st['rumbling_at'] = sim.t               # a landed, unblocked hit: what it landed
+            charge(physical / swings * RUMBLING_SHARE)
 
     if rune:
         sim.every(1.0 / swings, swing_tick, first=0.0)
@@ -206,7 +209,12 @@ def simulate(sim, picks):
         if thunder <= 0:
             return 0.0
         ward = thunder * more * (SHELTER_MORE if pick(2, 'Sheltering Reverberation') else 1.0)
-        tank.shield('Thunder Ward', tank.left('Thunder Ward') + ward * RUNE_SHIELD, WARD_SEC)
+        if pick(2, 'Resounding Ward') and st['last_ward'] > 0 \
+                and sim.t - st['resounding_at'] >= RESOUNDING_EVERY - 1e-9:
+            st['resounding_at'] = sim.t             # the last ward taken as used up by now
+            st['thunder'] = min(hold(), st['last_ward'] * RESOUNDING_SHARE)
+        st['last_ward'] = (tank.left('Thunder Ward') + ward * RUNE_SHIELD)
+        tank.shield('Thunder Ward', st['last_ward'], WARD_SEC)
         return thunder
 
     def strike(sim, thunder, clap):
@@ -225,10 +233,10 @@ def simulate(sim, picks):
             rune_strike(sim, 'Thunder Strike', damage, 'nature')
             if pick(2, 'Commanding Thunder'):
                 tank.reduce('Commanding Thunder', COMMANDING_LESS / n, COMMANDING_SEC)
-        if pick(1, 'Flame Echo'):                   # their Flame Shock target among those struck
-            rune_strike(sim, 'Flame Echo', damage * FLAME_ECHO_SHARE, 'fire')
-        if pick(1, 'Frost Echo'):                   # their Frost Fever target among those struck
-            rune_strike(sim, 'Frost Echo', ap * FROST_ECHO_AP, 'frost')
+        if pick(1, 'Grounding Echo') and sim.t < st['field_until']:    # those struck stand in the field
+            rune_strike(sim, 'Grounding Echo', damage * GROUNDING_SHARE, 'nature', targets=struck)
+        if pick(1, 'Heavy Peal') and thunder >= tank.hp * HEAVY_PEAL_PCT / 100.0:
+            rune_strike(sim, 'Heavy Peal', ap * HEAVY_PEAL_AP, 'nature', targets=struck)
         if pick(1, 'Deafening Peal'):
             tank.reduce('Deafening Peal', DEAFENING_LESS * struck / n, DEAFENING_SEC, 'physical')
 
@@ -257,24 +265,7 @@ def simulate(sim, picks):
     def devastate(sim):
         sim.hit('Devastate', 1.2 * (sim.normalized() + D.effect(DEVASTATE, 2)), 'physical', 'melee')
 
-    def tidal_tick(sim):
-        if pick(2, 'Tidal Shield') and sim.t - st['tidal_at'] >= TIDAL_EVERY - 1e-9:
-            st['tidal_at'] = sim.t
-            charge((D.effect(EARTH_SHIELD, 0) + D.coefficient(EARTH_SHIELD) * sp) * TIDAL_SHARE)
-
-    sim.every(1.0, tidal_tick, first=1.0)
-
     needs = []
-    if pick(2, 'Tidal Shield'):
-        needs.append(('Earth Shield', 60.0))
-    if pick(0, 'Stormheart'):
-        needs.append(('Lightning Shield', 30.0))
-    if pick(0, 'Consecrated Storm'):
-        needs.append(('Consecration', D.cooldown(D.rank_at(26573))))
-    if pick(1, 'Flame Echo'):
-        needs.append(('Flame Shock', D.duration(D.rank_at(8050))))
-    if pick(1, 'Frost Echo'):
-        needs.append(('Icy Touch', 15.0))
 
     def rotation(sim):
         if sim.ready('Thunder Clap'):

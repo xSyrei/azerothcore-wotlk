@@ -239,10 +239,10 @@ namespace
         SPELL_THUNDERFIELD              = 93215,    // the field laid on the ground (its look)
         // 90772 (the field about the Hero), 93216 (Thunder Burst), 93217 (Stormheart's strike) and 93222 (Tidal
         // Shield's absorb) went with the echo.
-        SPELL_FLAME_ECHO                = 93218,    // its tick 93219
-        SPELL_FLAME_ECHO_TICK           = 93219,
-        SPELL_FROST_ECHO                = 93220,
-        SPELL_FROST_ECHO_SLOW           = 93221,
+        SPELL_GROUNDING_ECHO            = 93218,    // its tick 93219 (it was Flame Echo)
+        SPELL_GROUNDING_ECHO_TICK       = 93219,
+        SPELL_HEAVY_PEAL                = 93220,    // it was Frost Echo
+        SPELL_HEAVY_PEAL_SLOW           = 93221,
 
         SPELL_RUNE_WELLSPRING           = 90790,
         SPELL_WELLSPRING_HEAL           = 90792,    // the additional jump
@@ -1418,10 +1418,10 @@ namespace
     // choice.
     enum ThunderModifier : uint8
     {
-        MOD_STORM_REFLEXES, MOD_BULWARK_THUNDER, MOD_ROLLING_FRONT, MOD_STORMHEART, MOD_CONSECRATED_STORM,
-        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DEAFENING_PEAL, MOD_FLAME_ECHO, MOD_FROST_ECHO,
+        MOD_STORM_REFLEXES, MOD_BULWARK_THUNDER, MOD_ROLLING_FRONT, MOD_RUMBLING_HEART, MOD_EYE_OF_THUNDERFIELD,
+        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DEAFENING_PEAL, MOD_GROUNDING_ECHO, MOD_HEAVY_PEAL,
         MOD_COMMANDING_THUNDER, MOD_SHELTERING_REVERBERATION, MOD_DEAFENING_IMPACT, MOD_REVENGE_OF_THE_STORM,
-        MOD_TIDAL_SHIELD,
+        MOD_RESOUNDING_WARD,
     };
 
     // Echoing Thunder's tuning: each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one
@@ -1438,25 +1438,27 @@ namespace
     constexpr std::size_t CLAP_TARGETS = UNCAPPED;
     constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
     // Its options: Storm Reflexes (Stormstep 5% each), Bulwark Thunder (a block 22%), Rolling Front (Thunder Clap
-    // charges 2% of maximum health before it releases), Stormheart (each Lightning Shield orb an enemy's hit takes:
-    // 1% of maximum health, 3 sec apart), Consecrated Storm (in their Consecration: 30% more); Reverberating Impact
-    // (Thunder Clap's strike 50% of the Thunder, up to 8), Focused Peal (Revenge's ward 15% larger), Deafening Peal
-    // (those a strike hits attack 4% slower for 6 sec), Flame Echo (their Flame Shock target: 40% of the strike over
-    // 6 sec), Frost Echo (their Frost Fever target: 25% of attack power as Frost, 25% slower for 3 sec); Commanding
-    // Thunder (Revenge's strike: twice the threat, 10% more, its target 3% less to the Hero for 6 sec), Sheltering
-    // Reverberation (the ward 15% more), Deafening Impact (their Thunder Clap's victims deal them 4% less physical
-    // damage), Revenge of the Storm (Revenge's ward 35% larger and 10 Rage, 8 sec apart), Tidal Shield (their Earth
-    // Shield healing them charges 8% of the heal, 6 sec apart).
+    // charges 2% of maximum health before it releases), Rumbling Heart (an attack that lands, neither dodged,
+    // parried nor blocked: 5% of its blow, 2 sec apart), Eye of the Storm (in their Thunderfield: 30% more);
+    // Reverberating Impact (Thunder Clap's strike 50% of the Thunder, up to 8), Focused Peal (Revenge's ward 15%
+    // larger), Deafening Peal (those a strike hits attack 4% slower for 6 sec), Grounding Echo (an enemy in their
+    // Thunderfield: 40% of the strike as Nature over 6 sec), Heavy Peal (a strike releasing 10% of maximum health or
+    // more: 25% of attack power as Nature, 25% slower for 3 sec); Commanding Thunder (Revenge's strike: twice the
+    // threat, 10% more, its target 3% less to the Hero for 6 sec), Sheltering Reverberation (the ward 15% more),
+    // Deafening Impact (their Thunder Clap's victims deal them 4% less physical damage), Revenge of the Storm
+    // (Revenge's ward 35% larger and 10 Rage, 8 sec apart), Resounding Ward (a Thunder Ward broken: 10% of what it
+    // absorbed back as Thunder, 6 sec apart).
     constexpr int32 REFLEXES_CHANCE = 500;
-    constexpr float BULWARK_BLOCKED = 0.22f, ROLLING_FRONT_PCT = 2.0f, STORMHEART_PCT = 1.0f, CONSECRATED_MORE = 1.3f;
+    constexpr float BULWARK_BLOCKED = 0.22f, ROLLING_FRONT_PCT = 2.0f, RUMBLING_SHARE = 0.05f, EYE_MORE = 1.3f;
     constexpr float REVERBERATING_SHARE = 0.5f, FOCUSED_WARD = 1.15f;
-    constexpr float FLAME_ECHO_SHARE = 0.4f, FROST_ECHO_AP = 0.25f, COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
+    constexpr float GROUNDING_ECHO_SHARE = 0.4f, HEAVY_PEAL_AP = 0.25f, HEAVY_PEAL_PCT = 10.0f;
+    constexpr float COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
     constexpr float COMMANDING_LESS_PCT = 3.0f, SHELTERING_WARD = 1.15f, DEAFENING_IMPACT_LESS_PCT = 4.0f;
-    constexpr float STORM_REVENGE_WARD = 1.35f, TIDAL_SHIELD_SHARE = 0.08f;
+    constexpr float STORM_REVENGE_WARD = 1.35f, RESOUNDING_SHARE = 0.1f;
     constexpr std::size_t REVERBERATING_TARGETS = UNCAPPED;
-    constexpr int32 DEAFENING_PEAL_MS = 6000, FLAME_ECHO_MS = 6000, FROST_ECHO_MS = 3000, COMMANDING_MS = 6000;
+    constexpr int32 DEAFENING_PEAL_MS = 6000, GROUNDING_MS = 6000, HEAVY_PEAL_MS = 3000, COMMANDING_MS = 6000;
     constexpr int32 STORM_REVENGE_RAGE = 100;       // Rage in tenths
-    constexpr uint32 STORMHEART_EVERY_MS = 3000, STORM_REVENGE_EVERY_MS = 8000, TIDAL_SHIELD_EVERY_MS = 6000;
+    constexpr uint32 RUMBLING_EVERY_MS = 2000, STORM_REVENGE_EVERY_MS = 8000, RESOUNDING_EVERY_MS = 6000;
 
     // The Wellspring's modifiers (its Extended Options, a redesign): slot (0 Spring, 1 Current, 2 Undertow) x 5 +
     // choice (the rework: Overflow took Tidal Surge's place).
@@ -4989,11 +4991,6 @@ namespace
         if (rune == RUNE_ECHOING_THUNDER)
             switch (modifier)
             {
-                case MOD_STORMHEART: return { { SPELL_LIGHTNING_SHIELD } };
-                case MOD_CONSECRATED_STORM: return { { SPELL_CONSECRATION } };
-                case MOD_FLAME_ECHO: return { { SPELL_FLAME_SHOCK } };
-                case MOD_FROST_ECHO: return { { SPELL_ICY_TOUCH } };
-                case MOD_TIDAL_SHIELD: return { { SPELL_EARTH_SHIELD } };
                 default: break;
             }
         if (rune == RUNE_WELLSPRING)
@@ -5324,7 +5321,10 @@ namespace
         // Echoing Thunder: the Thunder held, the field laid (where, until), the options' times (game ms).
         float Thunder = 0.0f;
         Position FieldAt;
-        uint32 FieldMap = 0, FieldUntil = 0, StormheartAt = 0, StormRageAt = 0, TidalShieldAt = 0;
+        uint32 FieldMap = 0, FieldUntil = 0, RumblingAt = 0, StormRageAt = 0, ResoundingAt = 0;
+        float RumblingBlow = 0.0f;                  // Rumbling Heart: an attack that landed, unless it was blocked
+        float WardHeld = 0.0f;                      // the Thunder Ward's absorb as it was laid (Resounding Ward)
+        ObjectGuid RumblingBy;
 
 
         // The Wandering Mist.
@@ -6379,16 +6379,6 @@ namespace
             && unit->GetExactDist2d(&state.FieldAt) <= THUNDERFIELD_RADIUS;
     }
 
-    // The Hero stands in their own Consecration (any rank).
-    bool InOwnConsecration(Player* player)
-    {
-        for (uint32 id = SPELL_CONSECRATION; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (DynamicObject* ground = player->GetDynObject(id);
-                ground && player->GetExactDist2d(ground) <= ground->GetRadius())
-                return true;
-        return false;
-    }
-
     // Thunder shown as it is: a stack of Thunder for each 1% of maximum health it holds, and Stormstep while it
     // holds any.
     void ShowThunder(Player* player)
@@ -6440,7 +6430,8 @@ namespace
     }
 
     // An attack the Hero dodged or parried charges 27% of its blow, one they blocked 13% (Bulwark Thunder 22%); an
-    // enemy other than their target's 40% as much; in their Consecration (Consecrated Storm) 30% more.
+    // enemy other than their target's 40% as much; in their Thunderfield (Eye of the Storm) 30% more. A block lets
+    // go of Rumbling Heart's blow (it was blocked).
     // (The charge, given by the caller: ChargeThunder.)
     float ThunderAvoided(Player* player, Unit* attacker, uint32 hitMask, DamageInfo* damage)
     {
@@ -6451,10 +6442,12 @@ namespace
             share = HasThunderMarker(player, MOD_BULWARK_THUNDER) ? BULWARK_BLOCKED : CHARGE_BLOCKED;
         if (share <= 0.0f || !attacker || attacker == player)
             return 0.0f;
+        if (StateOf(player).RumblingBy == attacker->GetGUID())
+            StateOf(player).RumblingBy.Clear();
         if (attacker->GetGUID() != player->GetTarget())
             share *= OTHERS_CHARGE;
-        if (HasThunderMarker(player, MOD_CONSECRATED_STORM) && InOwnConsecration(player))
-            share *= CONSECRATED_MORE;
+        if (HasThunderMarker(player, MOD_EYE_OF_THUNDERFIELD) && InThunderfield(player, player))
+            share *= EYE_MORE;
         return ThunderBlow(player, attacker, damage) * share;
     }
 
@@ -6504,27 +6497,18 @@ namespace
             aura->SetMaxDuration(THUNDER_WARD_MS);
             aura->SetDuration(THUNDER_WARD_MS);
         }
+        if (AuraEffect* laid = player->GetAuraEffect(SPELL_THUNDER_WARD, EFFECT_0, player->GetGUID()))
+            state.WardHeld = float(laid->GetAmount());
         return thunder;
     }
 
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap);
 
     // Revenge releases the Thunder with the strike on its target (Focused Peal: the ward 15% larger; Revenge of the
-    // Storm 35% larger and 10 Rage, 8 sec apart). Earth Shield healing the Hero: Tidal Shield's 8% of it as Thunder
-    // (6 sec apart).
-    void ThunderAbility(Player* player, Unit* target, uint32 firstRank, int32 heal)
+    // Storm 35% larger and 10 Rage, 8 sec apart).
+    void ThunderAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
-        if (firstRank == SPELL_EARTH_SHIELD_HEAL)
-        {
-            if (target == player && heal > 0 && HasThunderMarker(player, MOD_TIDAL_SHIELD)
-                && Ready(state.TidalShieldAt, TIDAL_SHIELD_EVERY_MS))
-            {
-                state.TidalShieldAt = Now();
-                ChargeThunder(player, float(heal) * TIDAL_SHIELD_SHARE);
-            }
-            return;
-        }
         if (firstRank != SPELL_REVENGE)
             return;
         float more = HasThunderMarker(player, MOD_FOCUSED_PEAL) ? FOCUSED_WARD : 1.0f;
@@ -6540,23 +6524,48 @@ namespace
         ThunderStrike(player, target, ReleaseThunder(player, more), false);
     }
 
-    // Each Lightning Shield orb an enemy's hit takes (Stormheart): 1% of maximum health of Thunder, 3 sec apart.
-    void ThunderOrb(Player* player)
+    // Rumbling Heart: an enemy's attack landing on the Hero (direct damage), kept until the procs have run; a block
+    // lets it go (ThunderAvoided), else 5% of its blow charges Thunder, 2 sec apart.
+    void ThunderLanded(Player* player, Unit* attacker, uint32 damage)
+    {
+        if (!HasThunderMarker(player, MOD_RUMBLING_HEART) || !damage || !attacker || attacker == player
+            || !Ready(StateOf(player).RumblingAt, RUMBLING_EVERY_MS))
+            return;
+        State& state = StateOf(player);
+        state.RumblingBy = attacker->GetGUID();
+        state.RumblingBlow = float(damage);
+        ObjectGuid by = attacker->GetGUID();
+        player->m_Events.AddEventAtOffset([player, by]()
+        {
+            State& landed = StateOf(player);
+            if (landed.RumblingBy != by || !Ready(landed.RumblingAt, RUMBLING_EVERY_MS))
+                return;
+            landed.RumblingBy.Clear();
+            landed.RumblingAt = Now();
+            ChargeThunder(player, landed.RumblingBlow * RUMBLING_SHARE);
+        }, 0ms);
+    }
+
+    // Resounding Ward: a Thunder Ward broken (used up) gives back 10% of what it absorbed as Thunder, 6 sec apart.
+    void ThunderWardBroken(Player* player, float absorbed)
     {
         State& state = StateOf(player);
-        if (!HasThunderMarker(player, MOD_STORMHEART) || !Ready(state.StormheartAt, STORMHEART_EVERY_MS))
+        if (!HasThunderMarker(player, MOD_RESOUNDING_WARD) || absorbed <= 0.0f
+            || !Ready(state.ResoundingAt, RESOUNDING_EVERY_MS))
             return;
-        state.StormheartAt = Now();
-        ChargeThunder(player, float(player->GetMaxHealth()) * STORMHEART_PCT / 100.0f);
+        state.ResoundingAt = Now();
+        ChargeThunder(player, absorbed * RESOUNDING_SHARE);
     }
 
     // The release's Thunder Strike, Nature damage: Revenge's on its target, 50% of attack power plus 50% of the
     // Thunder released (Commanding Thunder: twice the threat, 10% more, and the target deals the Hero 3% less for 6
     // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, up to 5, 25% plus 25%
-    // (Reverberating Impact: 50% of the Thunder, up to 8). Deafening Peal, Flame Echo and Frost Echo on those struck.
+    // (Reverberating Impact: 50% of the Thunder, up to 8). Deafening Peal, Grounding Echo and Heavy Peal on those
+    // struck.
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap)
     {
-        ObjectGuid me = player->GetGUID();
+        bool heavy = HasThunderMarker(player, MOD_HEAVY_PEAL)
+            && thunder >= float(player->GetMaxHealth()) * HEAVY_PEAL_PCT / 100.0f;
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
         bool reverberating = clap && HasThunderMarker(player, MOD_REVERBERATING_IMPACT);
         bool commanding = !clap && HasThunderMarker(player, MOD_COMMANDING_THUNDER);
@@ -6597,13 +6606,14 @@ namespace
             }
             if (HasThunderMarker(player, MOD_DEAFENING_PEAL))
                 Lasting(player, enemy, SPELL_DEAFENING_PEAL, DEAFENING_PEAL_MS, nullptr);
-            if (HasThunderMarker(player, MOD_FLAME_ECHO) && enemy->GetAuraOfRankedSpell(SPELL_FLAME_SHOCK, me))
-                AddDot(player, enemy, SPELL_FLAME_ECHO, float(points) * FLAME_ECHO_SHARE, FLAME_ECHO_MS);
-            if (HasThunderMarker(player, MOD_FROST_ECHO) && enemy->HasAura(SPELL_FROST_FEVER, me))
+            if (HasThunderMarker(player, MOD_GROUNDING_ECHO) && InThunderfield(player, enemy))
+                AddDot(player, enemy, SPELL_GROUNDING_ECHO, float(points) * GROUNDING_ECHO_SHARE, GROUNDING_MS);
+            if (heavy)
             {
-                Strike(player, enemy, SPELL_FROST_ECHO, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                    * FROST_ECHO_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
-                Lasting(player, enemy, SPELL_FROST_ECHO_SLOW, FROST_ECHO_MS, nullptr);
+                Strike(player, enemy, SPELL_HEAVY_PEAL, player->GetTotalAttackPowerValue(BASE_ATTACK) * HEAVY_PEAL_AP
+                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
+                if (enemy->IsAlive())
+                    Lasting(player, enemy, SPELL_HEAVY_PEAL_SLOW, HEAVY_PEAL_MS, nullptr);
             }
         }
     }
@@ -7670,7 +7680,7 @@ namespace
             case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
-            case SPELL_FLAME_ECHO: return SPELL_FLAME_ECHO_TICK;
+            case SPELL_GROUNDING_ECHO: return SPELL_GROUNDING_ECHO_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
             case SPELL_RENDING_IMPACT: return SPELL_RENDING_IMPACT_TICK;
@@ -26462,13 +26472,12 @@ class spell_titan_rune_stormbound_conduit : public AuraScript
     }
 };
 
-// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it; Echoing Thunder's Stormheart).
+// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it).
 class spell_titan_rune_lightning_shield : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_lightning_shield);
 
-    // The Stormreaver: the shield keeps the charge its proc took. Echoing Thunder's Stormheart: an orb an enemy's
-    // hit took charges Thunder.
+    // The Stormreaver: the shield keeps the charge its proc took.
     void Keep(ProcEventInfo& /*eventInfo*/)
     {
         Unit* caster = GetCaster();
@@ -26476,8 +26485,6 @@ class spell_titan_rune_lightning_shield : public AuraScript
             return;
         if (caster->HasAura(SPELL_RUNE_STORMREAVER))
             GetAura()->ModCharges(1);
-        if (Player* player = caster->ToPlayer(); player && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-            ThunderOrb(player);
     }
 
     void Register() override
@@ -27688,6 +27695,35 @@ public:
     }
 };
 
+// Echoing Thunder: an enemy's attack landing on the Hero (Rumbling Heart, unless the procs find it blocked), and their
+// Thunder Ward used up (Resounding Ward).
+class titan_runes_thunder_unit : public UnitScript
+{
+public:
+    titan_runes_thunder_unit() : UnitScript("titan_runes_thunder_unit", true, { UNITHOOK_ON_AURA_REMOVE }) { }
+
+    uint32 DealDamage(Unit* attacker, Unit* victim, uint32 damage, DamageEffectType type) override
+    {
+        if (type != DIRECT_DAMAGE || !damage || !attacker || !victim || !victim->IsPlayer())
+            return damage;
+        if (Player* player = victim->ToPlayer(); player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            ThunderLanded(player, attacker, damage);
+        return damage;
+    }
+
+    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode mode) override
+    {
+        if (mode != AURA_REMOVE_BY_ENEMY_SPELL || !unit || !aurApp)
+            return;
+        Aura* aura = aurApp->GetBase();
+        Player* player = unit->ToPlayer();
+        if (!player || aura->GetId() != SPELL_THUNDER_WARD || aura->GetCasterGUID() != player->GetGUID()
+            || !player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
+            return;
+        ThunderWardBroken(player, StateOf(player).WardHeld);
+    }
+};
+
 // Arcane Blast (every rank): Arcane Mind's burn (Overdraw's health instead) and Mind Unbound's echo; Astral
 // Horizon, a charge (Overcharged Blast: 20% more at full charge).
 class spell_titan_rune_arcane_blast : public SpellScript
@@ -28614,10 +28650,9 @@ class spell_titan_rune_extended_hit : public SpellScript
             && (first == SPELL_MANGLE_BEAR || first == SPELL_SWIPE_BEAR || first == TankRunes::SPELL_EARTH_SHOCK
                 || first == SPELL_THUNDER_CLAP || (first == SPELL_EARTH_SHIELD_HEAL && target == player)))
             UrsocAbility(player, target, first);
-        if ((first == SPELL_REVENGE || first == SPELL_EARTH_SHIELD_HEAL)
-            && (first == SPELL_EARTH_SHIELD_HEAL || LegendaryRunes::IsOriginal(GetSpell()))
+        if (first == SPELL_REVENGE && LegendaryRunes::IsOriginal(GetSpell())
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
-            ThunderAbility(player, target, first, int32(_castHeal));
+            ThunderAbility(player, target, first);
         if ((first == SPELL_RIPTIDE || first == SPELL_HEALING_WAVE || first == SPELL_HOLY_SHOCK_HEAL)
             && (first == SPELL_HOLY_SHOCK_HEAL || !GetSpell()->IsTriggered()) && player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTouch(player, target, first);
@@ -31781,6 +31816,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_echoing_thunder);
     RegisterSpellScript(spell_titan_rune_iron_reckoning);
     new titan_runes_taken();
+    new titan_runes_thunder_unit();
     RegisterSpellScript(spell_titan_rune_sinister_strike);
     RegisterSpellScript(spell_titan_rune_pistol_shot);
     RegisterSpellScript(spell_titan_rune_broadside);

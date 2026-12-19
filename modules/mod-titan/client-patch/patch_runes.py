@@ -2081,11 +2081,11 @@ EXTENDED_MODIFIERS = [
                                 'Guided Current'),
                                ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Jade Current',
                                 'Shielded Spring')]),
-    (93200, THUNDER_ICON, [('Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Stormheart',
-                            'Consecrated Storm'),
-                           ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Flame Echo', 'Frost Echo'),
+    (93200, THUNDER_ICON, [('Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Rumbling Heart',
+                            'Eye of the Storm'),
+                           ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Grounding Echo', 'Heavy Peal'),
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
-                            'Revenge of the Storm', 'Tidal Shield')]),
+                            'Revenge of the Storm', 'Resounding Ward')]),
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
@@ -2332,11 +2332,11 @@ SPELLS += [
     # Echoing Thunder.
     ground(93215, 'Thunderfield', 'Spell_Nature_ThunderClap', 'Thunderfield', DURATION_10S),
     # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo.
-    dot(93218, 'Flame Echo', 'Spell_Fire_FlameShock', FIRE, DURATION_6S, 'Fire damage every second.'),
-    strike(93219, 'Flame Echo', 'Spell_Fire_FlameShock', FIRE),
-    strike(93220, 'Frost Echo', 'Spell_DeathKnight_IceTouch', FROST, VISUAL_ICE_LANCE),
-    harmful(93221, 'Frost Echo', 'Spell_DeathKnight_IceTouch', 'Movement speed reduced by 25%.', DURATION_3S,
-            aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
+    dot(93218, 'Grounding Echo', 'Spell_Nature_EarthShock', NATURE, DURATION_6S, 'Nature damage every second.'),
+    strike(93219, 'Grounding Echo', 'Spell_Nature_EarthShock', NATURE),
+    strike(93220, 'Heavy Peal', 'Spell_Nature_ThunderClap', NATURE, VISUAL_THUNDER_HIT),
+    harmful(93221, 'Heavy Peal', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 25%.', DURATION_3S,
+            aura(AURA_MOD_DECREASE_SPEED, -25, 0), NATURE),
     # 93222 (Tidal Shield's absorb) went with the echo: Tidal Shield charges Thunder.
     # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it teaches, below).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
@@ -3718,8 +3718,8 @@ BORROWED_VISUALS = {
     3057: (91175,),  # Mind Blast: Shadow hits
     3077: (90865, 90926, 91178),  # Flash Heal: heals
     3239: (90733, 91308, 91322, 91760, 91764, 91910, 93290),  # Hunter's Mark: marks
-    3444: (91919,),  # Earth Shock: Nature hits
-    3445: (91405, 91421, 91423, 91635, 93218),  # Flame Shock: Fire damage over time
+    3444: (91919, 93218),  # Earth Shock: Nature hits (Grounding Echo's shock)
+    3445: (91405, 91421, 91423, 91635),  # Flame Shock: Fire damage over time
     4599: (91182,),  # Death Wish: damage done
     5119: (91132, 91171, 91177, 93015),  # Hemorrhage: physical hits
     7660: (91321,),  # Stormstrike: Nature marks
@@ -3727,7 +3727,7 @@ BORROWED_VISUALS = {
     8629: (91735, 91739),  # Corruption: Shadow damage over time
     11956: (90735, 91502, 91540),  # Sacred Shield: defences
     # Chains of Ice: Frost marks, slows and damage over time
-    12328: (91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811, 93221),
+    12328: (91226, 91441, 91444, 91447, 91470, 91472, 91474, 91505, 91763, 91810, 91811),
     12994: (93190,),  # Riptide: the Wellspring
     13635: (91172,),  # Arcane hits
 }
