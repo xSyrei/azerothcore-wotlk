@@ -2874,25 +2874,25 @@ EmberforgeRunesArt = {
             abilities = {
                 "Crusader Strike",
                 "Exorcism",
-                "Seal",
+                "Hammer of Wrath",
                 "Divine Storm",
                 "Judgement",
                 "Heavier",
                 "Echo",
-                "Consecration",
+                "Divine Storm",
                 "Exorcism",
                 "Crusader Strike",
                 "Holy",
                 "Below 35%",
                 "Burn",
                 "Haste",
-                "Avenging Wrath",
+                "Hammer of Wrath",
             },
             texts = {
                 "Crusader Strike gives 2 Zeal instead of 1.",
                 "Exorcism gives 2 Zeal instead of 1, and casts 50% faster.",
-                "Every 4th hit of your Seal of Righteousness gives 1 Zeal (the " ..
-                        "Verdict's own seal strikes do not count).",
+                "Hammer of Wrath gives 3 Zeal instead of 1. A Verdict that finishes " ..
+                        "Hammer of Wrath's cooldown also gives you 1 Zeal.",
                 "Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it " ..
                         "hits only one).",
                 "Judgement's cooldown is 8 sec instead of 10: more Verdicts, each with " ..
@@ -2900,8 +2900,9 @@ EmberforgeRunesArt = {
                 "The Verdict deals 25% more.",
                 "1.5 sec after the Verdict, a second hammer falls on the same enemy for " ..
                         "30% of its damage.",
-                "The Verdict deals 30% more to an enemy standing in your Consecration, " ..
-                        "and also hits every other enemy in it for 20% of that damage.",
+                "The Verdict also strikes every other enemy within 8 yards of its " ..
+                        "target for 25% of its damage, 40% if your Divine Storm hit them in the " ..
+                        "last 6 sec.",
                 "The Verdict finishes Exorcism's cooldown and makes your next Exorcism " ..
                         "instant. Exorcism also calls a lesser Verdict at 50% strength for the " ..
                         "Zeal you hold, without spending it.",
@@ -2915,8 +2916,8 @@ EmberforgeRunesArt = {
                         "sec.",
                 "A Verdict that spends 4 or more Zeal gives you 25% attack and casting " ..
                         "speed for 6 sec.",
-                "Each Zeal the Verdict spends takes 4 sec off Avenging Wrath's " ..
-                        "cooldown.",
+                "A Verdict that spends 5 Zeal finishes Hammer of Wrath's cooldown and " ..
+                        "lets you use it on its target whatever its health for 8 sec.",
             },
             slots = {
                 "Zeal",
@@ -2953,7 +2954,7 @@ EmberforgeRunesArt = {
                 "Coil",
                 "Breath",
                 "Whirling Dragon Punch",
-                "Storm, Earth, and Fire",
+                "Jade serpents",
                 "Energy",
                 "Blackout Kick",
                 "Combo points",
@@ -2977,7 +2978,9 @@ EmberforgeRunesArt = {
                         "the target included, for 25% of its damage.",
                 "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next " ..
                         "Whirling Dragon Punch within 10 sec deals 50% more.",
-                "Each Rising Dragon takes 10 sec off Storm, Earth, and Fire's cooldown.",
+                "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, " ..
+                        "and each one that lands looses a jade serpent at its target for 15% of " ..
+                        "your attack power as Nature damage.",
                 "Rising Dragon restores 40 Energy.",
                 "Rising Dragon finishes Blackout Kick's cooldown, and your next 2 " ..
                         "Blackout Kicks within 10 sec deal 100% more.",
@@ -3012,16 +3015,16 @@ EmberforgeRunesArt = {
                 "Party",
                 "Your target",
                 "Holy Shield",
-                "Consecration",
-                "Judgement",
+                "Many enemies",
+                "Avenger's Shield",
                 "Longer",
                 "Your ward",
                 "Party",
-                "Hammer of the Righteous",
+                "Blocks",
                 "Two more",
-                "Hand of Sacrifice",
-                "Divine Protection",
-                "Righteous Defense",
+                "Sworn ally",
+                "Shelter",
+                "Humbled",
                 "Blessing of Sanctuary",
                 "Heal",
             },
@@ -3031,23 +3034,25 @@ EmberforgeRunesArt = {
                 "The Burden gathers 33% of what your target deals you instead of 25%.",
                 "Each attack you block while Holy Shield is up adds 0.5% of your " ..
                         "maximum health to the Burden.",
-                "Each enemy your Consecration damages adds 0.25% of your maximum health " ..
-                        "to the Burden (1% per second at most).",
-                "Your Judgements add 5% of your maximum health to the Burden.",
+                "Every 2 sec, each enemy other than your target that is attacking you " ..
+                        "adds 0.5% of your maximum health to the Burden (2% per tick at most).",
+                "After Avenger's Shield releases the Burden, it starts again with 2% of " ..
+                        "your maximum health for each enemy the shield hit (6% at most).",
                 "Aegis Wards last 22 sec instead of 15 and absorb 5% more.",
                 "Your own Aegis Ward is 7% larger; your party's are half as large.",
                 "Your party's Aegis Wards are twice as large (15% of the Burden each).",
-                "Hammer of the Righteous adds 4.5% of your maximum health to every " ..
-                        "Aegis Ward of yours still holding.",
+                "Each attack you block while Holy Shield is up adds 1% of your maximum " ..
+                        "health to your own Aegis Ward while it holds, at most once every 1 " ..
+                        "sec.",
                 "Avenger's Shield also hits every other enemy near its target, and its " ..
                         "Burden damage is 60% higher.",
-                "Hand of Sacrifice's cooldown is 1 min shorter, and the Burden fills " ..
-                        "50% faster while it lasts.",
-                "Divine Protection's cooldown is 1 min shorter. It gives each party " ..
-                        "member within 30 yards a 12 sec shield worth 15% of your maximum " ..
-                        "health, and the Burden fills three times as fast in it.",
-                "Righteous Defense adds 5% instead of 3%, and your target deals you 6% " ..
-                        "less damage for 6 sec.",
+                "Your Sworn ally's Aegis Ward is three times as large instead of twice, " ..
+                        "and while it holds they take 10% less damage.",
+                "When a party member within 30 yards drops below 35% health, the Oath " ..
+                        "moves 30% of their damage onto you for 6 sec, even without Holy " ..
+                        "Shield. Once every 30 sec for each ally.",
+                "Enemies Avenger's Shield hits deal you 8% less damage for 6 sec, 12% " ..
+                        "if it released a Burden worth 20% of your maximum health or more.",
                 "Damage the Oath moves onto you is 35% lower; the Burden still gathers " ..
                         "the full amount.",
                 "When your own Aegis Ward is used up, you are healed for 9% of your " ..
@@ -3080,9 +3085,9 @@ EmberforgeRunesArt = {
             abilities = {
                 "Crits",
                 "Eight",
-                "Searing Pain",
+                "Fanned",
                 "Immolate",
-                "Curse of Doom",
+                "Roaring",
                 "Stronger",
                 "Splash",
                 "Faster",
@@ -3098,11 +3103,10 @@ EmberforgeRunesArt = {
                 "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 " ..
                         "Cinders instead of 1.",
                 "The Pyre holds up to 8 Cinders instead of 5.",
-                "Searing Pain on the Pyre's enemy adds 2 Cinders.",
+                "Each time the Pyre burns, it has a 20% chance to add a Cinder.",
                 "Each time your Immolate deals its damage over time to the Pyre's " ..
                         "enemy, it adds a Cinder.",
-                "While your Curse of Doom is on the Pyre's enemy, the Pyre's burn deals " ..
-                        "twice as much.",
+                "While the Pyre holds 4 or more Cinders, its burn deals twice as much.",
                 "The collapse deals 35% more to the Pyre's enemy.",
                 "The collapse hits the other enemies for 60% of its damage instead of " ..
                         "30%.",
@@ -3149,45 +3153,47 @@ EmberforgeRunesArt = {
             abilities = {
                 "Stronger",
                 "Heal",
-                "Renew",
-                "Binding Heal",
-                "Prayer of Mending",
+                "Layer",
+                "Share",
+                "Pass",
                 "Half",
                 "Stronger",
                 "Echo",
-                "Prayer of Mending",
-                "Pain Suppression",
+                "Penance",
+                "Last Stand",
                 "Stronger",
                 "Faster",
                 "Heal",
-                "Greater Heal",
-                "Prayer of Healing",
+                "Heart",
+                "Wide",
             },
             texts = {
                 "Every Silver Ward you give absorbs 40% more (still 400% of your spell " ..
                         "power at most).",
                 "A Silver Ward that breaks heals its ally for 30% of what it held.",
-                "Renew also gives its target a Silver Ward of 100% of your spell power.",
-                "Binding Heal gives a Silver Ward of 25% of your spell power to its " ..
-                        "target and to you.",
-                "Each heal of your Prayer of Mending gives that ally a Silver Ward of " ..
-                        "40% of your spell power.",
+                "Power Word: Shield on an ally who still has a Silver Ward gives a Ward " ..
+                        "50% stronger.",
+                "Power Word: Shield also gives a Silver Ward of 30% of your spell power " ..
+                        "to the most injured ally within 15 yards of its target.",
+                "When one of your Silver Wards breaks, the nearest ally within 15 yards " ..
+                        "without a Ward gains one of 40% of your spell power (not from the " ..
+                        "Nova's Wards, and this Ward does not pass on).",
                 "Your Power Word: Shields and Silver Wards also give a Vigil once they " ..
                         "have absorbed half their amount (not the Nova's Wards).",
                 "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% " ..
                         "at 10).",
                 "The Silver Nova's Wards give half a Vigil each when they break.",
-                "The first 3 heals of each Prayer of Mending give you a Vigil each.",
-                "Pain Suppression's cooldown is 2 min 15 sec shorter (45 sec instead of " ..
-                        "3 min).",
+                "Each bolt of your Penance on an ally gives you a Vigil before the Nova " ..
+                        "spends them.",
+                "The Power Word: Shield that fills your Vigils works once every 30 sec " ..
+                        "instead of 60, and on allies below 50% health instead of 35%.",
                 "The Silver Nova's Wards are 30% stronger.",
                 "Penance's cooldown is 4 sec shorter (8 sec instead of 12).",
                 "The Silver Nova also heals each ally it shields for 25% of the Ward it " ..
                         "gives.",
-                "Greater Heal also spends all your Vigils: its target gains a Silver " ..
-                        "Ward of 260% of your spell power for each Vigil (400% at most).",
-                "Prayer of Healing also spends all your Vigils in a Silver Nova 30% " ..
-                        "stronger, on every ally it heals.",
+                "The Silver Nova gives its Penance target a Ward of 100% of your spell " ..
+                        "power for each Vigil instead of 50% (400% at most).",
+                "The Silver Nova reaches the 6 allies nearest its target instead of 4.",
             },
             slots = {
                 "Ward",
@@ -3217,14 +3223,14 @@ EmberforgeRunesArt = {
             abilities = {
                 "Shear",
                 "Immolation Aura",
-                "Sigil of Chains",
-                "Fiery Brand",
-                "Throw Glaive",
+                "Death",
+                "Spirit Bomb",
+                "Demon Spikes",
                 "Fifteen",
                 "Ripened",
                 "Less damage",
-                "Fel Metamorphosis",
-                "Blur",
+                "Full",
+                "Shroud",
                 "Stronger",
                 "Over time",
                 "Spirit Bomb",
@@ -3235,19 +3241,21 @@ EmberforgeRunesArt = {
                 "Each Shear has a 35% chance to shatter a second fragment.",
                 "Immolation Aura's middle burn shatters fragments too: 2 from your " ..
                         "current target and 1 from each other enemy it burns.",
-                "Sigil of Chains' cooldown is 30 sec shorter. As it pulls, your current " ..
-                        "target shatters 3 fragments and each other enemy it pulls shatters 1.",
-                "Fiery Brand's cooldown is 30 sec shorter. Each time you hit the " ..
-                        "branded enemy, it shatters a fragment, at most once every 1 sec.",
-                "Each enemy Throw Glaive hits shatters a fragment.",
+                "An enemy that dies within 3 sec of your Shear or Immolation Aura " ..
+                        "hitting it shatters 2 fragments.",
+                "After Spirit Bomb explodes, each enemy it hit shatters a fragment (3 " ..
+                        "at most).",
+                "Raising Demon Spikes shatters a fragment from each enemy attacking you " ..
+                        "(3 at most) after it consumes its own.",
                 "Up to 15 fragments circle you instead of 10.",
                 "A fragment that has circled you for 4 sec or more heals 30% more when " ..
                         "consumed.",
                 "While 4 or more fragments circle you, you take 5% less damage.",
-                "During Fel Metamorphosis, fragments heal 35% more and each Shear " ..
-                        "shatters one more.",
-                "Blur also consumes every fragment into an absorb shield of 9% of your " ..
-                        "maximum health each, lasting 10 sec.",
+                "While 8 or more fragments circle you, fragments heal 35% more and each " ..
+                        "Shear shatters one more.",
+                "When you drop below 30% health, every fragment you hold is consumed " ..
+                        "into an absorb shield of 9% of your maximum health each, lasting 10 " ..
+                        "sec. Once every 60 sec.",
                 "Fragments consumed by Soul Cleave heal 20% more.",
                 "Each fragment Soul Cleave consumes also heals you for 1.8% of your " ..
                         "maximum health over 6 sec.",
@@ -3287,41 +3295,43 @@ EmberforgeRunesArt = {
                 "Immolation Aura",
                 "Fifteen",
                 "Searing",
-                "Demon Spikes",
-                "Felblade",
+                "Fanned",
+                "Coals",
                 "Wider",
                 "Hotter",
                 "Ruin",
-                "Throw Glaive",
-                "Chaos Nova",
+                "Spread",
+                "Aura",
                 "Shield",
                 "Heal",
                 "Kept",
-                "Soul Barrier",
-                "Fel Metamorphosis",
+                "Wall",
+                "Blazing",
             },
             texts = {
                 "Immolation Aura lasts 3 sec longer.",
                 "You hold up to 13 Embers instead of 10.",
                 "Each Ember you gain burns the enemy that gave it for 6% of your attack " ..
                         "power as Fire damage.",
-                "Raising Demon Spikes adds 3 Embers.",
-                "Felblade adds 2 Embers.",
+                "While Immolation Aura burns, each attack you dodge or parry adds 2 " ..
+                        "Embers instead of 1.",
+                "Your Embers last 30 sec instead of 20, and Immolation Aura's last burn " ..
+                        "adds an Ember for each enemy it burns (3 at most).",
                 "Fiery Brand brands one more enemy for every Ember instead of every 2.",
                 "Your brands burn 50% harder.",
                 "Branded enemies take 10% more damage from you.",
-                "Throw Glaive brands every enemy it hits for 3 sec at your current " ..
-                        "Embers, without spending them.",
-                "Chaos Nova brands every enemy it stuns for 6 sec at your current " ..
-                        "Embers, without spending them.",
+                "Every 3 sec, each of your brands spreads to one unbranded enemy within " ..
+                        "5 yards of its enemy, for 3 sec at the Embers it was spent with.",
+                "Casting Immolation Aura brands every enemy within 8 yards for 4 sec at " ..
+                        "your current Embers, without spending them.",
                 "Fiery Brand also shields you for 6% of your maximum health for each " ..
                         "Ember it spends, for 8 sec.",
                 "Fiery Brand also heals you for 4.5% of your maximum health for each " ..
                         "Ember it spends.",
                 "Fiery Brand keeps 5 of the Embers it spends.",
-                "Soul Barrier absorbs 20% more for each branded enemy within 10 yards " ..
-                        "of you.",
-                "During Fel Metamorphosis, Embers stack up to 20 and each makes you " ..
+                "You take 3% less damage for each branded enemy within 10 yards of you " ..
+                        "(12% at most).",
+                "While Immolation Aura burns, Embers stack up to 15 and each makes you " ..
                         "take 2.5% less damage.",
             },
             slots = {
@@ -3351,8 +3361,8 @@ EmberforgeRunesArt = {
             },
             abilities = {
                 "Fifteen",
-                "Vampiric Touch",
-                "Devouring Plague",
+                "Echo",
+                "Mind Flay",
                 "Mind Sear",
                 "Insidious",
                 "Stronger",
@@ -3369,10 +3379,11 @@ EmberforgeRunesArt = {
             texts = {
                 "Up to 15 Whispers gather on an enemy and it Breaks at 15 instead of " ..
                         "10. Psychic Shatter deals 20% more damage.",
-                "Each tick of your Vampiric Touch adds a Whisper to its target and to " ..
-                        "every enemy within 10 yards of it.",
-                "Each tick of your Devouring Plague adds 2 Whispers to its target and " ..
-                        "deals 25% more damage.",
+                "Each tick of your Shadow Word: Pain also adds a Whisper to one other " ..
+                        "enemy within 10 yards of its target, preferring one without your " ..
+                        "Shadow Word: Pain.",
+                "Each tick of your Mind Flay adds 2 Whispers instead of 1 and deals 15% " ..
+                        "more damage.",
                 "Each Mind Sear tick also hits the enemy you channel it on for half " ..
                         "that tick's damage, and adds a Whisper to it.",
                 "Each Whisper makes its enemy take 4% more of your Shadow damage " ..
@@ -3423,40 +3434,40 @@ EmberforgeRunesArt = {
             },
             abilities = {
                 "Crit",
-                "Circle of Healing",
-                "Rejuvenation",
-                "Prayer of Mending",
-                "Swiftmend",
+                "Surge",
+                "Afterglow",
+                "Feathers",
+                "Ascending",
                 "Wider",
-                "Ancestral Awakening",
-                "Renew",
-                "Rejuvenation",
+                "Grace",
+                "Echo",
+                "Shelter",
                 "Faster",
                 "Stronger",
                 "Crit",
                 "Guardian",
-                "Rejuvenation",
-                "Prayer of Healing",
+                "Lingering",
+                "Cascade",
             },
             texts = {
                 "Your heals have 5% more critical strike chance.",
-                "Circle of Healing heals 20% more, and each of its critical heals gives " ..
-                        "2 Radiance instead of 1.",
-                "Your Rejuvenation's ticks (its heals over time) can be critical, " ..
-                        "bringing Wings of the Light and Guardian's Blessing; each critical " ..
-                        "tick gives half a Radiance.",
-                "Every heal of your Prayer of Mending gives a Radiance, critical or " ..
-                        "not: its first heal and each heal after it jumps.",
-                "Swiftmend is always a critical heal, and gives 2 Radiance instead of " ..
-                        "1.",
+                "Your critical heals on an ally below 50% health give 2 Radiance " ..
+                        "instead of 1.",
+                "Each critical heal also heals its target for 20% of it again over 6 " ..
+                        "sec. These ticks can be critical, and each critical tick gives half a " ..
+                        "Radiance.",
+                "Every 3 allies Wings of the Light heals give you a Radiance.",
+                "Every 8 sec in combat, your next heal is a critical heal and gives 2 " ..
+                        "Radiance instead of 1.",
                 "Wings of the Light comes with every critical heal instead of half of " ..
                         "them, and reaches up to 4 allies instead of 3.",
-                "Guardian's Blessing heals for 10% more of the critical heal for each " ..
-                        "rank of Ancestral Awakening you know (120% instead of 90% at rank 3).",
-                "Guardian's Blessing has a 40% chance to put your Renew on its ally if " ..
-                        "they don't have it.",
-                "Wings of the Light heals allies who have your Rejuvenation for 105% of " ..
-                        "the critical heal instead of 30%.",
+                "Guardian's Blessing heals for 120% of the critical heal instead of " ..
+                        "90%. On an ally below 35% health it also shields them for 30% of it " ..
+                        "for 6 sec.",
+                "Guardian's Blessing also heals its ally for 40% of its heal again over " ..
+                        "6 sec.",
+                "Wings of the Light heals allies below 50% health for 90% of the " ..
+                        "critical heal instead of 30%.",
                 "Divine Presence heals every 3 sec instead of 5, and its heals can be " ..
                         "critical (50% more); every two critical heals give a Radiance.",
                 "Seraphic Flare heals 40% more.",
@@ -3464,10 +3475,10 @@ EmberforgeRunesArt = {
                         "chance plus 50%.",
                 "Each ally Seraphic Flare heals receives 40% more of your healing for " ..
                         "10 sec, and each Flare takes 10 sec off Guardian Seraph's 5 min wait.",
-                "Seraphic Flare puts a 9 sec Rejuvenation on each ally it heals who " ..
-                        "doesn't have yours.",
-                "Prayer of Healing also spends your Radiance as a Seraphic Flare on its " ..
-                        "first target, 25% stronger.",
+                "Each ally Seraphic Flare heals is healed again for 30% of it over 9 " ..
+                        "sec.",
+                "Seraphic Flare gives back 1 Radiance for each ally it heals who is " ..
+                        "below 50% health.",
             },
             slots = {
                 "Radiance",

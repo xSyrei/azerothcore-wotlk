@@ -2,6 +2,136 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-19: Runes keep to their own kits
+
+Every Legendary Rune's options now play on what the rune itself does: its own abilities, its own resource and its
+own payoff. Options that leaned on another class's spells (a Flame Shock on a cat rune, an Icy Touch on a pistol
+rune) are gone or rebuilt. **Every option that changed has its pick cleared, so open `/runes` and choose again.**
+Options that kept their effect keep your pick.
+
+- **Sanctified Paragon** plays on its own aura. Its Judgment, Crusader Strike, Holy Shock and Shield of Righteousness
+  lines are replaced: the turn-on burst fires at most once every 15 sec, and an enemy in the aura 3 sec in a row
+  takes 10% more from it. New: Rekindled Presence, Tithe of the Throng, Radiant Pulse, Paragon's Mercy, Bastion of
+  Faith, Dawnward and Paragon's Aegis (once every 15 sec).
+- **Stormbound Conduit:** Maelstrom Conduit builds charges from your critical strikes, not Maelstrom stacks.
+- **Echoing Thunder:** options on its own Thunder and Thunderfield: Rumbling Heart, Eye of the Thunderfield,
+  Grounding Echo, Heavy Peal, Resounding Ward.
+- **Wellspring:** Bursting Spring, Undying Tide, Brimming Current, Ebb and Flow, Spillway Shield.
+- **Rising Tide** no longer boosts Earth Shield; a surge at 75% Tide or more gives mana. New: Wave Anchor, Swift
+  Tide, Living Tide, Lingering Swell, Spring Tide.
+- **Wandering Mist** spreads Enveloping Mist (15%) instead of Renew. New: Clinging Mist, Rippling Mist, Surging
+  Thread, Deepening Channel, Enveloped Breath.
+- **Crane's Teachings:** 4 Teachings make your gusts 30% stronger (no Thunder Focus Tea needed). Spinning Crane Kick
+  becomes **Crane Spin**, healing injured allies within 8 yards for 40% of your spell power, and gives a Teaching
+  when it hits 3 or more enemies. Chi-Ji is out. New: Patient Lessons, Sharp Lesson, Risen Gust, Crane Wings, Rising
+  Echo, Cocooning Rise, Turning Wheel.
+- **Dawnbound Crusader:** Aegis, Sunfire, Reaffirmation, Lasting Dawn, Searing Vow.
+- **Hollow Congregation:** Dissonance works on any enemy with your damage over time.
+- **Shattered Sun:** Blazing Dawn (the first Fireball of each Dawn is instant) and Howling Dusk (the first Ice Lance
+  of each Dusk splashes 8 yards).
+- **Spectral Blade** runs on combo points, Eviscerate and the phantom only. New: Shadow Twin, Coup de Grace, Second
+  Shadow, Cutthroat Tempo, Blood Price, Lingering Edge; Fatal Opening and Marked for Murder reworked.
+- **Wild Hunt** runs on your pet, Kill Command and Multi-Shot. New: Pack Leader, Pack Tactics, Volley Hunt, Call of
+  the Pack, Return to Master, Spirit Bond.
+- **Arcane Mind** runs on Arcane Blast, Arcane Missiles and Mind Unbound. New: Arcane Ripple, Downward Spiral, Heavy
+  Blast; Last Reserve and Mind Rush reworked.
+- **Splintered Crown:** Blizzard is out; Frostbolt and Ice Lance build and spend Splinters. New: Shard Volley, Frozen
+  Echo, Crystal Burst, Splitting Bolt, Swift Formation; Shatter roots for 2 sec on a Frostbolt critical strike.
+- **Flame Speaker:** the Living Bomb core is gone. New: Searing Brand, Ashen Litany.
+- **Astral Horizon:** Barrage's mana no longer depends on Mind Unbound.
+- **Guiding Light** moves its star with Greater Heal only. New: Desperate Light, Lingering Light, Trail of Light,
+  Steady Passage, Starburst Farewell, Greater Farewell.
+- **Elune's Guardian:** Starfire on Moonlit Prey calls the owl back; Wrath, Moonfire and Hunter's Mark are out. New:
+  Elder Sentinel, Watchful Owl, Gathering Flight, Talons of Night, Twin Moons, Hunted by Moonlight.
+- **Astral Convergence** no longer needs Flame Shock, Lightning Bolt or Frostbolt. New: Starfall Shards, Dawn Chorus,
+  Shared Light, Solar Scorch; its set is now The Wildfire.
+- **Ursoc's Champion** no longer uses Earth Shock, Thunder Clap, Regrowth or Rejuvenation. New: Heavy Paws, Ursine
+  Quake, Bark Mantle, Hibernating Heart, Rooted Stance.
+- **Duelist** drops Icy Touch and other classes' shots; Broadside loads powder and readies Dead Aim. New: Ricochet,
+  Coup de Grace, Fourth Blast, Riposte Draw.
+- **Stormreaver** drops Flame Shock, Lightning Shield and Maelstrom Weapon: Magma Surge resets Lava Lash and
+  Discharge builds from Stormstrike. Static Strikes, Magma Breaker, Hot Hand and Ride the Lightning reworked; new
+  Molten Brand and Thunderhead.
+- **Ember's Wrath** drops Flame Shock, Pyroblast and Icy Touch. New: Kindled Claws, Flashpoint, Smoldering Rake,
+  Searing Rend, Cauterize; Ember Rush gives Energy back.
+- **Whitefang** drops Frost Shock, Flame Shock, Frostbolt and Moonfire. New: Brittle Bones, Winter's Echo, Stalking
+  Chill, Pack Prey, Rime Trail, Feast of Winter, Cold Pursuit; its set is now The Stalker.
+- **Red Communion** drops Corruption, Thorns, Rend, Earth Shield, Death Coil and Holy Shock. New: Crimson Tithe,
+  Blood Chain, Overflowing Veins, Pulse Ward, Bloodburst, Crimson Bulwark.
+- **Primal Worldwarden** drops Blood Strike, Judgement, Consecration, Earth Shield and Death Coil. New: Rippling
+  Commands, Echoing Totem, Heartstone Ward, Worldguard Surge, Totemic Surge, Emberline Ward.
+- **Black Covenant:** the curse bonus is gone; Covenant Lash scars its target (6% less damage to you for 8 sec). New:
+  Void Shell, Ablative Void, Deepening Drain, Hollow Hunger, Void Rebuke, Petitioner's Lash.
+- **Hungering Rift** drops Immolate, Haunt, Shadow Word: Pain, Curse of Agony, Death Coil and Drain Soul; below 25%
+  health the host lashes every 1.5 sec. New: Rending Maw, Starving Maw, Corrupt Anchor, Glutton's Echo.
+- **Howling North:** a marked enemy's death freezes the ground. New: Frozen Ground, Rallying Gust, Deepening Cold.
+- **Trueshot** leaves Exposed Target; an Aimed Shot at 5 Aim charges your next Trueshot with Arcane. New:
+  Overflowing Aim, Marked Weakness, Arcane Arrow, Splintering Arrow.
+- **Coiled Serpent:** an execute-range Chimera bite, Steady Shot at 10 Venom cuts Chimera's cooldown, and Serpent
+  Sting builds faster after a bite. Eight new options.
+- **Scarlet Benediction:** Holy Shock on an enemy places an Echo on an injured ally. New: Echoing Shock, Shielded
+  Echo, Renewing Echo, Vow of the Wounded, Drifting Petals, Crimson Tide.
+- **Evergrove:** Swiftmend sends a stack seeking. New: Tending Roots, Barkwoven, Far Seeking, Seed Drift, Swift
+  Seeding, Blooming Ground, Verdant Surge.
+- **Iron Reckoning:** blocks shorten Shield Block and grow the Shield Slam impact. New: Aftershock, Iron Brand,
+  Retaliation, Shaking Ground, Stored Force, Echoing Slam, Rending Impact, Last Bastion, Wall of Iron.
+- **Crimson Tempo:** Sweeping Rhythm without Sweeping Strikes. New: Rolling Thunder, Accelerando.
+- **Festering Host:** 8 Ghouls frenzy on their own, and a 5-Ghoul feast makes Death Coil a 3-coil volley. New: Grave
+  Feast, Plague Volley, Ghoul Brute.
+- **Returning Glaive:** a critical Chaos Strike adds 2 Charges, and the glaive comes back in full when the anchored
+  enemy dies; Eye Beam and Fel Rush are out. New: Dancing Anchor, Barbed Anchor, Ricochet Recall, Shattering
+  Recall, Whetted Edge, Rebound Throw, Glaive Frenzy.
+- **Condemned:** every other Rend tick carves a Wound; Cruel Strikes come from Mortal Strike and Slam critical
+  strikes. New: Headsman's Due, Bloodsworn Oath, Wrathful Oath.
+- **Final Verdict:** Hammer's Fervor, Storm Verdict and Hammer's Sentence replace the seal, Consecration and Avenging
+  Wrath options; Crusader Strike critical strikes give Zeal.
+- **Rising Dragon:** Dragon's Spirit and Jade Serpent replace the Storm, Earth, and Fire link.
+- **Sworn Aegis:** the Burden runs on your own blocks, Avenger's Shield and Holy Shield. New: Many Hands, Returning
+  Burden, Renewed Aegis, Oathbound, Vow of Shelter, Humbling Aegis.
+- **Ashen Pyre:** Fanned Flames and Roaring Pyre replace the Searing Pain and Doom options.
+- **Silver Aegis:** Penance bolts lay Wards; Power Word: Shield on an ally in danger fills your Vigils once a minute.
+  New: Layered Ward, Shared Ward, Passing Ward, Penitent, Last Vigil, Heart of the Nova, Wide Nova.
+- **Soul Reliquary:** Death Harvest, Rekindled Souls and Thorned Harvest; Full Reliquary and Soul Shroud replace the
+  Metamorphosis and Blur options.
+- **Infernal Bastion:** branded enemies' blows and Immolation Aura stoke Embers. New: Fanned Embers, Smoldering
+  Coals, Spreading Brand, Aura Brand, Brand Wall, Blazing Bastion.
+- **Thousand Whispers:** Echoing Pain and Deep Flay replace the Vampiric Touch and Devouring Plague options.
+- **Seraphic Form:** Radiance comes from the rune's own critical heals. New: Guardian's Grace, Blessed Echo,
+  Sheltering Wings, Lingering Flare, Radiant Cascade.
+- **Spirit Triad:** Storm, Earth, and Fire no longer calls spirits. New: Spirit Tether, Earthen Fists, Dragon's
+  Summons, Crane's Call, Resounding Echo, Triad Renewal.
+- **Magma Heart:** Elemental Mastery is replaced by an opener: 3 sec out of combat fills the Heart to 10. New: Chain
+  Reaction, Kindled Heart.
+- **Infernal Legion:** Chaos Bolt and Metamorphosis no longer call imps. New: Brood Call, Culling Brood, Seared Mark,
+  Fel Frenzy.
+- **Penitent Flame:** Mind Blast and Shadow Word: Pain no longer give Fervor. New: Penitent's Litany, Consuming
+  Flame.
+- **Soul Harvest:** Haunt no longer harvests. New: Twin Afflictions, Soul Siphon, Wailing Harvest, Soul Flood,
+  Corrupting Reap, Soul Trance.
+- **Fel Barrage:** Fel Barrage no longer overcharges glaives. New: Glaive Storm, Splitting Glaive, Gaze Glaives,
+  Overcharged Afterglow.
+- **Spellblade:** your Bound Spell deals 25% more to an enemy you struck in melee in the last 5 sec (was: other
+  spells). Blinkstep becomes Bound Rush.
+- **Venomweaver:** Garrote no longer adds Toxin, and poisons no longer stack with Shaman weapon imbues; the burst
+  bonus needs 5 doses of Deadly Poison. New: Concentrated Dose, Venom Cycle.
+- **Nightmantle:** Shadow Ambush is free only in Stealth or Vanish, and your clones repeat it; Shadowstep is out.
+  New: Gathering Shades, Shade Surge, Shadow Chorus, Executioner's Shade.
+- **Tempest of Steel:** Whirlwind pulls your cyclones to you and they cut at once; Thunder Clap and Bladestorm no
+  longer drive the rune. New: Converging Gale, Storm Lash, Shredding Steel, Tailwind, Steel Squall.
+- **Exorcist:** Consecration burns while you hold 3 Sanctity; Holy Shock and Holy Wrath no longer build it. New:
+  Crowded Hallow, Sacred Soil.
+- **Deathcaller:** Death and Decay leaves the rune. New: Death's Chorus, Rotting Ricochet, Howling Legion.
+- **Thornstorm:** Overgrowth and Rebounding Briars replace Briar Ward and the Typhoon option.
+- **Wildfire Trapper:** Arcane Shot, Serpent Sting and Wing Clip no longer feed the satchel. New: Deep Satchel, Live
+  Fuse, Tripwire, Kindling.
+- **Raptor Pack:** Wing Clip, Counterattack, Explosive Trap and Disengage no longer feed the pack. New: Torn Flesh,
+  Blood Scent, Pack Pounce, Marked Prey, Circling Pack, Bloodlust.
+- **Fel Tempest:** storms come only from Blade Dance and Eye Beam. New: Twin Dance, Storm Chaser, Eye of Chaos,
+  Dancing Winds, Fel Surge.
+- **Plaguefield:** Pestilence, Death Coil, Scourge Strike and Horn of Winter no longer erupt the field. New: Chain
+  Eruption, Lingering Rot, Plague Burst, Shifting Grave.
+- Needs the new client patch.
+
 ## 2026-12-18: Moonkin Form and Furor toned down, Shadowform buffed
 
 - **Moonkin Form** now raises the armor of your cloth and leather only (370%, unchanged). Mail and plate keep their

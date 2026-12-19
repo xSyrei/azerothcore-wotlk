@@ -5352,6 +5352,8 @@ for _spell in TIDE_SPELLS:
 SPELLS += TIDE_SPELLS
 BATCH2_PAINTINGS[94790] = TIDE_ICON
 ICONS += [TIDE_ICON, TIDEWELL_ICON, 'Ability_Shaman_WaterShield']
+# The own-kit pass: Greater Farewell, Ebb and Flow, Crane Spin.
+ICONS += ['Spell_Holy_GreaterHeal', 'Spell_Nature_HealingWaveLesser', 'Ability_Monk_CraneKick']
 
 # ---- The Rune of the Radiant Blade (95470 on; runes.cpp's Radiant Blade section) ----------------------------------
 # Its modifier markers (95471 + slot x 5 + choice), Divine Guidance and its brighter look, the Radiant Echo, Light Sear

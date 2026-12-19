@@ -153,7 +153,6 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_soothing_mist_cast',
     'spell_titan_rune_soothing_mist', 'spell_titan_rune_mist_technique');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(-90300, 'spell_titan_rune_soothing_mist_cast'),
 (-90300, 'spell_titan_rune_soothing_mist'),
 (-90301, 'spell_titan_rune_mist_technique'),
 (-90303, 'spell_titan_rune_mist_technique');
@@ -266,9 +265,6 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_evisce
     'spell_titan_rune_marked_strike', 'spell_titan_rune_kill_command', 'spell_titan_rune_bestial_wrath');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-2098, 'spell_titan_rune_eviscerate'),
-(-1752, 'spell_titan_rune_marked_strike'),
-(-53, 'spell_titan_rune_marked_strike'),
-(-16511, 'spell_titan_rune_marked_strike'),
 (34026, 'spell_titan_rune_kill_command'),
 (19574, 'spell_titan_rune_bestial_wrath');
 
@@ -333,7 +329,6 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_arcane
     'spell_titan_rune_place_star', 'spell_titan_rune_rise_of_the_phoenix');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-30451, 'spell_titan_rune_arcane_blast'),
-(-1449, 'spell_titan_rune_arcane_explosion'),
 (-7268, 'spell_titan_rune_arcane_missile'),
 (-5143, 'spell_titan_rune_arcane_missiles_channel'),
 (-116, 'spell_titan_rune_frostbolt_icicle'),
@@ -473,14 +468,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (12809, 'spell_titan_rune_extended_hit'),
 (-331, 'spell_titan_rune_extended_hit');
 
--- Blizzard's damage (every rank's) with the Splintered Crown: Hailstorm's victims.
+-- Blizzard's damage (every rank's): once the Splintered Crown's Hailstorm, now no rune's (its own-kit rework).
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_blizzard_hit';
-INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(42208, 'spell_titan_rune_blizzard_hit'), (42209, 'spell_titan_rune_blizzard_hit'),
-(42210, 'spell_titan_rune_blizzard_hit'), (42211, 'spell_titan_rune_blizzard_hit'),
-(42212, 'spell_titan_rune_blizzard_hit'), (42213, 'spell_titan_rune_blizzard_hit'),
-(42198, 'spell_titan_rune_blizzard_hit'), (42937, 'spell_titan_rune_blizzard_hit'),
-(42938, 'spell_titan_rune_blizzard_hit');
 
 -- The Extended Options' damage over time: Phoenix Burn, Phantom Wound, Corrupted Blade.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91635, 91735, 91739, 91911)
@@ -1037,8 +1026,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93680, 'spell_titan_rune_dot'),
 (93709, 'spell_titan_rune_dot'),
 (93741, 'spell_titan_rune_dot'),
-(93858, 'spell_titan_rune_dot'),
-(93857, 'spell_titan_monk_sef_echo');
+(93858, 'spell_titan_rune_dot');
 
 -- Their strikes, heals and shields: the script's amounts (shares of the Hero's power and hits), no bonuses of their
 -- own.
@@ -1119,15 +1107,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (6940, 'spell_titan_rune_sworn_oath'),
 (93767, 'spell_titan_rune_aegis_ward'),
 (-31935, 'spell_titan_rune_avengers_shield'),
-(53595, 'spell_titan_rune_sworn_ability'),
-(-53600, 'spell_titan_rune_sworn_ability'),
-(6940, 'spell_titan_rune_sworn_ability'),
-(31789, 'spell_titan_rune_sworn_ability'),
-(91542, 'spell_titan_rune_sworn_ability'),
-(498, 'spell_titan_rune_sworn_ability'),
-(20271, 'spell_titan_rune_sworn_ability'),
-(53408, 'spell_titan_rune_sworn_ability'),
-(53407, 'spell_titan_rune_sworn_ability'),
 (90124, 'spell_titan_rune_soul_reliquary'),
 (90125, 'spell_titan_rune_soul_reliquary'),
 (90127, 'spell_titan_rune_soul_reliquary'),
@@ -1702,9 +1681,6 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_speake
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-2120, 'spell_titan_rune_speaker_word'),
 (-11113, 'spell_titan_rune_speaker_word'),
-(44461, 'spell_titan_rune_speaker_bomb'),
-(55361, 'spell_titan_rune_speaker_bomb'),
-(55362, 'spell_titan_rune_speaker_bomb'),
 (94666, 'spell_titan_rune_inferno_sermon');
 
 -- Dragon Tongue's burn: a rune damage over time.
@@ -1773,3 +1749,32 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (95497, 0, 0, 0, 0, 'Radiant Blade - Mending Echo'),
 (95500, 0, 0, 0, 0, 'Radiant Blade - Scorched Ground'),
 (95501, 0, 0, 0, 0, 'Radiant Blade - Radiant Blade splash');
+
+-- The own-kit rework: the Astral Convergence's Solar Scorch burn (96200) ticks as a rune damage over time.
+DELETE FROM `spell_script_names` WHERE `spell_id` = 96200 AND `ScriptName` = 'spell_titan_rune_dot';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(96200, 'spell_titan_rune_dot');
+
+-- The own-kit rework: its new rune damage, heals and shields take no spell power of their own (the server sizes them).
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (96000, 96001, 96002, 96003, 96004, 96201, 96203, 96206, 96207, 96301,
+    96302, 96303, 96305, 96307, 96401, 96403, 96404, 96405, 96406);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(96000, 0, 0, 0, 0, 'Rising Tide - Lingering Swell'),
+(96001, 0, 0, 0, 0, 'Crane''s Teachings - Crane Spin'),
+(96002, 0, 0, 0, 0, 'Crane''s Teachings - Rising Echo'),
+(96003, 0, 0, 0, 0, 'Crane''s Teachings - Cocooning Rise'),
+(96004, 0, 0, 0, 0, 'Dawnbound Crusader - Sunfire'),
+(96201, 0, 0, 0, 0, 'Astral Convergence - Solar Scorch'),
+(96203, 0, 0, 0, 0, 'Ursoc''s Champion - Hibernating Heart'),
+(96206, 0, 0, 0, 0, 'Stormreaver - Thunderhead'),
+(96207, 0, 0, 0, 0, 'Red Communion - Bloodburst'),
+(96301, 0, 0, 0, 0, 'Scarlet Benediction - Echoing Shock'),
+(96302, 0, 0, 0, 0, 'Scarlet Benediction - Shielded Echo'),
+(96303, 0, 0, 0, 0, 'Evergrove - Blooming Ground'),
+(96305, 0, 0, 0, 0, 'Iron Reckoning - Aftershock'),
+(96307, 0, 0, 0, 0, 'Festering Host - Grave Feast'),
+(96401, 0, 0, 0, 0, 'Rising Dragon - Jade Serpent'),
+(96403, 0, 0, 0, 0, 'Seraphic Form - Afterglow'),
+(96404, 0, 0, 0, 0, 'Seraphic Form - Blessed Echo'),
+(96405, 0, 0, 0, 0, 'Seraphic Form - Lingering Flare'),
+(96406, 0, 0, 0, 0, 'Seraphic Form - Guardian''s Grace');

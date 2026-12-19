@@ -5,8 +5,6 @@
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_soul_harvest', 'spell_titan_rune_fel_barrage',
     'spell_titan_rune_spellblade', 'spell_titan_rune_spellblade_swing');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(-48181, 'spell_titan_rune_soul_harvest'),
-(-686, 'spell_titan_rune_soul_harvest'),
 (90111, 'spell_titan_rune_fel_barrage'),
 (90105, 'spell_titan_rune_fel_barrage'),
 (90106, 'spell_titan_rune_fel_barrage'),
