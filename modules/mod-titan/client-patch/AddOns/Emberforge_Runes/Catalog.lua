@@ -2211,8 +2211,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Warlock, Affliction)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HungeringRift",
-      keywords = "warlock affliction shadow bolt corruption rift lash damage over time drain soul death coil " ..
-          "immolate haunt shadow word pain seed of corruption curse of agony aoe pack",
+      keywords = "warlock affliction shadow bolt corruption rift lash damage over time execute seed of corruption " ..
+          "aoe pack",
       slots = { "Maw", "Anchor", "Appetite" },
       builtFrom = "Shadow Bolt on your Corruption target, Seed of Corruption",
       spentWith = "The Rifts' lashes (automatic)",
@@ -2222,11 +2222,10 @@ EmberforgeRunesCatalog = {
           "sec each Rift lashes: its host takes 25% of your Shadow spell power as Shadow damage, and every other " ..
           "enemy with your Corruption within 8 yards of it takes 30% of that. A lash deals 5% more to an enemy for " ..
           "each of your damage over time effects on it (up to 5, so 25% more). A 6 sec Rift lashes 3 times. Shadow " ..
-          "Bolt on a Rift's host renews the Rift and makes its next lash deal 20% more. Death Coil that hits your " ..
-          "Corruption target opens or renews a Rift there. Seed of Corruption's explosion opens or renews a Rift on " ..
-          "the enemy you seeded, and puts your Corruption on every enemy it hits that lacks it. While you channel " ..
-          "Drain Soul on a Rift's host, that Rift lashes every 1.5 sec. " ..
-          "Opener: after 3 sec out of combat, your first Shadow Bolt or Death Coil of the next pull opens a " ..
+          "Bolt on a Rift's host renews the Rift and makes its next lash deal 20% more. Seed of Corruption's " ..
+          "explosion opens or renews a Rift on the enemy you seeded, and puts your Corruption on every enemy it " ..
+          "hits that lacks it. A Rift whose host is below 25% health lashes every 1.5 sec. " ..
+          "Opener: after 3 sec out of combat, your first Shadow Bolt of the next pull opens a " ..
           "Rift on an enemy without one, even without your Corruption, and it lashes at once. An opener not " ..
           "used in the first 15 sec of the pull is lost.",
       loop = "Corruption and your other damage over time, Shadow Bolt to open a Rift; in a pack, Seed of " ..
@@ -2240,12 +2239,11 @@ EmberforgeRunesCatalog = {
         { name = "Brood Maw",
           text = "Seed of Corruption exploding on an enemy that already hosts your Rift makes that Rift lash at " ..
               "once, as an extra lash; its 2 sec rhythm goes on." },
-        { name = "Hellmaw",
-          text = "Each enemy a lash hits that carries your Immolate also takes 20% of your Fire spell power as Fire " ..
-              "damage." },
-        { name = "Haunted Maw",
-          text = "Lashes deal 60% more to a host carrying your Haunt and make that Haunt last 1 sec longer (up to 4 " ..
-              "sec more for each Haunt)." },
+        { name = "Rending Maw",
+          text = "A lash that crits also strikes the nearest enemy within 8 yards of its host that lacks your " ..
+              "Corruption, for 30% of the host's damage, and puts your Corruption on it." },
+        { name = "Starving Maw",
+          text = "Lashes deal 50% more to a host below 35% health." },
         { name = "Lingering Rift",
           text = "Rifts last 8 sec instead of 6, so each lashes 4 times." },
         { name = "Open Wound",
@@ -2253,8 +2251,9 @@ EmberforgeRunesCatalog = {
               "spot. Each lash in a row deals 15% more than the last (45% more at most)." },
         { name = "Fourth Mouth",
           text = "Up to 4 Rifts can be open at once instead of 3." },
-        { name = "Painful Anchoring",
-          text = "Lashes deal 30% more to enemies carrying your Shadow Word: Pain." },
+        { name = "Corrupt Anchor",
+          text = "Each lash makes your Corruption on every enemy it hits last 1 sec longer (up to 6 sec more for " ..
+              "each Corruption)." },
         { name = "Seeded Ground",
           text = "A new Rift that Seed of Corruption opens lashes at once." },
         { name = "Lingering Torment",
@@ -2265,9 +2264,9 @@ EmberforgeRunesCatalog = {
         { name = "Endless Appetite",
           text = "Each lash makes its Rift last 1 sec longer (up to 4 sec more for each Rift). When the host dies, " ..
               "the Rift moves to another of your Corruption targets within 15 yards." },
-        { name = "Doom Echo",
-          text = "Every third lash of a Rift also deals 60% of your spell power as Shadow damage to each enemy it " ..
-              "hits that carries your Curse of Agony." },
+        { name = "Glutton's Echo",
+          text = "Every third lash of a Rift also deals 40% of your spell power as Shadow damage to each enemy it " ..
+              "hits that carries your Corruption." },
         { name = "Collapsing Rift",
           text = "When a Rift closes because it runs out or a new one replaces it, it collapses for 27% of your " ..
               "spell power on its host and on every Corruption target within 8 yards." },

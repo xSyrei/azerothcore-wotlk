@@ -610,8 +610,8 @@ namespace
         SPELL_LINGERING_TORMENT         = 93318,    // its tick 93319
         SPELL_LINGERING_TORMENT_TICK    = 93319,
         SPELL_LAST_GASP                 = 93320,
-        SPELL_HELLMAW                   = 93321,
-        SPELL_DOOM_ECHO                 = 93322,
+        SPELL_RENDING_MAW               = 93321,    // Hellmaw's strike before
+        SPELL_GLUTTONS_ECHO             = 93322,    // Doom Echo's before
         // 93323: Siphon Conduit's heal, retired by the rework (Seeded Ground in its place)
         SPELL_COLLAPSING_RIFT           = 93324,
         SPELL_SEED_OF_CORRUPTION        = 27243,
@@ -1748,41 +1748,45 @@ namespace
     // The Hungering Rift's modifiers: slot (0 Maw, 1 Anchor, 2 Appetite) x 5 + choice.
     enum RiftModifier : uint8
     {
-        MOD_DEVOURING_MAW, MOD_GAPING_MAW, MOD_BROOD_MAW, MOD_HELLMAW, MOD_HAUNTED_MAW,
-        MOD_LINGERING_RIFT, MOD_RIFT_OPEN_WOUND, MOD_FOURTH_MOUTH, MOD_PAINFUL_ANCHORING, MOD_SEEDED_GROUND,
-        MOD_LINGERING_TORMENT, MOD_LAST_GASP, MOD_ENDLESS_APPETITE, MOD_DOOM_ECHO, MOD_COLLAPSING_RIFT,
+        MOD_DEVOURING_MAW, MOD_GAPING_MAW, MOD_BROOD_MAW, MOD_RENDING_MAW, MOD_STARVING_MAW,
+        MOD_LINGERING_RIFT, MOD_RIFT_OPEN_WOUND, MOD_FOURTH_MOUTH, MOD_CORRUPT_ANCHOR, MOD_SEEDED_GROUND,
+        MOD_LINGERING_TORMENT, MOD_LAST_GASP, MOD_ENDLESS_APPETITE, MOD_GLUTTONS_ECHO, MOD_COLLAPSING_RIFT,
     };
 
     // The Hungering Rift's tuning (its rework, the warlock family's AoE rune): Shadow Bolt (the Hero's own) on
     // their Corruption target opens a Rift on it for 6 sec, 3 open at most, each on its own enemy (a fourth closes
-    // the oldest): a lash every 2 sec (1.5 while they channel Drain Soul there) for 25% of their Shadow spell power on
+    // the oldest): a lash every 2 sec (1.5 while its host is below 25% health) for 25% of their Shadow spell power on
     // the host and 30% of that on every other enemy with their Corruption within 8 yards of it, 5% more for each of
     // their damage over time effects on the enemy struck (5 at most). Shadow Bolt on the host renews it, its next
-    // lash 20% stronger. Death Coil on a Corruption target opens or renews one; Seed of Corruption's detonation
-    // opens one on the seeded enemy and leaves their Corruption on every enemy it strikes that lacks it.
+    // lash 20% stronger. Seed of Corruption's detonation opens one on the seeded enemy and leaves their Corruption
+    // on every enemy it strikes that lacks it.
     constexpr int32 RIFT_MS = 6000, LINGERING_RIFT_MS = 8000;
-    constexpr uint32 LASH_MS = 2000, DRAIN_LASH_MS = 1500;
+    constexpr uint32 LASH_MS = 2000, STARVED_LASH_MS = 1500;
+    constexpr float STARVED_PCT = 25.0f;
     constexpr float LASH_POWER = 0.25f, LASH_PER_DOT = 0.05f, RIFT_REACH = 8.0f, RIFT_PENDING = 1.2f;
     constexpr float OTHERS_SHARE = 0.3f;
     constexpr uint32 LASH_MOST_DOTS = 5;
     constexpr std::size_t MAX_RIFTS = 3, FOURTH_MOUTH = 4;
     // Its options: Devouring Maw (60% more on the host), Gaping Maw (the others at 50%, within 12 yards), Brood Maw
-    // (a Seed detonation on a Rift's host: that Rift lashes at once, keeping its rhythm), Hellmaw (each enemy struck
-    // carrying their Immolate: 20% of spell power as Fire), Haunted Maw (their Haunt host: 60% more, Haunt 1 sec
-    // longer, 4 sec an application); Lingering Rift (8 sec), Open Wound (the Rift stays where it opened, reaching 20
-    // yards; 15% more a lash in a row, 45% at most), Fourth Mouth (4 Rifts), Painful Anchoring (30% more on their
-    // Shadow Word: Pain), Seeded Ground (a Rift a Seed opens lashes at once); Lingering Torment (half a lash again
+    // (a Seed detonation on a Rift's host: that Rift lashes at once, keeping its rhythm), Rending Maw (a lash that
+    // crits on its host, the Hero's Shadow spell crit chance: 30% of it on the nearest enemy within 8 yards lacking
+    // their Corruption, which it leaves there), Starving Maw (50% more on a host below 35% health); Lingering Rift
+    // (8 sec), Open Wound (the Rift stays where it opened, reaching 20 yards; 15% more a lash in a row, 45% at most),
+    // Fourth Mouth (4 Rifts), Corrupt Anchor (their Corruption on each enemy struck 1 sec longer, 6 sec more at
+    // most), Seeded Ground (a Rift a Seed opens lashes at once); Lingering Torment (half a lash again
     // over 6 sec on each enemy struck), Last Gasp (every third lash 27% to up to 5 about the host; its death first,
     // half), Endless Appetite (the Rift 1 sec longer a lash, 4 sec a Rift; the host's death moves it to a Corruption
-    // target within 15 yards), Doom Echo (every third lash, 60% of spell power on each enemy struck with their Curse
-    // of Agony), Collapsing Rift (run out or replaced, 27% on the host and every Corruption target within 8 yards).
-    constexpr float DEVOURING_MAW = 1.6f, GAPING_SHARE = 0.5f, GAPING_REACH = 12.0f, HELLMAW_POWER = 0.2f;
-    constexpr float HAUNTED_MAW = 1.6f, OPEN_WOUND_REACH = 20.0f, OPEN_WOUND_STEP = 0.15f, OPEN_WOUND_MOST = 0.45f;
-    constexpr float PAINFUL = 1.3f, TORMENT_SHARE = 0.5f, RIFT_COLLAPSE_POWER = 0.27f;
-    constexpr float LAST_GASP_POWER = 0.27f, LAST_GASP_DEATH = 0.5f, LAST_GASP_RADIUS = 8.0f, DOOM_ECHO_POWER = 0.6f;
+    // target within 15 yards), Glutton's Echo (every third lash, 40% of spell power on each enemy struck with their
+    // Corruption), Collapsing Rift (run out or replaced, 27% on the host and every Corruption target within 8 yards).
+    constexpr float DEVOURING_MAW = 1.6f, GAPING_SHARE = 0.5f, GAPING_REACH = 12.0f, RENDING_MAW_SHARE = 0.3f;
+    constexpr float STARVING_MAW = 1.5f, STARVING_PCT = 35.0f;
+    constexpr float OPEN_WOUND_REACH = 20.0f, OPEN_WOUND_STEP = 0.15f, OPEN_WOUND_MOST = 0.45f;
+    constexpr float TORMENT_SHARE = 0.5f, RIFT_COLLAPSE_POWER = 0.27f;
+    constexpr float LAST_GASP_POWER = 0.27f, LAST_GASP_DEATH = 0.5f, LAST_GASP_RADIUS = 8.0f, GLUTTON_POWER = 0.4f;
     constexpr float APPETITE_REACH = 15.0f;
     constexpr std::size_t LAST_GASP_TARGETS = UNCAPPED;
-    constexpr int32 HAUNTED_MAW_MS = 1000, HAUNTED_MAW_MOST_MS = 4000, APPETITE_MS = 1000, APPETITE_MOST_MS = 4000;
+    constexpr int32 CORRUPT_ANCHOR_MS = 1000, CORRUPT_ANCHOR_MOST_MS = 6000;
+    constexpr int32 APPETITE_MS = 1000, APPETITE_MOST_MS = 4000;
     constexpr int32 TORMENT_MS = 6000;
 
     // Howling North's modifiers: slot (0 Gale, 1 Wind, 2 Winter) x 5 + choice.
@@ -4600,11 +4604,7 @@ namespace
         if (rune == RUNE_HUNGERING_RIFT)
             switch (modifier)
             {
-                case MOD_HELLMAW: return { { SPELL_IMMOLATE } };
-                case MOD_HAUNTED_MAW: return { { SPELL_HAUNT } };
-                case MOD_PAINFUL_ANCHORING: return { { SPELL_SHADOW_WORD_PAIN } };
                 case MOD_BROOD_MAW: case MOD_SEEDED_GROUND: return { { SPELL_SEED_OF_CORRUPTION } };
-                case MOD_DOOM_ECHO: return { { SPELL_CURSE_OF_AGONY } };
                 default: break;
             }
         if (rune == RUNE_HOWLING_NORTH)
@@ -8719,6 +8719,8 @@ namespace
     uint32 KnownRank(Player* player, uint32 firstRank);
     TempSummon* SummonFlier(Player* player, uint32 entry, Position const& at, uint32 ms, uint32 form);
     void Dismiss(Player* player, ObjectGuid guid);
+    void SeedCorruption(Player* player, Unit* enemy);
+    float SchoolCrit(Player* player, SpellSchools school);
 
     bool HasRiftMarker(Unit* unit, uint8 modifier)
     {
@@ -8858,11 +8860,12 @@ namespace
 
     // One lash of the Rift: its host, and every other enemy with the Hero's Corruption within 8 yards of it for 30%
     // (Gaping Maw: 50%, 12 yards), each 5% more for each of the Hero's damage over time effects on it; Shadow Bolt's
-    // pending 20% more. On the host: Devouring Maw, Haunted Maw (60% more each, Haunt there 1 sec longer); on each
-    // enemy struck: Painful Anchoring (30% more on their Shadow Word: Pain), Hellmaw (20% of spell power as Fire on
-    // their Immolate), Lingering Torment (half of it again over 6 sec), and every third lash Doom Echo (60% of spell
-    // power on their Curse of Agony). Open Wound: 15% more a lash in a row (45% at most); Endless Appetite: the Rift
-    // 1 sec longer (4 sec a Rift); Last Gasp: every third lash erupts about the host.
+    // pending 20% more. On the host: Devouring Maw (60% more), Starving Maw (50% more below 35% health), Rending Maw
+    // (a crit: 30% of it on the nearest enemy within 8 yards without their Corruption, Corruption left there); on
+    // each enemy struck: Corrupt Anchor (their Corruption 1 sec longer, 6 sec more at most), Lingering Torment (half
+    // of it again over 6 sec), and every third lash Glutton's Echo (40% of spell power on their Corruption targets).
+    // Open Wound: 15% more a lash in a row (45% at most); Endless Appetite: the Rift 1 sec longer (4 sec a Rift);
+    // Last Gasp: every third lash erupts about the host.
     void Lash(Player* player, State::RiftState& rift, Unit* host)
     {
         ObjectGuid me = player->GetGUID();
@@ -8876,13 +8879,6 @@ namespace
         if (HasRiftMarker(player, MOD_RIFT_OPEN_WOUND))
             base *= 1.0f + std::min(OPEN_WOUND_MOST, OPEN_WOUND_STEP * float(rift.InRow++));
         bool third = ++rift.Lashes % 3 == 0;
-        bool haunted = false;
-        if (HasRiftMarker(player, MOD_HAUNTED_MAW))
-            if (Aura* haunt = host->GetAuraOfRankedSpell(SPELL_HAUNT, me))
-            {
-                haunted = true;
-                ExtendAura(haunt, HAUNTED_MAW_MS, HAUNTED_MAW_MOST_MS);
-            }
         if (HasRiftMarker(player, MOD_ENDLESS_APPETITE) && rift.Grown < uint32(APPETITE_MOST_MS))
         {
             uint32 more = std::min<uint32>(APPETITE_MS, APPETITE_MOST_MS - rift.Grown);
@@ -8900,7 +8896,7 @@ namespace
         for (Unit* enemy : EnemiesAround(player, host, gaping ? GAPING_REACH : RIFT_REACH))
             if (enemy != host && OwnCorruption(player, enemy))
                 struck.push_back(enemy);
-        float fire = RunePower(player, SPELL_SCHOOL_MASK_FIRE, 0) * HELLMAW_POWER;
+        float rent = 0.0f;
         for (Unit* enemy : struck)
         {
             if (!enemy->IsAlive())
@@ -8909,26 +8905,40 @@ namespace
             float lash = base * (1.0f + LASH_PER_DOT * float(OwnDots(player, enemy))) * (onHost ? 1.0f : share);
             if (onHost && HasRiftMarker(player, MOD_DEVOURING_MAW))
                 lash *= DEVOURING_MAW;
-            if (onHost && haunted)
-                lash *= HAUNTED_MAW;
-            if (HasRiftMarker(player, MOD_PAINFUL_ANCHORING) && enemy->GetAuraOfRankedSpell(SPELL_SHADOW_WORD_PAIN, me))
-                lash *= PAINFUL;
-            bool immolated = HasRiftMarker(player, MOD_HELLMAW) && enemy->GetAuraOfRankedSpell(SPELL_IMMOLATE, me);
-            bool agony = third && HasRiftMarker(player, MOD_DOOM_ECHO)
-                && enemy->GetAuraOfRankedSpell(SPELL_CURSE_OF_AGONY, me);
+            if (onHost && HasRiftMarker(player, MOD_STARVING_MAW) && host->HealthBelowPct(STARVING_PCT))
+                lash *= STARVING_MAW;
+            if (onHost && HasRiftMarker(player, MOD_RENDING_MAW)
+                && roll_chance_f(SchoolCrit(player, SPELL_SCHOOL_SHADOW)))
+                rent = lash * RENDING_MAW_SHARE;
+            Aura* corruption = enemy->GetAuraOfRankedSpell(SPELL_CORRUPTION, me);
+            bool echo = third && corruption && HasRiftMarker(player, MOD_GLUTTONS_ECHO);
+            if (corruption && HasRiftMarker(player, MOD_CORRUPT_ANCHOR))
+                ExtendAura(corruption, CORRUPT_ANCHOR_MS, CORRUPT_ANCHOR_MOST_MS);
             Strike(player, enemy, SPELL_RIFT_LASH, lash);
-            if (immolated && enemy->IsAlive())
-                Strike(player, enemy, SPELL_HELLMAW, fire);
             if (HasRiftMarker(player, MOD_LINGERING_TORMENT) && enemy->IsAlive())
                 AddDot(player, enemy, SPELL_LINGERING_TORMENT, lash * TORMENT_SHARE, TORMENT_MS);
-            if (agony && enemy->IsAlive())
-                Strike(player, enemy, SPELL_DOOM_ECHO, power * DOOM_ECHO_POWER);
+            if (echo && enemy->IsAlive())
+                Strike(player, enemy, SPELL_GLUTTONS_ECHO, power * GLUTTON_POWER);
+        }
+        // Rending Maw: the nearest enemy within 8 yards of the host without the Hero's Corruption.
+        if (rent > 0.0f && host->IsInWorld())
+        {
+            Unit* nearest = nullptr;
+            for (Unit* enemy : EnemiesAround(player, host, RIFT_REACH))
+                if (enemy != host && enemy->IsAlive() && !OwnCorruption(player, enemy)
+                    && (!nearest || host->GetExactDist(enemy) < host->GetExactDist(nearest)))
+                    nearest = enemy;
+            if (nearest)
+            {
+                Strike(player, nearest, SPELL_RENDING_MAW, rent);
+                SeedCorruption(player, nearest);
+            }
         }
         if (third && HasRiftMarker(player, MOD_LAST_GASP))
             RiftEruption(player, host, 1.0f);
     }
 
-    // Each Rift's lashes, timed from its opening (2 sec apart, 1.5 in Drain Soul on its host): a lash falling on
+    // Each Rift's lashes, timed from its opening (2 sec apart, 1.5 on a host below 25% health): a lash falling on
     // its last moment still lands, so a 6 sec Rift lashes 3 times; run out, it collapses (Collapsing Rift). Its
     // host's death: Last Gasp's half eruption, Endless Appetite's move to a Corruption target within 15 yards.
     void RiftTick(Player* player, uint32 /*diff*/)
@@ -8968,10 +8978,8 @@ namespace
             State::RiftState& rift = state.Rifts[i];
             bool reach = !HasRiftMarker(player, MOD_RIFT_OPEN_WOUND)
                 || host->GetExactDist2d(&rift.At) <= OPEN_WOUND_REACH;
-            Spell* channel = player->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-            bool draining = channel && channel->m_spellInfo->GetFirstRankSpell()->Id == SPELL_DRAIN_SOUL
-                && player->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT) == host->GetGUID();
-            uint32 every = draining ? DRAIN_LASH_MS : LASH_MS, now = std::min(Now(), rift.Until);
+            uint32 every = host->HealthBelowPct(STARVED_PCT) ? STARVED_LASH_MS : LASH_MS;
+            uint32 now = std::min(Now(), rift.Until);
             if (now - rift.LashAt >= every)
             {
                 // On its time (a late update does not push the next one back), never more than one behind.
@@ -8990,16 +8998,14 @@ namespace
         }
     }
 
-    // Shadow Bolt and Death Coil (the Hero's own) with the Hungering Rift: on their Corruption target, a Rift opened
-    // or renewed; Shadow Bolt on a Rift's host makes its next lash 20% stronger.
+    // Shadow Bolt (the Hero's own) with the Hungering Rift: on their Corruption target, a Rift opened or renewed; on
+    // a Rift's host, its next lash 20% stronger.
     void RiftHit(Player* player, Unit* target, uint32 firstRank)
     {
-        bool deathCoil = firstRank == SPELL_DEATH_COIL_DK || firstRank == SPELL_DEATH_COIL_WARLOCK;
-        if (firstRank != SPELL_SHADOW_BOLT && !deathCoil)
+        if (firstRank != SPELL_SHADOW_BOLT)
             return;
-        if (firstRank == SPELL_SHADOW_BOLT)
-            if (State::RiftState* rift = RiftOn(player, target))
-                rift->Pending = true;
+        if (State::RiftState* rift = RiftOn(player, target))
+            rift->Pending = true;
         bool opener = !RiftOn(player, target) && TakeOpener(player, OPENER_RIFT);
         if (!opener && !OwnCorruption(player, target))
             return;

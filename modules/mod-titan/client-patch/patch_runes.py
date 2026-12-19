@@ -2097,9 +2097,9 @@ EXTENDED_MODIFIERS = [
     (93250, SUN_ICON, [('Kindling Dawn', 'Blazing Dawn', 'Wildfire Dawn', 'Warm Dawn', 'Midsummer'),
                        ('Deep Dusk', 'Howling Dusk', 'Shattering Dusk', 'Twilight Ward', 'Midwinter'),
                        ('Long Eclipse', 'Burning Ice', 'Total Eclipse', 'Orbiting Shards', 'Frostfire Eclipse')]),
-    (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Hellmaw', 'Haunted Maw'),
-                        ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
-                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
+    (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Rending Maw', 'Starving Maw'),
+                        ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Corrupt Anchor', 'Seeded Ground'),
+                        ('Lingering Torment', 'Last Gasp', 'Endless Appetite', "Glutton's Echo", 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
                          ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
@@ -2422,8 +2422,8 @@ SPELLS += [
     dot(93318, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(93319, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW),
     strike(93320, 'Last Gasp', 'Spell_Shadow_AbominationExplosion', SHADOW),
-    strike(93321, 'Hellmaw', 'Spell_Fire_Immolation', FIRE),
-    strike(93322, 'Doom Echo', 'Spell_Shadow_ShadowWordPain', SHADOW),
+    strike(93321, 'Rending Maw', RIFT_ICON, SHADOW),
+    strike(93322, "Glutton's Echo", 'Spell_Shadow_ShadowWordPain', SHADOW),
     # 93323: Siphon Conduit's heal, retired by the rework.
     strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
     # Howling North.
@@ -3768,8 +3768,8 @@ BORROWED_VISUALS.update({
     11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
-                      (12328, (93346, 93351)), (143, (93321,)), (3179, (93381,)),
+for _visual, _ids in ((3057, (93317, 93320, 93321, 93322, 93324)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
+                      (12328, (93346, 93351)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):
