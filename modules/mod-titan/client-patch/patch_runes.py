@@ -2096,7 +2096,7 @@ EXTENDED_MODIFIERS = [
                         ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Painful Anchoring', 'Seeded Ground'),
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', 'Doom Echo', 'Collapsing Rift')]),
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
-                         ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Horn of the North', 'Decaying Ice'),
+                         ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
                          ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Arcane Infusion'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Venom Arrow', 'Full Quiver'),
@@ -2417,7 +2417,7 @@ SPELLS += [
     harmful(93346, 'Frozen Ground', 'Spell_Frost_ChillingBlast', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
     strike(93347, 'Rime Shards', 'Spell_Frost_IceShard', FROST),
-    strike(93348, 'Horn of the North', 'Inv_Misc_Horn_02', FROST),
+    # 93348: Horn of the North's gust, retired by the own-kit rework.
     strike(93349, 'Howling Storm', 'Spell_Frost_IceStorm', FROST),
     strike(93350, 'Northwind Gale', 'Spell_Frost_ArcticWinds', FROST),
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
@@ -2429,6 +2429,8 @@ SPELLS += [
          'The Northwind gale howls 8% harder for each stack. Obliterate on a marked enemy spends them all on the '
          'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     strike(93355, 'Shattering Sentence', 'Spell_Frost_FrostShock', FROST),
+    family_mod(96300, 'Rallying Gust', 'Spell_Frost_ArcticWinds', 'Your next Frost Strike costs no runic power.',
+               DURATION_10S, 15, (0, 0x4, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),  # the Death Knight's
     # Trueshot.
     buff(93360, 'Rune of Trueshot', TRUESHOT_ICON,
          'Steady Shot and Arcane Shot build Aim, which empowers your next Aimed Shot. Arcane Shot loads 3 arrows, a '
@@ -3743,7 +3745,7 @@ BORROWED_VISUALS.update({
     11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347, 93348)), (8629, (93318,)),
+for _visual, _ids in ((3057, (93317, 93320, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
                       (12328, (93346, 93351)), (143, (93321,)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),

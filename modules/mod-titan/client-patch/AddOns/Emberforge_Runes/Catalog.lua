@@ -2293,8 +2293,8 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Death Knight, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_HowlingNorth",
-      keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch chains of " ..
-          "ice horn of winter death and decay death strike frost fever",
+      keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch frozen " ..
+          "ground frost fever",
       slots = { "Gale", "Wind", "Sentence" },
       builtFrom = "Howling Blast (Northwind, Gale Force), Frost Strike and Icy Touch (Gale Force)",
       spentWith = "Obliterate on a marked enemy (every stack)",
@@ -2305,10 +2305,9 @@ EmberforgeRunesCatalog = {
           "for each stack of Gale Force. Frost Strike on a marked enemy gives 2 stacks and deals 20% of your " ..
           "attack power as Frost damage; Icy Touch on a marked enemy gives 2. Obliterate on a marked enemy passes " ..
           "the sentence: it spends all your Gale Force on the Howling Storm, 40% of your attack power as Frost " ..
-          "damage for each stack (200% at 5) to every marked enemy. Chains of Ice on a marked enemy freezes the " ..
-          "ground under it for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 10% " ..
-          "of your attack power or spell power, whichever is higher, as Frost damage. The gale and the storm grow " ..
-          "with your Frost damage bonuses.",
+          "damage for each stack (200% at 5) to every marked enemy. When a marked enemy dies, the ground where it " ..
+          "fell freezes for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 10% " ..
+          "of your attack power as Frost damage. The gale and the storm grow with your Frost damage bonuses.",
       loop = "Howling Blast to mark the pack, Frost Strike to build Gale Force, Obliterate to spend it all on the " ..
           "storm.",
       mods = {
@@ -2327,14 +2326,16 @@ EmberforgeRunesCatalog = {
         { name = "Sharpened Wind",
           text = "Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2." },
         { name = "Frozen Ground",
-          text = "The frozen ground from Chains of Ice deals 50% more damage and slows its enemies by 25%." },
+          text = "The frozen ground a fallen marked enemy leaves deals 50% more damage, slows enemies by 25%, and " ..
+              "marks every enemy it hits with Northwind." },
         { name = "Winter's Return",
           text = "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 20%." },
-        { name = "Horn of the North",
-          text = "Horn of Winter deals 30% of your attack power as Frost damage to every marked enemy and gives you " ..
-              "2 stacks of Gale Force." },
-        { name = "Decaying Ice",
-          text = "The gale deals 40% more damage to enemies standing in your Death and Decay." },
+        { name = "Rallying Gust",
+          text = "Howling Blast renews Northwind on every marked enemy, even ones it missed. If it hits 3 or more " ..
+              "enemies, your next Frost Strike within 10 sec costs no runic power." },
+        { name = "Deepening Cold",
+          text = "Each second an enemy stays marked, the gale deals 4% more damage to it, up to 40%. Renewing the " ..
+              "mark keeps the bonus." },
         { name = "Shattering Sentence",
           text = "Each enemy the Howling Storm hits shatters, dealing 25% of its storm damage to every other enemy " ..
               "within 8 yards. In a pack the shards chain from enemy to enemy." },
@@ -2352,7 +2353,7 @@ EmberforgeRunesCatalog = {
       builds = {
         { name = "The Avalanche", mods = { "Winter's Reach", "Eye of the Storm", "Shattering Sentence" },
           text = "Frost Strike to 5, then one Obliterate that shatters through the whole pack." },
-        { name = "The Endless Winter", mods = { "Horn of the North", "Sharpened Wind", "Relentless North" },
+        { name = "The Endless Winter", mods = { "Rallying Gust", "Sharpened Wind", "Relentless North" },
           text = "Storm, Howling Blast again for free, storm again." },
         { name = "The Herald", mods = { "Rimeblade", "Winter's Return", "Winter's Herald" },
           text = "Every storm hands you a doubled Frost Strike and a full gale for the next one." },

@@ -619,7 +619,7 @@ namespace
         SPELL_NORTH_FIELD_TICK          = 93345,
         SPELL_FROZEN_GROUND             = 93346,    // its slow
         SPELL_RIME_SHARDS               = 93347,
-        SPELL_HORN_OF_THE_NORTH         = 93348,
+        // 93348: Horn of the North's gust, retired by the own-kit rework (Rallying Gust in its place)
         SPELL_HOWLING_STORM             = 93349,
         SPELL_NORTHWIND_GALE            = 93350,    // the gale's tick
         SPELL_ICY_WOUND                 = 93351,    // its tick 93352
@@ -627,6 +627,7 @@ namespace
         SPELL_WINTERS_HERALD            = 93353,    // on the Hero: the storm's herald (was Northern Endurance)
         SPELL_GALE_FORCE                = 93354,    // on the Hero: its stacks
         SPELL_SHATTERING_SENTENCE       = 93355,
+        SPELL_RALLYING_GUST             = 96300,    // on the Hero: the next Frost Strike free
         // Trueshot (93360 on).
         SPELL_RUNE_TRUESHOT             = 93360,
         SPELL_TRUESHOT_MODIFIER_FIRST   = 93361,
@@ -1783,7 +1784,7 @@ namespace
     enum NorthModifier : uint8
     {
         MOD_GLACIAL_EDGE, MOD_RIMEBLADE, MOD_WINTERS_REACH, MOD_EYE_OF_THE_STORM, MOD_RIME_SHARDS,
-        MOD_SHARPENED_WIND, MOD_FROZEN_GROUND, MOD_WINTERS_RETURN, MOD_HORN_OF_THE_NORTH, MOD_DECAYING_ICE,
+        MOD_SHARPENED_WIND, MOD_FROZEN_GROUND, MOD_WINTERS_RETURN, MOD_RALLYING_GUST, MOD_DEEPENING_COLD,
         MOD_SHATTERING_SENTENCE, MOD_ICY_WOUND, MOD_COLD_RECOVERY, MOD_RELENTLESS_NORTH, MOD_WINTERS_HERALD,
     };
 
@@ -1792,9 +1793,9 @@ namespace
     // shreds each marked enemy every second for 7% of attack power as Frost, 8% more for each stack of Gale Force (the
     // Hero's, 20 sec, up to 5). On a marked enemy Frost Strike whips 2 stacks and deals 20% of attack power as Frost
     // (the wind behind it), Icy Touch whips 2. Obliterate on a marked enemy is the sentence: it spends every stack on
-    // the Howling Storm, 40% of attack power as Frost a stack (200% at 5) on every marked enemy. Chains of Ice on a
-    // marked enemy freezes the ground under it for 4 sec: 10% of the higher of spell power and attack power a second
-    // to every enemy.
+    // the Howling Storm, 40% of attack power as Frost a stack (200% at 5) on every marked enemy. A marked enemy that
+    // dies freezes the ground where it fell for 4 sec (one patch at a time): 10% of attack power a second to every
+    // enemy within 6 yards.
     constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000;
     constexpr uint32 NORTHWIND_WINDOW_MS = 500, GALE_EVERY_MS = 1000;
     constexpr uint8 GALE_MOST = 5, NORTH_STRIKE_WHIP = 2, NORTH_ICY_WHIP = 2, NORTH_BLAST_WHIP_MOST = 3;
@@ -1804,19 +1805,21 @@ namespace
     // Its options: Glacial Edge (the gale 25% more), Rimeblade (Obliterate on a mark: a blade for 40% of attack
     // power, piercing up to 2 behind for half), Winter's Reach (Frost Strike whips 3), Eye of the Storm (the storm 60%
     // more), Rime Shards (each gale tick: 30% of it to one other enemy within 5 yards); Sharpened Wind (Icy Touch whips
-    // 4), Frozen Ground (the field 50% more, 25% slower), Winter's Return (Frost Strike's wind 40%), Horn of the North
-    // (Horn of Winter: 30% of attack power to every marked enemy, and 2 stacks), Decaying Ice (the gale 40% more in
-    // their Death and Decay). The Sentence (how the storm pays out): Shattering Sentence (each enemy the storm strikes
+    // 4), Frozen Ground (the field 50% more, 25% slower, and it marks what it hits), Winter's Return (Frost Strike's
+    // wind 40%), Rallying Gust (Howling Blast renews every mark; hitting 3, the next Frost Strike within 10 sec free),
+    // Deepening Cold (the gale 4% more on an enemy each second it stays marked, 40% at most). The Sentence (how the storm pays out): Shattering Sentence (each enemy the storm strikes
     // shatters: 25% of its storm to every other enemy within 8 yards, a chain reaction through the pack), Icy Wound
     // (the storm's 30% again over 6 sec), Cold Recovery (the storm leaves 2 stacks), Relentless North (the storm
     // resets Howling Blast, and the next gives back both its runes), Winter's Herald (after the storm, the next
     // Howling Blast, Icy Touch or Frost Strike within 10 sec deals 100% more and whips the gale to 5).
     constexpr float GLACIAL_EDGE = 1.25f, RIMEBLADE_AP = 0.4f, RIMEBLADE_PIERCE = 0.5f, EYE_OF_THE_STORM = 1.6f;
     constexpr float RIME_SHARD_SHARE = 0.3f, RIME_SHARD_RANGE = 5.0f, NORTH_LINE = 20.0f, NORTH_HALF_WIDTH = 2.0f;
-    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.4f, HORN_OF_THE_NORTH_AP = 0.3f;
-    constexpr float DECAYING_ICE = 1.4f, ICY_WOUND_SHARE = 0.3f, SHATTER_SHARE = 0.25f, SHATTER_RANGE = 8.0f;
+    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.4f, DEEPENING_COLD_STEP = 0.04f;
+    constexpr float ICY_WOUND_SHARE = 0.3f, SHATTER_SHARE = 0.25f, SHATTER_RANGE = 8.0f;
     constexpr float WINTERS_HERALD_MORE = 2.0f;
-    constexpr uint8 WINTERS_REACH_WHIP = 3, SHARPENED_WHIP = 4, HORN_WHIP = 2, COLD_RECOVERY_KEEP = 2;
+    constexpr uint8 WINTERS_REACH_WHIP = 3, SHARPENED_WHIP = 4, COLD_RECOVERY_KEEP = 2;
+    constexpr uint8 DEEPENING_COLD_MOST = 10, RALLYING_GUST_HITS = 3;
+    constexpr int32 RALLYING_GUST_MS = 10000;
     constexpr std::size_t RIMEBLADE_PIERCES = UNCAPPED;
     constexpr int32 WINTERS_HERALD_MS = 10000;
 
@@ -4579,9 +4582,7 @@ namespace
             {
                 case MOD_WINTERS_RETURN: case MOD_WINTERS_REACH: return { { SPELL_FROST_STRIKE } };
                 case MOD_SHARPENED_WIND: return { { SPELL_ICY_TOUCH } };
-                case MOD_FROZEN_GROUND: return { { SPELL_CHAINS_OF_ICE } };
-                case MOD_HORN_OF_THE_NORTH: return { { SPELL_HORN_OF_WINTER } };
-                case MOD_DECAYING_ICE: return { { SPELL_DEATH_AND_DECAY } };
+                case MOD_RALLYING_GUST: return { { SPELL_FROST_STRIKE } };
                 default: break;
             }
         if (rune == RUNE_SCARLET_BENEDICTION)
@@ -5382,8 +5383,10 @@ namespace
         };
         std::vector<RiftState> Rifts;
         // Howling North: Howling Blast's marking (its cast, the enemies it marked), the gale's timer, the storm's
-        // windows (Winter's Mending, Northern Endurance), the frozen field (game ms).
-        uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, HeraldUntil = 0, HeraldAt = 0;
+        // windows (Winter's Mending, Northern Endurance), the frozen field (game ms); the latest mark laid (Howling
+        // Blast's or Frozen Ground's), Deepening Cold's seconds marked an enemy.
+        uint32 NorthwindAt = 0, NorthMarks = 0, GaleTimer = 0, HeraldUntil = 0, HeraldAt = 0, NorthMarkedAt = 0;
+        std::unordered_map<ObjectGuid, uint8> NorthDeepening;
         bool NorthFreeBlast = false;
         Spell const* HeraldSpell = nullptr;    // the cast Winter's Herald went to (all its hits)
         Position NorthFieldAt;
@@ -9084,7 +9087,7 @@ namespace
     std::vector<Unit*> NorthMarked(Player* player)
     {
         std::vector<Unit*> marked;
-        uint32 at = StateOf(player).NorthwindAt;
+        uint32 at = StateOf(player).NorthMarkedAt;
         if (!at || Now() - at > uint32(NORTHWIND_MS))
             return marked;
         for (Unit* enemy : EnemiesAround(player, player, NORTHWIND_RANGE))
@@ -9112,33 +9115,39 @@ namespace
         aura->RefreshDuration();
     }
 
-    // The Hero's own Death and Decay on the ground, if any (Decaying Ice).
-    DynamicObject* NorthDecay(Player* player)
+    // A Northwind mark laid on the enemy (Howling Blast's, Frozen Ground's, Rallying Gust's renewal): 18 sec.
+    void NorthMark(Player* player, Unit* enemy)
     {
-        for (uint32 id = SPELL_DEATH_AND_DECAY; id; id = sSpellMgr->GetNextSpellInChain(id))
-            if (DynamicObject* ground = player->GetDynObject(id))
-                return ground;
-        return nullptr;
+        Lasting(player, enemy, SPELL_NORTHWIND, NORTHWIND_MS);
+        StateOf(player).NorthMarkedAt = Now();
     }
 
-    // The gale's second: ice and wind on every marked enemy (Gale Force's 8% a stack; Glacial Edge, Decaying Ice),
-    // Rime Shards chipped off into a neighbour.
+    // The gale's second: ice and wind on every marked enemy (Gale Force's 8% a stack; Glacial Edge; Deepening Cold,
+    // 4% more for each second the enemy has stayed marked), Rime Shards chipped off into a neighbour.
     void NorthGale(Player* player)
     {
+        State& state = StateOf(player);
         std::vector<Unit*> marked = NorthMarked(player);
+        bool deepening = HasNorthMarker(player, MOD_DEEPENING_COLD);
+        if (!deepening || marked.empty())
+            state.NorthDeepening.clear();
         if (marked.empty())
             return;
-        ObjectGuid me = player->GetGUID();
         float tick = NorthPower(player) * GALE_AP * (1.0f + GALE_STACK * GaleForce(player));
         if (HasNorthMarker(player, MOD_GLACIAL_EDGE))
             tick *= GLACIAL_EDGE;
-        DynamicObject* decay = HasNorthMarker(player, MOD_DECAYING_ICE) ? NorthDecay(player) : nullptr;
         bool shards = HasNorthMarker(player, MOD_RIME_SHARDS);
+        std::unordered_map<ObjectGuid, uint8> held;
         for (Unit* enemy : marked)
         {
             float amount = tick;
-            if (decay && enemy->GetExactDist2d(decay) <= decay->GetRadius())
-                amount *= DECAYING_ICE;
+            if (deepening)
+            {
+                auto seconds = state.NorthDeepening.find(enemy->GetGUID());
+                uint8 markedFor = seconds != state.NorthDeepening.end() ? seconds->second : 0;
+                amount *= 1.0f + DEEPENING_COLD_STEP * float(markedFor);
+                held[enemy->GetGUID()] = std::min<uint8>(DEEPENING_COLD_MOST, markedFor + 1);
+            }
             Unit* neighbour = nullptr;
             if (shards)
                 for (Unit* other : EnemiesAround(player, enemy, RIME_SHARD_RANGE))
@@ -9151,6 +9160,8 @@ namespace
             if (neighbour && neighbour->IsAlive())
                 Strike(player, neighbour, SPELL_RIME_SHARDS, amount * RIME_SHARD_SHARE);
         }
+        if (deepening)
+            state.NorthDeepening = std::move(held);    // an enemy no longer marked starts over
     }
 
     bool ResetCooldown(Player* player, uint32 firstRank, uint32 replacement);
@@ -9238,7 +9249,7 @@ namespace
                 Strike(player, enemy, SPELL_RIMEBLADE, blade * RIMEBLADE_PIERCE);
     }
 
-    // Chains of Ice on a mark: the ground under it frozen (one field at a time).
+    // A marked enemy fallen: the ground where it fell frozen (one field at a time).
     void NorthFreeze(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -9252,9 +9263,9 @@ namespace
     }
 
     // Howling North's abilities (the Hero's own): Howling Blast marks, gives back its Unholy rune (Relentless North:
-    // both, once) and whips the gale a stack an enemy; on a marked enemy Frost Strike whips it with the wind behind it,
-    // Icy Touch whips it, Obliterate passes the sentence (the storm, every stack spent) and Chains of Ice freezes the
-    // ground.
+    // both, once) and whips the gale a stack an enemy (Rallying Gust: every mark renewed, and at 3 hit the next Frost
+    // Strike free); on a marked enemy Frost Strike whips it with the wind behind it, Icy Touch whips it and Obliterate
+    // passes the sentence (the storm, every stack spent).
     void NorthHit(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -9262,8 +9273,12 @@ namespace
         {
             if (!Ready(state.NorthwindAt, NORTHWIND_WINDOW_MS) && state.NorthMarks >= NORTHWIND_TARGETS)
                 return;
+            bool rallying = HasNorthMarker(player, MOD_RALLYING_GUST);
             if (Ready(state.NorthwindAt, NORTHWIND_WINDOW_MS))
             {
+                if (rallying)
+                    for (Unit* enemy : NorthMarked(player))
+                        NorthMark(player, enemy);
                 state.NorthwindAt = Now();
                 state.NorthMarks = 0;
                 NorthRuneBack(player, RUNE_UNHOLY);
@@ -9274,9 +9289,11 @@ namespace
                 }
             }
             ++state.NorthMarks;
-            Lasting(player, target, SPELL_NORTHWIND, NORTHWIND_MS);
+            NorthMark(player, target);
             if (state.NorthMarks <= NORTH_BLAST_WHIP_MOST)
                 NorthWhip(player, 1);
+            if (rallying && state.NorthMarks == RALLYING_GUST_HITS)
+                Lasting(player, player, SPELL_RALLYING_GUST, RALLYING_GUST_MS);
             return;
         }
         if (!Northwind(player, target))
@@ -9298,26 +9315,24 @@ namespace
             case SPELL_ICY_TOUCH:
                 NorthWhip(player, HasNorthMarker(player, MOD_SHARPENED_WIND) ? SHARPENED_WHIP : NORTH_ICY_WHIP);
                 break;
-            case SPELL_CHAINS_OF_ICE:
-                NorthFreeze(player, target);
-                break;
             default:
                 break;
         }
     }
 
-    // Horn of Winter with Horn of the North: a gust through the gale on every marked enemy, and 2 stacks.
-    void NorthHorn(Player* player)
+    // A unit dealt its death: if the Northwind of a Howling North Hero marks it, the ground where it falls freezes.
+    void NorthFallen(Unit* victim)
     {
-        if (!HasNorthMarker(player, MOD_HORN_OF_THE_NORTH))
+        if (!victim)
             return;
-        std::vector<Unit*> marked = NorthMarked(player);
-        if (marked.empty())
-            return;
-        float gust = NorthPower(player) * HORN_OF_THE_NORTH_AP;
-        for (Unit* enemy : marked)
-            Strike(player, enemy, SPELL_HORN_OF_THE_NORTH, gust);
-        NorthWhip(player, HORN_WHIP);
+        std::vector<Player*> heroes;
+        auto range = victim->GetOwnedAuras().equal_range(SPELL_NORTHWIND);
+        for (auto it = range.first; it != range.second; ++it)
+            if (Player* hero = ObjectAccessor::FindPlayer(it->second->GetCasterGUID()))
+                heroes.push_back(hero);
+        for (Player* hero : heroes)
+            if (hero->IsInMap(victim) && hero->HasAura(SPELL_RUNE_HOWLING_NORTH))
+                NorthFreeze(hero, victim);
     }
 
     // Winter's Herald: the first Howling Blast, Icy Touch or Frost Strike within 10 sec of the storm deals 100% more
@@ -9340,7 +9355,7 @@ namespace
         return damage * WINTERS_HERALD_MORE;
     }
 
-    // The gale's seconds; the frozen ground's ticks (Frozen Ground: 50% more, and its slow).
+    // The gale's seconds; the frozen ground's ticks (Frozen Ground: 50% more, its slow, and its mark).
     void NorthTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -9364,13 +9379,15 @@ namespace
             return;
         state.NorthFieldTimer = 0;
         bool frozen = HasNorthMarker(player, MOD_FROZEN_GROUND);
-        float tick = std::max(RunePower(player, SPELL_SCHOOL_MASK_FROST, 0), NorthPower(player)) * NORTH_FIELD_POWER
-            * (frozen ? FROZEN_GROUND_MORE : 1.0f);
+        float tick = NorthPower(player) * NORTH_FIELD_POWER * (frozen ? FROZEN_GROUND_MORE : 1.0f);
         for (Unit* enemy : EnemiesIn(player, Circle(state.NorthFieldAt, NORTH_FIELD_RADIUS), NORTH_FIELD_TARGETS))
         {
             Strike(player, enemy, SPELL_NORTH_FIELD_TICK, tick);
             if (frozen && enemy->IsAlive())
+            {
                 Lasting(player, enemy, SPELL_FROZEN_GROUND, 2000);
+                NorthMark(player, enemy);
+            }
         }
     }
 
@@ -10929,7 +10946,8 @@ namespace
         SunDown(player);
         CloseRifts(player);
         state.NorthFieldUntil = 0;
-        state.NorthwindAt = state.HeraldUntil = 0;
+        state.NorthwindAt = state.HeraldUntil = state.NorthMarkedAt = 0;
+        state.NorthDeepening.clear();
         state.NorthFreeBlast = false;
         state.HeraldSpell = nullptr;
         player->RemoveDynObject(SPELL_NORTH_FIELD);
@@ -27655,6 +27673,9 @@ public:
         // The Seraphic Form's Guardian Seraph.
         if (victim && damage && victim->IsPlayer())
             GuardianSeraph(victim, damage);
+        // A killing blow: Howling North's frozen ground where a marked enemy falls.
+        if (victim && damage && victim->IsAlive() && damage >= victim->GetHealth())
+            NorthFallen(victim);
     }
 };
 
@@ -28689,8 +28710,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
             DawnAbility(player, target, first);
         bool hostile = player->IsValidAttackTarget(target);
-        if (first == SPELL_HORN_OF_WINTER && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
-            NorthHorn(player);
         if (hostile && GetHitDamage() > 0 && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HUNGERING_RIFT))
             RiftHit(player, target, first);
         if (hostile && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HOWLING_NORTH))
