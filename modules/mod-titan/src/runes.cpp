@@ -28156,9 +28156,9 @@ class spell_titan_rune_guiding_heal : public SpellScript
 };
 
 // The Wildfire Trapper: the traps, Black Arrow and Explosive Shot load the Bombs (cast); Raptor Strike and Mongoose
-// Bite throw them, Wing Clip, Arcane Shot and Serpent Sting load (their options; landed). Every rank. The Raptor Pack
-// on the same spells: Alpha Leap (Mongoose Bite, before its cast), Blood Frenzy (Raptor Strike's damage), Raptor
-// Strike's rake, Mongoose Bite's Raptors and Clipped Wings (landed); a Mongoose Bite that calls Raptors throws no Bomb.
+// Bite throw them (landed). Every rank. The Raptor Pack on the same spells: Alpha Leap (Mongoose Bite, before its
+// cast), Blood Frenzy (Raptor Strike's damage), Raptor Strike's rake and Mongoose Bite's Pack Pounce and Raptors
+// (landed); a Mongoose Bite that calls Raptors throws no Bomb.
 class spell_titan_rune_wildfire_trapper : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_wildfire_trapper);
