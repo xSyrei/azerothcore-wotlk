@@ -1,13 +1,13 @@
 """Rune of the Evergrove (53), healer, after the rework (.agents/plans/rune-rework/53_Evergrove.md). Code:
 src/runes.cpp GroveLasts, GroveRenewOwn, GrowExtra, GroveShelter, GroveSurge, GrowStack, GroveRejuvenation,
 GroveHealing, GroveTick (Heartwood, Tending Roots: titan_runes_unit's heal hook), GroveSwiftmend, GroveWatch (Seed
-Drift, Blooming Ground); constants after the GroveModifier enum. Every rune share is stored as a third (RUNE_THIRD:
-rune power triples it to the tooltip's number): the extra Rejuvenations heal EXTRA_SHARE of the Hero's own; the 90% seeking threshold is the
-core's (the model's allies are always injured: no change); Heartwood, Evergreen, Quickening Grove and Grove Shelter
-are new or changed. Its own kit: Swiftmend sends a stack seeking (Wild Growth no longer grows stacks); Tending Roots,
-Barkwoven, Far Seeking, Seed Drift, Swift Seeding, Blooming Ground and Verdant Surge took the options built on Nourish,
-Thorns, Wild Growth, Lifebloom, Tranquility and Innervate. Heals name their ally for the effective-healing cap
-(engine.py, TITAN_SIM_EFFECTIVE=1).
+Drift, Blooming Ground); constants after the GroveModifier enum. Every rune share is stored as a third (RUNE_THIRD: rune
+power triples it to the tooltip's number): the extra Rejuvenations heal EXTRA_SHARE of the Hero's own; the 90% seeking
+threshold is the core's (the model's allies are always injured: no change); Heartwood, Evergreen, Quickening Grove and
+Grove Shelter are new or changed. Its own kit: Swiftmend sends a stack seeking (Wild Growth no longer grows stacks);
+Tending Roots, Barkwoven, Far Seeking, Seed Drift, Swift Seeding, Blooming Ground and Verdant Surge took the options
+built on Nourish, Thorns, Wild Growth, Lifebloom, Tranquility and Innervate. Heals name their ally for the
+effective-healing cap (engine.py, TITAN_SIM_EFFECTIVE=1).
 
 Before the rework (the model it grew from; its approximations hold where the above does not change them):
 
