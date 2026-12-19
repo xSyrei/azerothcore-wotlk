@@ -16,6 +16,8 @@
  */
 
 #include "wildcard.h"
+#include "cooldown_groups.h"
+#include "DBCStores.h"
 #include "Chat.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -557,6 +559,27 @@ public:
         effect.RealPointsPerLevel = 0.0f;
     }
 
+    static void MoveCooldownCategory(SpellInfo* spellInfo)
+    {
+        auto move = std::lower_bound(std::begin(CooldownGroups::MOVES), std::end(CooldownGroups::MOVES),
+            spellInfo->Id, [](std::pair<uint32, uint32> const& entry, uint32 id) { return entry.first < id; });
+        if (move == std::end(CooldownGroups::MOVES) || move->first != spellInfo->Id)
+            return;
+        SpellCategoryEntry const* category = sSpellCategoryStore.LookupEntry(move->second);
+        if (!category)
+        {
+            LOG_ERROR("module", "mod-titan: cooldown category {} is missing (titan_cooldown_groups.sql): spell {} "
+                "keeps its shared one", move->second, spellInfo->Id);
+            return;
+        }
+        // The category's spells are listed once, as the DBC loaded (their cooldowns go out to all of them).
+        if (uint32 old = spellInfo->GetCategory())
+            if (auto list = sSpellsByCategoryStore.find(old); list != sSpellsByCategoryStore.end())
+                list->second.erase({ false, spellInfo->Id });
+        sSpellsByCategoryStore[move->second].emplace(false, spellInfo->Id);
+        spellInfo->CategoryEntry = category;
+    }
+
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
     {
         if (IsClassFamily(spellInfo->SpellFamilyName))
@@ -646,6 +669,11 @@ public:
             spellInfo->RecoveryTime = BLINK_COOLDOWN_MS;
             spellInfo->CategoryRecoveryTime = 0;
         }
+        // Every player ability of a cooldown category another class's ability shares has one of its own, with the
+        // same cooldown (the shocks, Fire Blast, Icy Touch, Mind Blast and Exorcism no longer lock each other; the
+        // utility groups stay: client-patch/cooldown_groups.py). Its categories are spellcategory_dbc's
+        // (titan_cooldown_groups.sql); the client patch moves the same spells.
+        MoveCooldownCategory(spellInfo);
         // Elemental Mastery's cooldown starts as it is cast, not once its instant cast is used: unused (a Hero with no
         // Lightning Bolt, Chain Lightning or Lava Burst to spend it on) it stayed unusable. The client patch does the
         // same (patch_spells.py, hero_tuning).

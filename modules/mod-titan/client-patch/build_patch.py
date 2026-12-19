@@ -22,7 +22,8 @@ What goes in:
   Item / ItemDisplayInfo / ItemSet (custom items, Firepit Tier II's tier sets: patch_items.py),
   ItemRandomSuffix and SpellItemEnchantment
   (Leveling Scaled gear, Fireforged gear: patch_scaled_gear.py), Spell / SpellIcon / SpellVisual /
-  SpellVisualKit / SpellVisualEffectName (Emberforge's own spells, the Demon Hunter's, patch_spells.py)
+  SpellVisualKit / SpellVisualEffectName (Emberforge's own spells, the Demon Hunter's, patch_spells.py),
+  SpellCategory (the abilities' own cooldown categories: cooldown_groups.py, from patch_spells.py)
   ChrRaces / Faction / SkillRaceClassInfo / SkillLineAbility / NameGen / EmotesTextSound / VocalUISounds (the Void
   Elf, race 9, and its customization rows: patch_void_elf.py)
 - spell effect models (Spells\\Emberforge: trails and the Eye Beam beam, models/spell_effects.py, from spells/*.png)
@@ -158,7 +159,7 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'CharSections.dbc', 'ChrRaces.dbc', 'Faction.dbc', 'SkillRaceClassInfo.dbc', 'SkillLineAbility.dbc',
         'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc',
         'CharTitles.dbc', 'ItemSet.dbc', 'SpellCastTimes.dbc', 'LFGDungeons.dbc', 'DungeonEncounter.dbc',
-        'AreaTable.dbc']
+        'AreaTable.dbc', 'SpellCategory.dbc']
 
 
 def main():

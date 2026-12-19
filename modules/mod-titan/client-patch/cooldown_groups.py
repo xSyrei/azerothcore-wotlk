@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Shared cooldown groups split for the classless Hero: data for patch_spells.py, which applies it.
+
+Blizzard gave spells a cooldown category (Spell.dbc's Category) and reused the ids across classes: no class knew
+the others' spells, so it never showed. A Hero knows abilities of every class, and casting one put every other spell
+of its category on cooldown: Fire Blast, Icy Touch, Mind Blast and Exorcism locked the three shocks, Mortal Strike
+locked Mangle, Lay on Hands locked Power Word: Shield for 20 minutes.
+
+Every category that has a category cooldown and holds more than one player ability is split: each ability (a name
+within a spell family, every rank of it) gets a category of its own (FIRST_CATEGORY on), with the same cooldown it
+had. The shocks, the Judgements and the warrior's Recklessness, Retaliation and Shield Wall are split too. The
+utility groups stay as Blizzard made them (KEPT): stances, aspects and presences, tracking, interrupts, taunts,
+stuns and other crowd control, stealth, sprints, disarms, rituals, Feral Charge's two forms, the pets' taunts and
+threat drops. Spells of a split category that are no player ability (creatures', items') keep the old one.
+
+The client needs the new categories in Spell.dbc and SpellCategory.dbc (split(), from patch_spells.py); the server
+in spellcategory_dbc (write_sql()) and in every spell's SpellInfo (src/cooldown_groups.h, applied at startup by
+hero_resources.cpp).
+"""
+
+import struct
+from pathlib import Path
+
+CATEGORY, CATEGORY_RECOVERY, NAME, FAMILY = 1, 30, 136, 208
+FIRST_CATEGORY = 4000
+# The groups that stay shared: utility the Hero should not stack (see the module docstring).
+KEPT = {
+    32,     # Bash, Hammer of Justice (stuns)
+    33,     # Gouge, Maim, Scare Beast (crowd control)
+    36,     # pets: Anguish, Demoralizing Screech, Tendon Rip, Torment
+    38,     # Prowl, Stealth
+    44,     # Dash, Sprint, Warp (Blink left it already)
+    47,     # stances, aspects, presences
+    82,     # taunts
+    84,     # Cower, Suffering
+    88,     # interrupts
+    109,    # Disarm, Snatch
+    1177,   # rituals
+    1205,   # Feral Charge (Bear, Cat)
+    1239,   # tracking
+}
+CLASS_SKILL_CATEGORY = 7
+
+
+def _table(path, fields):
+    data = Path(path).read_bytes()
+    _, count, n_fields, size, _ = struct.unpack_from('<4s4I', data)
+    assert n_fields == fields, path
+    return [struct.unpack_from(f'<{fields}I', data, 20 + i * size) for i in range(count)]
+
+
+def player_abilities(source):
+    """Every spell a class skill line teaches (SkillLineAbility.dbc), by id."""
+    class_skills = {row[0] for row in _table(source / 'SkillLine.dbc', 56) if row[1] == CLASS_SKILL_CATEGORY}
+    return {row[2] for row in _table(source / 'SkillLineAbility.dbc', 14) if row[1] in class_skills}
+
+
+def compute(spells, source, custom=()):
+    """{spell id: new category} and [(new category, old category, ability name)], from the patched Spell.dbc rows
+    (spells, a patch_spells Dbc) and the client's skill lines; custom: our own abilities' ids."""
+    abilities = player_abilities(source) | set(custom)
+    key = {sid: (spells.string(row[NAME]), row[FAMILY]) for sid, row in spells.rows.items() if row[CATEGORY]}
+    members, cooled = {}, set()
+    for sid, row in spells.rows.items():
+        if row[CATEGORY]:
+            members.setdefault(row[CATEGORY], []).append(sid)
+            if row[CATEGORY_RECOVERY]:
+                cooled.add(row[CATEGORY])
+    moves, groups = {}, []
+    for category in sorted(cooled - KEPT):
+        # Blizzard's test spells some skill lines still teach ('dmg', 'dmg2' ...) are no ability: lower-case names.
+        chains = sorted({key[sid] for sid in members[category] if sid in abilities and key[sid][0][:1].isupper()})
+        if len(chains) < 2:
+            continue
+        for chain in chains:
+            new = FIRST_CATEGORY + len(groups)
+            groups.append((new, category, chain[0]))
+            for sid in members[category]:
+                if key[sid] == chain:
+                    moves[sid] = new
+    return moves, groups
+
+
+def split(spells, source, out, custom=()):
+    """Moves the abilities to their own categories in Spell.dbc's rows and writes SpellCategory.dbc with them."""
+    moves, groups = compute(spells, source, custom)
+    for sid, new in moves.items():
+        row = list(spells.rows[sid])
+        row[CATEGORY] = new
+        spells.rows[sid] = tuple(row)
+    rows = {row[0]: row for row in _table(source / 'SpellCategory.dbc', 2)}
+    for new, _, _ in groups:
+        rows[new] = (new, 0)
+    body = b''.join(struct.pack('<2I', *rows[key]) for key in sorted(rows))
+    (out / 'SpellCategory.dbc').write_bytes(struct.pack('<4s4I', b'WDBC', len(rows), 2, 8, 1) + body + b'\0')
+    return moves, groups
+
+
+def write_server(moves, groups, header, sql):
+    """The server's copy: src/cooldown_groups.h (spell -> category) and the categories' spellcategory_dbc rows."""
+    lines = ['// Generated by client-patch/cooldown_groups.py (run by patch_spells.py --sql). Do not edit.',
+             '// Each player ability of a shared cooldown category moved to one of its own (hero_resources.cpp).',
+             '#ifndef MOD_TITAN_COOLDOWN_GROUPS_H', '#define MOD_TITAN_COOLDOWN_GROUPS_H', '',
+             '#include "Define.h"', '#include <utility>', '', 'namespace CooldownGroups', '{',
+             f'    constexpr uint32 FIRST_CATEGORY = {FIRST_CATEGORY};',
+             f'    constexpr uint32 LAST_CATEGORY = {FIRST_CATEGORY + len(groups) - 1};', '',
+             '    // Sorted by spell id.', '    constexpr std::pair<uint32, uint32> MOVES[] = {']
+    items = [f'{{{sid}, {moves[sid]}}}' for sid in sorted(moves)]
+    row = '       '
+    for item in items:
+        if len(row) + len(item) + 2 > 118:
+            lines.append(row)
+            row = '       '
+        row += f' {item},'
+    lines += [row, '    };', '}', '', '#endif', '']
+    Path(header).write_text('\n'.join(lines))
+    names = '\n'.join(f'-- {new}: {name} (was {old})' for new, old, name in groups)
+    values = ',\n'.join(f'({new}, 0)' for new, _, _ in groups)
+    Path(sql).write_text(
+        '-- The classless Hero\'s cooldown categories: every player ability that shared a cooldown category with\n'
+        '-- another class\'s gets one of its own (client-patch/cooldown_groups.py; src/cooldown_groups.h moves\n'
+        '-- the spells). Generated by patch_spells.py --sql. Do not edit.\n'
+        f'{names}\n'
+        f'DELETE FROM `spellcategory_dbc` WHERE `ID` BETWEEN {FIRST_CATEGORY} AND {FIRST_CATEGORY + 999};\n'
+        f'INSERT INTO `spellcategory_dbc` (`ID`, `Flags`) VALUES\n{values};\n')

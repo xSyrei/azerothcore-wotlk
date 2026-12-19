@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: Every ability keeps its own cooldown
+
+- **Abilities no longer lock other classes' abilities.** The game grouped some cooldowns across classes because no
+  class knew another's spells. For a Hero that meant Fire Blast, Icy Touch, Mind Blast and Exorcism put the three
+  shocks on cooldown, Mortal Strike locked Mangle and Bloodthirst, Shield Slam locked Shield of Righteousness, Aimed
+  Shot locked Chain Lightning and Multi-Shot, and Lay on Hands locked Power Word: Shield for 20 minutes. Now 93
+  abilities each have a cooldown of their own, unchanged in length.
+- The three **shocks** each have their own cooldown, as do the three **Judgements** and **Recklessness, Retaliation
+  and Shield Wall**.
+- Utility still shares: stances, aspects and presences, interrupts, taunts, stuns and other crowd control, stealth,
+  sprints, disarms and tracking. You still can't chain five interrupts or stuns.
+- Needs the new client patch.
+
 ## 2026-12-19: Runes keep to their own kits
 
 Every Legendary Rune's options now play on what the rune itself does: its own abilities, its own resource and its

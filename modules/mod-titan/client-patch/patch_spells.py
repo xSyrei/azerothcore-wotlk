@@ -24,6 +24,7 @@ import struct
 import sys
 from pathlib import Path
 
+import cooldown_groups
 import patch_monk
 import patch_player
 import patch_ranks
@@ -2310,9 +2311,14 @@ def main():
     # unholy_presence_gcd is no longer run: the Emberforge engine applies every class's spell modifiers on the
     # client (engine/src/spellmods.cpp), Unholy Presence's 0.5 sec off the Death Knight's global cooldown included.
     write_finishers(spells)
+    # Every player ability of a cooldown category another class's shares gets one of its own (cooldown_groups.py).
+    moves, groups = cooldown_groups.split(spells, source, out, [spell['id'] for spell in SPELLS])
     tabs, talents = build_talents(source, out, icon_id)
     if sql:
         write_sql(spells, sql, talent_sql(tabs, talents))
+        here = Path(__file__).resolve().parent
+        cooldown_groups.write_server(moves, groups, here.parent / 'src' / 'cooldown_groups.h',
+                                     Path(sql).parent / 'titan_cooldown_groups.sql')
     mana = reduce_mana_costs(spells)
     faster = faster_damage_casts(spells, source, out)
     spells.save(out / 'Spell.dbc')
@@ -2320,7 +2326,8 @@ def main():
           f'rune costs left to the server in {len(runes)}, '
           f'reagents dropped from {reagents}, stances freed in {stances}, usable in Cat or Bear Form {forms}, '
           f'mana costs cut in {mana}, {faster} damage casts 35% faster, {buffs} buffs at 30 min, {mounts} flying mounts usable anywhere) '
-          f'and {out / "SpellIcon.dbc"}')
+          f'and {out / "SpellIcon.dbc"}; {len(groups)} abilities out of shared cooldown categories '
+          f'({len(moves)} spells)')
     if sql:
         print(f'Wrote {sql}')
 

@@ -20,6 +20,18 @@ talent (`src/talent_glyphs.cpp`: its effect, a hidden passive, rides on a Hero w
 player frame they hang from) its `ElvUI.lua` shows them, ElvUI-styled, under ElvUF_Player on a mover ("Hero
 Resources"), and lights ElvUI's target combo bar with the Hero's combo points (its Rogue/Druid check overridden).
 
+**Every ability its own cooldown.** Blizzard reused cooldown categories across classes (no class knew another's
+spells), so a Hero's Fire Blast, Icy Touch, Mind Blast or Exorcism locked the three shocks, Mortal Strike locked
+Mangle, Lay on Hands locked Power Word: Shield for 20 minutes. Every category with a category cooldown that holds more
+than one player ability is split: each ability (a name within a spell family, every rank of it) has a category of its
+own from 4000 on, with the cooldown it had (93 abilities, 565 spells; the shocks, Judgements and Recklessness /
+Retaliation / Shield Wall too). The utility groups stay shared (`KEPT`): stances, aspects, presences, tracking,
+interrupts, taunts, stuns and crowd control, stealth, sprints, disarms, rituals, Feral Charge's two forms, the pets'
+taunts. `client-patch/cooldown_groups.py` works it out from the client's data (run by `patch_spells.py`, which moves
+the spells in Spell.dbc and writes SpellCategory.dbc); with `--sql` it writes the server's copy: `src/cooldown_groups.h`
+(applied as the spells load, `hero_resources.cpp` `MoveCooldownCategory`) and `titan_cooldown_groups.sql`
+(`spellcategory_dbc`, the categories the server must know).
+
 The client shows its own **totem bar** (the multi-cast bar) to Shamans only, so `Emberforge_Resources`' `Totems.lua`
 draws one for a Hero who knows Call of the Elements, the Ancestors or the Spirits: the Call, its four totems (Earth,
 Fire, Water, Air; left-click drops it, right-click chooses it out of combat, an empty one is the element's best),
