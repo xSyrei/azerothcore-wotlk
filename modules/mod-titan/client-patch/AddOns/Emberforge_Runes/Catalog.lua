@@ -2646,22 +2646,23 @@ EmberforgeRunesCatalog = {
       role = "Tank (Warrior, Protection)",
       roles = { "TANK" },
       icon = "Ability_Rune_IronReckoning",
-      keywords = "warrior protection tank shield block shield slam bulwark absorb revenge thunder clap devastate " ..
-          "rend shockwave concussion blow last stand shield wall iron reckoning",
+      keywords = "warrior protection tank shield block shield slam bulwark absorb block blocked aftershock brand " ..
+          "bleed iron reckoning",
       slots = { "Impact", "Empowerment", "Hold" },
       builtFrom = "Shield Block (the Iron Bulwark)",
       spentWith = "Shield Slam (the Iron impact)",
       resource = "What the bulwark absorbed, for 14 sec",
       core = "Shield Block raises an Iron Bulwark around you for 14 sec: a shield that absorbs damage from every " ..
           "side, up to 60% of your maximum health. Each attack you block while it holds heals you for 1.2% of your " ..
-          "maximum health. Shield Slam takes 5 sec off Shield Block's cooldown, Revenge 3 sec and Devastate 2 sec. " ..
+          "maximum health. Shield Slam takes 5 sec off Shield Block's cooldown, and each attack you block while the " ..
+          "bulwark holds takes 1 sec off it, once every 2 sec. " ..
           "Your first Shield Slam within those 14 sec releases the Iron impact: 20% of that Shield Slam's damage " ..
           "plus everything the bulwark has absorbed (that part at most 150% of your attack power), dealt to its " ..
           "target and every enemy within 8 yards of you. The bulwark stays up. The impact heals you for 10.5% of " ..
           "your maximum health for each enemy it hits (counted as at least 2 and at most 8: 21% to 84%). Before " ..
-          "that Shield Slam, Revenge makes the impact 20% stronger, Devastate 15% stronger, and Thunder Clap makes " ..
-          "it reach 10 yards.",
-      loop = "Shield Block, block and Revenge while the bulwark holds, then Shield Slam to release the impact.",
+          "that Shield Slam, each attack you block makes the impact 5% stronger (up to 40%), and once you have " ..
+          "blocked 4 it reaches 10 yards.",
+      loop = "Shield Block, block attacks while the bulwark holds, then Shield Slam to release the impact.",
       mods = {
         { name = "Crushing Reprisal",
           text = "The Iron impact deals 30% more damage." },
@@ -2670,23 +2671,24 @@ EmberforgeRunesCatalog = {
         { name = "Immovable",
           text = "The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of " ..
               "on Shield Slam, for 25% more. Shield Slam in the bulwark still adds 20% of its damage." },
-        { name = "Shockwave Reckoning",
-          text = "Shockwave in the bulwark releases the Iron impact once more, at 60% of its damage and 25% of its " ..
-              "healing (once per bulwark)." },
-        { name = "Concussive Reckoning",
-          text = "Concussion Blow in the bulwark makes the Iron impact also deal 25% of your attack power to its " ..
-              "first target." },
+        { name = "Aftershock",
+          text = "The Iron impact cracks the ground for 4 sec: each second, enemies within 8 yards of you take 15% " ..
+              "of the impact's damage." },
+        { name = "Iron Brand",
+          text = "The Iron impact also deals 25% of your attack power to its first target, and that enemy takes 10% " ..
+              "more damage from your Shield Slam for 6 sec." },
         { name = "Retaliation",
-          text = "Revenge makes the Iron impact 40% stronger instead of 20%." },
+          text = "Each attack you block makes the impact 8% stronger instead of 5% (up to 64%)." },
         { name = "Shaking Ground",
-          text = "After Thunder Clap, the Iron impact reaches 12 yards instead of 10." },
-        { name = "Sundering Force",
-          text = "Devastate makes the Iron impact 30% stronger instead of 15%." },
-        { name = "Vengeful Devastation",
-          text = "Devastate in the bulwark also makes your next Revenge deal 20% more damage." },
+          text = "Each attack you block also adds 1 yard to the impact's reach, up to 12 yards." },
+        { name = "Stored Force",
+          text = "The bulwark's absorbed damage counts for up to 200% of your attack power in the impact instead " ..
+              "of 150%." },
+        { name = "Echoing Slam",
+          text = "Your second Shield Slam in the same bulwark adds half of what the bulwark has absorbed since the " ..
+              "impact (at most 75% of your attack power) to its damage." },
         { name = "Rending Impact",
-          text = "Enemies the Iron impact hits that carry your Rend also bleed for 30% of the impact's damage over " ..
-              "6 sec." },
+          text = "Enemies the Iron impact hits bleed for 30% of its damage over 6 sec." },
         { name = "Fortified Bulwark",
           text = "The Iron Bulwark absorbs 20% more (up to 72% of your maximum health)." },
         { name = "Shielded Advance",
@@ -2696,19 +2698,19 @@ EmberforgeRunesCatalog = {
           text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 4% less damage for 6 " ..
               "sec." },
         { name = "Last Bastion",
-          text = "Revenge in the bulwark heals you for 1.5% of your maximum health for each enemy within 8 yards of " ..
-              "you (12% at most)." },
+          text = "While you are below 50% health, each attack you block in the bulwark heals you for 2.5% of your " ..
+              "maximum health instead of 1.2%." },
         { name = "Wall of Iron",
-          text = "The Iron impact also heals you for 6% of your maximum health (15% while Shield Wall is on you), " ..
-              "once every 10 sec." },
+          text = "The Iron impact also heals you for 6% of your maximum health (15% while you are below 35% " ..
+              "health), once every 10 sec." },
       },
       builds = {
         { name = "The Anvil", mods = { "Immovable", "Retaliation", "Fortified Bulwark" },
           text = "Let the bulwark soak hits, then release a stronger impact when it ends." },
         { name = "The Earthshaker", mods = { "Wide Reckoning", "Shaking Ground", "Commanding Force" },
-          text = "Thunder Clap to widen the impact and hold a whole group of enemies on you." },
-        { name = "The Iron Wall", mods = { "Crushing Reprisal", "Sundering Force", "Wall of Iron" },
-          text = "Devastate and Shield Slam for a hard-hitting impact that also heals you." },
+          text = "Block to widen the impact and hold a whole group of enemies on you." },
+        { name = "The Iron Wall", mods = { "Crushing Reprisal", "Stored Force", "Wall of Iron" },
+          text = "Let the bulwark soak more for a hard-hitting impact that also heals you." },
       },
     },
     { id = 55,
