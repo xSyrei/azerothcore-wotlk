@@ -1870,26 +1870,20 @@ namespace
         SPELL_RUNE_COILED_SERPENT       = 94870,    // its procs: the Hero's ticks that crit (Twin Fangs)
         SPELL_COILED_MODIFIER_FIRST     = 94871,
         SPELL_SERPENT_VENOM             = 94886,    // Venom: the Hero's stacks on the enemy
-        SPELL_VENOM_BITE                = 94887,    // Chimera Shot's bite (Silent Fang's too)
+        SPELL_VENOM_BITE                = 94887,    // Chimera Shot's bite (Coiled Strike's too)
         SPELL_PARALYTIC_FANG            = 94888,    // the enemy deals 10% less
-        SPELL_SCORPID_COIL              = 94889,    // Scorpid Venom: their Scorpid Sting beside the Serpent
+        SPELL_FESTERING_BITE            = 94889,    // Festering Bite's burn (once Scorpid Venom's stand-in sting)
         SPELL_VENOM_SPIT                = 94890,    // Spitting Cobra's spit
-        // The Hunter's (first ranks): what the rune plays into.
-        SPELL_COILED_KILL_SHOT          = 53351,
-        SPELL_COILED_SCORPID_STING      = 3043,
-        SPELL_COILED_VIPER_STING        = 3034,
-        SPELL_COILED_BLACK_ARROW        = 3674,
-        SPELL_COILED_READINESS          = 23989,
     };
 
     // The Coiled Serpent's modifiers: slot (0 Venom, 1 Fang, 2 Coil) x 5 + choice.
     enum CoiledModifier : uint8
     {
-        MOD_COILED_DEEP_COIL, MOD_COILED_LINGERING_VENOM, MOD_COILED_TWIN_FANGS, MOD_COILED_SCORPID_VENOM,
-        MOD_COILED_VIPER_COIL,
-        MOD_COILED_GAPING_FANG, MOD_COILED_SPITTING_COBRA, MOD_COILED_PARALYTIC_FANG, MOD_COILED_AIMED_FANG,
-        MOD_COILED_SILENT_FANG,
-        MOD_COILED_SERPENTS_MERCY, MOD_COILED_SHED_SKIN, MOD_COILED_COILED_STRIKE, MOD_COILED_RAPID_VENOM,
+        MOD_COILED_DEEP_COIL, MOD_COILED_LINGERING_VENOM, MOD_COILED_TWIN_FANGS, MOD_COILED_LINGERING_TOXIN,
+        MOD_COILED_VENOM_SPLASH,
+        MOD_COILED_GAPING_FANG, MOD_COILED_SPITTING_COBRA, MOD_COILED_PARALYTIC_FANG, MOD_COILED_REARMING_FANG,
+        MOD_COILED_FESTERING_BITE,
+        MOD_COILED_SERPENTS_PATIENCE, MOD_COILED_SHED_SKIN, MOD_COILED_COILED_STRIKE, MOD_COILED_VENOM_SURGE,
         MOD_COILED_BLACK_VENOM,
     };
 
@@ -1898,40 +1892,37 @@ namespace
     // nothing). While their Serpent Sting is on an enemy, each of its ticks adds a Venom there, and so does each
     // Arcane Shot and Steady Shot that hits it (10 at most; it fades with the sting). Each Venom makes the Hero's
     // Nature damage to that enemy 2% stronger. Chimera Shot bites: its own damage, then 45% of ranged attack power
-    // plus 15% a Venom as Nature damage (the rune's); it keeps 2 Venom and renews the sting (Chimera Shot's own).
-    // Kill Shot on an enemy with 6 or more Venom deals 4% more a Venom and spends none. Aimed Shot on a stung enemy
-    // adds 2 Venom, Multi-Shot 1 on every stung enemy it hits, Readiness fills the Venom on their target to 10, and
-    // on their Hunter's Mark target the sting's ticks give Venom 50% faster.
-    constexpr uint8 COILED_VENOM_MOST = 10, CHIMERA_VENOM_KEPT = 2, KILL_SHOT_VENOM_LEAST = 6, AIMED_SHOT_VENOM = 2;
-    constexpr uint8 MULTI_SHOT_VENOM = 1, READINESS_VENOM = 10;
+    // plus 15% a Venom as Nature damage (the rune's); it keeps 2 Venom and renews the sting (Chimera Shot's own). On
+    // an enemy below 20% health the bite is 25% harder and spends no Venom. Steady Shot on an enemy with 10 Venom
+    // takes 1 sec off Chimera Shot's cooldown; for 6 sec after a bite, the sting's ticks on that enemy give Venom 50%
+    // faster.
+    constexpr uint8 COILED_VENOM_MOST = 10, CHIMERA_VENOM_KEPT = 2, STEADY_FULL_AT = 10;
     constexpr float VENOM_NATURE_MORE = 0.02f, VENOM_BITE_RAP = 0.45f, BITE_PER_VENOM = 0.15f;
-    constexpr float KILL_SHOT_PER_VENOM = 0.04f, MARKED_TICK_VENOM = 1.5f;
+    constexpr float CHIMERA_LOW_MORE = 1.25f, BITTEN_TICK_VENOM = 1.5f;
+    constexpr int32 CHIMERA_LOW_PCT = 20, STEADY_CHIMERA_CUT_MS = 1000, BITE_WINDOW_MS = 6000;
     constexpr uint32 VENOM_WATCH_MS = 500;
     constexpr int32 VENOM_GRACE_MS = 1000;      // Venom outlasts the sting's time by this; the watch takes it then
     // Its options. Venom: Deep Coil (12 at most), Lingering Venom (Chimera Shot keeps 7), Twin Fangs (the sting's
-    // ticks can crit, and one that crits adds 3), Scorpid Venom (Serpent Sting and Scorpid Sting both on an enemy;
-    // while both are, the ticks build Venom three times as fast), Viper Coil (Viper Sting on a stung enemy adds 8).
-    // Fang: Gaping Fang (the bite 19% a Venom), Spitting Cobra (24% of the bite on up to 2 other enemies within 8
-    // yards), Paralytic Fang (at 8 or more, the bite makes the enemy deal 10% less for 6 sec), Aimed Fang (Chimera
-    // Shot at 7 or more readies Aimed Shot, and Aimed Shot adds 5), Silent Fang (Silencing Shot bites as Chimera Shot does at 60%, and keeps half).
-    // Coil: Serpent's Mercy (Kill Shot on 10 Venom whatever the health, once every 15 sec), Shed Skin (an enemy with
-    // 6 or more falling: its Venom and the sting jump to the nearest enemy within 15 yards), Coiled Strike (Kill
-    // Shot at 10: 25% more and ready again, once an enemy), Rapid Venom (while Rapid Fire is on the Hero, or for 6
-    // sec after a Trueshot with that rune bound in its place, Arcane Shot and Steady Shot add 2), Black Venom
-    // (Black Arrow's ticks add Venom too; at 10, Black Arrow deals 30% more).
-    // The first numbers (15 at most, 4 kept, 1 more, twice, 3; the bite 25% and 12%, Gaping 15%, the spit 30%, Aimed
-    // Fang at 10 adding 2) left Deep Coil 400 ahead and the rune 10% under Trueshot: Venom fills to the cap anyway,
-    // so the cap and the bite are what count.
-    constexpr uint8 DEEP_COIL_MOST = 12, LINGERING_VENOM_KEPT = 7, TWIN_FANGS_VENOM = 2, VIPER_COIL_VENOM = 8;
-    constexpr uint8 AIMED_FANG_VENOM = 5;
-    constexpr uint8 PARALYTIC_LEAST = 8, AIMED_FANG_AT = 7, MERCY_AT = 10, SHED_SKIN_LEAST = 6;
-    constexpr uint8 COILED_STRIKE_AT = 10, RAPID_VENOM_GAIN = 2, BLACK_VENOM_AT = 10;
-    constexpr float SCORPID_TICK_TIMES = 3.0f, GAPING_PER_VENOM = 0.19f, SPIT_SHARE = 0.24f, SPIT_RANGE = 8.0f;
-    constexpr float SILENT_FANG_SHARE = 0.6f, SHED_SKIN_RANGE = 15.0f, COILED_STRIKE_MORE = 1.25f;
-    constexpr float BLACK_VENOM_MORE = 1.3f;
+    // ticks can crit, and one that crits adds 3), Lingering Toxin (a sting ended: its Venom stays 8 sec for a new
+    // sting to pick up), Venom Splash (Arcane Shot on a stung enemy: 1 Venom on every other stung enemy within 8
+    // yards). Fang: Gaping Fang (the bite 19% a Venom), Spitting Cobra (24% of the bite on up to 2 other enemies
+    // within 8 yards), Paralytic Fang (at 8 or more, the bite makes the enemy deal 10% less for 6 sec), Rearming Fang
+    // (a bite at 7 or more: 4 sec off Chimera Shot, the next Steady Shot within 6 sec adds 3), Festering Bite (a bite
+    // at 10 burns 40% of it as Nature over 6 sec). Coil: Serpent's Patience (an enemy reaching 10: the next Chimera
+    // Shot on it within 10 sec ready at once and 25% harder, once every 20 sec), Shed Skin (an enemy with 6 or more
+    // falling: its Venom and the sting jump to the nearest enemy within 15 yards), Coiled Strike (Steady Shot at 10:
+    // a free bite at 30% that spends nothing, once every 6 sec), Venom Surge (for 6 sec after a bite, Arcane Shot and
+    // Steady Shot add 2), Black Venom (an enemy holding 10: the sting's ticks twice as fast, each landing as two).
+    constexpr uint8 DEEP_COIL_MOST = 12, LINGERING_VENOM_KEPT = 7, TWIN_FANGS_VENOM = 2, SPLASH_VENOM = 1;
+    constexpr uint8 PARALYTIC_LEAST = 8, REARMING_AT = 7, REARMING_VENOM = 3, FESTERING_AT = 10, FESTERING_TICKS = 6;
+    constexpr uint8 PATIENCE_AT = 10, SHED_SKIN_LEAST = 6, VENOM_SURGE_GAIN = 2, BLACK_VENOM_AT = 10;
+    constexpr float GAPING_PER_VENOM = 0.19f, SPIT_SHARE = 0.24f, SPIT_RANGE = 8.0f, SPLASH_RANGE = 8.0f;
+    constexpr float FESTERING_SHARE = 0.4f, PATIENCE_MORE = 1.25f, SHED_SKIN_RANGE = 15.0f;
+    constexpr float COILED_STRIKE_SHARE = 0.3f, BLACK_VENOM_TIMES = 2.0f;
     constexpr std::size_t SPIT_TARGETS = 2;
-    constexpr int32 PARALYTIC_MS = 6000, RAPID_VENOM_TRUESHOT_MS = 6000;
-    constexpr uint32 MERCY_MS = 15000;
+    constexpr int32 PARALYTIC_MS = 6000, REARMING_CUT_MS = 4000, REARMING_MS = 6000, FESTERING_MS = 6000;
+    constexpr int32 LINGERING_TOXIN_MS = 8000, PATIENCE_WINDOW_MS = 10000;
+    constexpr uint32 PATIENCE_MS = 20000, COILED_STRIKE_MS = 6000;
 
     // Scarlet Benediction's modifiers: slot (0 Echo, 1 Bloom, 2 Benediction) x 5 + choice.
     enum ScarletModifier : uint8
@@ -4961,13 +4952,7 @@ namespace
         if (rune == RUNE_COILED_SERPENT)
             switch (modifier)
             {
-                case MOD_COILED_SCORPID_VENOM: return { { SPELL_COILED_SCORPID_STING } };
-                case MOD_COILED_VIPER_COIL: return { { SPELL_COILED_VIPER_STING } };
-                case MOD_COILED_AIMED_FANG: return { { SPELL_AIMED_SHOT } };
-                case MOD_COILED_SILENT_FANG: return { { SPELL_SILENCING_SHOT } };
-                // Trueshot takes Rapid Fire's place: with that rune bound the option reads Trueshot.
-                case MOD_COILED_RAPID_VENOM: return { { SPELL_RAPID_FIRE, SPELL_TRUESHOT } };
-                case MOD_COILED_BLACK_VENOM: return { { SPELL_COILED_BLACK_ARROW } };
+                case MOD_COILED_VENOM_SPLASH: return { { SPELL_ARCANE_SHOT } };
                 default: break;
             }
         if (rune == RUNE_SHATTERED_SUN)
@@ -5400,11 +5385,14 @@ namespace
         uint8 ExposedShots = 0, SteadyRecoveryShots = 0;
         bool FollowUpAim = false, ExposedArrow = false;
         // The Coiled Serpent: the enemies the Hero's Venom is on, each with the part of a Venom built towards the
-        // next; Coiled Strike's enemies; Serpent's Mercy's last Kill Shot above 20%, Rapid Venom's Trueshot window
+        // next; those whose Venom lingers without a sting (Lingering Toxin); each enemy's last bite; Serpent's
+        // Patience's enemy and its start, Venom Surge's and Rearming Fang's windows, Coiled Strike's last free bite
         // (game ms); the Venom watch's timer.
         std::map<ObjectGuid, float> Venom;
-        std::set<ObjectGuid> CoiledStruck;
-        uint32 MercyAt = 0, RapidVenomUntil = 0, VenomTimer = 0;
+        std::set<ObjectGuid> VenomLingering;
+        std::map<ObjectGuid, uint32> BittenAt;
+        ObjectGuid PatienceTarget;
+        uint32 PatienceAt = 0, SurgeUntil = 0, RearmUntil = 0, CoiledStrikeAt = 0, VenomTimer = 0;
         // Scarlet Benediction: the allies the Hero's Echoes are on (oldest first); Temporal Anomaly's bubbles (each
         // its end, its touch's timer, the allies it touched and whether it Echoed one yet; game ms); Echo Chamber's
         // last kept Echo (game ms).
@@ -9682,7 +9670,7 @@ namespace
         return enemy ? enemy->GetAuraOfRankedSpell(SPELL_SERPENT_STING, player->GetGUID()) : nullptr;
     }
 
-    // The most Venom an enemy holds (Deep Coil 15).
+    // The most Venom an enemy holds (Deep Coil 12).
     uint8 VenomMost(Player* player)
     {
         return HasCoiledMarker(player, MOD_COILED_DEEP_COIL) ? DEEP_COIL_MOST : COILED_VENOM_MOST;
@@ -9691,6 +9679,14 @@ namespace
     uint8 VenomOf(Player* player, Unit* enemy)
     {
         return StacksOf(player, enemy, SPELL_SERPENT_VENOM);
+    }
+
+    // Chimera Shot ready again (every rank the Hero knows).
+    void ReadyChimera(Player* player)
+    {
+        for (uint32 id = SPELL_CHIMERA_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
+            if (player->HasSpell(id))
+                player->RemoveSpellCooldown(id, true);
     }
 
     // Venom's time: the sting's and a moment more (the watch takes it once the sting is gone).
@@ -9716,20 +9712,24 @@ namespace
         {
             enemy->RemoveAurasDueToSpell(SPELL_SERPENT_VENOM, player->GetGUID());
             state.Venom.erase(enemy->GetGUID());
+            state.VenomLingering.erase(enemy->GetGUID());
             return;
         }
         if (Aura* venom = SetStacks(player, enemy, SPELL_SERPENT_VENOM, count, 0, 0))
             FollowSting(venom, sting);
         state.Venom.emplace(enemy->GetGUID(), 0.0f);
+        state.VenomLingering.erase(enemy->GetGUID());
     }
 
     // Venom on an enemy the Hero's Serpent Sting is on (amount: what is not a whole Venom yet is kept towards the
-    // next).
+    // next). Serpent's Patience as it reaches 10: the next Chimera Shot on it within 10 sec ready at once and 25%
+    // harder, once every 20 sec.
     void AddVenom(Player* player, Unit* enemy, float amount)
     {
         if (amount <= 0.0f || !Valid(player, enemy) || !CoiledSting(player, enemy))
             return;
-        float& part = StateOf(player).Venom[enemy->GetGUID()];
+        State& state = StateOf(player);
+        float& part = state.Venom[enemy->GetGUID()];
         float total = part + amount;
         uint32 whole = uint32(total);
         part = total - float(whole);
@@ -9737,47 +9737,53 @@ namespace
             return;
         uint8 held = VenomOf(player, enemy);
         SetVenom(player, enemy, uint8(std::min<uint32>(held + whole, VenomMost(player))));
-        Trace(player, Acore::StringFormat("Venom {} -> {}", held, VenomOf(player, enemy)));
+        uint8 now = VenomOf(player, enemy);
+        Trace(player, Acore::StringFormat("Venom {} -> {}", held, now));
+        if (held < PATIENCE_AT && now >= PATIENCE_AT && HasCoiledMarker(player, MOD_COILED_SERPENTS_PATIENCE)
+            && Ready(state.PatienceAt, PATIENCE_MS))
+        {
+            state.PatienceAt = Now();
+            state.PatienceTarget = enemy->GetGUID();
+            ReadyChimera(player);
+        }
     }
 
-    // What a tick gives the enemy: a Venom (their Hunter's Mark target: 50% more from Serpent Sting; Scorpid Venom
-    // with both stings there: twice).
-    float TickVenom(Player* player, Unit* enemy, bool sting)
+    // Whether the enemy was bitten within the last 6 sec (the core's faster ticks there).
+    bool RecentlyBitten(Player* player, Unit* enemy)
     {
-        ObjectGuid me = player->GetGUID();
-        float gain = 1.0f;
-        if (sting && enemy->GetAuraOfRankedSpell(SPELL_HUNTERS_MARK, me))
-            gain *= MARKED_TICK_VENOM;
-        if (HasCoiledMarker(player, MOD_COILED_SCORPID_VENOM)
-            && (enemy->HasAura(SPELL_SCORPID_COIL, me) || enemy->HasAura(SPELL_COILED_SCORPID_STING, me)))
-            gain *= SCORPID_TICK_TIMES;
-        return gain;
+        State& state = StateOf(player);
+        auto bitten = state.BittenAt.find(enemy->GetGUID());
+        return bitten != state.BittenAt.end() && Now() - bitten->second < uint32(BITE_WINDOW_MS);
     }
 
-    // A tick of the Hero's damage over time (the unit hook, before it lands): Serpent Sting's Venom; Black Venom's
-    // Black Arrow (its Venom too, and 30% more on an enemy with 10).
+    // What a sting tick gives the enemy: a Venom (50% more for 6 sec after a bite there).
+    float TickVenom(Player* player, Unit* enemy)
+    {
+        return RecentlyBitten(player, enemy) ? BITTEN_TICK_VENOM : 1.0f;
+    }
+
+    // A tick of the Hero's damage over time (the unit hook, before it lands): Serpent Sting's Venom; Black Venom (an
+    // enemy holding 10: each tick lands as two, its damage and its Venom).
     void CoiledDotTick(Unit* attacker, Unit* target, uint32& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
         if (!player || !target || !spellInfo || !player->HasAura(SPELL_RUNE_COILED_SERPENT)
-            || !player->IsValidAttackTarget(target))
+            || !player->IsValidAttackTarget(target) || spellInfo->GetFirstRankSpell()->Id != SPELL_SERPENT_STING)
             return;
-        uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        if (first == SPELL_SERPENT_STING)
-            AddVenom(player, target, TickVenom(player, target, true));
-        else if (first == SPELL_COILED_BLACK_ARROW && HasCoiledMarker(player, MOD_COILED_BLACK_VENOM))
+        float times = 1.0f;
+        if (HasCoiledMarker(player, MOD_COILED_BLACK_VENOM) && VenomOf(player, target) >= BLACK_VENOM_AT)
         {
-            if (damage && VenomOf(player, target) >= BLACK_VENOM_AT)
-                damage = uint32(float(damage) * BLACK_VENOM_MORE);
-            AddVenom(player, target, TickVenom(player, target, false));
+            times = BLACK_VENOM_TIMES;
+            damage = uint32(float(damage) * times);
         }
+        AddVenom(player, target, TickVenom(player, target) * times);
     }
 
     // A tick of the Hero's that crit (the rune's proc, after the procs): Twin Fangs' second Venom from Serpent Sting.
     void CoiledCritTick(Player* player, Unit* enemy)
     {
         if (HasCoiledMarker(player, MOD_COILED_TWIN_FANGS) && player->HasAura(SPELL_RUNE_COILED_SERPENT))
-            AddVenom(player, enemy, float(TWIN_FANGS_VENOM) * TickVenom(player, enemy, true));
+            AddVenom(player, enemy, float(TWIN_FANGS_VENOM) * TickVenom(player, enemy));
     }
 
     // Venom's more: the Hero's Nature damage 2% stronger for each of their Venom on the enemy (hits and ticks; the
@@ -9792,42 +9798,24 @@ namespace
         return 1.0f + VENOM_NATURE_MORE * float(VenomOf(player, target));
     }
 
-    // Rapid Venom's window: Rapid Fire on the Hero, or the few seconds after a Trueshot (that rune in its place).
-    bool RapidVenom(Player* player)
+    // Venom Surge's window: the 6 sec after a bite of the Hero's.
+    bool VenomSurge(Player* player)
     {
-        return HasCoiledMarker(player, MOD_COILED_RAPID_VENOM)
-            && (player->HasAura(SPELL_RAPID_FIRE) || Now() < StateOf(player).RapidVenomUntil);
-    }
-
-    // Trueshot loosed (Rapid Fire's place): Rapid Venom's window opens.
-    void CoiledTrueshot(Player* player)
-    {
-        StateOf(player).RapidVenomUntil = Now() + RAPID_VENOM_TRUESHOT_MS;
+        return HasCoiledMarker(player, MOD_COILED_VENOM_SURGE) && Now() < StateOf(player).SurgeUntil;
     }
 
     // Steady Shot's hit lays the Hero's own Serpent Sting rank (triggered: no cost, no global cooldown; renewing one
-    // already there); nothing without Serpent Sting known. Scorpid Venom keeps their Scorpid Sting there beside it
-    // (one Hunter's stings cannot share an enemy: its stand-in, for the time it had left).
+    // already there); nothing without Serpent Sting known.
     void CoiledLaySting(Player* player, Unit* target)
     {
         uint32 rank = KnownRank(player, SPELL_SERPENT_STING);
         if (!rank || !target->IsAlive())
             return;
-        int32 scorpid = 0;
-        if (HasCoiledMarker(player, MOD_COILED_SCORPID_VENOM))
-            if (Aura* real = target->GetAura(SPELL_COILED_SCORPID_STING, player->GetGUID()))
-            {
-                scorpid = real->GetDuration();
-                real->Remove();
-            }
         // Its tick timer kept: renewed every Steady Shot (sooner than its 3 sec tick), a reset sting never ticked.
         player->CastSpell(target, rank, TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_NO_PERIODIC_RESET));
-        if (scorpid > 0)
-            Lasting(player, target, SPELL_SCORPID_COIL, scorpid);
     }
 
-    // The Hero's Serpent Sting rank on the enemy at once (ms: its time left; 0 its own), as when another sting of
-    // theirs pushed it off or Shed Skin moves it.
+    // The Hero's Serpent Sting rank on the enemy at once (ms: its time left; 0 its own), as when Shed Skin moves it.
     void PlaceSting(Player* player, Unit* enemy, uint32 rank, int32 ms)
     {
         if (!enemy->IsAlive())
@@ -9837,35 +9825,20 @@ namespace
                 sting->SetDuration(ms);
     }
 
-    // Viper Sting landed where the Hero's Serpent Sting was (its rank and time left): Viper Coil's 3 Venom. One
-    // Hunter's stings cannot share an enemy: the Serpent Sting comes back at once and the Viper Sting gives way.
-    void CoiledViper(Player* player, Unit* enemy, uint32 rank, int32 ms)
-    {
-        PlaceSting(player, enemy, rank, ms);
-        AddVenom(player, enemy, float(VIPER_COIL_VENOM));
-    }
-
-    // Scorpid Sting landed where the Hero's Serpent Sting was: Scorpid Venom keeps both, the Serpent Sting back at
-    // once and the Scorpid Sting beside it as its stand-in.
-    void CoiledScorpid(Player* player, Unit* enemy, uint32 rank, int32 ms)
-    {
-        Aura* real = enemy->GetAura(SPELL_COILED_SCORPID_STING, player->GetGUID());
-        int32 left = real ? real->GetDuration() : 0;
-        PlaceSting(player, enemy, rank, ms);
-        enemy->RemoveAurasDueToSpell(SPELL_COILED_SCORPID_STING, player->GetGUID());
-        if (left > 0 && enemy->IsAlive())
-            Lasting(player, enemy, SPELL_SCORPID_COIL, left);
-    }
-
-    // The bite (share: Chimera Shot's whole, Silent Fang's 60%): 25% of ranged attack power plus 12% a Venom
-    // (Gaping Fang 15%) as Nature damage, the Venom still on (its more raises it). Spitting Cobra spits 30% of it on
-    // up to 2 other enemies within 8 yards; Paralytic Fang at 8 or more weakens the enemy.
+    // The bite (share: Chimera Shot's whole, Coiled Strike's 30%): 45% of ranged attack power plus 15% a Venom
+    // (Gaping Fang 19%) as Nature damage, the Venom still on (its more raises it). Spitting Cobra spits 24% of it on
+    // up to 2 other enemies within 8 yards; Paralytic Fang at 8 or more weakens the enemy; Rearming Fang at 7 or
+    // more takes 4 sec off Chimera Shot and readies a Steady Shot of 3 Venom; Festering Bite at 10 burns 40% of it
+    // over 6 sec. Every bite opens the 6 sec of faster sting ticks there (and Venom Surge's).
     void CoiledBite(Player* player, Unit* target, float share, uint8 venom)
     {
+        State& state = StateOf(player);
         float per = HasCoiledMarker(player, MOD_COILED_GAPING_FANG) ? GAPING_PER_VENOM : BITE_PER_VENOM;
         float bite = player->GetTotalAttackPowerValue(RANGED_ATTACK) * (VENOM_BITE_RAP + per * float(venom)) * share
             * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
         Strike(player, target, SPELL_VENOM_BITE, bite);
+        state.BittenAt[target->GetGUID()] = Now();
+        state.SurgeUntil = Now() + BITE_WINDOW_MS;
         if (HasCoiledMarker(player, MOD_COILED_SPITTING_COBRA))
         {
             std::size_t spat = 0;
@@ -9880,112 +9853,85 @@ namespace
         }
         if (HasCoiledMarker(player, MOD_COILED_PARALYTIC_FANG) && venom >= PARALYTIC_LEAST && target->IsAlive())
             Lasting(player, target, SPELL_PARALYTIC_FANG, PARALYTIC_MS);
+        if (HasCoiledMarker(player, MOD_COILED_REARMING_FANG) && venom >= REARMING_AT)
+        {
+            CutCooldown(player, SPELL_CHIMERA_SHOT, REARMING_CUT_MS);
+            state.RearmUntil = Now() + REARMING_MS;
+        }
+        if (HasCoiledMarker(player, MOD_COILED_FESTERING_BITE) && venom >= FESTERING_AT && target->IsAlive())
+        {
+            int32 tick = std::max(1, int32(bite * FESTERING_SHARE / float(FESTERING_TICKS)));
+            Lasting(player, target, SPELL_FESTERING_BITE, FESTERING_MS, &tick);
+        }
         Trace(player, Acore::StringFormat("bite at {} Venom: {:.0f}", venom, bite));
     }
 
-    // Chimera Shot's hit (its own damage dealt, the sting renewed by Chimera Shot itself): the bite; Aimed Fang at 10
-    // readies Aimed Shot; then all but 2 Venom spent (Lingering Venom 4).
+    // Chimera Shot's hit (its own damage dealt, the sting renewed by Chimera Shot itself): the bite (25% harder on an
+    // enemy below 20% health, and none of its Venom spent; Serpent's Patience's 25% on its enemy); then all but 2
+    // Venom spent (Lingering Venom 7).
     void CoiledChimera(Player* player, Unit* target)
     {
+        State& state = StateOf(player);
         uint8 venom = VenomOf(player, target);
-        CoiledBite(player, target, 1.0f, venom);
-        if (HasCoiledMarker(player, MOD_COILED_AIMED_FANG) && venom >= AIMED_FANG_AT)
-            for (uint32 id = SPELL_AIMED_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (player->HasSpell(id))
-                    player->RemoveSpellCooldown(id, true);
+        bool low = target->HealthBelowPct(CHIMERA_LOW_PCT);
+        float share = low ? CHIMERA_LOW_MORE : 1.0f;
+        if (state.PatienceTarget == target->GetGUID() && Now() - state.PatienceAt < uint32(PATIENCE_WINDOW_MS))
+            share *= PATIENCE_MORE;
+        state.PatienceTarget.Clear();
+        CoiledBite(player, target, share, venom);
+        if (low)
+            return;
         uint8 kept = HasCoiledMarker(player, MOD_COILED_LINGERING_VENOM) ? LINGERING_VENOM_KEPT : CHIMERA_VENOM_KEPT;
         if (venom && target->IsAlive())
             SetVenom(player, target, std::min(venom, kept));     // the renewed sting's time too
     }
 
-    // Silencing Shot with Silent Fang, on an enemy with Venom: the bite at 60%, half the Venom kept.
-    void CoiledSilencing(Player* player, Unit* target)
-    {
-        uint8 venom = VenomOf(player, target);
-        if (!venom)
-            return;
-        CoiledBite(player, target, SILENT_FANG_SHARE, venom);
-        if (target->IsAlive())
-            SetVenom(player, target, venom / 2);
-    }
-
-    // A shot of the Hero's that hit an enemy (not triggered): Steady Shot's Venom (on a stung enemy; Rapid Venom 2)
-    // and then its sting; Arcane Shot's Venom (Rapid Venom 2), Aimed Shot's 2, Multi-Shot's 1 on each stung enemy it
-    // hits; Chimera Shot's bite; Silent Fang's Silencing Shot.
+    // A shot of the Hero's that hit an enemy (not triggered): Steady Shot's Venom (on a stung enemy; Venom Surge 2,
+    // Rearming Fang's 3) and then its sting, on an enemy with 10 Venom 1 sec off Chimera Shot (and Coiled Strike's
+    // free bite); Arcane Shot's Venom (Venom Surge 2; Venom Splash's 1 on every other stung enemy near); Chimera
+    // Shot's bite.
     void CoiledShot(Player* player, Unit* target, uint32 first)
     {
+        State& state = StateOf(player);
+        float gain = VenomSurge(player) ? float(VENOM_SURGE_GAIN) : 1.0f;
         switch (first)
         {
             case SPELL_STEADY_SHOT:
-                AddVenom(player, target, RapidVenom(player) ? float(RAPID_VENOM_GAIN) : 1.0f);
+            {
+                uint8 venom = VenomOf(player, target);
+                if (state.RearmUntil)
+                {
+                    if (Now() < state.RearmUntil)
+                        gain = std::max(gain, float(REARMING_VENOM));
+                    state.RearmUntil = 0;
+                }
+                if (venom >= STEADY_FULL_AT)
+                {
+                    CutCooldown(player, SPELL_CHIMERA_SHOT, STEADY_CHIMERA_CUT_MS);
+                    if (HasCoiledMarker(player, MOD_COILED_COILED_STRIKE) && Ready(state.CoiledStrikeAt,
+                        COILED_STRIKE_MS))
+                    {
+                        state.CoiledStrikeAt = Now();
+                        CoiledBite(player, target, COILED_STRIKE_SHARE, venom);
+                    }
+                }
+                AddVenom(player, target, gain);
                 CoiledLaySting(player, target);
                 break;
+            }
             case SPELL_ARCANE_SHOT:
-                AddVenom(player, target, RapidVenom(player) ? float(RAPID_VENOM_GAIN) : 1.0f);
-                break;
-            case SPELL_AIMED_SHOT:
-                AddVenom(player, target, float(HasCoiledMarker(player, MOD_COILED_AIMED_FANG) ? AIMED_FANG_VENOM
-                    : AIMED_SHOT_VENOM));
-                break;
-            case SPELL_MULTI_SHOT:
-                AddVenom(player, target, float(MULTI_SHOT_VENOM));
+                AddVenom(player, target, gain);
+                if (HasCoiledMarker(player, MOD_COILED_VENOM_SPLASH) && CoiledSting(player, target))
+                    for (Unit* other : EnemiesAround(player, target, SPLASH_RANGE))
+                        if (other != target && CoiledSting(player, other))
+                            AddVenom(player, other, float(SPLASH_VENOM));
                 break;
             case SPELL_CHIMERA_SHOT:
                 CoiledChimera(player, target);
                 break;
-            case SPELL_SILENCING_SHOT:
-                if (HasCoiledMarker(player, MOD_COILED_SILENT_FANG))
-                    CoiledSilencing(player, target);
-                break;
             default:
                 break;
         }
-    }
-
-    // Kill Shot's damage: 4% more a Venom on an enemy with 6 or more (none spent); Coiled Strike at 10, 25% more and
-    // Kill Shot ready again (once an enemy: reset says so).
-    float CoiledKillShot(Player* player, Unit* target, float damage, bool& reset)
-    {
-        uint8 venom = VenomOf(player, target);
-        if (venom >= KILL_SHOT_VENOM_LEAST)
-            damage *= 1.0f + KILL_SHOT_PER_VENOM * float(venom);
-        if (HasCoiledMarker(player, MOD_COILED_COILED_STRIKE) && venom >= COILED_STRIKE_AT
-            && StateOf(player).CoiledStruck.insert(target->GetGUID()).second)
-        {
-            damage *= COILED_STRIKE_MORE;
-            reset = true;
-        }
-        return damage;
-    }
-
-    // Coiled Strike: Kill Shot ready again once its cast has started the cooldown.
-    void CoiledKillShotReady(Player* player)
-    {
-        ObjectGuid guid = player->GetGUID();
-        player->m_Events.AddEventAtOffset([player, guid]()
-        {
-            if (!player->IsInWorld() || player->GetGUID() != guid)
-                return;
-            for (uint32 id = SPELL_COILED_KILL_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
-                if (player->HasSpell(id))
-                    player->RemoveSpellCooldown(id, true);
-        }, 1ms);
-    }
-
-    // Serpent's Mercy: Kill Shot on an enemy with 10 Venom whatever its health, once every 15 sec (the check is
-    // LegendaryRunes::FreesKillShot's; a Kill Shot above 20% health starts the wait).
-    bool CoiledMercy(Player* player, Unit* target)
-    {
-        return player->HasAura(SPELL_RUNE_COILED_SERPENT) && HasCoiledMarker(player, MOD_COILED_SERPENTS_MERCY)
-            && VenomOf(player, target) >= MERCY_AT && Ready(StateOf(player).MercyAt, MERCY_MS);
-    }
-
-    // Readiness: the Venom on their target (if stung) filled to 10.
-    void CoiledReadiness(Player* player)
-    {
-        Unit* target = player->GetSelectedUnit();
-        if (Valid(player, target) && CoiledSting(player, target) && VenomOf(player, target) < READINESS_VENOM)
-            SetVenom(player, target, READINESS_VENOM);
     }
 
     // Shed Skin: an enemy with 6 or more Venom fell; its Venom and the Hero's Serpent Sting (at once, full time) jump
@@ -10007,7 +9953,7 @@ namespace
     }
 
     // The Hero's Venom, every half second: gone with their Serpent Sting (or the enemy, or the rune), its time
-    // following the sting's.
+    // following the sting's. Lingering Toxin: a sting ended, its Venom stays 8 sec for a new sting to pick it up.
     void CoiledWatch(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -10016,20 +9962,36 @@ namespace
             return;
         state.VenomTimer = 0;
         bool bound = player->HasAura(SPELL_RUNE_COILED_SERPENT);
+        bool lingering = bound && HasCoiledMarker(player, MOD_COILED_LINGERING_TOXIN);
+        for (auto itr = state.BittenAt.begin(); itr != state.BittenAt.end();)
+            itr = Now() - itr->second >= uint32(BITE_WINDOW_MS) ? state.BittenAt.erase(itr) : std::next(itr);
         for (auto itr = state.Venom.begin(); itr != state.Venom.end();)
         {
             Unit* enemy = ObjectAccessor::GetUnit(*player, itr->first);
-            Aura* sting = enemy && enemy->IsAlive() ? CoiledSting(player, enemy) : nullptr;
+            bool alive = enemy && enemy->IsAlive();
+            Aura* sting = alive ? CoiledSting(player, enemy) : nullptr;
             Aura* venom = enemy ? enemy->GetAura(SPELL_SERPENT_VENOM, player->GetGUID()) : nullptr;
+            if (!sting && lingering && alive && venom)
+            {
+                if (state.VenomLingering.insert(itr->first).second)
+                {
+                    venom->SetMaxDuration(LINGERING_TOXIN_MS);
+                    venom->SetDuration(LINGERING_TOXIN_MS);
+                }
+                ++itr;
+                continue;
+            }
             if (!bound || !sting)
             {
                 if (venom)
                     venom->Remove();
-                if (!enemy || !enemy->IsAlive())
-                    state.CoiledStruck.erase(itr->first);
+                if (!alive)
+                    state.BittenAt.erase(itr->first);
+                state.VenomLingering.erase(itr->first);
                 itr = state.Venom.erase(itr);
                 continue;
             }
+            state.VenomLingering.erase(itr->first);
             if (venom)
                 FollowSting(venom, sting);
             ++itr;
@@ -10043,8 +10005,10 @@ namespace
             if (Unit* enemy = ObjectAccessor::GetUnit(*player, entry.first))
                 enemy->RemoveAurasDueToSpell(SPELL_SERPENT_VENOM, player->GetGUID());
         state.Venom.clear();
-        state.CoiledStruck.clear();
-        state.MercyAt = state.RapidVenomUntil = state.VenomTimer = 0;
+        state.VenomLingering.clear();
+        state.BittenAt.clear();
+        state.PatienceTarget.Clear();
+        state.PatienceAt = state.SurgeUntil = state.RearmUntil = state.CoiledStrikeAt = state.VenomTimer = 0;
     }
 
     // ---- Scarlet Benediction -----------------------------------------------------------------------------------
@@ -25742,9 +25706,10 @@ namespace LegendaryRunes
             && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO)) || CondemnedFrees(player, target));
     }
 
-    bool FreesKillShot(Player* player, Unit* target)
+    // No rune frees Kill Shot now (the Coiled Serpent's Serpent's Mercy retired by its own-kit rework).
+    bool FreesKillShot(Player* /*player*/, Unit* /*target*/)
     {
-        return player && target && CoiledMercy(player, target);
+        return false;
     }
 
     bool FreesBackstab(Player* player)
@@ -27011,9 +26976,6 @@ class spell_titan_rune_trueshot : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_TRUESHOT))
             ReleaseTrueshot(player, GetHitUnit());
-        // The Coiled Serpent's Rapid Venom reads Trueshot in Rapid Fire's place: its window opens.
-        if (player && player->HasAura(SPELL_RUNE_COILED_SERPENT))
-            CoiledTrueshot(player);
     }
 
     void Register() override
@@ -27022,83 +26984,13 @@ class spell_titan_rune_trueshot : public SpellScript
     }
 };
 
-// The Coiled Serpent's other abilities (every rank): Kill Shot (its Venom, Coiled Strike, Serpent's Mercy's wait),
-// Readiness (the target's Venom filled), Viper Sting and Scorpid Sting landing where the Hero's Serpent Sting was
-// (Viper Coil, Scorpid Venom).
+// The Coiled Serpent's other abilities (bound in titan_runes.sql to Kill Shot, Readiness, Viper Sting and Scorpid
+// Sting): the own-kit rework took every one of them out of the rune; kept bound, it does nothing.
 class spell_titan_rune_coiled_serpent : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_coiled_serpent);
 
-    Player* Hero()
-    {
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        return player && player->HasAura(SPELL_RUNE_COILED_SERPENT) ? player : nullptr;
-    }
-
-    // A Kill Shot above 20% health got through Serpent's Mercy: its 15 sec start.
-    void Cast()
-    {
-        Player* player = Hero();
-        if (!player || GetSpell()->IsTriggered())
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_COILED_READINESS)
-            CoiledReadiness(player);
-        else if (first == SPELL_COILED_KILL_SHOT && GetExplTargetUnit() && GetExplTargetUnit()->HealthAbovePct(20))
-            StateOf(player).MercyAt = Now();
-    }
-
-    // The Hero's Serpent Sting where a Viper Sting or Scorpid Sting is about to land (it pushes it off).
-    void Before(SpellMissInfo missInfo)
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (!player || !target || missInfo != SPELL_MISS_NONE
-            || (first != SPELL_COILED_VIPER_STING && first != SPELL_COILED_SCORPID_STING))
-            return;
-        if (Aura* sting = CoiledSting(player, target))
-        {
-            _stingRank = sting->GetId();
-            _stingMs = sting->GetDuration();
-        }
-    }
-
-    void Damage()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (player && target && GetHitDamage() > 0 && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_COILED_KILL_SHOT)
-            SetHitDamage(int32(CoiledKillShot(player, target, float(GetHitDamage()), _reset)));
-    }
-
-    void After()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (!player || !target)
-            return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_COILED_KILL_SHOT && _reset)
-            CoiledKillShotReady(player);
-        else if (_stingRank && first == SPELL_COILED_VIPER_STING && HasCoiledMarker(player, MOD_COILED_VIPER_COIL))
-            CoiledViper(player, target, _stingRank, _stingMs);
-        else if (_stingRank && first == SPELL_COILED_SCORPID_STING
-            && HasCoiledMarker(player, MOD_COILED_SCORPID_VENOM))
-            CoiledScorpid(player, target, _stingRank, _stingMs);
-    }
-
-    void Register() override
-    {
-        AfterCast += SpellCastFn(spell_titan_rune_coiled_serpent::Cast);
-        BeforeHit += BeforeSpellHitFn(spell_titan_rune_coiled_serpent::Before);
-        OnHit += SpellHitFn(spell_titan_rune_coiled_serpent::Damage);
-        AfterHit += SpellHitFn(spell_titan_rune_coiled_serpent::After);
-    }
-
-    uint32 _stingRank = 0;
-    int32 _stingMs = 0;
-    bool _reset = false;
+    void Register() override { }
 };
 
 // The Coiled Serpent's aura (94870): a tick of the Hero's that crits (Twin Fangs' second Venom from Serpent Sting).

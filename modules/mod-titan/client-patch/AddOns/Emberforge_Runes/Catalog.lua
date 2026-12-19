@@ -2433,9 +2433,8 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Hunter, single target)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_CoiledSerpent",
-      keywords = "hunter serpent sting chimera shot venom poison nature steady shot arcane shot aimed shot kill " ..
-          "shot multi-shot readiness hunters mark viper sting scorpid sting silencing shot rapid fire black " ..
-          "arrow single target",
+      keywords = "hunter serpent sting chimera shot venom poison nature steady shot arcane shot bite execute " ..
+          "single target",
       slots = { "Venom", "Fang", "Coil" },
       builtFrom = "Serpent Sting's ticks; Arcane Shot and Steady Shot on a stung enemy",
       spentWith = "Chimera Shot (the bite)",
@@ -2446,12 +2445,12 @@ EmberforgeRunesCatalog = {
           "sting, and 1 for each Arcane Shot or Steady Shot that hits it. It holds up to 10 and fades with the " ..
           "sting. Each Venom makes your Nature damage to that enemy 2% stronger. Chimera Shot deals its usual " ..
           "damage, then bites for 45% of your ranged attack power plus 15% for each Venom as Nature damage, and " ..
-          "spends all but 2 Venom (it renews the sting, as always). Kill Shot on an enemy with 6 or more Venom " ..
-          "deals 4% more for each and spends none. Aimed Shot on a stung enemy adds 2 Venom, Multi-Shot 1 to each " ..
-          "stung enemy it hits, and Readiness fills the Venom on your target to 10. On your Hunter's Mark target " ..
-          "the sting's ticks give Venom 50% faster.",
-      loop = "Steady Shot to lay the sting, Arcane Shot and Steady Shot to build Venom, Aimed Shot on cooldown, " ..
-          "and Chimera Shot to bite once the Venom is high. Kill Shot with 6 or more Venom.",
+          "spends all but 2 Venom (it renews the sting, as always). Chimera Shot on an enemy below 20% health " ..
+          "bites 25% harder and spends none of its Venom. Steady Shot on an enemy with 10 Venom takes 1 sec off " ..
+          "Chimera Shot's cooldown. For 6 sec after a bite, your Serpent Sting's ticks on that enemy give Venom " ..
+          "50% faster.",
+      loop = "Steady Shot to lay the sting, Arcane Shot and Steady Shot to build Venom, and Chimera Shot to bite " ..
+          "once the Venom is high. Below 20% health, bite on cooldown.",
       mods = {
         { name = "Deep Coil",
           text = "An enemy holds up to 12 Venom instead of 10." },
@@ -2460,45 +2459,44 @@ EmberforgeRunesCatalog = {
         { name = "Twin Fangs",
           text = "Your Serpent Sting's ticks can critically strike, and each one that does adds 3 Venom instead " ..
               "of 1." },
-        { name = "Scorpid Venom",
-          text = "Your Serpent Sting and Scorpid Sting can both be on an enemy. While both are, the sting's ticks " ..
-              "build Venom three times as fast. Needs Scorpid Sting." },
-        { name = "Viper Coil",
-          text = "Viper Sting on an enemy with your Serpent Sting adds 8 Venom, and the Serpent Sting stays. " ..
-              "Needs Viper Sting." },
+        { name = "Lingering Toxin",
+          text = "When your Serpent Sting ends, its Venom stays on the enemy for 8 sec. A new Serpent Sting within " ..
+              "that time picks it back up." },
+        { name = "Venom Splash",
+          text = "Arcane Shot on a stung enemy also adds 1 Venom to every other stung enemy within 8 yards of it." },
         { name = "Gaping Fang",
-          text = "The bite deals 15% of your ranged attack power for each Venom instead of 15%." },
+          text = "The bite deals 19% of your ranged attack power for each Venom instead of 15%." },
         { name = "Spitting Cobra",
           text = "The bite also hits up to 2 other enemies within 8 yards of the target for 24% of its damage." },
         { name = "Paralytic Fang",
           text = "A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 sec." },
-        { name = "Aimed Fang",
-          text = "Chimera Shot with 7 or more Venom on the target makes Aimed Shot ready to use again, and Aimed " ..
-              "Shot adds 5 Venom instead of 2. Needs Aimed Shot." },
-        { name = "Silent Fang",
-          text = "Silencing Shot bites too, at 60% strength, and leaves half the Venom. Needs Silencing Shot." },
-        { name = "Serpent's Mercy",
-          text = "Kill Shot can be used on an enemy with 10 Venom at any health, once every 15 sec." },
+        { name = "Rearming Fang",
+          text = "A bite with 7 or more Venom takes 4 sec off Chimera Shot's cooldown, and your next Steady Shot " ..
+              "within 6 sec adds 3 Venom." },
+        { name = "Festering Bite",
+          text = "A bite with 10 Venom also burns the enemy for 40% of the bite's damage as Nature damage over " ..
+              "6 sec." },
+        { name = "Serpent's Patience",
+          text = "When an enemy reaches 10 Venom, your next Chimera Shot on it within 10 sec is ready at once and " ..
+              "bites 25% harder, once every 20 sec." },
         { name = "Shed Skin",
           text = "When an enemy with 6 or more Venom dies, its Venom and your Serpent Sting jump to the nearest " ..
               "enemy within 15 yards." },
         { name = "Coiled Strike",
-          text = "Kill Shot on an enemy with 10 Venom deals 25% more and is ready to use again at once, once " ..
-              "for each enemy." },
-        { name = "Rapid Venom",
-          text = "While Rapid Fire is on (or for 6 sec after each Trueshot, with that rune bound), Arcane Shot " ..
-              "and Steady Shot add 2 Venom instead of 1. Needs Rapid Fire or Trueshot." },
+          text = "Steady Shot on an enemy with 10 Venom sets off a free bite at 30% strength that spends no Venom, " ..
+              "once every 6 sec." },
+        { name = "Venom Surge",
+          text = "For 6 sec after a bite, Arcane Shot and Steady Shot add 2 Venom instead of 1." },
         { name = "Black Venom",
-          text = "Your Black Arrow's ticks add Venom too, and Black Arrow deals 30% more to an enemy with 10 " ..
-              "Venom. Needs Black Arrow." },
+          text = "While an enemy holds 10 Venom, your Serpent Sting's ticks on it come twice as fast." },
       },
       builds = {
         { name = "The Viper", mods = { "Deep Coil", "Gaping Fang", "Coiled Strike" },
           text = "A deep well of Venom, a huge bite, and a Kill Shot that strikes twice." },
         { name = "The Cobra", mods = { "Lingering Venom", "Spitting Cobra", "Shed Skin" },
           text = "Venom that stays after each bite, spits on nearby enemies, and moves on when its target dies." },
-        { name = "The Black Mamba", mods = { "Twin Fangs", "Aimed Fang", "Black Venom" },
-          text = "Critical sting ticks for fast Venom, Aimed Shot after every full bite, and a deadly Black Arrow." },
+        { name = "The Black Mamba", mods = { "Twin Fangs", "Rearming Fang", "Black Venom" },
+          text = "Critical sting ticks for fast Venom, bites that rearm Chimera Shot, and a sting that races at 10." },
       },
     },
     { id = 52,

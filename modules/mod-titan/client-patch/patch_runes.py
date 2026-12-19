@@ -2511,14 +2511,13 @@ SPELLS.append({'id': 95463, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRU
 SPELL_CLASSES[95463] = 'HUNTER'
 # ---- The Rune of the Coiled Serpent (94870 on; runes.cpp's Coiled Serpent section) --------------------------------
 # Its modifier markers (94871 + slot x 5 + choice), the Venom it builds, the bite Chimera Shot sets loose, Paralytic
-# Fang's weakness, Scorpid Venom's Scorpid Sting beside the Serpent (one Hunter's stings cannot share an enemy: its
-# stand-in) and Spitting Cobra's spit. Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
+# Fang's weakness, Festering Bite's burn (94889, once Scorpid Venom's stand-in sting) and Spitting Cobra's spit. Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
 COILED_ICON = 'Ability_Rune_CoiledSerpent'
-COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Scorpid Venom', 'Viper Coil'),
-                    ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Aimed Fang', 'Silent Fang'),
-                    ("Serpent's Mercy", 'Shed Skin', 'Coiled Strike', 'Rapid Venom', 'Black Venom')]
+COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Lingering Toxin', 'Venom Splash'),
+                    ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Rearming Fang', 'Festering Bite'),
+                    ("Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Venom Surge', 'Black Venom')]
 VISUAL_VIPER_STING, VISUAL_CHIMERA_SERPENT = 3181, 11725
-AURA_MOD_HIT_CHANCE_, AURA_ABILITY_PERIODIC_CRIT_, PROC_DONE_PERIODIC_ = 54, 286, 0x40000
+AURA_ABILITY_PERIODIC_CRIT_, PROC_DONE_PERIODIC_ = 286, 0x40000
 SERPENT_STING_FLAG = (0x4000, 0, 0)
 COILED_SPELLS = [buff(94871 + slot * 5 + choice, name, COILED_ICON, '', DURATION_INFINITE,
                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -2528,7 +2527,7 @@ COILED_SPELLS += [
             'Each Steady Shot that hits casts your Serpent Sting on its target. Your Serpent Sting ticks, and your '
             'Arcane Shots and Steady Shots on a stung enemy, build Venom on it, up to 10. Each Venom makes your '
             'Nature damage to that enemy 2% stronger. Chimera Shot bites with the Venom for extra Nature damage and '
-            'spends all but 2. Kill Shot deals 4% more for each Venom on an enemy with 6 or more.',
+            'spends all but 2; below 20% health it bites 25% harder and spends none.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      'procs': PROC_DONE_PERIODIC_},
     {**harmful(94886, 'Venom', 'Ability_Hunter_Quickshot',
@@ -2537,8 +2536,8 @@ COILED_SPELLS += [
     strike(94887, 'Venom Bite', 'Ability_Hunter_ChimeraShot2', NATURE, VISUAL_CHIMERA_SERPENT),
     harmful(94888, 'Paralytic Fang', 'Spell_Nature_SlowPoison', 'Damage dealt reduced by 10%.', DURATION_6S,
             aura(AURA_MOD_DAMAGE_PERCENT_DONE, -10, ALL_SCHOOLS), NATURE),
-    harmful(94889, 'Scorpid Sting', 'Ability_Hunter_CriticalShot', 'Chance to hit reduced by 3%.', DURATION_20S,
-            aura(AURA_MOD_HIT_CHANCE_, -3, 0), NATURE),
+    harmful(94889, 'Festering Bite', 'Ability_Hunter_CriticalShot', 'Nature damage every second.', DURATION_6S,
+            {**aura(AURA_PERIODIC_DAMAGE, 0, 0), 'Amplitude': 1000}, NATURE),
     strike(94890, 'Spitting Cobra', 'Ability_PoisonSting', NATURE),
 ]
 for _spell in COILED_SPELLS:
