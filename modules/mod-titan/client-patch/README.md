@@ -640,8 +640,14 @@ merged and pending updates, this module's SQL) and compares Blizzard's ground un
 - on the ground, ground moved: its height follows (Valley of Trials' new hill lifts boars by 24 yards);
 - in or around a building that was moved (no turn): it moves with the building (Goldshire's smithy, 9 yards, with
   Smith Argus and the Steeles; the inn, Remen Marcot in its cellar);
-- inside a new building, over a new hole, on a new doodad, or in one taken away: listed in `.cache/audit_spawns.md`
-  to fix by hand in game.
+- inside a new building or on a new solid doodad (its footprint from the M2's collision box, read from the CDN and
+  cached in `.cache/m2_bounds.json`): moved to the nearest open ground within 60 yards (on the tile, not steep,
+  clear of every building and solid doodad), as far above the ground as it was. Blocked spawns within 5 yards of
+  each other move as one, and so does whatever stands on one (an NPC on its pedestal). A holiday's spawns in a new
+  building take that holiday's spawns within 8 yards along (Goldshire's Midsummer bonfire, pavilion and Flame
+  Warden, 21 yards out of the new farmhouse); a group with no room moves one by one;
+- over a new hole, under raised ground, or on a floor of a building taken away: listed in `.cache/audit_spawns.md`
+  to fix by hand in game (none today).
 
 The fixes go to `../data/sql/db-world/titan_terrain_spawns.sql` (regenerated whole: run it again after every save of
 the tiles). This module's own spawns are listed in the report instead, to correct in their own SQL file. Spawns already

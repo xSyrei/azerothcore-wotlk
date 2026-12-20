@@ -43,13 +43,21 @@ ON_GROUND = 2.0                         # a spawn this close to Blizzard's groun
 MOVED = 0.3                             # ground that moved less than this is left alone
 OUTPUT = MODULE_SQL / 'titan_terrain_spawns.sql'
 SMALL = ('grass', 'flower', 'weed', 'fern', 'leaves', 'shrub')   # doodads a spawn can stand in
-DOODAD_REACH = 1.5                      # a spawn this close to a new doodad's spot may stand inside it
 TABLES = {
     'creature': ('guid', ('id1', 'id')),
     'gameobject': ('guid', ('id',)),
     'waypoint_data': (('id', 'point'), ()),
     'waypoints': (('entry', 'pointid'), ()),
+    'game_event_creature': ('guid', ()),
+    'game_event_gameobject': ('guid', ()),
 }
+CLUSTER = 8                             # a holiday's spawns this close to one in a new building move with it
+HUGE = 120                              # building boxes wider than this (Stormwind's city) say nothing of a spot
+STACKED = 1.5                           # a spawn this close to a moved one (an NPC on its pedestal) goes along
+TOGETHER = 5                            # other blocked spawns this close together move as one
+SEARCH = 60                             # yards a blocked group may be moved
+STEEP = 2.0                             # ground rising more than this over 2 yd is too steep to put a spawn on
+M2_CACHE = HERE / '.cache' / 'm2_bounds.json'
 
 
 # --- ground ----------------------------------------------------------------------------------------------------
@@ -123,8 +131,35 @@ class Tile:
                 self.turned_wmos.append((model, box))
             elif max(map(abs, delta)) > 0.05:
                 self.moved_wmos.append((model, box, delta))
+        self.all_wmos = [box for _, box, _, _ in self.placed(edited, 'MODF', 64).values()]
         new, old = self.placed(edited, 'MDDF', 36), self.placed(original, 'MDDF', 36)
-        self.added_doodads = [(m, spot + (scale,)) for uid, (m, scale, spot, _) in new.items() if uid not in old]
+        self.added_doodads, self.solid = [], []           # (model, (X, Y, Z, footprint radius))
+        for uid, (model, scale, spot, _) in new.items():
+            radius = footprint(model) * scale
+            if radius and not any(w in short(model) for w in SMALL):
+                self.solid.append((model, spot + (radius,)))
+                if uid not in old:
+                    self.added_doodads.append((model, spot + (radius,)))
+
+    def open(self, x, y):
+        """The ground at (x, y) if a spawn can stand there: on this tile, no hole, not steep, clear of every
+        building's box and every solid doodad. None otherwise."""
+        ground = self.new(x, y)
+        if ground is None:
+            return None
+        around = [self.new(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if None in around or max(around) - min(around) > STEEP:
+            return None
+        for box in self.all_wmos:
+            if box[1] - box[0] > HUGE or box[3] - box[2] > HUGE:
+                continue
+            near = box[0] - 1.5 <= x <= box[1] + 1.5 and box[2] - 1.5 <= y <= box[3] + 1.5
+            if near and box[4] - 2 <= ground <= box[5]:
+                return None
+        for _, (dx, dy, dz, radius) in self.solid:
+            if math.hypot(dx - x, dy - y) <= radius + 0.7 and abs(dz - ground) < 6:
+                return None
+        return ground
 
     @staticmethod
     def placed(adt, chunk, size):
@@ -143,6 +178,47 @@ class Tile:
                 shape = struct.unpack_from('<H', data, row + 32)[0] / 1024
             out[uid] = (model, shape, spot, turn)
         return out
+
+
+_bounds = None
+
+
+def footprint(model):
+    """A doodad's footprint radius at scale 1 (from its M2's collision box; 0 if nothing collides with it)."""
+    global _bounds
+    import json
+    if _bounds is None:
+        _bounds = json.loads(M2_CACHE.read_text()) if M2_CACHE.exists() else {}
+    key = model.lower()
+    if key not in _bounds:
+        path = key.rsplit('.', 1)[0] + '.m2'
+        data = None
+        local = list((HERE / 'models').rglob(Path(path.replace('\\', '/')).name)) if (HERE / 'models').exists() else []
+        if local:
+            data = local[0].read_bytes()
+        else:
+            for mpq in archives():
+                data = mpq.read(path)
+                if data:
+                    break
+        if data and data[:4] == b'MD20':
+            lo, hi = struct.unpack_from('<3f', data, 188), struct.unpack_from('<3f', data, 200)
+            _bounds[key] = round(max(abs(lo[0]), abs(lo[1]), abs(hi[0]), abs(hi[1])), 2)
+        else:
+            _bounds[key] = 1.0                          # not found (a model of ours elsewhere): a small one
+        M2_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        M2_CACHE.write_text(json.dumps(_bounds, indent=0, sort_keys=True))
+    return _bounds[key]
+
+
+_archives = []
+
+
+def archives():
+    if not _archives:
+        from mpq_fetch import RemoteMPQ
+        _archives.extend(RemoteMPQ(name) for name in grotto.ARCHIVES)
+    return _archives
 
 
 def inside(box, x, y, z):
@@ -272,7 +348,7 @@ def template_names(table):
 # --- the audit -------------------------------------------------------------------------------------------------
 
 def audit(tiles):
-    fixes, notes = [], []
+    fixes, notes, blocked = [], [], []
     creatures, objects = load('creature'), load('gameobject')
     paths, points = load('waypoint_data'), load('waypoints')
     names = {'creature': template_names('creature_template'), 'gameobject': template_names('gameobject_template')}
@@ -295,11 +371,14 @@ def audit(tiles):
         for t in tiles:
             if row.get('map') not in (t.map, None) or t.old(x, y) is None:
                 continue
-            check(t, table, key, label, row, x, y, z, fixes, notes)
+            check(t, table, key, label, row, x, y, z, fixes, notes, blocked)
+    events = {('creature', k): r.get('eventEntry') for k, r in load('game_event_creature').items()}
+    events.update({('gameobject', k): r.get('eventEntry') for k, r in load('game_event_gameobject').items()})
+    place(blocked, spots, events, fixes, notes)
     return fixes, notes
 
 
-def check(t, table, key, label, row, x, y, z, fixes, notes):
+def check(t, table, key, label, row, x, y, z, fixes, notes, blocked):
     old, new = t.old(x, y), t.new(x, y)
     where = f'{t.name} ({x:.1f}, {y:.1f}, {z:.1f})'
     fix = (table, key, label, Path(row['file']).name, (x, y, z), t.name)
@@ -324,13 +403,12 @@ def check(t, table, key, label, row, x, y, z, fixes, notes):
             fixes.append(fix + ((x, y, round(z + new - old, 2)), f'ground {new - old:+.1f}'))
         for model, box in t.added_wmos:
             if inside(box, x, y, z + (new - old if new is not None else 0)):
-                notes.append((t.name, 'building', f'{label} at {where}: inside the new {short(model)}'))
+                blocked.append((t, table, key, label, row, (x, y, z), f'the new {short(model)}'))
+                return
         for model, spot in t.added_doodads:
-            if any(w in short(model) for w in SMALL):
-                continue
-            reach = DOODAD_REACH * max(spot[3], 1)
-            if math.hypot(spot[0] - x, spot[1] - y) <= reach and abs(spot[2] - (new or old)) < 3:
-                notes.append((t.name, 'doodad', f'{label} at {where}: on the new {short(model)}'))
+            if math.hypot(spot[0] - x, spot[1] - y) <= spot[3] + 0.3 and abs(spot[2] - (new or old)) < 3:
+                blocked.append((t, table, key, label, row, (x, y, z), f'the new {short(model)}'))
+                return
     else:
         for model, box in t.removed_wmos:
             if inside(box, x, y, z):
@@ -338,6 +416,102 @@ def check(t, table, key, label, row, x, y, z, fixes, notes):
                               f'taken away ({z - old:+.1f} yd above Blizzard\'s ground)'))
         if new is not None and new > z + 0.5 and new - old > MOVED:
             notes.append((t.name, 'buried', f'{label} at {where}: {new - z:.1f} yd under the raised ground'))
+
+
+def position(row):
+    try:
+        return float(row['position_x']), float(row['position_y']), float(row['position_z'])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def place(blocked, spots, events, fixes, notes):
+    """Move each spawn a new building or doodad stands on to the nearest open ground. A holiday's spawns (one
+    game event) move together with every spawn of that event within CLUSTER yards, so a camp keeps its layout;
+    other blocked spawns move with those within TOGETHER yards of them."""
+    def event(b):
+        e = events.get((b[1], b[2]))
+        return e if isinstance(e, int) and e > 0 else None
+    groups = []
+    for t in {b[0] for b in blocked}:
+        mine = [b for b in blocked if b[0] is t]
+        inside_building = [b for b in mine if b[6].endswith('.wmo') and event(b)]
+        for e in sorted({event(b) for b in inside_building}):
+            seeds = [b for b in inside_building if event(b) == e]
+            members = {(b[1], b[2]): b for b in seeds}
+            for table, key, label, row in spots:
+                p = position(row)
+                if events.get((table, key)) != e or p is None or row.get('map') != t.map or (table, key) in members:
+                    continue
+                if any(math.hypot(p[0] - b[5][0], p[1] - b[5][1]) <= CLUSTER for b in seeds):
+                    members[(table, key)] = (t, table, key, label, row, p, None)
+            groups.append((t, list(members.values()), seeds[0][6], f'event {e}'))
+        rest = [b for b in mine if b not in inside_building]
+        while rest:
+            group = [rest.pop(0)]
+            grew = True
+            while grew:
+                near = [b for b in rest if any(math.hypot(b[5][0] - g[5][0], b[5][1] - g[5][1]) <= TOGETHER
+                                               for g in group)]
+                grew = bool(near)
+                group += near
+                rest = [b for b in rest if b not in near]
+            groups.append((t, group, group[0][6], None))
+    done = set()
+    while groups:
+        t, members, blocker, why = groups.pop(0)
+        members = [m for m in members if (m[1], m[2]) not in done]
+        if not members:
+            continue
+        keys = {(m[1], m[2]) for m in members}
+        for table, key, label, row in spots:
+            p = position(row)
+            if table not in ('creature', 'gameobject') or p is None or row.get('map') != t.map:
+                continue
+            if (table, key) in keys or (table, key) in done or t.old(p[0], p[1]) is None:
+                continue
+            if any(math.hypot(p[0] - m[5][0], p[1] - m[5][1]) <= STACKED and abs(p[2] - m[5][2]) < 6
+                   for m in members if m[6] is not None):
+                members.append((t, table, key, label, row, p, None))
+                keys.add((table, key))
+        found = shift(t, [m[5] for m in members])
+        names = ', '.join(sorted({m[3].split('(', 1)[-1].rstrip(')') for m in members}))
+        if found is None and len(members) > 1:          # no room for the group as it stands: one by one
+            groups[:0] = [(t, [m], blocker, None) for m in members if m[6] is not None or why is None]
+            continue
+        if found is None:
+            notes.append((t.name, 'building', f'{names}: in {blocker}, no open ground within {SEARCH} yd'))
+            continue
+        done.update((m[1], m[2]) for m in members)
+        dx, dy, heights = found
+        moved = {(m[1], m[2]) for m in members}
+        fixes[:] = [f for f in fixes if (f[0], f[1]) not in moved]
+        for (_, table, key, label, row, (x, y, z), _), height in zip(members, heights):
+            what = f'out of {blocker}' + (f' with its {why} spawns' if why else '') + f', {math.hypot(dx, dy):.0f} yd'
+            fixes.append((table, key, label, Path(row['file']).name, (x, y, z), t.name,
+                          (round(x + dx, 2), round(y + dy, 2), round(height, 2)), what))
+        notes.append((t.name, 'placed', f'{names} ({len(members)}): moved {math.hypot(dx, dy):.0f} yd out of '
+                      f'{blocker}' + (f' ({why}, as one)' if why else '')))
+
+
+def shift(t, points):
+    """The smallest (dX, dY) putting every point on open ground, with each point's new height (as far above the
+    ground as it was above Blizzard's); None if there is none within SEARCH yards."""
+    lift = [z - (t.old(x, y) if t.old(x, y) is not None else z) for x, y, z in points]
+    for r in range(1, SEARCH + 1):
+        steps = max(8, int(2 * math.pi * r / 1.5))
+        for k in range(steps):
+            a = 2 * math.pi * k / steps
+            dx, dy = r * math.cos(a), r * math.sin(a)
+            heights = []
+            for (x, y, _), up in zip(points, lift):
+                ground = t.open(x + dx, y + dy)
+                if ground is None:
+                    break
+                heights.append(ground + up)
+            else:
+                return dx, dy, heights
+    return None
 
 
 def write_sql(path, fixes, tiles):
@@ -368,7 +542,7 @@ def write_report(path, fixes, notes, tiles):
         out += [f'## {tile.name}', '', f'{len(moved)} spawns fixed; buildings: {len(tile.added_wmos)} added, '
                 f'{len(tile.moved_wmos)} moved, {len(tile.turned_wmos)} turned, {len(tile.removed_wmos)} '
                 'taken away.', '']
-        for kind in ('building', 'turned', 'floor', 'hole', 'buried', 'doodad'):
+        for kind in ('placed', 'building', 'turned', 'floor', 'hole', 'buried'):
             rows = sorted({n[2] for n in mine if n[1] == kind})
             if rows:
                 out += [f'### {kind}', ''] + [f'- {r}' for r in rows] + ['']

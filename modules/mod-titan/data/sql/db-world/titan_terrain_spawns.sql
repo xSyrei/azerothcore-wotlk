@@ -6,8 +6,8 @@ UPDATE `creature` SET `position_z` = 44.28 WHERE `guid` = 10377;
     -- creature 10377 (Mottled Boar): ground +0.7
 UPDATE `creature` SET `position_z` = 57.85 WHERE `guid` = 11006;
     -- creature 11006 (Costumed Orphan Matron): ground +1.1
-UPDATE `creature` SET `position_z` = 57.84 WHERE `guid` = 11007;
-    -- creature 11007 (Touring Orphan): ground +1.1
+UPDATE `creature` SET `position_x` = -9423.01, `position_z` = 57.9 WHERE `guid` = 11007;
+    -- creature 11007 (Touring Orphan): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `creature` SET `position_z` = 57.87 WHERE `guid` = 11008;
     -- creature 11008 (Touring Orphan): ground +1.1
 UPDATE `creature` SET `position_z` = 57.84 WHERE `guid` = 11009;
@@ -110,6 +110,8 @@ UPDATE `creature` SET `position_y` = -3.36 WHERE `guid` = 241360;
     -- creature 241360 (Wild Turkey): moves with goldshireinn.wmo
 UPDATE `creature` SET `position_y` = 49.78, `position_z` = 56.84 WHERE `guid` = 241364;
     -- creature 241364 (Wild Turkey): moves with goldshireinn.wmo
+UPDATE `creature` SET `position_x` = -9462.0, `position_z` = 56.59 WHERE `guid` = 241365;
+    -- creature 241365 (Wild Turkey): out of the new elwynntreecanopy03.m2, 4 yd
 UPDATE `creature` SET `position_x` = -9459.21, `position_y` = 101.07, `position_z` = 59.22 WHERE `guid` = 241367;
     -- creature 241367 (Wild Turkey): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_x` = -9458.21, `position_y` = 94.51, `position_z` = 58.59 WHERE `guid` = 241368;
@@ -128,26 +130,32 @@ UPDATE `creature` SET `position_z` = 58.5 WHERE `guid` = 241417;
     -- creature 241417 (Wild Turkey): ground -0.6
 UPDATE `creature` SET `position_z` = 58.51 WHERE `guid` = 241418;
     -- creature 241418 (Wild Turkey): ground -0.4
-UPDATE `creature` SET `position_z` = 60.39 WHERE `guid` = 241474;
-    -- creature 241474 (Wild Turkey): ground -0.8
+UPDATE `creature` SET `position_x` = -9408.05, `position_y` = -21.96, `position_z` = 64.06 WHERE `guid` = 241445;
+    -- creature 241445 (Wild Turkey): out of the new farm.wmo with its event 26 spawns, 9 yd
+UPDATE `creature` SET `position_x` = -9373.0, `position_z` = 60.76 WHERE `guid` = 241474;
+    -- creature 241474 (Wild Turkey): out of the new farm.wmo with its event 26 spawns, 7 yd
+UPDATE `creature` SET `position_x` = -9339.0, `position_z` = 60.69 WHERE `guid` = 241512;
+    -- creature 241512 (Wild Turkey): out of the new farm.wmo with its event 26 spawns, 7 yd
 UPDATE `creature` SET `position_z` = 80.37 WHERE `guid` = 242039;
     -- creature 242039 (Wild Turkey): ground +0.6
 UPDATE `creature` SET `position_z` = 58.47 WHERE `guid` = 243779;
     -- creature 243779 (Wild Turkey): ground -1.0
 UPDATE `creature` SET `position_y` = 49.04, `position_z` = 56.87 WHERE `guid` = 243791;
     -- creature 243791 (Wild Turkey): moves with goldshireinn.wmo
-UPDATE `creature` SET `position_z` = 60.07 WHERE `guid` = 243951;
-    -- creature 243951 (Wild Turkey): ground -0.6
+UPDATE `creature` SET `position_x` = -9405.59, `position_y` = 18.03, `position_z` = 59.05 WHERE `guid` = 243951;
+    -- creature 243951 (Wild Turkey): out of the new farm.wmo with its event 1 spawns, 21 yd
+UPDATE `creature` SET `position_x` = -9408.53, `position_y` = 18.6, `position_z` = 58.93 WHERE `guid` = 243960;
+    -- creature 243960 (Wild Turkey): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `creature` SET `position_x` = -9468.7, `position_y` = 94.32, `position_z` = 57.25 WHERE `guid` = 244074;
     -- creature 244074 (Wild Turkey): moves with goldshireblacksmith.wmo
-UPDATE `creature` SET `position_z` = 60.98 WHERE `guid` = 244095;
-    -- creature 244095 (Wild Turkey): ground -0.7
+UPDATE `creature` SET `position_x` = -9368.14, `position_z` = 61.11 WHERE `guid` = 244095;
+    -- creature 244095 (Wild Turkey): out of the new farm.wmo with its event 26 spawns, 7 yd
 UPDATE `creature` SET `position_z` = 61.67 WHERE `guid` = 244097;
     -- creature 244097 (Wild Turkey): ground -0.4
 UPDATE `creature` SET `position_z` = 57.85 WHERE `guid` = 244178;
     -- creature 244178 (Wild Turkey): ground +1.1
-UPDATE `creature` SET `position_z` = 57.84 WHERE `guid` = 244179;
-    -- creature 244179 (Wild Turkey): ground +1.1
+UPDATE `creature` SET `position_x` = -9423.01, `position_z` = 57.9 WHERE `guid` = 244179;
+    -- creature 244179 (Wild Turkey): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `creature` SET `position_z` = 57.87 WHERE `guid` = 244180;
     -- creature 244180 (Wild Turkey): ground +1.1
 UPDATE `creature` SET `position_z` = 57.84 WHERE `guid` = 244181;
@@ -158,14 +166,16 @@ UPDATE `creature` SET `position_z` = 60.5 WHERE `guid` = 244227;
     -- creature 244227 (Wild Turkey): ground +1.6
 UPDATE `creature` SET `position_x` = -9468.7, `position_y` = 94.32, `position_z` = 57.25 WHERE `guid` = 244815;
     -- creature 244815 (Spring Collector): moves with goldshireblacksmith.wmo
-UPDATE `creature` SET `position_z` = 59.7 WHERE `guid` = 245555;
-    -- creature 245555 (Midsummer Bonfire): ground -0.7
+UPDATE `creature` SET `position_x` = -9414.56, `position_y` = 28.51, `position_z` = 58.03 WHERE `guid` = 245555;
+    -- creature 245555 (Midsummer Bonfire): out of the new farm.wmo with its event 1 spawns, 21 yd
+UPDATE `creature` SET `position_x` = -9408.53, `position_y` = 18.6, `position_z` = 58.93 WHERE `guid` = 245655;
+    -- creature 245655 (Elwynn Forest Flame Warden): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `creature` SET `position_z` = 59.57 WHERE `guid` = 44187;
     -- creature 44187 (Darkmoon Faire Carnie): ground +0.6
 UPDATE `creature` SET `position_z` = 66.68 WHERE `guid` = 4688;
     -- creature 4688 (Mottled Boar): ground +22.1
-UPDATE `creature` SET `position_z` = 39.38 WHERE `guid` = 4691;
-    -- creature 4691 (Mottled Boar): ground -0.6
+UPDATE `creature` SET `position_x` = -674.5, `position_y` = -4274.69, `position_z` = 39.14 WHERE `guid` = 4691;
+    -- creature 4691 (Mottled Boar): out of the new orcfence.m2, 12 yd
 UPDATE `creature` SET `position_x` = -9430.86, `position_y` = 104.39, `position_z` = 57.63 WHERE `guid` = 52738;
     -- creature 52738 (Bountiful Table): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_x` = -9434.38, `position_y` = 96.58, `position_z` = 57.01 WHERE `guid` = 52739;
@@ -188,8 +198,8 @@ UPDATE `creature` SET `position_z` = 82.83 WHERE `guid` = 79942;
     -- creature 79942 (Deputy Willem): ground -0.9
 UPDATE `creature` SET `position_z` = 82.55 WHERE `guid` = 79944;
     -- creature 79944 (Rabbit): ground +0.8
-UPDATE `creature` SET `position_z` = 82.6 WHERE `guid` = 79945;
-    -- creature 79945 (Diseased Young Wolf): ground +1.3
+UPDATE `creature` SET `position_x` = -8996.46, `position_y` = -155.35, `position_z` = 82.61 WHERE `guid` = 79945;
+    -- creature 79945 (Diseased Young Wolf): out of the new elwynnwoodfence01.m2, 3 yd
 UPDATE `creature` SET `position_z` = 81.53 WHERE `guid` = 79961;
     -- creature 79961 (Diseased Timber Wolf): ground +3.2
 UPDATE `creature` SET `position_z` = 81.11 WHERE `guid` = 80157;
@@ -220,6 +230,8 @@ UPDATE `creature` SET `position_z` = 56.92 WHERE `guid` = 80332;
     -- creature 80332 (Chicken): ground -0.4
 UPDATE `creature` SET `position_x` = -9456.06, `position_y` = 116.43, `position_z` = 57.99 WHERE `guid` = 80333;
     -- creature 80333 (Lyria Du Lac): moves with goldshireblacksmith.wmo
+UPDATE `creature` SET `position_x` = -9461.52, `position_z` = 56.6 WHERE `guid` = 80334;
+    -- creature 80334 (Marshal Dughan): out of the new elwynntreecanopy03.m2, 4 yd
 UPDATE `creature` SET `position_x` = -9450.86, `position_y` = 94.93, `position_z` = 58.81 WHERE `guid` = 80336;
     -- creature 80336 (Smith Argus): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_x` = -9451.85, `position_y` = 106.76, `position_z` = 59.17 WHERE `guid` = 80337;
@@ -230,10 +242,12 @@ UPDATE `creature` SET `position_x` = -9456.5, `position_y` = 94.89, `position_z`
     -- creature 80339 (Andrew Krighton): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_y` = 49.78, `position_z` = 56.84 WHERE `guid` = 80340;
     -- creature 80340 (Erma): moves with goldshireinn.wmo
+UPDATE `creature` SET `position_x` = -9338.23, `position_z` = 60.37 WHERE `guid` = 80343;
+    -- creature 80343 (Diseased Young Wolf): out of the new humantwostory.wmo, 13 yd
 UPDATE `creature` SET `position_y` = 36.09 WHERE `guid` = 80344;
     -- creature 80344 (Zaldimar Wefhellt): moves with goldshireinn.wmo
-UPDATE `creature` SET `position_z` = 61.28 WHERE `guid` = 80351;
-    -- creature 80351 (Mangy Wolf): ground -0.4
+UPDATE `creature` SET `position_x` = -9354.21, `position_y` = 36.01, `position_z` = 61.3 WHERE `guid` = 80351;
+    -- creature 80351 (Mangy Wolf): out of the new humantwostory.wmo, 4 yd
 UPDATE `creature` SET `position_y` = -3.89 WHERE `guid` = 80352;
     -- creature 80352 (Cylina Darkheart): moves with goldshireinn.wmo
 UPDATE `creature` SET `position_y` = -3.68 WHERE `guid` = 80353;
@@ -246,20 +260,24 @@ UPDATE `creature` SET `position_z` = 61.58 WHERE `guid` = 80356;
     -- creature 80356 (Deer): ground +3.2
 UPDATE `creature` SET `position_z` = 61.32 WHERE `guid` = 80357;
     -- creature 80357 (Fawn): ground +2.9
-UPDATE `creature` SET `position_z` = 61.37 WHERE `guid` = 80359;
-    -- creature 80359 (Rabbit): ground +0.8
+UPDATE `creature` SET `position_x` = -9449.85, `position_y` = -23.73, `position_z` = 60.89 WHERE `guid` = 80359;
+    -- creature 80359 (Rabbit): out of the new farm.wmo, 11 yd
 UPDATE `creature` SET `position_z` = 44.54 WHERE `guid` = 8547;
     -- creature 8547 (Mottled Boar): ground +1.3
-UPDATE `creature` SET `position_z` = 60.25 WHERE `guid` = 86250;
-    -- creature 86250 (Summer Scorchling): ground -0.6
+UPDATE `creature` SET `position_x` = -9405.59, `position_y` = 18.03, `position_z` = 59.22 WHERE `guid` = 86250;
+    -- creature 86250 (Summer Scorchling): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `creature` SET `position_z` = 57.4 WHERE `guid` = 8660;
     -- creature 8660 (Scorpid Worker): ground +9.4
+UPDATE `creature` SET `position_x` = -9399.23, `position_y` = 10.79, `position_z` = 59.85 WHERE `guid` = 86714;
+    -- creature 86714 (Fire Eater): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `creature` SET `position_z` = 59.94 WHERE `guid` = 8969;
     -- creature 8969 (Darkmoon Faire Carnie): ground +1.0
 UPDATE `creature` SET `position_z` = 60.98 WHERE `guid` = 94559;
     -- creature 94559 (Midsummer Celebrant): ground -0.7
 UPDATE `creature` SET `position_z` = 61.67 WHERE `guid` = 94561;
     -- creature 94561 (Midsummer Celebrant): ground -0.4
+UPDATE `creature` SET `position_x` = -9411.57, `position_y` = 31.38, `position_z` = 57.96 WHERE `guid` = 94768;
+    -- creature 94768 ([DND] Midsummer Bonfire Faction Bunny - A): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `creature` SET `position_x` = -9482.63, `position_y` = 108.13, `position_z` = 56.79 WHERE `guid` = 96083;
     -- creature 96083 ([DND] TAR Pedestal - Weapons): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_x` = -9484.32, `position_y` = 94.88, `position_z` = 56.49 WHERE `guid` = 96084;
@@ -268,16 +286,34 @@ UPDATE `creature` SET `position_x` = -9485.08, `position_y` = 91.03, `position_z
     -- creature 96085 ([DND] TAR Pedestal - Glyph, Cloth & Leather): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_x` = -9484.61, `position_y` = 100.12, `position_z` = 56.62 WHERE `guid` = 96088;
     -- creature 96088 ([DND] TAR Pedestal - Weapons): moves with goldshireblacksmith.wmo
+UPDATE `creature` SET `position_x` = -9483.8, `position_y` = 52.08, `position_z` = 56.48 WHERE `guid` = 96089;
+    -- creature 96089 ([DND] TAR Pedestal - Trainer, Mage): out of the new elwynnwoodfence01.m2, 3 yd
 UPDATE `creature` SET `position_x` = -9486.02, `position_y` = 87.0, `position_z` = 56.4 WHERE `guid` = 96091;
     -- creature 96091 ([DND] TAR Pedestal - Armor, Mail & Plate): moves with goldshireblacksmith.wmo
+UPDATE `creature` SET `position_x` = -9463.02, `position_z` = 56.36 WHERE `guid` = 96092;
+    -- creature 96092 ([DND] TAR Pedestal - Enchantments): out of the new elwynntreecanopy03.m2, 4 yd
+UPDATE `creature` SET `position_x` = -9478.9, `position_y` = 53.29, `position_z` = 56.65 WHERE `guid` = 96096;
+    -- creature 96096 ([DND] TAR Pedestal - Beastmaster): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `creature` SET `position_x` = -9474.16, `position_y` = 53.2, `position_z` = 56.75 WHERE `guid` = 96097;
+    -- creature 96097 ([DND] TAR Pedestal - Trainer, Hunter): out of the new elwynnwoodfence01.m2, 3 yd
 UPDATE `creature` SET `position_x` = -9482.63, `position_y` = 108.13, `position_z` = 60.49 WHERE `guid` = 96099;
     -- creature 96099 (Weapons Vendor): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_x` = -9484.61, `position_y` = 100.12, `position_z` = 60.4 WHERE `guid` = 96104;
     -- creature 96104 (Weapons Vendor): moves with goldshireblacksmith.wmo
+UPDATE `creature` SET `position_x` = -9483.8, `position_y` = 52.08, `position_z` = 60.17 WHERE `guid` = 96105;
+    -- creature 96105 (Mage Trainer): out of the new elwynnwoodfence01.m2, 3 yd
 UPDATE `creature` SET `position_x` = -9474.35, `position_y` = 84.67, `position_z` = 56.91 WHERE `guid` = 96111;
     -- creature 96111 ([DND] TAR Pedestal - Gems): moves with goldshireblacksmith.wmo
+UPDATE `creature` SET `position_x` = -9480.4, `position_y` = 68.14, `position_z` = 56.39 WHERE `guid` = 96113;
+    -- creature 96113 ([DND] TAR Pedestal - Gems): out of the new elwynntreecanopy03.m2, 6 yd
+UPDATE `creature` SET `position_x` = -9483.81, `position_y` = 70.17, `position_z` = 56.41 WHERE `guid` = 96114;
+    -- creature 96114 ([DND] TAR Pedestal - Gems): out of the new elwynntreecanopy03.m2, 6 yd
 UPDATE `creature` SET `position_x` = -9483.53, `position_y` = 104.3, `position_z` = 56.71 WHERE `guid` = 96115;
     -- creature 96115 ([DND] TAR Pedestal - Weapons): moves with goldshireblacksmith.wmo
+UPDATE `creature` SET `position_x` = -9478.9, `position_y` = 53.29, `position_z` = 60.34 WHERE `guid` = 96121;
+    -- creature 96121 (Beastmaster): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `creature` SET `position_x` = -9474.16, `position_y` = 53.2, `position_z` = 60.43 WHERE `guid` = 96122;
+    -- creature 96122 (Hunter Trainer): out of the new elwynnwoodfence01.m2, 3 yd
 UPDATE `creature` SET `position_x` = -9483.53, `position_y` = 104.3, `position_z` = 60.45 WHERE `guid` = 96131;
     -- creature 96131 (Weapons Vendor): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_z` = 82.45 WHERE `guid` = 96177;
@@ -300,10 +336,10 @@ UPDATE `gameobject` SET `position_z` = 59.4 WHERE `guid` = 13963;
     -- gameobject 13963 (Darkmoon Faire Banner): ground +0.5
 UPDATE `gameobject` SET `position_z` = 60.02 WHERE `guid` = 13993;
     -- gameobject 13993 (Excavation Stake): ground +1.1
-UPDATE `gameobject` SET `position_z` = 57.63 WHERE `guid` = 141;
-    -- gameobject 141 (Water Bucket): ground +1.1
-UPDATE `gameobject` SET `position_z` = 57.62 WHERE `guid` = 142;
-    -- gameobject 142 (Water Bucket): ground +1.1
+UPDATE `gameobject` SET `position_x` = -9425.38, `position_y` = 61.65, `position_z` = 57.69 WHERE `guid` = 141;
+    -- gameobject 141 (Water Bucket): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9425.42, `position_z` = 57.68 WHERE `guid` = 142;
+    -- gameobject 142 (Water Bucket): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `gameobject` SET `position_y` = 44.83, `position_z` = 56.54 WHERE `guid` = 151923;
     -- gameobject 151923 (Brightly Colored Egg): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_x` = -9431.72, `position_y` = 120.06, `position_z` = 58.06 WHERE `guid` = 151924;
@@ -370,12 +406,16 @@ UPDATE `gameobject` SET `position_x` = -9440.84, `position_y` = 101.11, `positio
     -- gameobject 19050 (Pumpkin): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_x` = -9440.9, `position_y` = 98.73, `position_z` = 57.89 WHERE `guid` = 19051;
     -- gameobject 19051 (Pumpkin): moves with goldshireblacksmith.wmo
+UPDATE `gameobject` SET `position_x` = -9338.43, `position_z` = 60.27 WHERE `guid` = 206533;
+    -- gameobject 206533 (Peacebloom): out of the new humantwostory.wmo, 12 yd
+UPDATE `gameobject` SET `position_x` = -9419.86, `position_y` = -30.7, `position_z` = 62.71 WHERE `guid` = 206537;
+    -- gameobject 206537 (Peacebloom): out of the new farm.wmo, 10 yd
 UPDATE `gameobject` SET `position_y` = 36.25, `position_z` = 57.04 WHERE `guid` = 2302;
     -- gameobject 2302 (G_WitchBroom_01 scale 0.5): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 37.2, `position_z` = 57.7 WHERE `guid` = 2314;
     -- gameobject 2314 (G_WitchHat_01 scale 0.5): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_z` = 59.62 WHERE `guid` = 242594;
-    -- gameobject 242594 (Midsummer Bonfire Spell Focus): ground -0.7
+UPDATE `gameobject` SET `position_x` = -9414.56, `position_y` = 28.51, `position_z` = 57.94 WHERE `guid` = 242594;
+    -- gameobject 242594 (Midsummer Bonfire Spell Focus): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `gameobject` SET `position_x` = -9453.92, `position_y` = 87.15, `position_z` = 62.97 WHERE `guid` = 2585;
     -- gameobject 2585 (G_Ghost_01): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_y` = 17.81 WHERE `guid` = 26243;
@@ -396,10 +436,10 @@ UPDATE `gameobject` SET `position_y` = 24.51, `position_z` = 56.92 WHERE `guid` 
     -- gameobject 26257 (Cozy Fire): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 47.47, `position_z` = 56.33 WHERE `guid` = 26784;
     -- gameobject 26784 (Mailbox): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_z` = 57.85 WHERE `guid` = 26785;
-    -- gameobject 26785 (Stormwind City): ground +1.1
-UPDATE `gameobject` SET `position_z` = 57.74 WHERE `guid` = 26786;
-    -- gameobject 26786 (Northshire Abbey): ground +1.0
+UPDATE `gameobject` SET `position_x` = -9422.87, `position_z` = 57.89 WHERE `guid` = 26785;
+    -- gameobject 26785 (Stormwind City): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9422.91, `position_y` = 62.54, `position_z` = 57.79 WHERE `guid` = 26786;
+    -- gameobject 26786 (Northshire Abbey): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `gameobject` SET `position_x` = -9453.68, `position_y` = 109.36, `position_z` = 58.99 WHERE `guid` = 26787;
     -- gameobject 26787 (Anvil): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_x` = -9459.16, `position_y` = 97.06, `position_z` = 58.74 WHERE `guid` = 26788;
@@ -446,10 +486,34 @@ UPDATE `gameobject` SET `position_x` = -9482.63, `position_y` = 108.13, `positio
     -- gameobject 28364 (Collision PC Size): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_x` = -9482.63, `position_y` = 108.13, `position_z` = 56.79 WHERE `guid` = 28365;
     -- gameobject 28365 (Collision PC Size): moves with goldshireblacksmith.wmo
+UPDATE `gameobject` SET `position_x` = -9483.8, `position_y` = 52.08, `position_z` = 60.17 WHERE `guid` = 28369;
+    -- gameobject 28369 (Collision PC Size): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `gameobject` SET `position_x` = -9483.8, `position_y` = 52.08, `position_z` = 56.48 WHERE `guid` = 28370;
+    -- gameobject 28370 (Collision PC Size): out of the new elwynnwoodfence01.m2, 3 yd
 UPDATE `gameobject` SET `position_x` = -9474.35, `position_y` = 84.67, `position_z` = 60.69 WHERE `guid` = 28371;
     -- gameobject 28371 (Collision PC Size): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_x` = -9474.35, `position_y` = 84.67, `position_z` = 56.91 WHERE `guid` = 28372;
     -- gameobject 28372 (Collision PC Size): moves with goldshireblacksmith.wmo
+UPDATE `gameobject` SET `position_x` = -9483.81, `position_y` = 70.17, `position_z` = 60.09 WHERE `guid` = 28373;
+    -- gameobject 28373 (Collision PC Size): out of the new elwynntreecanopy03.m2, 6 yd
+UPDATE `gameobject` SET `position_x` = -9483.81, `position_y` = 70.17, `position_z` = 56.41 WHERE `guid` = 28374;
+    -- gameobject 28374 (Collision PC Size): out of the new elwynntreecanopy03.m2, 6 yd
+UPDATE `gameobject` SET `position_x` = -9478.9, `position_y` = 53.29, `position_z` = 60.34 WHERE `guid` = 28375;
+    -- gameobject 28375 (Collision PC Size): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `gameobject` SET `position_x` = -9478.9, `position_y` = 53.29, `position_z` = 56.65 WHERE `guid` = 28376;
+    -- gameobject 28376 (Collision PC Size): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `gameobject` SET `position_x` = -9480.4, `position_y` = 68.14, `position_z` = 60.08 WHERE `guid` = 28377;
+    -- gameobject 28377 (Collision PC Size): out of the new elwynntreecanopy03.m2, 6 yd
+UPDATE `gameobject` SET `position_x` = -9480.4, `position_y` = 68.14, `position_z` = 56.39 WHERE `guid` = 28378;
+    -- gameobject 28378 (Collision PC Size): out of the new elwynntreecanopy03.m2, 6 yd
+UPDATE `gameobject` SET `position_x` = -9474.16, `position_y` = 53.2, `position_z` = 60.43 WHERE `guid` = 28379;
+    -- gameobject 28379 (Collision PC Size): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `gameobject` SET `position_x` = -9474.16, `position_y` = 53.2, `position_z` = 56.75 WHERE `guid` = 28380;
+    -- gameobject 28380 (Collision PC Size): out of the new elwynnwoodfence01.m2, 3 yd
+UPDATE `gameobject` SET `position_x` = -9463.02, `position_z` = 60.05 WHERE `guid` = 28385;
+    -- gameobject 28385 (Collision PC Size): out of the new elwynntreecanopy03.m2, 4 yd
+UPDATE `gameobject` SET `position_x` = -9463.02, `position_z` = 56.36 WHERE `guid` = 28386;
+    -- gameobject 28386 (Collision PC Size): out of the new elwynntreecanopy03.m2, 4 yd
 UPDATE `gameobject` SET `position_z` = 58.06 WHERE `guid` = 28538;
     -- gameobject 28538 (Darkmoon Faire Banner): ground -1.5
 UPDATE `gameobject` SET `position_z` = 60.03 WHERE `guid` = 28540;
@@ -462,8 +526,8 @@ UPDATE `gameobject` SET `position_z` = 60.28 WHERE `guid` = 28552;
     -- gameobject 28552 (Darkmoon Faire Banner): ground +1.4
 UPDATE `gameobject` SET `position_z` = 60.08 WHERE `guid` = 28573;
     -- gameobject 28573 (Darkmoon Faire Banner): ground +1.2
-UPDATE `gameobject` SET `position_z` = 58.79 WHERE `guid` = 28576;
-    -- gameobject 28576 (Darkmoon Faire Banner): ground -0.8
+UPDATE `gameobject` SET `position_x` = -9528.01, `position_y` = 68.03, `position_z` = 59.53 WHERE `guid` = 28576;
+    -- gameobject 28576 (Darkmoon Faire Banner): out of the new elwynntreecanopy03.m2, 6 yd
 UPDATE `gameobject` SET `position_z` = 59.6 WHERE `guid` = 28586;
     -- gameobject 28586 (Fence): ground -0.8
 UPDATE `gameobject` SET `position_z` = 58.4 WHERE `guid` = 28596;
@@ -568,6 +632,8 @@ UPDATE `gameobject` SET `position_y` = 35.52 WHERE `guid` = 39431;
     -- gameobject 39431 (HangingSkullLight02): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 19.97 WHERE `guid` = 39432;
     -- gameobject 39432 (HangingSkullLight02): moves with goldshireinn.wmo
+UPDATE `gameobject` SET `position_x` = -9382.07, `position_y` = 56.11, `position_z` = 60.31 WHERE `guid` = 39922;
+    -- gameobject 39922 (Water Barrel): out of the new humantwostory.wmo with its event 12 spawns, 8 yd
 UPDATE `gameobject` SET `position_y` = -7.15 WHERE `guid` = 40843;
     -- gameobject 40843 (Lights x3): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = -3.68 WHERE `guid` = 40844;
@@ -666,28 +732,28 @@ UPDATE `gameobject` SET `position_x` = -9440.83, `position_y` = 98.66, `position
     -- gameobject 43639 (Haystack 01): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_x` = -9440.89, `position_y` = 101.07, `position_z` = 57.24 WHERE `guid` = 43640;
     -- gameobject 43640 (Haystack 01): moves with goldshireblacksmith.wmo
-UPDATE `gameobject` SET `position_z` = 59.91 WHERE `guid` = 50792;
-    -- gameobject 50792 (Camp Crate): ground -0.5
-UPDATE `gameobject` SET `position_z` = 60.01 WHERE `guid` = 50805;
-    -- gameobject 50805 (Camp Crate): ground -0.6
-UPDATE `gameobject` SET `position_z` = 60.63 WHERE `guid` = 50822;
-    -- gameobject 50822 (Camp Table): ground -0.6
-UPDATE `gameobject` SET `position_z` = 60.04 WHERE `guid` = 50891;
-    -- gameobject 50891 (Camp Jug): ground -0.6
-UPDATE `gameobject` SET `position_z` = 61.65 WHERE `guid` = 50933;
-    -- gameobject 50933 (Camp Mug): ground -0.5
+UPDATE `gameobject` SET `position_x` = -9404.39, `position_y` = 22.01, `position_z` = 58.69 WHERE `guid` = 50792;
+    -- gameobject 50792 (Camp Crate): out of the new farm.wmo with its event 1 spawns, 21 yd
+UPDATE `gameobject` SET `position_x` = -9402.31, `position_y` = 21.45, `position_z` = 58.82 WHERE `guid` = 50805;
+    -- gameobject 50805 (Camp Crate): out of the new farm.wmo with its event 1 spawns, 21 yd
+UPDATE `gameobject` SET `position_x` = -9402.72, `position_y` = 15.39, `position_z` = 59.29 WHERE `guid` = 50822;
+    -- gameobject 50822 (Camp Table): out of the new farm.wmo with its event 1 spawns, 21 yd
+UPDATE `gameobject` SET `position_x` = -9403.43, `position_y` = 19.56, `position_z` = 58.93 WHERE `guid` = 50891;
+    -- gameobject 50891 (Camp Jug): out of the new farm.wmo with its event 1 spawns, 21 yd
+UPDATE `gameobject` SET `position_x` = -9402.37, `position_y` = 14.76, `position_z` = 60.21 WHERE `guid` = 50933;
+    -- gameobject 50933 (Camp Mug): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `gameobject` SET `position_x` = -9463.59, `position_y` = 113.55, `position_z` = 57.69 WHERE `guid` = 51459;
     -- gameobject 51459 (Standing, Exterior, Medium - MFF): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_y` = 48.05, `position_z` = 56.48 WHERE `guid` = 51460;
     -- gameobject 51460 (Standing, Exterior, Medium - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_x` = -9458.75, `position_y` = 86.35, `position_z` = 56.61 WHERE `guid` = 51462;
     -- gameobject 51462 (Standing, Exterior, Medium - MFF): moves with goldshireblacksmith.wmo
-UPDATE `gameobject` SET `position_z` = 59.93 WHERE `guid` = 51841;
-    -- gameobject 51841 (Standing, Exterior, Medium - MFF): ground -0.3
+UPDATE `gameobject` SET `position_x` = -9403.32, `position_y` = 28.6, `position_z` = 58.66 WHERE `guid` = 51841;
+    -- gameobject 51841 (Standing, Exterior, Medium - MFF): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `gameobject` SET `position_z` = 60.83 WHERE `guid` = 51987;
     -- gameobject 51987 (Standing, Exterior, Medium - MFF): ground -0.6
-UPDATE `gameobject` SET `position_z` = 60.01 WHERE `guid` = 52516;
-    -- gameobject 52516 (Camp Pavilion): ground -0.6
+UPDATE `gameobject` SET `position_x` = -9404.42, `position_y` = 18.81, `position_z` = 58.94 WHERE `guid` = 52516;
+    -- gameobject 52516 (Camp Pavilion): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `gameobject` SET `position_y` = 12.34, `position_z` = 58.08 WHERE `guid` = 52634;
     -- gameobject 52634 (Standing, Interior, Medium - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 30.17, `position_z` = 57.52 WHERE `guid` = 52754;
@@ -716,18 +782,18 @@ UPDATE `gameobject` SET `position_y` = 43.79 WHERE `guid` = 54214;
     -- gameobject 54214 (Hanging, Streamer x3 - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 24.2 WHERE `guid` = 54235;
     -- gameobject 54235 (Hanging, Streamer x3 - MFF): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_z` = 59.24 WHERE `guid` = 54822;
-    -- gameobject 54822 (Hanging, Square, Small - MFF): ground +1.0
+UPDATE `gameobject` SET `position_x` = -9423.16, `position_z` = 59.28 WHERE `guid` = 54822;
+    -- gameobject 54822 (Hanging, Square, Small - MFF): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `gameobject` SET `position_y` = 33.83 WHERE `guid` = 54862;
     -- gameobject 54862 (Hanging, Square, Small - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 35.55, `position_z` = 58.76 WHERE `guid` = 54863;
     -- gameobject 54863 (Hanging, Square, Small - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 13.31 WHERE `guid` = 54879;
     -- gameobject 54879 (Hanging, Square, Small - MFF): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_z` = 57.53 WHERE `guid` = 66927;
-    -- gameobject 66927 (Water Barrel): ground +1.1
-UPDATE `gameobject` SET `position_z` = 57.63 WHERE `guid` = 66928;
-    -- gameobject 66928 (Water Buckets): ground +1.1
+UPDATE `gameobject` SET `position_x` = -9424.36, `position_z` = 57.59 WHERE `guid` = 66927;
+    -- gameobject 66927 (Water Barrel): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9424.54, `position_z` = 57.68 WHERE `guid` = 66928;
+    -- gameobject 66928 (Water Buckets): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `gameobject` SET `position_y` = 43.79 WHERE `guid` = 66973;
     -- gameobject 66973 (Hanging, Streamer x3 - Brewfest): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 27.85 WHERE `guid` = 66974;
@@ -768,14 +834,16 @@ UPDATE `gameobject` SET `position_y` = 28.47, `position_z` = 57.35 WHERE `guid` 
     -- gameobject 69160 (CandleBlack01): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 38.76 WHERE `guid` = 69166;
     -- gameobject 69166 (CandleBlack01): moves with goldshireinn.wmo
+UPDATE `gameobject` SET `position_x` = -9413.57, `position_y` = 29.38, `position_z` = 57.63 WHERE `guid` = 76307;
+    -- gameobject 76307 (Alliance Bonfire): out of the new farm.wmo with its event 1 spawns, 21 yd
 UPDATE `gameobject` SET `position_y` = 40.74 WHERE `guid` = 8011;
     -- gameobject 8011 (HangingSkullLight01): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 35.55, `position_z` = 58.76 WHERE `guid` = 80366;
     -- gameobject 80366 (Hanging, Square, Small - Brewfest): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 33.83 WHERE `guid` = 80367;
     -- gameobject 80367 (Hanging, Square, Small - Brewfest): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_z` = 59.24 WHERE `guid` = 80377;
-    -- gameobject 80377 (Hanging, Square, Small - Brewfest): ground +1.0
+UPDATE `gameobject` SET `position_x` = -9423.16, `position_z` = 59.28 WHERE `guid` = 80377;
+    -- gameobject 80377 (Hanging, Square, Small - Brewfest): out of the new stormwindfountain01.m2, 8 yd
 UPDATE `gameobject` SET `position_y` = 13.31 WHERE `guid` = 80378;
     -- gameobject 80378 (Hanging, Square, Small - Brewfest): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 29.02, `position_z` = 57.32 WHERE `guid` = 80457;
@@ -888,12 +956,14 @@ UPDATE `waypoint_data` SET `position_z` = 58.29 WHERE `id` = 803200 AND `point` 
     -- waypoint_data 803200 point 23: ground -0.4
 UPDATE `waypoint_data` SET `position_z` = 58.66 WHERE `id` = 803200 AND `point` = 24;
     -- waypoint_data 803200 point 24: ground -1.0
-UPDATE `waypoint_data` SET `position_z` = 59.14 WHERE `id` = 803200 AND `point` = 25;
-    -- waypoint_data 803200 point 25: ground -0.3
+UPDATE `waypoint_data` SET `position_y` = 129.95, `position_z` = 59.12 WHERE `id` = 803200 AND `point` = 25;
+    -- waypoint_data 803200 point 25: out of the new elwynntreecanopy02.m2, 1 yd
 UPDATE `waypoint_data` SET `position_z` = 59.0 WHERE `id` = 803200 AND `point` = 26;
     -- waypoint_data 803200 point 26: ground -0.7
 UPDATE `waypoint_data` SET `position_z` = 58.74 WHERE `id` = 803200 AND `point` = 27;
     -- waypoint_data 803200 point 27: ground -1.0
+UPDATE `waypoint_data` SET `position_x` = -9423.23, `position_y` = 137.16, `position_z` = 58.71 WHERE `id` = 803200 AND `point` = 29;
+    -- waypoint_data 803200 point 29: out of the new elwynntreecanopy02.m2, 6 yd
 UPDATE `waypoint_data` SET `position_x` = -9459.68, `position_y` = 120.68, `position_z` = 57.84 WHERE `id` = 803200 AND `point` = 3;
     -- waypoint_data 803200 point 3: moves with goldshireblacksmith.wmo
 UPDATE `waypoint_data` SET `position_z` = 58.99 WHERE `id` = 803200 AND `point` = 30;
@@ -918,8 +988,8 @@ UPDATE `waypoint_data` SET `position_z` = 58.08 WHERE `id` = 80500 AND `point` =
     -- waypoint_data 80500 point 22: ground +1.3
 UPDATE `waypoint_data` SET `position_z` = 57.69 WHERE `id` = 80500 AND `point` = 23;
     -- waypoint_data 80500 point 23: ground +1.3
-UPDATE `waypoint_data` SET `position_z` = 57.78 WHERE `id` = 80500 AND `point` = 24;
-    -- waypoint_data 80500 point 24: ground +1.4
+UPDATE `waypoint_data` SET `position_x` = -9434.98, `position_y` = 70.64, `position_z` = 57.78 WHERE `id` = 80500 AND `point` = 24;
+    -- waypoint_data 80500 point 24: out of the new stormwindfountain01.m2, 3 yd
 UPDATE `waypoint_data` SET `position_z` = 57.99 WHERE `id` = 80501 AND `point` = 28;
     -- waypoint_data 80501 point 28: ground +0.8
 UPDATE `waypoint_data` SET `position_z` = 58.08 WHERE `id` = 80501 AND `point` = 29;
