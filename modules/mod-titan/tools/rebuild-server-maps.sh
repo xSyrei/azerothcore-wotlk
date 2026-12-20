@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Rebuilds the server's ground, collision and navigation for map tiles the client patch changes (today Northshire's,
-# Azeroth 32_48: client-patch/maps/World/Maps/Azeroth/Azeroth_32_48.adt), so creatures and players stand on the
+# Rebuilds the server's ground, collision and navigation for map tiles the client patch changes (Northshire's and
+# Goldshire's, Azeroth 32_48, 31_49 and 32_49, and the Valley of Trials', Kalimdor 39_33 and 40_33:
+# client-patch/maps/World/Maps/), so creatures and players stand on the
 # ground the client draws. Run on the server from the repository's root:
 #
 #     bash modules/mod-titan/tools/rebuild-server-maps.sh
@@ -19,7 +20,7 @@ CLIENT="${DOCKER_AC_CLIENT_FOLDER:-./var/client}"
 OUT="./var/extract"
 # The changed tiles: map, x, y (the ADT's Azeroth_32_48: x 32, y 48; the server's files are named map, y, x:
 # maps/0004832.map, mmaps/0004832.mmtile).
-TILES=("0 32 48")
+TILES=("0 32 48" "0 31 49" "0 32 49" "1 39 33" "1 40 33")
 
 echo "== 1/3: the client's MPQs"
 mkdir -p "$CLIENT/enUS"

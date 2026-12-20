@@ -626,6 +626,28 @@ the city as 160302, not 10047). After copying a Noggit-saved Azeroth tile into `
 `python3 restore_unique_ids.py`: each placement still where Blizzard's tile has it gets its ID back, each added one
 an ID from 0x7E000000 up (no Blizzard tile uses those). Only the IDs change.
 
+Kalimdor tiles (`maps/World/Maps/Kalimdor/`) are handled the same way. A placement moved less than 30 yards keeps its
+ID (the Goldshire inn, moved two yards, is one building across Azeroth_31_49 and 32_49, not two), each tile numbers
+its added placements in its own block of 4096, and an added building Noggit wrote into several tiles gets one ID.
+`build_patch.py` packs every tile under `maps/` into patch-6.
+
+### Then `audit_spawns.py`: the spawns on those tiles
+
+Creatures, game objects, waypoints and patrol points are positions in the world database: they stay put when the ground
+under them is raised or a building is moved. `python3 audit_spawns.py` reads them as the server loads them (base dump,
+merged and pending updates, this module's SQL) and compares Blizzard's ground under each with the edited tile's:
+
+- on the ground, ground moved: its height follows (Valley of Trials' new hill lifts boars by 24 yards);
+- in or around a building that was moved (no turn): it moves with the building (Goldshire's smithy, 9 yards, with
+  Smith Argus and the Steeles; the inn, Remen Marcot in its cellar);
+- inside a new building, over a new hole, on a new doodad, or in one taken away: listed in `.cache/audit_spawns.md`
+  to fix by hand in game.
+
+The fixes go to `../data/sql/db-world/titan_terrain_spawns.sql` (regenerated whole: run it again after every save of
+the tiles). This module's own spawns are listed in the report instead, to correct in their own SQL file. Spawns already
+standing on the new ground are left alone. The server needs the maps, vmaps and mmaps of these tiles extracted again
+from a client with the patch, or it still walks Blizzard's ground.
+
 ## Atmosphere and water light (patch-enUS-8.MPQ)
 
 `hd/make_atmosphere.py` rewrites the client's lighting tables (every zone, every hour):

@@ -206,14 +206,16 @@ def world(E, S):
 # --- the source files ------------------------------------------------------------------------------------------
 
 def source(name):
-    path = CACHE / name
+    """Blizzard's copy of a tile (Azeroth_X_Y.adt, Kalimdor_X_Y.adt, ...), from the CDN, cached."""
+    world = name.split('_')[0]
+    path = CACHE.parent / world.lower() / name
     if not path.exists():
         from mpq_fetch import RemoteMPQ
-        archive = 'World\\Maps\\Azeroth\\' + name
+        archive = f'World\\Maps\\{world}\\' + name
         for mpq in ARCHIVES:
             data = RemoteMPQ(mpq).read(archive)
             if data:
-                CACHE.mkdir(parents=True, exist_ok=True)
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
                 break
         else:

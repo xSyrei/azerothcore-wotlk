@@ -32,8 +32,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 DELETE FROM `creature` WHERE `guid` BETWEEN @GUID AND @GUID + 99;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`,
     `orientation`, `spawntimesecs`, `Comment`) VALUES
-(@GUID + 0, @SILAS, 0, 1, 1, -8943.95, -129.99, 83.53, 3.14, 300, 'Silas Darkmoon, Northshire Valley'),
-(@GUID + 1, @KEEPER, 0, 1, 1, -8943.95, -134.99, 83.53, 3.14, 300, 'Keeper of the Ember, Northshire Valley'),
+(@GUID + 0, @SILAS, 0, 1, 1, -8943.95, -129.99, 83.17, 3.14, 300, 'Silas Darkmoon, Northshire Valley'),
+(@GUID + 1, @KEEPER, 0, 1, 1, -8943.95, -134.99, 82.90, 3.14, 300, 'Keeper of the Ember, Northshire Valley'),
 (@GUID + 4, @SILAS, 1, 1, 1, -612.52, -4249.17, 38.72, 3.14, 300, 'Silas Darkmoon, Valley of Trials'),
 (@GUID + 5, @KEEPER, 1, 1, 1, -612.52, -4254.17, 38.72, 3.14, 300, 'Keeper of the Ember, Valley of Trials'),
 (@GUID + 6, @DUMMY, 1, 1, 1, -608.52, -4247.17, 38.72, 3.14, 300, 'Training Dummy, Valley of Trials'),

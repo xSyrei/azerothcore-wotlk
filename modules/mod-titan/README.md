@@ -295,7 +295,9 @@ protocol in the files).
   regenerates the changed tiles' mmaps, copies `maps/0004832.map`, `mmaps/0004832.mmtile` and the vmaps into the
   data volume and restarts the worldserver. Until then creatures stand on the old ground, under the new one
   (wolves seem to fall through the map), and the tile's fences don't block line of sight. New tiles go in the
-  script's `TILES` list.
+  script's `TILES` list (today Northshire, Goldshire's Azeroth 31_49 and 32_49, and the Valley of Trials' Kalimdor
+  39_33 and 40_33). The spawns on those tiles follow the new ground and moved buildings through
+  `data/sql/db-world/titan_terrain_spawns.sql`, written by `client-patch/audit_spawns.py` (the client patch's README).
   **Elwynn HD trees (a test, not published):** `client-patch/build_elwynn_trees.py` builds `dist/patch-7.MPQ`
   from the "original models, HD textures" pack (`client-patch/models/elwynn_trees_hd/`): the four canopy oaks are
   converted from glTF by `models/doodad_gltf_to_m2.py` (their own 2048 px atlases, at 1024; original trunk
