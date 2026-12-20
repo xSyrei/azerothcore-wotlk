@@ -43,8 +43,9 @@
 //   transmog is still done at the Transmogrifier.
 //
 // Addon whispers with prefix EFCO. From the window: "HELLO" (opened: learns the heirlooms the character owns, then
-// sends what the account has learned) and "MAKE,<item>". To it: "H,<item>,..." learned heirlooms and
-// "A,<item>,..." learned appearances (item entries; both in parts), then "E" (the end of the list).
+// sends what the account has learned), "MAKE,<item>" and "PREVIEW,<creature>". To it: "H,<item>,..." learned heirlooms
+// and "A,<item>,..." learned appearances (item entries; both in parts), then "E" (the end of the list); "P,<creature>"
+// once a preview's creature is in the client's cache.
 namespace Collections
 {
     constexpr char const* PREFIX = "EFCO";
@@ -228,6 +229,18 @@ public:
             Collections::Keep(player->GetSession()->GetAccountId(), { item->GetEntry() });
     }
 
+    // "PREVIEW,<creature>": the client draws a creature model (a mount or pet not owned) only once it knows the
+    // creature, as if it had asked for it: answered the way the client's own query is, then "P" to draw it.
+    void Preview(Player* player, uint32 entry)
+    {
+        if (!sObjectMgr->GetCreatureTemplate(entry))
+            return;
+        WorldPacket query(CMSG_CREATURE_QUERY, 4 + 8);
+        query << uint32(entry) << ObjectGuid::Empty;
+        player->GetSession()->HandleCreatureQueryOpcode(query);
+        Collections::Send(player, Acore::StringFormat("P,{}", entry));
+    }
+
     // Requests from the window: whispers to oneself in the addon language with our prefix, never delivered.
     bool OnPlayerCanUseChat(Player* player, uint32 /*type*/, uint32 language, std::string& msg,
         Player* receiver) override
@@ -242,6 +255,9 @@ public:
         else if (request.substr(0, 5) == "MAKE,")
             if (Optional<uint32> entry = Acore::StringTo<uint32>(request.substr(5)))
                 Collections::Make(player, *entry);
+        else if (request.substr(0, 8) == "PREVIEW,")
+            if (Optional<uint32> entry = Acore::StringTo<uint32>(request.substr(8)))
+                Preview(player, *entry);
         return false;
     }
 };

@@ -50,6 +50,7 @@ function Widget:SetTextColor(r, g, b) self.color = { r, g, b } end
 function Widget:SetCreature(id) self.creature = id end
 function Widget:TryOn(link) self.tried = link end
 function Widget:SetFacing(facing) self.facing = facing end
+function Widget:SetPosition(x, y, z) self.position = { x, y, z } end
 
 UIParent = NewWidget("UIParent")
 local created = {}
@@ -71,6 +72,21 @@ function GetItemIcon(id) return "Icon" .. id end
 local spells = { [1] = "Brown Horse", [2] = "Amber Drake", [3] = "Zebra", [4] = "Cat", [5] = "Ant" }
 function GetSpellInfo(id) return spells[id], nil, "Spell" .. id end
 tinsert = table.insert
+-- The stock templates' helpers (FrameXML) and the rest of the game API the window calls.
+local selectedTab
+function PanelTemplates_SetNumTabs(target, count) target.numTabs = count end
+function PanelTemplates_SetTab(target, id) selectedTab = id end
+function PanelTemplates_TabResize() end
+function FauxScrollFrame_Update() end
+function FauxScrollFrame_GetOffset() return 0 end
+function FauxScrollFrame_SetOffset() end
+function FauxScrollFrame_OnVerticalScroll() end
+function GetInventorySlotInfo(slot) return 1, "Interface\\PaperDoll\\UI-PaperDoll-" .. slot end
+local race = "Human"
+function UnitRace() return race, race end
+function UnitSex() return 2 end
+local printed = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, text) printed[#printed + 1] = text end }
 
 -- The game's companion list: the mounts and pets the character knows.
 local known = { MOUNT = { { 101, "Zebra", 3, "z", false } }, CRITTER = {} }
@@ -99,18 +115,8 @@ function LoadAddOn(name)
     }
 end
 
--- CHROME=1: with the Darkmoon window's chrome loaded first (a stand-in that counts its calls).
-local chromeCalls = 0
-if os.getenv("CHROME") then
-    EmberforgeChrome = {
-        Dress = function() chromeCalls = chromeCalls + 1 end,
-        Slice9 = function(target, file) target.chromeFile = file end,
-    }
-end
 dofile(DIR .. "Emberforge_Collections.lua")
-if os.getenv("CHROME") then
-    check(chromeCalls == 1, "the window wears the Darkmoon chrome")
-end
+check(EmberforgeCollections.numTabs == 4 and EmberforgeCollectionsTab4 ~= nil, "four stock tabs along the bottom")
 local frame = EmberforgeCollections
 local pages = EmberforgeCollections_Pages
 local events
@@ -134,10 +140,7 @@ check(not frame:IsShown(), "the window starts hidden")
 SlashCmdList.EMBERFORGECOLLECTIONS()
 check(frame:IsShown(), "/collections opens it")
 check(sent[1] and sent[1][1] == "EFCO" and sent[1][2] == "HELLO", "opening says HELLO to the server")
-check(pages.Mounts:IsShown() and not pages.Pets:IsShown(), "Mounts is the first tab")
-if os.getenv("CHROME") then
-    check(pages.Mounts.action.chromeFile == "Button", "its buttons are the chrome's")
-end
+check(pages.Mounts:IsShown() and not pages.Pets:IsShown() and selectedTab == 1, "Mounts is the first tab")
 
 -- Mounts: yours first, then a divider, then every other, each alphabetical.
 local list, have, total = EmberforgeCollections_Companions("MOUNT")
@@ -147,7 +150,7 @@ check(list[1].source == "Zebra Reins", "a collected mount keeps its source from 
 local mounts = pages.Mounts
 check(mounts.picked and mounts.picked.name == "Zebra", "the first mount is picked")
 check(mounts.model.creature == 101, "its creature is on the model")
-check(mounts.action:IsShown() and mounts.action.label.text == "Summon", "Summon for a collected mount")
+check(mounts.action:IsShown() and mounts.action:GetText() == "Summon", "Summon for a collected mount")
 mounts.action.scripts.OnClick(mounts.action)
 check(called and called[1] == "MOUNT" and called[2] == 1, "Summon calls the companion")
 local rows = mounts.list.rows
@@ -158,6 +161,26 @@ check(not mounts.action:IsShown(), "no Summon for an uncollected mount")
 check(mounts.source.text:find("Reins of the Amber Drake") and mounts.source.text:find("Not collected"),
     "its source, and that it is not collected")
 check(rows[3].icon.desaturated == true and rows[1].icon.desaturated == false, "uncollected icons are greyed")
+
+-- A creature the client hasn't met: the server is asked for it once, and its answer shows it.
+local function Sent(message)
+    local times = 0
+    for _, entry in ipairs(sent) do
+        times = times + (entry[2] == message and 1 or 0)
+    end
+    return times
+end
+check(Sent("PREVIEW,102") == 1 and Sent("PREVIEW,101") == 1, "PREVIEW,<creature> for the creatures shown")
+rows[1].scripts.OnClick(rows[1])
+rows[3].scripts.OnClick(rows[3])
+check(Sent("PREVIEW,102") == 1, "asked once a session")
+mounts.model.creature = nil
+server("P,102")
+check(mounts.model.creature == nil, "P for a creature no longer picked changes nothing")
+mounts.model.creature = 102
+mounts.model.retry = nil
+server("P,102")
+check(mounts.model.creature == 102 and mounts.model.retry == 0.3, "P,<creature> sets the picked one again")
 
 list = EmberforgeCollections_Companions("MOUNT", "dr")
 check(Names(list) == "Not collected,Amber Drake", "search narrows the directory")
@@ -207,6 +230,13 @@ local cell1, cell3 = pages.Appearances.cells[1], pages.Appearances.cells[3]
 check(cell1.collected and not cell1.tint:IsShown(), "a collected look has no tint")
 check(not cell3.collected and cell3.tint:IsShown() and cell3.edge:IsShown(), "an uncollected look is tinted blue")
 check(cell1.model.tried == "item:500", "the look is tried on the character")
+local head = cell1.model.position
+check(head and head[1] > 1 and head[3] < 0, "the head slot's camera is close on the head")
+local x = EmberforgeCollections_Camera("HEAD")
+race = "Gnome"
+check(EmberforgeCollections_Camera("HEAD") < x, "the camera scales with the race's height")
+race = "Human"
+check(select(4, EmberforgeCollections_Camera("BACK")) == math.pi, "the back slot turns the model around")
 check(not pages.Appearances.cells[4]:IsShown(), "empty cells are hidden")
 cell1.scripts.OnEnter(cell1)
 local text = table.concat(tooltip, "\n")
@@ -214,6 +244,13 @@ check(text:find("Alpha Helm of Fire") and text:find("any of 2 items"), "the tool
 check(#pages.Appearances.slotButtons == 2, "a button per slot")
 pages.Appearances.slotButtons[2].scripts.OnClick(pages.Appearances.slotButtons[2])
 check(pages.Appearances.slot == "SWORD1H" and pages.Appearances.cells[1].tint:IsShown(), "another slot")
+check(pages.Appearances.slotButtons[2].selected:IsShown() and not pages.Appearances.slotButtons[1].selected:IsShown(),
+    "the slot bar marks the open slot")
+SlashCmdList.EMBERFORGECOLLECTIONS("camera 1.5 0.2 -0.1 0.5")
+local tried = pages.Appearances.cells[1].model.position
+check(tried[1] == 1.5 and tried[2] == 0.2 and pages.Appearances.cells[1].model.facing == 0.5
+    and printed[#printed]:find("SWORD1H"), "/collections camera tries a camera on the open slot")
+check(frame:IsShown(), "and leaves the window open")
 
 -- A new list replaces the old one only once it is whole.
 server("H,42950")
