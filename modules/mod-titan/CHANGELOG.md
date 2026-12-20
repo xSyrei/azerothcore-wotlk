@@ -13,6 +13,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   fastest run and the role lock. Below it: what you leave behind, what you carry forward, and what you earn, with the
   5,000 Emberspark for reaching 60 again up front.
 - Runic Enhancements are no longer listed as coming to prestige: they have been cut.
+- **The Prestige window and the Keeper's shop wear the Darkmoon Cards window's gold border and background**, with its
+  panels and buttons.
+- **Darkmoon Cards, tidied:** a specialization's description now sits beside its icon, its Activate / Unlock button
+  sits at the top by its name instead of floating by the card slots, and the Leveling Rewards summary has its own line
+  so the Eyes to claim no longer crowd it.
 
 ## 2026-12-20: See every rune, even with yours bound
 

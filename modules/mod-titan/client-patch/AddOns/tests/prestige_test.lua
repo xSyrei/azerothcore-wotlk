@@ -105,6 +105,14 @@ function Widget:Enable() self.enabled = true end
 function Widget:Disable() self.enabled = false end
 function Widget:GetFrameLevel() return 1 end
 
+-- CHROME=1: as players see it, with the Darkmoon window's chrome loaded first (a stand-in that counts its calls).
+local chromeCalls = { dress = 0, slices = 0 }
+if os.getenv("CHROME") then
+    EmberforgeChrome = {
+        Dress = function() chromeCalls.dress = chromeCalls.dress + 1 end,
+        Slice9 = function(target, file) chromeCalls.slices = chromeCalls.slices + 1 target.chromeFile = file end,
+    }
+end
 dofile(DIR .. "Emberforge_Prestige.lua")
 local frame = EmberforgePrestige
 local button = EmberforgePrestigeButton
@@ -188,6 +196,13 @@ server("I,910001,0,500,Titan Soul of Rested Experience")
 check(#shopState.goods == 1, "a new list replaces the old")
 server("O")
 check(frame:IsShown() and not shop:IsShown(), "the Prestige window shuts the shop")
+
+if os.getenv("CHROME") then
+    check(chromeCalls.dress == 2, "both windows wear the Darkmoon dress")
+    check(button.chromeFile == "ButtonHot", "the ready button is the hot one")
+    server("S,1,40,60,0,1,60,0,0,500,5000,2,10,")
+    check(button.chromeFile == "ButtonOff", "and greys out below the cap")
+end
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

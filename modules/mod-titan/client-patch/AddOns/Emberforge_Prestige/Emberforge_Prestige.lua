@@ -14,7 +14,7 @@ local PREFIX = "EFPR"
 local ART = "Interface\\AddOns\\Emberforge_Classless\\Art\\"
 local SPARK_ICON = "Interface\\Icons\\INV_Emberforge_Emberspark"
 local SOUL_ITEM = 910001
-local WIDTH, HEIGHT = 760, 470
+local WIDTH, HEIGHT = 760, 492
 local GOLD = { 1, 0.82, 0 }
 local SUBTEXT = { 0.86, 0.64, 0.32 }
 local WINDOW_FILL, WINDOW_EDGE = { 0.045, 0.032, 0.026, 0.97 }, { 0.86, 0.64, 0.32, 1 }
@@ -125,6 +125,75 @@ local function Text(parent, size, color, font)
     return text
 end
 
+-- The Darkmoon window's chrome (Emberforge_Darkmoon, loaded first: EmberforgeChrome), when it is there: its gold
+-- border and background on the windows, and its nine-sliced boxes in place of the plain ones above, picked by the
+-- colors asked for (a gold edge: PanelGold; the button's fill: ButtonHot; the off fill: ButtonOff, or Button on a
+-- small one, as the shop's group and page buttons are).
+local CHROME = EmberforgeChrome
+if CHROME then
+    local function Look(target, fill, edge)
+        if target.look then
+            return target.look
+        elseif target.small then
+            return fill == BANNER_FILL and "ButtonRed" or fill == OFF_FILL and "Button"
+                or fill == BUTTON_FILL and "ButtonHot" or "Panel"
+        end
+        return fill == BUTTON_FILL and "ButtonHot" or fill == OFF_FILL and "ButtonOff"
+            or edge == BANNER_EDGE and "PanelGold" or "Panel"
+    end
+    Box = function(target, fill, edge, small, look)
+        target.small, target.look = small, look
+        CHROME.Slice9(target, Look(target, fill, edge), small and 9 or 14)
+    end
+    BoxColor = function(target, fill, edge)
+        CHROME.Slice9(target, Look(target, fill, edge), target.small and 9 or 14)
+    end
+end
+
+-- A window's dress (the chrome's, else a plain box), its title under the crest, the close button and the
+-- Emberspark balance at the top corners; returns the balance's text.
+local function Dress(window, label, fill, edge)
+    if CHROME then
+        CHROME.Dress(window)
+    else
+        Box(window, fill, edge)
+    end
+    local title = Text(window, 22, GOLD, "Fonts\\MORPHEUS.TTF")
+    title:SetPoint("TOP", 0, -40)
+    title:SetText(label)
+    local close = CreateFrame("Button", nil, window)
+    close:SetWidth(28)
+    close:SetHeight(28)
+    close:SetPoint("TOPRIGHT", -42, -18)
+    close:SetFrameLevel(window:GetFrameLevel() + 32)       -- over the border (+30)
+    close:SetNormalTexture(ART .. "Close")
+    close:SetHighlightTexture(ART .. "RingHover", "ADD")
+    close:SetScript("OnClick", function() window:Hide() end)
+    local balance = CreateFrame("Frame", nil, window)
+    balance:SetWidth(150)
+    balance:SetHeight(30)
+    balance:SetPoint("TOPLEFT", 42, -18)
+    balance:SetFrameLevel(window:GetFrameLevel() + 32)
+    Box(balance, PANEL_FILL, PANEL_EDGE, true, "Pill")
+    local icon = balance:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(SPARK_ICON)
+    icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    icon:SetWidth(20)
+    icon:SetHeight(20)
+    icon:SetPoint("LEFT", 6, 0)
+    local text = Text(balance, 13, { 1, 1, 1 })
+    text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+    balance:EnableMouse(true)
+    balance:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:AddLine("Emberspark", 1, 0.55, 0.12)
+        GameTooltip:AddLine("Your account's server currency.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    balance:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return text
+end
+
 local function Panel(parent, x, y, width, height, fill, edge)
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetWidth(width)
@@ -148,60 +217,13 @@ frame:SetClampedToScreen(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-Box(frame, WINDOW_FILL, WINDOW_EDGE)
 frame:Hide()
 tinsert(UISpecialFrames, "EmberforgePrestige")     -- Escape closes it
-
-local headerGlow = frame:CreateTexture(nil, "BORDER")
-headerGlow:SetTexture(ART .. "HeaderGlow")
-headerGlow:SetBlendMode("ADD")
-headerGlow:SetWidth(560)
-headerGlow:SetHeight(130)
-headerGlow:SetPoint("TOP", 0, -1)
-
-local title = Text(frame, 22, GOLD, "Fonts\\MORPHEUS.TTF")
-title:SetPoint("TOP", 0, -14)
-title:SetText("Prestige")
-local divider = frame:CreateTexture(nil, "ARTWORK")
-divider:SetTexture(ART .. "Divider")
-divider:SetWidth(380)
-divider:SetHeight(16)
-divider:SetPoint("TOP", 0, -36)
-
-local close = CreateFrame("Button", nil, frame)
-close:SetWidth(28)
-close:SetHeight(28)
-close:SetPoint("TOPRIGHT", -12, -12)
-close:SetNormalTexture(ART .. "Close")
-close:SetHighlightTexture(ART .. "RingHover", "ADD")
-close:SetScript("OnClick", function() frame:Hide() end)
-
--- The Emberspark balance, top left.
-local balance = CreateFrame("Frame", nil, frame)
-balance:SetWidth(150)
-balance:SetHeight(28)
-balance:SetPoint("TOPLEFT", 16, -14)
-Box(balance, PANEL_FILL, PANEL_EDGE, true)
-local balanceIcon = balance:CreateTexture(nil, "ARTWORK")
-balanceIcon:SetTexture(SPARK_ICON)
-balanceIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-balanceIcon:SetWidth(20)
-balanceIcon:SetHeight(20)
-balanceIcon:SetPoint("LEFT", 5, 0)
-local balanceText = Text(balance, 13, { 1, 1, 1 })
-balanceText:SetPoint("LEFT", balanceIcon, "RIGHT", 6, 0)
-balance:EnableMouse(true)
-balance:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-    GameTooltip:AddLine("Emberspark", 1, 0.55, 0.12)
-    GameTooltip:AddLine("Your account's server currency.", 1, 1, 1, true)
-    GameTooltip:Show()
-end)
-balance:SetScript("OnLeave", function() GameTooltip:Hide() end)
+local balanceText = Dress(frame, "Prestige", WINDOW_FILL, WINDOW_EDGE)
 
 -- The hero band: your rank, name and level across the top, with this run, the fastest and the role lock.
 local HERO_FILL = { 0.1, 0.04, 0.012, 0.96 }
-local hero = Panel(frame, 20, -54, WIDTH - 40, 116, HERO_FILL, BANNER_EDGE)
+local hero = Panel(frame, 22, -74, WIDTH - 44, 116, HERO_FILL, BANNER_EDGE)
 local heroGlow = hero:CreateTexture(nil, "BORDER")
 heroGlow:SetTexture(ART .. "HeaderGlow")
 heroGlow:SetBlendMode("ADD")
@@ -230,7 +252,7 @@ medalLabel:SetText("P R E S T I G E")
 local rankText = Text(medal, 40, GOLD, "Fonts\\MORPHEUS.TTF")
 rankText:SetPoint("CENTER", 0, -6)
 
-local BAR_X, BAR_WIDTH = 136, WIDTH - 40 - 136 - 20
+local BAR_X, BAR_WIDTH = 136, WIDTH - 44 - 136 - 20
 local nameText = Text(hero, 20, GOLD, "Fonts\\MORPHEUS.TTF")
 nameText:SetPoint("TOPLEFT", BAR_X, -14)
 local levelValue = Text(hero, 12, SUBTEXT)
@@ -319,8 +341,8 @@ local function RefreshBar()
 end
 
 -- The trade: what a prestige takes, what it keeps, and what it gives.
-local TRADE_TOP, TRADE_HEIGHT, TRADE_GAP = -180, 220, 9
-local narrow = math.floor((WIDTH - 40 - 2 * TRADE_GAP) / 3.6)
+local TRADE_TOP, TRADE_HEIGHT, TRADE_GAP = -200, 220, 9
+local narrow = math.floor((WIDTH - 44 - 2 * TRADE_GAP) / 3.6)
 
 local function List(panel, heading, color, entries)
     local head = Text(panel, 14, color, "Fonts\\MORPHEUS.TTF")
@@ -344,21 +366,21 @@ local function List(panel, heading, color, entries)
     return rows
 end
 
-local losePanel = Panel(frame, 20, TRADE_TOP, narrow, TRADE_HEIGHT, PANEL_FILL, { 0.5, 0.26, 0.2, 1 })
+local losePanel = Panel(frame, 22, TRADE_TOP, narrow, TRADE_HEIGHT, PANEL_FILL, { 0.5, 0.26, 0.2, 1 })
 local lose = List(losePanel, "You leave behind", LOSE_COLOR, { CROSS, CROSS, CROSS })
 lose[1].text:SetText("Your level, back to 1.")
 lose[2].text:SetText("Your abilities and talents, rerolled.")
 lose[3].text:SetText("Your quests, to do and earn again.")
 
-local keepPanel = Panel(frame, 20 + narrow + TRADE_GAP, TRADE_TOP, narrow, TRADE_HEIGHT, PANEL_FILL,
+local keepPanel = Panel(frame, 22 + narrow + TRADE_GAP, TRADE_TOP, narrow, TRADE_HEIGHT, PANEL_FILL,
     { 0.26, 0.4, 0.2, 1 })
 local keep = List(keepPanel, "You carry forward", KEEP_COLOR, { TICK, TICK, TICK })
 keep[1].text:SetText("All your gear, back on at its level.")
 keep[2].text:SetText("Gold and Emberspark.")
 keep[3].text:SetText("Professions, mounts and reputation.")
 
-local EARN_X = 20 + 2 * (narrow + TRADE_GAP)
-local EARN_WIDTH = WIDTH - 20 - EARN_X
+local EARN_X = 22 + 2 * (narrow + TRADE_GAP)
+local EARN_WIDTH = WIDTH - 22 - EARN_X
 local earn = Panel(frame, EARN_X, TRADE_TOP, EARN_WIDTH, TRADE_HEIGHT, { 0.07, 0.03, 0.01, 0.9 }, PANEL_EDGE)
 local earnHead = Text(earn, 14, GOLD, "Fonts\\MORPHEUS.TTF")
 earnHead:SetPoint("TOPLEFT", 14, -12)
@@ -421,13 +443,13 @@ earnNote:SetText("Spend Emberspark at the Keeper's shop: heirlooms, Titan Souls 
 local button = CreateFrame("Button", "EmberforgePrestigeButton", frame)
 button:SetWidth(180)
 button:SetHeight(38)
-button:SetPoint("BOTTOMRIGHT", -20, 16)
+button:SetPoint("BOTTOMRIGHT", -22, 22)
 Box(button, BUTTON_FILL, BUTTON_EDGE)
 button:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
 local buttonText = Text(button, 17, GOLD, "Fonts\\MORPHEUS.TTF")
 buttonText:SetPoint("CENTER", 0, 0)
 local status = Text(frame, 12, SUBTEXT)
-status:SetPoint("LEFT", frame, "BOTTOMLEFT", 22, 35)
+status:SetPoint("LEFT", frame, "BOTTOMLEFT", 24, 41)
 status:SetWidth(WIDTH - 260)
 status:SetJustifyH("LEFT")
 
@@ -508,51 +530,14 @@ shop:SetClampedToScreen(true)
 shop:RegisterForDrag("LeftButton")
 shop:SetScript("OnDragStart", shop.StartMoving)
 shop:SetScript("OnDragStop", shop.StopMovingOrSizing)
-Box(shop, WINDOW_FILL, WINDOW_EDGE)
 shop:Hide()
 tinsert(UISpecialFrames, "EmberforgeKeeperShop")
-
-local shopGlow = shop:CreateTexture(nil, "BORDER")
-shopGlow:SetTexture(ART .. "HeaderGlow")
-shopGlow:SetBlendMode("ADD")
-shopGlow:SetWidth(560)
-shopGlow:SetHeight(130)
-shopGlow:SetPoint("TOP", 0, -1)
-local shopTitle = Text(shop, 22, GOLD, "Fonts\\MORPHEUS.TTF")
-shopTitle:SetPoint("TOP", 0, -14)
-shopTitle:SetText("The Keeper's Goods")
-local shopDivider = shop:CreateTexture(nil, "ARTWORK")
-shopDivider:SetTexture(ART .. "Divider")
-shopDivider:SetWidth(380)
-shopDivider:SetHeight(16)
-shopDivider:SetPoint("TOP", 0, -36)
-
-local shopClose = CreateFrame("Button", nil, shop)
-shopClose:SetWidth(28)
-shopClose:SetHeight(28)
-shopClose:SetPoint("TOPRIGHT", -12, -12)
-shopClose:SetNormalTexture(ART .. "Close")
-shopClose:SetHighlightTexture(ART .. "RingHover", "ADD")
-shopClose:SetScript("OnClick", function() shop:Hide() end)
-
-local shopBalance = CreateFrame("Frame", nil, shop)
-shopBalance:SetWidth(150)
-shopBalance:SetHeight(28)
-shopBalance:SetPoint("TOPLEFT", 16, -14)
-Box(shopBalance, PANEL_FILL, PANEL_EDGE, true)
-local shopBalanceIcon = shopBalance:CreateTexture(nil, "ARTWORK")
-shopBalanceIcon:SetTexture(SPARK_ICON)
-shopBalanceIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-shopBalanceIcon:SetWidth(20)
-shopBalanceIcon:SetHeight(20)
-shopBalanceIcon:SetPoint("LEFT", 5, 0)
-local shopBalanceText = Text(shopBalance, 13, { 1, 1, 1 })
-shopBalanceText:SetPoint("LEFT", shopBalanceIcon, "RIGHT", 6, 0)
+local shopBalanceText = Dress(shop, "The Keeper's Goods", WINDOW_FILL, WINDOW_EDGE)
 
 local RefreshShop
 
 -- Left: the groups.
-local groupPanel = Panel(shop, 20, -64, 170, 386)
+local groupPanel = Panel(shop, 22, -80, 170, 384)
 local groupButtons = {}
 for group = 0, #GROUPS do
     local button = CreateFrame("Button", nil, groupPanel)
@@ -576,10 +561,10 @@ groupNote:SetWidth(146)
 groupNote:SetText("Heirlooms grow with you and are kept through every prestige.")
 
 -- Right: the goods, two columns of five.
-local goodsPanel = Panel(shop, 198, -64, WIDTH - 218, 386)
+local goodsPanel = Panel(shop, 200, -80, WIDTH - 222, 384)
 local goodsHeading = Text(goodsPanel, 15, GOLD, "Fonts\\MORPHEUS.TTF")
 goodsHeading:SetPoint("TOPLEFT", 14, -10)
-local CARD_W, CARD_H = math.floor((WIDTH - 218 - 36) / 2), 58
+local CARD_W, CARD_H = math.floor((WIDTH - 222 - 36) / 2), 58
 local cards = {}
 
 StaticPopupDialogs["EMBERFORGE_KEEPER_BUY"] = {

@@ -487,23 +487,24 @@ frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 frame:Hide()
 tinsert(UISpecialFrames, "EmberforgeDarkmoon")
 
-local background = frame:CreateTexture(nil, "BACKGROUND")
-background:SetTexture(ART .. "Background")
--- Just under the border's gold on every side (its inner edge: 5 px in at the sides, 6 at the top, 12 at the bottom),
--- so no gap shows between them, and short of the corners.
-background:SetPoint("TOPLEFT", 3, -4)
-background:SetPoint("BOTTOMRIGHT", -3, 10)
-
--- The gold border: corners and crest whole, the rails stretched between (the border art is cut by
--- build_darkmoon_art.py: corners 180 px, the crest 380 px wide, drawn at 0.6).
-local border = CreateFrame("Frame", nil, frame)
-border:SetPoint("TOPLEFT", -22, 22)
-border:SetPoint("BOTTOMRIGHT", 22, -22)
-border:SetFrameLevel(frame:GetFrameLevel() + 30)
-do
+-- The window's dress: the parchment-dark background and the gold border around it. Shared with the other Emberforge
+-- windows (the Prestige window and the Keeper's shop) through EmberforgeChrome, below; returns the border's frame.
+local function Dress(target)
+    local background = target:CreateTexture(nil, "BACKGROUND")
+    background:SetTexture(ART .. "Background")
+    -- Just under the border's gold on every side (its inner edge: 5 px in at the sides, 6 at the top, 12 at the
+    -- bottom), so no gap shows between them, and short of the corners.
+    background:SetPoint("TOPLEFT", 3, -4)
+    background:SetPoint("BOTTOMRIGHT", -3, 10)
+    -- The gold border: corners and crest whole, the rails stretched between (the border art is cut by
+    -- build_darkmoon_art.py: corners 180 px, the crest 380 px wide, drawn at 0.6).
+    local edge = CreateFrame("Frame", nil, target)
+    edge:SetPoint("TOPLEFT", -22, 22)
+    edge:SetPoint("BOTTOMRIGHT", 22, -22)
+    edge:SetFrameLevel(target:GetFrameLevel() + 30)
     local corner, crest = 108, 228
     local function Piece(file, ...)
-        local texture = border:CreateTexture(nil, "OVERLAY")
+        local texture = edge:CreateTexture(nil, "OVERLAY")
         texture:SetTexture(ART .. file)
         for index = 1, select("#", ...), 3 do
             local point, x, y = select(index, ...)
@@ -533,7 +534,12 @@ do
     local right = Piece("BorderRight", "TOPRIGHT", 0, -corner)
     right:SetPoint("BOTTOMRIGHT", 0, corner)
     right:SetWidth(corner)
+    return edge
 end
+local border = Dress(frame)
+-- For the other Emberforge windows: the dress, and the nine-sliced boxes (Panel, PanelGold, Button, ButtonHot,
+-- ButtonOff, ButtonRed, Pill).
+EmberforgeChrome = { Dress = Dress, Slice9 = Slice9, Tint = Tint, ART = ART }
 
 local title = Text(frame, 22, GOLD_HI, DISPLAY_FONT)
 title:SetPoint("TOP", 0, -40)
@@ -781,7 +787,7 @@ specHint:SetWidth(196)
 specHint:SetJustifyH("LEFT")
 specHint:SetText("Each specialization keeps its own abilities, talents and slotted cards.")
 
-local specView = Panel(specPage, "PanelGold", 237, 0, PAGE_WIDTH - 237, PAGE_HEIGHT - 181)
+local specView = Panel(specPage, "PanelGold", 237, 0, PAGE_WIDTH - 237, PAGE_HEIGHT - 200)
 local svNumeral = Text(specView, 48, GOLD_HI, DISPLAY_FONT)
 svNumeral:SetPoint("TOPLEFT", 26, -16)
 local svIcon = specView:CreateTexture(nil, "ARTWORK")
@@ -795,15 +801,16 @@ svName:SetPoint("TOPLEFT", 110, -20)
 local svTag = Text(specView, 10, GREEN, BODY_FONT)
 svTag:SetPoint("TOPLEFT", svName, "BOTTOMLEFT", 0, -5)
 local svText = Text(specView, 12, { 0.9, 0.83, 0.69 }, BODY_FONT)
--- Room for four lines (the longest text, with the Locked note): the stat boxes start below it.
-svText:SetPoint("TOPLEFT", 26, -74)
-svText:SetWidth(627)
-svText:SetHeight(60)
+-- Beside the icon, under the name: room for four lines (the longest text, with the Protected note); the stat boxes
+-- start below it.
+svText:SetPoint("TOPLEFT", 110, -62)
+svText:SetWidth(PAGE_WIDTH - 237 - 110 - 26)
+svText:SetHeight(58)
 svText:SetJustifyH("LEFT")
 svText:SetJustifyV("TOP")
 local svStats = {}
 for index = 1, 4 do
-    local stat = Panel(specView, "Panel", 26 + (index - 1) * 158, 138, 148, 54)
+    local stat = Panel(specView, "Panel", 26 + (index - 1) * 158, 122, 148, 54)
     Tint(stat, 0.8, 0.8, 0.8)
     stat.value = Text(stat, 21, GOLD_HI, DISPLAY_FONT)
     stat.value:SetPoint("TOPLEFT", 12, -8)
@@ -816,7 +823,7 @@ end
 -- The card slots: a heading with the lock's tag and Edit Cards, then eight sockets: each card's icon in its rarity's
 -- color, its Golden Card a gold badge in the corner, the level it comes at beneath.
 local slotLabel = Text(specView, 10, MUTED, BODY_FONT)
-slotLabel:SetPoint("TOPLEFT", 26, -202)
+slotLabel:SetPoint("TOPLEFT", 26, -186)
 slotLabel:SetText("CARD SLOTS")
 local slotTag = CreateFrame("Frame", nil, specView)
 slotTag:SetHeight(15)
@@ -834,7 +841,7 @@ for index = 1, CARD_SLOTS do
     local slot = CreateFrame("Button", nil, specView)
     slot:SetWidth(SOCKET)
     slot:SetHeight(SOCKET + 14)
-    slot:SetPoint("TOPLEFT", 26 + (index - 1) * SOCKET_STEP, -220)
+    slot:SetPoint("TOPLEFT", 26 + (index - 1) * SOCKET_STEP, -202)
     slot.rim = slot:CreateTexture(nil, "BORDER")
     slot.rim:SetWidth(SOCKET)
     slot.rim:SetHeight(SOCKET)
@@ -884,16 +891,18 @@ local svButton = Button(specView, 190, 28, "", function(self)
         SendAddonMessage(SPEC_PREFIX, "ACTIVATE," .. (view.spec - 1), "WHISPER", UnitName("player"))
     end
 end, "ButtonHot")
-svButton:SetPoint("BOTTOMRIGHT", -26, 26)
+-- Top right, by the name: what this specialization's state lets you do (Activate, Unlock, Active).
+svButton:SetPoint("TOPRIGHT", -22, -20)
 
 -- The leveling track: a gold-framed rail from the first level to the last, filled to the Hero's level; the levels
 -- not claimed yet glow, the milestones are diamonds, and past the last level infinity: the Eyes for sale.
-local track = Panel(specPage, "Panel", 237, PAGE_HEIGHT - 169, PAGE_WIDTH - 237, 99)
+local track = Panel(specPage, "Panel", 237, PAGE_HEIGHT - 188, PAGE_WIDTH - 237, 118)
 Heading(track, "LEVELING REWARDS", 14, 12)
 local trackSum = Text(track, 10, MUTED, BODY_FONT)
-trackSum:SetPoint("TOPLEFT", 190, -16)
--- It ends before the Claim button (the track is 679 wide, the button 142 at its right).
-trackSum:SetWidth(679 - 190 - 142 - 26)
+-- On its own line under the heading, clear of the chip over the rail, and ending before the Claim button (the track
+-- is 679 wide, the button 142 at its right).
+trackSum:SetPoint("TOPLEFT", 16, -36)
+trackSum:SetWidth(679 - 16 - 142 - 26)
 trackSum:SetJustifyH("LEFT")
 local claimButton = Button(track, 142, 24, "Claim", function(self)
     if eyes.ready and eyes.ready > 0 then
@@ -901,10 +910,10 @@ local claimButton = Button(track, 142, 24, "Claim", function(self)
         Send("CLAIM")
     end
 end, "ButtonHot")
-claimButton:SetPoint("TOPRIGHT", -14, -9)
+claimButton:SetPoint("TOPRIGHT", -14, -14)
 local RAIL_WIDTH = PAGE_WIDTH - 237 - 28 - 70
 local rail = CreateFrame("Frame", nil, track)
-rail:SetPoint("TOPLEFT", 14, -56)
+rail:SetPoint("TOPLEFT", 14, -74)
 rail:SetWidth(RAIL_WIDTH)
 rail:SetHeight(20)
 Slice9(rail, "Solid", 8)
