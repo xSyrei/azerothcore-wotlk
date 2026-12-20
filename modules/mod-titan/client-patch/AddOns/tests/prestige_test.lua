@@ -95,7 +95,7 @@ end
 
 StaticPopupDialogs = {}
 local popup
-function StaticPopup_Show(name, a, b) popup = { name = name, a = a, b = b } end
+function StaticPopup_Show(name, a, b, data) popup = { name = name, a = a, b = b, data = data } end
 function StaticPopup_Hide() popup = nil end
 ACCEPT, CANCEL = "Accept", "Cancel"
 local xp, xpMax = 0, 400
@@ -154,6 +154,40 @@ events.scripts.OnEvent(events, "PLAYER_LEVEL_UP", "31")
 check(state.level == 31, "a level up while open moves the ring on")
 server("S,1,60,60,0,0,0,0,1,500,5000,2,10,")
 check(state.ready, "at the cap the ring is full and the button on")
+
+-- The Keeper's shop: the goods sent, then V opens it on Supplies; heirlooms a group of their own, ten to a page.
+local shop, shopState = EmberforgeKeeperShop, EmberforgeKeeperShop_State
+server("G,5200")
+server("I,910001,0,500,Titan Soul of Rested Experience")
+for entry = 42943, 42954 do
+    server("I," .. entry .. ",1,5000,Heirloom " .. entry)
+end
+server("V")
+check(shop:IsShown() and not frame:IsShown() and #shopState.goods == 13 and shopState.group == 0,
+    "V opens the shop on Supplies, the Prestige window shut")
+shopState.group = 1
+server("G,5200")
+check(shopState.spark == 5200, "the balance is read")
+popup = nil
+local buy
+for _, child in ipairs(created) do
+    if child.text and child.text.text == "Buy" and child.scripts.OnClick then
+        buy = buy or child
+    end
+end
+buy.scripts.OnClick(buy)
+check(popup and popup.name == "EMBERFORGE_KEEPER_BUY" and popup.data == 42943 and popup.b == "5,000",
+    "Buy asks first, naming the price")
+StaticPopupDialogs.EMBERFORGE_KEEPER_BUY.OnAccept(nil, popup.data)
+check(sent[#sent][2] == "BUY,42943", "accepting sends BUY,<item>")
+server("G,100")
+popup = nil
+buy.scripts.OnClick(buy)
+check(popup == nil, "too few Emberspark: Buy does nothing")
+server("I,910001,0,500,Titan Soul of Rested Experience")
+check(#shopState.goods == 1, "a new list replaces the old")
+server("O")
+check(frame:IsShown() and not shop:IsShown(), "the Prestige window shuts the shop")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

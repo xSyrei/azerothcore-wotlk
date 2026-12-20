@@ -999,6 +999,11 @@ public:
                 SendCatalog(player, *collection);
             SendState(player);
         }
+        else if (request == "BALANCE")                 // the Currency tab: Emberspark and Eyes, afresh
+        {
+            SendState(player);
+            SendEyes(player);
+        }
         else if (request == "CLAIM")
             ClaimEyes(player);
         else if (request == "EYES" && BesideSilas(player))

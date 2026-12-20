@@ -19,7 +19,7 @@
 --                 R,<pack>,<kind>.<id>.<spell>.<rarity>.<new 0|1>.<refund>;...   a pack opened
 --                 M,<pack>,<count> ... ME   several packs opened at once (their R between)
 --                 B,<kind>.<id>.<spell>.<rarity>   a card bought      O   open the window
---   to server     LIST, BUY,<pack>,<0 Emberspark|1 gold>, CARD,<kind>,<id>, OPEN,<pack>,<count>, CLAIM, EYES
+--   to server     LIST, BUY,<pack>,<0 Emberspark|1 gold>, CARD,<kind>,<id>, OPEN,<pack>,<count>, CLAIM, EYES, BALANCE
 -- Card slots go through src/specs.cpp (prefix EFSP): C,<spec>,<locked 0|1>,<slot>.<golden>.<kind>.<id>;... from the
 -- server, SLOT,<spec>,<slot>,<golden 0|1>,<kind>,<id> (id 0: empty it) to it. The catalog's cards end with their
 -- unlock level (K: ...<golden owned>.<unlock>...): slotted, a card comes on the first roll of its kind from then.

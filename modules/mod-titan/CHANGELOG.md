@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: The Keeper's goods, and your Emberforge currencies
+
+- **The Keeper of the Ember now greets you with a choice.** *Tell me about Prestiging* opens the Prestige window as
+  before; *Let me browse your goods* opens his shop.
+- **The Keeper's shop sells for Emberspark:** a Titan Soul of Rested Experience for 500, and every heirloom (weapons,
+  armor, trinkets and rings) for 5,000 each, so you can buy one heirloom a prestige if you save for it.
+- **Your Currency tab** (character window) now lists your **Emberspark** and **Eyes of Unlearning** under Emberforge.
+
 ## 2026-12-20: See every rune, even with yours bound
 
 - **View all runes** (top left of your rune's page) opens the full rune list, so you can read and preview any rune

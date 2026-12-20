@@ -35,6 +35,7 @@
 #include "ScriptMgr.h"
 #include "Creature.h"
 #include "ScriptedGossip.h"
+#include "StringConvert.h"
 #include "StringFormat.h"
 #include "World.h"
 #include "WorldSessionMgr.h"
@@ -82,6 +83,40 @@ namespace
 
     // The Keeper each player last opened the window at, to check they are still beside it when they prestige.
     std::unordered_map<ObjectGuid, ObjectGuid> openedAt;
+
+    // The Keeper's goods, bought with Emberspark in its shop (the Emberforge_Prestige addon's second window): the group
+    // each shows under (0 Supplies, 1 Heirloom Weapons, 2 Heirloom Armor, 3 Heirloom Trinkets and Rings) and its
+    // price. Every heirloom is usable by a Hero (AllowableClass -1).
+    constexpr uint32 NPC_TEXT_KEEPER = 910103;  // its greeting over the two choices (titan_prestige.sql)
+    enum KeeperChoice : uint32 { CHOICE_SHOP = 1, CHOICE_PRESTIGE = 2 };
+    constexpr uint32 HEIRLOOM_PRICE = 5000;
+    struct Good
+    {
+        uint32 Entry;
+        uint8 Group;
+        uint32 Price;
+    };
+    constexpr Good GOODS[] = {
+        { ITEM_SOUL_OF_RESTED_EXPERIENCE, 0, 500 },
+        // Weapons
+        { 42943, 1, HEIRLOOM_PRICE }, { 42944, 1, HEIRLOOM_PRICE }, { 42945, 1, HEIRLOOM_PRICE },
+        { 42946, 1, HEIRLOOM_PRICE }, { 42947, 1, HEIRLOOM_PRICE }, { 42948, 1, HEIRLOOM_PRICE },
+        { 44091, 1, HEIRLOOM_PRICE }, { 44092, 1, HEIRLOOM_PRICE }, { 44093, 1, HEIRLOOM_PRICE },
+        { 44094, 1, HEIRLOOM_PRICE }, { 44095, 1, HEIRLOOM_PRICE }, { 44096, 1, HEIRLOOM_PRICE },
+        { 48716, 1, HEIRLOOM_PRICE }, { 48718, 1, HEIRLOOM_PRICE },
+        // Shoulders and chests
+        { 42949, 2, HEIRLOOM_PRICE }, { 42950, 2, HEIRLOOM_PRICE }, { 42951, 2, HEIRLOOM_PRICE },
+        { 42952, 2, HEIRLOOM_PRICE }, { 42984, 2, HEIRLOOM_PRICE }, { 42985, 2, HEIRLOOM_PRICE },
+        { 44099, 2, HEIRLOOM_PRICE }, { 44100, 2, HEIRLOOM_PRICE }, { 44101, 2, HEIRLOOM_PRICE },
+        { 44102, 2, HEIRLOOM_PRICE }, { 44103, 2, HEIRLOOM_PRICE }, { 44105, 2, HEIRLOOM_PRICE },
+        { 44107, 2, HEIRLOOM_PRICE }, { 48677, 2, HEIRLOOM_PRICE }, { 48683, 2, HEIRLOOM_PRICE },
+        { 48685, 2, HEIRLOOM_PRICE }, { 48687, 2, HEIRLOOM_PRICE }, { 48689, 2, HEIRLOOM_PRICE },
+        { 48691, 2, HEIRLOOM_PRICE },
+        // Trinkets and the ring
+        { 42991, 3, HEIRLOOM_PRICE }, { 42992, 3, HEIRLOOM_PRICE }, { 50255, 3, HEIRLOOM_PRICE },
+    };
+    // A purchase waiting on the account's balance: one at a time.
+    std::unordered_map<ObjectGuid, bool> buying;
 
     // A system message to every player online. (ChatHandler(nullptr).SendWorldText would use a session it has not:
     // a crash.)
@@ -451,6 +486,63 @@ namespace
         });
     }
 
+    // Still beside the Keeper the shop or window was opened at.
+    bool BesideKeeper(Player* player, char const* what)
+    {
+        auto itr = openedAt.find(player->GetGUID());
+        Creature* keeper = itr != openedAt.end() ? player->GetMap()->GetCreature(itr->second) : nullptr;
+        if (keeper && player->IsWithinDistInMap(keeper, NPC_RANGE))
+            return true;
+        ChatHandler(player->GetSession()).PSendSysMessage("Speak to the Keeper of the Ember to {}.", what);
+        return false;
+    }
+
+    // The shop: the balance (G), each good (I,<entry>,<group>,<price>,<name>), then V to open it.
+    void OpenShop(Player* player)
+    {
+        Emberspark::Query(player, [](Player* online, uint32 balance)
+        {
+            SendAddon(online, Acore::StringFormat("G,{}", balance));
+            for (Good const& good : GOODS)
+                if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(good.Entry))
+                    SendAddon(online, Acore::StringFormat("I,{},{},{},{}", good.Entry, good.Group, good.Price,
+                        proto->Name1));
+            SendAddon(online, "V");
+        });
+    }
+
+    // "BUY,<entry>" from the shop: one of the Keeper's goods, paid in Emberspark, into the bags (by mail when full).
+    void OnBuyAsked(Player* player, uint32 entry)
+    {
+        Good const* good = nullptr;
+        for (Good const& each : GOODS)
+            if (each.Entry == entry)
+                good = &each;
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
+        if (!good || !proto || !BesideKeeper(player, "shop") || buying[player->GetGUID()])
+            return;
+        buying[player->GetGUID()] = true;
+        uint32 price = good->Price;
+        std::string name = proto->Name1;
+        Emberspark::Spend(player, price, "keeper shop", [entry, price, name](Player* online, bool paid)
+        {
+            buying[online->GetGUID()] = false;
+            if (!paid)
+                ChatHandler(online->GetSession()).PSendSysMessage("You need {} Emberspark for {}.",
+                    Emberspark::Format(price), name);
+            else
+            {
+                GiveItems(online, entry, 1);
+                ChatHandler(online->GetSession()).PSendSysMessage(
+                    "|cffff8000Emberspark:|r -{} for {}.", Emberspark::Format(price), name);
+            }
+            Emberspark::Query(online, [](Player* again, uint32 balance)
+            {
+                SendAddon(again, Acore::StringFormat("G,{}", balance));
+            });
+        });
+    }
+
     // "PRESTIGE" from the window: checked again here, beside the Keeper it was opened at.
     void OnPrestigeAsked(Player* player)
     {
@@ -507,7 +599,7 @@ namespace Prestige
     }
 }
 
-// Talking to the Keeper opens the Prestige window (Emberforge_Prestige) instead of a menu.
+// Talking to the Keeper: its shop (Emberspark goods) or the Prestige window (both Emberforge_Prestige).
 class npc_titan_prestige : public CreatureScript
 {
 public:
@@ -528,9 +620,22 @@ public:
             player->SendPreparedQuest(creature->GetGUID());
             return true;
         }
+        ClearGossipMenuFor(player);
+        AddGossipItemFor(player, GOSSIP_ICON_VENDOR, "Let me browse your goods.", GOSSIP_SENDER_MAIN, CHOICE_SHOP);
+        AddGossipItemFor(player, GOSSIP_ICON_CHAT, "Tell me about Prestiging.", GOSSIP_SENDER_MAIN, CHOICE_PRESTIGE);
+        SendGossipMenuFor(player, NPC_TEXT_KEEPER, creature->GetGUID());
+        return true;
+    }
+
+    // Its goods (the shop window) or the Prestige window.
+    bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action) override
+    {
         CloseGossipMenuFor(player);
         openedAt[player->GetGUID()] = creature->GetGUID();
-        OpenWindow(player);
+        if (action == CHOICE_SHOP)
+            OpenShop(player);
+        else
+            OpenWindow(player);
         return true;
     }
 
@@ -649,14 +754,19 @@ public:
         if (language != LANG_ADDON || receiver != player || msg.compare(0, prefix.size(), prefix) != 0)
             return true;
 
-        if (std::string_view(msg).substr(prefix.size()) == "PRESTIGE")
+        std::string_view request = std::string_view(msg).substr(prefix.size());
+        if (request == "PRESTIGE")
             OnPrestigeAsked(player);
+        else if (request.substr(0, 4) == "BUY,")
+            if (Optional<uint32> entry = Acore::StringTo<uint32>(request.substr(4)))
+                OnBuyAsked(player, *entry);
         return false;
     }
 
     void OnPlayerLogout(Player* player) override
     {
         openedAt.erase(player->GetGUID());
+        buying.erase(player->GetGUID());
     }
 
     // Prestigious while on a run (put back if a GM took it off), and gear taken out of the mail back on.

@@ -1,12 +1,14 @@
--- Emberforge Prestige: the Prestige window, opened by talking to the Keeper of the Ember. Your prestige (rank, level,
--- this run and the fastest), what a prestige takes, keeps and gives, the reward at level 60, and the prestige itself
--- (confirmed first). The look is the Classless window's (its Art folder).
+-- Emberforge Prestige: the Prestige window and the Keeper's shop, opened from the Keeper of the Ember's menu. The
+-- window: your prestige (rank, level, this run and the fastest), what a prestige takes, keeps and gives, the reward at
+-- level 60, and the prestige itself (confirmed first). The shop: the Keeper's goods for Emberspark. The look is the Classless
+-- window's (its Art folder).
 --
 -- The server (mod-titan, src/prestige.cpp) talks in addon whispers to the player, prefix EFPR:
 --   from server   S,<rank>,<level>,<max level>,<Emberspark>,<on a run 0|1>,<this run, sec>,<fastest run, sec>,
 --                   <can prestige 0|1>,<Emberspark now>,<Emberspark at max level>,<souls>,<experience %>,<why not>
 --                 O   open the window      C   close it (the prestige is done)
---   to server     PRESTIGE
+--                 G,<Emberspark>   I,<item>,<group>,<price>,<name> (each good)   V   open the shop
+--   to server     PRESTIGE, BUY,<item>
 
 local PREFIX = "EFPR"
 local ART = "Interface\\AddOns\\Emberforge_Classless\\Art\\"
@@ -469,6 +471,226 @@ local function Refresh()
     end
 end
 
+-- The Keeper's shop ------------------------------------------------------------------------------------------------
+-- Its goods for Emberspark, a group at a time (Supplies, then the heirlooms), ten to a page; each bought with Buy,
+-- confirmed first. The server sends the goods each time it opens (G, I..., V) and the balance after a purchase (G).
+
+local GROUPS = { [0] = "Supplies", "Heirloom Weapons", "Heirloom Armor", "Trinkets & Rings" }
+local PAGE = 10
+local shopState = { spark = 0, goods = {}, group = 0, page = 1 }
+
+local shop = CreateFrame("Frame", "EmberforgeKeeperShop", UIParent)
+shop:SetWidth(WIDTH)
+shop:SetHeight(HEIGHT)
+shop:SetPoint("CENTER")
+shop:SetFrameStrata("HIGH")
+shop:SetToplevel(true)
+shop:EnableMouse(true)
+shop:SetMovable(true)
+shop:SetClampedToScreen(true)
+shop:RegisterForDrag("LeftButton")
+shop:SetScript("OnDragStart", shop.StartMoving)
+shop:SetScript("OnDragStop", shop.StopMovingOrSizing)
+Box(shop, WINDOW_FILL, WINDOW_EDGE)
+shop:Hide()
+tinsert(UISpecialFrames, "EmberforgeKeeperShop")
+
+local shopGlow = shop:CreateTexture(nil, "BORDER")
+shopGlow:SetTexture(ART .. "HeaderGlow")
+shopGlow:SetBlendMode("ADD")
+shopGlow:SetWidth(560)
+shopGlow:SetHeight(130)
+shopGlow:SetPoint("TOP", 0, -1)
+local shopTitle = Text(shop, 22, GOLD, "Fonts\\MORPHEUS.TTF")
+shopTitle:SetPoint("TOP", 0, -14)
+shopTitle:SetText("The Keeper's Goods")
+local shopDivider = shop:CreateTexture(nil, "ARTWORK")
+shopDivider:SetTexture(ART .. "Divider")
+shopDivider:SetWidth(380)
+shopDivider:SetHeight(16)
+shopDivider:SetPoint("TOP", 0, -36)
+
+local shopClose = CreateFrame("Button", nil, shop)
+shopClose:SetWidth(28)
+shopClose:SetHeight(28)
+shopClose:SetPoint("TOPRIGHT", -12, -12)
+shopClose:SetNormalTexture(ART .. "Close")
+shopClose:SetHighlightTexture(ART .. "RingHover", "ADD")
+shopClose:SetScript("OnClick", function() shop:Hide() end)
+
+local shopBalance = CreateFrame("Frame", nil, shop)
+shopBalance:SetWidth(150)
+shopBalance:SetHeight(28)
+shopBalance:SetPoint("TOPLEFT", 16, -14)
+Box(shopBalance, PANEL_FILL, PANEL_EDGE, true)
+local shopBalanceIcon = shopBalance:CreateTexture(nil, "ARTWORK")
+shopBalanceIcon:SetTexture(SPARK_ICON)
+shopBalanceIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+shopBalanceIcon:SetWidth(20)
+shopBalanceIcon:SetHeight(20)
+shopBalanceIcon:SetPoint("LEFT", 5, 0)
+local shopBalanceText = Text(shopBalance, 13, { 1, 1, 1 })
+shopBalanceText:SetPoint("LEFT", shopBalanceIcon, "RIGHT", 6, 0)
+
+local RefreshShop
+
+-- Left: the groups.
+local groupPanel = Panel(shop, 20, -64, 170, 386)
+local groupButtons = {}
+for group = 0, #GROUPS do
+    local button = CreateFrame("Button", nil, groupPanel)
+    button:SetWidth(146)
+    button:SetHeight(34)
+    button:SetPoint("TOP", 0, -12 - group * 40)
+    Box(button, OFF_FILL, OFF_EDGE, true)
+    button:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
+    button.text = Text(button, 13, GOLD, "Fonts\\MORPHEUS.TTF")
+    button.text:SetPoint("CENTER", 0, 0)
+    button.text:SetText(GROUPS[group])
+    button:SetScript("OnClick", function()
+        shopState.group, shopState.page = group, 1
+        RefreshShop()
+    end)
+    groupButtons[group] = button
+end
+local groupNote = Text(groupPanel, 11, { 0.9, 0.86, 0.78 })
+groupNote:SetPoint("BOTTOM", 0, 16)
+groupNote:SetWidth(146)
+groupNote:SetText("Heirlooms grow with you and are kept through every prestige.")
+
+-- Right: the goods, two columns of five.
+local goodsPanel = Panel(shop, 198, -64, WIDTH - 218, 386)
+local goodsHeading = Text(goodsPanel, 15, GOLD, "Fonts\\MORPHEUS.TTF")
+goodsHeading:SetPoint("TOPLEFT", 14, -10)
+local CARD_W, CARD_H = math.floor((WIDTH - 218 - 36) / 2), 58
+local cards = {}
+
+StaticPopupDialogs["EMBERFORGE_KEEPER_BUY"] = {
+    text = "Buy %s for %s Emberspark?",
+    button1 = ACCEPT,
+    button2 = CANCEL,
+    OnAccept = function(_, entry) Send("BUY," .. entry) end,
+    timeout = 0,
+    whileDead = false,
+    hideOnEscape = true,
+}
+
+for index = 1, PAGE do
+    local column, row = (index - 1) % 2, math.floor((index - 1) / 2)
+    local card = CreateFrame("Frame", nil, goodsPanel)
+    card:SetWidth(CARD_W)
+    card:SetHeight(CARD_H)
+    card:SetPoint("TOPLEFT", 12 + column * (CARD_W + 12), -34 - row * (CARD_H + 6))
+    Box(card, PANEL_FILL, PANEL_EDGE, true)
+    card.icon = CreateFrame("Button", nil, card)
+    card.icon:SetWidth(40)
+    card.icon:SetHeight(40)
+    card.icon:SetPoint("LEFT", 9, 0)
+    card.icon.texture = card.icon:CreateTexture(nil, "ARTWORK")
+    card.icon.texture:SetAllPoints()
+    card.icon.texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    card.icon:SetScript("OnEnter", function(self)
+        if card.good then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink("item:" .. card.good.entry)
+            GameTooltip:Show()
+        end
+    end)
+    card.icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    card.name = Text(card, 12, { 0.9, 0.8, 0.5 })
+    card.name:SetPoint("TOPLEFT", card.icon, "TOPRIGHT", 8, -2)
+    card.name:SetWidth(CARD_W - 140)
+    card.name:SetJustifyH("LEFT")
+    card.price = Text(card, 12, { 1, 1, 1 })
+    card.price:SetPoint("BOTTOMLEFT", card.icon, "BOTTOMRIGHT", 8, 2)
+    card.buy = CreateFrame("Button", nil, card)
+    card.buy:SetWidth(70)
+    card.buy:SetHeight(28)
+    card.buy:SetPoint("RIGHT", -9, 0)
+    Box(card.buy, BUTTON_FILL, BUTTON_EDGE, true)
+    card.buy:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
+    card.buy.text = Text(card.buy, 14, GOLD, "Fonts\\MORPHEUS.TTF")
+    card.buy.text:SetPoint("CENTER", 0, 0)
+    card.buy.text:SetText("Buy")
+    card.buy:SetScript("OnClick", function()
+        local good = card.good
+        if good and shopState.spark >= good.price then
+            StaticPopup_Show("EMBERFORGE_KEEPER_BUY", good.name, Thousands(good.price), good.entry)
+        end
+    end)
+    cards[index] = card
+end
+
+local pageText = Text(goodsPanel, 12, SUBTEXT)
+pageText:SetPoint("BOTTOM", 0, 14)
+local function PageButton(label, step, anchor, x)
+    local button = CreateFrame("Button", nil, goodsPanel)
+    button:SetWidth(64)
+    button:SetHeight(24)
+    button:SetPoint(anchor, x, 9)
+    Box(button, OFF_FILL, OFF_EDGE, true)
+    button.text = Text(button, 12, GOLD)
+    button.text:SetPoint("CENTER", 0, 0)
+    button.text:SetText(label)
+    button:SetScript("OnClick", function()
+        shopState.page = shopState.page + step
+        RefreshShop()
+    end)
+    return button
+end
+local prevPage = PageButton("< Prev", -1, "BOTTOMLEFT", 14)
+local nextPage = PageButton("Next >", 1, "BOTTOMRIGHT", -14)
+
+RefreshShop = function()
+    shopBalanceText:SetText(Thousands(shopState.spark))
+    local list = {}
+    for _, good in ipairs(shopState.goods) do
+        if good.group == shopState.group then
+            list[#list + 1] = good
+        end
+    end
+    local pages = math.max(1, math.ceil(#list / PAGE))
+    shopState.page = math.max(1, math.min(shopState.page, pages))
+    for group, button in pairs(groupButtons) do
+        if group == shopState.group then
+            BoxColor(button, BANNER_FILL, BANNER_EDGE)
+        else
+            BoxColor(button, OFF_FILL, OFF_EDGE)
+        end
+    end
+    goodsHeading:SetText(GROUPS[shopState.group] or "")
+    for index, card in ipairs(cards) do
+        local good = list[(shopState.page - 1) * PAGE + index]
+        card.good = good
+        if good then
+            card.icon.texture:SetTexture(GetItemIcon(good.entry) or "Interface\\Icons\\INV_Misc_QuestionMark")
+            card.name:SetText(good.name)
+            card.name:SetTextColor(good.group == 0 and 0.12 or 0.9, good.group == 0 and 1 or 0.8,
+                good.group == 0 and 0 or 0.5)
+            card.price:SetText("|T" .. SPARK_ICON .. ":13|t " .. Thousands(good.price))
+            local affordable = shopState.spark >= good.price
+            card.price:SetTextColor(affordable and 1 or 1, affordable and 1 or 0.35, affordable and 1 or 0.3)
+            if affordable then
+                BoxColor(card.buy, BUTTON_FILL, BUTTON_EDGE)
+                card.buy.text:SetTextColor(unpack(GOLD))
+                card.buy:Enable()
+            else
+                BoxColor(card.buy, OFF_FILL, OFF_EDGE)
+                card.buy.text:SetTextColor(0.5, 0.5, 0.5)
+                card.buy:Disable()
+            end
+            card:Show()
+        else
+            card:Hide()
+        end
+    end
+    pageText:SetText(pages > 1 and ("Page " .. shopState.page .. " of " .. pages) or "")
+    if shopState.page > 1 then prevPage:Show() else prevPage:Hide() end
+    if shopState.page < pages then nextPage:Show() else nextPage:Hide() end
+end
+
+EmberforgeKeeperShop_State = shopState     -- for tests
+
 local function OnServerMessage(message)
     local kind = message:sub(1, 1)
     if kind == "S" then
@@ -489,7 +711,27 @@ local function OnServerMessage(message)
         Refresh()
     elseif kind == "O" then
         Refresh()
+        shop:Hide()
         frame:Show()
+    elseif kind == "G" then
+        shopState.spark = tonumber(message:sub(3)) or 0
+        if shop:IsShown() then
+            RefreshShop()
+        end
+    elseif kind == "I" then
+        local entry, group, price, name = message:match("^I,(%d+),(%d+),(%d+),(.*)$")
+        if entry then
+            if shopState.collecting then
+                shopState.goods, shopState.collecting = {}, false
+            end
+            table.insert(shopState.goods, { entry = tonumber(entry), group = tonumber(group), price = tonumber(price),
+                name = name })
+        end
+    elseif kind == "V" then
+        shopState.collecting = true                 -- the next list replaces this one
+        frame:Hide()
+        RefreshShop()
+        shop:Show()
     elseif kind == "C" then
         StaticPopup_Hide("EMBERFORGE_PRESTIGE")
         frame:Hide()

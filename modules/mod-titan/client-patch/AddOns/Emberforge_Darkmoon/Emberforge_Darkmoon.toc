@@ -5,3 +5,4 @@
 ## OptionalDeps: Emberforge_Classless
 BurnNoise.lua
 Emberforge_Darkmoon.lua
+Currency.lua

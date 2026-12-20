@@ -1,7 +1,7 @@
 -- Prestige (src/prestige.cpp): the Keeper of the Ember, who forges level 60 Heroes anew at level 1. Talking to it
--- opens the Prestige window (npc_titan_prestige, the Emberforge_Prestige addon). A grey-bearded dwarf in a black
--- tuxedo and top hat (display 90206: client-patch/patch_creatures.py and bake_npc.py), in Stormwind's Trade
--- District and Orgrimmar's Valley of Strength.
+-- offers its shop (goods for Emberspark) or the Prestige window (npc_titan_prestige, the Emberforge_Prestige addon).
+-- A grey-bearded dwarf in a black tuxedo and top hat (display 90206: client-patch/patch_creatures.py and
+-- bake_npc.py), in Stormwind's Trade District and Orgrimmar's Valley of Strength.
 SET @NPC := 910100;
 SET @GUID := 9101000;
 SET @QUEST := 910100;
@@ -24,8 +24,15 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (@NPC, 0, 90206, 1, 1, 0);
 
--- Its menu texts from before the window: gone.
-DELETE FROM `npc_text` WHERE `ID` IN (910100, 910101, 910102);
+-- Its menu texts from before the window: gone. 910103: its greeting, over its two choices (browse its goods, or
+-- the Prestige window).
+DELETE FROM `npc_text` WHERE `ID` IN (910100, 910101, 910102, 910103);
+INSERT INTO `npc_text` (`ID`, `text0_0`, `text0_1`, `Probability0`) VALUES
+(910103, 'The forge never cools, $n. Every Hero who walks back into its fire comes out stronger.$B$BI keep a few '
+    'things for those who have earned their Emberspark. Or perhaps you want to hear what it takes to be forged anew?',
+    'The forge never cools, $n. Every Hero who walks back into its fire comes out stronger.$B$BI keep a few '
+    'things for those who have earned their Emberspark. Or perhaps you want to hear what it takes to be forged anew?',
+    1);
 
 -- Stormwind, Trade District; Orgrimmar, Valley of Strength (beside the holiday spawns there).
 DELETE FROM `creature` WHERE `id` = @NPC AND `guid` IN (@GUID, @GUID + 1);
