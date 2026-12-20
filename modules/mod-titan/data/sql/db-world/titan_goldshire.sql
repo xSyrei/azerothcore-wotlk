@@ -99,12 +99,12 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (911033, 0, 87, 1, 1, 0),
 (911033, 1, 341, 1, 1, 0),
-(911033, 2, 310, 1, 1, 0),
-(911033, 3, 17330, 1, 1, 0),
-(911033, 4, 13, 1, 1, 0),
-(911033, 5, 213, 1, 1, 0),
+(911033, 2, 13, 1, 1, 0),
+(911033, 3, 213, 1, 1, 0),
 (911034, 0, 16920, 1, 1, 0),
-(911034, 1, 22, 1, 1, 0);
+(911034, 1, 22, 1, 1, 0),
+(911034, 2, 310, 1, 1, 0),
+(911034, 3, 17330, 1, 1, 0);
 DELETE FROM `creature` WHERE `guid` BETWEEN 9102000 AND 9102099;
 DELETE FROM `creature_addon` WHERE `guid` BETWEEN 9102000 AND 9102099;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`,

@@ -63,8 +63,9 @@ PATROLS = [
                    (-9480, 72, 6000)]),
 ]
 
-VILLAGER_MODELS = (87, 341, 310, 17330, 13, 213)
-TRAVELER_MODELS = (16920, 22)
+VILLAGER_MODELS = (87, 341, 13, 213)            # creature_template_model: four looks a creature at most (Idx 0-3)
+TRAVELER_MODELS = (16920, 22, 310, 17330)
+assert len(VILLAGER_MODELS) <= 4 and len(TRAVELER_MODELS) <= 4
 
 TEMPLATE_COLUMNS = """`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`,
     `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`,
