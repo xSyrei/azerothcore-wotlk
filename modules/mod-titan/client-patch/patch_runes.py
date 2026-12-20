@@ -3853,7 +3853,7 @@ STRIKER_MODIFIERS = [
                          ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence')]),
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
-                        ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Ghoul Brute')]),
+                        ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Restless Legion')]),
     (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Dancing Anchor', 'Barbed Anchor'),
                           ('Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',

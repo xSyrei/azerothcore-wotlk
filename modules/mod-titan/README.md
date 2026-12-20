@@ -1148,7 +1148,8 @@ utility or a tradeoff) take one pick each, from three.
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
       Thunder (a second Crescendo at 40%) and Accelerando (a Crescendo 1.5 sec off both strikes); the Festering
       Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)
-      and Ghoul Brute (every 10th Ghoul counts as 3); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
+      and Restless Legion (Army of the Dead's cooldown 4 min, 3 / 2 min with Night of the Dead rank 1 / 2, in Ghoul
+      Brute's place); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
       Recall, Shattering Recall (a stun at 5 Charges), Whetted Edge (4% crit a Charge, 96308), Rebound Throw and Glaive
       Frenzy (3% attack speed a Charge, 96309), with a crit Chaos Strike adding 2 Charges and a full recall when the
       Anchored enemy dies (Eye Beam and Fel Rush out); the Condemned's Headsman's Due, Bloodsworn Oath and Wrathful

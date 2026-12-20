@@ -2296,7 +2296,7 @@ namespace
         MOD_HOST_SWOLLEN, MOD_HOST_HORDE, MOD_HOST_ENDURING, MOD_HOST_GNAWING, MOD_HOST_PLAGUEBORN,
         MOD_HOST_GLUTTONY, MOD_HOST_CORPSE_ECHO, MOD_HOST_BURSTING, MOD_HOST_RUNIC, MOD_HOST_GRAVE_FEAST,
         MOD_HOST_ENDLESS_FRENZY, MOD_HOST_FRENZIED_FEAST, MOD_HOST_PLAGUE_VOLLEY, MOD_HOST_EBON_PLAGUE,
-        MOD_HOST_GHOUL_BRUTE,
+        MOD_HOST_RESTLESS_LEGION,
     };
 
     // The Festering Host's tuning: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a
@@ -2324,14 +2324,14 @@ namespace
     // rune back), Grave Feast (1% of maximum health a Ghoul consumed, 5% at most a cast); Endless Frenzy (10 sec, and
     // 3 Ghouls on the target), Frenzied Feast (40% a Ghoul consumed while frenzied, and Death Coil 90% of attack power
     // a Ghoul), Plague Volley (a full feast's coils 30% more, each raising 2 Ghouls by its enemy), Ebon Plague (a feast
-    // leaves 15% more Shadow damage taken for 8 sec), Ghoul Brute (every 10th Ghoul: 30 sec, 3 times as hard, counted
-    // as 3 consumed). Grave Feast's share is a third (rune power triples it).
+    // leaves 15% more Shadow damage taken for 8 sec), Restless Legion (Army of the Dead's cooldown 4 min; with Night
+    // of the Dead 3 min at rank 1, 2 min at rank 2). Grave Feast's share is a third (rune power triples it).
     constexpr float SWOLLEN_HUSKS = 1.4f, CORPSE_ECHO_CHANCE = 20.0f, EBON_PLAGUE_PCT = 15.0f;
-    constexpr float GRAVE_FEAST_PCT = 1.0f * RUNE_THIRD, PLAGUE_VOLLEY_MORE = 1.3f, BRUTE_HARDER = 3.0f;
+    constexpr float GRAVE_FEAST_PCT = 1.0f * RUNE_THIRD, PLAGUE_VOLLEY_MORE = 1.3f;
     constexpr int32 EBON_PLAGUE_MS = 8000, GNAWING_MS = 1000;
-    constexpr uint32 BRUTE_MS = 30000;
-    constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, PLAGUE_VOLLEY_HUSKS = 2, BRUTE_EVERY = 10;
-    constexpr uint8 BRUTE_COUNTS = 3;
+    constexpr uint32 RESTLESS_LEGION_MS = 240000, NIGHT_OF_THE_DEAD_RANK_MS = 60000;
+    constexpr uint32 SPELL_NIGHT_OF_THE_DEAD_1 = 55620, SPELL_NIGHT_OF_THE_DEAD_2 = 55623;
+    constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, PLAGUE_VOLLEY_HUSKS = 2;
     constexpr std::size_t HOST_RUNE_BACK_AT = 3, GRAVE_FEAST_MOST = 5;
 
     // The Returning Glaive's modifiers: slot (0 Anchor, 1 Recall, 2 Fury) x 5 + choice.
@@ -4718,6 +4718,7 @@ namespace
             switch (modifier)
             {
                 case MOD_HOST_HORDE: return { { SPELL_SCOURGE_STRIKE } };
+                case MOD_HOST_RESTLESS_LEGION: return { { SPELL_ARMY_OF_THE_DEAD } };
                 default: return {};
             }
         if (rune == RUNE_RETURNING_GLAIVE)
@@ -5277,15 +5278,14 @@ namespace
         {
             ObjectGuid Body, Enemy;
             uint32 Until = 0, SwingAt = 0;
-            bool Brute = false;                     // Ghoul Brute
         };
         std::vector<Husk> Husks;
         // A full feast's volley (its diseases still to land, until its window ends); a feast's damage (more) until
-        // its window ends; the frenzy's end and its last start; the Ghouls raised (Ghoul Brute's count).
+        // its window ends; the frenzy's end and its last start.
         std::deque<uint32> HostVolley;
         uint32 HostVolleyUntil = 0, HostFrenzyUntil = 0, HostFrenzyAt = 0, HostCoilUntil = 0, HostBoilUntil = 0;
         float HostCoilMore = 1.0f, HostBoilMore = 1.0f, HostCoilFlat = 0.0f;
-        uint32 HostHasteUntil = 0, HostRaised = 0;
+        uint32 HostHasteUntil = 0;
         uint8 HostTicks = 0;
         // The Returning Glaive: the enemy holding it (and Twin Glaives' second), its Charges, where it lies.
         ObjectGuid GlaiveTarget, GlaiveTwin;
@@ -21187,8 +21187,7 @@ namespace
     void HostFrenzy(Player* player);
 
     // A Festering Ghoul by the enemy: 15 sec (Enduring Ghouls 25). No cap but HUSKS_GUARD's. now: it swings at once
-    // (Shambling Horde). Ghoul Brute: every 10th, 30 sec and 3 times as hard. With 8 or more out, the frenzy (once
-    // every 30 sec).
+    // (Shambling Horde). With 8 or more out, the frenzy (once every 30 sec).
     void RaiseHusk(Player* player, Unit* enemy, bool now = false)
     {
         if (!Valid(player, enemy))
@@ -21199,8 +21198,7 @@ namespace
             DespawnHusk(player, state.Husks.front());
             state.Husks.erase(state.Husks.begin());
         }
-        bool brute = HasHostMarker(player, MOD_HOST_GHOUL_BRUTE) && ++state.HostRaised % BRUTE_EVERY == 0;
-        uint32 life = brute ? BRUTE_MS : HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
+        uint32 life = HasHostMarker(player, MOD_HOST_ENDURING) ? ENDURING_HUSK_MS : HUSK_MS;
         float angle = enemy->GetRelativeAngle(player) + frand(-1.5f, 1.5f);
         Position pos = enemy->GetNearPosition(enemy->GetCombatReach() + 0.5f, angle);
         TempSummon* body = player->GetMap()->SummonCreature(NPC_FESTERING_HUSK, pos,
@@ -21213,22 +21211,19 @@ namespace
         body->SetFaction(player->GetFaction());
         body->SetReactState(REACT_PASSIVE);
         body->AddAura(SPELL_HUSK_FORM, body);
-        if (brute)
-            body->SetObjectScale(body->GetObjectScale() * 1.5f);
         if (HostFrenzied(player))
             if (Aura* frenzy = body->AddAura(SPELL_GHOUL_FRENZY, body))
                 frenzy->SetDuration(int32(state.HostFrenzyUntil - Now()));
         body->GetMotionMaster()->MoveFollow(enemy, enemy->GetCombatReach() + 0.5f, angle);
-        state.Husks.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, now ? Now() : Now() + HUSK_SWING_MS,
-            brute });
+        state.Husks.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, now ? Now() : Now() + HUSK_SWING_MS });
         ShowHusks(player);
         Trace(player, Acore::StringFormat("Ghoul raised: {}", state.Husks.size()));
         if (state.Husks.size() >= HOST_FRENZY_AT && Ready(state.HostFrenzyAt, HOST_FRENZY_EVERY_MS))
             HostFrenzy(player);
     }
 
-    // The Ghouls' swings (12% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy; a
-    // Brute's 3 times as hard), their ends and new enemies; the frenzy's end.
+    // The Ghouls' swings (12% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy),
+    // their ends and new enemies; the frenzy's end.
     void HostTick(Player* player)
     {
         State& state = StateOf(player);
@@ -21259,8 +21254,6 @@ namespace
                 float swing = AttackPower(player) * HUSK_SWING_AP;
                 if (HasHostMarker(player, MOD_HOST_SWOLLEN))
                     swing *= SWOLLEN_HUSKS;
-                if (itr->Brute)
-                    swing *= BRUTE_HARDER;
                 body->SetFacingToObject(enemy);
                 body->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
                 Strike(player, enemy, SPELL_HUSK_SWING, swing);
@@ -21313,7 +21306,7 @@ namespace
 
     // Up to 5 Ghouls (Gluttonous Feast 8) consumed, the nearest the center first (within 40 yards of the Hero): each
     // gone in a cloud, with its options (Corpse Echo, Bursting Feast, Grave Feast; Runic Feast for 3 or more). How
-    // many it took (a Brute counted as 3; 5 at most, Gluttonous Feast 8).
+    // many it took.
     std::size_t HostFeast(Player* player, WorldObject* center)
     {
         State& state = StateOf(player);
@@ -21365,10 +21358,7 @@ namespace
                 echoes.push_back(enemy->GetGUID());
             DespawnHusk(player, husk);
         }
-        std::size_t counted = 0;
-        for (State::Husk const& husk : eaten)
-            counted += husk.Brute ? BRUTE_COUNTS : 1;
-        counted = std::min(counted, most);
+        std::size_t counted = std::min(eaten.size(), most);
         if (HasHostMarker(player, MOD_HOST_GRAVE_FEAST))
             Mend(player, player, SPELL_GRAVE_FEAST, float(player->GetMaxHealth()) * GRAVE_FEAST_PCT
                 * float(std::min(counted, GRAVE_FEAST_MOST)) / 100.0f);
@@ -28716,6 +28706,34 @@ public:
 // The Extended Options' other abilities (every rank): their direct hits and heals, to the runes that answer them.
 // Lightning Bolt (Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather),
 // Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
+// Army of the Dead with the Festering Host's Restless Legion: its cooldown 4 min, with Night of the Dead 3 min (rank
+// 1) or 2 min (rank 2). Set after the cast's own cooldown (10 min less Night of the Dead's), by the difference, sent
+// as a cooldown change: the client keeps its own count with the talent taken off, and a cooldown sent outright had
+// the talent taken off again there (down to 0 sec).
+class spell_titan_rune_restless_legion : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_restless_legion);
+
+    void Shorten()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(SPELL_RUNE_FESTERING_HOST)
+            || !HasHostMarker(player, MOD_HOST_RESTLESS_LEGION))
+            return;
+        uint32 night = player->HasAura(SPELL_NIGHT_OF_THE_DEAD_2) ? 2 : player->HasAura(SPELL_NIGHT_OF_THE_DEAD_1)
+            ? 1 : 0;
+        uint32 want = RESTLESS_LEGION_MS - night * NIGHT_OF_THE_DEAD_RANK_MS;
+        uint32 left = player->GetSpellCooldownDelay(GetSpellInfo()->Id);
+        if (left > want)
+            player->ModifySpellCooldown(GetSpellInfo()->Id, -int32(left - want));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_restless_legion::Shorten);
+    }
+};
+
 // Aimed Shot and Steady Shot (Distant Spark, Command the Hunt, Hunter's Pursuit), Chain Heal and Holy Shock on an
 // ally (Guiding Light's Chain Guidance, Holy Passage).
 class spell_titan_rune_extended_hit : public SpellScript
@@ -31608,6 +31626,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_starfire);
     RegisterSpellScript(spell_titan_rune_wrath);
     RegisterSpellScript(spell_titan_rune_extended_hit);
+    RegisterSpellScript(spell_titan_rune_restless_legion);
     RegisterSpellScript(spell_titan_rune_barkskin);
     RegisterSpellScript(spell_titan_rune_maul);
     RegisterSpellScript(spell_titan_rune_ursocs_champion);

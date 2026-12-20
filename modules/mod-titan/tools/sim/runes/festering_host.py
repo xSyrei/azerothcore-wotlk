@@ -14,7 +14,7 @@ Death Coil (40 Rage). The global cooldown 1.5 sec, not hasted.
 
 Approximations: expected values; the pack's 5 enemies close together (the diseases spread to them once Blood Boil or
 a burst hits them, ticking on all). Corpse Echo's 20% as an expected count. Grave Feast heals (not counted as
-damage). A Ghoul Brute counts as 3 Ghouls for the feast (the full feast at a weighted 5).
+damage). Restless Legion is Army of the Dead's cooldown (no damage of the rune's).
 """
 
 import data as D
@@ -24,14 +24,14 @@ RUNE, NAME, ROLE, PROFILE = 56, 'Festering Host', 'damage', 'striker'
 SLOTS = [
     ['Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'],
     ['Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'],
-    ['Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Ghoul Brute'],
+    ['Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Restless Legion'],
 ]
 
 # ---- the rune's numbers (src/runes.cpp) ------------------------------------------------------------------------
 HUSK_S, ENDURING_S, HUSK_SWING_S, HUSK_SWING_AP, TICKS_PER_HUSK = 15.0, 25.0, 2.0, 0.16, 2
 FEAST, GLUTTONY, FEAST_PER, FRENZIED_PER = 5, 8, 0.25, 0.40
 FRENZY_S, ENDLESS_S, FRENZY_RATE, ENDLESS_HUSKS, FRENZY_AT, FRENZY_EVERY = 5.0, 10.0, 2.5, 3, 8, 30.0
-VOLLEY_MORE, VOLLEY_HUSKS, BRUTE_EVERY, BRUTE_S, BRUTE_HARDER, BRUTE_COUNTS = 1.3, 2, 10, 30.0, 3.0, 3
+VOLLEY_MORE, VOLLEY_HUSKS = 1.3, 2
 SWOLLEN, HORDE, ECHO_CHANCE, BURST_AP, BURST_SPLASH, RUNIC_AT = 0.40, 2, 0.20, 0.25, 0.40, 3
 EBON_MORE, EBON_S, GNAWING_S = 0.15, 8.0, 1.0
 GUARD = 40  # the server's guard on standing Ghouls (HUSKS_GUARD), not a design cap
@@ -118,8 +118,7 @@ def _play(sim, picks, feast_at):
         st['husk_id'] += 1
         hid = st['husk_id']
         st['raised'] += 1
-        brute = pick(2, 'Ghoul Brute') and st['raised'] % BRUTE_EVERY == 0
-        st['husks'].append({'id': hid, 'until': sim.t + (BRUTE_S if brute else life), 'brute': brute})
+        st['husks'].append({'id': hid, 'until': sim.t + life})
         if len(st['husks']) >= FRENZY_AT and sim.t >= st['frenzy_at'] + FRENZY_EVERY - 1e-9:
             frenzy()
 
@@ -129,7 +128,7 @@ def _play(sim, picks, feast_at):
                 if husk:
                     st['husks'].remove(husk)
                 return
-            m = (1.0 + (SWOLLEN if pick(0, 'Swollen Ghouls') else 0.0)) * (BRUTE_HARDER if husk['brute'] else 1.0)
+            m = 1.0 + (SWOLLEN if pick(0, 'Swollen Ghouls') else 0.0)
             deal('Festering Ghoul', HUSK_SWING_AP * ap * m, 'shadow', 'spell', rune_spell=True)
             if pick(0, 'Gnawing Ghouls'):
                 for key in ('ff', 'bp'):
@@ -174,14 +173,14 @@ def _play(sim, picks, feast_at):
         st['spread_ff'] = st['spread_bp'] = n
 
     def feast():
-        """Up to 5 (8) Ghouls consumed (a Brute counts 3): 25% (40% frenzied) more a Ghoul, and the options."""
+        """Up to 5 (8) Ghouls consumed: 25% (40% frenzied) more a Ghoul, and the options."""
         k = 0
         st['volley'] = False
         for h in sorted(live_husks(), key=lambda h: h['until']):
             if k >= most:
                 break
             st['husks'].remove(h)
-            k = min(k + (BRUTE_COUNTS if h['brute'] else 1), most)
+            k += 1
         if not k:
             return 1.0
         st['volley'] = k >= FEAST

@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: Restless Legion returns to the Festering Host
+
+- **Restless Legion** is back in the Festering Host's Legion slot, in place of Ghoul Brute: Army of the Dead's
+  cooldown is 4 min, 3 min with Night of the Dead rank 1 and 2 min with rank 2. If you had Ghoul Brute picked, you
+  now have Restless Legion.
+- Fixed: with Night of the Dead, the old 2 min option could leave Army of the Dead with no cooldown at all.
+
 ## 2026-12-20: Collections
 
 - **A Collections window** (`/collections`, or set a key under Key Bindings, Project Emberforge) with four tabs:

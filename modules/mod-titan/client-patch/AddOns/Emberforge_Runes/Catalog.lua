@@ -2763,7 +2763,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FesteringHost",
       keywords = "death knight unholy death coil blood boil ghoul husk feast consume frenzy full feast volley " ..
-          "brute disease plague frost fever blood plague rotting plague scourge strike",
+          "army of the dead cooldown disease plague frost fever blood plague rotting plague scourge strike",
       slots = { "Horde", "Feast", "Legion" },
       builtFrom = "Your diseases' ticks and Scourge Strike on them (a Ghoul)",
       spentWith = "Death Coil and Blood Boil (consume up to 5)",
@@ -2815,9 +2815,9 @@ EmberforgeRunesCatalog = {
         { name = "Ebon Plague",
           text = "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from " ..
               "you for 8 sec." },
-        { name = "Ghoul Brute",
-          text = "Every 10th Ghoul you raise is a Ghoul Brute: it stays 30 sec, hits 3 times as hard, and counts as " ..
-              "3 Ghouls when consumed." },
+        { name = "Restless Legion",
+          text = "Army of the Dead's cooldown is reduced to 4 min. With Night of the Dead it is 3 min (rank 1) or " ..
+              "2 min (rank 2)." },
       },
       builds = {
         { name = "The Glutton", mods = { "Plagueborn", "Gluttonous Feast", "Ebon Plague" },
