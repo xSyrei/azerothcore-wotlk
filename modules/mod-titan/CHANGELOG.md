@@ -2,6 +2,10 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: Ground-spell macros
+
+- Fixed: `/cast [@cursor]` macros placed the spell where you last clicked instead of where your mouse points.
+
 ## 2026-12-20: Restless Legion returns to the Festering Host
 
 - **Restless Legion** is back in the Festering Host's Legion slot, in place of Ghoul Brute: Army of the Dead's

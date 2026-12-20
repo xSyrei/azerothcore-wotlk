@@ -53,6 +53,7 @@ TABLES = {
 }
 CLUSTER = 8                             # a holiday's spawns this close to one in a new building move with it
 HUGE = 120                              # building boxes wider than this (Stormwind's city) say nothing of a spot
+SIGN_REACH = 3                          # game objects this close to a signpost hang on it
 STACKED = 1.5                           # a spawn this close to a moved one (an NPC on its pedestal) goes along
 TOGETHER = 5                            # other blocked spawns this close together move as one
 SEARCH = 60                             # yards a blocked group may be moved
@@ -133,6 +134,10 @@ class Tile:
                 self.moved_wmos.append((model, box, delta))
         self.all_wmos = [box for _, box, _, _ in self.placed(edited, 'MODF', 64).values()]
         new, old = self.placed(edited, 'MDDF', 36), self.placed(original, 'MDDF', 36)
+        # signposts moved in Noggit: the signs on them (game objects) go along
+        self.moved_posts = [(model, was, tuple(a - b for a, b in zip(new[uid][2], was)))
+                            for uid, (model, _, was, _) in old.items()
+                            if 'signpost' in short(model) and uid in new and new[uid][2] != was]
         self.added_doodads, self.solid = [], []           # (model, (X, Y, Z, footprint radius))
         for uid, (model, scale, spot, _) in new.items():
             radius = footprint(model) * scale
@@ -383,6 +388,10 @@ def check(t, table, key, label, row, x, y, z, fixes, notes, blocked):
     where = f'{t.name} ({x:.1f}, {y:.1f}, {z:.1f})'
     fix = (table, key, label, Path(row['file']).name, (x, y, z), t.name)
     on_ground = abs(z - old) <= ON_GROUND
+    for model, spot, (dx, dy, dz) in t.moved_posts:
+        if table == 'gameobject' and math.hypot(spot[0] - x, spot[1] - y) <= SIGN_REACH and abs(spot[2] - z) < 5:
+            fixes.append(fix + ((round(x + dx, 2), round(y + dy, 2), round(z + dz, 2)), f'stays on its {short(model)}'))
+            return
     for model, box, (dx, dy, dz) in t.moved_wmos:
         if inside(box, x, y, z):
             # in or around a building that was shifted: it goes along (on the ground: onto the ground there)

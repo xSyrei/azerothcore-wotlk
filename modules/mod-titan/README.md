@@ -298,6 +298,15 @@ protocol in the files).
   script's `TILES` list (today Northshire, Goldshire's Azeroth 31_49 and 32_49, and the Valley of Trials' Kalimdor
   39_33 and 40_33). The spawns on those tiles follow the new ground and moved buildings through
   `data/sql/db-world/titan_terrain_spawns.sql`, written by `client-patch/audit_spawns.py` (the client patch's README).
+  **Goldshire's townsfolk** (`src/townsfolk.cpp`, `data/sql/db-world/titan_goldshire.sql` written by
+  `client-patch/build_goldshire_life.py`): Goldshire Villagers and Weary Travelers (911033, 911034;
+  `npc_titan_townsfolk`) walk between places in `titan_townsfolk_spot` (loaded at startup): a chair in the inn or
+  outside it (they sit, 40 s to 2 min), the bar before Innkeeper Farley, the smithy, Tharynn's and Remy's wagons,
+  the fountain and open places in the streets, each picked at random (seats most often), none taken by two. Three
+  more Stormwind Guards walk loops (the square, the north road, the west road; `waypoint_data` paths). The same file
+  holds the hand placements the audit couldn't judge (Remy, Tharynn, Marshal Dughan's facing, the smithy's guard,
+  the wolves moved out of the new houses); spawns set from a `titan_` file are left alone by the audit. Villagers
+  and guards walk with the server's pathfinding: they need the rebuilt mmaps.
   **Elwynn HD trees (a test, not published):** `client-patch/build_elwynn_trees.py` builds `dist/patch-7.MPQ`
   from the "original models, HD textures" pack (`client-patch/models/elwynn_trees_hd/`): the four canopy oaks are
   converted from glTF by `models/doodad_gltf_to_m2.py` (their own 2048 px atlases, at 1024; original trunk
@@ -2569,28 +2578,39 @@ are (`spell_titan_cosmetic_toggle`):
 
 The **Collections window** (`Emberforge_Collections`, `/collections` or its key under Key Bindings, Project
 Emberforge) shows every mount, companion pet, heirloom and transmog appearance in the game beside the ones the
-account has. It wears the Darkmoon window's chrome.
+account has. It is built from the stock 3.3.5 interface only (the dialog box frame and header, the character frame's
+tabs along the bottom, faux scroll lists, item button borders, the paperdoll slot icons, the spellbook's page
+buttons), so it looks like a Blizzard window with or without ElvUI.
 
-- **Mounts** and **Pets**: a directory on the left (the character's own first, then every other one in the game, each
-  alphabetical, with a search box), the one picked on the right: its model (drag to turn it), where it comes from
-  (the item that teaches it) and Summon / Dismiss for one you have. Mounts and pets are account-wide (see
-  [Accounts](#accounts)), so what is collected is the game's own companion list.
-- **Heirlooms**: grouped by kind (Head, Shoulder, Chest, Trinkets, Rings, One-Handed, Two-Handed, Ranged...);
-  collected ones in full color, the rest greyed out. Owning an heirloom once (in the bags, the bank, worn, or bought
-  from the Keeper of the Ember) collects it for the account (`titan_account_heirlooms`, checked at login, when a new
-  item is stored and when the window opens). Left-click a collected one to create a copy, as many as wanted: it goes on
-  if its slot is empty (and you are out of combat), else into the bags.
-- **Appearances**: mod-transmog's collection (`custom_unlocked_appearances`, per account), browse only. By slot (Head
-  to Feet, each weapon type, shields, held in off-hand), eighteen looks a page, each tried on the character; collected
-  ones first, the rest tinted blue. Items that look the same (same slot and display) are one entry, and its tooltip
-  lists them. Looks are changed at the Transmogrifier as before.
+- **Mounts** and **Pets**: a list on the left (the character's own first, then a "Not collected" line and every other
+  one in the game, each alphabetical, with a search box), the one picked on the right: its model (the rotate arrows,
+  or drag it), where it comes from (the item that teaches it) and Summon / Dismiss for one you have. Mounts and pets
+  are account-wide (see [Accounts](#accounts)), so what is collected is the game's own companion list. Uncollected
+  ones show their model too: a creature the client has never seen isn't in its cache, so the window asks the server
+  for it (`PREVIEW,<creature>`, once a session); the server sends the creature's query response and answers
+  `P,<creature>`, and the model is set again.
+- **Heirlooms**: item buttons grouped by kind (Head, Shoulder, Chest, Trinkets, Rings, One-Handed, Two-Handed,
+  Ranged...), four to a row with their names, in a scroll frame; collected ones in full color, the rest greyed out.
+  Owning an heirloom once (in the bags, the bank, worn, or bought from the Keeper of the Ember) collects it for the
+  account (`titan_account_heirlooms`, checked at login, when a new item is stored and when the window opens).
+  Left-click a collected one to create a copy, as many as wanted: it goes on if its slot is empty (and you are out of
+  combat), else into the bags.
+- **Appearances**: mod-transmog's collection (`custom_unlocked_appearances`, per account), browse only. A slot bar
+  (the eleven armor slots along the top with their paperdoll icons, each weapon type, shields and held in off-hand
+  below) and a search box; eighteen looks a page (6 x 3), each tried on the character undressed but for that piece,
+  with the camera on it: a close-up of the head, the shoulders, the torso, the belt, legs, boots, the back turned for
+  cloaks, the weapon side turned to the camera for weapons. The camera values are a table in the add-on (`CAMERA`,
+  scaled by the race's height); `/collections camera <x> <y> <z> [facing]` tries values on the open slot in game,
+  and `/collections camera` prints the ones in use. Collected looks first, the rest dimmed under a blue tint. Items
+  that look the same (same slot and display) are one entry, and its tooltip lists them. Looks are changed at the
+  Transmogrifier as before.
 
 The catalogs are generated by `client-patch/build_collections.py` from the patched client DBCs and `item_template`
 (the base dump and this module's SQL): `Emberforge_Collections/Data.lua` (269 mounts, 168 pets, 39 heirlooms) and the
 load-on-demand `Emberforge_Collections_Looks/DataLooks.lua` (14,297 looks from 35,370 items, loaded when the
 Appearances tab opens). Rerun it after adding mounts, pets or gear. The server side is `src/collections.cpp`: addon
-whispers, prefix `EFCO` (`HELLO` and `MAKE,<item>` from the window; `H,...` collected heirlooms, `A,...` collected
-appearances and `E` back).
+whispers, prefix `EFCO` (`HELLO`, `MAKE,<item>` and `PREVIEW,<creature>` from the window; `H,...` collected
+heirlooms, `A,...` collected appearances, `E` and `P,<creature>` back).
 
 ## Transmogrification
 `modules/mod-transmog` (AzerothCore's module, added with its history; AGPL-3.0) through a Transmogrifier

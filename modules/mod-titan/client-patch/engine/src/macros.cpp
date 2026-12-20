@@ -18,6 +18,9 @@
 // - 0xB7436C the world frame; the ray through the mouse its last hover test cast (0x4F9DA0, into the frame + 0x2E0:
 //   start at + 0x2F8, end at + 0x304), and 0x77F310 the world's line test it used (cdecl: start, end, hit, float
 //   *fraction (in: 1), flags 0x1000124, 0): what the mouse points at on the ground, as a click there would find.
+//   The client casts that ray only when a mouse button goes down over the world (0x5FC610, 0x5FC6C0, 0x5FC780
+//   call 0x4FA570), so a key press after moving the mouse found the last click's point: 0x4FA570 (thiscall on the
+//   world frame, no arguments; the cursor's position from the frame's top + 0x1224) casts it afresh first.
 #include "macros.h"
 
 #include <windows.h>
@@ -39,7 +42,7 @@ namespace
     constexpr uintptr_t TERRAIN_CLICK = 0x80C340, CANCEL_TARGETING = 0x806200;
     constexpr uintptr_t UNIT_GUID = 0x60ABF0, OBJECT_BY_GUID = 0x4D4DB0;
     constexpr uint32_t TYPEMASK_UNIT = 0x8;
-    constexpr uintptr_t WORLD_FRAME = 0xB7436C, RAY_START = 0x2F8, RAY_END = 0x304;
+    constexpr uintptr_t WORLD_FRAME = 0xB7436C, RAY_START = 0x2F8, RAY_END = 0x304, CAST_MOUSE_RAY = 0x4FA570;
     constexpr uintptr_t LINE_TEST = 0x77F310;
     constexpr uint32_t LINE_TEST_FLAGS = 0x1000124;
 
@@ -53,6 +56,7 @@ namespace
     using UnitGuid = bool(__cdecl *)(char const *token, uint64_t *guid, int);
     using ObjectByGuid = void *(__cdecl *)(uint32_t low, uint32_t high, uint32_t mask, char const *file, int line);
     using GetPosition = float *(__thiscall *)(void *object, float *out);
+    using CastMouseRay = void(__thiscall *)(void *frame);
     using LineTest = bool(__cdecl *)(float const *start, float const *end, float *hit, float *fraction,
                                      uint32_t flags, int);
 
@@ -77,6 +81,7 @@ namespace
         auto frame = *reinterpret_cast<uintptr_t *>(WORLD_FRAME);
         if (!frame)
             return false;
+        reinterpret_cast<CastMouseRay>(CAST_MOUSE_RAY)(reinterpret_cast<void *>(frame));   // where it is now
         float const *start = reinterpret_cast<float const *>(frame + RAY_START);
         float const *end = reinterpret_cast<float const *>(frame + RAY_END);
         if (start[0] == end[0] && start[1] == end[1] && start[2] == end[2])

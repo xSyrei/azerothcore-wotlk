@@ -63,6 +63,7 @@ void AddSC_totem_bar();
 void AddSC_titan_onyxia_raid();
 void AddSC_titan_dalaran_flight();
 void AddSC_titan_mount_anywhere();
+void AddSC_titan_townsfolk();
 
 // Loader name follows the module folder: mod-titan -> Addmod_titanScripts
 void Addmod_titanScripts()
@@ -105,6 +106,7 @@ void Addmod_titanScripts()
     AddSC_item_links();
     AddSC_account_mounts();
     AddSC_collections();
+    AddSC_titan_townsfolk();
     AddSC_combat_log();
     AddSC_cosmetics();
     AddSC_firepit_achievements();

@@ -6,8 +6,8 @@ UPDATE `creature` SET `position_z` = 44.28 WHERE `guid` = 10377;
     -- creature 10377 (Mottled Boar): ground +0.7
 UPDATE `creature` SET `position_z` = 57.85 WHERE `guid` = 11006;
     -- creature 11006 (Costumed Orphan Matron): ground +1.1
-UPDATE `creature` SET `position_x` = -9423.01, `position_z` = 57.9 WHERE `guid` = 11007;
-    -- creature 11007 (Touring Orphan): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `creature` SET `position_x` = -9432.13, `position_y` = 52.43, `position_z` = 57.82 WHERE `guid` = 11007;
+    -- creature 11007 (Touring Orphan): out of the new stormwindfountain01.m2, 6 yd
 UPDATE `creature` SET `position_z` = 57.87 WHERE `guid` = 11008;
     -- creature 11008 (Touring Orphan): ground +1.1
 UPDATE `creature` SET `position_z` = 57.84 WHERE `guid` = 11009;
@@ -154,8 +154,8 @@ UPDATE `creature` SET `position_z` = 61.67 WHERE `guid` = 244097;
     -- creature 244097 (Wild Turkey): ground -0.4
 UPDATE `creature` SET `position_z` = 57.85 WHERE `guid` = 244178;
     -- creature 244178 (Wild Turkey): ground +1.1
-UPDATE `creature` SET `position_x` = -9423.01, `position_z` = 57.9 WHERE `guid` = 244179;
-    -- creature 244179 (Wild Turkey): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `creature` SET `position_x` = -9432.13, `position_y` = 52.43, `position_z` = 57.82 WHERE `guid` = 244179;
+    -- creature 244179 (Wild Turkey): out of the new stormwindfountain01.m2, 6 yd
 UPDATE `creature` SET `position_z` = 57.87 WHERE `guid` = 244180;
     -- creature 244180 (Wild Turkey): ground +1.1
 UPDATE `creature` SET `position_z` = 57.84 WHERE `guid` = 244181;
@@ -218,8 +218,6 @@ UPDATE `creature` SET `position_z` = 58.42 WHERE `guid` = 80322;
     -- creature 80322 (Chicken): ground -0.9
 UPDATE `creature` SET `position_x` = -9462.35, `position_y` = 116.05, `position_z` = 57.92 WHERE `guid` = 80325;
     -- creature 80325 (Brother Wilhelm): moves with goldshireblacksmith.wmo
-UPDATE `creature` SET `position_x` = -9488.34, `position_y` = 90.99, `position_z` = 56.49 WHERE `guid` = 80327;
-    -- creature 80327 (Tharynn Bouden): moves with goldshireblacksmith.wmo
 UPDATE `creature` SET `position_y` = 47.76, `position_z` = 57.03 WHERE `guid` = 80328;
     -- creature 80328 (Riding White Stallion): moves with goldshireinn.wmo
 UPDATE `creature` SET `position_y` = 48.62, `position_z` = 56.91 WHERE `guid` = 80329;
@@ -336,10 +334,10 @@ UPDATE `gameobject` SET `position_z` = 59.4 WHERE `guid` = 13963;
     -- gameobject 13963 (Darkmoon Faire Banner): ground +0.5
 UPDATE `gameobject` SET `position_z` = 60.02 WHERE `guid` = 13993;
     -- gameobject 13993 (Excavation Stake): ground +1.1
-UPDATE `gameobject` SET `position_x` = -9425.38, `position_y` = 61.65, `position_z` = 57.69 WHERE `guid` = 141;
-    -- gameobject 141 (Water Bucket): out of the new stormwindfountain01.m2, 8 yd
-UPDATE `gameobject` SET `position_x` = -9425.42, `position_z` = 57.68 WHERE `guid` = 142;
-    -- gameobject 142 (Water Bucket): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9434.5, `position_y` = 55.76, `position_z` = 57.61 WHERE `guid` = 141;
+    -- gameobject 141 (Water Bucket): out of the new stormwindfountain01.m2, 6 yd
+UPDATE `gameobject` SET `position_x` = -9434.54, `position_y` = 56.38, `position_z` = 57.6 WHERE `guid` = 142;
+    -- gameobject 142 (Water Bucket): out of the new stormwindfountain01.m2, 6 yd
 UPDATE `gameobject` SET `position_y` = 44.83, `position_z` = 56.54 WHERE `guid` = 151923;
     -- gameobject 151923 (Brightly Colored Egg): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_x` = -9431.72, `position_y` = 120.06, `position_z` = 58.06 WHERE `guid` = 151924;
@@ -436,10 +434,10 @@ UPDATE `gameobject` SET `position_y` = 24.51, `position_z` = 56.92 WHERE `guid` 
     -- gameobject 26257 (Cozy Fire): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 47.47, `position_z` = 56.33 WHERE `guid` = 26784;
     -- gameobject 26784 (Mailbox): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_x` = -9422.87, `position_z` = 57.89 WHERE `guid` = 26785;
-    -- gameobject 26785 (Stormwind City): out of the new stormwindfountain01.m2, 8 yd
-UPDATE `gameobject` SET `position_x` = -9422.91, `position_y` = 62.54, `position_z` = 57.79 WHERE `guid` = 26786;
-    -- gameobject 26786 (Northshire Abbey): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9416.07, `position_y` = 78.05, `position_z` = 58.03 WHERE `guid` = 26785;
+    -- gameobject 26785 (Stormwind City): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9416.11, `position_y` = 76.08, `position_z` = 58.02 WHERE `guid` = 26786;
+    -- gameobject 26786 (Northshire Abbey): stays on its woodsignpostnice01.m2
 UPDATE `gameobject` SET `position_x` = -9453.68, `position_y` = 109.36, `position_z` = 58.99 WHERE `guid` = 26787;
     -- gameobject 26787 (Anvil): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_x` = -9459.16, `position_y` = 97.06, `position_z` = 58.74 WHERE `guid` = 26788;
@@ -452,6 +450,18 @@ UPDATE `gameobject` SET `position_x` = -9454.24, `position_y` = 101.28, `positio
     -- gameobject 26791 (Forge): moves with goldshireblacksmith.wmo
 UPDATE `gameobject` SET `position_y` = 38.38 WHERE `guid` = 26792;
     -- gameobject 26792 (Wooden Chair): moves with goldshireinn.wmo
+UPDATE `gameobject` SET `position_x` = -9506.6, `position_z` = 56.62 WHERE `guid` = 26794;
+    -- gameobject 26794 (Northshire Abbey): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9506.61, `position_z` = 57.17 WHERE `guid` = 26795;
+    -- gameobject 26795 (Stormwind City): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9507.75, `position_z` = 57.17 WHERE `guid` = 26796;
+    -- gameobject 26796 (Eastvale Logging Camp): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9507.73, `position_z` = 56.61 WHERE `guid` = 26797;
+    -- gameobject 26797 (Redridge): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9507.28, `position_z` = 57.16 WHERE `guid` = 26798;
+    -- gameobject 26798 (Westbrook Garrison): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9507.27, `position_z` = 56.6 WHERE `guid` = 26799;
+    -- gameobject 26799 (Westfall): stays on its woodsignpostnice01.m2
 UPDATE `gameobject` SET `position_y` = 31.31, `position_z` = 56.39 WHERE `guid` = 26800;
     -- gameobject 26800 (Wooden Chair): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 31.43, `position_z` = 56.27 WHERE `guid` = 26801;
@@ -782,18 +792,20 @@ UPDATE `gameobject` SET `position_y` = 43.79 WHERE `guid` = 54214;
     -- gameobject 54214 (Hanging, Streamer x3 - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 24.2 WHERE `guid` = 54235;
     -- gameobject 54235 (Hanging, Streamer x3 - MFF): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_x` = -9423.16, `position_z` = 59.28 WHERE `guid` = 54822;
-    -- gameobject 54822 (Hanging, Square, Small - MFF): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9507.13, `position_z` = 57.81 WHERE `guid` = 54778;
+    -- gameobject 54778 (Hanging, Square, Small - MFF): stays on its woodsignpostnice01.m2
+UPDATE `gameobject` SET `position_x` = -9416.36, `position_y` = 77.09, `position_z` = 59.44 WHERE `guid` = 54822;
+    -- gameobject 54822 (Hanging, Square, Small - MFF): stays on its woodsignpostnice01.m2
 UPDATE `gameobject` SET `position_y` = 33.83 WHERE `guid` = 54862;
     -- gameobject 54862 (Hanging, Square, Small - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 35.55, `position_z` = 58.76 WHERE `guid` = 54863;
     -- gameobject 54863 (Hanging, Square, Small - MFF): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 13.31 WHERE `guid` = 54879;
     -- gameobject 54879 (Hanging, Square, Small - MFF): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_x` = -9424.36, `position_z` = 57.59 WHERE `guid` = 66927;
-    -- gameobject 66927 (Water Barrel): out of the new stormwindfountain01.m2, 8 yd
-UPDATE `gameobject` SET `position_x` = -9424.54, `position_z` = 57.68 WHERE `guid` = 66928;
-    -- gameobject 66928 (Water Buckets): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9433.48, `position_y` = 54.4, `position_z` = 57.51 WHERE `guid` = 66927;
+    -- gameobject 66927 (Water Barrel): out of the new stormwindfountain01.m2, 6 yd
+UPDATE `gameobject` SET `position_x` = -9433.66, `position_y` = 56.42, `position_z` = 57.61 WHERE `guid` = 66928;
+    -- gameobject 66928 (Water Buckets): out of the new stormwindfountain01.m2, 6 yd
 UPDATE `gameobject` SET `position_y` = 43.79 WHERE `guid` = 66973;
     -- gameobject 66973 (Hanging, Streamer x3 - Brewfest): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 27.85 WHERE `guid` = 66974;
@@ -842,8 +854,8 @@ UPDATE `gameobject` SET `position_y` = 35.55, `position_z` = 58.76 WHERE `guid` 
     -- gameobject 80366 (Hanging, Square, Small - Brewfest): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 33.83 WHERE `guid` = 80367;
     -- gameobject 80367 (Hanging, Square, Small - Brewfest): moves with goldshireinn.wmo
-UPDATE `gameobject` SET `position_x` = -9423.16, `position_z` = 59.28 WHERE `guid` = 80377;
-    -- gameobject 80377 (Hanging, Square, Small - Brewfest): out of the new stormwindfountain01.m2, 8 yd
+UPDATE `gameobject` SET `position_x` = -9416.36, `position_y` = 77.09, `position_z` = 59.44 WHERE `guid` = 80377;
+    -- gameobject 80377 (Hanging, Square, Small - Brewfest): stays on its woodsignpostnice01.m2
 UPDATE `gameobject` SET `position_y` = 13.31 WHERE `guid` = 80378;
     -- gameobject 80378 (Hanging, Square, Small - Brewfest): moves with goldshireinn.wmo
 UPDATE `gameobject` SET `position_y` = 29.02, `position_z` = 57.32 WHERE `guid` = 80457;
