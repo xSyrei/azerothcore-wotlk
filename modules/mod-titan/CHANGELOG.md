@@ -9,6 +9,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **The Keeper's shop sells for Emberspark:** a Titan Soul of Rested Experience for 500, and every heirloom (weapons,
   armor, trinkets and rings) for 5,000 each, so you can buy one heirloom a prestige if you save for it.
 - **Your Currency tab** (character window) now lists your **Emberspark** and **Eyes of Unlearning** under Emberforge.
+- **A new Prestige window.** Your rank, name and level now run across the top, with a level bar to 60, this run, your
+  fastest run and the role lock. Below it: what you leave behind, what you carry forward, and what you earn, with the
+  5,000 Emberspark for reaching 60 again up front.
+- Runic Enhancements are no longer listed as coming to prestige: they have been cut.
 
 ## 2026-12-20: See every rune, even with yours bound
 

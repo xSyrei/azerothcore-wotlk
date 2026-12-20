@@ -1,7 +1,7 @@
 -- Emberforge Prestige: the Prestige window and the Keeper's shop, opened from the Keeper of the Ember's menu. The
--- window: your prestige (rank, level, this run and the fastest), what a prestige takes, keeps and gives, the reward at
--- level 60, and the prestige itself (confirmed first). The shop: the Keeper's goods for Emberspark. The look is the Classless
--- window's (its Art folder).
+-- window: your rank, name and level across the top (with this run, the fastest and the role lock), then what a
+-- prestige takes, keeps and gives, the reward at level 60, and the prestige itself (confirmed first). The shop: the
+-- Keeper's goods for Emberspark. The look is the Classless window's (its Art folder).
 --
 -- The server (mod-titan, src/prestige.cpp) talks in addon whispers to the player, prefix EFPR:
 --   from server   S,<rank>,<level>,<max level>,<Emberspark>,<on a run 0|1>,<this run, sec>,<fastest run, sec>,
@@ -199,47 +199,92 @@ balance:SetScript("OnEnter", function(self)
 end)
 balance:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
--- Left: you, as a prestige.
-local TOP = -64
-local you = Panel(frame, 20, TOP, 250, 386)
-local rays = you:CreateTexture(nil, "BORDER")
+-- The hero band: your rank, name and level across the top, with this run, the fastest and the role lock.
+local HERO_FILL = { 0.1, 0.04, 0.012, 0.96 }
+local hero = Panel(frame, 20, -54, WIDTH - 40, 116, HERO_FILL, BANNER_EDGE)
+local heroGlow = hero:CreateTexture(nil, "BORDER")
+heroGlow:SetTexture(ART .. "HeaderGlow")
+heroGlow:SetBlendMode("ADD")
+heroGlow:SetAlpha(0.5)
+heroGlow:SetAllPoints()
+
+-- The medallion: the rank in a gold ring, the rays breathing behind it.
+local medal = CreateFrame("Frame", nil, hero)
+medal:SetWidth(100)
+medal:SetHeight(100)
+medal:SetPoint("LEFT", 16, 0)
+local rays = medal:CreateTexture(nil, "BACKGROUND")
 rays:SetTexture(ART .. "Rays")
 rays:SetBlendMode("ADD")
 rays:SetVertexColor(1, 0.55, 0.15)
-rays:SetWidth(230)
-rays:SetHeight(230)
-rays:SetPoint("TOP", 0, 30)
--- The level ring: one dot a level around the circle (overlapping, so it reads as a ring), lit ember up to where
--- the Hero is (their experience into the next level too), the leading dot brighter; the level in the middle.
-local RING_DOTS, RING_RADIUS, RING_DOT = 60, 54, 12
-local ringCenter = CreateFrame("Frame", nil, you)
-ringCenter:SetWidth(2 * RING_RADIUS + RING_DOT)
-ringCenter:SetHeight(2 * RING_RADIUS + RING_DOT)
-ringCenter:SetPoint("TOP", 0, -26)
-local ringDots = {}
-for index = 1, RING_DOTS do
-    local angle = math.pi / 2 - (index - 0.5) / RING_DOTS * 2 * math.pi   -- clockwise from the top
-    local dot = ringCenter:CreateTexture(nil, "ARTWORK")
-    dot:SetTexture(ART .. "Spark")
-    dot:SetBlendMode("ADD")
-    dot:SetWidth(RING_DOT)
-    dot:SetHeight(RING_DOT)
-    dot:SetPoint("CENTER", RING_RADIUS * math.cos(angle), RING_RADIUS * math.sin(angle))
-    ringDots[index] = dot
+rays:SetWidth(170)
+rays:SetHeight(170)
+rays:SetPoint("CENTER")
+local medalRing = medal:CreateTexture(nil, "ARTWORK")
+medalRing:SetTexture(ART .. "Ring")
+medalRing:SetVertexColor(1, 0.7, 0.28)
+medalRing:SetAllPoints()
+local medalLabel = Text(medal, 9, SUBTEXT)
+medalLabel:SetPoint("CENTER", 0, 24)
+medalLabel:SetText("P R E S T I G E")
+local rankText = Text(medal, 40, GOLD, "Fonts\\MORPHEUS.TTF")
+rankText:SetPoint("CENTER", 0, -6)
+
+local BAR_X, BAR_WIDTH = 136, WIDTH - 40 - 136 - 20
+local nameText = Text(hero, 20, GOLD, "Fonts\\MORPHEUS.TTF")
+nameText:SetPoint("TOPLEFT", BAR_X, -14)
+local levelValue = Text(hero, 12, SUBTEXT)
+levelValue:SetPoint("TOPRIGHT", -20, -18)
+
+local bar = CreateFrame("StatusBar", nil, hero)
+bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+bar:SetStatusBarColor(1, 0.5, 0.1)
+bar:SetWidth(BAR_WIDTH)
+bar:SetHeight(12)
+bar:SetPoint("TOPLEFT", BAR_X, -44)
+bar:SetMinMaxValues(0, 1)
+local barBack = bar:CreateTexture(nil, "BACKGROUND")
+barBack:SetTexture(0, 0, 0, 0.75)
+barBack:SetAllPoints()
+local barHead = bar:CreateTexture(nil, "OVERLAY")
+barHead:SetTexture(ART .. "Spark")
+barHead:SetBlendMode("ADD")
+barHead:SetVertexColor(1, 0.85, 0.5)
+barHead:SetWidth(26)
+barHead:SetHeight(26)
+-- Under the bar: 1, 10, 20 ... and the level cap.
+local ticks = {}
+for index = 1, 7 do
+    ticks[index] = Text(hero, 9, { 0.62, 0.55, 0.46 })
 end
-local ringHead = ringCenter:CreateTexture(nil, "OVERLAY")
-ringHead:SetTexture(ART .. "Spark")
-ringHead:SetBlendMode("ADD")
-ringHead:SetWidth(RING_DOT * 2.4)
-ringHead:SetHeight(RING_DOT * 2.4)
-ringHead:SetVertexColor(1, 0.8, 0.45)
-local ringLabel = Text(ringCenter, 10, SUBTEXT)
-ringLabel:SetPoint("CENTER", 0, 22)
-ringLabel:SetText("L E V E L")
-local ringLevel = Text(ringCenter, 34, GOLD, "Fonts\\MORPHEUS.TTF")
-ringLevel:SetPoint("CENTER", 0, -2)
-local ringOf = Text(ringCenter, 11, { 0.9, 0.86, 0.78 })
-ringOf:SetPoint("CENTER", 0, -26)
+
+local function Pill(x, width)
+    local pill = CreateFrame("Frame", nil, hero)
+    pill:SetWidth(width)
+    pill:SetHeight(24)
+    pill:SetPoint("TOPLEFT", BAR_X + x, -78)
+    Box(pill, PANEL_FILL, PANEL_EDGE, true)
+    return pill
+end
+local function PillStat(x, width, name)
+    local pill = Pill(x, width)
+    local left = Text(pill, 11, SUBTEXT)
+    left:SetPoint("LEFT", 10, 0)
+    left:SetText(name)
+    local right = Text(pill, 11, { 1, 1, 1 })
+    right:SetPoint("RIGHT", -10, 0)
+    return right
+end
+local runValue = PillStat(0, 128, "This run")
+local fastestValue = PillStat(136, 128, "Fastest")
+local lockPill = Pill(272, BAR_WIDTH - 272)
+local lock = lockPill:CreateTexture(nil, "ARTWORK")
+lock:SetTexture("Interface\\Buttons\\LockButton-Locked-Up")
+lock:SetWidth(20)
+lock:SetHeight(20)
+lock:SetPoint("LEFT", 4, 0)
+local lockText = Text(lockPill, 11, SUBTEXT)
+lockText:SetPoint("LEFT", lock, "RIGHT", 2, 0)
 
 -- How far the Hero is to the level cap, 0 to 1: their level, and their experience into the next one.
 local function Progress()
@@ -254,166 +299,137 @@ local function Progress()
     return math.max(0, math.min(1, (state.level - 1 + into) / math.max(1, state.maxLevel - 1)))
 end
 
-local function RefreshRing()
-    local lit = Progress() * RING_DOTS
-    for index, dot in ipairs(ringDots) do
-        if index <= lit then
-            dot:SetVertexColor(1, 0.5, 0.1)
-            dot:SetAlpha(1)
-        elseif index - 1 < lit then             -- the dot being filled: part lit
-            dot:SetVertexColor(1, 0.5, 0.1)
-            dot:SetAlpha(0.25 + 0.75 * (lit - index + 1))
-        else
-            dot:SetVertexColor(0.45, 0.36, 0.3)
-            dot:SetAlpha(0.35)
+local function RefreshBar()
+    local progress = Progress()
+    bar:SetValue(progress)
+    barHead:ClearAllPoints()
+    barHead:SetPoint("CENTER", bar, "LEFT", BAR_WIDTH * progress, 0)
+    for index, tick in ipairs(ticks) do
+        local level = index == 1 and 1 or math.min(state.maxLevel, (index - 1) * 10)
+        if index == #ticks then
+            level = state.maxLevel
+        end
+        tick:ClearAllPoints()
+        tick:SetPoint("TOP", bar, "BOTTOMLEFT", BAR_WIDTH * (level - 1) / math.max(1, state.maxLevel - 1), -3)
+        tick:SetText(level)
+        if index == #ticks then
+            tick:SetTextColor(unpack(GOLD))
         end
     end
-    local head = ringDots[math.max(1, math.min(RING_DOTS, math.ceil(lit)))]
-    ringHead:ClearAllPoints()
-    ringHead:SetPoint("CENTER", head, "CENTER")
-    if lit > 0 then
-        ringHead:Show()
-    else
-        ringHead:Hide()
-    end
-    ringLevel:SetText(state.level)
-    ringOf:SetText("of " .. state.maxLevel)
 end
 
-local rankBadge = CreateFrame("Frame", nil, you)
-rankBadge:SetWidth(44)
-rankBadge:SetHeight(26)
-rankBadge:SetPoint("TOP", ringCenter, "BOTTOM", 0, 6)
-rankBadge:SetFrameLevel(you:GetFrameLevel() + 3)
-Box(rankBadge, BANNER_FILL, BANNER_EDGE, true)
-local rankText = Text(rankBadge, 15, GOLD, "Fonts\\MORPHEUS.TTF")
-rankText:SetPoint("CENTER", 0, 0)
+-- The trade: what a prestige takes, what it keeps, and what it gives.
+local TRADE_TOP, TRADE_HEIGHT, TRADE_GAP = -180, 220, 9
+local narrow = math.floor((WIDTH - 40 - 2 * TRADE_GAP) / 3.6)
 
-local label = Text(you, 12, SUBTEXT)
-label:SetPoint("TOP", 0, -178)
-label:SetText("P R E S T I G E")
-local nameText = Text(you, 18, GOLD, "Fonts\\MORPHEUS.TTF")
-nameText:SetPoint("TOP", label, "BOTTOM", 0, -4)
-
-local function StatRow(y, name)
-    local left = Text(you, 12, SUBTEXT)
-    left:SetPoint("TOPLEFT", 22, y)
-    left:SetText(name)
-    local right = Text(you, 12, { 1, 1, 1 })
-    right:SetPoint("TOPRIGHT", -22, y)
-    return right
-end
-local levelValue = StatRow(-226, "Level")
-local bar = CreateFrame("StatusBar", nil, you)
-bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-bar:SetStatusBarColor(1, 0.5, 0.1)
-bar:SetWidth(206)
-bar:SetHeight(8)
-bar:SetPoint("TOPLEFT", 22, -244)
-bar:SetMinMaxValues(0, 1)
-local barBack = bar:CreateTexture(nil, "BACKGROUND")
-barBack:SetTexture(0, 0, 0, 0.7)
-barBack:SetAllPoints()
-local runValue = StatRow(-262, "This run")
-local fastestValue = StatRow(-282, "Fastest run")
-
-local lock = you:CreateTexture(nil, "ARTWORK")
-lock:SetTexture("Interface\\Buttons\\LockButton-Locked-Up")
-lock:SetWidth(26)
-lock:SetHeight(26)
-lock:SetPoint("TOPLEFT", 14, -312)
-local lockText = Text(you, 11, { 0.9, 0.86, 0.78 })
-lockText:SetPoint("TOPLEFT", lock, "TOPRIGHT", 2, -3)
-lockText:SetWidth(190)
-lockText:SetJustifyH("LEFT")
-
--- Right: lose, keep, get.
-local RIGHT = 286
-local RIGHT_WIDTH = WIDTH - RIGHT - 20
-
-local function List(panel, heading, color, entries, top)
-    local head = Text(panel, 13, color, "Fonts\\MORPHEUS.TTF")
-    head:SetPoint("TOPLEFT", 14, -10)
+local function List(panel, heading, color, entries)
+    local head = Text(panel, 14, color, "Fonts\\MORPHEUS.TTF")
+    head:SetPoint("TOPLEFT", 14, -12)
     head:SetText(heading)
     local rows = {}
-    local y = top or -32
+    local y = -40
     for index, entry in ipairs(entries) do
         local icon = panel:CreateTexture(nil, "ARTWORK")
-        icon:SetWidth(entry.size or 14)
-        icon:SetHeight(entry.size or 14)
+        icon:SetWidth(14)
+        icon:SetHeight(14)
         icon:SetPoint("TOPLEFT", 14, y)
-        icon:SetTexture(entry.icon)
-        if entry.crop then
-            icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        end
+        icon:SetTexture(entry)
         local text = Text(panel, 12, { 0.95, 0.92, 0.86 })
-        text:SetPoint("TOPLEFT", icon, "TOPRIGHT", 6, entry.size and -((entry.size - 12) / 2) or 0)
-        text:SetWidth(panel:GetWidth() - 44 - (entry.size or 14))
+        text:SetPoint("TOPLEFT", icon, "TOPRIGHT", 6, 0)
+        text:SetWidth(panel:GetWidth() - 48)
         text:SetJustifyH("LEFT")
         rows[index] = { icon = icon, text = text }
-        y = y - (entry.step or 34)
+        y = y - 36
     end
     return rows
 end
 
-local half = math.floor((RIGHT_WIDTH - 8) / 2)
-local losePanel = Panel(frame, RIGHT, TOP, half, 162)
-local lose = List(losePanel, "You lose", LOSE_COLOR, { { icon = CROSS }, { icon = CROSS }, { icon = CROSS } })
+local losePanel = Panel(frame, 20, TRADE_TOP, narrow, TRADE_HEIGHT, PANEL_FILL, { 0.5, 0.26, 0.2, 1 })
+local lose = List(losePanel, "You leave behind", LOSE_COLOR, { CROSS, CROSS, CROSS })
 lose[1].text:SetText("Your level, back to 1.")
 lose[2].text:SetText("Your abilities and talents, rerolled.")
 lose[3].text:SetText("Your quests, to do and earn again.")
 
-local keepPanel = Panel(frame, RIGHT + half + 8, TOP, RIGHT_WIDTH - half - 8, 162)
-local keep = List(keepPanel, "You keep", KEEP_COLOR,
-    { { icon = TICK }, { icon = TICK, step = 22 }, { icon = TICK }, { icon = TICK } })
+local keepPanel = Panel(frame, 20 + narrow + TRADE_GAP, TRADE_TOP, narrow, TRADE_HEIGHT, PANEL_FILL,
+    { 0.26, 0.4, 0.2, 1 })
+local keep = List(keepPanel, "You carry forward", KEEP_COLOR, { TICK, TICK, TICK })
 keep[1].text:SetText("All your gear, back on at its level.")
 keep[2].text:SetText("Gold and Emberspark.")
 keep[3].text:SetText("Professions, mounts and reputation.")
-keep[4].text:SetText("Runic Enhancements |cff9a8f80(coming soon)|r")
 
-local getPanel = Panel(frame, RIGHT, TOP - 170, RIGHT_WIDTH, 106)
-local get = List(getPanel, "You get", GOLD, {
-    { icon = SPARK_ICON, crop = true, size = 20, step = 24 },
-    { icon = GetItemIcon(SOUL_ITEM) or "Interface\\Icons\\INV_Potion_93", crop = true, size = 20, step = 24 },
-    { icon = SPARK_ICON, crop = true, size = 20, step = 24 },
-}, -30)
+local EARN_X = 20 + 2 * (narrow + TRADE_GAP)
+local EARN_WIDTH = WIDTH - 20 - EARN_X
+local earn = Panel(frame, EARN_X, TRADE_TOP, EARN_WIDTH, TRADE_HEIGHT, { 0.07, 0.03, 0.01, 0.9 }, PANEL_EDGE)
+local earnHead = Text(earn, 14, GOLD, "Fonts\\MORPHEUS.TTF")
+earnHead:SetPoint("TOPLEFT", 14, -12)
+earnHead:SetText("You earn")
+
+-- Three tiles: Emberspark at once, Titan Souls, and Prestigious.
+local TILE_GAP = 7
+local tileWidth = math.floor((EARN_WIDTH - 28 - 2 * TILE_GAP) / 3)
+local function Tile(index, icon, color, edge)
+    local tile = CreateFrame("Frame", nil, earn)
+    tile:SetWidth(tileWidth)
+    tile:SetHeight(62)
+    tile:SetPoint("TOPLEFT", 14 + (index - 1) * (tileWidth + TILE_GAP), -38)
+    Box(tile, PANEL_FILL, edge or PANEL_EDGE, true)
+    local picture = tile:CreateTexture(nil, "ARTWORK")
+    picture:SetTexture(icon)
+    picture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    picture:SetWidth(18)
+    picture:SetHeight(18)
+    picture:SetPoint("TOP", 0, -7)
+    local value = Text(tile, 15, color)
+    value:SetPoint("TOP", picture, "BOTTOM", 0, -3)
+    local name = Text(tile, 10, SUBTEXT)
+    name:SetPoint("TOP", value, "BOTTOM", 0, -2)
+    return value, name
+end
+local sparkValue, sparkName = Tile(1, SPARK_ICON, { 1, 1, 1 })
+sparkName:SetText("Emberspark now")
+local soulValue, soulName = Tile(2, GetItemIcon(SOUL_ITEM) or "Interface\\Icons\\INV_Potion_93", { 0.12, 1, 0 },
+    { 0.17, 0.42, 0.13, 1 })
+soulName:SetText("Titan Souls")
+local xpValue, xpName = Tile(3, "Interface\\Icons\\Spell_Holy_SurgeOfLight", GOLD)
+xpName:SetText("Prestigious XP")
 
 -- The level cap's reward.
-local banner = Panel(frame, RIGHT, TOP - 284, RIGHT_WIDTH, 56, BANNER_FILL, BANNER_EDGE)
+local banner = Panel(earn, 14, -110, EARN_WIDTH - 28, 44, BANNER_FILL, BANNER_EDGE)
 local bannerGlow = banner:CreateTexture(nil, "BORDER")
 bannerGlow:SetTexture(ART .. "HeaderGlow")
 bannerGlow:SetBlendMode("ADD")
 bannerGlow:SetAllPoints()
+local bannerHead = Text(banner, 9, SUBTEXT)
+bannerHead:SetPoint("LEFT", 12, 0)
+bannerHead:SetWidth(62)
+bannerHead:SetJustifyH("LEFT")
 local bannerIcon = banner:CreateTexture(nil, "ARTWORK")
 bannerIcon:SetTexture(SPARK_ICON)
 bannerIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-bannerIcon:SetWidth(36)
-bannerIcon:SetHeight(36)
-bannerIcon:SetPoint("LEFT", 12, 0)
-local bannerHead = Text(banner, 11, SUBTEXT)
-bannerHead:SetPoint("TOPLEFT", bannerIcon, "TOPRIGHT", 10, -1)
+bannerIcon:SetWidth(24)
+bannerIcon:SetHeight(24)
+bannerIcon:SetPoint("LEFT", 80, 0)
 local bannerText = Text(banner, 17, GOLD, "Fonts\\MORPHEUS.TTF")
-bannerText:SetPoint("BOTTOMLEFT", bannerIcon, "BOTTOMRIGHT", 10, 0)
-local bannerNote = Text(banner, 11, { 0.9, 0.86, 0.78 })
-bannerNote:SetPoint("RIGHT", -14, 0)
-bannerNote:SetWidth(180)
-bannerNote:SetJustifyH("RIGHT")
-bannerNote:SetText("Spend it on rested experience, heirlooms, appearances and mounts.")
+bannerText:SetPoint("LEFT", bannerIcon, "RIGHT", 8, 0)
+local earnNote = Text(earn, 11, { 0.9, 0.86, 0.78 })
+earnNote:SetPoint("TOPLEFT", 16, -166)
+earnNote:SetWidth(EARN_WIDTH - 32)
+earnNote:SetJustifyH("LEFT")
+earnNote:SetText("Spend Emberspark at the Keeper's shop: heirlooms, Titan Souls and more.")
 
--- The prestige button, and why it is off.
+-- The prestige button, and where you stand.
 local button = CreateFrame("Button", "EmberforgePrestigeButton", frame)
-button:SetWidth(190)
-button:SetHeight(40)
-button:SetPoint("BOTTOMRIGHT", -20, 20)
+button:SetWidth(180)
+button:SetHeight(38)
+button:SetPoint("BOTTOMRIGHT", -20, 16)
 Box(button, BUTTON_FILL, BUTTON_EDGE)
 button:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
-local buttonText = Text(button, 18, GOLD, "Fonts\\MORPHEUS.TTF")
+local buttonText = Text(button, 17, GOLD, "Fonts\\MORPHEUS.TTF")
 buttonText:SetPoint("CENTER", 0, 0)
-buttonText:SetText("Prestige")
 local status = Text(frame, 12, SUBTEXT)
-status:SetPoint("RIGHT", button, "LEFT", -14, 0)
-status:SetWidth(RIGHT_WIDTH - 210)
-status:SetJustifyH("RIGHT")
+status:SetPoint("LEFT", frame, "BOTTOMLEFT", 22, 35)
+status:SetWidth(WIDTH - 260)
+status:SetJustifyH("LEFT")
 
 StaticPopupDialogs["EMBERFORGE_PRESTIGE"] = {
     text = "Return to level 1 as Prestige %s?\n\nYour Wildcard abilities and talents are rerolled, and every quest "
@@ -432,42 +448,43 @@ button:SetScript("OnClick", function()
     end
 end)
 
--- The rays breathe, and the ring's leading dot pulses.
+-- The rays breathe, and the bar's leading spark pulses.
 local elapsed = 0
 frame:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
-    rays:SetAlpha(0.45 + 0.2 * math.sin(elapsed * 1.6))
-    ringHead:SetAlpha(0.7 + 0.3 * math.sin(elapsed * 3))
+    rays:SetAlpha(0.4 + 0.2 * math.sin(elapsed * 1.6))
+    barHead:SetAlpha(0.7 + 0.3 * math.sin(elapsed * 3))
 end)
 
 local function Refresh()
     balanceText:SetText(Thousands(state.spark))
-    rankText:SetText(state.rank > 0 and tostring(state.rank) or "-")
+    rankText:SetText(tostring(state.rank))
     nameText:SetText(UnitName("player"))
-    levelValue:SetText(state.level .. " / " .. state.maxLevel)
-    RefreshRing()
-    bar:SetValue(Progress())
+    levelValue:SetText("Level |cffffffff" .. state.level .. "|r of " .. state.maxLevel)
+    RefreshBar()
     runValue:SetText(state.onRun and Duration(state.run) or "--")
     fastestValue:SetText(Duration(state.fastest))
-    lockText:SetText(state.onRun and ("Your role is locked for this prestige. At level " .. state.maxLevel
-        .. ", you can change it again.") or ("A prestige locks your role until you reach level " .. state.maxLevel
-        .. " again."))
-    get[1].text:SetText("|cffffffff" .. Thousands(state.sparkNow) .. " Emberspark|r right away")
-    get[2].text:SetText("|cff1eff00" .. state.souls .. " Titan Souls of Rested Experience|r")
-    get[3].text:SetText("|cffffd100Prestigious|r: +" .. state.xp .. "% experience from everything, until level "
-        .. state.maxLevel)
-    bannerHead:SetText("REACH LEVEL " .. state.maxLevel .. " AGAIN")
+    lockText:SetText(state.onRun and ("Role locked until level " .. state.maxLevel)
+        or ("Prestiging locks your role until " .. state.maxLevel))
+    sparkValue:SetText(Thousands(state.sparkNow))
+    soulValue:SetText(state.souls)
+    xpValue:SetText("+" .. state.xp .. "%")
+    bannerHead:SetText("REACH " .. state.maxLevel .. " AGAIN")
     bannerText:SetText(Thousands(state.sparkMax) .. " Emberspark")
     if state.ready then
         BoxColor(button, BUTTON_FILL, BUTTON_EDGE)
         buttonText:SetTextColor(unpack(GOLD))
+        buttonText:SetText("Prestige")
         button:Enable()
         status:SetText("Ready: Prestige " .. (state.rank + 1) .. " awaits.")
     else
         BoxColor(button, OFF_FILL, OFF_EDGE)
         buttonText:SetTextColor(0.5, 0.5, 0.5)
+        buttonText:SetText("Prestige at " .. state.maxLevel)
         button:Disable()
-        status:SetText(state.why ~= "" and state.why or ("Available at level " .. state.maxLevel .. "."))
+        local left = state.maxLevel - state.level
+        status:SetText(state.why ~= "" and state.why or (left <= 0 and ("Available at level " .. state.maxLevel .. ".")
+            or left == 1 and "1 level to go." or (left .. " levels to go.")))
     end
 end
 

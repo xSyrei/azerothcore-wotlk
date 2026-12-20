@@ -521,12 +521,14 @@ a dungeon, battleground or queue.
   `HeroEquipment::StarterBagKit`), 500 Emberspark, 2 Titan Souls of Rested Experience (910001), **Prestigious**
   (90607: 10% more experience from everything, until level 60; the bonus is `OnPlayerGiveXP`'s, the buff shows
   it) and the quest **Trial of Ember: Prestigious** (910100, `titan_prestige.sql`). Reaching level 60 again ends
-  the run (the fastest run is kept) and completes the quest; turned in to the Keeper (who offers it before the window), it gives 5,000
-  Emberspark. A run started before the quest existed gets them at level 60. Both are announced to the realm.
+  the run (the fastest run is kept) and completes the quest; turned in to the Keeper (who offers it before his
+  menu), it gives 5,000 Emberspark. A run started before the quest existed gets them at level 60. Both are
+  announced to the realm. Talking to the Keeper offers **Let me browse your goods** (his shop: a Titan Soul for 500
+  Emberspark, every heirloom for 5,000) and **Tell me about Prestiging** (the Prestige window).
 - **Specialization locked** during a run (`specs.cpp`); the role can change.
 
 It is all kept in the character's settings (`mod-titan-prestige`: rank, run, its start, the fastest run, the stashed
-gear by slot). Still to come: the rank on the name or tooltip, Runic Enhancements carried over.
+gear by slot). Still to come: the rank on the name or tooltip.
 
 The Keeper is a grey-bearded dwarf in the Black Tuxedo, its pants, Dress Shoes and a Gilneas top hat (display 90206):
 its skin is baked by `client-patch/bake_npc.py` (the dwarf's skin, face, beard and the clothes' textures, from the
