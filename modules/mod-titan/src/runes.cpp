@@ -22385,6 +22385,9 @@ namespace
         StrikeAs(player, target, SPELL_VOID_LASH_HIT, tick * float(LASH_TICKS), SPELL_MIND_FLAY);
         if (player->HasAura(SPELL_RUNE_HOLLOW_CONGREGATION))      // Mind Flay's place: its acolyte raised
             HollowFlay(player, target);
+        if (player->HasAura(SPELL_RUNE_THOUSAND_WHISPERS))        // and its three ticks' Whispers
+            AddWhispers(player, target, uint8(LASH_TICKS
+                * (HasWhisperMarker(player, MOD_DEEP_FLAY) ? DEEP_FLAY_WHISPERS : 1)));
     }
 
     // A tick of the Hero's damage over time (ReworkedTick): Unending Pain's 20% and Tormented Wound's 60% on Shadow
@@ -28498,7 +28501,13 @@ class spell_titan_rune_plaguefield : public SpellScript
     void Cast()
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        if (player && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_PLAGUEFIELD))
+        if (!player)
+            return;
+        // Red Communion's Crimson Communion (Blood Boil's button) casts the Hero's Blood Boil triggered, already paid
+        // for: that Blood Boil is the press, so it erupts the field too.
+        bool communion = GetSpellInfo()->GetFirstRankSpell()->Id == TankRunes::SPELL_BLOOD_BOIL
+            && player->HasAura(TankRunes::SPELL_RUNE_RED_COMMUNION);
+        if ((!GetSpell()->IsTriggered() || communion) && player->HasAura(SPELL_RUNE_PLAGUEFIELD))
             FieldCast(player, GetSpellInfo()->GetFirstRankSpell()->Id, GetExplTargetDest());
     }
 

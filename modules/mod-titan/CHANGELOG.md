@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: Two runes that share a button now work together
+
+- **Void Knight with Thousand Whispers:** Void Lash, in Mind Flay's place, now adds the Whispers of the three Mind
+  Flay ticks it strikes as (two each with Deep Flay), the way it already raises an acolyte for Hollow Congregation.
+- **Red Communion with Plaguefield:** the Blood Boil that Crimson Communion casts now erupts the Plaguefield, as a
+  pressed Blood Boil does.
+
 ## 2026-12-20: Every ability keeps its own cooldown
 
 - **Abilities no longer lock other classes' abilities.** The game grouped some cooldowns across classes because no
