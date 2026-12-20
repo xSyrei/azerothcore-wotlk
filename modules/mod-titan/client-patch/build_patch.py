@@ -19,7 +19,8 @@ both compare the file).
 What goes in:
 
 - DBFilesClient: ChrClasses / CharBaseInfo (Hero class, patch_hero_class.py),
-  Item / ItemDisplayInfo / ItemSet (custom items, Firepit Tier II's tier sets: patch_items.py),
+  Item / ItemDisplayInfo / ItemSet / ItemExtendedCost / CurrencyTypes (custom items, Firepit Tier II's tier sets,
+  the Emberspark token's prices and Currency tab entry: patch_items.py),
   ItemRandomSuffix and SpellItemEnchantment
   (Leveling Scaled gear, Fireforged gear: patch_scaled_gear.py), Spell / SpellIcon / SpellVisual /
   SpellVisualKit / SpellVisualEffectName (Emberforge's own spells, the Demon Hunter's, patch_spells.py),
@@ -159,7 +160,7 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'CharSections.dbc', 'ChrRaces.dbc', 'Faction.dbc', 'SkillRaceClassInfo.dbc', 'SkillLineAbility.dbc',
         'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc',
         'CharTitles.dbc', 'ItemSet.dbc', 'SpellCastTimes.dbc', 'LFGDungeons.dbc', 'DungeonEncounter.dbc',
-        'AreaTable.dbc', 'SpellCategory.dbc']
+        'AreaTable.dbc', 'SpellCategory.dbc', 'ItemExtendedCost.dbc', 'CurrencyTypes.dbc']
 
 
 def main():

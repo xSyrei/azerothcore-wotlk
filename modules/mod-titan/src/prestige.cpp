@@ -41,8 +41,11 @@
 #include "WorldSessionMgr.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include "ObjectAccessor.h"
+#include <functional>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 // Prestige: at the level cap a Hero talks to the Keeper of the Ember (npc_titan_prestige, data/sql/db-world/
@@ -84,36 +87,35 @@ namespace
     // The Keeper each player last opened the window at, to check they are still beside it when they prestige.
     std::unordered_map<ObjectGuid, ObjectGuid> openedAt;
 
-    // The Keeper's goods, bought with Emberspark in its shop (the Emberforge_Prestige addon's second window): the group
-    // each shows under (0 Supplies, 1 Heirloom Weapons, 2 Heirloom Armor, 3 Heirloom Trinkets and Rings) and its
-    // price. Every heirloom is usable by a Hero (AllowableClass -1).
+    // The Keeper's goods, sold in the client's own merchant window (npcflag vendor, npc_vendor rows in
+    // titan_prestige.sql) for Emberspark. The window shows each price in the Emberspark token (an ItemExtendedCost
+    // naming it: titan_emberspark_token.sql, client-patch/patch_items.py); the purchase itself is taken over here
+    // (OnPlayerBeforeBuyItemFromVendor) and paid from the account's balance, at these prices, which match the rows.
+    // Every heirloom is usable by a Hero (AllowableClass -1).
     constexpr uint32 NPC_TEXT_KEEPER = 910103;  // its greeting over the two choices (titan_prestige.sql)
     enum KeeperChoice : uint32 { CHOICE_SHOP = 1, CHOICE_PRESTIGE = 2 };
     constexpr uint32 HEIRLOOM_PRICE = 5000;
+    constexpr uint32 MAX_BUY = 20;              // a stack bought at once (the window's shift-click), at most
     struct Good
     {
         uint32 Entry;
-        uint8 Group;
         uint32 Price;
     };
     constexpr Good GOODS[] = {
-        { ITEM_SOUL_OF_RESTED_EXPERIENCE, 0, 500 },
+        { ITEM_SOUL_OF_RESTED_EXPERIENCE, 500 },
         // Weapons
-        { 42943, 1, HEIRLOOM_PRICE }, { 42944, 1, HEIRLOOM_PRICE }, { 42945, 1, HEIRLOOM_PRICE },
-        { 42946, 1, HEIRLOOM_PRICE }, { 42947, 1, HEIRLOOM_PRICE }, { 42948, 1, HEIRLOOM_PRICE },
-        { 44091, 1, HEIRLOOM_PRICE }, { 44092, 1, HEIRLOOM_PRICE }, { 44093, 1, HEIRLOOM_PRICE },
-        { 44094, 1, HEIRLOOM_PRICE }, { 44095, 1, HEIRLOOM_PRICE }, { 44096, 1, HEIRLOOM_PRICE },
-        { 48716, 1, HEIRLOOM_PRICE }, { 48718, 1, HEIRLOOM_PRICE },
+        { 42943, HEIRLOOM_PRICE }, { 42944, HEIRLOOM_PRICE }, { 42945, HEIRLOOM_PRICE }, { 42946, HEIRLOOM_PRICE },
+        { 42947, HEIRLOOM_PRICE }, { 42948, HEIRLOOM_PRICE }, { 44091, HEIRLOOM_PRICE }, { 44092, HEIRLOOM_PRICE },
+        { 44093, HEIRLOOM_PRICE }, { 44094, HEIRLOOM_PRICE }, { 44095, HEIRLOOM_PRICE }, { 44096, HEIRLOOM_PRICE },
+        { 48716, HEIRLOOM_PRICE }, { 48718, HEIRLOOM_PRICE },
         // Shoulders and chests
-        { 42949, 2, HEIRLOOM_PRICE }, { 42950, 2, HEIRLOOM_PRICE }, { 42951, 2, HEIRLOOM_PRICE },
-        { 42952, 2, HEIRLOOM_PRICE }, { 42984, 2, HEIRLOOM_PRICE }, { 42985, 2, HEIRLOOM_PRICE },
-        { 44099, 2, HEIRLOOM_PRICE }, { 44100, 2, HEIRLOOM_PRICE }, { 44101, 2, HEIRLOOM_PRICE },
-        { 44102, 2, HEIRLOOM_PRICE }, { 44103, 2, HEIRLOOM_PRICE }, { 44105, 2, HEIRLOOM_PRICE },
-        { 44107, 2, HEIRLOOM_PRICE }, { 48677, 2, HEIRLOOM_PRICE }, { 48683, 2, HEIRLOOM_PRICE },
-        { 48685, 2, HEIRLOOM_PRICE }, { 48687, 2, HEIRLOOM_PRICE }, { 48689, 2, HEIRLOOM_PRICE },
-        { 48691, 2, HEIRLOOM_PRICE },
+        { 42949, HEIRLOOM_PRICE }, { 42950, HEIRLOOM_PRICE }, { 42951, HEIRLOOM_PRICE }, { 42952, HEIRLOOM_PRICE },
+        { 42984, HEIRLOOM_PRICE }, { 42985, HEIRLOOM_PRICE }, { 44099, HEIRLOOM_PRICE }, { 44100, HEIRLOOM_PRICE },
+        { 44101, HEIRLOOM_PRICE }, { 44102, HEIRLOOM_PRICE }, { 44103, HEIRLOOM_PRICE }, { 44105, HEIRLOOM_PRICE },
+        { 44107, HEIRLOOM_PRICE }, { 48677, HEIRLOOM_PRICE }, { 48683, HEIRLOOM_PRICE }, { 48685, HEIRLOOM_PRICE },
+        { 48687, HEIRLOOM_PRICE }, { 48689, HEIRLOOM_PRICE }, { 48691, HEIRLOOM_PRICE },
         // Trinkets and the ring
-        { 42991, 3, HEIRLOOM_PRICE }, { 42992, 3, HEIRLOOM_PRICE }, { 50255, 3, HEIRLOOM_PRICE },
+        { 42991, HEIRLOOM_PRICE }, { 42992, HEIRLOOM_PRICE }, { 50255, HEIRLOOM_PRICE },
     };
     // A purchase waiting on the account's balance: one at a time.
     std::unordered_map<ObjectGuid, bool> buying;
@@ -486,60 +488,150 @@ namespace
         });
     }
 
-    // Still beside the Keeper the shop or window was opened at.
-    bool BesideKeeper(Player* player, char const* what)
+    bool IsHeirloom(ItemTemplate const* proto)
     {
-        auto itr = openedAt.find(player->GetGUID());
-        Creature* keeper = itr != openedAt.end() ? player->GetMap()->GetCreature(itr->second) : nullptr;
-        if (keeper && player->IsWithinDistInMap(keeper, NPC_RANGE))
-            return true;
-        ChatHandler(player->GetSession()).PSendSysMessage("Speak to the Keeper of the Ember to {}.", what);
-        return false;
+        return proto && proto->Quality == ITEM_QUALITY_HEIRLOOM;
     }
 
-    // The shop: the balance (G), each good (I,<entry>,<group>,<price>,<name>), then V to open it.
-    void OpenShop(Player* player)
+    // The heirlooms the account has collected (db-auth titan_account_heirlooms, src/collections.cpp), read without
+    // blocking.
+    void Collected(Player* player, std::function<void(Player*, std::unordered_set<uint32>)> callback)
     {
-        Emberspark::Query(player, [](Player* online, uint32 balance)
+        ObjectGuid guid = player->GetGUID();
+        player->GetSession()->GetQueryProcessor().AddCallback(LoginDatabase.AsyncQuery(Acore::StringFormat(
+            "SELECT `item` FROM `titan_account_heirlooms` WHERE `account_id` = {}",
+            player->GetSession()->GetAccountId()))
+            .WithCallback([guid, callback = std::move(callback)](QueryResult result)
+            {
+                Player* online = ObjectAccessor::FindConnectedPlayer(guid);
+                if (!online)
+                    return;
+                std::unordered_set<uint32> items;
+                if (result)
+                    do
+                        items.insert(result->Fetch()[0].Get<uint32>());
+                    while (result->NextRow());
+                callback(online, std::move(items));
+            }));
+    }
+
+    // The merchant window's list (SMSG_LIST_INVENTORY, as WorldSession::SendListInventory builds it), without the
+    // heirlooms the account has collected: each is bought once, its copies made free in the Collections window.
+    void SendGoods(Player* player, ObjectGuid keeperGuid, std::unordered_set<uint32> const& collected)
+    {
+        Creature* keeper = player->GetNPCIfCanInteractWith(keeperGuid, UNIT_NPC_FLAG_VENDOR);
+        VendorItemData const* items = keeper ? keeper->GetVendorItems() : nullptr;
+        if (!items)
+            return;
+        keeper->PauseMovementForInteraction();
+        player->GetSession()->SetCurrentVendor(0);
+        WorldPacket data(SMSG_LIST_INVENTORY, 8 + 1 + items->GetItemCount() * 8 * 4);
+        data << keeperGuid;
+        std::size_t countPos = data.wpos();
+        uint8 count = 0;
+        data << uint8(count);
+        for (uint8 slot = 0; slot < items->GetItemCount() && count < MAX_VENDOR_ITEMS; ++slot)
         {
-            SendAddon(online, Acore::StringFormat("G,{}", balance));
-            for (Good const& good : GOODS)
-                if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(good.Entry))
-                    SendAddon(online, Acore::StringFormat("I,{},{},{},{}", good.Entry, good.Group, good.Price,
-                        proto->Name1));
-            SendAddon(online, "V");
+            VendorItem const* item = items->GetItem(slot);
+            ItemTemplate const* proto = item ? sObjectMgr->GetItemTemplate(item->item) : nullptr;
+            if (!proto || (IsHeirloom(proto) && collected.count(item->item)))
+                continue;
+            data << uint32(slot + 1) << uint32(item->item) << uint32(proto->DisplayInfoID) << int32(-1)
+                 << uint32(0) << uint32(proto->MaxDurability) << uint32(proto->BuyCount) << uint32(item->ExtendedCost);
+            ++count;
+        }
+        if (!count)
+            data << uint8(0);                       // "Vendor has no inventory"
+        data.put<uint8>(countPos, count);
+        player->SendDirectMessage(&data);
+    }
+
+    // Its goods: the token set to the account's balance first (the window prices in it), then the list.
+    void OpenGoods(Player* player, ObjectGuid keeperGuid)
+    {
+        Emberspark::Sync(player, [keeperGuid](Player* online)
+        {
+            Collected(online, [keeperGuid](Player* again, std::unordered_set<uint32> collected)
+            {
+                SendGoods(again, keeperGuid, collected);
+            });
         });
     }
 
-    // "BUY,<entry>" from the shop: one of the Keeper's goods, paid in Emberspark, into the bags (by mail when full).
-    void OnBuyAsked(Player* player, uint32 entry)
+    // "[Heirloom] has been added to your collection." (the name an item link).
+    std::string Link(Player* player, ItemTemplate const* proto)
+    {
+        return Acore::StringFormat("|c{:08x}|Hitem:{}:0:0:0:0:0:0:0:{}|h[{}]|h|r", ItemQualityColors[proto->Quality],
+            proto->ItemId, player->GetLevel(), proto->Name1);
+    }
+
+    // Paid in Emberspark (the Spend corrects the token), into the bags (by mail when full). An heirloom is recorded
+    // for the account at once (titan_account_heirlooms; collections.cpp records it too once it is stored, quietly)
+    // and the list sent again without it.
+    void Pay(Player* player, ObjectGuid keeperGuid, ItemTemplate const* proto, uint32 unitPrice, uint32 count)
+    {
+        uint32 entry = proto->ItemId, price = unitPrice * count;
+        std::string name = count > 1 ? Acore::StringFormat("{}x {}", count, proto->Name1) : proto->Name1;
+        Emberspark::Spend(player, price, "keeper shop",
+            [keeperGuid, proto, entry, count, price, name](Player* online, bool paid)
+        {
+            buying[online->GetGUID()] = false;
+            if (!paid)
+            {
+                ChatHandler(online->GetSession()).PSendSysMessage("You need {} Emberspark for {}.",
+                    Emberspark::Format(price), name);
+                Emberspark::Sync(online);       // the window thought otherwise: show the balance as it is
+                return;
+            }
+            bool heirloom = IsHeirloom(proto);
+            if (heirloom)
+                LoginDatabase.Execute(Acore::StringFormat("INSERT IGNORE INTO `titan_account_heirlooms` "
+                    "(`account_id`, `item`) VALUES ({}, {})", online->GetSession()->GetAccountId(), entry));
+            GiveItems(online, entry, count);
+            ChatHandler handler(online->GetSession());
+            handler.PSendSysMessage("|cffff8000Emberspark:|r -{} for {}.", Emberspark::Format(price), name);
+            if (heirloom)
+            {
+                handler.PSendSysMessage("{} has been added to your collection.", Link(online, proto));
+                Collected(online, [keeperGuid, entry](Player* again, std::unordered_set<uint32> collected)
+                {
+                    collected.insert(entry);        // the INSERT above may not have landed yet
+                    SendGoods(again, keeperGuid, collected);
+                });
+            }
+        });
+    }
+
+    // Bought in the merchant window: count of one of the Keeper's goods. An heirloom once per account: one already
+    // collected is refused (its copies come free from the Collections window).
+    void OnBuyAsked(Player* player, ObjectGuid keeperGuid, uint32 entry, uint32 count)
     {
         Good const* good = nullptr;
         for (Good const& each : GOODS)
             if (each.Entry == entry)
                 good = &each;
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
-        if (!good || !proto || !BesideKeeper(player, "shop") || buying[player->GetGUID()])
+        if (!good || !proto || !count || buying[player->GetGUID()])
             return;
         buying[player->GetGUID()] = true;
         uint32 price = good->Price;
-        std::string name = proto->Name1;
-        Emberspark::Spend(player, price, "keeper shop", [entry, price, name](Player* online, bool paid)
+        if (!IsHeirloom(proto))
         {
-            buying[online->GetGUID()] = false;
-            if (!paid)
-                ChatHandler(online->GetSession()).PSendSysMessage("You need {} Emberspark for {}.",
-                    Emberspark::Format(price), name);
-            else
+            Pay(player, keeperGuid, proto, price, std::min(count, MAX_BUY));
+            return;
+        }
+        Collected(player, [keeperGuid, proto, price](Player* online, std::unordered_set<uint32> collected)
+        {
+            if (!collected.count(proto->ItemId))
             {
-                GiveItems(online, entry, 1);
-                ChatHandler(online->GetSession()).PSendSysMessage(
-                    "|cffff8000Emberspark:|r -{} for {}.", Emberspark::Format(price), name);
+                Pay(online, keeperGuid, proto, price, 1);
+                return;
             }
-            Emberspark::Query(online, [](Player* again, uint32 balance)
-            {
-                SendAddon(again, Acore::StringFormat("G,{}", balance));
-            });
+            buying[online->GetGUID()] = false;
+            online->SendBuyError(BUY_ERR_ITEM_ALREADY_SOLD, nullptr, proto->ItemId, 0);
+            ChatHandler(online->GetSession()).PSendSysMessage("{} is already in your collection: create copies from "
+                "the Collections window (Heirlooms).", Link(online, proto));
+            SendGoods(online, keeperGuid, collected);
         });
     }
 
@@ -599,7 +691,7 @@ namespace Prestige
     }
 }
 
-// Talking to the Keeper: its shop (Emberspark goods) or the Prestige window (both Emberforge_Prestige).
+// Talking to the Keeper: its goods (the merchant window) or the Prestige window (Emberforge_Prestige).
 class npc_titan_prestige : public CreatureScript
 {
 public:
@@ -627,15 +719,17 @@ public:
         return true;
     }
 
-    // Its goods (the shop window) or the Prestige window.
+    // Its goods (the merchant window) or the Prestige window.
     bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action) override
     {
         CloseGossipMenuFor(player);
-        openedAt[player->GetGUID()] = creature->GetGUID();
         if (action == CHOICE_SHOP)
-            OpenShop(player);
+            OpenGoods(player, creature->GetGUID());
         else
+        {
+            openedAt[player->GetGUID()] = creature->GetGUID();
             OpenWindow(player);
+        }
         return true;
     }
 
@@ -721,7 +815,8 @@ public:
         PLAYERHOOK_ON_LOGOUT,
         PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT,
         PLAYERHOOK_CAN_EQUIP_ITEM,
-        PLAYERHOOK_CAN_GIVE_MAIL_REWARD_AT_GIVE_LEVEL
+        PLAYERHOOK_CAN_GIVE_MAIL_REWARD_AT_GIVE_LEVEL,
+        PLAYERHOOK_ON_BEFORE_BUY_ITEM_FROM_VENDOR
     }) { }
 
     // The letters a level brings (Learn to Ride from Randal Hunter, Learn to Fly from Hargen Bronzewing...) come
@@ -757,10 +852,20 @@ public:
         std::string_view request = std::string_view(msg).substr(prefix.size());
         if (request == "PRESTIGE")
             OnPrestigeAsked(player);
-        else if (request.substr(0, 4) == "BUY,")
-            if (Optional<uint32> entry = Acore::StringTo<uint32>(request.substr(4)))
-                OnBuyAsked(player, *entry);
         return false;
+    }
+
+    // The Keeper's merchant window: the purchase is ours, paid from the Emberspark balance (OnBuyAsked), never by
+    // the token its prices show (item 0: the core leaves it to the script).
+    void OnPlayerBeforeBuyItemFromVendor(Player* player, ObjectGuid vendorGuid, uint32 /*vendorSlot*/, uint32& item,
+        uint8 count, uint8 /*bag*/, uint8 /*slot*/) override
+    {
+        if (vendorGuid.GetEntry() != NPC_PRESTIGE)
+            return;
+        uint32 entry = item;
+        item = 0;
+        if (player->GetNPCIfCanInteractWith(vendorGuid, UNIT_NPC_FLAG_VENDOR))
+            OnBuyAsked(player, vendorGuid, entry, count);
     }
 
     void OnPlayerLogout(Player* player) override
@@ -772,6 +877,7 @@ public:
     // Prestigious while on a run (put back if a GM took it off), and gear taken out of the mail back on.
     void OnPlayerLogin(Player* player) override
     {
+        Emberspark::Sync(player);               // the token shows the account's balance (Currency tab, the Keeper)
         if (!Wildcard::IsHero(player))
             return;
         if (OnRun(player))

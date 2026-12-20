@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: The Keeper's Goods in the merchant window
+
+- The Keeper of the Ember sells his goods in the normal merchant window, priced in Ember Sparks (they also show in
+  your Currency tab).
+- Each heirloom is bought once per account: buying one adds it to your collection ("[Heirloom] has been added to
+  your collection."), and the Keeper stops offering it. Make more copies for free from the Collections window.
+
 ## 2026-12-20: Ground-spell macros
 
 - Fixed: `/cast [@cursor]` macros placed the spell where you last clicked instead of where your mouse points.

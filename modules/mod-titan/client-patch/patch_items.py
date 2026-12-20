@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Add Emberforge's custom items to the client's Item.dbc and ItemDisplayInfo.dbc (WoW 3.3.5a).
+"""Add Emberforge's custom items to the client's Item.dbc and ItemDisplayInfo.dbc (WoW 3.3.5a), and the Emberspark
+token's prices (ItemExtendedCost.dbc) and Currency tab entry (CurrencyTypes.dbc).
 
 Without a row in Item.dbc the client shows a custom item with a red "?" icon. Each row mirrors
 the item's `item_template` values (see data/sql/db-world/). Items with their own model also need
@@ -34,7 +35,16 @@ ITEMS = [
     (910042, 0, 8, -1, 4, 12931, 0, 0),    # Crimson Seraph Wings
     (910043, 0, 8, -1, 4, 12931, 0, 0),    # Blazing Champion's Wings (the Firepit's wave 105)
     (910044, 0, 8, -1, 4, 12931, 0, 0),    # Wings of the Elysian
+    (910050, 10, 0, -1, -1, 90003, 0, 0),  # Emberspark (the account's balance as a currency token)
 ]
+
+# The Keeper of the Ember's prices in Emberspark (titan_emberspark_token.sql, npc_vendor in titan_prestige.sql):
+# (id, token item, count)
+EXTENDED_COSTS = [(3901, 910050, 500), (3902, 910050, 5000)]
+# The Currency tab: (id, item, category (1 Miscellaneous), bit index), as titan_emberspark_token.sql
+CURRENCIES = [(901, 910050, 1, 40)]
+EXTENDED_COST_FIELDS = 16   # ID, honor, arena, bracket, ItemID[5], ItemCount[5], arena rating, purchase group
+CURRENCY_FIELDS = 4
 
 # Custom displays: (id, model file, model texture, inventory icon, item group sound, helmet geoset visibility)
 # The model lives in Item\ObjectComponents\Weapon\ (weapons) or Head\ (helms: the client adds the race's suffix,
@@ -44,6 +54,7 @@ DISPLAYS = [
     # The Keeper of the Ember's top hat (a dwarf male's only: Helm_Cloth_EFTopHat_DwM). Visibility 249, a cloth hat's:
     # the hair goes, the beard stays.
     (90002, 'Helm_Cloth_EFTopHat.mdx', 'Helm_Cloth_EFTopHat_DwM', 'INV_Helmet_33', 0, 249),
+    (90003, '', '', 'INV_Emberforge_Emberspark', 0, 0),     # the Emberspark token: an icon only
 ]
 
 ITEM_FIELDS = 8
@@ -151,6 +162,18 @@ def main():
         displays.rows[display_id] = tuple(row)
     displays.save(out / 'ItemDisplayInfo.dbc')
     print(f'Wrote {out / "ItemDisplayInfo.dbc"} ({len(DISPLAYS)} custom displays)')
+
+    costs = Dbc(source / 'ItemExtendedCost.dbc', EXTENDED_COST_FIELDS)
+    for cost_id, item, count in EXTENDED_COSTS:
+        row = [0] * EXTENDED_COST_FIELDS
+        row[0], row[4], row[9] = cost_id, item, count
+        costs.rows[cost_id] = tuple(row)
+    costs.save(out / 'ItemExtendedCost.dbc')
+    currencies = Dbc(source / 'CurrencyTypes.dbc', CURRENCY_FIELDS)
+    for row in CURRENCIES:
+        currencies.rows[row[0]] = row
+    currencies.save(out / 'CurrencyTypes.dbc')
+    print(f'Wrote ItemExtendedCost.dbc ({len(EXTENDED_COSTS)} prices) and CurrencyTypes.dbc (Emberspark)')
 
 
 if __name__ == '__main__':

@@ -534,8 +534,15 @@ a dungeon, battleground or queue.
   it) and the quest **Trial of Ember: Prestigious** (910100, `titan_prestige.sql`). Reaching level 60 again ends
   the run (the fastest run is kept) and completes the quest; turned in to the Keeper (who offers it before his
   menu), it gives 5,000 Emberspark. A run started before the quest existed gets them at level 60. Both are
-  announced to the realm. Talking to the Keeper offers **Let me browse your goods** (his shop: a Titan Soul for 500
-  Emberspark, every heirloom for 5,000) and **Tell me about Prestiging** (the Prestige window).
+  announced to the realm. Talking to the Keeper offers **Let me browse your goods** and **Tell me about
+  Prestiging** (the Prestige window). His goods are the client's own merchant window (npcflag vendor, `npc_vendor` in
+  `titan_prestige.sql`): a Titan Soul for 500 Emberspark, every heirloom for 5,000. The prices show in the Emberspark
+  token (below); each purchase is taken over by the script (`OnPlayerBeforeBuyItemFromVendor`) and paid from the
+  account's balance at `GOODS`' prices (keep them alike with the `npc_vendor` rows). An heirloom is sold **once per
+  account**: bought, it is recorded in `titan_account_heirlooms` and chat says "[Heirloom] has been added to your
+  collection"; the list (sent by the script, `SendGoods`) leaves out heirlooms the account has collected, however it
+  got them, and buying one anyway is refused with a pointer to the Collections window, whose Heirlooms tab makes
+  copies for free.
 - **Specialization locked** during a run (`specs.cpp`); the role can change.
 
 It is all kept in the character's settings (`mod-titan-prestige`: rank, run, its start, the fastest run, the stashed
@@ -1516,6 +1523,13 @@ Project Emberforge's server currency, one balance per **account** (`titan_embers
 `data/sql/db-auth/titan_emberspark.sql`; `src/emberspark.cpp`), so the shop can sell and spend it too. Every change is
 one atomic statement, logged in `titan_emberspark_log` with its reason. Earned by prestiges for now. GMs:
 `.emberspark [amount]` adds to the selected player's (or their own) account, or shows its balance.
+
+The balance also shows as an item, **Emberspark** (910050, `titan_emberspark_token.sql`): a currency token in the
+currency slots (the Currency tab: `CurrencyTypes` 901) that the client's own windows can price goods in
+(`ItemExtendedCost` 3901 and 3902: 500 and 5,000, the Keeper of the Ember's). It only mirrors the balance: set to it on
+login and before the Keeper's goods are shown (`Emberspark::Sync`), lowered by every `Spend` (an `Add` leaves it
+for the next Sync: it may run off the player's map thread); nothing spends the item itself. The client side (`Item`, `ItemDisplayInfo` 90003 with the Emberspark icon, `ItemExtendedCost`,
+`CurrencyTypes`) is `client-patch/patch_items.py`.
 
 
 | Entry | Item | Effect |

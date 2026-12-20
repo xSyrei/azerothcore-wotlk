@@ -22,10 +22,16 @@
 #include "Player.h"
 #include "StringFormat.h"
 #include "WorldSession.h"
+#include <algorithm>
 
 // The balance lives in the auth database (data/sql/db-auth/titan_emberspark.sql), one row per account, so the shop
 // can read and spend it too. Every change is one atomic statement, so two realms or the shop can never lose one.
 // The values are numbers and constant reasons only: nothing a player typed reaches these queries.
+namespace
+{
+    constexpr uint32 TOKEN_CAP = 0x7FFFFFFF;     // the token's stack (item_template stackable)
+}
+
 namespace Emberspark
 {
     void Add(uint32 accountId, uint32 amount, char const* reason)
@@ -39,6 +45,8 @@ namespace Emberspark
         trans->Append(Acore::StringFormat("INSERT INTO `titan_emberspark_log` (`account_id`, `amount`, `reason`) "
             "VALUES ({}, {}, '{}')", accountId, amount, reason));
         LoginDatabase.CommitTransaction(trans);
+        // The token is not touched here (Add may run off the player's map thread): Sync sets it on login and
+        // before the Keeper's goods are shown, the only places it is read.
     }
 
     void Spend(Player* player, uint32 amount, char const* reason, std::function<void(Player*, bool)> callback)
@@ -57,6 +65,8 @@ namespace Emberspark
             trans->Append(Acore::StringFormat("INSERT INTO `titan_emberspark_log` (`account_id`, `amount`, `reason`) "
                 "VALUES ({}, -{}, '{}')", accountId, amount, reason));
             LoginDatabase.CommitTransaction(trans);
+            uint32 shown = online->GetItemCount(TOKEN, false);
+            SetToken(online, shown > amount ? shown - amount : 0);
             callback(online, true);
         });
     }
@@ -71,6 +81,30 @@ namespace Emberspark
                 if (Player* online = ObjectAccessor::FindConnectedPlayer(guid))
                     callback(online, result ? result->Fetch()[0].Get<uint32>() : 0);
             }));
+    }
+
+    void Sync(Player* player, std::function<void(Player*)> then)
+    {
+        Query(player, [then = std::move(then)](Player* online, uint32 balance)
+        {
+            SetToken(online, balance);
+            if (then)
+                then(online);
+        });
+    }
+
+    void SetToken(Player* player, uint32 count)
+    {
+        count = std::min(count, TOKEN_CAP);
+        uint32 have = player->GetItemCount(TOKEN, false);
+        if (have > count)
+            player->DestroyItemCount(TOKEN, have - count, true, false);
+        else if (have < count)
+        {
+            ItemPosCountVec dest;
+            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, TOKEN, count - have) == EQUIP_ERR_OK)
+                player->StoreNewItem(dest, TOKEN, true);     // quietly: no "You receive" line
+        }
     }
 
     void Announce(Player* player, uint32 amount, char const* why)
