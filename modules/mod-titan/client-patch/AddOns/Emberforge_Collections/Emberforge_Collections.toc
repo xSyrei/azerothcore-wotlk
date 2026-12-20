@@ -2,5 +2,6 @@
 ## Title: Emberforge Collections
 ## Notes: Your mounts, pets, heirlooms and appearances, beside every other one in the game. /collections
 ## Author: Project Emberforge
+## SavedVariables: EmberforgeCollectionsDB
 Data.lua
 Emberforge_Collections.lua

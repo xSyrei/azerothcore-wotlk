@@ -2594,35 +2594,53 @@ are (`spell_titan_cosmetic_toggle`):
 
 The **Collections window** (`Emberforge_Collections`, `/collections` or its key under Key Bindings, Project
 Emberforge) shows every mount, companion pet, heirloom and transmog appearance in the game beside the ones the
-account has. It is built from the stock 3.3.5 interface only (the dialog box frame and header, the character frame's
-tabs along the bottom, faux scroll lists, item button borders, the paperdoll slot icons, the spellbook's page
-buttons), so it looks like a Blizzard window with or without ElvUI.
+account has. It is drawn after the later Collections journal: a grey stone frame with a round portrait (the tab's
+icon), a title bar and a red close button, dark insets, gold corner filigree, and tabs along the bottom (Mounts, Pet
+Journal, Heirlooms, Appearances; no Toy Box). All of its art is its own (`Emberforge_Collections/Art/`, TGAs and DXT
+BLPs drawn by `client-patch/build_collections_art.py` with PIL from colors sampled off reference screenshots, never
+cut from them); it borrows nothing from other add-ons, so it looks the same with or without ElvUI.
+`python3 build_collections_art.py --preview DIR` also composes a mockup of each tab from that art
+(`collections_preview.py`, whose layout table mirrors the add-on's `L`).
 
-- **Mounts** and **Pets**: a list on the left (the character's own first, then a "Not collected" line and every other
-  one in the game, each alphabetical, with a search box), the one picked on the right: its model (the rotate arrows,
-  or drag it), where it comes from (the item that teaches it) and Summon / Dismiss for one you have. Mounts and pets
-  are account-wide (see [Accounts](#accounts)), so what is collected is the game's own companion list. Uncollected
-  ones show their model too: a creature the client has never seen isn't in its cache, so the window asks the server
-  for it (`PREVIEW,<creature>`, once a session); the server sends the creature's query response and answers
-  `P,<creature>`, and the model is set again.
-- **Heirlooms**: item buttons grouped by kind (Head, Shoulder, Chest, Trinkets, Rings, One-Handed, Two-Handed,
-  Ranged...), four to a row with their names, in a scroll frame; collected ones in full color, the rest greyed out.
-  Owning an heirloom once (in the bags, the bank, worn, or bought from the Keeper of the Ember) collects it for the
-  account (`titan_account_heirlooms`, checked at login, when a new item is stored and when the window opens).
-  Left-click a collected one to create a copy, as many as wanted: it goes on if its slot is empty (and you are out of
-  combat), else into the bags.
-- **Appearances**: mod-transmog's collection (`custom_unlocked_appearances`, per account), browse only. A slot bar
-  (the eleven armor slots along the top with their paperdoll icons, each weapon type, shields and held in off-hand
-  below) and a search box; eighteen looks a page (6 x 3), each tried on the character undressed but for that piece,
-  with the camera on it: a close-up of the head, the shoulders, the torso, the belt, legs, boots, the back turned for
-  cloaks, the weapon side turned to the camera for weapons. The camera values are a table in the add-on (`CAMERA`,
-  scaled by the race's height); `/collections camera <x> <y> <z> [facing]` tries values on the open slot in game,
-  and `/collections camera` prints the ones in use. Collected looks first, the rest dimmed under a blue tint. Items
-  that look the same (same slot and display) are one entry, and its tooltip lists them. Looks are changed at the
+- **Mounts** and **Pet Journal**: "Total Mounts" / "Total Pets" top left, "Summon Random Favorite Mount / Pet" top
+  right; a search box and a Filter menu (Collected, Not Collected, and by source: Vendor, Quest, Drop, Other); the
+  list (tall rows: the icon, a gold star on its corner for a favorite, the name on a dark row, a gold edge on the one
+  picked; favorites first, then the rest of yours, then every other one in the game, each alphabetical, uncollected
+  ones greyed). Right-click one of yours to make it a favorite or not: favorites are the account's
+  (`EmberforgeCollectionsDB`, SavedVariables), and the random button summons one of them, or any of yours if there
+  are none. The one picked shows on the right on a dark red backdrop: its icon and name, where it comes from
+  ("Vendor: Breanni", "Quest: ...", "Drop: ...", else the item that teaches it), the teaching item's flavor text in
+  gold, and its model with two round rotate buttons (or drag it). Mount / Summon (Dismount / Dismiss) sits under the
+  list. Mounts and pets are account-wide (see [Accounts](#accounts)), so what is collected is the game's own companion
+  list. Uncollected ones show their model too: a creature the client has never seen isn't in its cache, so the window
+  asks the server for it (`PREVIEW,<creature>`, once a session); the server sends the creature's query response and
+  answers `P,<creature>`, and the model is set again.
+- **Heirlooms**: on the stone inset, a green progress bar (collected / all) and a search box; item cards (the icon in
+  a gold edge, the name beside it) under a header per kind (Head, Shoulder, Chest, Trinkets, Rings, One-Handed,
+  Two-Handed, Ranged...), three to a line, in pages; collected ones in full color, the rest greyed out. Owning an
+  heirloom once (in the bags, the bank, worn, or bought from the Keeper of the Ember) collects it for the account
+  (`titan_account_heirlooms`, checked at login, when a new item is stored and when the window opens). Left-click a
+  collected one to create a copy, as many as wanted: it goes on if its slot is empty (and you are out of combat), else
+  into the bags.
+- **Appearances**: mod-transmog's collection (`custom_unlocked_appearances`, per account), browse only. A green
+  progress bar ("10/338" for the open slot), a search box and a Filter menu (Collected, Not Collected); round slot
+  buttons in groups (head, shoulder, back, chest, shirt, tabard, wrist | hands, waist, legs, feet | main hand, off
+  hand) with a weapon type menu beside the hands (each weapon type; shields and held in off-hand); eighteen looks a
+  page (6 x 3, "Page 1 / 19" with gold page buttons), each in a dark rounded cell, tried on the character undressed
+  but for that piece, with the camera on it: a close-up of the head, the shoulders, the torso, the belt, legs, boots,
+  the back turned for cloaks, the weapon side turned to the camera for weapons. The camera values are a table in the
+  add-on (`CAMERA`, scaled by the race's height); `/collections camera <x> <y> <z> [facing]` tries values on the open
+  slot in game, and `/collections camera` prints the ones in use. Collected looks first; the rest in blue-grey cells,
+  dimmed; a clicked look glows blue. Items that look the same (same slot and display) are one entry. Its tooltip: the
+  item's name, Collected (or not), "Other items using this appearance:" with each item (up to eight) and where it
+  comes from on the right (Collected, Quest, Vendor, Drop, World Drop), and "Press Tab to cycle through items.": Tab,
+  while over the look, moves the arrow to the next item and tries that one on the model. Looks are changed at the
   Transmogrifier as before.
 
 The catalogs are generated by `client-patch/build_collections.py` from the patched client DBCs and `item_template`
-(the base dump and this module's SQL): `Emberforge_Collections/Data.lua` (269 mounts, 168 pets, 39 heirlooms) and the
+(the base dump and this module's SQL), with sources from the base dumps (a quest reward: `quest_template`; sold:
+`npc_vendor`; dropped by a creature itself: `creature_loot_template`; else, for gear, a World Drop) and the teaching
+items' flavor text (`description`): `Emberforge_Collections/Data.lua` (269 mounts, 168 pets, 39 heirlooms) and the
 load-on-demand `Emberforge_Collections_Looks/DataLooks.lua` (14,297 looks from 35,370 items, loaded when the
 Appearances tab opens). Rerun it after adding mounts, pets or gear. The server side is `src/collections.cpp`: addon
 whispers, prefix `EFCO` (`HELLO`, `MAKE,<item>` and `PREVIEW,<creature>` from the window; `H,...` collected

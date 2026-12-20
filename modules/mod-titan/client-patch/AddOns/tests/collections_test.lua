@@ -51,6 +51,8 @@ function Widget:SetCreature(id) self.creature = id end
 function Widget:TryOn(link) self.tried = link end
 function Widget:SetFacing(facing) self.facing = facing end
 function Widget:SetPosition(x, y, z) self.position = { x, y, z } end
+function Widget:Enable() self.enabled = true end
+function Widget:Disable() self.enabled = false end
 
 UIParent = NewWidget("UIParent")
 local created = {}
@@ -63,6 +65,7 @@ UISpecialFrames, SlashCmdList = {}, {}
 GameTooltip = NewWidget("GameTooltip")
 local tooltip = {}
 function GameTooltip:AddLine(text) tooltip[#tooltip + 1] = text end
+function GameTooltip:AddDoubleLine(left, right) tooltip[#tooltip + 1] = left .. "\t" .. right end
 function GameTooltip:SetOwner() tooltip = {} end
 local sent = {}
 function SendAddonMessage(prefix, message) sent[#sent + 1] = { prefix, message } end
@@ -73,14 +76,9 @@ local spells = { [1] = "Brown Horse", [2] = "Amber Drake", [3] = "Zebra", [4] = 
 function GetSpellInfo(id) return spells[id], nil, "Spell" .. id end
 tinsert = table.insert
 -- The stock templates' helpers (FrameXML) and the rest of the game API the window calls.
-local selectedTab
-function PanelTemplates_SetNumTabs(target, count) target.numTabs = count end
-function PanelTemplates_SetTab(target, id) selectedTab = id end
-function PanelTemplates_TabResize() end
-function FauxScrollFrame_Update() end
-function FauxScrollFrame_GetOffset() return 0 end
-function FauxScrollFrame_SetOffset() end
-function FauxScrollFrame_OnVerticalScroll() end
+local bindings = {}
+function SetOverrideBindingClick(owner, _, key, button) bindings[key] = button end
+function ClearOverrideBindings() bindings = {} end
 function GetInventorySlotInfo(slot) return 1, "Interface\\PaperDoll\\UI-PaperDoll-" .. slot end
 local race = "Human"
 function UnitRace() return race, race end
@@ -98,7 +96,8 @@ function DismissCompanion(kind) called = { kind, "dismiss" } end
 
 -- The catalogs (the generated Data.lua's shape), the looks loaded on demand.
 EmberforgeCollectionsData = {
-    mounts = { { 1, 100, "Brown Horse Bridle" }, { 2, 102, "Reins of the Amber Drake" }, { 3, 101, "Zebra Reins" } },
+    mounts = { { 1, 100, "Brown Horse Bridle", "", "" }, { 2, 102, "Reins of the Amber Drake", "", "" },
+        { 3, 101, "Zebra Reins", "Vendor|Zjolnir", "Stripes, and then some." } },
     pets = { { 4, 200, "Cat Carrier" }, { 5, 201, "Ant Jar" } },
     heirloomGroups = { "Head", "Shoulder" },
     heirlooms = { { 42949, 2, "Polished Spaulders of Valor" }, { 42950, 2, "Champion Herod's Shoulder" },
@@ -109,14 +108,16 @@ function LoadAddOn(name)
     loaded = name
     EmberforgeCollectionsData.slots = { { "HEAD", "Head" }, { "SWORD1H", "One-Handed Swords" } }
     EmberforgeCollectionsData.looks = {
-        HEAD = { { 10, 4, "Alpha Helm|Alpha Helm of Fire", 500, 501 }, { 11, 3, "Beta Helm", 502 },
-            { 12, 2, "Gamma Hood", 503 } },
-        SWORD1H = { { 20, 4, "Blade", 600 } },
+        HEAD = { { 10, 4, "Alpha Helm~Q|Alpha Helm of Fire~V", 500, 501 }, { 11, 3, "Beta Helm~W", 502 },
+            { 12, 2, "Gamma Hood~D", 503 } },
+        SWORD1H = { { 20, 4, "Blade~W", 600 } },
     }
 end
 
 dofile(DIR .. "Emberforge_Collections.lua")
-check(EmberforgeCollections.numTabs == 4 and EmberforgeCollectionsTab4 ~= nil, "four stock tabs along the bottom")
+check(EmberforgeCollections.numTabs == 4 and EmberforgeCollectionsTab4 ~= nil and EmberforgeCollectionsTab5 == nil,
+    "four tabs along the bottom (no Toy Box)")
+check(EmberforgeCollectionsTab2.text.text == "Pet Journal", "the second is the Pet Journal")
 local frame = EmberforgeCollections
 local pages = EmberforgeCollections_Pages
 local events
@@ -140,27 +141,30 @@ check(not frame:IsShown(), "the window starts hidden")
 SlashCmdList.EMBERFORGECOLLECTIONS()
 check(frame:IsShown(), "/collections opens it")
 check(sent[1] and sent[1][1] == "EFCO" and sent[1][2] == "HELLO", "opening says HELLO to the server")
-check(pages.Mounts:IsShown() and not pages.Pets:IsShown() and selectedTab == 1, "Mounts is the first tab")
+check(pages.Mounts:IsShown() and not pages.Pets:IsShown() and frame.selectedTab == 1, "Mounts is the first tab")
 
--- Mounts: yours first, then a divider, then every other, each alphabetical.
+-- Mounts: yours first, then every other, each alphabetical.
 local list, have, total = EmberforgeCollections_Companions("MOUNT")
-check(Names(list) == "Zebra,Not collected,Amber Drake,Brown Horse", "collected first, then the rest A-Z")
+check(Names(list) == "Zebra,Amber Drake,Brown Horse", "collected first, then the rest A-Z")
 check(have == 1 and total == 3, "1 of 3 mounts")
 check(list[1].source == "Zebra Reins", "a collected mount keeps its source from the catalog")
 local mounts = pages.Mounts
 check(mounts.picked and mounts.picked.name == "Zebra", "the first mount is picked")
 check(mounts.model.creature == 101, "its creature is on the model")
-check(mounts.action:IsShown() and mounts.action:GetText() == "Summon", "Summon for a collected mount")
+check(mounts.source.text == "|cffffd100Vendor:|r Zjolnir" and mounts.flavor.text == "Stripes, and then some.",
+    "where it comes from, and the item's flavor text")
+check(mounts.total.text == 1, "Total Mounts")
+check(mounts.action.enabled and mounts.action:GetText() == "Mount", "Mount for a collected mount")
 mounts.action.scripts.OnClick(mounts.action)
-check(called and called[1] == "MOUNT" and called[2] == 1, "Summon calls the companion")
+check(called and called[1] == "MOUNT" and called[2] == 1, "Mount calls the companion")
 local rows = mounts.list.rows
-check(rows[2].text.text:find("Not collected") ~= nil, "the divider row")
-rows[3].scripts.OnClick(rows[3])
+check(rows[1].body.texture:find("RowPicked") and rows[2].body.texture:find("Row$"), "the picked row is gold edged")
+rows[2].scripts.OnClick(rows[2], "LeftButton")
 check(mounts.picked.name == "Amber Drake" and mounts.model.creature == 102, "picking an uncollected mount shows it")
-check(not mounts.action:IsShown(), "no Summon for an uncollected mount")
-check(mounts.source.text:find("Reins of the Amber Drake") and mounts.source.text:find("Not collected"),
-    "its source, and that it is not collected")
-check(rows[3].icon.desaturated == true and rows[1].icon.desaturated == false, "uncollected icons are greyed")
+check(not mounts.action.enabled, "no Mount for an uncollected mount")
+check(mounts.source.text:find("Item:|r Reins of the Amber Drake") and mounts.source.text:find("Not collected"),
+    "with no source in the catalog: the item that teaches it, and that it is not collected")
+check(rows[2].icon.desaturated == true and rows[1].icon.desaturated == false, "uncollected icons are greyed")
 
 -- A creature the client hasn't met: the server is asked for it once, and its answer shows it.
 local function Sent(message)
@@ -171,8 +175,8 @@ local function Sent(message)
     return times
 end
 check(Sent("PREVIEW,102") == 1 and Sent("PREVIEW,101") == 1, "PREVIEW,<creature> for the creatures shown")
-rows[1].scripts.OnClick(rows[1])
-rows[3].scripts.OnClick(rows[3])
+rows[1].scripts.OnClick(rows[1], "LeftButton")
+rows[2].scripts.OnClick(rows[2], "LeftButton")
 check(Sent("PREVIEW,102") == 1, "asked once a session")
 mounts.model.creature = nil
 server("P,102")
@@ -183,15 +187,36 @@ server("P,102")
 check(mounts.model.creature == 102 and mounts.model.retry == 0.3, "P,<creature> sets the picked one again")
 
 list = EmberforgeCollections_Companions("MOUNT", "dr")
-check(Names(list) == "Not collected,Amber Drake", "search narrows the directory")
+check(Names(list) == "Amber Drake", "search narrows the directory")
+list = EmberforgeCollections_Companions("MOUNT", nil, { collected = true, missing = false,
+    sources = { Vendor = true, Quest = true, Drop = true, Other = true } })
+check(Names(list) == "Zebra", "the filter: collected only")
+list = EmberforgeCollections_Companions("MOUNT", nil, { collected = true, missing = true, sources = { Other = true } })
+check(Names(list) == "Amber Drake,Brown Horse", "the filter: by source")
+
+-- Favorites: right-click one of yours; they sort first and the random button prefers them.
+known.MOUNT[2] = { 100, "Brown Horse", 1, "b", false }
+events.scripts.OnEvent(events, "COMPANION_LEARNED")
+check(Names(EmberforgeCollections_Companions("MOUNT")) == "Brown Horse,Zebra,Amber Drake", "a learned mount")
+rows[2].scripts.OnClick(rows[2], "RightButton")
+check(EmberforgeCollectionsDB.favorites.MOUNT[3] == true, "right-click: a favorite, saved for the account")
+check(Names(EmberforgeCollections_Companions("MOUNT")) == "Zebra,Brown Horse,Amber Drake", "favorites first")
+check(rows[1].star:IsShown() and not rows[2].star:IsShown(), "the star on a favorite's icon")
+called = nil
+EmberforgeCollections_SummonRandom("MOUNT")
+check(called and called[2] == 1, "Summon Random Favorite summons a favorite")
+rows[3].scripts.OnClick(rows[3], "RightButton")
+check(EmberforgeCollectionsDB.favorites.MOUNT[2] == nil, "an uncollected mount can't be a favorite")
+rows[1].scripts.OnClick(rows[1], "RightButton")
+check(EmberforgeCollectionsDB.favorites.MOUNT[3] == nil, "right-click again: no longer a favorite")
 
 -- Pets: the same layout.
 list, have, total = EmberforgeCollections_Companions("CRITTER")
-check(Names(list) == "Not collected,Ant,Cat" and have == 0 and total == 2, "pets: none collected, A-Z")
+check(Names(list) == "Ant,Cat" and have == 0 and total == 2, "pets: none collected, A-Z")
 known.CRITTER[1] = { 200, "Cat", 4, "c", true }
 events.scripts.OnEvent(events, "COMPANION_LEARNED")
 list = EmberforgeCollections_Companions("CRITTER")
-check(Names(list) == "Cat,Not collected,Ant", "a learned pet moves up")
+check(Names(list) == "Cat,Ant", "a learned pet moves up")
 
 -- Heirlooms: collected from the server's list; a click on a collected one asks for a copy.
 server("H,42949")
@@ -224,8 +249,9 @@ pages.Appearances:Show()
 pages.Appearances:Refresh()
 check(loaded == "Emberforge_Collections_Looks", "the looks catalog loads when the tab opens")
 local looks, mine = pages.Appearances:Looks()
-check(mine == 2 and looks[1][3]:find("Alpha") and looks[2][3] == "Gamma Hood" and looks[3][3] == "Beta Helm",
+check(mine == 2 and looks[1][3]:find("Alpha") and looks[2][3] == "Gamma Hood~D" and looks[3][3] == "Beta Helm~W",
     "collected looks first, then the rest")
+check(pages.Appearances.status.text == "Page 1 / 1", "the page count")
 local cell1, cell3 = pages.Appearances.cells[1], pages.Appearances.cells[3]
 check(cell1.collected and not cell1.tint:IsShown(), "a collected look has no tint")
 check(not cell3.collected and cell3.tint:IsShown() and cell3.edge:IsShown(), "an uncollected look is tinted blue")
@@ -240,7 +266,16 @@ check(select(4, EmberforgeCollections_Camera("BACK")) == math.pi, "the back slot
 check(not pages.Appearances.cells[4]:IsShown(), "empty cells are hidden")
 cell1.scripts.OnEnter(cell1)
 local text = table.concat(tooltip, "\n")
-check(text:find("Alpha Helm of Fire") and text:find("any of 2 items"), "the tooltip lists the items sharing it")
+check(tooltip[1]:find("Alpha Helm") and tooltip[2] == "Collected" and text:find("Other items using this appearance:")
+    and text:find("Alpha Helm of Fire|r\tVendor") and text:find("Alpha Helm|r\tCollected")
+    and text:find("Press Tab to cycle"), "the tooltip lists the items sharing it, and where each comes from")
+check(bindings.TAB == "EmberforgeCollectionsCycle", "Tab cycles while over a look")
+EmberforgeCollectionsCycle.scripts.OnClick(EmberforgeCollectionsCycle)
+check(cell1.model.tried == "item:501" and tooltip[1]:find("Alpha Helm of Fire"), "Tab: the next item, on the model")
+cell1.scripts.OnLeave(cell1)
+check(bindings.TAB == nil, "and lets Tab go after")
+cell1.scripts.OnClick(cell1)
+check(cell1.glow:IsShown() and not pages.Appearances.cells[2].glow:IsShown(), "a clicked look glows blue")
 check(#pages.Appearances.slotButtons == 2, "a button per slot")
 pages.Appearances.slotButtons[2].scripts.OnClick(pages.Appearances.slotButtons[2])
 check(pages.Appearances.slot == "SWORD1H" and pages.Appearances.cells[1].tint:IsShown(), "another slot")
