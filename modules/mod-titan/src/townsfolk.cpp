@@ -18,6 +18,7 @@
 #include "DatabaseEnv.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
+#include "PathGenerator.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include <mutex>
@@ -55,6 +56,8 @@ namespace Townsfolk
 
     constexpr float TOWN_RANGE = 250.0f;                // spots this close to a villager's spawn are its town's
     constexpr uint32 POINT_SPOT = 1;
+    constexpr std::size_t TRIES = 6;                    // spots tried for a walkable path each time it moves on
+    constexpr float ARRIVED = 1.5f;                     // a path ending this close to a spot reaches it
 
     std::vector<Spot> spots;
     std::mutex takenLock;
@@ -163,12 +166,12 @@ struct npc_titan_townsfolk : public ScriptedAI
         spot = nullptr;
     }
 
-    // A free spot of the town, other kinds weighed up, never the one just left.
-    Townsfolk::Spot const* Choose(uint32 last)
+    // The free spots of the town in the order to try them: drawn by weight (seats most often), never the one just
+    // left.
+    std::vector<Townsfolk::Spot const*> Candidates(uint32 last)
     {
         std::lock_guard<std::mutex> guard(Townsfolk::takenLock);
-        std::vector<std::pair<Townsfolk::Spot const*, uint32>> choices;
-        uint32 total = 0;
+        std::vector<std::pair<Townsfolk::Spot const*, uint32>> pool;
         Position const& home = me->GetHomePosition();
         for (Townsfolk::Spot const& candidate : Townsfolk::spots)
         {
@@ -178,37 +181,60 @@ struct npc_titan_townsfolk : public ScriptedAI
             auto it = Townsfolk::taken.find(candidate.id);
             if (it != Townsfolk::taken.end() && ObjectAccessor::GetCreature(*me, it->second))
                 continue;                               // someone is there (a villager gone since frees it)
-            uint32 weight = Townsfolk::Weight(candidate.kind);
-            choices.emplace_back(&candidate, weight);
-            total += weight;
+            pool.emplace_back(&candidate, Townsfolk::Weight(candidate.kind));
         }
-        if (!total)
-            return nullptr;
-        uint32 roll = urand(1, total);
-        for (auto const& [candidate, weight] : choices)
+        std::vector<Townsfolk::Spot const*> order;
+        while (!pool.empty() && order.size() < Townsfolk::TRIES)
         {
-            if (roll <= weight)
-            {
-                Townsfolk::taken[candidate->id] = me->GetGUID();
-                return candidate;
-            }
-            roll -= weight;
+            uint32 total = 0;
+            for (auto const& entry : pool)
+                total += entry.second;
+            uint32 roll = urand(1, total);
+            auto it = pool.begin();
+            for (; roll > it->second; ++it)
+                roll -= it->second;
+            order.push_back(it->first);
+            pool.erase(it);
         }
-        return nullptr;
+        return order;
+    }
+
+    // Whether the villager can walk there on the navigation mesh, all the way: no straight line through a wall,
+    // the fountain or the ground (an incomplete or shortcut path, or a spot off the mesh, is not taken).
+    bool Reachable(Townsfolk::Spot const& candidate)
+    {
+        PathGenerator path(me);
+        path.CalculatePath(candidate.pos.GetPositionX(), candidate.pos.GetPositionY(),
+            candidate.pos.GetPositionZ(), false);
+        if (path.GetPathType() != PATHFIND_NORMAL)
+            return false;
+        G3D::Vector3 const& end = path.GetActualEndPosition();
+        return candidate.pos.GetExactDist(end.x, end.y, end.z) <= Townsfolk::ARRIVED;
     }
 
     void GoOn()
     {
         uint32 last = spot ? spot->id : 0;
         Leave();
-        spot = Choose(last);
-        if (!spot)
+        for (Townsfolk::Spot const* candidate : Candidates(last))
         {
-            events.ScheduleEvent(EVENT_NEXT, 20s);      // the whole town is busy: try again in a while
+            if (!Reachable(*candidate))
+                continue;
+            {
+                std::lock_guard<std::mutex> guard(Townsfolk::takenLock);
+                auto it = Townsfolk::taken.find(candidate->id);
+                if (it != Townsfolk::taken.end() && ObjectAccessor::GetCreature(*me, it->second))
+                    continue;                           // taken while the path was worked out
+                Townsfolk::taken[candidate->id] = me->GetGUID();
+            }
+            spot = candidate;
+            me->SetWalk(true);
+            // The path just found, not forced through: if it ends early, the villager stops there.
+            me->GetMotionMaster()->MovePoint(Townsfolk::POINT_SPOT, spot->pos, FORCED_MOVEMENT_NONE, 0.0f, true,
+                false);
             return;
         }
-        me->SetWalk(true);
-        me->GetMotionMaster()->MovePoint(Townsfolk::POINT_SPOT, spot->pos);
+        events.ScheduleEvent(EVENT_NEXT, 20s);          // nowhere free it can walk to: try again in a while
     }
 
     void MovementInform(uint32 type, uint32 id) override

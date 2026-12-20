@@ -306,7 +306,9 @@ protocol in the files).
   more Stormwind Guards walk loops (the square, the north road, the west road; `waypoint_data` paths). The same file
   holds the hand placements the audit couldn't judge (Remy, Tharynn, Marshal Dughan's facing, the smithy's guard,
   the wolves moved out of the new houses); spawns set from a `titan_` file are left alone by the audit. Villagers
-  and guards walk with the server's pathfinding: they need the rebuilt mmaps.
+  and guards walk with the server's pathfinding: they need the rebuilt maps, vmaps and mmaps. A villager only goes
+  to a spot a complete path reaches (never a shortcut through a wall, the fountain or the ground) and is never forced
+  the last stretch; with stale mmaps they stay outdoors, or stand still, rather than walk through the inn's walls.
   **Elwynn HD trees (a test, not published):** `client-patch/build_elwynn_trees.py` builds `dist/patch-7.MPQ`
   from the "original models, HD textures" pack (`client-patch/models/elwynn_trees_hd/`): the four canopy oaks are
   converted from glTF by `models/doodad_gltf_to_m2.py` (their own 2048 px atlases, at 1024; original trunk
