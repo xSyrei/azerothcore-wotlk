@@ -1531,6 +1531,7 @@ do
         return list
     end
 
+    local CAPSTONE, ALL = "capstone", "all"
     local function Lines(list)
         local lines = {}
         local function Pairs(members, withClass)
@@ -1539,19 +1540,26 @@ do
                     math.min(#members, first + COLUMNS - 1)) }, withClass = withClass }
             end
         end
+        -- Your capstones first, above everything, in either view.
+        local capstones, rest = {}, {}
+        for _, ability in ipairs(list) do
+            tinsert(data.capstones[ability.id] and capstones or rest, ability)
+        end
+        if #capstones > 0 then
+            lines[#lines + 1] = { header = CAPSTONE, count = #capstones, height = HEADER_LINE }
+            Pairs(capstones, true)
+        end
         if view.sort == "class" then
             local byClassId, order = {}, {}
-            for _, ability in ipairs(list) do
+            for _, ability in ipairs(rest) do
                 if not byClassId[ability.class] then
                     byClassId[ability.class] = {}
                     order[#order + 1] = ability.class
                 end
                 tinsert(byClassId[ability.class], ability)
             end
+            -- A-Z by the class's name: a new roll never moves the classes around.
             table.sort(order, function(a, b)
-                if #byClassId[a] ~= #byClassId[b] then
-                    return #byClassId[a] > #byClassId[b]
-                end
                 return (UI.CLASS_NAMES[a] or "") < (UI.CLASS_NAMES[b] or "")
             end)
             for _, class in ipairs(order) do
@@ -1559,7 +1567,10 @@ do
                 Pairs(byClassId[class])
             end
         else
-            Pairs(list, true)
+            if #capstones > 0 and #rest > 0 then
+                lines[#lines + 1] = { header = ALL, count = #rest, height = HEADER_LINE }
+            end
+            Pairs(rest, true)
         end
         return lines
     end
@@ -1592,8 +1603,20 @@ do
                 local group = groups.Next()
                 group:SetPoint("TOPLEFT", 12, y - 1)
                 group:SetPoint("RIGHT", -16, 0)
-                UI.SetClassPortrait(group.icon, line.header, 0.015)
-                group.label:SetText((UI.CLASS_NAMES[line.header] or "") .. "  |cff9a8a78" .. line.count .. "|r")
+                local name
+                if line.header == CAPSTONE then
+                    group.icon:SetTexture("Interface\\Icons\\Achievement_Level_60")
+                    group.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+                    name = "|cffff8000Capstone|r"
+                elseif line.header == ALL then
+                    group.icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+                    group.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+                    name = "Abilities"
+                else
+                    UI.SetClassPortrait(group.icon, line.header, 0.015)
+                    name = UI.CLASS_NAMES[line.header] or ""
+                end
+                group.label:SetText(name .. "  |cff9a8a78" .. line.count .. "|r")
             else
                 for column, ability in ipairs(line.rows) do
                     local row = rows.Next()

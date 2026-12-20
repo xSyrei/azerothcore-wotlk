@@ -2,6 +2,29 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: Ground spells in macros, and a tidier Classless list
+
+- **Place ground spells from a macro, with no click.** `/cast [@cursor] Blizzard` drops it where your mouse points,
+  `/cast [@player] Death and Decay` (or `@self`) at your feet, and `/cast [@target] Rain of Fire` under your target.
+  Any unit works: `@focus`, `@mouseover`, `@party1`... Out of range or line of sight fails as a click there would;
+  pointing at the sky leaves the targeting circle up to click. Needs the Emberforge Engine 0.40 (Lighting on in the
+  launcher).
+- **Classless: your abilities stay put.** By class, the classes are now listed A-Z by name, so a new roll no longer
+  reshuffles them. Your **Capstone** has its own group at the very top, in both By class and A-Z.
+
+## 2026-12-20: Fel Barrage rebuilt around Chaos Strike and Blade Dance
+
+- **Fel Barrage is now a melee Havoc rune.** It no longer shares Throw Glaive with Returning Glaive. Chaos Strike
+  hangs a Fel Glaive over its target, and Blade Dance's final strike hangs one over every enemy it hits. Each enemy
+  holds up to 4 Glaives.
+- **Cleaves count.** Chaos Cleave and the extra hits of Sweeping Strikes and Blade Flurry that follow a Chaos Strike
+  each hang a Glaive too, so a whole pack builds up at once.
+- Every second, each enemy's Glaives fire a Fel Bolt at it, stronger with more Glaives, and Eye Beam overcharges
+  them. Each enemy keeps its own Glaives and its own timer.
+- All 15 options were rewritten for the new loop. **Your Fel Barrage picks are cleared, so open `/runes` and choose
+  again.**
+- Needs the new client patch.
+
 ## 2026-12-20: Two runes that share a button now work together
 
 - **Void Knight with Thousand Whispers:** Void Lash, in Mind Flay's place, now adds the Whispers of the three Mind

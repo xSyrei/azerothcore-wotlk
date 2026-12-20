@@ -35,6 +35,7 @@
 #include "forward.h"
 #include "known_shaders.h"
 #include "shaders.h"
+#include "macros.h"
 #include "spellmods.h"
 namespace Suite
 {
@@ -74,7 +75,7 @@ namespace Suite
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-#define EMBERFORGE_ENGINE_VERSION "0.39"
+#define EMBERFORGE_ENGINE_VERSION "0.40"
 
 namespace
 {
@@ -3020,6 +3021,10 @@ namespace
 
 #include "spellmods.cpp"
 
+// ---- Macro targets for ground spells (/cast [@cursor] Blizzard) ----
+
+#include "macros.cpp"
+
 // ---- The Emberforge Effect Suite (.ees: the launcher's Suite window) ----
 
 #include "suite.cpp"
@@ -3105,6 +3110,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved)
             spellModsInstalled = true;
             FreshCacheOnNewPatch();
             SpellMods::Install();
+            Macros::Install();
         }
     }
     else if (reason == DLL_PROCESS_DETACH)

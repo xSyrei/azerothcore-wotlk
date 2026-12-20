@@ -4383,8 +4383,8 @@ BATCH2_SPELLS += [
           2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DOT), 'Mask': UNSTABLE_AFFLICTION_FLAGS}}),
     # The Fel Barrage.
     buff(94390, 'Rune of the Fel Barrage', FEL_BARRAGE_ICON,
-         'Throw Glaive leaves a Fel Glaive over its target that drops a fel bolt every second (up to 4 glaives). Eye '
-         'Beam overcharges them: a bolt every 0.25 sec, and their time renewed.',
+         'Chaos Strike and Blade Dance hang Fel Glaives over every enemy they hit (up to 4 over each), each dropping a '
+         'fel bolt every second. Eye Beam overcharges them: a bolt every 0.25 sec, and their time renewed.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94406, 'Fel Glaive', FEL_BARRAGE_ICON, 'A Fel Glaive hangs overhead, raining fel bolts; a stack a glaive.',
             DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
@@ -4467,8 +4467,8 @@ for _spell in BATCH2_SPELLS:
     if _id == 94402:                                # Chaos Gaze: Eye Beam (DH family 14, flag 0x40) 10 sec sooner,
         _spell['effects'] = {1: {**aura(AURA_ADD_FLAT_MODIFIER_, -10000, SPELLMOD_COOLDOWN), 'Mask': 0x40}}
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': 14}    # a modifier, so the client's button agrees
-    if _id == 94406:                                # a stack a glaive (Ricochet Glaives 5)
-        _spell['set'] = {**_spell['set'], 'StackAmount': 5}
+    if _id == 94406:                                # a stack a glaive, 4 over each enemy
+        _spell['set'] = {**_spell['set'], 'StackAmount': 4}
     if _id == 94383:
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
     if _id == 94377:                                # the wisp flies from the enemy to the Hero

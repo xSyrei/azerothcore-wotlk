@@ -1,16 +1,19 @@
 -- The second batch's new runes (runes.cpp): the Soul Harvest (79; Haunt and Shadow Bolt landing; the ticks are the
--- periodic damage hook's), the Fel Barrage (80; Throw Glaive, Eye Beam and its ticks, Fel Barrage, Vengeful Retreat,
--- Fel Rush) and the Spellblade (81; Bind Spell School, the spells that mark Sigil-bound enemies: Sigil of Chains' pull,
--- Frost Nova, Death Grip; its aura reads the Hero's melee hits); every rank.
+-- periodic damage hook's), the Fel Barrage (80; Chaos Strike, Blade Dance's last strike, Chaos Cleave's hit,
+-- Sweeping Strikes' and Blade Flurry's extra attacks, Eye Beam and its ticks) and the Spellblade (81; Bind Spell
+-- School, the spells that mark Sigil-bound enemies: Sigil of Chains' pull, Frost Nova, Death Grip; its aura reads the
+-- Hero's melee hits); every rank.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_soul_harvest', 'spell_titan_rune_fel_barrage',
     'spell_titan_rune_spellblade', 'spell_titan_rune_spellblade_swing');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(90111, 'spell_titan_rune_fel_barrage'),
+(90101, 'spell_titan_rune_fel_barrage'),
+(90108, 'spell_titan_rune_fel_barrage'),
+(90155, 'spell_titan_rune_fel_barrage'),
+(12723, 'spell_titan_rune_fel_barrage'),
+(26654, 'spell_titan_rune_fel_barrage'),
+(22482, 'spell_titan_rune_fel_barrage'),
 (90105, 'spell_titan_rune_fel_barrage'),
 (90106, 'spell_titan_rune_fel_barrage'),
-(90121, 'spell_titan_rune_fel_barrage'),
-(90109, 'spell_titan_rune_fel_barrage'),
-(90103, 'spell_titan_rune_fel_barrage'),
 (90133, 'spell_titan_rune_spellblade'),
 (-122, 'spell_titan_rune_spellblade'),
 (49576, 'spell_titan_rune_spellblade'),

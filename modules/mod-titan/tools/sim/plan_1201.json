@@ -180,11 +180,12 @@
  },
  "Fel Barrage": {
   "role": "damage",
-  "rune_scale": 0.57,
-  "amplify": 2.0,
+  "rune_scale": 0.91,
+  "amplify": 0.76,
   "kit_bonus": 1.0,
   "amplified": [
-   "Throw Glaive"
+   "Blade Dance",
+   "Chaos Strike"
   ],
   "replacements": [],
   "whole_kit": false

@@ -651,6 +651,13 @@ textures, shader constants, viewport, transforms), starting from Direct3D's defa
   (targets, depth, blend and depth states, shader fingerprints, textures, viewport, the first 16 vertex shader
   constants or the fixed-function matrices; the water's pixel constants) to `Emberforge_capture.txt`.
   `Emberforge.log` notes start-up, the engine's resources and the first water draw.
+- **Macro targets for ground spells** (`src/macros.cpp`): `/cast [@cursor] Blizzard`, `/cast [@player] ...` (or
+  `@self`), `/cast [@target] ...` and any other unit (`@focus`, `@mouseover`, `@party1`) place a ground spell at once,
+  with no click. The 3.3.5 client ignores a macro's unit for a ground spell and refuses `cursor` outright, so the
+  engine wraps CastSpellByName (Wow.exe 0x540310, every `/cast` ends there): it casts as without the unit, and if the
+  client then waits for a ground click, it gives it one (Spell_C_HandleTerrainClick, 0x80C340) at the unit's feet or
+  where the mouse points (the world frame's last hover ray, tested against the ground with the game's own line test).
+  Nowhere to put it (the sky, no such unit): the targeting circle stays for a click.
 - **Emberforge FX** (`AddOns/Emberforge_FX`: Interface Options, AddOns, Emberforge FX; or `/effx`): a player's own
   choices over the locked looks: the engine, the water, the atmosphere and the lights on or off, and strengths of
   0-200% (wave height, ripple rings, bloom, haze, the night's darkness, the colour grade, the vignette, contact
