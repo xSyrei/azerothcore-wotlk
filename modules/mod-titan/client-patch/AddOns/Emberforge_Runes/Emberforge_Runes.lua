@@ -509,8 +509,7 @@ local function Medal(parent, size)
         for _, line in ipairs(tuning) do
             EmberforgeRunesTip:AddDoubleLine(line[1], line[2], 0.85, 0.85, 0.85, 1, 1, 1)
         end
-        EmberforgeRunesTip:AddLine("Shares of what the rune's words say. Diagnostics (top left) lists every ability.",
-            0.6, 0.6, 0.6, true)
+        EmberforgeRunesTip:AddLine("Shares of what the rune's words say.", 0.6, 0.6, 0.6, true)
         EmberforgeRunesTip:Show()
     end)
     medal:SetScript("OnLeave", function() EmberforgeRunesTip:Hide() end)
@@ -970,7 +969,7 @@ thumb:SetTexture(1, 1, 1)
 thumb:SetVertexColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.9)
 thumb:SetWidth(6)
 browser.back = Pill(browser, 310, 52, "Back to suggestions", "gold", function()
-    view.mode = "offers"
+    view.mode = state.rune ~= 0 and "build" or "offers"
     Enter()
 end)
 At(browser.back, 250, 846)
@@ -1172,6 +1171,7 @@ search:SetScript("OnTextChanged", function(self)
 end)
 
 local function ShowBrowser()
+    browser.back:SetLabel(state.rune ~= 0 and "Back to your rune" or "Back to suggestions")
     Fill()
     Fade(browser, true)
 end
@@ -1389,166 +1389,14 @@ build.pickedText = Text(build.picked, SANS, 22, CREAM)
 build.pickedText:SetPoint("CENTER", 14, 0)
 build.pickedCheck:SetPoint("RIGHT", build.pickedText, "LEFT", -10, 0)
 
--- Diagnostics: the rune's page on the left (a pill opens it over the build): what the balancing plan does with the
--- rune bound (Plan.lua, as rune_power.cpp applies it): its own effects and their share, every kit ability it
--- amplifies and theirs, the rest of the role's output; what builds it and what spends it (the catalog's).
-local DIAG_X, DIAG_Y, DIAG_W, DIAG_H = 225, 490, 390, 660
-local DIAG_TEXT_WIDTH = DIAG_W - 44
-local DIAG_LARGEST, DIAG_SMALLEST = 19, 13
-build.diag = CreateFrame("Frame", nil, build)
-build.diag:SetFrameLevel(build:GetFrameLevel() + 20)
-At(build.diag, DIAG_X, DIAG_Y, DIAG_W, DIAG_H)
-build.diag:EnableMouse(true)                        -- over the modifiers' first column: clicks stay here
-Box(build.diag, "UiBoxFill", 16, "BACKGROUND"):Color(0.05, 0.04, 0.08, 0.94)
-Box(build.diag, "UiBoxEdge", 16, "BORDER"):Color(GOLD[1], GOLD[2], GOLD[3], 0.55)
-build.diag.title = Text(build.diag, CINZEL, 17, GOLD, "CENTER", DIAG_TEXT_WIDTH)
-build.diag.title:SetPoint("TOP", 0, -20)
-build.diag.title:SetText(Spaced("Diagnostics"))
-build.diag.body = Text(build.diag, SANS, DIAG_LARGEST, MUTED, "LEFT", DIAG_TEXT_WIDTH)
-build.diag.body:SetJustifyV("TOP")
-build.diag.body:SetPoint("TOPLEFT", 22, -56)
-build.diag:Hide()
-
-local function Hex(rgb)
-    return string.format("|cff%02x%02x%02x", rgb[1] * 255, rgb[2] * 255, rgb[3] * 255)
-end
-
-local function Percent(value)
-    return string.format("%d%%", math.floor(value * 100 + 0.5))
-end
-
--- The page's words for a rune: sections of a gold heading (with its share) and their lines.
-local function DiagnosticsText(rune)
-    local key = string.lower(rune.name or ""):gsub("^rune of ", ""):gsub("^the ", "")
-    local plan = EMBERFORGE_RUNE_PLAN and EMBERFORGE_RUNE_PLAN[key]
-    local gold, cream, muted = Hex(GOLDEN), Hex(CREAM), Hex(MUTED)
-    local out = {}
-    local function Heading(label, share)
-        out[#out + 1] = "\n" .. gold .. label .. (share and ("  " .. cream .. share) or "") .. "|r"
-    end
-    local function Lines(items, empty)
-        if #items == 0 then
-            out[#out + 1] = muted .. (empty or "None") .. "|r"
-        end
-        for _, item in ipairs(items) do
-            out[#out + 1] = muted .. "  \226\128\162 " .. item .. "|r"
-        end
-    end
-    if not plan then
-        out[#out + 1] = muted .. "This rune is not tuned yet: it does what its words say.|r"
-        return table.concat(out, "\n")
-    end
-    local roleWord = ({ damage = "Damage", heal = "Healing", tank = "Tank" })[plan.role] or plan.role
-    out[#out + 1] = cream .. roleWord .. " rune|r" .. muted .. ". While it is bound:|r"
-    Heading("Its own effects", Percent(plan.scale))
-    Lines(plan.own or {}, "Its own effects (none named)")
-    if plan.role ~= "tank" then
-        Heading("Amplified abilities", Percent(plan.amplify))
-        Lines(plan.amplified or {}, "None: the rest of your kit takes the bonus below")
-        Heading(plan.role == "heal" and "Your other healing and shields" or "Your other damage", Percent(plan.kit))
-        out[#out + 1] = muted .. (plan.role == "heal"
-            and "Every other heal and absorb of yours."
-            or "Every other ability, spell and attack of yours, on creatures.") .. "|r"
-    else
-        out[#out + 1] = "\n" .. muted .. "A tank rune: only its own effects are tuned.|r"
-    end
-    if rune.builtFrom or rune.spentWith then
-        Heading("How it plays")
-        if rune.builtFrom then
-            out[#out + 1] = muted .. "Built from: " .. cream .. Plain(rune.builtFrom) .. "|r"
-        end
-        if rune.spentWith then
-            out[#out + 1] = muted .. "Spent with: " .. cream .. Plain(rune.spentWith) .. "|r"
-        end
-    end
-    out[#out + 1] = "\n" .. muted .. "Shares of what the rune's words say (100% is as written). Damage counts on " ..
-        "creatures; healing and shields on anyone.|r"
-    return table.concat(out, "\n")
-end
-
--- How it works: the rune's page on the right (a pill opens it over the build): its full words (the catalog's core),
--- and every ability it changes (the catalog's extras), each marked known or not: they are bonuses for a Hero who has
--- them (rolled with Wildcard), nothing the rune needs.
-build.how = CreateFrame("Frame", nil, build)
-build.how:SetFrameLevel(build:GetFrameLevel() + 20)
-At(build.how, W - DIAG_X, DIAG_Y, DIAG_W, DIAG_H)
-build.how:EnableMouse(true)
-Box(build.how, "UiBoxFill", 16, "BACKGROUND"):Color(0.05, 0.04, 0.08, 0.94)
-Box(build.how, "UiBoxEdge", 16, "BORDER"):Color(GOLD[1], GOLD[2], GOLD[3], 0.55)
-build.how.title = Text(build.how, CINZEL, 17, GOLD, "CENTER", DIAG_TEXT_WIDTH)
-build.how.title:SetPoint("TOP", 0, -20)
-build.how.title:SetText(Spaced("How it works"))
-build.how.body = Text(build.how, SANS, DIAG_LARGEST, MUTED, "LEFT", DIAG_TEXT_WIDTH)
-build.how.body:SetJustifyV("TOP")
-build.how.body:SetPoint("TOPLEFT", 22, -56)
-build.how:Hide()
-
--- Whether the Hero knows an ability by name (3.3.5: GetSpellInfo by name finds only spells in the spellbook).
-local function KnowsAbility(name)
-    return GetSpellInfo and GetSpellInfo(name) ~= nil
-end
-
-local function HowText(rune)
-    local gold, cream, muted = Hex(GOLDEN), Hex(CREAM), Hex(MUTED)
-    local out = { cream .. Plain(rune.core or rune.loop or "") .. "|r" }
-    if rune.builtFrom then
-        out[#out + 1] = "\n" .. muted .. "Built from: " .. cream .. Plain(rune.builtFrom) .. "|r"
-    end
-    if rune.spentWith then
-        out[#out + 1] = muted .. "Spent with: " .. cream .. Plain(rune.spentWith) .. "|r"
-    end
-    if rune.extras and #rune.extras > 0 then
-        out[#out + 1] = "\n" .. gold .. "Abilities it changes|r"
-        out[#out + 1] = muted .. "Bonuses if you have them (roll them with Wildcard); the rune works without.|r"
-        for _, extra in ipairs(rune.extras) do
-            local known = KnowsAbility(extra.ability)
-            for _, other in ipairs(extra.also or {}) do
-                known = known or KnowsAbility(other)
-            end
-            local mark = known and "|cff4cd964(you have it)|r" or "|cff8a8580(not known)|r"
-            out[#out + 1] = "\n" .. cream .. extra.ability .. "|r " .. mark .. "\n" .. muted .. extra.text .. "|r"
-        end
-    end
-    return table.concat(out, "\n")
-end
-
-local function FillHow(rune)
-    build.how.body:SetText(HowText(rune))
-    local size = DIAG_LARGEST
-    build.how.body:SetFont(SANS, size)
-    while size > DIAG_SMALLEST and (build.how.body:GetStringHeight() or 0) > DIAG_H - 76 do
-        size = size - 1
-        build.how.body:SetFont(SANS, size)
-    end
-end
-
-build.howPill = Pill(build, 200, 44, "How it works", "gold", function()
-    view.how = not view.how
-    ShowBuild()
+-- View all runes: the whole list (the browser) from a bound rune's build, to read the others; Back returns here.
+build.allPill = Pill(build, 220, 44, "View all runes", "gold", function()
+    view.mode = "browse"
+    Enter()
 end)
-At(build.howPill, W - 140, 112)
-build.howPill.tip = function(self)
-    Tip(self, "How it works", { { "The rune's full words, and every ability it changes." } })
-end
-
--- Its words at the largest size that fits the page (down to DIAG_SMALLEST).
-local function FillDiagnostics(rune)
-    build.diag.body:SetText(DiagnosticsText(rune))
-    local size = DIAG_LARGEST
-    build.diag.body:SetFont(SANS, size)
-    while size > DIAG_SMALLEST and (build.diag.body:GetStringHeight() or 0) > DIAG_H - 76 do
-        size = size - 1
-        build.diag.body:SetFont(SANS, size)
-    end
-end
-
-build.diagPill = Pill(build, 200, 44, "Diagnostics", "gold", function()
-    view.diagnostics = not view.diagnostics
-    ShowBuild()
-end)
-At(build.diagPill, 140, 112)                    -- under Rune I and Rune II (52), left with them
-build.diagPill.tip = function(self)
-    Tip(self, "Diagnostics", { { "Every ability this rune reaches, and how much the tuning changes each." } })
+At(build.allPill, 150, 112)                     -- under Rune I and Rune II (52), left with them
+build.allPill.tip = function(self)
+    Tip(self, "View all runes", { { "Every Legendary Rune, to read and preview; yours stays bound." } })
 end
 
 -- The rune the build shows: the one previewed, else the bound one.
@@ -1732,22 +1580,10 @@ ShowBuild = function()
     build.subtitle:SetText(Plain((art.runes[runeId] or {}).core or rune.loop or ""))
     PlaceBuild(PerSlot(rune), FitSubtitle())
     build.medal:SetRune(rune)
-    if view.diagnostics then
-        FillDiagnostics(rune)
-        build.diag:Show()
-        build.diagPill:SetLabel("Hide diagnostics")
+    if view.preview then
+        build.allPill:Hide()
     else
-        build.diag:Hide()
-        build.diagPill:SetLabel("Diagnostics")
-    end
-    if view.how then
-        FillHow(rune)
-        build.how:Show()
-        build.howPill:SetLabel("Hide details")
-    else
-        build.how:Hide()
-        build.howPill:SetLabel(rune.extras and #rune.extras > 0 and ("How it works (" .. #rune.extras .. ")")
-            or "How it works")
+        build.allPill:Show()
     end
     DrawNodes(runeId)
     if view.active then
@@ -1955,12 +1791,7 @@ function Refresh()
     if view.mode == "preview" then
         ShowBuild()
     elseif view.mode == "browse" then
-        if state.rune ~= 0 then
-            view.mode = "build"
-            Enter()
-        else
-            Fill()
-        end
+        ShowBrowser()
     elseif view.mode == "build" then
         if state.rune == 0 then
             view.mode = nil

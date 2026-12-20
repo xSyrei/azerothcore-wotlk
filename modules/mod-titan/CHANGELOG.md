@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: See every rune, even with yours bound
+
+- **View all runes** (top left of your rune's page) opens the full rune list, so you can read and preview any rune
+  while yours stays bound. **Back to your rune** returns to your build.
+- The rune page's **Diagnostics** and **How it works** buttons are gone.
+
 ## 2026-12-20: Ground spells in macros, and a tidier Classless list
 
 - **Place ground spells from a macro, with no click.** `/cast [@cursor] Blizzard` drops it where your mouse points,

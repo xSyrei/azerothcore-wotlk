@@ -446,42 +446,22 @@ check(lastSent() == "PICK,21,0,1", "accepting sends PICK,21 for the first rune")
 server("N,21,1,3,686+29722")
 server("S,10,10,1,21,0,0,0,21,0")
 check(view.mode == "build" and build.target == 1 and view.active == 1, "bound: its build, the first slot to choose")
-check(not build.diag.shown and build.diagPill.label.text == "Diagnostics", "Diagnostics starts closed")
-build.diagPill:Click()
-check((build.diag.body.text or ""):find("not tuned yet", 1, true), "a rune the plan leaves out: as its words say")
-build.diagPill:Click()
-local felPlan = { role = "damage", scale = 0.8, amplify = 1.3, kit = 1.1, amplified = { "Chaos Bolt", "Shadow Bolt" },
-    own = { "Chaos Bolt Volley", "Fel Command" } }
-EMBERFORGE_RUNE_PLAN["fel commandment"] = felPlan
-build.diagPill:Click()
-local page = build.diag.body.text or ""
-check(build.diag.shown and build.diagPill.label.text == "Hide diagnostics" and page:find("Damage rune", 1, true)
-    and page:find("Amplified abilities", 1, true) and page:find(felPlan.amplified[1], 1, true)
-    and page:find(felPlan.amplified[2], 1, true) and page:find(felPlan.own[1], 1, true) and page:find("130%", 1, true)
-    and page:find("Built from", 1, true),
-    "Diagnostics: the rune's role, its own effects, every amplified ability and how it plays")
-check(build.diag.body.fontSize >= 13 and build.diag.body.fontSize <= 19, "its words sized to fit the page")
-build.diagPill:Click()
-check(not build.diag.shown and build.diagPill.label.text == "Diagnostics", "and it closes again")
-EMBERFORGE_RUNE_PLAN["fel commandment"] = nil
--- How it works: the rune's full words and the abilities it changes, each known or not.
-check(not build.how.shown and build.howPill.label.text == "How it works", "How it works starts closed")
-local fel
-for _, rune in ipairs(EmberforgeRunesCatalog) do
-    if rune.id == 21 then
-        fel = rune
-    end
-end
-fel.extras = { { ability = "Shadow Bolt", text = "Bolts burn." }, { ability = "Mirror Image", text = "Images." } }
-build.howPill:Click()
-local how = build.how.body.text or ""
-check(build.how.shown and build.howPill.label.text == "Hide details" and how:find("Abilities it changes", 1, true)
-    and how:find("Shadow Bolt|r |cff4cd964(you have it)", 1, true)
-    and how:find("Mirror Image|r |cff8a8580(not known)", 1, true) and how:find("Bolts burn.", 1, true),
-    "How it works: every ability the rune changes, known or not")
-build.howPill:Click()
-check(not build.how.shown and build.howPill.label.text == "How it works (2)", "and it closes, counting them")
-fel.extras = nil
+check(build.diag == nil and build.how == nil and build.diagPill == nil and build.howPill == nil,
+    "no Diagnostics page and no How it works button")
+-- View all runes: the whole list from the bound build, the rune kept; Back returns to it.
+check(build.allPill.shown and build.allPill.label.text == "View all runes", "a bound build offers View all runes")
+build.allPill:Click()
+check(view.mode == "browse" and debug.browser.back.label.text == "Back to your rune" and rows[1].rune,
+    "View all runes: the list, with a way back to your rune")
+server("S,10,10,1,21,0,0,0,21,0")
+check(view.mode == "browse", "a state update leaves the list open")
+rows[1]:Click()
+check(view.preview and not build.allPill.shown and not build.right.enabled,
+    "another rune previewed: no View all runes, and it can't be chosen over yours")
+build.left:Click()
+check(view.mode == "browse", "Back to all runes returns to the list")
+debug.browser.back:Click()
+check(view.mode == "build" and view.active == 1, "Back to your rune: the build, as it was")
 local options = build.options
 check(options[1].name.text == "Infernal Pact" and options[1].text.text:find("twice as often")
     and options[1].ability.text == "Y O U R  D E M O N", "the modifiers in the mockup's words")
