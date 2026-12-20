@@ -484,6 +484,21 @@ what the Hero knows, their role, level or weapon changes. Not covered: a slotted
 the roll), the level 60 capstone roll, and rerolls (the ability being rerolled away counts as gone). "Hide odds" at
 the window's top left hides it (kept per character).
 
+## Collections catalogs (`build_collections.py`)
+
+The Collections window's catalogs (see the module README's Collections): every mount (a Mounted aura spell taught by
+an item, plus ours in `CUSTOM_SOURCES`), companion pet (a minipet summon taught by an item), heirloom (Quality 7) and
+transmog appearance (armor and weapons mod-transmog accepts, Uncommon and up, not Legendary; one entry per slot and
+display). It reads the DBCs out of `dist/patch-enUS-4.MPQ` (our custom mounts and items; `mpq_fetch.py`'s reader on
+a local file), falling back to the original DBCs for the rest, and `item_template` from the base dump and the
+module's db-world SQL. Run it after `build_patch.py` when mounts, pets or gear change:
+
+    python3 build_collections.py [original dbc dir]
+
+It writes `AddOns/Emberforge_Collections/Data.lua` and the load-on-demand
+`AddOns/Emberforge_Collections_Looks/DataLooks.lua`. Names and icons the client knows itself (`GetSpellInfo`,
+`GetItemIcon`) are not written out.
+
 ## Notes
 - The base class is Paladin (ID 2). To change it, update `HERO_CLASS` in the script, `@HERO` in
   `hero_class.sql` and the class mask in `worldserver.conf` together.

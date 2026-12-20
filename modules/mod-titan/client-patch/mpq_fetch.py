@@ -81,12 +81,12 @@ class RemoteMPQ:
         if not flags & 0x200:
             return raw
         ns = (size + s.sector - 1) // s.sector
-        offs = struct.unpack_from(f'<{ns + 1}I', raw); out = b''
+        offs = struct.unpack_from(f'<{ns + 1}I', raw); out = []
         for k in range(ns):
             sec = raw[offs[k]:offs[k + 1]]
             want = min(s.sector, size - k * s.sector)
-            out += sec if len(sec) == want else s.unpack(sec)
-        return out
+            out.append(sec if len(sec) == want else s.unpack(sec))
+        return b''.join(out)
 
 
 if __name__ == '__main__':

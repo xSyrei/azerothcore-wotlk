@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: Emberforge Collections (Appearances)
+## Notes: Every transmog appearance in the game, for the Collections window's Appearances tab. Loaded when the tab opens.
+## Author: Project Emberforge
+## LoadOnDemand: 1
+## Dependencies: Emberforge_Collections
+DataLooks.lua

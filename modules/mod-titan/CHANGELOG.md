@@ -2,6 +2,20 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-20: Collections
+
+- **A Collections window** (`/collections`, or set a key under Key Bindings, Project Emberforge) with four tabs:
+  Mounts, Pets, Heirlooms and Appearances.
+- **Mounts and Pets:** yours at the top, then every other one in the game, each alphabetical, with a search box. Pick
+  one to see it, where it comes from, and summon it if it's yours.
+- **Companion pets are now account-wide**, like mounts: one any of your characters learns, all of them know.
+- **Heirlooms are now collected for your account.** Own one once (bought from the Keeper, in your bags or bank, or
+  worn) and you can create a copy on any character from the Heirlooms tab, as many as you like: left-click it and it
+  goes on if that slot is empty, otherwise into your bags.
+- **Appearances:** every transmog look in the game by slot, shown on your own character. The ones you have come first;
+  the rest are tinted blue. Items that look the same are one entry: hover it to see them all. You still change your
+  looks at the Transmogrifier.
+
 ## 2026-12-20: The Keeper's goods, and your Emberforge currencies
 
 - **The Keeper of the Ember now greets you with a choice.** *Tell me about Prestiging* opens the Prestige window as

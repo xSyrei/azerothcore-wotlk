@@ -1,0 +1,226 @@
+-- Offline test for Emberforge_Collections: loads the addon against a mocked WoW 3.3.5 API (a small catalog in place
+-- of the generated one) and plays the window the way the server drives it (see src/collections.cpp).
+-- Run: lua5.1 collections_test.lua
+local DIR = (arg and arg[1]) or "../Emberforge_Collections/"
+local failures = 0
+local function check(ok, what)
+    print((ok and "ok    " or "FAIL  ") .. what)
+    if not ok then
+        failures = failures + 1
+    end
+end
+
+-- Mock widgets: any capitalized method is a no-op unless defined below; state the test reads is recorded.
+local Widget = {}
+Widget.__index = function(self, key)
+    local method = rawget(Widget, key)
+    if method then
+        return method
+    end
+    if type(key) == "string" and key:match("^[A-Z]") then
+        return function() end
+    end
+end
+local function NewWidget(name, kind)
+    local widget = setmetatable({ shown = true, scripts = {}, text = "", name = name, kind = kind }, Widget)
+    if name then
+        _G[name] = widget
+    end
+    return widget
+end
+function Widget:GetName() return self.name end
+function Widget:GetFrameLevel() return 1 end
+function Widget:CreateTexture() return NewWidget(nil, "Texture") end
+function Widget:CreateFontString() return NewWidget(nil, "FontString") end
+function Widget:SetScript(event, handler) self.scripts[event] = handler end
+function Widget:Show()
+    local wasShown = self.shown
+    self.shown = true
+    if not wasShown and self.scripts.OnShow then
+        self.scripts.OnShow(self)
+    end
+end
+function Widget:Hide() self.shown = false end
+function Widget:IsShown() return self.shown end
+function Widget:SetText(text) self.text = text end
+function Widget:GetText() return self.text end
+function Widget:SetTexture(texture) self.texture = texture end
+function Widget:SetDesaturated(on) self.desaturated = on end
+function Widget:SetTextColor(r, g, b) self.color = { r, g, b } end
+function Widget:SetCreature(id) self.creature = id end
+function Widget:TryOn(link) self.tried = link end
+function Widget:SetFacing(facing) self.facing = facing end
+
+UIParent = NewWidget("UIParent")
+local created = {}
+function CreateFrame(kind, name)
+    local widget = NewWidget(name, kind)
+    created[#created + 1] = widget
+    return widget
+end
+UISpecialFrames, SlashCmdList = {}, {}
+GameTooltip = NewWidget("GameTooltip")
+local tooltip = {}
+function GameTooltip:AddLine(text) tooltip[#tooltip + 1] = text end
+function GameTooltip:SetOwner() tooltip = {} end
+local sent = {}
+function SendAddonMessage(prefix, message) sent[#sent + 1] = { prefix, message } end
+function UnitName() return "Tester" end
+function GetCursorPosition() return 0, 0 end
+function GetItemIcon(id) return "Icon" .. id end
+local spells = { [1] = "Brown Horse", [2] = "Amber Drake", [3] = "Zebra", [4] = "Cat", [5] = "Ant" }
+function GetSpellInfo(id) return spells[id], nil, "Spell" .. id end
+tinsert = table.insert
+
+-- The game's companion list: the mounts and pets the character knows.
+local known = { MOUNT = { { 101, "Zebra", 3, "z", false } }, CRITTER = {} }
+function GetNumCompanions(kind) return #known[kind] end
+function GetCompanionInfo(kind, index) return unpack(known[kind][index]) end
+local called
+function CallCompanion(kind, index) called = { kind, index } end
+function DismissCompanion(kind) called = { kind, "dismiss" } end
+
+-- The catalogs (the generated Data.lua's shape), the looks loaded on demand.
+EmberforgeCollectionsData = {
+    mounts = { { 1, 100, "Brown Horse Bridle" }, { 2, 102, "Reins of the Amber Drake" }, { 3, 101, "Zebra Reins" } },
+    pets = { { 4, 200, "Cat Carrier" }, { 5, 201, "Ant Jar" } },
+    heirloomGroups = { "Head", "Shoulder" },
+    heirlooms = { { 42949, 2, "Polished Spaulders of Valor" }, { 42950, 2, "Champion Herod's Shoulder" },
+        { 61931, 1, "Tolvir Hero's Headguard" } },
+}
+local loaded
+function LoadAddOn(name)
+    loaded = name
+    EmberforgeCollectionsData.slots = { { "HEAD", "Head" }, { "SWORD1H", "One-Handed Swords" } }
+    EmberforgeCollectionsData.looks = {
+        HEAD = { { 10, 4, "Alpha Helm|Alpha Helm of Fire", 500, 501 }, { 11, 3, "Beta Helm", 502 },
+            { 12, 2, "Gamma Hood", 503 } },
+        SWORD1H = { { 20, 4, "Blade", 600 } },
+    }
+end
+
+-- CHROME=1: with the Darkmoon window's chrome loaded first (a stand-in that counts its calls).
+local chromeCalls = 0
+if os.getenv("CHROME") then
+    EmberforgeChrome = {
+        Dress = function() chromeCalls = chromeCalls + 1 end,
+        Slice9 = function(target, file) target.chromeFile = file end,
+    }
+end
+dofile(DIR .. "Emberforge_Collections.lua")
+if os.getenv("CHROME") then
+    check(chromeCalls == 1, "the window wears the Darkmoon chrome")
+end
+local frame = EmberforgeCollections
+local pages = EmberforgeCollections_Pages
+local events
+for _, widget in ipairs(created) do
+    if widget.scripts.OnEvent then
+        events = widget
+    end
+end
+local function server(message)
+    events.scripts.OnEvent(events, "CHAT_MSG_ADDON", "EFCO", message, "WHISPER", "Tester")
+end
+local function Names(list)
+    local names = {}
+    for _, item in ipairs(list) do
+        names[#names + 1] = item.name
+    end
+    return table.concat(names, ",")
+end
+
+check(not frame:IsShown(), "the window starts hidden")
+SlashCmdList.EMBERFORGECOLLECTIONS()
+check(frame:IsShown(), "/collections opens it")
+check(sent[1] and sent[1][1] == "EFCO" and sent[1][2] == "HELLO", "opening says HELLO to the server")
+check(pages.Mounts:IsShown() and not pages.Pets:IsShown(), "Mounts is the first tab")
+if os.getenv("CHROME") then
+    check(pages.Mounts.action.chromeFile == "Button", "its buttons are the chrome's")
+end
+
+-- Mounts: yours first, then a divider, then every other, each alphabetical.
+local list, have, total = EmberforgeCollections_Companions("MOUNT")
+check(Names(list) == "Zebra,Not collected,Amber Drake,Brown Horse", "collected first, then the rest A-Z")
+check(have == 1 and total == 3, "1 of 3 mounts")
+check(list[1].source == "Zebra Reins", "a collected mount keeps its source from the catalog")
+local mounts = pages.Mounts
+check(mounts.picked and mounts.picked.name == "Zebra", "the first mount is picked")
+check(mounts.model.creature == 101, "its creature is on the model")
+check(mounts.action:IsShown() and mounts.action.label.text == "Summon", "Summon for a collected mount")
+mounts.action.scripts.OnClick(mounts.action)
+check(called and called[1] == "MOUNT" and called[2] == 1, "Summon calls the companion")
+local rows = mounts.list.rows
+check(rows[2].text.text:find("Not collected") ~= nil, "the divider row")
+rows[3].scripts.OnClick(rows[3])
+check(mounts.picked.name == "Amber Drake" and mounts.model.creature == 102, "picking an uncollected mount shows it")
+check(not mounts.action:IsShown(), "no Summon for an uncollected mount")
+check(mounts.source.text:find("Reins of the Amber Drake") and mounts.source.text:find("Not collected"),
+    "its source, and that it is not collected")
+check(rows[3].icon.desaturated == true and rows[1].icon.desaturated == false, "uncollected icons are greyed")
+
+list = EmberforgeCollections_Companions("MOUNT", "dr")
+check(Names(list) == "Not collected,Amber Drake", "search narrows the directory")
+
+-- Pets: the same layout.
+list, have, total = EmberforgeCollections_Companions("CRITTER")
+check(Names(list) == "Not collected,Ant,Cat" and have == 0 and total == 2, "pets: none collected, A-Z")
+known.CRITTER[1] = { 200, "Cat", 4, "c", true }
+events.scripts.OnEvent(events, "COMPANION_LEARNED")
+list = EmberforgeCollections_Companions("CRITTER")
+check(Names(list) == "Cat,Not collected,Ant", "a learned pet moves up")
+
+-- Heirlooms: collected from the server's list; a click on a collected one asks for a copy.
+server("H,42949")
+server("A,500,503")
+server("E")
+local collected = EmberforgeCollections_Collected()
+check(collected.heirlooms[42949] and collected.appearances[503], "the server's lists are read")
+pages.Mounts:Hide()
+pages.Heirlooms:Show()
+pages.Heirlooms:Refresh()
+local cells = pages.Heirlooms.cells
+local byEntry = {}
+for _, cell in ipairs(cells) do
+    byEntry[cell.entry] = cell
+end
+check(byEntry[42949] and byEntry[42949].icon.desaturated == false, "a collected heirloom in full color")
+check(byEntry[42950] and byEntry[42950].icon.desaturated == true, "an uncollected one greyed out")
+check(byEntry[61931] ~= nil, "every group is laid out")
+local before = #sent
+byEntry[42950].scripts.OnClick(byEntry[42950])
+check(#sent == before, "an uncollected heirloom can't be made")
+byEntry[42949].scripts.OnClick(byEntry[42949])
+check(sent[#sent][2] == "MAKE,42949", "a collected one: MAKE,<item>")
+byEntry[42949].scripts.OnEnter(byEntry[42949])
+check(tooltip[#tooltip] == "Left-click to create one.", "its tooltip says how")
+
+-- Appearances: loaded on demand; collected first, the rest tinted blue; a look lists its items.
+pages.Heirlooms:Hide()
+pages.Appearances:Show()
+pages.Appearances:Refresh()
+check(loaded == "Emberforge_Collections_Looks", "the looks catalog loads when the tab opens")
+local looks, mine = pages.Appearances:Looks()
+check(mine == 2 and looks[1][3]:find("Alpha") and looks[2][3] == "Gamma Hood" and looks[3][3] == "Beta Helm",
+    "collected looks first, then the rest")
+local cell1, cell3 = pages.Appearances.cells[1], pages.Appearances.cells[3]
+check(cell1.collected and not cell1.tint:IsShown(), "a collected look has no tint")
+check(not cell3.collected and cell3.tint:IsShown() and cell3.edge:IsShown(), "an uncollected look is tinted blue")
+check(cell1.model.tried == "item:500", "the look is tried on the character")
+check(not pages.Appearances.cells[4]:IsShown(), "empty cells are hidden")
+cell1.scripts.OnEnter(cell1)
+local text = table.concat(tooltip, "\n")
+check(text:find("Alpha Helm of Fire") and text:find("any of 2 items"), "the tooltip lists the items sharing it")
+check(#pages.Appearances.slotButtons == 2, "a button per slot")
+pages.Appearances.slotButtons[2].scripts.OnClick(pages.Appearances.slotButtons[2])
+check(pages.Appearances.slot == "SWORD1H" and pages.Appearances.cells[1].tint:IsShown(), "another slot")
+
+-- A new list replaces the old one only once it is whole.
+server("H,42950")
+check(EmberforgeCollections_Collected().heirlooms[42949], "the old list stands until E")
+server("E")
+check(EmberforgeCollections_Collected().heirlooms[42950] and not EmberforgeCollections_Collected().heirlooms[42949],
+    "then the new one")
+
+print(failures == 0 and "all passed" or (failures .. " failed"))
+os.exit(failures == 0 and 0 or 1)

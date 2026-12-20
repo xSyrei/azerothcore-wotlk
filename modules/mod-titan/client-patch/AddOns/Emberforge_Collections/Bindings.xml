@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="EMBERFORGE_COLLECTIONS_TOGGLE" header="EMBERFORGE">
+        EmberforgeCollections_Toggle()
+    </Binding>
+</Bindings>

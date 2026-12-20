@@ -16,6 +16,7 @@
  */
 
 #include "Chat.h"
+#include "DBCStores.h"
 #include "CommandScript.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
@@ -33,12 +34,13 @@
 
 using namespace Acore::ChatCommands;
 
-// Account-wide mounts and the founders' gift (db-auth titan_account_mounts.sql).
+// Account-wide mounts and companion pets, and the founders' gift (db-auth titan_account_mounts.sql).
 //
 // - A mount any character learns (a learned spell with a Mounted aura: reins, class mounts, vendor and drop mounts)
-//   is kept on the account (`titan_account_mounts`), and every character of the account knows the account's mounts
-//   from its next login. At login a character's own mounts are added first, so collections made before this merge.
-//   Riding still decides what a character can ride.
+//   or a companion pet (a spell summoning a minipet) is kept on the account (`titan_account_mounts`), and every
+//   character of the account knows the account's mounts and pets from its next login. At login a character's own are
+//   added first, so collections made before this merge. Riding still decides what a character can ride. The
+//   Collections window (src/collections.cpp) lists them.
 // - The founders' gift: every account created before release gets Reins of the Swift Phantom Stalker in the mailbox
 //   of the first of its characters to log in (once an account, `titan_founder_gifts`). An account that already knows
 //   the Stalker is marked as given without a mail. Release is the moment a GM runs `.founders close`
@@ -55,6 +57,26 @@ namespace AccountMounts
     {
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
         return info && !info->IsPassive() && info->HasAura(SPELL_AURA_MOUNTED);
+    }
+
+    // A companion pet: a spell summoning a minipet (SummonProperties type 5).
+    bool IsCompanion(uint32 spellId)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        if (!info)
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_SUMMON)
+                if (SummonPropertiesEntry const* props = sSummonPropertiesStore.LookupEntry(effect.MiscValueB))
+                    if (props->Type == SUMMON_TYPE_MINIPET)
+                        return true;
+        return false;
+    }
+
+    // What the account keeps: mounts and companion pets.
+    bool IsKept(uint32 spellId)
+    {
+        return IsMount(spellId) || IsCompanion(spellId);
     }
 
     void Keep(uint32 accountId, std::string const& values)
@@ -113,7 +135,7 @@ namespace AccountMounts
         uint32 accountId = player->GetSession()->GetAccountId();
         std::string values;
         for (auto const& [spellId, spell] : player->GetSpellMap())
-            if (spell->State != PLAYERSPELL_REMOVED && IsMount(spellId))
+            if (spell->State != PLAYERSPELL_REMOVED && IsKept(spellId))
                 values += Acore::StringFormat("{}({}, {})", values.empty() ? "" : ", ", accountId, spellId);
         Keep(accountId, values);
 
@@ -134,7 +156,7 @@ namespace AccountMounts
                 {
                     uint32 spellId = result->Fetch()[0].Get<uint32>();
                     known = known || spellId == SPELL_PHANTOM_STALKER;
-                    if (player->HasSpell(spellId) || !IsMount(spellId))
+                    if (player->HasSpell(spellId) || !IsKept(spellId))
                         continue;
                     player->learnSpell(spellId);
                     taught += player->HasSpell(spellId) ? 1 : 0;
@@ -143,7 +165,7 @@ namespace AccountMounts
             }
             if (taught)
                 ChatHandler(player->GetSession()).PSendSysMessage("{} {} from your other characters joined your "
-                    "collection.", taught, taught == 1 ? "mount" : "mounts");
+                    "collection.", taught, taught == 1 ? "mount or pet" : "mounts and pets");
             Gift(player, accountId, known);
         }));
     }
@@ -164,7 +186,7 @@ public:
 
     void OnPlayerLearnSpell(Player* player, uint32 spellId) override
     {
-        if (AccountMounts::teaching || !AccountMounts::IsMount(spellId))
+        if (AccountMounts::teaching || !AccountMounts::IsKept(spellId))
             return;
         uint32 accountId = player->GetSession()->GetAccountId();
         AccountMounts::Keep(accountId, Acore::StringFormat("({}, {})", accountId, spellId));
