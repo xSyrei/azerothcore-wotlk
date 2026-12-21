@@ -1001,7 +1001,7 @@ UPDATE `waypoint_data` SET `position_z` = 58.08 WHERE `id` = 80500 AND `point` =
 UPDATE `waypoint_data` SET `position_z` = 57.69 WHERE `id` = 80500 AND `point` = 23;
     -- waypoint_data 80500 point 23: ground +1.3
 UPDATE `waypoint_data` SET `position_x` = -9434.98, `position_y` = 70.64, `position_z` = 57.78 WHERE `id` = 80500 AND `point` = 24;
-    -- waypoint_data 80500 point 24: out of the new stormwindfountain01.m2, 3 yd
+    -- waypoint_data 80500 point 24: out of the new duskwoodbench.m2, 3 yd
 UPDATE `waypoint_data` SET `position_z` = 57.99 WHERE `id` = 80501 AND `point` = 28;
     -- waypoint_data 80501 point 28: ground +0.8
 UPDATE `waypoint_data` SET `position_z` = 58.08 WHERE `id` = 80501 AND `point` = 29;
