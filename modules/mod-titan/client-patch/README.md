@@ -615,7 +615,13 @@ two lights come from `hd/make_atmosphere.py` (patch-enUS-8): Elwynn's sky over t
 the hollow. The server's side is `titan_seething_grotto.sql` (map_dbc, areatable_dbc, `.tele SeethingGrotto`), plus
 maps, vmaps and mmaps extracted for map 725 from a client with the patch. Noggit opens the map once the client has
 the Map.dbc row. Hand edits made there replace this script's output: keep them in `maps/` and stop running the
-script, as was done with the Northshire tile. Not done: a minimap (md5translate), so the minimap is blank there.
+script, as was done with the Northshire tile.
+
+The minimap: render the edited tiles in Noggit (its minimap renderer), and put the images in
+`minimap/<World>/mapX_Y.png` or `.blp` (e.g. `minimap/Azeroth/map31_49.blp`; files Noggit saved under their md5
+names are taken as they are). `build_patch.py` puts each into patch-6 at the name the client's
+`textures\Minimap\md5translate.trs` gives that tile (read once from the CDN, cached in `.cache`), replacing
+Blizzard's picture of the old ground; 256 x 256, a PNG is converted.
 
 ### Tiles saved in Noggit: run `restore_unique_ids.py`
 

@@ -163,6 +163,24 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'AreaTable.dbc', 'SpellCategory.dbc', 'ItemExtendedCost.dbc', 'CurrencyTypes.dbc']
 
 
+def minimap_names():
+    """{'azeroth\\map31_49.blp': '<md5>.blp'} from the client's md5translate.trs (cached in .cache)."""
+    cache = HERE / '.cache' / 'md5translate.trs'
+    if not cache.exists():
+        import build_seething_grotto as grotto
+        from mpq_fetch import RemoteMPQ
+        data = next(d for d in (RemoteMPQ(a).read('textures\\Minimap\\md5translate.trs') for a in grotto.ARCHIVES)
+                    if d)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(data)
+    names = {}
+    for line in cache.read_bytes().decode('latin1').splitlines():
+        if '\t' in line and not line.startswith('dir:'):
+            plain, md5 = line.split('\t', 1)
+            names[plain.strip().lower()] = md5.strip()
+    return names
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -262,6 +280,26 @@ def main():
         # WDT, WDL), at their client paths.
         for tile in sorted(f for f in (HERE / 'maps').rglob('*') if f.suffix.lower() in ('.adt', '.wdt', '.wdl')):
             models.append(('\\'.join(tile.relative_to(HERE / 'maps').parts), tile.read_bytes()))
+
+        # Minimap tiles for the edited map tiles (minimap/<World>/mapX_Y.png or .blp, rendered in Noggit): the client
+        # finds a tile through textures\\Minimap\\md5translate.trs (Azeroth\\map31_49.blp -> <md5>.blp), so each goes in
+        # at the name the client's own list gives it, replacing Blizzard's picture of the old ground.
+        tiles = sorted(f for f in (HERE / 'minimap').rglob('map*_*.*') if f.suffix.lower() in ('.png', '.blp'))
+        for tile in sorted((HERE / 'minimap').rglob('*.blp')):      # already saved at the hashed name
+            if len(tile.stem) == 32 and all(c in '0123456789abcdef' for c in tile.stem.lower()):
+                models.append((f'textures\\Minimap\\{tile.stem.lower()}.blp', tile.read_bytes()))
+        if tiles:
+            hashed = minimap_names()
+            for tile in tiles:
+                key = f'{tile.parent.name}\\{tile.stem}.blp'.lower()
+                if key not in hashed:
+                    raise SystemExit(f'{tile}: no {key} in the client\'s md5translate.trs')
+                if tile.suffix.lower() == '.blp':
+                    data = tile.read_bytes()
+                else:
+                    with Image.open(tile) as image:
+                        data = blp.encode_dxt(blp.resize_straight(image.convert('RGBA'), (256, 256)))
+                models.append((f'textures\\Minimap\\{hashed[key]}', data))
 
         # Our NPCs' baked skins (bake_npc.py)
         for png in sorted((HERE / 'textures' / 'BakedNpcTextures').glob('*.png')):
