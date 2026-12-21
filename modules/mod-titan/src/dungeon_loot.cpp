@@ -19,6 +19,7 @@
 #include "firepit.h"
 #include "scaled_gear.h"
 #include "DBCStores.h"
+#include "DatabaseEnv.h"
 #include "Item.h"
 #include "ItemEnchantmentMgr.h"
 #include "Log.h"
@@ -289,9 +290,9 @@ namespace
         return stats;
     }
 
-    // The item's steady on-equip spells made the stats they give (on its free stat slots; a stat it has already
-    // grows), so they scale as its stats do. A spell that does anything else, or with no room left, stays.
-    void EquipStats(ItemTemplate& item)
+    // The item's steady on-equip spells made the stats they give, times ratio (on its free stat slots; a stat it has
+    // already grows), so they scale as its stats do. A spell that does anything else, or with no room left, stays.
+    void EquipStats(ItemTemplate& item, float ratio = 1.0f)
     {
         for (_Spell& spell : item.Spells)
         {
@@ -308,10 +309,11 @@ namespace
                 for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS && !slot; ++i)
                     if (i < grown.StatsCount && grown.ItemStat[i].ItemStatType == type)
                         slot = &grown.ItemStat[i];
+                int32 const amount = Scaled(value, ratio);
                 if (slot)
-                    slot->ItemStatValue += value;
+                    slot->ItemStatValue += amount;
                 else if (grown.StatsCount < MAX_ITEM_PROTO_STATS)
-                    grown.ItemStat[grown.StatsCount++] = { type, value };
+                    grown.ItemStat[grown.StatsCount++] = { type, amount };
                 else
                     room = false;
             }
@@ -322,6 +324,104 @@ namespace
             item.StatsCount = grown.StatsCount;
             spell = _Spell();
         }
+    }
+
+    // A slot's stat budget at an item level and quality (RandPropPoints.dbc: its column for the slot, as
+    // GenerateEnchSuffixFactor reads it), 0 for slots with none.
+    float SlotBudget(uint32 itemLevel, uint32 quality, uint32 inventoryType)
+    {
+        uint32 column;
+        switch (inventoryType)
+        {
+            case INVTYPE_HEAD: case INVTYPE_BODY: case INVTYPE_CHEST: case INVTYPE_LEGS: case INVTYPE_2HWEAPON:
+            case INVTYPE_ROBE:
+                column = 0;
+                break;
+            case INVTYPE_SHOULDERS: case INVTYPE_WAIST: case INVTYPE_FEET: case INVTYPE_HANDS: case INVTYPE_TRINKET:
+                column = 1;
+                break;
+            case INVTYPE_NECK: case INVTYPE_WRISTS: case INVTYPE_FINGER: case INVTYPE_SHIELD: case INVTYPE_CLOAK:
+            case INVTYPE_HOLDABLE:
+                column = 2;
+                break;
+            case INVTYPE_WEAPON: case INVTYPE_WEAPONMAINHAND: case INVTYPE_WEAPONOFFHAND:
+                column = 3;
+                break;
+            case INVTYPE_RANGED: case INVTYPE_THROWN: case INVTYPE_RANGEDRIGHT:
+                column = 4;
+                break;
+            default:
+                return 0.0f;
+        }
+        RandomPropertiesPointsEntry const* points = sRandomPropertiesPointsStore.LookupEntry(std::min(itemLevel, 299u));
+        if (!points)
+            return 0.0f;
+        switch (quality)
+        {
+            case ITEM_QUALITY_EPIC: return float(points->EpicPropertiesPoints[column]);
+            case ITEM_QUALITY_RARE: return float(points->RarePropertiesPoints[column]);
+            default: return float(points->UncommonPropertiesPoints[column]);
+        }
+    }
+
+    // What a stat point costs of the budget (Blizzard's itemization weights): attack power half a point, spell power
+    // 0.86, mana or health regeneration 2.5, ...; the primary stats and ratings 1.
+    float StatCost(uint32 type)
+    {
+        switch (type)
+        {
+            case ITEM_MOD_ATTACK_POWER: case ITEM_MOD_RANGED_ATTACK_POWER: return 0.5f;
+            case ITEM_MOD_SPELL_POWER: return 0.86f;
+            case ITEM_MOD_MANA_REGENERATION: case ITEM_MOD_HEALTH_REGEN: return 2.5f;
+            case ITEM_MOD_SPELL_PENETRATION: return 0.8f;
+            case ITEM_MOD_BLOCK_VALUE: return 0.65f;
+            default: return 1.0f;
+        }
+    }
+
+    // The budget an item's stats and resistances spend: their costs summed as Blizzard's budget sums them (each to
+    // the power 1.5, the total to the power 2/3).
+    float Spent(ItemTemplate const& item)
+    {
+        float sum = 0.0f;
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (item.ItemStat[i].ItemStatValue > 0)
+                sum += std::pow(item.ItemStat[i].ItemStatValue * StatCost(item.ItemStat[i].ItemStatType), 1.5f);
+        for (int32 resistance : { item.HolyRes, item.FireRes, item.NatureRes, item.FrostRes, item.ShadowRes,
+                 item.ArcaneRes })
+            if (resistance > 0)
+                sum += std::pow(float(resistance), 1.5f);
+        return std::pow(sum, 2.0f / 3.0f);
+    }
+
+    // A dungeon's own item's copy, over the plain scaling: one whose stats spend less than its slot's budget at its
+    // item level (Naglering: a little stamina and defense, the rest in a thorns aura worth nothing at 60) has them
+    // all raised in proportion to spend it whole; then its primary stats (strength, agility, stamina, intellect,
+    // spirit) PRIMARY_BOOST more. A piece with no stats at all (its worth in a proc, a resistance) stays.
+    constexpr float PRIMARY_BOOST = 1.2f;
+
+    void DungeonBoost(ItemTemplate& copy)
+    {
+        float const budget = SlotBudget(copy.ItemLevel, copy.Quality, copy.InventoryType);
+        float const spent = Spent(copy);
+        bool stats = false;
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            stats = stats || copy.ItemStat[i].ItemStatValue > 0;
+        if (stats && budget > 0.0f && spent > 0.0f && spent < budget)
+            for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+                if (copy.ItemStat[i].ItemStatValue > 0)
+                    copy.ItemStat[i].ItemStatValue = Scaled(copy.ItemStat[i].ItemStatValue, budget / spent);
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            switch (copy.ItemStat[i].ItemStatType)
+            {
+                case ITEM_MOD_AGILITY: case ITEM_MOD_STRENGTH: case ITEM_MOD_INTELLECT: case ITEM_MOD_SPIRIT:
+                case ITEM_MOD_STAMINA:
+                    if (copy.ItemStat[i].ItemStatValue > 0)
+                        copy.ItemStat[i].ItemStatValue = Scaled(copy.ItemStat[i].ItemStatValue, PRIMARY_BOOST);
+                    break;
+                default:
+                    break;
+            }
     }
 
     // An item's copy: required level the level, item level as given (else the level's plus DUNGEON_ITEM_LEVELS), its
@@ -389,7 +489,8 @@ namespace
         item.itemid = entry;
         item.randomPropertyId = Item::GenerateItemRandomPropertyId(entry);
         item.randomSuffix = GenerateEnchSuffixFactor(entry);
-        // A random property's copy: a suffix its kind's Leveling Scaled pieces take (fit for the armor), else any.
+        // A random property's copy: a suffix its kind's Leveling Scaled pieces take (fit for the armor), else any;
+        // the base one of that mix, whole (the cache's own are a share of it).
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
         if (!proto || proto->RandomSuffix != SCALED_SUFFIX_GROUP || entry < DungeonGear::BOE_FIRST)
             return;
@@ -399,7 +500,8 @@ namespace
             return;
         ScaledGear::Item const* piece = pieces->second.front();
         if (piece->SuffixCount)
-            item.randomPropertyId = -int32(piece->Suffixes[urand(0, piece->SuffixCount - 1)]);
+            item.randomPropertyId = -int32(piece->Suffixes[urand(0, piece->SuffixCount - 1)]
+                - ScaledGear::CACHE_SUFFIX_OFFSET);
     }
 
     // A piece for the party's level: a dungeon's own item its copy (at level 60 its level 60 copy of the kind: a
@@ -533,6 +635,70 @@ private:
 };
 
 // Dungeon Scaled gear's copies, made once the item templates are loaded (before any player's items are).
+// The level squish (tools/squish/squish.py) scales a Burning Crusade or Wrath item's stats by the stat budget's ratio
+// (its new item level's over its own), but its steady "Equip:" spells (most of such an item's spell power, attack
+// power and ratings: Victorious Spellblade's 209 spell power at level 53) kept their level 80 amounts. Those become
+// the stats they give, by the same ratio (the squish keeps every item's own values in titan_squish_item_original).
+static void ScaleSquishedSpells()
+{
+    if (!WorldDatabase.Query("SHOW TABLES LIKE 'titan_squish_item_original'"))
+        return;
+    QueryResult result = WorldDatabase.Query("SELECT `entry`, `Quality`, `ItemLevel` FROM `titan_squish_item_original`");
+    if (!result)
+        return;
+    uint32 scaled = 0;
+    do
+    {
+        Field* fields = result->Fetch();
+        uint32 const oldLevel = fields[2].Get<uint16>();
+        auto* proto = const_cast<ItemTemplate*>(sObjectMgr->GetItemTemplate(fields[0].Get<uint32>()));
+        if (!proto || !oldLevel || proto->ItemLevel >= oldLevel)
+            continue;
+        uint32 const quality = std::clamp<uint32>(fields[1].Get<uint8>(), ITEM_QUALITY_UNCOMMON, ITEM_QUALITY_EPIC);
+        float const own = Budget(std::min(oldLevel, 299u), quality);
+        float const now = Budget(std::min(proto->ItemLevel, 299u), quality);
+        float const ratio = own > 0.0f && now > 0.0f ? std::min(1.0f, now / own)
+            : float(proto->ItemLevel) / float(oldLevel);
+        uint32 spells = 0;
+        for (_Spell const& spell : proto->Spells)
+            spells += spell.SpellId && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP;
+        EquipStats(*proto, ratio);
+        for (_Spell const& spell : proto->Spells)
+            spells -= spell.SpellId && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP;
+        scaled += spells ? 1 : 0;
+    } while (result->NextRow());
+    LOG_INFO("module", "mod-titan: {} squished items' Equip spells made their stats, scaled", scaled);
+}
+
+// The dungeon finder's Satchel of Helpful Goods (the first random dungeon of the day's): its gear at the item level
+// of the levels each satchel is for, between the Smoldering Adventurer's Cache's (level + 5) and the dungeons' own
+// (level + 20); at the cap SATCHEL_CAP_ITEM_LEVEL, under a normal dungeon's 95. Rescaled in place, as a copy is.
+static void ScaleSatchels()
+{
+    constexpr std::pair<uint32, uint32> SATCHELS[] = {
+        { 51999, 30 }, { 52000, 40 }, { 52001, 50 }, { 52002, 65 }, { 52003, 85 } };
+    QueryResult result = WorldDatabase.Query("SELECT il.`Entry`, r.`Item` FROM `item_loot_template` il "
+        "JOIN `reference_loot_template` r ON r.`Entry` = il.`Reference` WHERE il.`Entry` BETWEEN 51999 AND 52003 "
+        "AND il.`Reference` > 0");
+    if (!result)
+        return;
+    std::unordered_map<uint32, uint32> targets;
+    do
+    {
+        Field* fields = result->Fetch();
+        for (auto const& [satchel, itemLevel] : SATCHELS)
+            if (satchel == fields[0].Get<uint32>())
+            {
+                uint32& target = targets[fields[1].Get<uint32>()];
+                target = std::max(target, itemLevel);
+            }
+    } while (result->NextRow());
+    for (auto const& [entry, itemLevel] : targets)
+        if (auto* proto = const_cast<ItemTemplate*>(sObjectMgr->GetItemTemplate(entry)); proto && IsGear(entry))
+            *proto = DungeonCopy(*proto, entry, proto->RequiredLevel, itemLevel);
+    LOG_INFO("module", "mod-titan: {} Satchel of Helpful Goods pieces rescaled", targets.size());
+}
+
 class titan_dungeon_gear : public WorldScript
 {
 public:
@@ -540,6 +706,9 @@ public:
 
     void OnBeforeWorldInitialized() override
     {
+        // First the templates the copies are made from: a squished item's spells as its stats are.
+        ScaleSquishedSpells();
+        ScaleSatchels();
         std::vector<ItemTemplate> copies;
         copies.reserve(std::size(DungeonGear::ITEMS)
             * (DungeonGear::LEVELS + DungeonGear::CAP_KINDS + DungeonGear::UPGRADE_RANKS)
@@ -566,6 +735,8 @@ public:
                     + rank - 1, DungeonGear::LEVELS, DungeonGear::HEROIC_ITEM_LEVEL
                     + rank * DungeonGear::UPGRADE_ITEM_LEVELS, ITEM_QUALITY_EPIC));
         }
+        for (ItemTemplate& copy : copies)
+            DungeonBoost(copy);
         std::size_t const own = copies.size();
         // The dungeons' BoEs: an uncommon's every GREEN_STEP levels, a rare's or an epic's every level.
         uint32 missingBoes = 0;

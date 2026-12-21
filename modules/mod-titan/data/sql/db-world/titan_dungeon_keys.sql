@@ -42,7 +42,8 @@ UPDATE `gameobject` SET `state` = 0 WHERE `id` IN (90566, 90858, 101850, 101851,
 --   175357           Stratholme: Gauntlet Gate (tells the instance it was opened)          Key to the City
 --   175368           Stratholme: Service Entrance Gate (Magistrate Barthilas runs)         Key to the City
 --   177217, 177219   Dire Maul: Gordok Inner and Courtyard doors (the tribute run)         their keys
+--   170562-170569    Blackrock Depths: the prison's Cell Doors (prisoners behind them)     Prison Cell Key
 UPDATE `gameobject_template` SET `Data1` = 0 WHERE `type` = 0 AND `entry` IN (104591, 124371, 161460, 175357, 175368,
-    177217, 177219);
+    177217, 177219, 170562, 170563, 170564, 170565, 170566, 170567, 170568, 170569);
 UPDATE `gameobject_template_addon` SET `flags` = `flags` & ~2 WHERE `entry` IN (104591, 124371, 161460, 175357,
-    175368, 177217, 177219);
+    175368, 177217, 177219, 170562, 170563, 170564, 170565, 170566, 170567, 170568, 170569);

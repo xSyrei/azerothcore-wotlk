@@ -486,7 +486,9 @@ item level piece (an empty slot counts as 0; a scaled piece counts at the level 
   required level `level`, and a green's armor and weapon damage at that item level, so the tooltip and the Character
   window show the piece's real item level. Its stats come from a nameless suffix, one per stat mix (Bear, Monkey,
   Eagle, Owl, Tiger, Sorcerer, Elder, Champion, Hunt; suffixes 2000-2008, the client has them too:
-  `client-patch/patch_scaled_gear.py`), scaled by the template's item level as any green's; a suffix that would show
+  `client-patch/patch_scaled_gear.py`), scaled by the template's item level as any green's, at 70% of those mixes'
+  stats (the cache's own suffixes, 2100-2112, group 9111: the base ones, 2000-2012, stay whole for the Firepit's
+  spoils and the dungeons' BoEs; `data/sql/db-characters/titan_cache_suffixes.sql` moved pieces made before); a suffix that would show
   a "+0" line is not given (a green's stat budget is too small at the lowest levels: those pieces have armor and
   damage only). The core rolls a random suffix itself for any template with a suffix group when it is made with none
   (`Item::CreateItem`: the cache's no-suffix pick, `.additem`, loot), so `FixScaledSuffix` (on every item stored)
@@ -1622,6 +1624,11 @@ run any number of times. After an update puts original values back (a core updat
 60 are simply out of reach; Death Knight abilities learned above 60 too), creature spells with fixed damage, items
 with no required level, and dungeon level ranges (with the dungeon scaling).
 
+The squished items' steady "Equip:" spells (most of a Burning Crusade or Wrath item's spell power, attack power and
+ratings, which the SQL cannot scale) become the stats they give at start-up, by the same stat budget ratio
+(`ScaleSquishedSpells` in `src/dungeon_loot.cpp`, from `titan_squish_item_original`): Victorious Spellblade, a level 53
+quest dagger, had 209 spell power, now 58. Procs and the like stay as they are.
+
 ## Dungeon scaling
 Every 5-player dungeon is fought at every Hero's own level, Dragonflight's way (`src/dungeon_scaling.cpp`; it
 replaced mod-autobalance):
@@ -1699,10 +1706,11 @@ replaced mod-autobalance):
   and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
 - **No dungeon keys** (`titan_dungeon_keys.sql`): the doors that asked for a key (Scholomance's Skeleton Key,
   Stratholme's Key to the City, Blackrock Depths' Shadowforge and Grim Guzzler keys, Dire Maul's Crescent Key, The
-  Scarlet Key, Gnomeregan's Workshop Key, the Burning Crusade's Shadow Labyrinth, Arcatraz and Shattered Halls keys)
-  need none: plain ones start open, those whose opening runs an event (Uldaman's Keystone, the Shadowforge Lock,
-  Stratholme's Gauntlet and Service Entrance gates, Dire Maul's Gordok doors, the Scarlet Chapel Door) open with a
-  click. A client with the old lock in its cache (Cache/WDB) still asks for the key on those until it is cleared.
+  Scarlet Key, Gnomeregan's Workshop Key, Blackrock Depths' Prison Cell Key, the Burning Crusade's Shadow Labyrinth,
+  Arcatraz and Shattered Halls keys) need none: plain ones start open, those whose opening runs an event (Uldaman's
+  Keystone, the Shadowforge Lock, Stratholme's Gauntlet and Service Entrance gates, Dire Maul's Gordok doors, the
+  Scarlet Chapel Door, Blackrock Depths' prison Cell Doors) open with a click. A client with the old lock in its cache
+  (Cache/WDB) still asks for the key on those until it is cleared.
 - **Dungeon BoEs** (`src/dungeon_loot.cpp`, `DungeonGear::BOES`, `tools/scaling/dungeon_gear.py`): the world's
   uncommon to epic gear that binds when equipped and drops in dungeons (4,359 items) drops there again as itself, at
   the party's level (a fourth block, 1300000 on, 60 entries an item): an uncommon's every 5 levels from 5 at level
@@ -1717,6 +1725,16 @@ replaced mod-autobalance):
   item stats they give, scaled with its other stats (they kept their fixed amounts: a level 36 piece's +20 attack
   power on its level 10 copy). About 93% of the dungeon items' equip spells convert; procs, one school's damage and
   the like stay as they are.
+- **Dungeon gear's stats** (`DungeonBoost` in `src/dungeon_loot.cpp`): every copy of a dungeon's own item (not the BoEs)
+  whose stats spend less than its slot's stat budget at its item level (RandPropPoints.dbc's column for the slot; the
+  stats weighed as Blizzard's budget weighs them: attack power half a point, spell power 0.86, mana per 5 sec 2.5,
+  resistances counted) has them all raised in proportion to spend it whole (Naglering: a little stamina and defense, the
+  rest in a thorns aura worth nothing at 60), then its primary stats (strength, agility, stamina, intellect, spirit) 20%
+  more. A piece with no stats at all (its worth in a proc or a resistance) stays.
+- **Satchel of Helpful Goods** (`ScaleSatchels` in `src/dungeon_loot.cpp`): the dungeon finder's first random dungeon of
+  the day's bag gives its gear (rescaled in place at start-up, as a copy is) at the item level of the levels each
+  satchel is for, between the Smoldering Adventurer's Cache's and the dungeons' own: 30, 40, 50 and 65 for the lower
+  satchels (51999-52002), item level 85 for the one at the cap (52003), under a normal dungeon's 95.
 - **Heroic Dungeon upgrades** (`src/heroic_upgrades.cpp`, `titan_heroic_upgrades.sql`, the `Emberforge_Upgrade`
   addon): a heroic boss's piece is **Heroic Dungeon 0/8** (its tooltip says so under its item level:
   `Emberforge_Resources`), and Emblems of Heroism (40752) take it up to 8/8, +2 item levels a rank (122 to 136), its

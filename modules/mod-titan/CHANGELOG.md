@@ -2,6 +2,17 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Gear balance pass
+
+- Burning Crusade and Wrath gear (quest rewards included) had its green "Equip:" lines (spell power, attack power,
+  ratings) left at level 80 amounts after the level squish. They now scale with the rest of the item: Victorious
+  Spellblade, a level 53 quest dagger, goes from 209 spell power to 58.
+- Dungeon gear has 20% more strength, agility, stamina, intellect and spirit. Pieces that were short on stats for their
+  item level (like Naglering) are brought up to a full piece's worth first.
+- The Satchel of Helpful Goods from the daily random dungeon gives better gear: item level 85 at level 60, between
+  the Smoldering Adventurer's Cache and dungeon drops, and matching steps at lower levels.
+- Smoldering Adventurer's Cache gear has 30% less stats, the pieces you already have included.
+
 ## 2026-12-21: Blackrock Depths' cell doors open freely
 
 - The prison's Cell Doors in Blackrock Depths no longer need a Prison Cell Key.
