@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Rune abilities stay replaced
+
+- A Legendary Rune's abilities stay in place of the ones they replace when you learn a new rank or pick one up from
+  the Wildcard: Arctic Ascension's Glacial Storm, Glacial Guardian and Arctic Ascension no longer give their place
+  back to Blizzard, Summon Water Elemental and Deep Freeze, and the same for every other rune.
+
 ## 2026-12-21: `[@mouse]` in ground-spell macros
 
 - `/cast [@mouse] Death and Decay` now places the spell where your mouse points, the same as `[@cursor]`. Needs the

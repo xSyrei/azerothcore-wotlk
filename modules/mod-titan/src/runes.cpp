@@ -27422,10 +27422,21 @@ public:
         PLAYERHOOK_ON_FORGOT_SPELL
     }) { }
 
-    // An ability a rune's taught one stands in for, learned or forgotten: taught again (or not).
+    // An ability a rune's taught one stands in for, learned or forgotten: taught again (or not). A learned one only
+    // once the core has told the client of it: the hook comes before its learn packet, which put the base (a new
+    // rank of Blizzard, Summon Water Elemental picked) back on the bar and in the spellbook over the rune's.
     void OnPlayerLearnSpell(Player* player, uint32 spellId) override
     {
-        Retaught(player, spellId);
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+            info && LegendaryRunes::IsReplacedBase(info->GetFirstRankSpell()->Id) && player->IsInWorld())
+        {
+            ObjectGuid guid = player->GetGUID();
+            player->m_Events.AddEventAtOffset([player, guid, spellId]()
+            {
+                if (player->IsInWorld() && player->GetGUID() == guid)
+                    Retaught(player, spellId);
+            }, 1ms);
+        }
         Resync(player);
     }
 
