@@ -1673,8 +1673,9 @@ replaced mod-autobalance):
   entry's target level), its map a heroic difficulty (mapdifficulty_dbc 758-776, a day's lockout), its encounters
   heroic copies (dungeonencounter_dbc and instance_encounters from 895, a last encounter ending the heroic entry: a
   Random Heroic rewards), its Dungeon Finder entrance, and the maps' creature and gameobject spawns `spawnMask | 2`.
-  They join Random Heroic with the Burning Crusade's and Wrath's. **Closed until release**:
-  `titan_heroic_dungeons_closed.sql` disables their heroic difficulty (its header says how to open them).
+  They join Random Heroic with the Burning Crusade's and Wrath's. **Open**: queued (each, or Random Heroic) or walked
+  into at level 60 (`dungeon_access_template` 200-218, heroic, in `zzz_titan_dungeon_finder.sql`: the core had no door
+  rule for them); `titan_heroic_dungeons_closed.sql` takes away the disables that kept them closed before release.
 - **Heroic bosses** (`src/heroic_dungeons.cpp`, every Hero at the cap): a fury from 3 minutes of fighting
   (`ENRAGE_MS`), +20% damage every 20 sec, at most +200% (Ashen Empowerment's look), and one Heroic mechanic by the
   boss's entry, a warned circle (the Firepit's decals) landing 3 sec later: Molten Ground (red under a random Hero:

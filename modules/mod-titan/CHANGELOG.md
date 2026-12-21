@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Heroic Classic dungeons are open
+
+- **Heroic Classic dungeons** are open at level 60. Queue for one in the Dungeon Finder (each dungeon, or Random
+  Heroic), or set Dungeon Difficulty to Heroic and walk in. They're tuned for a full group of five, whatever your
+  group's size.
+
 ## 2026-12-21: Dungeon and Raid Difficulty
 
 - Fixed: **Dungeon Difficulty** and **Raid Difficulty** were missing from your portrait's right-click menu. They now
