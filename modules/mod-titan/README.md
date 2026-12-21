@@ -298,17 +298,13 @@ protocol in the files).
   script's `TILES` list (today Northshire, Goldshire's Azeroth 31_49 and 32_49, and the Valley of Trials' Kalimdor
   39_33 and 40_33). The spawns on those tiles follow the new ground and moved buildings through
   `data/sql/db-world/titan_terrain_spawns.sql`, written by `client-patch/audit_spawns.py` (the client patch's README).
-  **Goldshire's townsfolk** (`src/townsfolk.cpp`, `data/sql/db-world/titan_goldshire.sql` written by
-  `client-patch/build_goldshire_life.py`): Goldshire Villagers and Weary Travelers (911033, 911034;
-  `npc_titan_townsfolk`) walk between places in `titan_townsfolk_spot` (loaded at startup): a chair in the inn or
-  outside it (they sit, 40 s to 2 min), the bar before Innkeeper Farley, the smithy, Tharynn's and Remy's wagons,
-  the fountain and open places in the streets, each picked at random (seats most often), none taken by two. Three
-  more Stormwind Guards walk loops (the square, the north road, the west road; `waypoint_data` paths). The same file
-  holds the hand placements the audit couldn't judge (Remy, Tharynn, Marshal Dughan's facing, the smithy's guard,
-  the wolves moved out of the new houses); spawns set from a `titan_` file are left alone by the audit. Villagers
-  and guards walk with the server's pathfinding: they need the rebuilt maps, vmaps and mmaps. A villager only goes
-  to a spot a complete path reaches (never a shortcut through a wall, the fountain or the ground) and is never forced
-  the last stretch; with stale mmaps they stay outdoors, or stand still, rather than walk through the inn's walls.
+  **Goldshire's guards** (`data/sql/db-world/titan_goldshire.sql`, written by
+  `client-patch/build_goldshire_life.py`): ten more Stormwind Guards standing at their posts (the square by the
+  fountain, before the inn, the market wagons, and in pairs where the Northshire, Westfall and Redridge roads come
+  in), each snapped to open ground on the edited tile. The same file holds the hand placements the audit couldn't
+  judge (Remy, Tharynn, Marshal Dughan's facing, the smithy's guard, the wolves moved out of the new houses); spawns
+  set from a `titan_` file are left alone by the audit. Wandering townsfolk and guard patrols were tried and retired
+  (walking NPCs kept clipping through the new buildings); the file removes what they left.
   **Elwynn HD trees (a test, not published):** `client-patch/build_elwynn_trees.py` builds `dist/patch-7.MPQ`
   from the "original models, HD textures" pack (`client-patch/models/elwynn_trees_hd/`): the four canopy oaks are
   converted from glTF by `models/doodad_gltf_to_m2.py` (their own 2048 px atlases, at 1024; original trunk
