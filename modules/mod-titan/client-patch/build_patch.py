@@ -46,6 +46,7 @@ Usage: python3 build_patch.py <dir with the original 3.3.5a DBCs>
 (e.g. `docker cp ac-worldserver:/azerothcore/env/dist/data/dbc ./dbc`)
 """
 
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -281,25 +282,41 @@ def main():
         for tile in sorted(f for f in (HERE / 'maps').rglob('*') if f.suffix.lower() in ('.adt', '.wdt', '.wdl')):
             models.append(('\\'.join(tile.relative_to(HERE / 'maps').parts), tile.read_bytes()))
 
-        # Minimap tiles for the edited map tiles (minimap/<World>/mapX_Y.png or .blp, rendered in Noggit): the client
-        # finds a tile through textures\\Minimap\\md5translate.trs (Azeroth\\map31_49.blp -> <md5>.blp), so each goes in
-        # at the name the client's own list gives it, replacing Blizzard's picture of the old ground.
+        # Minimap tiles (minimap/<World>/mapX_Y.png or .blp, rendered in Noggit). The client finds a tile through
+        # textures\\Minimap\\md5translate.trs (Azeroth\\map31_49.blp -> <md5>.blp), and Blizzard's list points many
+        # ocean tiles, across every map, at one shared file. So each of our tiles goes in under the md5 of its own
+        # data, and we ship the client's list with those lines changed (or added, for tiles it never had).
         tiles = sorted(f for f in (HERE / 'minimap').rglob('map*_*.*') if f.suffix.lower() in ('.png', '.blp'))
-        for tile in sorted((HERE / 'minimap').rglob('*.blp')):      # already saved at the hashed name
-            if len(tile.stem) == 32 and all(c in '0123456789abcdef' for c in tile.stem.lower()):
-                models.append((f'textures\\Minimap\\{tile.stem.lower()}.blp', tile.read_bytes()))
         if tiles:
-            hashed = minimap_names()
+            minimap_names()                                         # makes sure .cache holds the client's list
+            ours = {}
             for tile in tiles:
-                key = f'{tile.parent.name}\\{tile.stem}.blp'.lower()
-                if key not in hashed:
-                    raise SystemExit(f'{tile}: no {key} in the client\'s md5translate.trs')
                 if tile.suffix.lower() == '.blp':
                     data = tile.read_bytes()
                 else:
                     with Image.open(tile) as image:
                         data = blp.encode_dxt(blp.resize_straight(image.convert('RGBA'), (256, 256)))
-                models.append((f'textures\\Minimap\\{hashed[key]}', data))
+                md5 = hashlib.md5(data).hexdigest() + '.blp'
+                ours[f'{tile.parent.name}\\{tile.stem}.blp'] = md5
+                if not any(name == f'textures\\Minimap\\{md5}' for name, _ in models):
+                    models.append((f'textures\\Minimap\\{md5}', data))
+            old = (HERE / '.cache' / 'md5translate.trs').read_bytes().decode('latin1').split('\r\n')
+            known = {line.split('\t', 1)[0].lower() for line in old if '\t' in line}
+            lower = {k.lower(): v for k, v in ours.items()}
+            added = {k: v for k, v in ours.items() if k.lower() not in known}
+            lines = []
+            for line in old:
+                plain = line.split('\t', 1)[0]
+                if '\t' in line and plain.lower() in lower:
+                    line = f'{plain}\t{lower[plain.lower()]}'
+                lines.append(line)
+                if line.startswith('dir: '):                       # tiles the client never had go under their map
+                    world = line[5:].strip().lower()
+                    for k in sorted(k for k in added if k.split('\\')[0].lower() == world):
+                        lines.append(f'{k}\t{added.pop(k)}')
+            if added:
+                raise SystemExit(f'no dir: section in md5translate.trs for {sorted(added)[:3]}')
+            models.append(('textures\\Minimap\\md5translate.trs', '\r\n'.join(lines).encode('latin1')))
 
         # Our NPCs' baked skins (bake_npc.py)
         for png in sorted((HERE / 'textures' / 'BakedNpcTextures').glob('*.png')):

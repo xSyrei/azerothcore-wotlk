@@ -617,12 +617,13 @@ maps, vmaps and mmaps extracted for map 725 from a client with the patch. Noggit
 the Map.dbc row. Hand edits made there replace this script's output: keep them in `maps/` and stop running the
 script, as was done with the Northshire tile.
 
-The minimap: render the edited tiles in Noggit (its minimap renderer), and put the images in
-`minimap/<World>/mapX_Y.png` or `.blp` (e.g. `minimap/Azeroth/map31_49.blp`; files Noggit saved under their md5
-names are taken as they are). `build_patch.py` puts each into patch-6 at the name the client's
-`textures\Minimap\md5translate.trs` gives that tile (read once from the CDN, cached in `.cache`), replacing
-Blizzard's picture of the old ground; 256 x 256, a PNG is converted. Today: Azeroth 31_49 (Goldshire), 32_48
-(Northshire) and 32_49.
+The minimap: render the tiles in Noggit (its minimap renderer), and put the images in
+`minimap/<World>/mapX_Y.png` or `.blp` (e.g. `minimap/Azeroth/map31_49.blp`; 256 x 256, a PNG is converted).
+The client finds a tile through `textures\Minimap\md5translate.trs` (read once from the CDN, cached in `.cache`),
+which points many ocean tiles, across every map, at one shared file. So `build_patch.py` puts each of ours into
+patch-6 under the md5 of its own data and ships the client's list with those lines changed, adding tiles it never
+had. Today: all of Azeroth (Eastern Kingdoms), 752 tiles; 30_42 (Dun Morogh) keeps Blizzard's picture until a clean
+render of it comes back from Noggit.
 
 ### Tiles saved in Noggit: run `restore_unique_ids.py`
 
