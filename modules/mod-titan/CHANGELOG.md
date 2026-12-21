@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Totems for every race
+
+- Races without totems of their own now get a faction default: Humans, Night Elves, Gnomes and Void Elves use the
+  Dwarf totems, Undead and Blood Elves the Orc totems. Draenei, Tauren and Trolls keep their own.
+
 ## 2026-12-21: Bosses always drop their own loot
 
 - A dungeon boss with items of its own now always drops at least one of them. Before, a world drop (like a random
