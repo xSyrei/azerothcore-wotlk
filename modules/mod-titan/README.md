@@ -1667,11 +1667,10 @@ replaced mod-autobalance):
   bosses 5M to 8M; within its band a creature keeps its place (today's health at the cap, `BAND_*`'s From range, on a
   log scale). A creature built to fall to a hit (under `BAND_FLOOR`, 1,000, today; bosses always banded), critters,
   totems and triggers keep the formula; what a creature summons gets a quarter of its band (`BAND_SUMMON_SHARE`).
-  Hits the same way (`CapHit`): a swing's average 1K to 2K for trash (`HIT_TRASH`), 3K to 5K for a boss
-  (`HIT_BOSS`), its spells by the same factor (a non-boss's at most 3 swings); under `HIT_FLOOR` today, left as is.
-  Their gear is item level 95 there.
+  Damage is multiplied, so each creature keeps its own: `CAP_DAMAGE` 1.18 times `CAP_DAMAGE_PASS` 4 (trash swings
+  about 1K to 2K, some more; bosses about 3K to 5K). Their gear is item level 95 there.
 - **Heroic dungeons** (`HEROIC_HEALTH` 4, `HEROIC_DAMAGE` 4 over the normal level 60's: elites 2.4M to 8M, bosses
-  20M to 32M, trash hits 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic dungeons get a heroic mode of their own
+  20M to 32M, trash swings about 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic dungeons get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
   and DungeonEncounter.dbc; MapDifficulty.dbc through `hd/make_atmosphere.py`): each of the 28 Classic Dungeon Finder
   entries gets a heroic one (LFGDungeons 295-322: Difficulty 1, TypeID 5, the heroics' group, level 60, the normal
