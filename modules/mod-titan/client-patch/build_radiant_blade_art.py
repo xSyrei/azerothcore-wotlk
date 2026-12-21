@@ -235,12 +235,24 @@ def sword_atlas():
     edge = np.clip((across - 0.82) / 0.18, 0, 1)[..., None]
     blade = blade * (1 - edge) + MOLTEN * edge
     rgb[left] = blade[left]
-    top = (~left) & (v < 0.5)
-    shine = 0.75 + 0.25 * np.sin(u * 40) * np.sin(v * 30)
-    rgb[top] = (GOLD * shine[..., None])[top]
-    bottom = (~left) & (v >= 0.5)
-    wrap = (np.sin(v * 90 + u * 20) > 0.2)[..., None]
-    rgb[bottom] = (np.where(wrap, np.array([0.45, 0.08, 0.05]), np.array([0.8, 0.55, 0.2])))[bottom]
+    # The hilt's pieces: each in its own cell, kept clear of the others (the box UVs sit inside them), shaded
+    # whichever way a face turns: bright at the middle, darker toward the cell's edges like a bevel, no pattern
+    # small enough to break up on faces this narrow.
+    soft = periodic_noise(rng, size, size, (1, 4), (1, 4), 16)
+    for v0, v1, kind in ((0.0, 0.25, 'gold'), (0.25, 0.5, 'gold'), (0.5, 1.0, 'grip')):
+        cell = (~left) & (v >= v0) & (v < v1)
+        cu = np.clip((u - 0.5) / 0.5, 0, 1)
+        cv = np.clip((v - v0) / (v1 - v0), 0, 1)
+        bevel = np.clip(np.minimum(np.minimum(cu, 1 - cu), np.minimum(cv, 1 - cv)) * 2, 0, 1) ** 0.6
+        if kind == 'gold':
+            shade = np.clip(0.6 + 0.4 * bevel + (soft - 0.5) * 0.08, 0, 1)[..., None]
+            shine = np.clip((shade - 0.75) / 0.25, 0, 1) ** 2 * 0.6
+            colour = GOLD * shade * (1 - shine) + WHITE * shine
+        else:
+            wrap = 0.5 + 0.5 * np.sin((cv * 14 + cu * 2) * 2 * math.pi)
+            shade = 0.6 + 0.3 * bevel + wrap * 0.15 + (soft - 0.5) * 0.06
+            colour = np.array([0.5, 0.16, 0.08]) * shade[..., None]
+        rgb[cell] = np.clip(colour, 0, 1)[cell]
     save('sword_atlas', rgb, alpha)
 
 
@@ -355,10 +367,11 @@ def meshes():
     tip, guard = -0.7, 3.2
     blade = [(tip, 0.0, 0.0), (tip + 0.5, 0.15, 0.04), (tip + 1.6, 0.2, 0.055), (guard, 0.22, 0.06)]
     shell = [(y, w * 1.9 + 0.08, t * 3.0 + 0.06) for y, w, t in blade]
-    hilt = merge(box(0.0, guard + 0.08, 0.0, 0.62, 0.08, 0.1, (0.5, 1.0), (0.0, 0.25)),
-                 box(0.0, guard + 0.5, 0.0, 0.05, 0.34, 0.05, (0.5, 1.0), (0.5, 1.0)),
-                 box(0.0, guard + 0.92, 0.0, 0.11, 0.09, 0.11, (0.5, 1.0), (0.25, 0.5)))
-    write_gltf('sword', [prism(blade, (0.0, 0.5), (0.0, 1.0)), hilt, prism(shell, (0.0, 1.0), (0.0, 1.0))])
+    # UVs kept 6 texels inside each atlas cell, so its neighbours never bleed in as the texture shrinks.
+    hilt = merge(box(0.0, guard + 0.08, 0.0, 0.62, 0.08, 0.1, (0.53, 0.97), (0.03, 0.22)),
+                 box(0.0, guard + 0.5, 0.0, 0.05, 0.34, 0.05, (0.53, 0.97), (0.53, 0.97)),
+                 box(0.0, guard + 0.92, 0.0, 0.11, 0.09, 0.11, (0.53, 0.97), (0.28, 0.47)))
+    write_gltf('sword', [prism(blade, (0.02, 0.48), (0.0, 1.0)), hilt, prism(shell, (0.0, 1.0), (0.0, 1.0))])
 
 
 def main():
