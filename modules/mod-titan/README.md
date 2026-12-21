@@ -804,10 +804,10 @@ utility or a tradeoff) take one pick each, from three.
   Dawn's damage options cut 2026-12-13 (Kindling 6% a Fireball, 30% at most; Wildfire 18%, 10 yards; Midsummer 35%),
   and Ignite (12654, a share of hits that took Dawn's more already) takes none of its own.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
-  and calls a phantom behind its victim: 0.6 sec later it strikes for 290% of Eviscerate's damage (Phantom Strike
-  90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 30% of it
+  and calls a phantom behind its victim: 0.6 sec later it strikes for 360% of Eviscerate's damage (Phantom Strike
+  90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 40% of it
   (`PhantomSweep`), and Phantom Rush (90987) doubles Energy regeneration for 8 sec. Executioner (30% more), Thousand
-  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 40%), Shadow Twin (a 5-point
+  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 50%), Shadow Twin (a 5-point
   Eviscerate calls a second phantom at another enemy for 60%), Coup de Grace (50% more below 35%); Fatal Opening
   (0.1 sec, the Energy surge 12 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
   more over 4 sec, 90983, the swept too), Second Shadow (a strike again 3 sec on for 40%), Cutthroat Tempo (the next
@@ -1059,8 +1059,8 @@ utility or a tradeoff) take one pick each, from three.
       `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 40%); after the
       phantom, Phantom Opening 91742 (the next combo point builder -10 Energy). 91735-91740 (Phantom Wound, Frost and
       Flame Phantom, Corrupted Blade) are retired; 91743 is Lingering Edge now. Patient Killer is Perfect Ambush.
-    - Elune's Guardian (its rework): owls 75% of the Starfire, every strike cleaving 30% to 2 more within 6 yards
-      (Silver Wings: 35% to 4, the first strike); the first strike lays Moonlit Prey 91760, which a Starfire (no
+    - Elune's Guardian (its rework): owls 75% of the Starfire, every strike cleaving 15% to every other within 6
+      yards (Silver Wings: 20%, the first strike; 30% and 35% until 2026-12-21); the first strike lays Moonlit Prey 91760, which a Starfire (no
       longer Wrath) spends for the return strike 91761, 30% of spell power (`OwlReturn`); Moonfire and Hunter's Mark
       no longer count. Watchful Flight is Lunar Flock. Elder Sentinel (every fourth Starfire a Sentinel striking 3
       times at 45%; `SentinelAttack`, a generation number ends the last), Watchful Owl (its target dead, it dives on
@@ -1142,10 +1142,10 @@ utility or a tradeoff) take one pick each, from three.
     of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their spells 93600
     + (rune id - 55) x 30 (30 each), their own painted icons (icons/spells/Ability_Rune_<Name>, and large/): **Crimson
     Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo Wave over the pack),
-    **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise uncapped Festering Ghouls,
-    creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 40 a server guard only), that Death Coil and Blood
+    **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise Festering Ghouls, 25 at
+    most, creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 25: a new one replaces the oldest), that Death Coil and Blood
     Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (90% with Frenzied Feast; 2026-12-17, its
-    Ghouls' swings 16% to 12% AP) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their own (150%
+    Ghouls' swings 16% to 12% AP, 10.8% on 2026-12-21) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their own (150%
     faster for 5 sec, once every 30 sec), and a Death Coil eating 5 is a full feast, a 3-coil disease volley
     (`HostVolleyHit`). Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
     `titan_runes_restless_legion` are gone; `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again

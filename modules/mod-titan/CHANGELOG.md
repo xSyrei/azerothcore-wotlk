@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Rune balance: Venomweaver, Spectral Blade, Elune's Guardian, Festering Host
+
+- **Venomweaver:** Envenom's Toxin Burst hits much harder and grows with every Toxin: 40% of attack power a Toxin
+  instead of 31%, and each Toxin 10% stronger for every other one burst with it (120% more at 12). Nearby enemies'
+  bursts go from 10% to 35% (Spreading Venom 25% to 60%). Venom Burst 10% to 15% of attack power, Poison Bomb 16% to
+  22%. Assassin's Edge is now the burst window: each Rogue ability that lands fills the enemy's Toxin to 12, so every
+  Envenom is a full burst, and discharges 6% of attack power a Toxin to every enemy within 8 yards.
+- **Spectral Blade:** the phantom strikes for 360% of Eviscerate's damage instead of 290%, its sweep 40% instead of
+  30% (Shadow Cleave 50%).
+- **Elune's Guardian:** the owls' hits on nearby enemies are halved: 15% instead of 30% (Silver Wings 20% instead of
+  35%). Their hit on their own target is unchanged.
+- **Festering Host:** 25 Ghouls at most (a new one replaces the oldest), and their attacks deal 10% less.
+
 ## 2026-12-21: Heroic dungeon health halved
 
 - Heroic dungeon enemies have half the health they had, elites about 1.5M; bosses less still, at least 7.5M. Their

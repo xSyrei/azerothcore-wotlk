@@ -2174,20 +2174,24 @@ namespace
 
     // The Venomweaver's tuning: each poison of the Hero's landing on an enemy (an Instant Poison hit, a Deadly Poison
     // dose, a Wound Poison) and each Mutilate adds a Toxin to it, 12 at most (20 sec, renewed). Envenom bursts its
-    // target's (the Toxin Burst): 31% of attack power a Toxin as Nature, 3 Energy back a Toxin; every other enemy
-    // within 8 yards of it has its own burst at 10%; a Venom Cloud rises there for 3 sec and as it settles coats every
-    // other enemy within 8 yards of it with a dose of the Hero's Deadly Poison. The Hero's Deadly Poison at 5 doses on
-    // the target bursts it 10% more.
+    // target's (the Toxin Burst): 40% of attack power a Toxin as Nature, each Toxin 10% more for every one with it (12:
+    // 120% more), 3 Energy back a Toxin; every other enemy within 8 yards of it has its own burst at 35%; a Venom Cloud
+    // rises there for 3 sec and as it settles coats every other enemy within 8 yards of it with a dose of the Hero's
+    // Deadly Poison. The Hero's Deadly Poison at 5 doses on the target bursts it 10% more.
     constexpr uint8 TOXIN_MOST = 12, VENOM_DOSED_AT = 5;
     constexpr int32 TOXIN_MS = 20000, VENOM_CLOUD_MS = 3000;
-    constexpr float VENOM_BURST_AP = 0.31f, VENOM_OTHERS = 0.1f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
+    constexpr float VENOM_BURST_AP = 0.4f, VENOM_OTHERS = 0.35f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
+    constexpr float TOXIN_RAMP = 0.1f;
     constexpr uint32 VENOM_BURST_ENERGY = 3;
     // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 10% of attack
     // power as Nature, 2 Toxin and both weapons' poisons. Poison Bomb: an 8 yard cloud for 6 sec where it lands, each
     // second 16% of attack power as Nature and a Toxin to every enemy in it. Lethal Dosage: its target's Toxin doubled,
-    // the Hero's Deadly Poison there at 5 doses. Assassin's Edge (Hunger for Blood's place, 10 sec): every Rogue
-    // ability's hit on an enemy applies every poison the Hero can use, each its Toxin.
-    constexpr float VENOM_STRIKE_AP = 0.1f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.16f;
+    // the Hero's Deadly Poison there at 5 doses. Assassin's Edge (Hunger for Blood's place, 10 sec), the burst
+    // window: every Rogue ability's hit on an enemy applies every poison the Hero can use, each its Toxin, fills its
+    // Toxin to 12 (every Envenom a full burst), and discharges: 6% of attack power a Toxin to every enemy within 8
+    // yards of it.
+    constexpr float VENOM_STRIKE_AP = 0.15f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.22f;
+    constexpr float EDGE_DISCHARGE_AP = 0.06f;
     constexpr float POISON_BOMB_RANGE = 8.0f;
     constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
     constexpr uint32 POISON_BOMB_MS = 6000, POISON_BOMB_TICK_MS = 1000;
@@ -2196,13 +2200,14 @@ namespace
     // Dosage adds 3 before it doubles, its cooldown 30 sec: 15 off as it is used), Seeping Venom (Deadly Poison's ticks
     // 1 each), Cruel Venom (1.5% more Nature damage from the Hero a Toxin); Lethal Dose (15% more), Clinging Cloud (the
     // cloud coats its own target too), Pandemic (half the Toxin burst, rounded down, to every other enemy in the
-    // cloud), Spreading Venom (the others' burst at 25%), Hungering Venom (100% more in Assassin's Edge); Venom Rush (5
+    // cloud), Spreading Venom (the others' burst at 60%), Hungering Venom (100% more in Assassin's Edge); Venom Rush (5
     // Energy a Toxin), Leeching Venom (10% of the burst healed), Relentless Venom (a combo point a 6 Toxin), Venom
     // Cycle (a burst 3 sec off Poison Bomb, 10 off Lethal Dosage), Envenomed Blades (the poisons 15% likelier for 6
     // sec).
     constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, CONCENTRATED_TOXIN = 3, RELENTLESS_TOXIN = 6;
     constexpr float CRUEL_VENOM_PCT = 1.5f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 2.0f;
-    constexpr float SPREADING_VENOM = 0.25f;
+    constexpr float SPREADING_VENOM = 0.6f;
+    constexpr std::size_t EDGE_DISCHARGE_TARGETS = UNCAPPED;
     constexpr float LEECHING_SHARE = 0.1f * RUNE_THIRD, VENOM_DAMAGE_POWER = 2.0f;     // the burst as dealt: x2
     constexpr uint32 VENOM_RUSH_ENERGY = 5;
     constexpr int32 CONCENTRATED_SOONER_MS = 15000, CYCLE_BOMB_SOONER_MS = 3000, CYCLE_DOSAGE_SOONER_MS = 10000;
@@ -2300,16 +2305,16 @@ namespace
     };
 
     // The Festering Host's tuning: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a
-    // diseased enemy, raises a Festering Ghoul (a Husk) by that enemy for 15 sec, swinging every 2 sec for 12% of
-    // attack power as Shadow; when its enemy falls it turns on another nearby. No cap (HUSKS_GUARD only spares the
-    // server: the oldest goes past it). Death Coil and Blood Boil each consume up to 5 Ghouls (the nearest its target,
+    // diseased enemy, raises a Festering Ghoul (a Husk) by that enemy for 15 sec, swinging every 2 sec for 10.8% of
+    // attack power as Shadow; when its enemy falls it turns on another nearby. 25 at most (HUSKS_GUARD: a new one
+    // takes the oldest's place). Death Coil and Blood Boil each consume up to 5 Ghouls (the nearest its target,
     // the Hero's), 25% more damage a Ghoul; Death Coil also deals 60% of attack power more a Ghoul it consumes (a Ghoul
     // eaten is worth more than the swings it had left). With 8 or more Ghouls out they frenzy: 150% faster swings for
     // 5 sec, once every 30 sec. A Death Coil that consumes 5 is a full feast: a volley of 3 coils (the target and up
     // to 2 enemies near it), each carrying another disease: Frost Fever, Blood Plague, Rotting Plague.
     constexpr uint32 HUSK_MS = 15000, ENDURING_HUSK_MS = 25000, HUSK_SWING_MS = 2000, HUSK_HASTE_MS = 6000;
-    constexpr std::size_t HUSKS_GUARD = 40, HOST_FEAST = 5, GLUTTONY_FEAST = 8, HOST_FRENZY_AT = 8;
-    constexpr float HUSK_SWING_AP = 0.12f, HUSK_BURST_AP = 0.25f, HUSK_SPLASH = 0.4f, HUSK_SPLASH_RANGE = 6.0f;
+    constexpr std::size_t HUSKS_GUARD = 25, HOST_FEAST = 5, GLUTTONY_FEAST = 8, HOST_FRENZY_AT = 8;
+    constexpr float HUSK_SWING_AP = 0.108f, HUSK_BURST_AP = 0.25f, HUSK_SPLASH = 0.4f, HUSK_SPLASH_RANGE = 6.0f;
     constexpr float HUSK_HASTE = 1.2f, HUSK_RETARGET_RANGE = 30.0f, HOST_FEAST_PER = 0.25f, FRENZIED_FEAST_PER = 0.4f;
     constexpr float HOST_FRENZY_RATE = 2.5f, VOLLEY_RANGE = 15.0f, HOST_COIL_AP = 0.6f, FRENZIED_COIL_AP = 0.9f;
     constexpr uint32 NPC_FESTERING_HUSK = 913560;
@@ -3726,13 +3731,13 @@ namespace
         MOD_DEATH_FOLLOWS, MOD_VANISHING_ACT, MOD_MARKED_FOR_MURDER, MOD_BLADE_BLOOD_PRICE, MOD_BLADE_LINGERING_EDGE,
     };
 
-    // The Spectral Blade's tuning: Eviscerate's phantom strikes for 290% of its damage, 0.6 sec later; it cannot
-    // crit and triggers nothing (a spell of its own). Its strike sweeps every other enemy within 8 yards for 30%
-    // of it (Shadow Cleave: 40%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for 8 sec
+    // The Spectral Blade's tuning: Eviscerate's phantom strikes for 360% of its damage, 0.6 sec later; it cannot
+    // crit and triggers nothing (a spell of its own). Its strike sweeps every other enemy within 8 yards for 40%
+    // of it (Shadow Cleave: 50%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for 8 sec
     // (Fatal Opening: 12).
     constexpr uint32 PHANTOM_RUSH_MS = 8000, FATAL_RUSH_MS = 12000;
-    constexpr float PHANTOM_SHARE = 2.9f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.4f;
-    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.3f;
+    constexpr float PHANTOM_SHARE = 3.6f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.5f;
+    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.4f;
     constexpr float CLEAVE_RADIUS = 8.0f, FOLLOW_RANGE = 10.0f;
     constexpr uint32 PHANTOM_DELAY_MS = 600, QUICK_DEATH_MS = 100, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
     constexpr uint32 CUTS = 3;
@@ -4024,13 +4029,14 @@ namespace
 
     // Elune's Guardian's tuning: a direct Starfire hit calls a lunar owl (3 waiting at most) that dives 1 sec later
     // for 75% of that Starfire's damage (the rework's, twice the Extended Options' 37.5%), each strike also at up to
-    // 2 others within 6 yards for 30% of it (the core's cleave; Silver Wings' 4 at 35% instead, the first strike).
+    // others within 6 yards for 15% of it (the core's cleave; Silver Wings' 20% instead, the first strike; 30% and
+    // 35% once, which made the owls tear through every pack).
     constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 3, CHOSEN_EVERY = 2, SENTINEL_EVERY = 4;
     constexpr uint32 OWL_DELAY_MS = 1000, SWIFT_DELAY_MS = 100, VIGIL_DELAY_MS = 3000, WATCHFUL_SPACING_MS = 1000;
     constexpr uint32 WATCHFUL_ATTACKS = 3, CHOSEN_DELAY_MS = 500, GATHERING_MS = 4000;
-    constexpr float OWL_SHARE = 0.75f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.35f, WATCHFUL_SHARE = 0.4f;
+    constexpr float OWL_SHARE = 0.75f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.2f, WATCHFUL_SHARE = 0.4f;
     constexpr float PATIENT_VIGIL = 1.2f, LUNAR_WOUND_SHARE = 0.6f;
-    constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.3f;
+    constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.15f;
     constexpr int32 LUNAR_WOUND_MS = 6000;
     constexpr std::size_t SILVER_WINGS_TARGETS = UNCAPPED, OWL_CLEAVE_TARGETS = UNCAPPED;
     // Its interactions: the dive leaves Moonlit Prey (8 sec); a direct Starfire on it calls the owl back through it,
@@ -20453,9 +20459,15 @@ namespace
         }, Milliseconds(VENOM_CLOUD_MS));
     }
 
-    // Envenom's hit: its target's Toxin Burst (31% of attack power a Toxin as Nature, 3 Energy back a Toxin), every
-    // other enemy's within 8 yards at 10% (Spreading Venom 25%), the cloud, the options. dosed: 5 Deadly Poison doses
-    // on the target as Envenom began (10% more).
+    // A burst of so much Toxin, in Toxin's worth: each 10% more for every one with it.
+    float ToxinWorth(uint8 toxin)
+    {
+        return float(toxin) * (1.0f + TOXIN_RAMP * float(toxin));
+    }
+
+    // Envenom's hit: its target's Toxin Burst (40% of attack power a Toxin as Nature, ramping, 3 Energy back a Toxin),
+    // every other enemy's within 8 yards at 35% (Spreading Venom 60%), the cloud, the options. dosed: 5 Deadly Poison
+    // doses on the target as Envenom began (10% more).
     void ToxinBurst(Player* player, Unit* target, bool dosed)
     {
         ObjectGuid me = player->GetGUID();
@@ -20468,7 +20480,7 @@ namespace
         float per = AttackPower(player) * VENOM_BURST_AP * more;
         if (toxin)
         {
-            float amount = per * float(toxin);
+            float amount = per * ToxinWorth(toxin);
             if (dosed)
                 amount *= VENOM_DOSED;
             Strike(player, target, SPELL_TOXIN_BURST, amount);  // Cruel Venom reads the Toxin as it lands
@@ -20499,7 +20511,7 @@ namespace
                 continue;
             if (uint8 theirs = ToxinOn(player, enemy))
             {
-                Strike(player, enemy, SPELL_TOXIN_BURST, per * float(theirs) * others);
+                Strike(player, enemy, SPELL_TOXIN_BURST, per * ToxinWorth(theirs) * others);
                 enemy->RemoveAurasDueToSpell(SPELL_TOXIN, me);
             }
             VenomAdd(player, enemy, jump);
@@ -20543,6 +20555,18 @@ namespace
                 && taken->GetDuration() == taken->GetMaxDuration())
                 VenomAdd(player, enemy, 1);
         }
+    }
+
+    // Assassin's Edge's discharge on a Rogue ability's hit: the enemy's Toxin filled to 12, then 6% of attack power a
+    // Toxin of it to every enemy within 8 yards (the enemy too), as Nature.
+    void EdgeDischarge(Player* player, Unit* enemy)
+    {
+        if (!Valid(player, enemy))
+            return;
+        VenomAdd(player, enemy, TOXIN_MOST);
+        float amount = AttackPower(player) * EDGE_DISCHARGE_AP * float(ToxinOn(player, enemy));
+        for (Unit* other : EnemiesIn(player, Circle(enemy->GetPosition(), VENOM_RANGE), EDGE_DISCHARGE_TARGETS))
+            Strike(player, other, SPELL_TOXIN_BURST, amount);
     }
 
     // Venom Burst (in Fan of Knives' place): every enemy within 10 yards of the Hero takes 10% of their attack power
@@ -21186,7 +21210,7 @@ namespace
 
     void HostFrenzy(Player* player);
 
-    // A Festering Ghoul by the enemy: 15 sec (Enduring Ghouls 25). No cap but HUSKS_GUARD's. now: it swings at once
+    // A Festering Ghoul by the enemy: 15 sec (Enduring Ghouls 25). 25 at most (HUSKS_GUARD). now: it swings at once
     // (Shambling Horde). With 8 or more out, the frenzy (once every 30 sec).
     void RaiseHusk(Player* player, Unit* enemy, bool now = false)
     {
@@ -29224,7 +29248,7 @@ class spell_titan_rune_shadow_ambush : public SpellScript
 };
 
 // Assassin's Edge on the Hero: each Rogue ability of theirs that lands on an enemy (not the procs and strikes it sets
-// off) applies every poison they can use there.
+// off) applies every poison they can use there, fills its Toxin and discharges (EdgeDischarge).
 class spell_titan_rune_assassins_edge : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_assassins_edge);
@@ -29242,7 +29266,10 @@ class spell_titan_rune_assassins_edge : public AuraScript
             AfterProcs(player, [guid = target->GetGUID()](Player* hero)
             {
                 if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
+                {
                     EdgePoisons(hero, enemy);
+                    EdgeDischarge(hero, enemy);
+                }
             });
         return false;
     }

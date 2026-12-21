@@ -793,7 +793,7 @@ EmberforgeRunesCatalog = {
       spentWith = "Eviscerate",
       resource = "Phantom strikes",
       core = "Eviscerate calls a phantom assassin behind its target. 0.6 sec after Eviscerate it strikes that enemy " ..
-          "for 290% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 30% of its " ..
+          "for 360% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 40% of its " ..
           "strike. It cannot land critical hits and does not trigger your other effects, poisons included. More " ..
           "combo points mean a bigger Eviscerate, so a bigger phantom. Each phantom strike makes your Energy " ..
           "regenerate 100% faster for 8 sec, and your next ability that gives a combo point within 6 sec costs " ..
@@ -802,13 +802,13 @@ EmberforgeRunesCatalog = {
       loop = "Build combo points, then Eviscerate: your blow first, the phantom's a moment later.",
       mods = {
         { name = "Executioner",
-          text = "The phantom deals 30% more damage: 377% of Eviscerate's damage." },
+          text = "The phantom deals 30% more damage: 468% of Eviscerate's damage." },
         { name = "Thousand Cuts",
-          text = "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's damage in all. Each cut " ..
+          text = "The phantom strikes 3 times, 0.2 sec apart, for 414% of Eviscerate's damage in all. Each cut " ..
               "sweeps nearby enemies too." },
         { name = "Shadow Cleave",
-          text = "The phantom's sweep hits the other enemies for 40% of its strike (116% of Eviscerate's damage " ..
-              "each) instead of 30%." },
+          text = "The phantom's sweep hits the other enemies for 50% of its strike (180% of Eviscerate's damage " ..
+              "each) instead of 40%." },
         { name = "Shadow Twin",
           text = "A 5-combo-point Eviscerate calls a second phantom at another enemy within 10 yards. It strikes " ..
               "0.6 sec later for 60% of the first phantom's strike and sweeps too." },
@@ -1404,7 +1404,7 @@ EmberforgeRunesCatalog = {
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
       core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 75% of that " ..
-          "Starfire's damage, strikes every other enemy within 6 yards for 30% of that, and marks its target " ..
+          "Starfire's damage, strikes every other enemy within 6 yards for 15% of that, and marks its target " ..
           "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. " ..
           "Starfire hitting an enemy with Moonlit Prey also calls the owl back through it: this return strike " ..
           "deals 30% of your Arcane spell power and uses up the Prey (the new owl lays fresh Prey when it dives). " ..
@@ -1416,7 +1416,7 @@ EmberforgeRunesCatalog = {
           text = "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby " ..
               "enemies are unchanged." },
         { name = "Silver Wings",
-          text = "Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%." },
+          text = "Each dive strikes the other enemies within 6 yards for 20% of its damage instead of 15%." },
         { name = "Lunar Flock",
           text = "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike " ..
               "hits nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 " ..
@@ -2767,10 +2767,11 @@ EmberforgeRunesCatalog = {
       slots = { "Horde", "Feast", "Legion" },
       builtFrom = "Your diseases' ticks and Scourge Strike on them (a Ghoul)",
       spentWith = "Death Coil and Blood Boil (consume up to 5)",
-      resource = "Festering Ghouls, no limit",
+      resource = "Festering Ghouls, up to 25",
       core = "Your Frost Fever and Blood Plague raise Festering Ghouls: every 2nd time they deal damage, a Ghoul " ..
-          "rises beside that enemy, and Scourge Strike on an enemy with either disease raises one too. There is no " ..
-          "limit on how many you can have. A Ghoul stays 15 sec and attacks its enemy every 2 sec for 12% of your " ..
+          "rises beside that enemy, and Scourge Strike on an enemy with either disease raises one too. You can " ..
+          "have up to 25; a new one replaces the oldest. A Ghoul stays 15 sec and attacks its enemy every 2 sec " ..
+          "for 10.8% of your " ..
           "attack power as Shadow damage; when that enemy dies it turns on your target or the nearest enemy in the " ..
           "fight. Death Coil consumes up to 5 Ghouls (the nearest its target): for each, it deals 25% more damage " ..
           "and 60% of your attack power more as Shadow damage, so eating a Ghoul is worth more than its last bites; " ..
@@ -4209,18 +4210,21 @@ EmberforgeRunesCatalog = {
       resource = "Toxin on the enemy, up to 12",
       core = "Your poisons and Mutilate build Toxin on an enemy: each Instant Poison hit, Deadly Poison dose, Wound " ..
           "Poison hit and Mutilate adds 1 Toxin, up to 12. Toxin lasts 20 sec, renewed each time more is added. " ..
-          "Envenom spends it in a Toxin Burst: 31% of your attack power as Nature damage for each Toxin on its " ..
-          "target, 10% more if your Deadly Poison is at 5 doses on it, and 3 Energy back for each Toxin. Every " ..
-          "other enemy within 8 yards has its own Toxin burst at 10%. A Venom Cloud then rises where the target " ..
+          "Envenom spends it in a Toxin Burst: 40% of your attack power as Nature damage for each Toxin on its " ..
+          "target, and each Toxin deals 10% more for every Toxin burst with it (120% more at 12), 10% more if " ..
+          "your Deadly Poison is at 5 doses on it, and 3 Energy back for each Toxin. Every " ..
+          "other enemy within 8 yards has its own Toxin burst at 35%. A Venom Cloud then rises where the target " ..
           "stood; 3 sec later it gives every other enemy within 8 yards a dose of your Deadly Poison. Envenom works " ..
           "on any enemy with your poison or Toxin on it. The rune also teaches: Venom Burst in place of Fan of " ..
-          "Knives (every enemy within 10 yards takes 10% of your attack power as Nature damage, 2 Toxin and your " ..
+          "Knives (every enemy within 10 yards takes 15% of your attack power as Nature damage, 2 Toxin and your " ..
           "weapons' poisons); Poison Bomb (35 Energy, 15 sec cooldown: thrown at a spot within 20 yards, a cloud " ..
-          "reaching 8 yards for 6 sec that deals 16% of your attack power as Nature damage and 1 Toxin each second " ..
+          "reaching 8 yards for 6 sec that deals 22% of your attack power as Nature damage and 1 Toxin each second " ..
           "to every enemy in it); Lethal Dosage (10 Energy, 45 sec cooldown, melee range: doubles the target's " ..
           "Toxin, up to 12, and sets your Deadly Poison on it to 5 doses); and, if you know Hunger for Blood, " ..
-          "Assassin's Edge in its place (15 Energy, 1 min cooldown: for 10 sec each of your Rogue abilities that " ..
-          "lands applies every poison you can use, each adding Toxin).",
+          "Assassin's Edge in its place (15 Energy, 1 min cooldown), your burst window: for 10 sec each of your " ..
+          "Rogue abilities that lands applies every poison you can use, fills the enemy's Toxin to 12 (every " ..
+          "Envenom a full burst), and discharges 6% of your attack power as Nature damage for each Toxin on it " ..
+          "to every enemy within 8 yards of it.",
       loop = "Poison your weapons, Mutilate to build Toxin, Envenom to burst it; Poison Bomb and Venom Burst on " ..
           "packs.",
       spells = {
@@ -4246,7 +4250,7 @@ EmberforgeRunesCatalog = {
           text = "After a Toxin Burst, every other enemy within 8 yards gains half of the Toxin you burst (rounded " ..
               "down)." },
         { name = "Spreading Venom",
-          text = "Envenom bursts the Toxin on the other enemies within 8 yards at 25% instead of 10%." },
+          text = "Envenom bursts the Toxin on the other enemies within 8 yards at 60% instead of 35%." },
         { name = "Hungering Venom",
           text = "While Assassin's Edge is on you, the Toxin Burst deals 100% more." },
         { name = "Venom Rush",

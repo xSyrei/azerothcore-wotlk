@@ -782,8 +782,8 @@ VISUAL_GHOSTLY_STRIKE, VISUAL_GHOST, VISUAL_KILL_COMMAND, VISUAL_DASH = 4159, 88
 VISUAL_VANISH = 255                         # Vanish: its puff of smoke (the cast kit)
 SPELLS += [
     buff(90980, 'Rune of the Spectral Blade', BLADE_ICON,
-         "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 290% of Eviscerate's "
-         'damage, sweeping every other enemy within 8 yards for 30% of it, and your Energy regenerates 100% '
+         "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 360% of Eviscerate's "
+         'damage, sweeping every other enemy within 8 yards for 40% of it, and your Energy regenerates 100% '
          'faster for 8 sec.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**strike(90981, 'Phantom Strike', 'Ability_Rogue_Eviscerate', SHADOW, VISUAL_GHOSTLY_STRIKE),
@@ -1447,7 +1447,7 @@ SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
          "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire's "
-         'damage and every other enemy nearby for 30% of that. Starfire on its prey calls it back. Up to 3 wait at '
+         'damage and every other enemy nearby for 15% of that. Starfire on its prey calls it back. Up to 3 wait at '
          'once.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
@@ -3915,7 +3915,7 @@ STRIKER_SPELLS += [
     # The Festering Host.
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
          'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
-         'Festering Ghoul that attacks that enemy, with no limit. Death Coil and Blood Boil each consume up to 5 '
+         'Festering Ghoul that attacks that enemy, up to 25. Death Coil and Blood Boil each consume up to 5 '
          'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). With 8 or more out, they '
          'frenzy; a Death Coil that consumes 5 flies as a volley of 3.',
          DURATION_INFINITE,
@@ -4553,8 +4553,8 @@ BATCH2_SPELLS = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINI
 BATCH2_SPELLS += [
     # The Venomweaver.
     buff(94000, 'Rune of the Venomweaver', VENOM_ICON,
-         'Your poisons and Mutilate add Toxin to enemies, up to 12. Envenom bursts it for Nature damage and Energy '
-         'back, and a Venom Cloud spreads your Deadly Poison to enemies nearby.',
+         'Your poisons and Mutilate add Toxin to enemies, up to 12. Envenom bursts it for Nature damage that grows '
+         'with every Toxin, and Energy back, and a Venom Cloud spreads your Deadly Poison to enemies nearby.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(94016, 'Toxin', 'Ability_Rogue_DualWeild', 'Toxin gathers here; Envenom bursts it.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),
@@ -4569,7 +4569,7 @@ BATCH2_SPELLS += [
     # within 20 yards), its cloud and second; Lethal Dosage (a melee ability on its target); Assassin's Edge, the buff
     # whose proc applies every poison.
     {'id': 94021, 'copy': FAN_OF_KNIVES, 'name': 'Venom Burst', 'icon': 'Ability_Rogue_FanofKnives',
-     'description': 'A burst of venom about you: every enemy within 10 yards takes 10% of your attack power as '
+     'description': 'A burst of venom about you: every enemy within 10 yards takes 15% of your attack power as '
                     'Nature damage and 2 Toxin, and your weapons\' poisons as Fan of Knives would apply them.',
      'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'BaseLevel': 1, 'SpellLevel': 1, 'MaxLevel': 0},
      'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
@@ -4578,7 +4578,7 @@ BATCH2_SPELLS += [
     strike(94022, 'Venom Burst', 'Ability_Rogue_FanofKnives', NATURE, modifiers=True),
     {'id': 94023, 'copy': DISTRACT, 'name': 'Poison Bomb', 'icon': POISON_BOMB_ICON,
      'description': 'Throw a bomb of poison at a spot within 20 yards: a cloud of 8 yards for 6 sec, each second '
-                    'dealing 16% of your attack power as Nature damage and a Toxin to every enemy in it.',
+                    'dealing 22% of your attack power as Nature damage and a Toxin to every enemy in it.',
      'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'Category': 0,
                             'CategoryRecoveryTime': 0, 'RecoveryTime': 15000, 'ManaCost': 35, 'SpellMechanic': 0,
                             'RangeIndex': RANGE_20, 'AuraInterruptFlags': 0, 'BaseLevel': 1, 'SpellLevel': 1},
@@ -4597,10 +4597,11 @@ BATCH2_SPELLS += [
                      'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
      'clear': [2, 3]},
     {**action(94027, "Assassin's Edge", 'Ability_Rogue_HungerforBlood',
-              'For 10 sec, each of your Rogue abilities that lands on an enemy applies every poison you can use '
-              '(Instant, Deadly, Wound, Crippling and Mind-numbing Poison), each adding Toxin as a poison does.',
+              'For 10 sec, each of your Rogue abilities that lands on an enemy applies every poison you can use, '
+              'fills its Toxin to 12, and discharges 6% of your attack power as Nature damage for each Toxin on it '
+              'to every enemy within 8 yards.',
               60000),
-     'tooltip': 'Your Rogue abilities apply every poison you can use.',
+     'tooltip': 'Your Rogue abilities apply every poison, fill Toxin and discharge it around the enemy.',
      'unset': {'Attributes': 0x10000}, 'procs': PROC_DONE_MELEE_SPELL | PROC_DONE_RANGED_SPELL,
      'effects': {1: aura(AURA_DUMMY, 1, 0)}, 'clear': [1, 2, 3]},
     # The Nightmantle.
