@@ -2,6 +2,20 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Blackrock Depths' cell doors open freely
+
+- The prison's Cell Doors in Blackrock Depths no longer need a Prison Cell Key.
+
+## 2026-12-21: Radiant Blade's sword
+
+- The sword the Rune of the Radiant Blade drives into the ground has a proper hilt now: polished gold crossguard and
+  pommel and a leather grip, instead of the blocky brown pattern it showed.
+
+## 2026-12-21: Both Lyceum Flame Keepers
+
+- In Blackrock Depths' Lyceum, both Shadowforge Flame Keepers now spawn, so both braziers can be lit. Only one came up
+  before.
+
 ## 2026-12-21: Totems for every race
 
 - Races without totems of their own now get a faction default: Humans, Night Elves, Gnomes and Void Elves use the
