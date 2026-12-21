@@ -498,17 +498,44 @@ class spell_skadi_launch_harpoon : public SpellScript
             targets.remove_if([](WorldObject* obj) { return obj->GetEntry() != NPC_GRAUF; });
     }
 
+    void RecordHealth(SpellMissInfo /*missInfo*/)
+    {
+        if (Unit* target = GetHitUnit())
+            _thirdsLeft = uint8(std::ceil(float(target->GetHealth()) * 3.0f / float(target->GetMaxHealth()) - 0.01f));
+    }
+
     void HandleDamageCalc()
     {
         if (Unit* target = GetHitUnit())
             SetHitDamage(target->CountPctFromMaxHealth(35));
     }
 
+    // Every harpoon takes a third of Grauf's health, whatever damage modifiers did to the hit: three bring him down.
+    void HandleThird()
+    {
+        Unit* target = GetHitUnit();
+        if (!target || target->GetEntry() != NPC_GRAUF || !target->IsAlive() || !_thirdsLeft)
+            return;
+        if (_thirdsLeft <= 1)
+        {
+            Unit::Kill(GetCaster(), target);
+            return;
+        }
+        uint32 most = uint32(uint64(target->GetMaxHealth()) * (_thirdsLeft - 1) / 3);
+        if (target->GetHealth() > most)
+            target->SetHealth(most);
+    }
+
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_skadi_launch_harpoon::FilterTargets, EFFECT_0, TARGET_UNIT_CONE_ENTRY);
+        BeforeHit += BeforeSpellHitFn(spell_skadi_launch_harpoon::RecordHealth);
         OnHit += SpellHitFn(spell_skadi_launch_harpoon::HandleDamageCalc);
+        AfterHit += SpellHitFn(spell_skadi_launch_harpoon::HandleThird);
     }
+
+private:
+    uint8 _thirdsLeft = 0;
 };
 
 // 50255, 59331 - Poisoned Spear

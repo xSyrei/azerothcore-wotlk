@@ -2,6 +2,10 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Skadi takes three harpoons
+
+- In Utgarde Pinnacle, each harpoon that hits Grauf takes a third of his health, so three always bring Skadi down.
+
 ## 2026-12-21: Dungeon AoE much weaker
 
 - Area and chain attacks in dungeons (Chain Lightning, Volatile Infection and the like) get a smaller share of the

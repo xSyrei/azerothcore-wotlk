@@ -1710,6 +1710,9 @@ replaced mod-autobalance):
   and Wrath's, whose levels the squish lowered but not their spells' amounts) scale from its original level
   (`titan_squish_creature_original`): a level 80's at 60 about a fifth. Boss mechanics a player casts on the others
   (Volatile Infection's burst) alike.
+- **Skadi's harpoons** (core: `spell_skadi_launch_harpoon` in `boss_skadi.cpp`): each Launch Harpoon that hits Grauf
+  takes a third of his health after every damage modifier (the dungeon's scaling, runes), the third killing him: always
+  three, as on retail.
 - **Walking out** (core: `WorldSession::HandleAreaTriggerOpcode`): a dungeon finder group's member who walks out of a
   dungeon goes back where they queued, as before; one with no such place (they walked in, or it was used already) comes
   out at the dungeon's doorstep, by the exit's own target, not at their hearthstone.
