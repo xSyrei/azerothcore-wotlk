@@ -1,5 +1,6 @@
 // Macro targets for spells cast on the ground: /cast [@cursor] Blizzard, /cast [@player] Death and Decay,
-// /cast [@target] Rain of Fire (and @self, @focus, @mouseover, @party1...: any unit the game knows).
+// /cast [@target] Rain of Fire (and @self, @focus, @mouseover, @party1...: any unit the game knows). @mouse is
+// @cursor too (the name players reach for; the client knows neither).
 //
 // The 3.3.5 client ignores a macro's unit for a ground spell: it shows the targeting circle and waits for a click.
 // "cursor" it does not know at all: CastSpellByName (the Lua function every /cast ends in) refuses the unit and casts
@@ -121,7 +122,7 @@ namespace
         // The unit, kept: the Lua string may go with the stack.
         char unit[64] = {};
         strncpy(unit, given, sizeof(unit) - 1);
-        bool cursor = _stricmp(unit, "cursor") == 0;
+        bool cursor = _stricmp(unit, "cursor") == 0 || _stricmp(unit, "mouse") == 0;
         if (cursor || _stricmp(unit, "self") == 0)
         {
             // The client knows neither: cast as without a unit (cursor) or on the player (self).

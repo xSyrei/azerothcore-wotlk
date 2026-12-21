@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: `[@mouse]` in ground-spell macros
+
+- `/cast [@mouse] Death and Decay` now places the spell where your mouse points, the same as `[@cursor]`. Needs the
+  updated Emberforge Engine.
+
 ## 2026-12-21: Rune balance: Venomweaver, Spectral Blade, Elune's Guardian, Festering Host
 
 - **Venomweaver:** Envenom's Toxin Burst hits much harder and grows with every Toxin: 40% of attack power a Toxin
