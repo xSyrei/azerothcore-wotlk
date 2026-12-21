@@ -798,8 +798,11 @@ void WorldSession::HandleAreaTriggerOpcode(WorldPacket& recv_data)
             return;
         }
 
+        // A dungeon finder group's member walking out goes back where they queued; one with no such place (walked
+        // in, or it was used already) goes out by the trigger to the dungeon's doorstep, not to their hearthstone.
         if (Group* group = player->GetGroup())
-            if (group->isLFGGroup() && player->GetMap()->IsDungeon())
+            if (group->isLFGGroup() && player->GetMap()->IsDungeon()
+                && player->GetEntryPoint().GetMapId() != MAPID_INVALID)
                 teleported = player->TeleportToEntryPoint();
     }
 

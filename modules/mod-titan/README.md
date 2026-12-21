@@ -1704,6 +1704,9 @@ replaced mod-autobalance):
 - **Releasing in a dungeon** (`src/dungeon_release.cpp`): a Hero who releases their spirit in a 5-player dungeon
   (normal or heroic) comes back to life at its entrance, inside (its entrance area trigger's target), at full health
   and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
+- **Walking out** (core: `WorldSession::HandleAreaTriggerOpcode`): a dungeon finder group's member who walks out of a
+  dungeon goes back where they queued, as before; one with no such place (they walked in, or it was used already) comes
+  out at the dungeon's doorstep, by the exit's own target, not at their hearthstone.
 - **No dungeon keys** (`titan_dungeon_keys.sql`): the doors that asked for a key (Scholomance's Skeleton Key,
   Stratholme's Key to the City, Blackrock Depths' Shadowforge and Grim Guzzler keys, Dire Maul's Crescent Key, The
   Scarlet Key, Gnomeregan's Workshop Key, Blackrock Depths' Prison Cell Key, the Burning Crusade's Shadow Labyrinth,

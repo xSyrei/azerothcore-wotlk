@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Walking out of a dungeon
+
+- Walking out of a dungeon in a dungeon finder group no longer sends you to your hearthstone when you didn't queue
+  from somewhere: you come out at the dungeon's entrance. If you did queue from somewhere, you still go back there.
+
 ## 2026-12-21: No dungeon entry requirements
 
 - No dungeon asks for a key, quest or achievement to enter anymore, walking in or through the dungeon finder: the
