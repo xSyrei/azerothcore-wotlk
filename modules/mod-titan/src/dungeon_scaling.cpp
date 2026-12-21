@@ -384,6 +384,59 @@ namespace
         return creature && !creature->IsControlledByPlayer() && !creature->IsPet() ? creature : nullptr;
     }
 
+    // A vehicle a player rides (the Oculus' drakes): its fights are its own, at the level they were made for.
+    Creature* RiddenVehicle(Unit* unit)
+    {
+        Creature* creature = unit ? unit->ToCreature() : nullptr;
+        return creature && creature->IsVehicle() && creature->GetCharmerGUID().IsPlayer() ? creature : nullptr;
+    }
+
+    // A creature's original level and expansion (the squish's, else its template's).
+    Original OriginalOf(Creature const* creature)
+    {
+        CreatureTemplate const* info = creature->GetCreatureTemplate();
+        if (auto original = originals.find(info->Entry); original != originals.end())
+            return original->second;
+        return { std::max(info->minlevel, info->maxlevel), info->expansion };
+    }
+
+    // A creature's health now over the health it was made with: what fixed amounts made for it (a drake's spells,
+    // Varos' beams on a drake) are worth now.
+    float HealthNowOverMade(Creature const* creature)
+    {
+        CreatureTemplate const* info = creature->GetCreatureTemplate();
+        Original original = OriginalOf(creature);
+        float made = Health(original.level, info->unit_class, original.expansion) * info->ModHealth;
+        return made > 0.0f ? float(creature->GetMaxHealth()) / made : 1.0f;
+    }
+
+    // Damage between a ridden vehicle and a dungeon creature, as the fight was made (both at their original
+    // levels) and then by each one's health now: a drake's spell by its target's health, the creature's spell on a
+    // drake by the drake's (its blow first back to its original level's). 0: not such a fight.
+    float VehicleScale(Unit* target, Unit* attacker, bool melee)
+    {
+        if (!target || !attacker || !IsScaled(target->GetMap()))
+            return 0.0f;
+        if (RiddenVehicle(attacker))
+            if (Creature* enemy = EnemyOf(target))
+                return HealthNowOverMade(enemy);
+        if (Creature* drake = RiddenVehicle(target))
+            if (Creature* enemy = EnemyOf(attacker))
+            {
+                float scale = HealthNowOverMade(drake);
+                if (melee)
+                {
+                    CreatureTemplate const* info = enemy->GetCreatureTemplate();
+                    Original original = OriginalOf(enemy);
+                    float made = Damage(original.level, info->unit_class, original.expansion);
+                    float now = Damage(enemy->GetLevel(), info->unit_class, info->expansion);
+                    scale *= now > 0.0f && made > 0.0f ? made / now : 1.0f;
+                }
+                return scale;
+            }
+        return 0.0f;
+    }
+
     // The level the dungeon was made for: its Dungeon Finder target level (this difficulty's, else any), 0 if none.
     uint8 DungeonLevel(Map* map)
     {
@@ -577,11 +630,13 @@ namespace
     // A dungeon creature's spell on a player, at most so many of its own swings at them (SPELL_HIT_SWINGS a hit,
     // SPELL_TICK_SWINGS a tick): a caster's spells carried far more than its blows (1,200-1,500 a cast against
     // swings of 100 in the Firepit at level 15). A boss's are its mechanics: not capped (the test raid's: none, its
-    // Coldflames' and Bone Spikes' alike). 0: no cap.
+    // Coldflames' and Bone Spikes' alike), nor an invisible trigger's (Skadi's Freezing Cloud: a trigger's swing is
+    // next to nothing). 0: no cap.
     float SpellCap(Unit* target, Unit* attacker, float swings)
     {
         Creature* enemy = EnemyOf(attacker);
         if (!enemy || !PlayerOf(target) || !IsScaled(enemy->GetMap()) || enemy->IsDungeonBoss()
+            || enemy->HasFlagsExtra(CREATURE_FLAG_EXTRA_TRIGGER) || enemy->HasUnitFlag(UNIT_FLAG_NOT_SELECTABLE)
             || enemy->isWorldBoss() || Firepit::IsBoss(enemy) || FirepitRaid::IsRaid(enemy->GetMap()))
             return 0.0f;
         float swing = (enemy->GetFloatValue(UNIT_FIELD_MINDAMAGE) + enemy->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2.0f;
@@ -758,11 +813,21 @@ public:
             damage = swing;
             return;
         }
+        if (float vehicle = VehicleScale(target, attacker, true); vehicle > 0.0f)
+        {
+            Scale(damage, vehicle);
+            return;
+        }
         Scale(damage, DamageScale(target, attacker) * ModifierCap(attacker) * BossRoleScale(target, attacker));
     }
 
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
     {
+        if (float vehicle = VehicleScale(target, attacker, false); vehicle > 0.0f)
+        {
+            Scale(damage, vehicle);
+            return;
+        }
         Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
             * SpellModifierCap(attacker, spellInfo) * MechanicScale(target, attacker, spellInfo)
             * BossRoleScale(target, attacker) * CreatureAreaShare(target, attacker, spellInfo));
@@ -775,6 +840,11 @@ public:
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
         SpellInfo const* spellInfo) override
     {
+        if (float vehicle = VehicleScale(target, attacker, false); vehicle > 0.0f)
+        {
+            Scale(damage, vehicle);
+            return;
+        }
         Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
             * SpellModifierCap(attacker, spellInfo) * MechanicScale(target, attacker, spellInfo)
             * BossRoleScale(target, attacker) * CreatureAreaShare(target, attacker, spellInfo));

@@ -1710,6 +1710,12 @@ replaced mod-autobalance):
   and Wrath's, whose levels the squish lowered but not their spells' amounts) scale from its original level
   (`titan_squish_creature_original`): a level 80's at 60 about a fifth. Boss mechanics a player casts on the others
   (Volatile Infection's burst) alike.
+- **Triggers' spells uncapped**: the trash spell cap (at most so many of a creature's swings) skips invisible triggers,
+  whose swing is next to nothing: Skadi's Freezing Cloud on the floor did no damage.
+- **Ridden vehicles** (`VehicleScale` in `src/dungeon_scaling.cpp`): a fight between a drake a player rides (the Oculus)
+  and a dungeon creature runs as it was made, both sides at their original levels, then by each one's health now over
+  its health then: a drake's spell by its target's, the creature's on a drake by the drake's (its blow first back to its
+  original level's). None of the dungeon's damage factors, passes or caps.
 - **Skadi's harpoons** (core: `spell_skadi_launch_harpoon` in `boss_skadi.cpp`): each Launch Harpoon that hits Grauf
   takes a third of his health after every damage modifier (the dungeon's scaling, runes), the third killing him: always
   three, as on retail.

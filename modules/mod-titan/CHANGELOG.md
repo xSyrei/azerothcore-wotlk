@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: The Oculus' drakes and Skadi's breath
+
+- The Oculus: drake fights are back to how they were made. A drake's abilities hit as hard against the scaled-up
+  enemies as they did at level 80, and enemies hit drakes as hard as they did there, by the drake's health.
+- Utgarde Pinnacle: the frost Grauf breathes onto the floor during Skadi now hurts those standing in it.
+
 ## 2026-12-21: Skadi takes three harpoons
 
 - In Utgarde Pinnacle, each harpoon that hits Grauf takes a third of his health, so three always bring Skadi down.
