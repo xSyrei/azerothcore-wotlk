@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Level 60 dungeons are much harder
+
+- With your whole group at level 60, dungeon enemies are far tougher: regular enemies have 200K to 500K health, elites
+  600K to 2M and bosses 5M to 8M. Heroic doubles that again.
+- They also hit about twice as hard as before.
+
 ## 2026-12-21: Heroic Classic dungeons are open
 
 - **Heroic Classic dungeons** are open at level 60. Queue for one in the Dungeon Finder (each dungeon, or Random

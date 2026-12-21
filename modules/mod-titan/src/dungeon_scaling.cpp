@@ -34,6 +34,7 @@
 #include "World.h"
 #include "wildcard.h"
 #include <algorithm>
+#include <cmath>
 
 // Dungeon scaling, Dragonflight's way: every 5-player dungeon is fought at every Hero's own level (and the Firepit's
 // test raid, firepit_raid.cpp, as one: its own multipliers on top, its spells never capped, no experience).
@@ -79,6 +80,24 @@ namespace
     // Firepit's maps nor its test raid: they have their own.
     constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
     constexpr float HEROIC_HEALTH = 2.0f, HEROIC_DAMAGE = 1.5f;
+    // A 5-player dungeon at the cap is the end game: its creatures' health set in bands by what they are (CapBand),
+    // not multiplied up, and their damage CAP_DAMAGE_PASS times more on top of CAP_DAMAGE (heroic: again HEROIC_*).
+    // Within a band a creature keeps its place: today's health at the cap (HealthFactor, CAP_HEALTH) from the band's
+    // From range, on a log scale, to its To range. Not raids (Onyxia's Lair has its own) nor the Firepit's.
+    struct HealthBand
+    {
+        float FromLow, FromHigh;                // today's health at the cap: the bottom and top of the band
+        float ToLow, ToHigh;                    // its health there
+    };
+    constexpr HealthBand BAND_NORMAL = { 3000.0f, 15000.0f, 200000.0f, 500000.0f };
+    constexpr HealthBand BAND_ELITE = { 15000.0f, 100000.0f, 600000.0f, 2000000.0f };
+    constexpr HealthBand BAND_BOSS = { 50000.0f, 400000.0f, 5000000.0f, 8000000.0f };
+    // Under this today, a creature built to fall to a hit (eggs, bombs, a boss's swarm): left as it is. Bosses always
+    // get their band.
+    constexpr float BAND_FLOOR = 1000.0f;
+    // What a creature summons (a boss's adds, a caller's help): this share of its band.
+    constexpr float BAND_SUMMON_SHARE = 0.25f;
+    constexpr float CAP_DAMAGE_PASS = 2.0f;
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
     constexpr float BOSS_DAMAGE_OTHERS = 1.0f;
@@ -143,7 +162,9 @@ namespace
 
     float CapDamage(Map const* map, uint8 level)
     {
-        return AtCapDifficulty(map, level) ? CAP_DAMAGE * (map->IsHeroic() ? HEROIC_DAMAGE : 1.0f) : 1.0f;
+        if (!AtCapDifficulty(map, level))
+            return 1.0f;
+        return CAP_DAMAGE * (map->IsRaid() ? 1.0f : CAP_DAMAGE_PASS) * (map->IsHeroic() ? HEROIC_DAMAGE : 1.0f);
     }
 
     // A creature's health factor for a player at that level (bosses alike: no health of their own on top), the level
@@ -177,6 +198,28 @@ namespace
             return false;
         Unit* summoner = creature->ToTempSummon()->GetSummonerUnit();
         return summoner && IsBoss(summoner->ToCreature());
+    }
+
+    // A 5-player dungeon's creature's health at the cap (the bands above), heroic's on top; 0: not banded (not at the
+    // cap, a raid, a critter, totem or trigger, or one built to fall to a hit), its health worked out as below it.
+    float CapBand(Creature const* creature, uint8 target)
+    {
+        Map const* map = creature->GetMap();
+        CreatureTemplate const* info = creature->GetCreatureTemplate();
+        if (map->IsRaid() || !AtCapDifficulty(map, target) || info->type == CREATURE_TYPE_CRITTER
+            || info->type == CREATURE_TYPE_TOTEM || (info->flags_extra & CREATURE_FLAG_EXTRA_TRIGGER))
+            return 0.0f;
+        bool boss = IsBoss(creature);
+        float today = float(creature->GetCreateHealth()) * HealthFactor(target) * CAP_HEALTH;
+        if (!boss && today < BAND_FLOOR)
+            return 0.0f;
+        HealthBand const& band = boss ? BAND_BOSS : creature->isElite() ? BAND_ELITE : BAND_NORMAL;
+        float place = std::clamp((std::log(std::max(today, 1.0f)) - std::log(band.FromLow))
+            / (std::log(band.FromHigh) - std::log(band.FromLow)), 0.0f, 1.0f);
+        float health = band.ToLow * std::pow(band.ToHigh / band.ToLow, place);
+        if (!boss && creature->IsSummon())
+            health *= BAND_SUMMON_SHARE;
+        return health * (map->IsHeroic() ? HEROIC_HEALTH : 1.0f);
     }
 
     // A boss's damage on a player (or their pet) by the player's role: a tank (the player themself) takes
@@ -687,6 +730,8 @@ void DungeonScaling::ApplyHealth(Creature* creature)
     bool full = creature->IsFullHealth();
     float pct = creature->GetHealthPct();
     float health = float(creature->GetCreateHealth()) * HealthFactorOf(creature, target);
+    if (float banded = CapBand(creature, target); banded > 0.0f)
+        health = banded;                        // a 5-player dungeon at the cap: its band's
     if (float fixed = FirepitRaid::FixedHealth(creature); fixed > 0.0f)
         health = fixed;                         // the test raid's boss: his own, set outright
     else if (float lair = OnyxiaRaid::FixedHealth(creature); lair > 0.0f)

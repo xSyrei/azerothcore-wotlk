@@ -1662,11 +1662,14 @@ replaced mod-autobalance):
 - **65% more damage** throughout (`DAMAGE_PASS` 1.65): every scaled creature's damage to Heroes, and boss
   mechanics between players.
 - **Bosses: 4.5 times the health again** (`BOSS_HEALTH_PASS`, +350%): a level 60 boss has 9 times its health.
-- **Level 60 normal dungeons** (`CAP_HEALTH` 1.2, `CAP_DAMAGE` 1.18): with every Hero at the cap, a dungeon's
-  creatures have 20% more health and deal 18% more damage again (their gear is item level 95 there). Not the
-  Firepit's maps or its test raid.
-- **Heroic dungeons** (`HEROIC_HEALTH` 2, `HEROIC_DAMAGE` 1.5 over the normal level 60's: about 4.8 times the base
-  health and 2.9 times the damage), for item level 120 gear. Classic dungeons get a heroic mode of their own
+- **Level 60 normal dungeons** (every Hero at the cap; 5-player dungeons only, not raids or the Firepit's maps): the
+  end game. Health is set in bands by what a creature is (`CapBand`): non-elites 200K to 500K, elites 600K to 2M,
+  bosses 5M to 8M; within its band a creature keeps its place (today's health at the cap, `BAND_*`'s From range, on a
+  log scale). A creature built to fall to a hit (under `BAND_FLOOR`, 1,000, today; bosses always banded), critters,
+  totems and triggers keep the formula; what a creature summons gets a quarter of its band (`BAND_SUMMON_SHARE`).
+  Damage: `CAP_DAMAGE` 1.18 times `CAP_DAMAGE_PASS` 2 (their gear is item level 95 there).
+- **Heroic dungeons** (`HEROIC_HEALTH` 2, `HEROIC_DAMAGE` 1.5 over the normal level 60's: elites 1.2M to 4M, bosses
+  10M to 16M), for item level 120 gear. Classic dungeons get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
   and DungeonEncounter.dbc; MapDifficulty.dbc through `hd/make_atmosphere.py`): each of the 28 Classic Dungeon Finder
   entries gets a heroic one (LFGDungeons 295-322: Difficulty 1, TypeID 5, the heroics' group, level 60, the normal
