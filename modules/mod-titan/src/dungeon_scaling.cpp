@@ -81,13 +81,18 @@ namespace
     constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
     constexpr float HEROIC_HEALTH = 4.0f, HEROIC_DAMAGE = 4.0f;
     // A 5-player dungeon at the cap is the end game: its creatures' health (CapHealthOf) and damage (CAP_DAMAGE_PASS)
-    // multiplied, every creature keeping its own; heroic again HEROIC_* on both. Not raids (Onyxia's Lair has its
+    // multiplied, every creature keeping its own; heroic damage again HEROIC_DAMAGE, its health its own
+    // (HEROIC_*_PASS). Not raids (Onyxia's Lair has its
     // own) nor the Firepit's. Health on top of today's at the cap (HealthFactor, CAP_HEALTH): non-elites and elites
     // CAP_HEALTH_PASS (elites about 250K), a boss CAP_BOSS_HEALTH_PASS, at least CAP_BOSS_HEALTH_MIN (most 800K to
     // 1M).
     constexpr float CAP_HEALTH_PASS = 11.5f;
     constexpr float CAP_BOSS_HEALTH_PASS = 4.0f;
     constexpr float CAP_BOSS_HEALTH_MIN = 800000.0f;
+    // A heroic dungeon's own (not normal's times HEROIC_HEALTH): elites about 3M, bosses at least 20M.
+    constexpr float HEROIC_HEALTH_PASS = 140.0f;
+    constexpr float HEROIC_BOSS_HEALTH_PASS = 160.0f;
+    constexpr float HEROIC_BOSS_HEALTH_MIN = 20000000.0f;
     // Under this today, a creature built to fall to a hit (eggs, bombs, a boss's swarm): left as it is. Bosses always
     // get theirs.
     constexpr float HEALTH_PASS_FLOOR = 1000.0f;
@@ -198,7 +203,7 @@ namespace
         return summoner && IsBoss(summoner->ToCreature());
     }
 
-    // A 5-player dungeon's creature's health at the cap (the multipliers above), heroic's on top; 0: not raised
+    // A 5-player dungeon's creature's health at the cap (the multipliers above, heroic's own); 0: not raised
     // (not at the cap, a raid, a critter, totem or trigger, or one built to fall to a hit), its health worked out as
     // below the cap.
     float CapHealthOf(Creature const* creature, uint8 target)
@@ -212,11 +217,12 @@ namespace
         float health = float(creature->GetCreateHealth()) * HealthFactor(target) * CAP_HEALTH;
         if (!boss && health < HEALTH_PASS_FLOOR)
             return 0.0f;
+        bool heroic = map->IsHeroic();
         if (boss)
-            health = std::max(health * CAP_BOSS_HEALTH_PASS, CAP_BOSS_HEALTH_MIN);
-        else
-            health *= CAP_HEALTH_PASS * (creature->IsSummon() ? SUMMON_HEALTH_SHARE : 1.0f);
-        return health * (map->IsHeroic() ? HEROIC_HEALTH : 1.0f);
+            return std::max(health * (heroic ? HEROIC_BOSS_HEALTH_PASS : CAP_BOSS_HEALTH_PASS),
+                heroic ? HEROIC_BOSS_HEALTH_MIN : CAP_BOSS_HEALTH_MIN);
+        return health * (heroic ? HEROIC_HEALTH_PASS : CAP_HEALTH_PASS)
+            * (creature->IsSummon() ? SUMMON_HEALTH_SHARE : 1.0f);
     }
 
     // A boss's damage on a player (or their pet) by the player's role: a tank (the player themself) takes

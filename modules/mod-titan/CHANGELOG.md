@@ -13,7 +13,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   regular enemies less, and bosses about 800K to 1M (the toughest end bosses near 3M).
 - They hit about four times as hard as before: most regular enemies and elites around 1,000 to 2,000 a swing (some
   hit harder), bosses around 3,000 to 5,000.
-- **Heroic** is four times Normal in both health and damage.
+- **Heroic** is much tougher still: elites around 3M health and bosses 20M or more, hitting four times as hard as on
+  Normal.
 
 ## 2026-12-21: Heroic Classic dungeons are open
 
