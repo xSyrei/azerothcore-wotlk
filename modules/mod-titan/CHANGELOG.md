@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Bosses always drop their own loot
+
+- A dungeon boss with items of its own now always drops at least one of them. Before, a world drop (like a random
+  green) could count as its guaranteed piece instead.
+
 ## 2026-12-21: Level 60 dungeons are much harder
 
 - With your whole group at level 60, dungeon enemies are far tougher: most regular enemies have 200K to 500K health,

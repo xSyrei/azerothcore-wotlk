@@ -48,8 +48,9 @@
 //   Scaled piece (scaled_gear.h, the Smoldering Adventurer's Cache's pool) of the same slot and armor or weapon type
 //   at that level (EMBER_CHANCE of the time; else it is taken out), with a random suffix as its template gives. A
 //   piece with no such match (a relic, a thrown weapon, a shirt) stays as it is;
-// - every boss gives at least one piece of gear: with none in its loot, its own table is rolled again (its dungeon's
-//   items first) until one comes, then made as above;
+// - every boss gives at least one of its dungeon's own items (a world drop from the shared tables does not count):
+//   with none in its loot, its own table is rolled again until one comes, then made as above (a boss with none of
+//   its own: any piece of gear);
 // - at level 60 a dungeon's own items drop as their level 60 copies of a second block (DungeonGear::CAP_FIRST): item
 //   level NORMAL_CAP_ITEM_LEVEL (95) in a normal dungeon, and from a heroic dungeon's boss HEROIC_ITEM_LEVEL (120),
 //   always Epic (its trash still the normal ones). A heroic copy upgrades with Emblems of Heroism (heroic_upgrades.cpp)
@@ -475,9 +476,12 @@ public:
         Creature* boss = &store == &LootTemplates_Creature
             ? ObjectAccessor::GetCreature(*lootOwner, loot->sourceWorldObjectGUID) : nullptr;
         bool heroicBoss = map->IsHeroic() && IsBoss(boss);
-        // Each piece made Dungeon Scaled, Leveling Scaled (EMBER_CHANCE of the time), or taken out.
+        // Each piece made Dungeon Scaled, Leveling Scaled (EMBER_CHANCE of the time), or taken out; whether one of the
+        // dungeon's own items came (before its copy renames it).
+        bool own = false;
         for (std::size_t i = 0; i < loot->items.size();)
         {
+            own = own || DungeonIndex().count(loot->items[i].itemid);
             if (Convert(loot->items[i], level, false, heroicBoss))
             {
                 ++i;
@@ -488,26 +492,43 @@ public:
                 --loot->unlootedCount;
         }
 
-        // A boss always gives a piece: its own table rolled again (its dungeon's items first) until one comes.
-        if (!tab || !IsBoss(boss) || std::any_of(loot->items.begin(), loot->items.end(),
-                [](LootItem const& item) { return IsGear(item.itemid); }))
+        // A boss always gives one of its own items (a world drop from the shared tables does not count): its table
+        // rolled again until one comes. A boss with none of its own gives any piece of gear instead.
+        if (!tab || !IsBoss(boss) || own)
             return;
+        bool gear = std::any_of(loot->items.begin(), loot->items.end(),
+            [](LootItem const& item) { return IsGear(item.itemid); });
+        uint32 fallback = 0;
         for (uint32 attempt = 0; attempt < BOSS_ROLLS; ++attempt)
         {
             Loot roll;
             tab->Process(roll, store, lootMode, lootOwner);
             uint32 pick = 0;
             for (LootItem const& item : roll.items)
-                if (IsGear(item.itemid) && (!pick || DungeonIndex().count(item.itemid)))
+            {
+                if (DungeonIndex().count(item.itemid))
                     pick = item.itemid;
-            if (!pick)
-                continue;
-            loot->AddItem(LootStoreItem(pick, 0, 100.0f, false, LOOT_MODE_DEFAULT, 0, 1, 1));
-            for (LootItem& item : loot->items)
-                if (item.itemid == pick)
-                    Convert(item, level, true, heroicBoss);
-            return;
+                else if (!fallback && IsGear(item.itemid))
+                    fallback = item.itemid;
+            }
+            if (pick)
+            {
+                Guarantee(loot, pick, level, heroicBoss);
+                return;
+            }
         }
+        if (!gear && fallback)
+            Guarantee(loot, fallback, level, heroicBoss);
+    }
+
+private:
+    // The boss's guaranteed piece added, made as the rest (kept, a world piece always Leveling Scaled).
+    static void Guarantee(Loot* loot, uint32 pick, uint8 level, bool heroicBoss)
+    {
+        loot->AddItem(LootStoreItem(pick, 0, 100.0f, false, LOOT_MODE_DEFAULT, 0, 1, 1));
+        for (LootItem& item : loot->items)
+            if (item.itemid == pick)
+                Convert(item, level, true, heroicBoss);
     }
 };
 
