@@ -4,11 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-21: Dungeon AoE much weaker
 
-- Area and chain attacks in dungeons (Chain Lightning, Volatile Infection and the like) no longer get the level 60
-  damage boost, and Heroic's boost for them is much smaller. A trash pack's area attacks hit each player for at most
-  about one of its melee swings.
+- Area and chain attacks in dungeons (Chain Lightning, Volatile Infection and the like) get a smaller share of the
+  level 60 damage boost, and of Heroic's. A trash pack's area attacks hit each player for at most about one and a half
+  of its melee swings.
 - Burning Crusade and Wrath dungeon creatures' spells were still at their original level 70-80 damage; they now scale
-  down like the creatures themselves. Volatile Infection in Utgarde Pinnacle goes from about 6K to about 600 (1.8K in
+  down like the creatures themselves. Volatile Infection in Utgarde Pinnacle goes from about 6K to about 1.5K (3K in
   Heroic).
 
 ## 2026-12-21: Walking out of a dungeon

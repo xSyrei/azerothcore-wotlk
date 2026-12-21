@@ -105,13 +105,14 @@ namespace
     // Their damage (melee and spells) CAP_DAMAGE_PASS times more on top of CAP_DAMAGE, every creature alike, so
     // each keeps its own: trash swings about 1K to 2K (some more), a boss's about 3K to 5K.
     constexpr float CAP_DAMAGE_PASS = 4.0f;
-    // A spell that hits several (an area, a chain: Chain Lightning, Volatile Infection) takes neither CAP_DAMAGE_PASS
-    // nor HEROIC_DAMAGE: a pack's or a boss's area spells on top of its blows melted whole groups at once (a Utgarde
-    // Pinnacle burst 6K on everyone). Heroic's is AOE_HEROIC_DAMAGE instead; a non-boss's at most AOE_HIT_SWINGS of
-    // its swings a hit (AOE_TICK_SWINGS a tick).
-    constexpr float AOE_HEROIC_DAMAGE = 1.5f;
-    constexpr float AOE_HIT_SWINGS = 1.0f;
-    constexpr float AOE_TICK_SWINGS = 0.5f;
+    // A spell that hits several (an area, a chain: Chain Lightning, Volatile Infection) takes AOE_DAMAGE_PASS of the
+    // cap's pass, not CAP_DAMAGE_PASS, and heroic's AOE_HEROIC_DAMAGE, not HEROIC_DAMAGE: a pack's or a boss's area
+    // spells on top of its blows melted whole groups at once (a Utgarde Pinnacle burst 6K on everyone); none of the
+    // passes left them at a hundred. A non-boss's at most AOE_HIT_SWINGS of its swings a hit (AOE_TICK_SWINGS a tick).
+    constexpr float AOE_DAMAGE_PASS = 2.5f;
+    constexpr float AOE_HEROIC_DAMAGE = 2.0f;
+    constexpr float AOE_HIT_SWINGS = 1.5f;
+    constexpr float AOE_TICK_SWINGS = 0.75f;
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
     constexpr float BOSS_DAMAGE_OTHERS = 1.0f;
@@ -199,7 +200,7 @@ namespace
     {
         if (!map || !AtCapDifficulty(map, level) || map->IsRaid() || !IsAreaSpell(spellInfo))
             return 1.0f;
-        return (1.0f / CAP_DAMAGE_PASS) * (map->IsHeroic() ? AOE_HEROIC_DAMAGE / HEROIC_DAMAGE : 1.0f);
+        return (AOE_DAMAGE_PASS / CAP_DAMAGE_PASS) * (map->IsHeroic() ? AOE_HEROIC_DAMAGE / HEROIC_DAMAGE : 1.0f);
     }
 
     // The level squish (tools/squish/squish.py) lowered the Burning Crusade's and Wrath's creatures' levels (their
