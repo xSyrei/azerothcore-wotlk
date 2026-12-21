@@ -79,7 +79,7 @@ namespace
     // health 20% more, damage 18% more; a heroic one (from item level 120 gear) that again times HEROIC_*. Not the
     // Firepit's maps nor its test raid: they have their own.
     constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
-    constexpr float HEROIC_HEALTH = 2.0f, HEROIC_DAMAGE = 1.5f;
+    constexpr float HEROIC_HEALTH = 4.0f, HEROIC_DAMAGE = 4.0f;
     // A 5-player dungeon at the cap is the end game: its creatures' health set in bands by what they are (CapBand),
     // not multiplied up, and their damage CAP_DAMAGE_PASS times more on top of CAP_DAMAGE (heroic: again HEROIC_*).
     // Within a band a creature keeps its place: today's health at the cap (HealthFactor, CAP_HEALTH) from the band's
@@ -97,6 +97,14 @@ namespace
     constexpr float BAND_FLOOR = 1000.0f;
     // What a creature summons (a boss's adds, a caller's help): this share of its band.
     constexpr float BAND_SUMMON_SHARE = 0.25f;
+    // Their hits the same way (CapHit): a swing's average at the cap, from today's (its own swing, DamageModifier
+    // capped, times DamageFactor and CAP_DAMAGE) to the band's, on a log scale; its spells by the same factor (a
+    // non-boss's still at most SPELL_HIT_SWINGS of its swings). Under HIT_FLOOR today: a creature not built to
+    // fight, left as it is.
+    constexpr HealthBand HIT_TRASH = { 150.0f, 650.0f, 1000.0f, 2000.0f };
+    constexpr HealthBand HIT_BOSS = { 450.0f, 1300.0f, 3000.0f, 5000.0f };
+    constexpr float HIT_FLOOR = 50.0f;
+    // What is not banded (a mechanic a player deals, a creature under the floors) on top of CAP_DAMAGE.
     constexpr float CAP_DAMAGE_PASS = 2.0f;
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
@@ -202,6 +210,8 @@ namespace
 
     // A 5-player dungeon's creature's health at the cap (the bands above), heroic's on top; 0: not banded (not at the
     // cap, a raid, a critter, totem or trigger, or one built to fall to a hit), its health worked out as below it.
+    float InBand(HealthBand const& band, float today);
+
     float CapBand(Creature const* creature, uint8 target)
     {
         Map const* map = creature->GetMap();
@@ -214,9 +224,7 @@ namespace
         if (!boss && today < BAND_FLOOR)
             return 0.0f;
         HealthBand const& band = boss ? BAND_BOSS : creature->isElite() ? BAND_ELITE : BAND_NORMAL;
-        float place = std::clamp((std::log(std::max(today, 1.0f)) - std::log(band.FromLow))
-            / (std::log(band.FromHigh) - std::log(band.FromLow)), 0.0f, 1.0f);
-        float health = band.ToLow * std::pow(band.ToHigh / band.ToLow, place);
+        float health = InBand(band, today);
         if (!boss && creature->IsSummon())
             health *= BAND_SUMMON_SHARE;
         return health * (map->IsHeroic() ? HEROIC_HEALTH : 1.0f);
@@ -385,6 +393,34 @@ namespace
             * CapDamage(caster->GetMap(), hit->GetLevel()) : 1.0f) * BOSS_DAMAGE_OTHERS;
     }
 
+    // A banded creature's place in its band (the log scale above).
+    float InBand(HealthBand const& band, float today)
+    {
+        float place = std::clamp((std::log(std::max(today, 1.0f)) - std::log(band.FromLow))
+            / (std::log(band.FromHigh) - std::log(band.FromLow)), 0.0f, 1.0f);
+        return band.ToLow * std::pow(band.ToHigh / band.ToLow, place);
+    }
+
+    float ModifierCap(Unit* attacker);
+
+    // A 5-player dungeon's creature's damage factor on a Hero at the cap: its swing set to its band's (HIT_*), heroic's
+    // on top; 0: not banded (as CapBand, or under HIT_FLOOR today).
+    float CapHit(Creature* enemy, Player* player)
+    {
+        Map const* map = enemy->GetMap();
+        CreatureTemplate const* info = enemy->GetCreatureTemplate();
+        if (map->IsRaid() || !AtCapDifficulty(map, player->GetLevel()) || info->type == CREATURE_TYPE_CRITTER
+            || info->type == CREATURE_TYPE_TOTEM || (info->flags_extra & CREATURE_FLAG_EXTRA_TRIGGER))
+            return 0.0f;
+        float swing = (enemy->GetFloatValue(UNIT_FIELD_MINDAMAGE) + enemy->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2.0f
+            * ModifierCap(enemy);
+        bool boss = IsBoss(enemy);
+        float today = swing * DamageFactor(player->GetLevel()) * CAP_DAMAGE;
+        if (swing <= 0.0f || (!boss && today < HIT_FLOOR))
+            return 0.0f;
+        return InBand(boss ? HIT_BOSS : HIT_TRASH, today) / swing * (map->IsHeroic() ? HEROIC_DAMAGE : 1.0f);
+    }
+
     // A dungeon creature's damage (melee and spells) with its DamageModifier capped (MAX_DAMAGE_MODIFIER; a raid
     // boss's of the test raid a dungeon boss's).
     float ModifierCap(Unit* attacker)
@@ -471,7 +507,9 @@ namespace
                 float own = Damage(enemy->GetLevel(), info->unit_class, info->expansion);
                 float there = Damage(at, info->unit_class, info->expansion);
                 float scale = own > 0.0f ? there / own : 1.0f;
-                return scale * DamageFactor(player->GetLevel()) * CapDamage(enemy->GetMap(), player->GetLevel())
+                float banded = CapHit(enemy, player);
+                return scale * (banded > 0.0f ? banded
+                    : DamageFactor(player->GetLevel()) * CapDamage(enemy->GetMap(), player->GetLevel()))
                     * Firepit::DamageMultiplier(enemy)
                     * FirepitRaid::DamageMultiplier(enemy) * HeroicDungeons::DamageMultiplier(enemy)
                     * OnyxiaRaid::DamageMultiplier(enemy)
