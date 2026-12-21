@@ -1678,8 +1678,8 @@ replaced mod-autobalance):
   summons gets a quarter (`SUMMON_HEALTH_SHARE`).
   Damage is multiplied, so each creature keeps its own: `CAP_DAMAGE` 1.18 times `CAP_DAMAGE_PASS` 4 (trash swings
   about 1K to 2K, some more; bosses about 3K to 5K). Their gear is item level 95 there.
-- **Heroic dungeons** (5-player, at the cap: health its own, `HEROIC_HEALTH_PASS` 140 for elites and non-elites
-  (elites about 3M, some much more), `HEROIC_BOSS_HEALTH_PASS` 160 for bosses, at least 20M; `HEROIC_DAMAGE` 4 over
+- **Heroic dungeons** (5-player, at the cap: health its own, `HEROIC_HEALTH_PASS` 70 for elites and non-elites
+  (elites about 1.5M, some much more), `HEROIC_BOSS_HEALTH_PASS` 80 for bosses, at least 10M; `HEROIC_DAMAGE` 4 over
   the normal level 60's damage: trash swings about 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic
   dungeons get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
