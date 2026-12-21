@@ -1621,7 +1621,7 @@ stays as it is, 1-60; the Burning Crusade and Wrath both squish into 40-60, besi
 It keeps every original value in `titan_squish_*_original` the first time and always computes from those, so it can
 run any number of times. After an update puts original values back (a core update, another module's SQL), bump
 `VERSION` in the script and regenerate: the updater runs a changed file again. Not squished yet: spells (ranks above
-60 are simply out of reach; Death Knight abilities learned above 60 too), creature spells with fixed damage, items
+60 are simply out of reach; Death Knight abilities learned above 60 too), items
 with no required level, and dungeon level ranges (with the dungeon scaling).
 
 The squished items' steady "Equip:" spells (most of a Burning Crusade or Wrath item's spell power, attack power and
@@ -1704,6 +1704,12 @@ replaced mod-autobalance):
 - **Releasing in a dungeon** (`src/dungeon_release.cpp`): a Hero who releases their spirit in a 5-player dungeon
   (normal or heroic) comes back to life at its entrance, inside (its entrance area trigger's target), at full health
   and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
+- **Area spells** (`AreaShare` in `src/dungeon_scaling.cpp`): a creature's spell that hits several (an area or a chain:
+  Chain Lightning, Volatile Infection) takes neither the cap's 4x damage nor heroic's 4x (heroic: 1.5x instead), and a
+  non-boss's hits at most one of its swings (a tick half of one). A squished creature's spells (the Burning Crusade's
+  and Wrath's, whose levels the squish lowered but not their spells' amounts) scale from its original level
+  (`titan_squish_creature_original`): a level 80's at 60 about a fifth. Boss mechanics a player casts on the others
+  (Volatile Infection's burst) alike.
 - **Walking out** (core: `WorldSession::HandleAreaTriggerOpcode`): a dungeon finder group's member who walks out of a
   dungeon goes back where they queued, as before; one with no such place (they walked in, or it was used already) comes
   out at the dungeon's doorstep, by the exit's own target, not at their hearthstone.

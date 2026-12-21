@@ -23,6 +23,9 @@
 #include "CommandScript.h"
 #include "Creature.h"
 #include "DBCStores.h"
+#include "WorldScript.h"
+#include "Log.h"
+#include "DatabaseEnv.h"
 #include "Formulas.h"
 #include "Group.h"
 #include "Map.h"
@@ -35,6 +38,7 @@
 #include "wildcard.h"
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
 
 // Dungeon scaling, Dragonflight's way: every 5-player dungeon is fought at every Hero's own level (and the Firepit's
 // test raid, firepit_raid.cpp, as one: its own multipliers on top, its spells never capped, no experience).
@@ -101,6 +105,13 @@ namespace
     // Their damage (melee and spells) CAP_DAMAGE_PASS times more on top of CAP_DAMAGE, every creature alike, so
     // each keeps its own: trash swings about 1K to 2K (some more), a boss's about 3K to 5K.
     constexpr float CAP_DAMAGE_PASS = 4.0f;
+    // A spell that hits several (an area, a chain: Chain Lightning, Volatile Infection) takes neither CAP_DAMAGE_PASS
+    // nor HEROIC_DAMAGE: a pack's or a boss's area spells on top of its blows melted whole groups at once (a Utgarde
+    // Pinnacle burst 6K on everyone). Heroic's is AOE_HEROIC_DAMAGE instead; a non-boss's at most AOE_HIT_SWINGS of
+    // its swings a hit (AOE_TICK_SWINGS a tick).
+    constexpr float AOE_HEROIC_DAMAGE = 1.5f;
+    constexpr float AOE_HIT_SWINGS = 1.0f;
+    constexpr float AOE_TICK_SWINGS = 0.5f;
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
     constexpr float BOSS_DAMAGE_OTHERS = 1.0f;
@@ -168,6 +179,64 @@ namespace
         if (!AtCapDifficulty(map, level))
             return 1.0f;
         return CAP_DAMAGE * (map->IsRaid() ? 1.0f : CAP_DAMAGE_PASS) * (map->IsHeroic() ? HEROIC_DAMAGE : 1.0f);
+    }
+
+    // A spell that hits several: an area or a chain (Chain Lightning).
+    bool IsAreaSpell(SpellInfo const* spellInfo)
+    {
+        if (!spellInfo)
+            return false;
+        if (spellInfo->IsAffectingArea())
+            return true;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.ChainTarget > 1)
+                return true;
+        return false;
+    }
+
+    // An area spell's share of the cap's damage (CapDamage), 1 for any other: the passes taken off, heroic's its own.
+    float AreaShare(Map const* map, uint8 level, SpellInfo const* spellInfo)
+    {
+        if (!map || !AtCapDifficulty(map, level) || map->IsRaid() || !IsAreaSpell(spellInfo))
+            return 1.0f;
+        return (1.0f / CAP_DAMAGE_PASS) * (map->IsHeroic() ? AOE_HEROIC_DAMAGE / HEROIC_DAMAGE : 1.0f);
+    }
+
+    // The level squish (tools/squish/squish.py) lowered the Burning Crusade's and Wrath's creatures' levels (their
+    // stats Classic's at the new one), not their spells' amounts: those stay their original level's. Each squished
+    // creature's original level and expansion (titan_squish_creature_original; the expansion by the level where the
+    // template has it 0), loaded at start-up.
+    struct Original
+    {
+        uint8 level;
+        uint8 expansion;
+    };
+    std::unordered_map<uint32, Original> originals;
+
+    void LoadOriginals()
+    {
+        originals.clear();
+        if (!WorldDatabase.Query("SHOW TABLES LIKE 'titan_squish_creature_original'"))
+            return;
+        QueryResult result = WorldDatabase.Query("SELECT `entry`, `maxlevel`, `exp` FROM "
+            "`titan_squish_creature_original`");
+        if (!result)
+            return;
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 entry = fields[0].Get<uint32>();
+            uint8 level = fields[1].Get<uint8>();
+            CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(entry);
+            if (!info || level <= info->maxlevel || level > HIGHEST_STATS_LEVEL)
+                continue;
+            uint8 expansion = uint8(std::clamp<int32>(fields[2].Get<int16>(), 0, EXPANSION_WRATH_OF_THE_LICH_KING));
+            expansion = std::max<uint8>(expansion, level > 70 ? EXPANSION_WRATH_OF_THE_LICH_KING
+                : level > 60 ? EXPANSION_THE_BURNING_CRUSADE : 0);
+            originals[entry] = { level, expansion };
+        } while (result->NextRow());
+        LOG_INFO("module", "mod-titan: {} squished creatures' spells scaled from their original level",
+            originals.size());
     }
 
     // A creature's health factor for a player at that level (bosses alike: no health of their own on top), the level
@@ -356,10 +425,18 @@ namespace
             return 1.0f;
         CreatureTemplate const* info = creature->GetCreatureTemplate();
         uint8 native = NativeLevel(creature);
-        if (native == creature->GetLevel())
+        uint8 nativeExpansion = info->expansion;
+        // A squished creature's spells: from its original level's (a level 80's at 60: a fifth).
+        if (auto original = originals.find(info->Entry); original != originals.end()
+            && !creature->HasFlagsExtra(CREATURE_FLAG_EXTRA_TRIGGER))
+        {
+            native = original->second.level;
+            nativeExpansion = original->second.expansion;
+        }
+        if (native == creature->GetLevel() && nativeExpansion == info->expansion)
             return 1.0f;
-        float own = healing ? Health(native, info->unit_class, info->expansion)
-            : Damage(native, info->unit_class, info->expansion);
+        float own = healing ? Health(native, info->unit_class, nativeExpansion)
+            : Damage(native, info->unit_class, nativeExpansion);
         float now = healing ? Health(creature->GetLevel(), info->unit_class, info->expansion)
             : Damage(creature->GetLevel(), info->unit_class, info->expansion);
         return own > 0.0f && now > 0.0f ? now / own : 1.0f;
@@ -383,9 +460,11 @@ namespace
             return BOSS_DAMAGE_OTHERS;
         uint8 expansion = Info(caster->GetMap())->expansion;
         float own = Damage(native, HEALTH_PROXY_CLASS, expansion);
-        float now = Damage(hit->GetLevel(), HEALTH_PROXY_CLASS, expansion);
+        // At the level hit, Classic's rows: the squish gave every creature those.
+        float now = Damage(hit->GetLevel(), HEALTH_PROXY_CLASS, 0);
         return (own > 0.0f && now > 0.0f ? now / own * DamageFactor(hit->GetLevel())
-            * CapDamage(caster->GetMap(), hit->GetLevel()) : 1.0f) * BOSS_DAMAGE_OTHERS;
+            * CapDamage(caster->GetMap(), hit->GetLevel())
+            * AreaShare(caster->GetMap(), hit->GetLevel(), spellInfo) : 1.0f) * BOSS_DAMAGE_OTHERS;
     }
 
     // A dungeon creature's damage (melee and spells) with its DamageModifier capped (MAX_DAMAGE_MODIFIER; a raid
@@ -482,6 +561,16 @@ namespace
             }
 
         return 1.0f;
+    }
+
+    // A dungeon creature's area spell on a player: AreaShare (DamageScale gave it the cap's whole).
+    float CreatureAreaShare(Unit* target, Unit* attacker, SpellInfo const* spellInfo)
+    {
+        Creature* enemy = EnemyOf(attacker);
+        Player* player = PlayerOf(target);
+        if (!enemy || !player || !IsScaled(enemy->GetMap()))
+            return 1.0f;
+        return AreaShare(enemy->GetMap(), player->GetLevel(), spellInfo);
     }
 
     // A dungeon creature's spell on a player, at most so many of its own swings at them (SPELL_HIT_SWINGS a hit,
@@ -675,8 +764,10 @@ public:
     {
         Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
             * SpellModifierCap(attacker, spellInfo) * MechanicScale(target, attacker, spellInfo)
-            * BossRoleScale(target, attacker));
-        if (float most = SpellCap(target, attacker, SPELL_HIT_SWINGS); most > 0.0f && float(damage) > most)
+            * BossRoleScale(target, attacker) * CreatureAreaShare(target, attacker, spellInfo));
+        bool area = IsAreaSpell(spellInfo);
+        if (float most = SpellCap(target, attacker, area ? AOE_HIT_SWINGS : SPELL_HIT_SWINGS);
+            most > 0.0f && float(damage) > most)
             damage = int32(most);
     }
 
@@ -685,8 +776,10 @@ public:
     {
         Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
             * SpellModifierCap(attacker, spellInfo) * MechanicScale(target, attacker, spellInfo)
-            * BossRoleScale(target, attacker));
-        if (float most = SpellCap(target, attacker, SPELL_TICK_SWINGS); most > 0.0f && float(damage) > most)
+            * BossRoleScale(target, attacker) * CreatureAreaShare(target, attacker, spellInfo));
+        bool area = IsAreaSpell(spellInfo);
+        if (float most = SpellCap(target, attacker, area ? AOE_TICK_SWINGS : SPELL_TICK_SWINGS);
+            most > 0.0f && float(damage) > most)
             damage = uint32(most);
     }
 
@@ -878,8 +971,21 @@ float DungeonScaling::Unscaled(Unit* target, Unit* attacker, float damage)
     return scale > 0.0f ? damage / scale : damage;
 }
 
+class titan_dungeon_scaling_world : public WorldScript
+{
+public:
+    titan_dungeon_scaling_world()
+        : WorldScript("titan_dungeon_scaling_world", { WORLDHOOK_ON_BEFORE_WORLD_INITIALIZED }) { }
+
+    void OnBeforeWorldInitialized() override
+    {
+        LoadOriginals();
+    }
+};
+
 void AddSC_dungeon_scaling()
 {
+    new titan_dungeon_scaling_world();
     new titan_dungeon_scaling_commands();
     new titan_dungeon_scaling_unit();
     new titan_dungeon_scaling_player();
