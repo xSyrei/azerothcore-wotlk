@@ -1723,6 +1723,10 @@ replaced mod-autobalance):
 - **Skadi's harpoons** (core: `spell_skadi_launch_harpoon` in `boss_skadi.cpp`): each Launch Harpoon that hits Grauf
   takes a third of his health after every damage modifier (the dungeon's scaling, runes), the third killing him: always
   three, as on retail.
+- **Queueing again** (core: `LFGMgr::JoinLfg`): a full dungeon finder group queues anew, whether or not its last dungeon
+  counted as done; only one short of members looks for the rest for its own dungeon. A full group whose run never
+  counted as finished (a server restart, a dungeon walked into instead) was told a party member did not meet the
+  requirements until it disbanded.
 - **Walking out** (core: `WorldSession::HandleAreaTriggerOpcode`): a dungeon finder group's member who walks out of a
   dungeon goes back where they queued, as before; one with no such place (they walked in, or it was used already) comes
   out at the dungeon's doorstep, by the exit's own target, not at their hearthstone.

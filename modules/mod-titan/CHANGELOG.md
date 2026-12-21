@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Queueing again as a group
+
+- A full Dungeon Finder group can always queue for its next dungeon. Before, if the last run hadn't counted as finished
+  (after a server restart, or after walking into another dungeon), the group was told "One or more party members do not
+  meet the requirements" until it disbanded and reformed.
+
 ## 2026-12-21: Burning Crusade and Wrath caster weapons toned down
 
 - Their spell power was far past what their item level allows (a Singing Dagger at item level 85 had 93 spell power).

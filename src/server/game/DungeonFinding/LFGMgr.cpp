@@ -659,7 +659,11 @@ namespace lfg
         LfgJoinResultData joinData;
         LfgGuidSet players;
         uint32 rDungeonId = 0;
-        bool isContinue = grp && grp->isLFGGroup() && GetState(gguid) != LFG_STATE_FINISHED_DUNGEON;
+        // A dungeon finder group short of members looks for the rest for its dungeon; a full one queues anew, its
+        // last dungeon done or not (a run whose end never counted, a server restart, a dungeon walked into instead:
+        // a full group was refused every queue until it disbanded).
+        bool isContinue = grp && grp->isLFGGroup() && GetState(gguid) != LFG_STATE_FINISHED_DUNGEON
+            && grp->GetMembersCount() < MAXGROUPSIZE;
 
         if (grp && (grp->isBGGroup() || grp->isBFGroup()))
             return;
@@ -847,14 +851,6 @@ namespace lfg
         // pussywizard:
         if (isRaid && grp && (grp->isLFGGroup() || guid != grp->GetLeaderGUID()))
             return;
-
-         // Do not allow to change dungeon in the middle of a current dungeon
-        if (!isRaid && isContinue && grp->GetMembersCount() == 5)
-        {
-            dungeons.clear();
-            dungeons.insert(GetDungeon(gguid));
-            joinData.result = LFG_JOIN_PARTY_NOT_MEET_REQS;
-        }
 
         // Can't join. Send result
         if (joinData.result != LFG_JOIN_OK)
