@@ -1712,6 +1712,10 @@ replaced mod-autobalance):
   (Volatile Infection's burst) alike.
 - **Triggers' spells uncapped**: the trash spell cap (at most so many of a creature's swings) skips invisible triggers,
   whose swing is next to nothing: Skadi's Freezing Cloud on the floor did no damage.
+- **Spend cap** (`CapSpend` in `src/dungeon_loot.cpp`): a Burning Crusade or Wrath item's stats (and its Dungeon Scaled
+  copies') spend at most 2.5 times its slot's stat budget on a one-hander, 1.5 on a two-hander or ranged weapon, 1.3 on
+  anything else: their caster weapons carried spell power far past it (Wrath's one-handers five times; Singing Dagger 93
+  at item level 85, now about 46). Classic's items keep theirs.
 - **Ridden vehicles** (`VehicleScale` in `src/dungeon_scaling.cpp`): a fight between a drake a player rides (the Oculus)
   and a dungeon creature runs as it was made, both sides at their original levels, then by each one's health now over
   its health then: a drake's spell by its target's, the creature's on a drake by the drake's (its blow first back to its

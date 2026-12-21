@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Burning Crusade and Wrath caster weapons toned down
+
+- Their spell power was far past what their item level allows (a Singing Dagger at item level 85 had 93 spell power).
+  Their stats, and their Dungeon Scaled copies', are now capped by their item level, in line with Classic's caster
+  weapons: that dagger now has about 46. Other Burning Crusade and Wrath gear far over its budget is trimmed too.
+
 ## 2026-12-21: The Oculus' drakes and Skadi's breath
 
 - The Oculus: drake fights are back to how they were made. A drake's abilities hit as hard against the scaled-up

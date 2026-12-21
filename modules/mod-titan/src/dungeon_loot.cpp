@@ -36,6 +36,7 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 // Dungeon drops at the party's level. Dungeons scale their creatures to the lowest player's level
@@ -394,6 +395,38 @@ namespace
         return std::pow(sum, 2.0f / 3.0f);
     }
 
+    // The Burning Crusade's and Wrath's items (the squish's, titan_squish_item_original): their caster weapons carry
+    // spell power far past their slot's budget (Wrath's one-handers five times it, Singing Dagger's 233 at item level
+    // 170), on top of the weapon's own damage. Such an item's stats (and its copies') spend at most so many times
+    // its slot's budget: a one-hander Classic's caster one-handers' (WEAPON_SPEND), a two-hander or ranged
+    // TWO_HAND_SPEND, anything else OTHER_SPEND (Classic's own: 2.8, 1.3 and 1.15 at the three quarters mark).
+    constexpr float WEAPON_SPEND = 2.5f, TWO_HAND_SPEND = 1.5f, OTHER_SPEND = 1.3f;
+    std::unordered_set<uint32> squishedItems;
+
+    void CapSpend(ItemTemplate& item)
+    {
+        float most;
+        switch (item.InventoryType)
+        {
+            case INVTYPE_WEAPON: case INVTYPE_WEAPONMAINHAND: case INVTYPE_WEAPONOFFHAND:
+                most = WEAPON_SPEND;
+                break;
+            case INVTYPE_2HWEAPON: case INVTYPE_RANGED: case INVTYPE_THROWN: case INVTYPE_RANGEDRIGHT:
+                most = TWO_HAND_SPEND;
+                break;
+            default:
+                most = OTHER_SPEND;
+                break;
+        }
+        most *= SlotBudget(item.ItemLevel, item.Quality, item.InventoryType);
+        float const spent = Spent(item);
+        if (most <= 0.0f || spent <= most)
+            return;
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (item.ItemStat[i].ItemStatValue > 0)
+                item.ItemStat[i].ItemStatValue = std::max(1, Scaled(item.ItemStat[i].ItemStatValue, most / spent));
+    }
+
     // A dungeon's own item's copy, over the plain scaling: one whose stats spend less than its slot's budget at its
     // item level (Naglering: a little stamina and defense, the rest in a thorns aura worth nothing at 60) has them
     // all raised in proportion to spend it whole; then its primary stats (strength, agility, stamina, intellect,
@@ -457,6 +490,8 @@ namespace
         copy.Block = uint32(std::max<int32>(0, Scaled(int32(proto.Block), statRatio)));
         copy.SellPrice = uint32(std::lround(proto.SellPrice * statRatio));
         copy.BuyPrice = int32(std::lround(proto.BuyPrice * statRatio));
+        if (squishedItems.count(original.ItemId))
+            CapSpend(copy);
         return copy;
     }
 
@@ -654,6 +689,7 @@ static void ScaleSquishedSpells()
         auto* proto = const_cast<ItemTemplate*>(sObjectMgr->GetItemTemplate(fields[0].Get<uint32>()));
         if (!proto || !oldLevel || proto->ItemLevel >= oldLevel)
             continue;
+        squishedItems.insert(proto->ItemId);
         uint32 const quality = std::clamp<uint32>(fields[1].Get<uint8>(), ITEM_QUALITY_UNCOMMON, ITEM_QUALITY_EPIC);
         float const own = Budget(std::min(oldLevel, 299u), quality);
         float const now = Budget(std::min(proto->ItemLevel, 299u), quality);
@@ -663,6 +699,7 @@ static void ScaleSquishedSpells()
         for (_Spell const& spell : proto->Spells)
             spells += spell.SpellId && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP;
         EquipStats(*proto, ratio);
+        CapSpend(*proto);
         for (_Spell const& spell : proto->Spells)
             spells -= spell.SpellId && spell.SpellTrigger == ITEM_SPELLTRIGGER_ON_EQUIP;
         scaled += spells ? 1 : 0;
