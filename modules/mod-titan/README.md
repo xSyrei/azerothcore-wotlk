@@ -1711,6 +1711,10 @@ replaced mod-autobalance):
   Keystone, the Shadowforge Lock, Stratholme's Gauntlet and Service Entrance gates, Dire Maul's Gordok doors, the
   Scarlet Chapel Door, Blackrock Depths' prison Cell Doors) open with a click. A client with the old lock in its cache
   (Cache/WDB) still asks for the key on those until it is cleared.
+- **No entry requirements** (`titan_dungeon_requirements.sql`): no 5-player dungeon asks for a key, a quest or an
+  achievement to enter, walking in or by the dungeon finder (the Burning Crusade heroics' Flamewrought, Reservoir,
+  Warpforged, Auchenai keys and Key of Time; the Caverns of Time's attunements; Pit of Saron's and Halls of Reflection's
+  quests). The raids' heroic achievements stay.
 - **Dungeon BoEs** (`src/dungeon_loot.cpp`, `DungeonGear::BOES`, `tools/scaling/dungeon_gear.py`): the world's
   uncommon to epic gear that binds when equipped and drops in dungeons (4,359 items) drops there again as itself, at
   the party's level (a fourth block, 1300000 on, 60 entries an item): an uncommon's every 5 levels from 5 at level

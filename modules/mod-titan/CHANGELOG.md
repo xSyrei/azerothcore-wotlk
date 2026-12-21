@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: No dungeon entry requirements
+
+- No dungeon asks for a key, quest or achievement to enter anymore, walking in or through the dungeon finder: the
+  Burning Crusade heroics' keys (like the Flamewrought Key for Hellfire Citadel), the Caverns of Time attunements, and
+  the Pit of Saron and Halls of Reflection quests.
+
 ## 2026-12-21: Gear balance pass
 
 - Burning Crusade and Wrath gear (quest rewards included) had its green "Equip:" lines (spell power, attack power,
