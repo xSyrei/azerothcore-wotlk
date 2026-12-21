@@ -621,9 +621,9 @@ The minimap: render the edited tiles in Noggit (its minimap renderer), and put t
 `minimap/<World>/mapX_Y.png` or `.blp` (e.g. `minimap/Azeroth/map31_49.blp`; files Noggit saved under their md5
 names are taken as they are). `build_patch.py` puts each into patch-6 at the name the client's
 `textures\Minimap\md5translate.trs` gives that tile (read once from the CDN, cached in `.cache`), replacing
-Blizzard's picture of the old ground; 256 x 256, a PNG is converted. Today: Azeroth 31_49 (Goldshire) and 32_48 (Northshire); 32_49's
-render came out broken (one building drawn as long shards), so it keeps Blizzard's picture until it is rendered
-again.
+Blizzard's picture of the old ground; 256 x 256, a PNG is converted. Today: Azeroth 31_49 (Goldshire) and 32_48
+(Northshire); 32_49's render came out broken (one building drawn as long shards), so it keeps Blizzard's picture
+until it is rendered again.
 
 ### Tiles saved in Noggit: run `restore_unique_ids.py`
 
