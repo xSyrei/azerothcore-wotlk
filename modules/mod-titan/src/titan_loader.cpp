@@ -17,6 +17,7 @@
 
 void AddSC_hero_resources();
 void AddSC_item_titan_soul_of_rested_experience();
+void AddSC_item_titan_rune_unlearning_scroll();
 void AddSC_wildcard();
 void AddSC_classless();
 void AddSC_item_titan_tomes();
@@ -69,6 +70,7 @@ void Addmod_titanScripts()
 {
     AddSC_hero_resources();
     AddSC_item_titan_soul_of_rested_experience();
+    AddSC_item_titan_rune_unlearning_scroll();
     AddSC_wildcard();
     AddSC_classless();
     AddSC_item_titan_tomes();

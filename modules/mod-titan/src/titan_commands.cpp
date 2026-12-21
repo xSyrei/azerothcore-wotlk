@@ -64,9 +64,9 @@ using namespace Acore::ChatCommands;
 //   ready (0: ready). Tells a server-side rune problem from a client-side one: runes the server has ready that the
 //   game still refuses are the client's.
 // - .runedebug (anyone): the newest runes' steps told in chat, on or off (finding why one does nothing).
-// - .unbindrune [1|2] (anyone): lets go of the active specialization's Legendary Runes (1 the first, 2 the second,
-//   none given both) and their modifiers, and opens the rune panel to bind again (out of combat). A GM's with a
-//   Hero selected does it for them.
+// - .unbindrune [1|2] (Game Masters): lets go of the active specialization's Legendary Runes (1 the first, 2 the
+//   second, none given both) and their modifiers, and opens the rune panel to bind again (out of combat); with a
+//   Hero selected, theirs. Players unbind with the Runic Enhancement Unlearning Scroll (the Keeper of the Ember's).
 // - .runeoffer [level]: offers the selected Hero (or you) a choice of 3 Runes of Enhancement now, as the level
 //   offers do (level: the one the offer shows; the Hero's own without one).
 // - .daytime [hour]: your own client's time of day (0-23), for looking at the lighting, water and fog at any hour;
@@ -364,7 +364,7 @@ public:
             { "runes", HandleRunes, SEC_GAMEMASTER, Console::No },
             { "daytime", HandleDaytime, SEC_GAMEMASTER, Console::No },
             { "runeoffer", HandleRuneOffer, SEC_GAMEMASTER, Console::No },
-            { "unbindrune", HandleUnbindRune, SEC_PLAYER, Console::No },
+            { "unbindrune", HandleUnbindRune, SEC_GAMEMASTER, Console::No },
             { "runedebug", HandleRuneDebug, SEC_PLAYER, Console::No },
             { "wildcardroles", HandleWildcardRoles, SEC_GAMEMASTER, Console::Yes },
             { "armorinfo", HandleArmorInfo, SEC_GAMEMASTER, Console::No },
@@ -466,9 +466,8 @@ public:
         }
         Player* player = handler->GetSession()->GetPlayer();
         Player* target = player;
-        if (handler->GetSession()->GetSecurity() >= SEC_GAMEMASTER)
-            if (Player* selected = handler->getSelectedPlayer())
-                target = selected;
+        if (Player* selected = handler->getSelectedPlayer())
+            target = selected;
         if (!Wildcard::IsHero(target))
         {
             handler->SendErrorMessage("Only a Hero has Legendary Runes.", false);

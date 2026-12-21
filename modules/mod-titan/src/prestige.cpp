@@ -76,6 +76,7 @@ namespace
     constexpr uint32 SPARK_ON_PRESTIGE = 500;
     constexpr uint32 SPARK_AT_MAX_LEVEL = 5000;
     constexpr uint32 ITEM_SOUL_OF_RESTED_EXPERIENCE = 910001;
+    constexpr uint32 ITEM_RUNE_UNLEARNING_SCROLL = 910060;   // item_titan_rune_unlearning_scroll.cpp
     constexpr uint32 SOULS_ON_PRESTIGE = 2;
     constexpr uint32 NPC_PRESTIGE = 910100;
     constexpr uint32 QUEST_TRIAL = 910100;      // Trial of Ember: Prestigious (titan_prestige.sql)
@@ -103,6 +104,7 @@ namespace
     };
     constexpr Good GOODS[] = {
         { ITEM_SOUL_OF_RESTED_EXPERIENCE, 500 },
+        { ITEM_RUNE_UNLEARNING_SCROLL, 7500 },
         // Weapons
         { 42943, HEIRLOOM_PRICE }, { 42944, HEIRLOOM_PRICE }, { 42945, HEIRLOOM_PRICE }, { 42946, HEIRLOOM_PRICE },
         { 42947, HEIRLOOM_PRICE }, { 42948, HEIRLOOM_PRICE }, { 44091, HEIRLOOM_PRICE }, { 44092, HEIRLOOM_PRICE },

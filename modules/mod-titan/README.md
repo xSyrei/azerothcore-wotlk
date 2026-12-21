@@ -534,7 +534,8 @@ a dungeon, battleground or queue.
   menu), it gives 5,000 Emberspark. A run started before the quest existed gets them at level 60. Both are
   announced to the realm. Talking to the Keeper offers **Let me browse your goods** and **Tell me about
   Prestiging** (the Prestige window). His goods are the client's own merchant window (npcflag vendor, `npc_vendor` in
-  `titan_prestige.sql`): a Titan Soul for 500 Emberspark, every heirloom for 5,000. The prices show in the Emberspark
+  `titan_prestige.sql`): a Titan Soul for 500 Emberspark, a Runic Enhancement Unlearning Scroll for 7,500, every
+  heirloom for 5,000. The prices show in the Emberspark
   token (below); each purchase is taken over by the script (`OnPlayerBeforeBuyItemFromVendor`) and paid from the
   account's balance at `GOODS`' prices (keep them alike with the `npc_vendor` rows). An heirloom is sold **once per
   account**: bought, it is recorded in `titan_account_heirlooms` and chat says "[Heirloom] has been added to your
@@ -757,9 +758,11 @@ utility or a tradeoff) take one pick each, from three.
   no flag: its Fragments are set to 10 each time the opener is readied. Melee runes pay out on their first swings; these
   ten took 8 to 12 sec of dots and summons to start (the sim's 5 sec pack DPS: 400 to 2,500 before, 1,400 to 22,000
   after).
-- **Changing a rune:** `.unbindrune [1|2]` (any player, out of combat; a GM's with a Hero selected does it for them)
-  lets go of the active specialization's runes (1 the first, 2 the second, none given both) and their modifiers and
-  opens the panel to bind again.
+- **Changing a rune:** before level 8 the panel's Unlearn does it for free. After that, a **Runic Enhancement
+  Unlearning Scroll** (910060, `titan_rune_unlearning_scroll.sql`, `item_titan_rune_unlearning_scroll.cpp`; 7,500
+  Emberspark at the Keeper of the Ember) lets go of both of the active specialization's runes and their modifiers and
+  opens the panel to bind again; it is kept in combat or with nothing bound. `.unbindrune [1|2]` (Game Masters, out
+  of combat; with a Hero selected, theirs) does the same for one rune (1 the first, 2 the second) or both.
 - **The Rune of the Unbroken Onslaught** (rune 28; Melee DPS; Mortal Strike or Bloodthirst). Either cuts a **Weapon
   Wake** through its target (6 sec); the next other melee ability (on any enemy) rips it open: 60% of a normalized
   swing to each enemy in it (up to 6), the first 25% more, 0.6 sec later. Executioner's Cut, Whirling Steel, Raking
@@ -1524,7 +1527,7 @@ one atomic statement, logged in `titan_emberspark_log` with its reason. Earned b
 
 The balance also shows as an item, **Emberspark** (910050, `titan_emberspark_token.sql`): a currency token in the
 currency slots (the Currency tab: `CurrencyTypes` 901) that the client's own windows can price goods in
-(`ItemExtendedCost` 3901 and 3902: 500 and 5,000, the Keeper of the Ember's). It only mirrors the balance: set to it on
+(`ItemExtendedCost` 3901, 3902 and 3903: 500, 5,000 and 7,500, the Keeper of the Ember's). It only mirrors the balance: set to it on
 login and before the Keeper's goods are shown (`Emberspark::Sync`), lowered by every `Spend` (an `Add` leaves it
 for the next Sync: it may run off the player's map thread); nothing spends the item itself. The client side (`Item`, `ItemDisplayInfo` 90003 with the Emberspark icon, `ItemExtendedCost`,
 `CurrencyTypes`) is `client-patch/patch_items.py`.
@@ -1533,6 +1536,7 @@ for the next Sync: it may run off the player's map thread); nothing spends the i
 | Entry | Item | Effect |
 |---|---|---|
 | 910001 | Titan Soul of Rested Experience | Grants 4 levels of rested experience (kill XP doubled across the next 4 levels' worth of XP). Can exceed the normal `Rate.Rest.MaxBonus` cap. Does nothing at max level. |
+| 910060 | Runic Enhancement Unlearning Scroll | Unbinds both of the current specialization's Legendary Runes (out of combat; kept if none is bound). 7,500 Emberspark at the Keeper of the Ember. Icon `icons/INV_Emberforge_RuneUnlearningScroll.png` (display 90004). |
 | 910002 | Veridus | Epic one-handed sword with a custom model (display 90001) converted from a Legion artifact export. Placeholder stats for testing. |
 
 Get one in game with `.additem 910001` (or `910002`).

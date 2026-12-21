@@ -25,26 +25,26 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
     `VerifiedBuild`) VALUES
 (@NPC, 0, 90206, 1, 1, 0);
 
--- Its goods, in the merchant window: the Soul of Rested Experience (500 Emberspark, ItemExtendedCost 3901), then
--- the heirlooms (5,000, 3902), weapons, shoulders and chests, trinkets and the ring. The prices show in the Emberspark
+-- Its goods, in the merchant window: the Soul of Rested Experience (500 Emberspark, ItemExtendedCost 3901), the
+-- Runic Enhancement Unlearning Scroll (7,500, 3903), then the heirlooms (5,000, 3902), weapons, shoulders and chests, trinkets and the ring. The prices show in the Emberspark
 -- token (titan_emberspark_token.sql); the script takes each purchase over and pays it from the account's balance at
 -- its own prices (GOODS in src/prestige.cpp: keep the two alike). An heirloom is sold once per account: the list
 -- leaves out those collected (titan_account_heirlooms), copies come from the Collections window.
 DELETE FROM `npc_vendor` WHERE `entry` = @NPC;
 INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `ExtendedCost`, `VerifiedBuild`) VALUES
-(@NPC, 0, 910001, 0, 0, 3901, 0), (@NPC, 1, 42943, 0, 0, 3902, 0), (@NPC, 2, 42944, 0, 0, 3902, 0),
-(@NPC, 3, 42945, 0, 0, 3902, 0), (@NPC, 4, 42946, 0, 0, 3902, 0), (@NPC, 5, 42947, 0, 0, 3902, 0),
-(@NPC, 6, 42948, 0, 0, 3902, 0), (@NPC, 7, 44091, 0, 0, 3902, 0), (@NPC, 8, 44092, 0, 0, 3902, 0),
-(@NPC, 9, 44093, 0, 0, 3902, 0), (@NPC, 10, 44094, 0, 0, 3902, 0), (@NPC, 11, 44095, 0, 0, 3902, 0),
-(@NPC, 12, 44096, 0, 0, 3902, 0), (@NPC, 13, 48716, 0, 0, 3902, 0), (@NPC, 14, 48718, 0, 0, 3902, 0),
-(@NPC, 15, 42949, 0, 0, 3902, 0), (@NPC, 16, 42950, 0, 0, 3902, 0), (@NPC, 17, 42951, 0, 0, 3902, 0),
-(@NPC, 18, 42952, 0, 0, 3902, 0), (@NPC, 19, 42984, 0, 0, 3902, 0), (@NPC, 20, 42985, 0, 0, 3902, 0),
-(@NPC, 21, 44099, 0, 0, 3902, 0), (@NPC, 22, 44100, 0, 0, 3902, 0), (@NPC, 23, 44101, 0, 0, 3902, 0),
-(@NPC, 24, 44102, 0, 0, 3902, 0), (@NPC, 25, 44103, 0, 0, 3902, 0), (@NPC, 26, 44105, 0, 0, 3902, 0),
-(@NPC, 27, 44107, 0, 0, 3902, 0), (@NPC, 28, 48677, 0, 0, 3902, 0), (@NPC, 29, 48683, 0, 0, 3902, 0),
-(@NPC, 30, 48685, 0, 0, 3902, 0), (@NPC, 31, 48687, 0, 0, 3902, 0), (@NPC, 32, 48689, 0, 0, 3902, 0),
-(@NPC, 33, 48691, 0, 0, 3902, 0), (@NPC, 34, 42991, 0, 0, 3902, 0), (@NPC, 35, 42992, 0, 0, 3902, 0),
-(@NPC, 36, 50255, 0, 0, 3902, 0);
+(@NPC, 0, 910001, 0, 0, 3901, 0), (@NPC, 1, 910060, 0, 0, 3903, 0), (@NPC, 2, 42943, 0, 0, 3902, 0),
+(@NPC, 3, 42944, 0, 0, 3902, 0), (@NPC, 4, 42945, 0, 0, 3902, 0), (@NPC, 5, 42946, 0, 0, 3902, 0),
+(@NPC, 6, 42947, 0, 0, 3902, 0), (@NPC, 7, 42948, 0, 0, 3902, 0), (@NPC, 8, 44091, 0, 0, 3902, 0),
+(@NPC, 9, 44092, 0, 0, 3902, 0), (@NPC, 10, 44093, 0, 0, 3902, 0), (@NPC, 11, 44094, 0, 0, 3902, 0),
+(@NPC, 12, 44095, 0, 0, 3902, 0), (@NPC, 13, 44096, 0, 0, 3902, 0), (@NPC, 14, 48716, 0, 0, 3902, 0),
+(@NPC, 15, 48718, 0, 0, 3902, 0), (@NPC, 16, 42949, 0, 0, 3902, 0), (@NPC, 17, 42950, 0, 0, 3902, 0),
+(@NPC, 18, 42951, 0, 0, 3902, 0), (@NPC, 19, 42952, 0, 0, 3902, 0), (@NPC, 20, 42984, 0, 0, 3902, 0),
+(@NPC, 21, 42985, 0, 0, 3902, 0), (@NPC, 22, 44099, 0, 0, 3902, 0), (@NPC, 23, 44100, 0, 0, 3902, 0),
+(@NPC, 24, 44101, 0, 0, 3902, 0), (@NPC, 25, 44102, 0, 0, 3902, 0), (@NPC, 26, 44103, 0, 0, 3902, 0),
+(@NPC, 27, 44105, 0, 0, 3902, 0), (@NPC, 28, 44107, 0, 0, 3902, 0), (@NPC, 29, 48677, 0, 0, 3902, 0),
+(@NPC, 30, 48683, 0, 0, 3902, 0), (@NPC, 31, 48685, 0, 0, 3902, 0), (@NPC, 32, 48687, 0, 0, 3902, 0),
+(@NPC, 33, 48689, 0, 0, 3902, 0), (@NPC, 34, 48691, 0, 0, 3902, 0), (@NPC, 35, 42991, 0, 0, 3902, 0),
+(@NPC, 36, 42992, 0, 0, 3902, 0), (@NPC, 37, 50255, 0, 0, 3902, 0);
 
 -- Its menu texts from before the window: gone. 910103: its greeting, over its two choices (browse its goods, or
 -- the Prestige window).

@@ -14,13 +14,14 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (@TOKEN, 10, 0, -1, 'Emberspark', 90003, 5, 0, 1, 0, 0, 0, -1, -1, 1, 0, 0, 2147483647, 1,
     'Project Emberforge''s currency, shared by every character on your account.', -1, 8192);
 
--- The Keeper's prices (npc_vendor, titan_prestige.sql): 500 and 5,000 Emberspark.
-DELETE FROM `itemextendedcost_dbc` WHERE `ID` IN (3901, 3902);
+-- The Keeper's prices (npc_vendor, titan_prestige.sql): 500, 5,000 and 7,500 Emberspark.
+DELETE FROM `itemextendedcost_dbc` WHERE `ID` IN (3901, 3902, 3903);
 INSERT INTO `itemextendedcost_dbc` (`ID`, `HonorPoints`, `ArenaPoints`, `ArenaBracket`, `ItemID_1`, `ItemID_2`,
     `ItemID_3`, `ItemID_4`, `ItemID_5`, `ItemCount_1`, `ItemCount_2`, `ItemCount_3`, `ItemCount_4`, `ItemCount_5`,
     `RequiredArenaRating`, `ItemPurchaseGroup`) VALUES
 (3901, 0, 0, 0, @TOKEN, 0, 0, 0, 0, 500, 0, 0, 0, 0, 0, 0),
-(3902, 0, 0, 0, @TOKEN, 0, 0, 0, 0, 5000, 0, 0, 0, 0, 0, 0);
+(3902, 0, 0, 0, @TOKEN, 0, 0, 0, 0, 5000, 0, 0, 0, 0, 0, 0),
+(3903, 0, 0, 0, @TOKEN, 0, 0, 0, 0, 7500, 0, 0, 0, 0, 0, 0);
 
 -- In the Currency tab, under Miscellaneous (category 1); bit 40 of the known currencies (Blizzard's use 1-29).
 DELETE FROM `currencytypes_dbc` WHERE `ID` = 901;

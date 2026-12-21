@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Runic Enhancement Unlearning Scroll
+
+- **Runic Enhancement Unlearning Scroll:** sold by the Keeper of the Ember for 7,500 Ember Sparks. Using it unbinds
+  both of your current specialization's Legendary Runes and their modifiers, so you can choose new ones. It can't be
+  used in combat, and it isn't used up if you have no rune bound.
+- `.unbindrune` is now for Game Masters only. Before level 8 you can still unlearn a rune for free in the rune panel.
+
 ## 2026-12-20: The Keeper's Goods in the merchant window
 
 - The Keeper of the Ember sells his goods in the normal merchant window, priced in Ember Sparks (they also show in

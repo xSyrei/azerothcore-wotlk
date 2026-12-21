@@ -36,11 +36,12 @@ ITEMS = [
     (910043, 0, 8, -1, 4, 12931, 0, 0),    # Blazing Champion's Wings (the Firepit's wave 105)
     (910044, 0, 8, -1, 4, 12931, 0, 0),    # Wings of the Elysian
     (910050, 10, 0, -1, -1, 90003, 0, 0),  # Emberspark (the account's balance as a currency token)
+    (910060, 0, 8, -1, 1, 90004, 0, 0),    # Runic Enhancement Unlearning Scroll
 ]
 
 # The Keeper of the Ember's prices in Emberspark (titan_emberspark_token.sql, npc_vendor in titan_prestige.sql):
 # (id, token item, count)
-EXTENDED_COSTS = [(3901, 910050, 500), (3902, 910050, 5000)]
+EXTENDED_COSTS = [(3901, 910050, 500), (3902, 910050, 5000), (3903, 910050, 7500)]
 # The Currency tab: (id, item, category (1 Miscellaneous), bit index), as titan_emberspark_token.sql
 CURRENCIES = [(901, 910050, 1, 40)]
 EXTENDED_COST_FIELDS = 16   # ID, honor, arena, bracket, ItemID[5], ItemCount[5], arena rating, purchase group
@@ -55,6 +56,7 @@ DISPLAYS = [
     # the hair goes, the beard stays.
     (90002, 'Helm_Cloth_EFTopHat.mdx', 'Helm_Cloth_EFTopHat_DwM', 'INV_Helmet_33', 0, 249),
     (90003, '', '', 'INV_Emberforge_Emberspark', 0, 0),     # the Emberspark token: an icon only
+    (90004, '', '', 'INV_Emberforge_RuneUnlearningScroll', 0, 0),   # the Runic Enhancement Unlearning Scroll
 ]
 
 ITEM_FIELDS = 8
