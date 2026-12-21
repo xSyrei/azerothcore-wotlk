@@ -4,8 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-21: Level 60 dungeons are much harder
 
-- With your whole group at level 60, dungeon enemies are far tougher: regular enemies have 200K to 500K health, elites
-  600K to 2M and bosses 5M to 8M.
+- With your whole group at level 60, dungeon enemies are far tougher: most regular enemies have 200K to 500K health,
+  most elites 600K to 2.5M, and bosses 5M or more (the toughest end bosses near 30M).
 - They hit about four times as hard as before: most regular enemies and elites around 1,000 to 2,000 a swing (some
   hit harder), bosses around 3,000 to 5,000.
 - **Heroic** is four times Normal in both health and damage.

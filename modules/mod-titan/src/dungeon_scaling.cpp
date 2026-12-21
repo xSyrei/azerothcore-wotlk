@@ -80,23 +80,18 @@ namespace
     // Firepit's maps nor its test raid: they have their own.
     constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
     constexpr float HEROIC_HEALTH = 4.0f, HEROIC_DAMAGE = 4.0f;
-    // A 5-player dungeon at the cap is the end game: its creatures' health set in bands by what they are (CapBand),
-    // not multiplied up, and their damage multiplied (CAP_DAMAGE_PASS); heroic again HEROIC_* on both.
-    // Within a band a creature keeps its place: today's health at the cap (HealthFactor, CAP_HEALTH) from the band's
-    // From range, on a log scale, to its To range. Not raids (Onyxia's Lair has its own) nor the Firepit's.
-    struct HealthBand
-    {
-        float FromLow, FromHigh;                // today's health at the cap: the bottom and top of the band
-        float ToLow, ToHigh;                    // its health there
-    };
-    constexpr HealthBand BAND_NORMAL = { 3000.0f, 15000.0f, 200000.0f, 500000.0f };
-    constexpr HealthBand BAND_ELITE = { 15000.0f, 100000.0f, 600000.0f, 2000000.0f };
-    constexpr HealthBand BAND_BOSS = { 50000.0f, 400000.0f, 5000000.0f, 8000000.0f };
+    // A 5-player dungeon at the cap is the end game: its creatures' health (CapHealthOf) and damage (CAP_DAMAGE_PASS)
+    // multiplied, every creature keeping its own; heroic again HEROIC_* on both. Not raids (Onyxia's Lair has its
+    // own) nor the Firepit's. Health on top of today's at the cap (HealthFactor, CAP_HEALTH): non-elites and elites
+    // CAP_HEALTH_PASS (about 200K to 500K and 600K to 2M), a boss CAP_BOSS_HEALTH_PASS, at least CAP_BOSS_HEALTH_MIN.
+    constexpr float CAP_HEALTH_PASS = 35.0f;
+    constexpr float CAP_BOSS_HEALTH_PASS = 40.0f;
+    constexpr float CAP_BOSS_HEALTH_MIN = 5000000.0f;
     // Under this today, a creature built to fall to a hit (eggs, bombs, a boss's swarm): left as it is. Bosses always
-    // get their band.
-    constexpr float BAND_FLOOR = 1000.0f;
-    // What a creature summons (a boss's adds, a caller's help): this share of its band.
-    constexpr float BAND_SUMMON_SHARE = 0.25f;
+    // get theirs.
+    constexpr float HEALTH_PASS_FLOOR = 1000.0f;
+    // What a creature summons (a boss's adds, a caller's help): this share of it.
+    constexpr float SUMMON_HEALTH_SHARE = 0.25f;
     // Their damage (melee and spells) CAP_DAMAGE_PASS times more on top of CAP_DAMAGE, every creature alike, so
     // each keeps its own: trash swings about 1K to 2K (some more), a boss's about 3K to 5K.
     constexpr float CAP_DAMAGE_PASS = 4.0f;
@@ -202,11 +197,10 @@ namespace
         return summoner && IsBoss(summoner->ToCreature());
     }
 
-    // A 5-player dungeon's creature's health at the cap (the bands above), heroic's on top; 0: not banded (not at the
-    // cap, a raid, a critter, totem or trigger, or one built to fall to a hit), its health worked out as below it.
-    float InBand(HealthBand const& band, float today);
-
-    float CapBand(Creature const* creature, uint8 target)
+    // A 5-player dungeon's creature's health at the cap (the multipliers above), heroic's on top; 0: not raised
+    // (not at the cap, a raid, a critter, totem or trigger, or one built to fall to a hit), its health worked out as
+    // below the cap.
+    float CapHealthOf(Creature const* creature, uint8 target)
     {
         Map const* map = creature->GetMap();
         CreatureTemplate const* info = creature->GetCreatureTemplate();
@@ -214,13 +208,13 @@ namespace
             || info->type == CREATURE_TYPE_TOTEM || (info->flags_extra & CREATURE_FLAG_EXTRA_TRIGGER))
             return 0.0f;
         bool boss = IsBoss(creature);
-        float today = float(creature->GetCreateHealth()) * HealthFactor(target) * CAP_HEALTH;
-        if (!boss && today < BAND_FLOOR)
+        float health = float(creature->GetCreateHealth()) * HealthFactor(target) * CAP_HEALTH;
+        if (!boss && health < HEALTH_PASS_FLOOR)
             return 0.0f;
-        HealthBand const& band = boss ? BAND_BOSS : creature->isElite() ? BAND_ELITE : BAND_NORMAL;
-        float health = InBand(band, today);
-        if (!boss && creature->IsSummon())
-            health *= BAND_SUMMON_SHARE;
+        if (boss)
+            health = std::max(health * CAP_BOSS_HEALTH_PASS, CAP_BOSS_HEALTH_MIN);
+        else
+            health *= CAP_HEALTH_PASS * (creature->IsSummon() ? SUMMON_HEALTH_SHARE : 1.0f);
         return health * (map->IsHeroic() ? HEROIC_HEALTH : 1.0f);
     }
 
@@ -385,14 +379,6 @@ namespace
         float now = Damage(hit->GetLevel(), HEALTH_PROXY_CLASS, expansion);
         return (own > 0.0f && now > 0.0f ? now / own * DamageFactor(hit->GetLevel())
             * CapDamage(caster->GetMap(), hit->GetLevel()) : 1.0f) * BOSS_DAMAGE_OTHERS;
-    }
-
-    // A banded creature's place in its band (the log scale above).
-    float InBand(HealthBand const& band, float today)
-    {
-        float place = std::clamp((std::log(std::max(today, 1.0f)) - std::log(band.FromLow))
-            / (std::log(band.FromHigh) - std::log(band.FromLow)), 0.0f, 1.0f);
-        return band.ToLow * std::pow(band.ToHigh / band.ToLow, place);
     }
 
     // A dungeon creature's damage (melee and spells) with its DamageModifier capped (MAX_DAMAGE_MODIFIER; a raid
@@ -740,8 +726,8 @@ void DungeonScaling::ApplyHealth(Creature* creature)
     bool full = creature->IsFullHealth();
     float pct = creature->GetHealthPct();
     float health = float(creature->GetCreateHealth()) * HealthFactorOf(creature, target);
-    if (float banded = CapBand(creature, target); banded > 0.0f)
-        health = banded;                        // a 5-player dungeon at the cap: its band's
+    if (float raised = CapHealthOf(creature, target); raised > 0.0f)
+        health = raised;                        // a 5-player dungeon at the cap
     if (float fixed = FirepitRaid::FixedHealth(creature); fixed > 0.0f)
         health = fixed;                         // the test raid's boss: his own, set outright
     else if (float lair = OnyxiaRaid::FixedHealth(creature); lair > 0.0f)
