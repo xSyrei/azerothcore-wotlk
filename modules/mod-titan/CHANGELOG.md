@@ -4,8 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-21: Heroic dungeon health halved
 
-- Every enemy in a Heroic dungeon has half the health it had: elites about 1.5M, bosses at least 10M. Their damage is
-  unchanged.
+- Heroic dungeon enemies have half the health they had, elites about 1.5M; bosses less still, at least 7.5M. Their
+  damage is unchanged.
 
 ## 2026-12-21: Queueing again as a group
 

@@ -93,11 +93,11 @@ namespace
     constexpr float CAP_HEALTH_PASS = 11.5f;
     constexpr float CAP_BOSS_HEALTH_PASS = 4.0f;
     constexpr float CAP_BOSS_HEALTH_MIN = 800000.0f;
-    // A heroic dungeon's own (not normal's times HEROIC_HEALTH): elites about 1.5M, bosses at least 10M (halved:
-    // 3M and 20M took far too long to kill).
+    // A heroic dungeon's own (not normal's times HEROIC_HEALTH): elites about 1.5M, bosses at least 7.5M (3M and 20M
+    // took far too long to kill).
     constexpr float HEROIC_HEALTH_PASS = 70.0f;
-    constexpr float HEROIC_BOSS_HEALTH_PASS = 80.0f;
-    constexpr float HEROIC_BOSS_HEALTH_MIN = 10000000.0f;
+    constexpr float HEROIC_BOSS_HEALTH_PASS = 60.0f;
+    constexpr float HEROIC_BOSS_HEALTH_MIN = 7500000.0f;
     // Under this today, a creature built to fall to a hit (eggs, bombs, a boss's swarm): left as it is. Bosses always
     // get theirs.
     constexpr float HEALTH_PASS_FLOOR = 1000.0f;
