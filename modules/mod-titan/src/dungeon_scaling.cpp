@@ -836,7 +836,17 @@ public:
         handler->PSendSysMessage("At your level {}: creatures' health x{:.2f}, their damage x{:.2f}.",
             player->GetLevel(), HealthFactor(player->GetLevel()), DamageFactor(player->GetLevel()));
         Creature* creature = handler->getSelectedCreature();
-        if (!creature || !EnemyOf(creature))
+        if (!creature)
+            return true;
+        // Its loot as the server holds it (a dead boss with nothing to loot: which step held it back).
+        Player* recipient = creature->GetLootRecipient();
+        handler->PSendSysMessage("Loot: table {}, reward {} (players' damage still owed {} of {} health{}), "
+            "recipient {}; {} item(s), {} copper, lootable flag {}.", creature->GetCreatureTemplate()->lootid,
+            creature->IsDamageEnoughForLootingAndReward() ? "allowed" : "NOT allowed", creature->GetPlayerDamageReq(),
+            creature->GetMaxHealth(), creature->IsLootRewardDisabled() ? ", reward disabled by its script" : "",
+            recipient ? recipient->GetName() : "none", creature->loot.items.size(), creature->loot.gold,
+            creature->HasDynamicFlag(UNIT_DYNFLAG_LOOTABLE) ? "on" : "off");
+        if (!EnemyOf(creature))
             return true;
         CreatureTemplate const* info = creature->GetCreatureTemplate();
         uint8 seen = LevelFor(creature, player->GetLevel(), TargetLevel(map));
