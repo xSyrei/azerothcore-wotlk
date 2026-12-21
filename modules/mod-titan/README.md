@@ -856,16 +856,16 @@ utility or a tradeoff) take one pick each, from three.
     Horizon, Mind Unbound no longer counts as Arcane Power: Barrage's 2% of maximum mana a charge is Horizon's own.
   - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked three times: Frostbolt builds the
     crown, Ice Lance spends it). A Frostbolt hit (`CrownFrostbolt`, from `spell_titan_rune_frostbolt_icicle`) forms
-    2 Icicles (8 waiting at most), loosed 1 sec later for 20% of its damage each (91221; 2 more with the crown already
+    2 Icicles (8 waiting at most), loosed 1 sec later for 30% of its damage each (91221; 2 more with the crown already
     full), and adds 2 Splinters (`AddSplinters`: 91222's stacks, the tracker, and the ring round the Hero's back: one
     hidden aura a Splinter, 94960-94974, each its own small icicle model at its place in a loose half circle at
     shoulder height), 4 on a crit or for the empowered Frostbolt. Ice Lance (`CrownIceLance` / `LooseCrown`) looses
     the crown: an Icicle a Splinter (91223, flying from the ring 50 ms apart, the ring emptying as they go; each flies
-    as its own look, 94975-94989), 27% of the crown's power each, each shattering (`CrownShatter`, 91228) onto every
-    other enemy within 8 yards for 5%. The crown's power (`CrownPower`, single target first since its fifth tuning) is
+    as its own look, 94975-94989), 36% of the crown's power each, each shattering (`CrownShatter`, 91228) onto every
+    other enemy within 8 yards for 10%. The crown's power (`CrownPower`, single target first since its fifth tuning) is
     the Hero's Frostbolt: `State::CrownBolt`, each Frostbolt hit moving it a quarter of the way to that hit (every
     talent, bonus and crit in it), never less than an untalented hit (Frost spell power or half the attack power,
-    times 1.3); Frozen Field takes 6% of it. A full crown
+    times 1.3); Frozen Field takes 8% of it. A full crown
     loosed gives Cold Front (91227, a family-3 cast-time modifier; 1 charge, 3 with the Cold Front option): the next
     Frostbolt instant, worth 4 Splinters (the script reads the aura at BeforeCast, before the core drops its
     charge). Out of combat the crown refills, one every 200 ms (`CrownRestTick`). Blizzard is no longer the rune's

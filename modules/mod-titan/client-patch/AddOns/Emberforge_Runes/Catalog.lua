@@ -725,7 +725,7 @@ EmberforgeRunesCatalog = {
           "turns between Dawn and Dusk, 8 sec each, with a 2 sec Eclipse between them. Dawn: your Fire spells " ..
           "deal 25% more, Fireball casts 20% faster, and each Fireball or Fire Blast sears its target and every " ..
           "enemy within 8 yards of it for 15% of its hit. Dusk: your Frost spells deal 25% more, Frostbolt casts " ..
-          "20% faster, and each Frostbolt or Ice Lance strikes its target again as Moonfrost for 30% of its hit. " ..
+          "20% faster, and each Frostbolt or Ice Lance strikes its target again as Moonfrost for 40% of its hit. " ..
           "Frostfire Bolt counts as both. The first Fire or Frost spell you cast in the Eclipse shatters the sun: " ..
           "45% of your spell power as Frost damage to every enemy within 10 yards of its target. A Fire spell " ..
           "brings Dawn next, a Frost spell Dusk (Frostfire Bolt, the other half); cast nothing and the sun turns " ..
@@ -745,7 +745,7 @@ EmberforgeRunesCatalog = {
         { name = "Midsummer",
           text = "Your Fire spells deal 35% more at Dawn instead of 25%." },
         { name = "Deep Dusk",
-          text = "Moonfrost strikes for 45% of the hit instead of 30%." },
+          text = "Moonfrost strikes for 60% of the hit instead of 40%." },
         { name = "Howling Dusk",
           text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
               "for its full damage." },
@@ -1001,11 +1001,11 @@ EmberforgeRunesCatalog = {
       builtFrom = "Frostbolt",
       spentWith = "Ice Lance",
       resource = "Splinters, up to 15",
-      core = "A Frostbolt that hits forms 2 Icicles above you: 1 sec later they strike the same enemy for 20% of " ..
+      core = "A Frostbolt that hits forms 2 Icicles above you: 1 sec later they strike the same enemy for 30% of " ..
           "that Frostbolt's damage each. It also adds 2 Splinters to your crown, 4 on a critical strike, shown as " ..
           "Icicles in the ring above your head. With the crown already full (15), a Frostbolt looses 2 more " ..
-          "Icicles instead. Ice Lance looses the crown: one Icicle for each Splinter, 27% of your power each, and " ..
-          "each one shatters onto every other enemy within 8 yards of its target for 5%. Your power is your " ..
+          "Icicles instead. Ice Lance looses the crown: one Icicle for each Splinter, 36% of your power each, and " ..
+          "each one shatters onto every other enemy within 8 yards of its target for 10%. Your power is your " ..
           "Frostbolt: the average of its recent hits, so every talent and critical strike that grows Frostbolt " ..
           "grows the crown (never less than an untalented Frostbolt). Loosing a full crown makes your next " ..
           "Frostbolt instant, and it " ..
@@ -1014,18 +1014,18 @@ EmberforgeRunesCatalog = {
       mods = {
         { name = "Shard Volley",
           text = "Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 " ..
-              "Icicles at its target, 10% of your power each." },
+              "Icicles at its target, 14% of your power each." },
         { name = "Frozen Echo",
           text = "Each Icicle a Frostbolt forms adds a Splinter when it strikes." },
         { name = "Crystal Burst",
           text = "A critical Frostbolt forms 4 Icicles instead of 2." },
         { name = "Splitting Bolt",
           text = "A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it " ..
-              "strikes that enemy for 20% of the Frostbolt's damage and adds a Splinter." },
+              "strikes that enemy for 30% of the Frostbolt's damage and adds a Splinter." },
         { name = "Swift Formation",
           text = "Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15)." },
         { name = "Glacial Spear",
-          text = "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each." },
+          text = "Frostbolt's Icicles deal 50% more: 45% of the Frostbolt's damage each." },
         { name = "Splintering Ice",
           text = "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 " ..
               "yards for 35% of its damage. With no other enemy that close, it deals 30% more instead." },
@@ -1038,12 +1038,12 @@ EmberforgeRunesCatalog = {
           text = "A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your " ..
               "Icicles and shatters deal double damage to a frozen enemy, and 50% more to one below 35% health." },
         { name = "Avalanche",
-          text = "The crown's Icicles deal 50% more: about 40% of your power each." },
+          text = "The crown's Icicles deal 50% more: 54% of your power each." },
         { name = "Shatterpoint",
-          text = "The crown's shatters deal 60% more: 8% of your power onto every enemy near the target." },
+          text = "The crown's shatters deal 60% more: 16% of your power onto every enemy near the target." },
         { name = "Frozen Field",
           text = "Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take " ..
-              "6% of your power every second and are slowed by 50%." },
+              "8% of your power every second and are slowed by 50%." },
         { name = "Refreeze",
           text = "After you loose a full crown, the next one starts with 5 Splinters." },
         { name = "Cold Front",

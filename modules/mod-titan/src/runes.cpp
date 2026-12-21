@@ -3690,17 +3690,17 @@ namespace
     // Dusk 8 sec each with a 2 sec Eclipse between them. Dawn: Fire 25% more (SunMore), Fireball 20% quicker (its
     // aura), each Fireball, Fire Blast or Frostfire Bolt sears its target and every enemy within 8 yards for 15% of
     // its hit. Dusk: Frost 25% more, Frostbolt 20% quicker, each Frostbolt, Ice Lance or Frostfire Bolt strikes its
-    // target again as Moonfrost for 30%. The first Fire or Frost spell cast in the Eclipse (or with the sun down)
+    // target again as Moonfrost for 40%. The first Fire or Frost spell cast in the Eclipse (or with the sun down)
     // shatters it: 45% of spell power to every enemy within 10 yards of its target, and its school picks the half
     // next (Frostfire: the other one). Fire Blast and Ice Lance push a half 3 sec on, once a half. Out of combat 6
     // sec, the sun sets.
     constexpr uint32 SUN_HALF_MS = 8000, SUN_ECLIPSE_MS = 2000, SUN_PUSH_MS = 3000, SUN_SET_MS = 6000;
     constexpr uint32 SUN_PUSHES = 1;
-    constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.3f;
+    constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.4f;
     constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
     // Its options: Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most), Blazing Dawn (the Dawn's
     // first Fireball instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at Dawn),
-    // Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 45%), Howling Dusk (the Dusk's first Ice Lance strikes
+    // Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 60%), Howling Dusk (the Dusk's first Ice Lance strikes
     // every other enemy within 8 yards of its target as Moonfrost for 100% of its hit), Shattering Dusk (Moonfrost
     // bursts on every other enemy within 8 yards for 25% of it), Twilight Ward (Dusk shields 10% of maximum health, 8
     // sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25% held in it, two spells shatter
@@ -3711,7 +3711,7 @@ namespace
     // Fire hit and tick of a Fire kit took them, Dawn held four fifths of the time). Ignite takes no more of its own
     // (SUN_UNBOOSTED): it is a share of hits that took it already.
     constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.18f, WILDFIRE_RADIUS = 10.0f, WARM_DAWN_PCT = 1.0f;
-    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.45f, SHATTERING_DUSK = 0.25f;
+    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.6f, SHATTERING_DUSK = 0.25f;
     constexpr float HOWLING_DUSK_RADIUS = 8.0f;
     constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
     constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
@@ -3858,9 +3858,10 @@ namespace
 
     // The Splintered Crown's tuning (its third rework: Frostbolt builds the crown, Ice Lance spends it; its fifth
     // made it single target first). A direct Frostbolt hit forms 2 Icicles above the Hero (8 waiting at most), loosed
-    // 1 sec later at the same victim for 20% of the Frostbolt's damage each (2 more with the crown already full), and
-    // adds 2 Splinters to the crown (4 on a crit). Ice Lance looses the crown: an Icicle a Splinter at its target, 27%
-    // of the crown's power each, each shattering onto every other enemy within 8 yards for 5%. The crown's power is
+    // 1 sec later at the same victim for 30% of the Frostbolt's damage each (2 more with the crown already full), and
+    // adds 2 Splinters to the crown (4 on a crit). Ice Lance looses the crown: an Icicle a Splinter at its target, 36%
+    // of the crown's power each, each shattering onto every other enemy within 8 yards for 10% (2026-12-21: 20%, 27%
+    // and 5% before). The crown's power is
     // the Hero's Frostbolt: the running average of its hits (a hit a quarter of it), so every talent, bonus and crit
     // on Frostbolt grows the crown; never less than an untalented Frostbolt's hit (Frost spell power, or half the
     // attack power if higher, times the 1.3 every player's damage has).
@@ -3871,12 +3872,12 @@ namespace
     constexpr uint32 ICICLE_DELAY_MS = 1000, TWIN_SPACING_MS = 200, VOLLEY_SPACING_MS = 50;
     constexpr uint32 FROZEN_FIELD_MS = 6000, FROZEN_FIELD_TICK_MS = 1000, CROWN_REST_MS = 200;
     constexpr int32 FROSTBITE_MS = 6000, PERMAFROST_MS = 3000, FROZEN_FIELD_SLOW_MS = 1500;
-    constexpr float BOLT_SHARE = 0.2f, CROWN_POWER = 0.27f, SHATTER_POWER = 0.05f, SHATTER_RADIUS = 8.0f;
+    constexpr float BOLT_SHARE = 0.3f, CROWN_POWER = 0.36f, SHATTER_POWER = 0.1f, SHATTER_RADIUS = 8.0f;
     constexpr float ICICLE_RANGE = 45.0f, CROWN_BOLT_WEIGHT = 0.25f, CROWN_FLOOR_POWER = 1.3f;
     // Its options. Formation: Shard Volley (Ice Lance with fewer than 5 Splinters keeps them: 3 more and 3 Icicles at
-    // its target, 10% of the crown's power each), Frozen Echo (a Frostbolt's Icicles a Splinter each as they strike),
+    // its target, 14% of the crown's power each), Frozen Echo (a Frostbolt's Icicles a Splinter each as they strike),
     // Crystal Burst (a critical Frostbolt forms 4 Icicles, not 2), Splitting Bolt (a Frostbolt also forms an Icicle
-    // over one other enemy within 8 yards: 20% of it, a Splinter), Swift Formation (Frostbolt 0.1 sec faster every 3
+    // over one other enemy within 8 yards: 30% of it, a Splinter), Swift Formation (Frostbolt 0.1 sec faster every 3
     // Splinters: a stack of 96100 a step, 0.5 sec at 15).
     // Winter: Glacial Spear (Frostbolt's Icicles 50% more), Splintering Ice (the Hero's other Icicles shatter: 35%
     // onto every enemy within 8 yards; alone 30% more), Permafrost (Icicles slow 20%, 25% more on a slowed enemy),
@@ -3884,16 +3885,16 @@ namespace
     // (a critical Frostbolt freezes its target 2 sec, a boss slowed 50% instead; Icicles and shatters double on a
     // rooted or frozen enemy, 50% more below 35% health). Arctic Force: Avalanche
     // (the crown's Icicles 50% more), Shatterpoint (its shatters 60% more), Frozen Field (a full crown freezes the
-    // ground 6 sec: 6% a second, slowed 50%), Refreeze (the next crown starts at 5), Cold Front (a full crown makes
+    // ground 6 sec: 8% a second, slowed 50%), Refreeze (the next crown starts at 5), Cold Front (a full crown makes
     // the next 3 Frostbolts instant and worth 4 Splinters).
     constexpr uint8 SHARD_VOLLEY_BELOW = 5, SHARD_VOLLEY_SPLINTERS = 3, SHARD_VOLLEY_ICICLES = 3, CRYSTAL_ICICLES = 4;
     constexpr uint8 SWIFT_SPLINTERS = 3;
     constexpr int32 SHATTER_FREEZE_MS = 2000;
-    constexpr float SHARD_VOLLEY_POWER = 0.1f, SPLITTING_BOLT_RADIUS = 8.0f;
+    constexpr float SHARD_VOLLEY_POWER = 0.14f, SPLITTING_BOLT_RADIUS = 8.0f;
     constexpr float GLACIAL_SPEAR = 1.5f, SPLINTERING_SHARE = 0.35f, SPLINTERING_ALONE = 1.3f;
     constexpr float SPLINTERING_RADIUS = 8.0f, PERMAFROST = 1.25f, FROSTBITE_STACK_BONUS = 0.1f;
     constexpr float SHATTER = 2.0f, SHATTER_LOW = 1.5f, AVALANCHE = 1.5f, SHATTERPOINT = 1.6f;
-    constexpr float FROZEN_FIELD_POWER = 0.06f, FROZEN_FIELD_RADIUS = 8.0f, CROWN_ALONE_RADIUS = 8.0f;
+    constexpr float FROZEN_FIELD_POWER = 0.08f, FROZEN_FIELD_RADIUS = 8.0f, CROWN_ALONE_RADIUS = 8.0f;
     constexpr int32 SHATTER_BELOW = 35;
     constexpr std::size_t FROZEN_FIELD_TARGETS = UNCAPPED;
 

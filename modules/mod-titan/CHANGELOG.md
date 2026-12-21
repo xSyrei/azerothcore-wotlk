@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Splintered Crown and Moonfrost buffed
+
+- **Splintered Crown:** Frostbolt's Icicles strike for 30% of the Frostbolt's damage each (was 20%), the crown's
+  Icicles for 36% of your power each (was 27%), and their shatters hit nearby enemies for 10% (was 5%). Shard Volley's
+  Icicles 14% (was 10%), Splitting Bolt's 30% (was 20%), Frozen Field 8% a second (was 6%).
+- **Shattered Sun:** Moonfrost strikes for 40% of the hit (was 30%; Deep Dusk 60%, was 45%).
+
 ## 2026-12-21: Rune abilities stay replaced
 
 - A Legendary Rune's abilities stay in place of the ones they replace when you learn a new rank or pick one up from
