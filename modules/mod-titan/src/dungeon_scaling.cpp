@@ -83,10 +83,11 @@ namespace
     // A 5-player dungeon at the cap is the end game: its creatures' health (CapHealthOf) and damage (CAP_DAMAGE_PASS)
     // multiplied, every creature keeping its own; heroic again HEROIC_* on both. Not raids (Onyxia's Lair has its
     // own) nor the Firepit's. Health on top of today's at the cap (HealthFactor, CAP_HEALTH): non-elites and elites
-    // CAP_HEALTH_PASS (about 200K to 500K and 600K to 2M), a boss CAP_BOSS_HEALTH_PASS, at least CAP_BOSS_HEALTH_MIN.
-    constexpr float CAP_HEALTH_PASS = 35.0f;
-    constexpr float CAP_BOSS_HEALTH_PASS = 40.0f;
-    constexpr float CAP_BOSS_HEALTH_MIN = 5000000.0f;
+    // CAP_HEALTH_PASS (elites about 250K), a boss CAP_BOSS_HEALTH_PASS, at least CAP_BOSS_HEALTH_MIN (most 800K to
+    // 1M).
+    constexpr float CAP_HEALTH_PASS = 11.5f;
+    constexpr float CAP_BOSS_HEALTH_PASS = 4.0f;
+    constexpr float CAP_BOSS_HEALTH_MIN = 800000.0f;
     // Under this today, a creature built to fall to a hit (eggs, bombs, a boss's swarm): left as it is. Bosses always
     // get theirs.
     constexpr float HEALTH_PASS_FLOOR = 1000.0f;

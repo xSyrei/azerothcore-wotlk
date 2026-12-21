@@ -1664,14 +1664,14 @@ replaced mod-autobalance):
 - **Bosses: 4.5 times the health again** (`BOSS_HEALTH_PASS`, +350%): a level 60 boss has 9 times its health.
 - **Level 60 normal dungeons** (every Hero at the cap; 5-player dungeons only, not raids or the Firepit's maps): the
   end game. Health and damage are multiplied, so each creature keeps its own. Health on top of today's at the cap
-  (`CapHealthOf`): non-elites and elites `CAP_HEALTH_PASS` 35 (about 200K to 500K and 600K to 2.5M, some more),
-  bosses `CAP_BOSS_HEALTH_PASS` 40, at least 5M (`CAP_BOSS_HEALTH_MIN`; most 5M to 10M, Nefarius and Murmur about
-  29M). A creature built to fall to a hit (under 1,000 today, `HEALTH_PASS_FLOOR`; bosses always raised), critters,
-  totems and triggers keep the formula; what a creature summons gets a quarter (`SUMMON_HEALTH_SHARE`).
+  (`CapHealthOf`): non-elites and elites `CAP_HEALTH_PASS` 11.5 (elites mostly about 250K to 400K, some more;
+  non-elites about 80K to 140K), bosses `CAP_BOSS_HEALTH_PASS` 4, at least 800K (`CAP_BOSS_HEALTH_MIN`; most 800K
+  to 1M, Nefarius and Murmur about 2.9M). A creature built to fall to a hit (under 1,000 today,
+  `HEALTH_PASS_FLOOR`; bosses always raised), critters, totems and triggers keep the formula; what a creature summons gets a quarter (`SUMMON_HEALTH_SHARE`).
   Damage is multiplied, so each creature keeps its own: `CAP_DAMAGE` 1.18 times `CAP_DAMAGE_PASS` 4 (trash swings
   about 1K to 2K, some more; bosses about 3K to 5K). Their gear is item level 95 there.
-- **Heroic dungeons** (`HEROIC_HEALTH` 4, `HEROIC_DAMAGE` 4 over the normal level 60's: elites about 2.4M to 10M,
-  bosses 20M and up, trash swings about 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic dungeons
+- **Heroic dungeons** (`HEROIC_HEALTH` 4, `HEROIC_DAMAGE` 4 over the normal level 60's: elites about 1M to 1.6M,
+  bosses 3.2M and up, trash swings about 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic dungeons
   get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
   and DungeonEncounter.dbc; MapDifficulty.dbc through `hd/make_atmosphere.py`): each of the 28 Classic Dungeon Finder
