@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-21: Dungeon and Raid Difficulty
+
+- Fixed: **Dungeon Difficulty** and **Raid Difficulty** were missing from your portrait's right-click menu. They now
+  show from level 60.
+
 ## 2026-12-21: Runic Enhancement Unlearning Scroll
 
 - **Runic Enhancement Unlearning Scroll:** sold by the Keeper of the Ember for 7,500 Ember Sparks. Using it unbinds
