@@ -1667,7 +1667,8 @@ replaced mod-autobalance):
   (`CapHealthOf`): non-elites and elites `CAP_HEALTH_PASS` 11.5 (elites mostly about 250K to 400K, some more;
   non-elites about 80K to 140K), bosses `CAP_BOSS_HEALTH_PASS` 4, at least 800K (`CAP_BOSS_HEALTH_MIN`; most 800K
   to 1M, Nefarius and Murmur about 2.9M). A creature built to fall to a hit (under 1,000 today,
-  `HEALTH_PASS_FLOOR`; bosses always raised), critters, totems and triggers keep the formula; what a creature summons gets a quarter (`SUMMON_HEALTH_SHARE`).
+  `HEALTH_PASS_FLOOR`; bosses always raised), critters, totems and triggers keep the formula; what a creature
+  summons gets a quarter (`SUMMON_HEALTH_SHARE`).
   Damage is multiplied, so each creature keeps its own: `CAP_DAMAGE` 1.18 times `CAP_DAMAGE_PASS` 4 (trash swings
   about 1K to 2K, some more; bosses about 3K to 5K). Their gear is item level 95 there.
 - **Heroic dungeons** (`HEROIC_HEALTH` 4, `HEROIC_DAMAGE` 4 over the normal level 60's: elites about 1M to 1.6M,
