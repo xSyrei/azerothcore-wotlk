@@ -225,7 +225,8 @@ def main():
     item_subclasses(source, out)
     vis = Dbc(source / 'HelmetGeosetVisData.dbc', 8)
     for row, copy in zip(progenitor_set.HELM_VIS, progenitor_set.HELM_VIS_FROM):
-        vis.rows[row] = (row, *vis.rows[copy][1:5], -1, *vis.rows[copy][6:])   # field 5: ears, every race
+        fields = (row, *vis.rows[copy][1:5], -1, *vis.rows[copy][6:])         # field 5: ears, every race
+        vis.rows[row] = tuple(v & 0xFFFFFFFF for v in fields)
     vis.save(out / 'HelmetGeosetVisData.dbc')
     print(f'Wrote ItemExtendedCost.dbc ({len(EXTENDED_COSTS)} prices) and CurrencyTypes.dbc (Emberspark)')
 
