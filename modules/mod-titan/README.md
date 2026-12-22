@@ -1706,7 +1706,9 @@ replaced mod-autobalance):
   and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
 - **Area spells** (`AreaShare` in `src/dungeon_scaling.cpp`): a creature's spell that hits several (an area or a chain:
   Chain Lightning, Volatile Infection) takes 2.5x of the cap's 4x damage and 2x of heroic's 4x, and a non-boss's hits
-  at most one and a half of its swings (a tick three quarters of one). A squished creature's spells (the Burning Crusade's
+  at most one and a half of its swings (a tick three quarters of one). In a heroic every other creature spell armor
+  does not take (any school but Physical) takes 2x of heroic's 4x too (`HEROIC_SPELL_DAMAGE`): the pass was sized
+  for blows, which armor cuts; Nethekurse's Death Coil hit item level 120 Heroes for 4K to 9K. A squished creature's spells (the Burning Crusade's
   and Wrath's, whose levels the squish lowered but not their spells' amounts) scale from its original level
   (`titan_squish_creature_original`): a level 80's at 60 about a fifth. Boss mechanics a player casts on the others
   (Volatile Infection's burst) alike.

@@ -72,11 +72,6 @@ namespace
     constexpr float EASE_DAMAGE = 0.75f;        // creatures' damage there
     constexpr float SPELL_HIT_SWINGS = 3.0f;    // a creature's spell hit on a player: at most 3 of its swings
     constexpr float SPELL_TICK_SWINGS = 1.0f;   // a tick of its: at most 1
-    // A boss's spells (uncapped by swings: they are its mechanics) in a 5-player dungeon: a hit takes at most this
-    // share of the player's maximum health, a tick this one. Heroic bosses' spells kept their native heroic amounts
-    // and one-shot Heroes (Grand Warlock Nethekurse's Death Coil in the Shattered Halls); a mechanic still hurts,
-    // and two in a row still kill. The test raid and Onyxia's Lair keep their own tuning.
-    constexpr float BOSS_HIT_MOST_HEALTH = 0.6f, BOSS_TICK_MOST_HEALTH = 0.3f;
     // A Firepit enemy's: half of that (1.5 swings a hit, half a swing a tick). Casting nonstop from range, a pack of
     // casters out-damaged its fighters twice over, and every hit at a damage dealer or healer once it turned.
     constexpr float FIREPIT_SPELL_SHARE = 0.5f;
@@ -119,6 +114,11 @@ namespace
     constexpr float AOE_HEROIC_DAMAGE = 2.0f;
     constexpr float AOE_HIT_SWINGS = 1.5f;
     constexpr float AOE_TICK_SWINGS = 0.75f;
+    // A heroic creature's spell of any school but Physical takes HEROIC_SPELL_DAMAGE of heroic's pass, not
+    // HEROIC_DAMAGE: the pass was sized for blows, which the Hero's armor (their gear) cuts down, and a spell goes past
+    // armor whole: at item level 120 (a damage dealer's 10-15K health) Grand Warlock Nethekurse's Death Coil hit for
+    // 4K, a crit 6K, enraged 9K and more. A Physical one (Mortal Strike, a weapon strike) keeps it: armor takes it.
+    constexpr float HEROIC_SPELL_DAMAGE = 2.0f;
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
     constexpr float BOSS_DAMAGE_OTHERS = 1.0f;
@@ -201,12 +201,17 @@ namespace
         return false;
     }
 
-    // An area spell's share of the cap's damage (CapDamage), 1 for any other: the passes taken off, heroic's its own.
+    // An area spell's share of the cap's damage (CapDamage): the passes taken off, heroic's its own. Any other: in a
+    // heroic, a spell armor does not take HEROIC_SPELL_DAMAGE of heroic's; else 1.
     float AreaShare(Map const* map, uint8 level, SpellInfo const* spellInfo)
     {
-        if (!map || !AtCapDifficulty(map, level) || map->IsRaid() || !IsAreaSpell(spellInfo))
+        if (!map || !AtCapDifficulty(map, level) || map->IsRaid() || !spellInfo)
             return 1.0f;
-        return (AOE_DAMAGE_PASS / CAP_DAMAGE_PASS) * (map->IsHeroic() ? AOE_HEROIC_DAMAGE / HEROIC_DAMAGE : 1.0f);
+        if (IsAreaSpell(spellInfo))
+            return (AOE_DAMAGE_PASS / CAP_DAMAGE_PASS) * (map->IsHeroic() ? AOE_HEROIC_DAMAGE / HEROIC_DAMAGE : 1.0f);
+        if (map->IsHeroic() && spellInfo->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL)
+            return HEROIC_SPELL_DAMAGE / HEROIC_DAMAGE;
+        return 1.0f;
     }
 
     // The level squish (tools/squish/squish.py) lowered the Burning Crusade's and Wrath's creatures' levels (their
@@ -652,18 +657,6 @@ namespace
         return swing > 0.0f ? swing * swings : 0.0f;
     }
 
-    // The most a boss's spell hit (tick) takes off the player: BOSS_HIT_MOST_HEALTH (BOSS_TICK_MOST_HEALTH) of their
-    // maximum health; 0: no cap (no boss, no player, a raid).
-    float BossSpellCap(Unit* target, Unit* attacker, float share)
-    {
-        Creature* enemy = EnemyOf(attacker);
-        Player* player = PlayerOf(target);
-        if (!enemy || !player || target != player || !IsScaled(enemy->GetMap()) || enemy->GetMap()->IsRaid()
-            || !(enemy->IsDungeonBoss() || enemy->isWorldBoss()))
-            return 0.0f;
-        return float(player->GetMaxHealth()) * share;
-    }
-
     // How a dungeon creature looks to a player: at their level, its health as much as their damage takes to empty it
     // (DamageScale's own over there, and the ease), so a level 60 sees a level 60 creature with a level 60's health.
     struct View
@@ -853,8 +846,6 @@ public:
         if (float most = SpellCap(target, attacker, area ? AOE_HIT_SWINGS : SPELL_HIT_SWINGS);
             most > 0.0f && float(damage) > most)
             damage = int32(most);
-        if (float most = BossSpellCap(target, attacker, BOSS_HIT_MOST_HEALTH); most > 0.0f && float(damage) > most)
-            damage = int32(most);
     }
 
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
@@ -871,8 +862,6 @@ public:
         bool area = IsAreaSpell(spellInfo);
         if (float most = SpellCap(target, attacker, area ? AOE_TICK_SWINGS : SPELL_TICK_SWINGS);
             most > 0.0f && float(damage) > most)
-            damage = uint32(most);
-        if (float most = BossSpellCap(target, attacker, BOSS_TICK_MOST_HEALTH); most > 0.0f && float(damage) > most)
             damage = uint32(most);
     }
 

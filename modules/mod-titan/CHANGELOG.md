@@ -4,9 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Heroic dungeon fixes
 
-- **No more boss one-shots:** in 5-player dungeons, a single boss spell hit can take at most 60% of your maximum
-  health (a tick at most 30%). Some heroic bosses still hit with their full level 70 numbers (Grand Warlock
-  Nethekurse's Death Coil in the Shattered Halls).
+- **Heroic spells hit less hard:** heroic creatures' magic spells (anything armor doesn't reduce) now deal half of
+  what they did. Heroic's damage boost was sized for melee hits, which your armor cuts down, so spells like Grand
+  Warlock Nethekurse's Death Coil in the Shattered Halls were one-shotting Heroes in item level 120 gear. Physical
+  attacks are unchanged.
 - **Currency:** dungeon bosses no longer drop Badges of Justice or extra Emblems as loot. Heroic bosses give their
   Emblems of Heroism directly, as before (1 per boss, 3 for the last).
 
