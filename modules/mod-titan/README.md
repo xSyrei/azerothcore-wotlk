@@ -40,6 +40,18 @@ arrows to the other Calls (each keeps its own four) and Totemic Recall; shift-dr
 multi-cast attribute and its summon slot) and the 12 slots, and keeps a choice where the Calls read it: the multi-cast
 action buttons 132-143 (`Spell::EffectCastButtons`, below). Test offline: `cd AddOns/tests && lua5.1 totems_test.lua`.
 
+The character window's **stat column** (`Emberforge_Resources`' `StatPanel.lua`) says where each stat's bonuses come
+from. Opened (and as the Hero's auras change, once a second at most) it asks `src/stat_breakdown.cpp` (addon whispers
+`EFST`), which counts every aura on the Hero that changes a stat the column shows, by its source: talents (a talent's
+spell, or one a talent teaches), runes and Emberforge's own passives (90000 on), gear (Equip: spells, enchants, gems,
+set bonuses), buffs (anything that wears off or that someone else cast), stances and forms, other passives (racials,
+class passives). Percent bonuses add up within a source, damage taken and done multiply (as the core does), and attack
+or spell power from a stat counts what that stat gives now. Each line's tooltip lists them under Blizzard's own;
+Armor and Defense also show what armor takes off a level-matched creature's blow (65% at most), the physical and
+spell damage taken by source, and what the tank rule (`titan_tank_mitigation`: past 20% at half) leaves of it. Not
+counted: talents that change one ability (spell modifiers) and bonuses the server adds in code (the Hero's own
+attack power from Strength and Agility). Test offline: `cd AddOns/tests && lua5.1 statpanel_test.lua`.
+
 Heroes **equip anything**: every weapon type (one- and two-handed, daggers, fist weapons, staves,
 polearms, bows, guns, crossbows, thrown, wands), every armor type (cloth, leather, mail, plate,
 shields, and librams, idols, totems and sigils in the relic slot), a weapon in each hand (Dual

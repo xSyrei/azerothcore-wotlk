@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **Character stats show where they come from.** Mouse over a stat in the character window's stat column to see how
+  much of it comes from your talents, your runes, your gear's effects, your buffs, your stances and forms, and other
+  passives. Armor and Defense show the whole picture: how much physical damage your armor stops, how much less
+  physical and spell damage each source makes you take, and the total against creatures.
+
 - **New rune: the Rune of the Veilblade** (Rogue, melee). Blade Flurry becomes Secret Technique: for 30 seconds
   your combo point generators give 5 combo points and your finishers strike up to 5 more enemies in front of you.
   Vanish becomes Shadow Stalker: for 15 seconds you deal 15% more damage and can use Ambush, Garrote and

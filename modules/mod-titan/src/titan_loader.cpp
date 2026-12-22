@@ -54,6 +54,7 @@ void AddSC_rune_power();
 void AddSC_item_links();
 void AddSC_account_mounts();
 void AddSC_collections();
+void AddSC_stat_breakdown();
 void AddSC_combat_log();
 void AddSC_cosmetics();
 void AddSC_firepit_achievements();
@@ -107,6 +108,7 @@ void Addmod_titanScripts()
     AddSC_item_links();
     AddSC_account_mounts();
     AddSC_collections();
+    AddSC_stat_breakdown();
     AddSC_combat_log();
     AddSC_cosmetics();
     AddSC_firepit_achievements();
