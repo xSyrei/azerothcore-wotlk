@@ -72,6 +72,11 @@ namespace
     constexpr float EASE_DAMAGE = 0.75f;        // creatures' damage there
     constexpr float SPELL_HIT_SWINGS = 3.0f;    // a creature's spell hit on a player: at most 3 of its swings
     constexpr float SPELL_TICK_SWINGS = 1.0f;   // a tick of its: at most 1
+    // A boss's spells (uncapped by swings: they are its mechanics) in a 5-player dungeon: a hit takes at most this
+    // share of the player's maximum health, a tick this one. Heroic bosses' spells kept their native heroic amounts
+    // and one-shot Heroes (Grand Warlock Nethekurse's Death Coil in the Shattered Halls); a mechanic still hurts,
+    // and two in a row still kill. The test raid and Onyxia's Lair keep their own tuning.
+    constexpr float BOSS_HIT_MOST_HEALTH = 0.6f, BOSS_TICK_MOST_HEALTH = 0.3f;
     // A Firepit enemy's: half of that (1.5 swings a hit, half a swing a tick). Casting nonstop from range, a pack of
     // casters out-damaged its fighters twice over, and every hit at a damage dealer or healer once it turned.
     constexpr float FIREPIT_SPELL_SHARE = 0.5f;
@@ -647,6 +652,18 @@ namespace
         return swing > 0.0f ? swing * swings : 0.0f;
     }
 
+    // The most a boss's spell hit (tick) takes off the player: BOSS_HIT_MOST_HEALTH (BOSS_TICK_MOST_HEALTH) of their
+    // maximum health; 0: no cap (no boss, no player, a raid).
+    float BossSpellCap(Unit* target, Unit* attacker, float share)
+    {
+        Creature* enemy = EnemyOf(attacker);
+        Player* player = PlayerOf(target);
+        if (!enemy || !player || target != player || !IsScaled(enemy->GetMap()) || enemy->GetMap()->IsRaid()
+            || !(enemy->IsDungeonBoss() || enemy->isWorldBoss()))
+            return 0.0f;
+        return float(player->GetMaxHealth()) * share;
+    }
+
     // How a dungeon creature looks to a player: at their level, its health as much as their damage takes to empty it
     // (DamageScale's own over there, and the ease), so a level 60 sees a level 60 creature with a level 60's health.
     struct View
@@ -836,6 +853,8 @@ public:
         if (float most = SpellCap(target, attacker, area ? AOE_HIT_SWINGS : SPELL_HIT_SWINGS);
             most > 0.0f && float(damage) > most)
             damage = int32(most);
+        if (float most = BossSpellCap(target, attacker, BOSS_HIT_MOST_HEALTH); most > 0.0f && float(damage) > most)
+            damage = int32(most);
     }
 
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
@@ -852,6 +871,8 @@ public:
         bool area = IsAreaSpell(spellInfo);
         if (float most = SpellCap(target, attacker, area ? AOE_TICK_SWINGS : SPELL_TICK_SWINGS);
             most > 0.0f && float(damage) > most)
+            damage = uint32(most);
+        if (float most = BossSpellCap(target, attacker, BOSS_TICK_MOST_HEALTH); most > 0.0f && float(damage) > most)
             damage = uint32(most);
     }
 

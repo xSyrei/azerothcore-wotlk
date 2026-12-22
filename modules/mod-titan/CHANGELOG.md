@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: Heroic dungeon fixes
+
+- **No more boss one-shots:** in 5-player dungeons, a single boss spell hit can take at most 60% of your maximum
+  health (a tick at most 30%). Some heroic bosses still hit with their full level 70 numbers (Grand Warlock
+  Nethekurse's Death Coil in the Shattered Halls).
+- **Currency:** dungeon bosses no longer drop Badges of Justice or extra Emblems as loot. Heroic bosses give their
+  Emblems of Heroism directly, as before (1 per boss, 3 for the last).
+
 ## 2026-12-22: Evergrove and Rising Tide fixes
 
 - **Evergrove:** a first Rejuvenation now always stays on the ally you cast it on, however healthy they are; only the
