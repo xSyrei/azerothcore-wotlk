@@ -156,7 +156,9 @@ def convert_item(export_dir, name, folder, textures, out_dir, origin=None, exten
     export.pivots = export.pivots - pivot
     export.animations = {(0, 0): (1000, {})}
     paths = sorted({t for t, _, _ in textures})
-    meta = {'textures': [{'fileNameInternal': f't{i}', 'path': p} for i, p in enumerate(paths)],
+    # Wrapped: retail's hood has its UVs at 1-2 and 2-3 (a repeat of the texture); clamped, they sampled the corner,
+    # clear, and the alpha test took the whole hood away (only its glow, at 0-1, showed).
+    meta = {'textures': [{'fileNameInternal': f't{i}', 'path': p, 'wrap': True} for i, p in enumerate(paths)],
             'materials': [{'flags': 0x4, 'blendingMode': 1}, {'flags': 0x1 | 0x4 | 0x10, 'blendingMode': 4}],
             'textureCombos': list(range(len(paths))),
             'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': paths.index(t), 'textureCount': 1,

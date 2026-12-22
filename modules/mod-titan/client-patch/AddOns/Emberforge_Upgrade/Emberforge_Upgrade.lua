@@ -187,6 +187,7 @@ frame:SetWidth(WIDTH)
 frame:SetHeight(HEIGHT)
 frame:SetPoint("CENTER")
 frame:SetFrameStrata("HIGH")
+frame:SetScale(0.82)                -- the layout is drawn at 820x560; shown about 670x460
 frame:SetToplevel(true)
 frame:EnableMouse(true)
 frame:SetMovable(true)
