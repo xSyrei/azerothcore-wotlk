@@ -1806,32 +1806,32 @@ namespace
 
     // Howling North's tuning (v2): Howling Blast marks every enemy it hits with Northwind for 18 sec, gives back the
     // Unholy rune it spent and whips the gale a stack for each enemy it hits (3 at most a cast); the Northwind gale
-    // shreds each marked enemy every second for 7% of attack power as Frost, 8% more for each stack of Gale Force (the
-    // Hero's, 20 sec, up to 5). On a marked enemy Frost Strike whips 2 stacks and deals 20% of attack power as Frost
-    // (the wind behind it), Icy Touch whips 2. Obliterate on a marked enemy is the sentence: it spends every stack on
-    // the Howling Storm, 40% of attack power as Frost a stack (200% at 5) on every marked enemy. A marked enemy that
-    // dies freezes the ground where it fell for 4 sec (one patch at a time): 10% of attack power a second to every
-    // enemy within 6 yards.
+    // shreds each marked enemy every second for 5.25% of attack power as Frost, 8% more for each stack of Gale Force
+    // (the Hero's, 20 sec, up to 5). On a marked enemy Frost Strike whips 2 stacks and deals 15% of attack power as
+    // Frost (the wind behind it), Icy Touch whips 2. Obliterate on a marked enemy is the sentence: it spends every
+    // stack on the Howling Storm, 30% of attack power as Frost a stack (150% at 5) on every marked enemy. A marked
+    // enemy that dies freezes the ground where it fell for 4 sec (one patch at a time): 7.5% of attack power a second
+    // to every enemy within 6 yards. (Every coefficient 25% under v2's, the nerf of 2026-12-22.)
     constexpr int32 NORTHWIND_MS = 18000, NORTH_FIELD_MS = 4000, NORTH_DOT_MS = 6000;
     constexpr uint32 NORTHWIND_WINDOW_MS = 500, GALE_EVERY_MS = 1000;
     constexpr uint8 GALE_MOST = 5, NORTH_STRIKE_WHIP = 2, NORTH_ICY_WHIP = 2, NORTH_BLAST_WHIP_MOST = 3;
-    constexpr float GALE_AP = 0.07f, GALE_STACK = 0.08f, STORM_STACK_AP = 0.4f, NORTH_WIND_AP = 0.2f;
-    constexpr float NORTH_FIELD_POWER = 0.1f, NORTH_FIELD_RADIUS = 6.0f, NORTHWIND_RANGE = 40.0f;
+    constexpr float GALE_AP = 0.0525f, GALE_STACK = 0.08f, STORM_STACK_AP = 0.3f, NORTH_WIND_AP = 0.15f;
+    constexpr float NORTH_FIELD_POWER = 0.075f, NORTH_FIELD_RADIUS = 6.0f, NORTHWIND_RANGE = 40.0f;
     constexpr std::size_t NORTHWIND_TARGETS = UNCAPPED, NORTH_FIELD_TARGETS = UNCAPPED;
-    // Its options: Glacial Edge (the gale 25% more), Rimeblade (Obliterate on a mark: a blade for 40% of attack
+    // Its options: Glacial Edge (the gale 25% more), Rimeblade (Obliterate on a mark: a blade for 30% of attack
     // power, piercing up to 2 behind for half), Winter's Reach (Frost Strike whips 3), Eye of the Storm (the storm 60%
     // more), Rime Shards (each gale tick: 30% of it to one other enemy within 5 yards); Sharpened Wind (Icy Touch whips
     // 4), Frozen Ground (the field 50% more, 25% slower, and it marks what it hits), Winter's Return (Frost Strike's
-    // wind 40%), Rallying Gust (Howling Blast renews every mark; hitting 3, the next Frost Strike within 10 sec free),
+    // wind 30%), Rallying Gust (Howling Blast renews every mark; hitting 3, the next Frost Strike within 10 sec free),
     // Deepening Cold (the gale 4% more on an enemy each second it stays marked, 40% at most). The Sentence (how the
     // storm pays out): Shattering Sentence (each enemy the storm strikes shatters: 25% of its storm to every other
     // enemy within 8 yards, a chain reaction through the pack), Icy Wound
     // (the storm's 30% again over 6 sec), Cold Recovery (the storm leaves 2 stacks), Relentless North (the storm
     // resets Howling Blast, and the next gives back both its runes), Winter's Herald (after the storm, the next
     // Howling Blast, Icy Touch or Frost Strike within 10 sec deals 100% more and whips the gale to 5).
-    constexpr float GLACIAL_EDGE = 1.25f, RIMEBLADE_AP = 0.4f, RIMEBLADE_PIERCE = 0.5f, EYE_OF_THE_STORM = 1.6f;
+    constexpr float GLACIAL_EDGE = 1.25f, RIMEBLADE_AP = 0.3f, RIMEBLADE_PIERCE = 0.5f, EYE_OF_THE_STORM = 1.6f;
     constexpr float RIME_SHARD_SHARE = 0.3f, RIME_SHARD_RANGE = 5.0f, NORTH_LINE = 20.0f, NORTH_HALF_WIDTH = 2.0f;
-    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.4f, DEEPENING_COLD_STEP = 0.04f;
+    constexpr float FROZEN_GROUND_MORE = 1.5f, WINTERS_RETURN_AP = 0.3f, DEEPENING_COLD_STEP = 0.04f;
     constexpr float ICY_WOUND_SHARE = 0.3f, SHATTER_SHARE = 0.25f, SHATTER_RANGE = 8.0f;
     constexpr float WINTERS_HERALD_MORE = 2.0f;
     constexpr uint8 WINTERS_REACH_WHIP = 3, SHARPENED_WHIP = 4, COLD_RECOVERY_KEEP = 2;

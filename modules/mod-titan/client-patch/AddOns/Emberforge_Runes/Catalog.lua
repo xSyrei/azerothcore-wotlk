@@ -2277,12 +2277,12 @@ EmberforgeRunesCatalog = {
       resource = "Gale Force, up to 5; Northwind on what Howling Blast hits, 18 sec",
       core = "Howling Blast marks each enemy it hits with Northwind for 18 sec, gives back the Unholy rune it " ..
           "spent, and gives you a stack of Gale Force (20 sec, up to 5) for each enemy it hits, up to 3. Every " ..
-          "second, the Northwind gale deals 7% of your attack power as Frost damage to each marked enemy, 8% more " ..
-          "for each stack of Gale Force. Frost Strike on a marked enemy gives 2 stacks and deals 20% of your " ..
+          "second, the Northwind gale deals 5.25% of your attack power as Frost damage to each marked enemy, 8% " ..
+          "more for each stack of Gale Force. Frost Strike on a marked enemy gives 2 stacks and deals 15% of your " ..
           "attack power as Frost damage; Icy Touch on a marked enemy gives 2. Obliterate on a marked enemy passes " ..
-          "the sentence: it spends all your Gale Force on the Howling Storm, 40% of your attack power as Frost " ..
-          "damage for each stack (200% at 5) to every marked enemy. When a marked enemy dies, the ground where it " ..
-          "fell freezes for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 10% " ..
+          "the sentence: it spends all your Gale Force on the Howling Storm, 30% of your attack power as Frost " ..
+          "damage for each stack (150% at 5) to every marked enemy. When a marked enemy dies, the ground where it " ..
+          "fell freezes for 4 sec (one patch at a time): each second, every enemy within 6 yards of it takes 7.5% " ..
           "of your attack power as Frost damage. The gale and the storm grow with your Frost damage bonuses.",
       loop = "Howling Blast to mark the pack, Frost Strike to build Gale Force, Obliterate to spend it all on the " ..
           "storm.",
@@ -2290,7 +2290,7 @@ EmberforgeRunesCatalog = {
         { name = "Glacial Edge",
           text = "The gale deals 25% more damage." },
         { name = "Rimeblade",
-          text = "Obliterate on a marked enemy also deals 40% of your attack power as Frost damage to it, and half " ..
+          text = "Obliterate on a marked enemy also deals 30% of your attack power as Frost damage to it, and half " ..
               "that to every enemy in a line behind it." },
         { name = "Winter's Reach",
           text = "Frost Strike on a marked enemy gives 3 stacks of Gale Force instead of 2." },
@@ -2305,7 +2305,7 @@ EmberforgeRunesCatalog = {
           text = "The frozen ground a fallen marked enemy leaves deals 50% more damage, slows enemies by 25%, and " ..
               "marks every enemy it hits with Northwind." },
         { name = "Winter's Return",
-          text = "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 20%." },
+          text = "Frost Strike's extra Frost damage on a marked enemy is 30% of your attack power instead of 15%." },
         { name = "Rallying Gust",
           text = "Howling Blast renews Northwind on every marked enemy, even ones it missed. If it hits 3 or more " ..
               "enemies, your next Frost Strike within 10 sec costs no runic power." },

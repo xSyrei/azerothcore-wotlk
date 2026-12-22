@@ -34,19 +34,19 @@ SLOTS = [
 ]
 
 NORTHWIND_S, NORTH_FIELD_S, NORTH_DOT_S, GALE_FORCE_S = 18.0, 4.0, 6.0, 20.0
-GALE_AP, GALE_STACK, GALE_MOST = 0.07, 0.08, 5                # a tick each second; +8% a stack, up to 5
-STORM_AP, NORTH_WIND_AP, NORTH_FIELD_POWER = 1.0, 0.12, 0.1
+GALE_AP, GALE_STACK, GALE_MOST = 0.0525, 0.08, 5                # a tick each second; +8% a stack, up to 5
+STORM_AP, NORTH_WIND_AP, NORTH_FIELD_POWER = 0.75, 0.09, 0.075
 NORTHWIND_TARGETS, NORTH_FIELD_TARGETS, ICY_WHIP = 1000, 1000, 2
 PIERCED = 2                                                     # of the pack's other 4
 # Slot 1
 GLACIAL_EDGE = 1.25
-RIMEBLADE_AP, RIMEBLADE_PIERCE = 0.4, 0.5
+RIMEBLADE_AP, RIMEBLADE_PIERCE = 0.3, 0.5
 REACH_WHIP = 2                                                  # Winter's Reach: 2 stacks a strike
 EYE_STORM = 1.6                                                 # Eye of the Storm
 SHARD_SHARE = 0.3                                               # Rime Shards: one other enemy
 # Slot 2
 SHARPENED_WHIP, FROZEN_GROUND_MORE = 4, 1.5
-WINTERS_RETURN_AP = 0.24
+WINTERS_RETURN_AP = 0.18
 DEEPENING_STEP, DEEPENING_MOST, RALLYING_HITS, RALLYING_S = 0.04, 10, 3, 10.0
 # Slot 3
 ENDURANCE_STRIKE, ENDURANCE_S, ICY_WOUND_SHARE, COLD_RECOVERY_KEEP, GLACIAL_FLOW = 1.5, 6.0, 0.3, 1, 1.5
