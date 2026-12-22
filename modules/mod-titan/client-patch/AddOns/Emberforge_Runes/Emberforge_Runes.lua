@@ -1806,6 +1806,30 @@ function Refresh()
     end
 end
 
+-- A view that fails partway left the panel blank (its tabs alone): the error is caught, said once in the chat (so
+-- it can be reported) and the panel falls back to the list of runes.
+do
+    local reported = {}
+    local function Guard(inner)
+        return function(...)
+            local ok, err = pcall(inner, ...)
+            if ok then
+                return
+            end
+            err = tostring(err)
+            if not reported[err] and DEFAULT_CHAT_FRAME then
+                reported[err] = true
+                DEFAULT_CHAT_FRAME:AddMessage("|cffff2020Legendary Runes: the panel failed to draw (" .. err
+                    .. "). Showing the list of runes instead; please report this.|r")
+            end
+            view.mode, view.preview = "browse", nil
+            pcall(HideViews)
+            pcall(ShowBrowser)
+        end
+    end
+    Enter, Refresh = Guard(Enter), Guard(Refresh)
+end
+
 build.left:SetScript("OnClick", function(self)
     if not self.enabled then
         return

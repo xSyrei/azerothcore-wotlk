@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: Rune panel never blank
+
+- If the Legendary Runes panel fails to draw a page, it now shows the list of runes instead of a blank screen, and
+  says what went wrong in the chat (please send that line in if you see it).
+
 ## 2026-12-22: Elune's Guardian toned down again
 
 - Owls dive for 50% of the Starfire's damage (was 75%), and hit nearby enemies for 12% of that (was 15%; Silver Wings
