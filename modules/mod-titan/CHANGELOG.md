@@ -11,7 +11,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   restarts.
 
 - **Progenitor's Guise:** the hood and mantle no longer render black, the pieces' textures no longer have holes,
-  both shoulders carry the glowing wisp and it moves, and the set has its cloak (nine pieces now).
+  both shoulders carry the glowing wisp and it moves, and the set has its cloak (nine pieces now). The hood is
+  its proper size, hides the ears, and its face has the white glow.
 
 - **Tanks take more damage:** stacking "less damage taken" effects now has diminishing returns. The first 20%
   counts in full, anything past that counts at half (40% stacked becomes 30%). Armor now reduces physical damage

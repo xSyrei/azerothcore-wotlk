@@ -164,7 +164,7 @@ DBCS = ['ChrClasses.dbc', 'CharBaseInfo.dbc', 'CharStartOutfit.dbc', 'Item.dbc',
         'NameGen.dbc', 'EmotesTextSound.dbc', 'VocalUISounds.dbc', 'Achievement.dbc', 'Achievement_Category.dbc',
         'CharTitles.dbc', 'ItemSet.dbc', 'SpellCastTimes.dbc', 'LFGDungeons.dbc', 'DungeonEncounter.dbc',
         'AreaTable.dbc', 'SpellCategory.dbc', 'ItemExtendedCost.dbc', 'CurrencyTypes.dbc',
-        'ItemSubClass.dbc']
+        'ItemSubClass.dbc', 'HelmetGeosetVisData.dbc']
 
 
 def minimap_names():

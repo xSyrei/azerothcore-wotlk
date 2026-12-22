@@ -130,7 +130,7 @@ def render(m2_path, texture_dir, size=512, angle=45.0, background=None):
                 coverage[region][visible] = 1
             else:
                 visible = inside & (z <= zbuf[region] + 1e-3)
-                add = texel[..., :3] * (texel[..., 3:] if blend == 2 else 1)
+                add = texel[..., :3] * (texel[..., 3:] if blend in (2, 4) else 1)
                 image[region][visible] = np.clip(image[region][visible] + add[visible], 0, 1)
                 coverage[region][visible] = np.maximum(coverage[region][visible], add[visible].max(axis=-1))
     rgba = np.dstack([image, coverage if background is None else np.ones_like(coverage)])

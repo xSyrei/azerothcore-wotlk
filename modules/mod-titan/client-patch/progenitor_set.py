@@ -41,7 +41,10 @@ COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
-HELM_VIS = (248, 306)                                   # HelmetGeosetVisData (male, female): hair hidden, as a hood
+# HelmetGeosetVisData (male, female): retail's raid hoods' (248, 306: hair hidden) with the ears hidden for every
+# race (they let a Blood Elf's through the hood); patch_items.py writes them.
+HELM_VIS = (960, 961)
+HELM_VIS_FROM = (248, 306)
 RACES = {'bloodelf': 'Be', 'draenei': 'Dr', 'dwarf': 'Dw', 'gnome': 'Gn', 'human': 'Hu', 'nightelf': 'Ni',
          'orc': 'Or', 'scourge': 'Sc', 'tauren': 'Ta', 'troll': 'Tr'}
 # The races whose HD model takes another's pieces (the Void Elf's skeleton is the Blood Elf's).
@@ -135,6 +138,11 @@ def mirrored_wisp(right_dir, left):
     left.meshes.append((right.meshes[-1][0], tris.astype(np.int64)))
 
 
+def face_glow(export):
+    """The hood's face plane (its sparks: retail's priest material) once more, last: the white glow's."""
+    export.meshes.append(next((name, index) for name, index in export.meshes if 'raidpriest' in name))
+
+
 def root_pivot(export):
     """The point the item hangs from: the pivot of its root bone's parent node (the attachment), M2 axes."""
     import creature_gltf_to_m2 as c2m
@@ -144,10 +152,11 @@ def root_pivot(export):
     return c2m.to_m2(np.array((parent or {}).get('translation', [0.0, 0.0, 0.0])))
 
 
-def convert_item(export_dir, name, folder, textures, out_dir, origin=None, extend=None):
+def convert_item(export_dir, name, folder, textures, out_dir, origin=None, extend=None, scale=None):
     """A static item model (a hood, a shoulder) from wow.export's glTF. textures: per mesh (in the export's order),
     (texture path, glow?, scroll or None). origin: the export's point that is the model's origin (M2 axes), else its
-    root bone's pivot. extend(export): meshes added first. The model's files (name -> bytes)."""
+    root bone's pivot. extend(export): meshes added first. scale: the attachment's own scale (its helper bone's),
+    taken back out. The model's files (name -> bytes)."""
     import creature_gltf_to_m2 as c2m
     export = c2m.Export(export_dir)
     if extend:
@@ -155,6 +164,11 @@ def convert_item(export_dir, name, folder, textures, out_dir, origin=None, exten
     pivot = root_pivot(export) if origin is None else origin
     export.positions = export.positions - pivot
     export.pivots = export.pivots - pivot
+    if scale is not None:
+        export.positions = export.positions / scale
+        export.pivots = export.pivots / scale
+        normals = export.normals * scale
+        export.normals = normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-6)
     export.animations = {(0, 0): (1000, {})}
     paths = sorted({t for t, _, _ in textures})
     # Wrapped: retail's hood has its UVs at 1-2 and 2-3 (a repeat of the texture); clamped, they sampled the corner,
@@ -200,7 +214,7 @@ def encode(png, size=None, opaque=False):
     """opaque: fully solid. Retail's alpha is a specular mask, and the empty texture about the UV islands clear: the
     client's alpha test (about 88%) cut holes through the pieces, and their edges and smaller mip levels away (the
     islands' edges blend with the clear). The islands' colours are bled out over the empty texture, alpha 255."""
-    with Image.open(png) as image:
+    with (png if isinstance(png, Image.Image) else Image.open(png)) as image:
         image = image.convert('RGBA')
         if size and image.size != size:
             image = image.resize(size, Image.LANCZOS)
@@ -218,6 +232,8 @@ def client_files(tmp):
     tmp = Path(tmp)
     out = []
     glow = f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp'
+    lining = f'{HEAD_DIR}\\{HELM_MODEL}_Lining.blp'
+    orb = f'{HEAD_DIR}\\{HELM_MODEL}_Orb.blp'
     piece = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Piece.blp'
     wisp = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Wisp.blp'
     for colour in COLOURS:
@@ -227,12 +243,18 @@ def client_files(tmp):
             for sex in ('male', 'female'):
                 source = SOURCE / 'helm' / f'{race}_{sex}'
                 name = f'{HELM_MODEL}_{cap}_{prefix}{sex[0].upper()}'
-                # Geoset0-1 the hood, Geoset2 its feelers (the colour's texture too), Helm2 the face's glow.
-                meshes = len([n for n in json.loads(next(source.glob('*.gltf')).read_text())['nodes']
-                              if 'mesh' in n])
-                textures = [(hood, False, None)] * (meshes - 1) + [(glow, True, GLOW_SCROLL)]
-                for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name,
-                                            helm_origin(race, sex)).items():
+                # By the meshes' retail material (their order is the race's own): the hood and its edge the colour's
+                # texture, its lining retail's "gold" texture (the colour's has none there), the face's sparks the
+                # glow; and the face's white glow (retail's, a particle the export lacks) the sparks' plane again
+                # with retail's glow orb, added last (face_glow).
+                import creature_gltf_to_m2 as c2m
+                textures = [(lining, 0, None) if material.endswith('_gold')
+                            else (glow, 1, GLOW_SCROLL) if 'raidpriest' in material
+                            else (hood, 0, None) for material, _ in c2m.Export(source).meshes]
+                textures.append((orb, 1, None))
+                origin, scale = helm_origin(race, sex)
+                for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name, origin,
+                                            extend=face_glow, scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
         mantle = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp'
         textures = [(piece, False, None), (mantle, False, None), (wisp, True, WISP_SCROLL)]
@@ -258,6 +280,8 @@ def client_files(tmp):
                         out.append((f'{folder}\\{name}_{sex.upper()}.blp', encode(png)))
                 else:
                     out.append((f'{folder}\\{name}_U.blp', encode(component_source(colour, offset))))
+    out.append((lining, encode(SOURCE / 'textures' / 'hood_lining.png', opaque=True)))
+    out.append((orb, encode(SOURCE / 'textures' / 'hood_orb.png')))
     out.append((glow, encode(SOURCE / 'textures' / 'hood_glow.png')))
     out.append((piece, encode(SOURCE / 'textures' / 'shoulder_piece.png', opaque=True)))
     out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
@@ -267,15 +291,27 @@ def client_files(tmp):
 def helm_origin(race, sex):
     """Where the hood's origin is, in its export: retail's hood sits about its origin, which retail puts mid-head;
     the HD models' helm point (character_gltf_to_m2.py: fitted for the old helms) is the head joint, at the skull's
-    base. So the hood is moved by the head's middle (its skin's box, head joint and below) from that point."""
+    base. So the hood is moved by the head's middle (its skin's box, head joint and below) from that point.
+    The helm point hangs from a helper bone whose scale fits the old helms (made for the old heads) to the new head;
+    retail's hood is made for the new head already, so that scale is returned to be taken back out (it was twice the
+    size): (origin, scale)."""
     import struct
     import collection_armor as ca
     folder = HERE / 'models' / 'characters_hd' / f'{race}_{sex}'
     m2 = next(folder.glob('*.m2')).read_bytes()
     skin = next(folder.glob('*00.skin')).read_bytes()
     count, offset = struct.unpack_from('<2I', m2, 0xF0)
-    point = next(np.array(struct.unpack_from('<3f', m2, offset + i * 40 + 8)) for i in range(count)
-                 if struct.unpack_from('<I', m2, offset + i * 40)[0] == 11)
+    point, helper = next((np.array(struct.unpack_from('<3f', m2, offset + i * 40 + 8)),
+                          struct.unpack_from('<H', m2, offset + i * 40 + 4)[0]) for i in range(count)
+                         if struct.unpack_from('<I', m2, offset + i * 40)[0] == 11)
+    count, offset = struct.unpack_from('<2I', m2, ca.BONES)
+    bone = offset + helper * ca.BONE_SIZE
+    pivot = np.array(struct.unpack_from('<3f', m2, bone + 76))
+    scale = np.ones(3)
+    values, at = struct.unpack_from('<2I', m2, bone + 68)       # the scale track's values (one key)
+    if values and struct.unpack_from('<I', m2, at)[0]:
+        scale = np.array(struct.unpack_from('<3f', m2, struct.unpack_from('<I', m2, at + 4)[0]))
+    point = pivot + scale * (point - pivot)                     # where the helm point is, the bone's scale on it
     _, parents = ca.character_bones(m2)
     count, offset = struct.unpack_from('<2I', m2, ca.BONES)
     head = next(i for i in range(count) if struct.unpack_from('<i', m2, offset + i * ca.BONE_SIZE)[0] == 6)
@@ -300,7 +336,7 @@ def helm_origin(race, sex):
     strongest = vertices['b'][body, np.argmax(vertices['w'][body], axis=1)]
     pts = vertices['pos'][body[np.isin(strongest, list(under))]]
     middle = (pts.min(axis=0) + pts.max(axis=0)) / 2
-    return point - np.array([middle[0], 0.0, middle[2]])
+    return point - np.array([middle[0], 0.0, middle[2]]), scale
 
 
 def collections_texture(colour):
