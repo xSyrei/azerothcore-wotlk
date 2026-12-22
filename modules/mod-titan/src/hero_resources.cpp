@@ -1308,6 +1308,65 @@ class spell_titan_focused_rage : public AuraScript
     std::vector<SpellModifier*> _mods;
 };
 
+// Tank mitigation, tuned down: a tank stacked every "% less damage taken" it could roll (Bone Shield, Frost Presence,
+// Improved Defensive Stance, the Tank role's own 5%, Righteous Fury...) and wore armor well past the 75% cap; they
+// took almost nothing, and only a missing healer let one die. Against a creature (not another player):
+// - percent reductions (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN for the hit's school, multiplied as the core does)
+//   count in full up to MITIGATION_FULL, past it at MITIGATION_PAST: 40% stacked counts 30%, 60% 40%;
+// - armor takes at most ARMOR_MOST of a blow (the core's cap 75%): past it, the armor still counts for Black
+//   Covenant's Overcap, not against the blow itself.
+// A hook may run before the core applies either (periodic damage) or after (a swing's auras): either way the
+// damage is multiplied by what the rule leaves over what the core takes, so the order does not matter.
+class titan_tank_mitigation : public UnitScript
+{
+public:
+    titan_tank_mitigation() : UnitScript("titan_tank_mitigation", true, { UNITHOOK_MODIFY_MELEE_DAMAGE,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    static constexpr float MITIGATION_FULL = 0.2f, MITIGATION_PAST = 0.5f, ARMOR_MOST = 0.65f;
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        damage = uint32(float(damage) * Scale(target, attacker, nullptr, SPELL_SCHOOL_MASK_NORMAL));
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0 && spellInfo)
+            damage = int32(float(damage) * Scale(target, attacker, spellInfo, spellInfo->GetSchoolMask()));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (spellInfo)
+            damage = uint32(float(damage) * Scale(target, attacker, spellInfo, spellInfo->GetSchoolMask()));
+    }
+
+private:
+    static float Scale(Unit* target, Unit* attacker, SpellInfo const* spellInfo, SpellSchoolMask school)
+    {
+        Player* player = target ? target->ToPlayer() : nullptr;
+        if (!player || !attacker || attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
+            return 1.0f;
+        float scale = 1.0f;
+        float const taken = player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, school);
+        if (taken > 0.0f && taken < 1.0f - MITIGATION_FULL)
+        {
+            float const kept = MITIGATION_FULL + (1.0f - taken - MITIGATION_FULL) * MITIGATION_PAST;
+            scale *= (1.0f - kept) / taken;
+        }
+        if (Unit::IsDamageReducedByArmor(school, spellInfo))
+        {
+            constexpr uint32 PROBE = 100000;
+            float const armor = 1.0f - float(Unit::CalcArmorReducedDamage(attacker, player, PROBE, spellInfo))
+                / float(PROBE);
+            if (armor > ARMOR_MOST && armor < 1.0f)
+                scale *= (1.0f - ARMOR_MOST) / (1.0f - armor);
+        }
+        return scale;
+    }
+};
+
 // A dagger ability (Backstab, Ambush, Mutilate...: a spell that asks for a dagger and nothing else) wants the dagger in
 // the main hand. The core takes one in any weapon slot (Player::HasItemFitToSpellRequirements), so a Hero with a
 // sword in the main hand and a dagger in the off hand could Backstab. The client's text says so: "Requires Dagger in
@@ -1345,6 +1404,7 @@ void AddSC_hero_resources()
     new titan_hero_damage_tuning();
     new titan_hero_low_level_buffs();
     new titan_main_hand_daggers();
+    new titan_tank_mitigation();
     new titan_hero_low_level_spells();
     new titan_hero_racials();
 }

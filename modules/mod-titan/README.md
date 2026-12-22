@@ -167,6 +167,9 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   combat; kept per character). Each is a buff (90603-90606, `client-patch/patch_player.py`): Melee and
   Ranged cause 50% less threat, Tank 200% more (and takes 5% less damage, with 5% more armor), Healer
   unchanged (its healing cut on the server: below).
+- **Mitigation** (`titan_tank_mitigation`, `src/hero_resources.cpp`): against creatures, stacked percent reductions
+  (every "% less damage taken" aura, multiplied) count in full to 20%, past it at half (40% counts 30%); armor takes
+  at most 65% of a blow (the core's 75%; armor past it still feeds Black Covenant's Overcap).
   A Hero with no role is asked for one: the Classless addon's **role picker** (`EmberforgeRolePicker`) shows the
   four side by side, each with its stat priority (what `smoldering_cache.cpp`'s `StatWeight` favors), what it rolls,
   its armor types, what it holds and its buff, and a button that sends `ROLE`. It opens when the state (`S`) says

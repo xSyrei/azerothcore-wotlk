@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Item Upgrade window and dagger abilities
 
+- **Tanks take more damage:** stacking "less damage taken" effects now has diminishing returns. The first 20%
+  counts in full, anything past that counts at half (40% stacked becomes 30%). Armor now reduces physical damage
+  by at most 65% instead of 75%. A well-geared tank should now actually need their healer.
+
 - **Item Upgrade:** the Upgrade button works again (it did nothing: its confirmation never opened). The rank list
   now reads simply 1/8, 2/8 and so on, without its text running into the item levels.
 - **Dagger abilities** (Backstab, Ambush, Mutilate and the like) now need the dagger in your main hand, and say so:
