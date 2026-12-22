@@ -4912,6 +4912,86 @@ EmberforgeRunesArt = {
                 "Sear",
             },
         },
+        [92] = {
+            rgb = { 0.784, 0.353, 1 },
+            hot = { 0.925, 0.773, 1 },
+            ink = { 0.98, 0.933, 1 },
+            muted = { 0.82, 0.635, 0.918 },
+            hue = { 0.957, 0.475, 1 },
+            inner = { 0.961, 0.882, 1 },
+            built = true,
+            core = "**Blade Flurry** becomes **Secret Technique** (**30 sec**): generators " ..
+                    "give **5** combo points, finishers strike up to **5** more enemies " ..
+                    "ahead for **50%**. **Vanish** becomes **Shadow Stalker** (**15 sec**): " ..
+                    "**15%** more damage, stealth abilities without Stealth. Each combo " ..
+                    "point spent takes **1 sec** off both.",
+            asks = {
+                "What your generators do",
+                "What your finishers do",
+                "What Shadow Stalker does",
+            },
+            abilities = {
+                "Crimson",
+                "Sweeping",
+                "Opportunity",
+                "Quickened",
+                "Throat Slit",
+                "Tempest",
+                "Crescendo",
+                "Fan",
+                "Tempo",
+                "Severance",
+                "Every Direction",
+                "Lingering",
+                "Mark",
+                "Blood",
+                "Finale",
+            },
+            texts = {
+                "During Secret Technique, your generators make their target bleed for " ..
+                        "40% of the damage they dealt over 6 sec, added to what is left of it.",
+                "During Secret Technique, your generators also strike up to 3 more " ..
+                        "enemies within 10 yards in front of you for 50% of their hit.",
+                "During Shadow Stalker, your generators cost 30% less Energy and deal " ..
+                        "20% more damage.",
+                "A generator's critical strike takes 2 more sec off Secret Technique " ..
+                        "and Shadow Stalker.",
+                "Your generators deal 50% more damage to enemies below 35% health, and " ..
+                        "each one there takes 1 more sec off Secret Technique.",
+                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a " ..
+                        "combo point on its target (10 at most, each enemy its own, 10 sec, " ..
+                        "renewed as you add more), each stack bleeding it for 3% of your attack " ..
+                        "power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo " ..
+                        "point. During Secret Technique it also lands on up to 5 more enemies " ..
+                        "in front of you, at 50% a stack.",
+                "During Secret Technique, your damaging finishers make each enemy they " ..
+                        "strike bleed for 30% of the damage it took over 6 sec, added to what " ..
+                        "is left of it.",
+                "Secret Technique strikes up to 8 more enemies instead of 5, for 60% of " ..
+                        "the hit instead of 50%.",
+                "A finisher of 5 combo points gives you 15 Energy back.",
+                "A damaging finisher that kills its target gives you 5 combo points on " ..
+                        "the nearest enemy within 10 yards and takes 5 sec off Secret " ..
+                        "Technique.",
+                "During Shadow Stalker, your generators also strike up to 3 more " ..
+                        "enemies within 8 yards of their target for 50% of their hit.",
+                "During Shadow Stalker, each finisher of 5 combo points makes it last 1 " ..
+                        "sec longer (8 sec more at most).",
+                "Shadow Stalker marks your target for 15 sec: it takes 20% more damage " ..
+                        "from you. If it dies, the mark passes to your next hostile target for " ..
+                        "the time left.",
+                "During Shadow Stalker, your abilities that hit an enemy bleeding from " ..
+                        "you deal 20% more as Shadow damage (once a sec).",
+                "As Shadow Stalker ends, up to 6 enemies within 10 yards in front of " ..
+                        "you share 40% of the direct damage your finishers dealt their targets " ..
+                        "during it, as Shadow damage.",
+            },
+            slots = {
+                "Opening",
+                "Technique",
+                "Stalker",
+            },
+        },
     },
     arcane = {
         rgb = { 0.725, 0.549, 1 },

@@ -1757,7 +1757,7 @@ def free_warrior_stances(spells):
 # whose rune lifts one the state as met (rune_effects.cpp AuraStateLifts, through the core's AuraStateViewer).
 CASTER_AURA_STATE, SPELL_ATTR0_ONLY_STEALTHED = 20, 0x00020000     # Overpower's state (overpower_reactive)
 SPELL_ATTR0_NOT_SHAPESHIFTED = 0x00010000
-RUNE_FREED = {('Ambush', 8): None,
+RUNE_FREED = {('Ambush', 8): None, ('Garrote', 8): None, ('Premeditation', 8): None,    # the Veilblade too
               ('Fire Blast', 3): 'form', ('Flame Shock', 11): 'form',     # Ember's Wrath: in Cat Form
               ('Frost Shock', 11): 'form',                                # Whitefang (src/runes.cpp, CatFormGate)
               ('Earth Shock', 11): 'form',                                # Ursoc's Champion (BearShockGate)
@@ -1768,8 +1768,8 @@ FORM_CAT_STANCE = 1 << 0
 
 
 def rune_usability(spells):
-    """Ambush out of Stealth, Fire Blast or a Shock in a form, Moonfire in Cat Form: allowed here (the server says
-    no without the rune)."""
+    """Ambush (Garrote, Premeditation) out of Stealth, Fire Blast or a Shock in a form, Moonfire in Cat Form: allowed
+    here (the server says no without the rune)."""
     freed = 0
     for key, row in spells.rows.items():
         name = spells.string(row[NAME])

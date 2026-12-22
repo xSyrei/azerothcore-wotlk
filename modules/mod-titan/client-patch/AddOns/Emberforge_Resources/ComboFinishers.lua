@@ -3,6 +3,7 @@
 EmberforgeComboFinishers = {
     ["Broadside"] = true,
     ["Combo PROC Test"] = true,
+    ["Crimson Tempest"] = true,
     ["Deadly Throw"] = true,
     ["Engulf in Flames"] = true,
     ["Envenom"] = true,

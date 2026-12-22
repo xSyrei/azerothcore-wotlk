@@ -98,7 +98,8 @@ namespace
         SPELL_JUDGEMENT_OF_WISDOM = 53408, SPELL_JUDGEMENT_OF_JUSTICE = 53407,
         SPELL_MUTILATE = 1329, SPELL_ENVENOM = 32645, SPELL_BLADE_FLURRY_HIT = 22482, SPELL_KILLING_SPREE = 51690,
         SPELL_AMBUSH = 8676, SPELL_HEMORRHAGE = 16511, SPELL_SINISTER_STRIKE = 1752, SPELL_RUPTURE = 1943,
-        SPELL_BACKSTAB = 53, SPELL_EVASION = 5277, SPELL_EVASION_2 = 26669,
+        SPELL_BACKSTAB = 53, SPELL_EVASION = 5277, SPELL_EVASION_2 = 26669, SPELL_GARROTE = 703,
+        SPELL_PREMEDITATION = 14183,
         SPELL_PENANCE_DAMAGE = 47758, SPELL_PENANCE_HEAL = 47757, SPELL_WEAKENED_SOUL = 6788,
         SPELL_CIRCLE_OF_HEALING = 34861, SPELL_GUARDIAN_SPIRIT = 47788, SPELL_DEATH_BACKLASH = 32409,
         SPELL_VAMPIRIC_TOUCH = 34914, SPELL_MIND_BLAST = 8092, SPELL_SHADOW_WORD_PAIN = 589,
@@ -456,7 +457,21 @@ public:
             case SPELL_AMBUSH:
                 // Ambush itself: the Nightmantle's Shadow Ambush stands for it, out of stealth by design
                 if (spellInfo->GetFirstRankSpell()->Id == SPELL_AMBUSH && !caster->HasStealthAura()
-                    && !has(RUNE_SHADOW_DANCE))
+                    && !has(RUNE_SHADOW_DANCE) && !LegendaryRunes::FreesStealth(hero))
+                    res = SPELL_FAILED_ONLY_STEALTHED;
+                else if (spellInfo->GetFirstRankSpell()->Id == SPELL_AMBUSH && target
+                    && target->HasInArc(float(M_PI), caster) && !LegendaryRunes::FreesPosition(hero))
+                    res = SPELL_FAILED_NOT_BEHIND;
+                break;
+            // Garrote and Premeditation: in Stealth, Garrote from behind, unless the Veilblade frees them.
+            case SPELL_GARROTE:
+                if (!caster->HasStealthAura() && !LegendaryRunes::FreesStealth(hero))
+                    res = SPELL_FAILED_ONLY_STEALTHED;
+                else if (target && target->HasInArc(float(M_PI), caster) && !LegendaryRunes::FreesPosition(hero))
+                    res = SPELL_FAILED_NOT_BEHIND;
+                break;
+            case SPELL_PREMEDITATION:
+                if (!caster->HasStealthAura() && !LegendaryRunes::FreesStealth(hero))
                     res = SPELL_FAILED_ONLY_STEALTHED;
                 break;
             case SPELL_BACKSTAB:
@@ -640,6 +655,14 @@ public:
                 spellInfo->EquippedItemInventoryTypeMask = 0;
                 break;
             case SPELL_AMBUSH:
+                spellInfo->Attributes &= ~SPELL_ATTR0_ONLY_STEALTHED;
+                spellInfo->AttributesCu &= ~SPELL_ATTR0_CU_REQ_CASTER_BEHIND_TARGET;
+                break;
+            case SPELL_GARROTE:
+                spellInfo->Attributes &= ~SPELL_ATTR0_ONLY_STEALTHED;
+                spellInfo->AttributesCu &= ~SPELL_ATTR0_CU_REQ_CASTER_BEHIND_TARGET;
+                break;
+            case SPELL_PREMEDITATION:
                 spellInfo->Attributes &= ~SPELL_ATTR0_ONLY_STEALTHED;
                 break;
             case SPELL_BACKSTAB:

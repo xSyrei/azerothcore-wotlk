@@ -5635,3 +5635,106 @@ ICONS += ['Spell_Holy_HolyGuidance', 'Ability_Paladin_DivineStorm', 'Spell_Holy_
 # The Radiant Blade's painting: last, so every icon id before it stays put.
 BATCH2_PAINTINGS[95470] = RADIANT_ICON
 ICONS += [RADIANT_ICON]
+
+# ---- The Rune of the Veilblade (95510 on; runes.cpp's Veilblade section; .agents/plans/veilblade) ------------------
+# Its modifier markers (95511 + slot x 5 + choice), Secret Technique in Blade Flurry's place (its look and cooldown),
+# Shadow Stalker in Vanish's (Shadow Dance's look), the strikes on the enemies ahead and about (a share of a hit: never
+# a crit), its bleeds (Veiled Rupture, Crimson Opening, Crimson Crescendo: rune damage over time), Crimson Tempest in
+# Slice and Dice's place (a finisher on an enemy, Eviscerate's; its bleed's stacks the enemy's own, a tick every
+# 2 sec), Crimson Haste, the Veiled Mark, Veil of Blood and Final Performance. Its paintings: Syrei's (icons/spells).
+VEIL_ICON = 'Ability_Rune_Veilblade'
+SECRET_TECHNIQUE_ICON = 'Ability_Rogue_SecretTechnique'
+SHADOW_STALKER_ICON = 'Ability_Rogue_ShadowStalker'
+CRIMSON_TEMPEST_ICON = 'Ability_Rogue_CrimsonTempest'
+VEIL_MODIFIERS = [('Crimson Opening', 'Sweeping Shadows', "Stalker's Opportunity", 'Quickened Veil', 'Throat Slit'),
+                  ('Crimson Tempest', 'Crimson Crescendo', 'Fan of Blades', 'Relentless Tempo', 'Severance'),
+                  ('Death from Every Direction', 'Lingering Shadows', 'Veiled Mark', 'Veil of Blood',
+                   'Final Performance')]
+BLADE_FLURRY_SPELL, SHADOW_DANCE_SPELL, EVISCERATE_SPELL = 13877, 51713, 2098
+VEIL_DURATION_15S, VEIL_DURATION_30S = 8, 9                 # SpellDuration.dbc
+VEIL_SPELLS = [buff(95511 + slot * 5 + choice, name, VEIL_ICON, '', DURATION_INFINITE,
+                    {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+               for slot, names in enumerate(VEIL_MODIFIERS) for choice, name in enumerate(names)]
+SECRET_TECHNIQUE_TEXT = ('For 30 sec, your combo point generators give 5 combo points when they hit, your damaging '
+                         'finishers also strike up to 5 more enemies within 10 yards in front of you for 50% of '
+                         'their hit (Rupture bleeds them for 50%), your finishers cost 20% less Energy, and your '
+                         'abilities need no position. Each combo point you spend takes 1 sec off its cooldown.')
+SHADOW_STALKER_TEXT = ('For 15 sec, you deal 15% more damage, and Ambush, Garrote and Premeditation can be used '
+                       'without Stealth, from any side (not Cheap Shot or Sap). It does not stealth you or drop '
+                       'threat. Each combo point you spend takes 1 sec off its cooldown.')
+SECRET_TECHNIQUE = buff(95526, 'Secret Technique', SECRET_TECHNIQUE_ICON, SECRET_TECHNIQUE_TEXT, VEIL_DURATION_30S,
+                        {1: aura(AURA_DUMMY, 1, 0)})
+SECRET_TECHNIQUE['copy'] = BLADE_FLURRY_SPELL               # its look, its 2 min cooldown, the global cooldown
+SECRET_TECHNIQUE['set'] = {**SECRET_TECHNIQUE['set'], 'Attributes': 0x40010, 'RecoveryTime': 120000,
+                           'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
+                           'SpellVisual': 211, 'PowerType': POWER_ENERGY, 'ManaCost': 0}
+SHADOW_STALKER = buff(95527, 'Shadow Stalker', SHADOW_STALKER_ICON, SHADOW_STALKER_TEXT, VEIL_DURATION_15S,
+                      {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 15, ALL_SCHOOLS)})
+SHADOW_STALKER['copy'] = SHADOW_DANCE_SPELL                 # its look (the purple shadow about the Hero)
+SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'RecoveryTime': 90000,
+                         'SpellVisual': 11827, 'PowerType': POWER_ENERGY, 'ManaCost': 0}
+CRIMSON_TEMPEST = {
+    'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
+    'description': 'Finishing move that slashes your target, leaving a Crimson Tempest on it for 10 sec: 1 stack a '
+                   'combo point (10 at most, each enemy its own), each stack bleeding it for 3% of your attack power '
+                   'every 2 sec. Using it again adds stacks and renews it. You gain 30% attack speed for 6 sec, 3 sec '
+                   'more a combo point. During Secret Technique it also lands on up to 5 more enemies in front of '
+                   'you, their bleed 50% a stack.',
+    'tooltip': '',
+    'set': {'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'ManaCost': 35,
+            'RecoveryTime': 0, 'CategoryRecoveryTime': 0, 'Category': 0, 'ProcFlags': 0},
+    'effects': {1: {'Effect': EFFECT_DUMMY, 'Aura': 0, 'BasePoints': 0, 'DieSides': 1, 'RealPointsPerLevel': 0.0,
+                    'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0}},
+    'clear': [2, 3],
+}
+SPELL_CLASSES.update({95526: 'ROGUE', 95527: 'ROGUE', 95536: 'ROGUE'})
+
+
+def veil_tick(spell_id, name, icon, school):
+    spell = strike(spell_id, name, icon, school)
+    spell['set'] = {**spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+    return spell
+
+
+CRIMSON_TEMPEST_BLEED = dot(95537, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL, DURATION_10S,
+                            'Bleeding every 2 sec, more a stack.')
+CRIMSON_TEMPEST_BLEED['effects'][1]['Amplitude'] = 2000
+CRIMSON_TEMPEST_BLEED['set'] = {**CRIMSON_TEMPEST_BLEED['set'], 'StackAmount': 10}
+VEIL_SPELLS += [
+    buff(95510, 'Rune of the Veilblade', VEIL_ICON,
+         'Blade Flurry becomes Secret Technique: for 30 sec, generators give 5 combo points and finishers strike up '
+         'to 5 more enemies in front of you for 50%. Vanish becomes Shadow Stalker: for 15 sec, 15% more damage and '
+         'stealth abilities without Stealth. Each combo point you spend takes 1 sec off both.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    SECRET_TECHNIQUE,
+    SHADOW_STALKER,
+    veil_tick(95528, 'Secret Technique', SECRET_TECHNIQUE_ICON, PHYSICAL),
+    veil_tick(95529, 'Sweeping Shadows', 'Ability_Rogue_FanOfKnives', PHYSICAL),
+    dot(95530, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    veil_tick(95531, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL),
+    dot(95532, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    veil_tick(95533, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL),
+    dot(95534, 'Crimson Crescendo', 'Ability_Rogue_Eviscerate', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    veil_tick(95535, 'Crimson Crescendo', 'Ability_Rogue_Eviscerate', PHYSICAL),
+    CRIMSON_TEMPEST,
+    CRIMSON_TEMPEST_BLEED,
+    veil_tick(95538, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL),
+    shown(95539, 'Crimson Haste', 'Ability_Rogue_SliceDice', 'Attack speed increased by 30%.', DURATION_10S,
+          effects={1: aura(AURA_MOD_MELEE_HASTE, 30, 0)}),
+    harmful(95540, 'Veiled Mark', 'Ability_Rogue_FindWeakness', "Taking 20% more damage from the Rogue.",
+            VEIL_DURATION_15S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 20, ALL_SCHOOLS), PHYSICAL),
+    veil_tick(95541, 'Veil of Blood', 'Spell_Shadow_RitualOfSacrifice', SHADOW),
+    veil_tick(95542, 'Final Performance', SHADOW_STALKER_ICON, SHADOW),
+]
+for _spell in VEIL_SPELLS:
+    if _spell['id'] == 95510:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+CRIMSON_TEMPEST['set']['FacingCasterFlags'] = 1     # a finisher on the enemy before you, as Eviscerate
+SPELLS += VEIL_SPELLS
+ICONS += ['Ability_Rogue_FanOfKnives', 'Ability_Rogue_Rupture', 'Ability_Rogue_BloodyEye', 'Ability_Rogue_Eviscerate',
+          'Ability_Rogue_SliceDice', 'Ability_Rogue_FindWeakness', 'Spell_Shadow_RitualOfSacrifice',
+          SECRET_TECHNIQUE_ICON, SHADOW_STALKER_ICON, CRIMSON_TEMPEST_ICON]
+# The Veilblade's painting: last, so every icon id before it stays put.
+BATCH2_PAINTINGS[95510] = VEIL_ICON
+ICONS += [VEIL_ICON]

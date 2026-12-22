@@ -3095,6 +3095,84 @@ EmberforgeRunesCatalog = {
           text = "Blades fall from 4 Guidance, a big Echo rains three more, and the Lance strikes deep." },
       },
     },
+    { id = 92,
+      name = "Rune of the Veilblade",
+      role = "Melee DPS (Rogue)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_Veilblade",
+      keywords = "rogue combat subtlety assassination combo points secret technique shadow stalker blade flurry " ..
+          "vanish cleave finisher generator crimson tempest bleed rupture ambush garrote backstab stealth veil " ..
+          "shadow",
+      slots = { "Opening", "Technique", "Stalker" },
+      builtFrom = "Your combo point generators (5 points each during Secret Technique)",
+      spentWith = "Your finishers (they cleave ahead during Secret Technique)",
+      resource = "Combo points: each one spent hastens Secret Technique and Shadow Stalker",
+      core = "Blade Flurry becomes Secret Technique (2 min cooldown): for 30 sec, your combo point generators give " ..
+          "5 combo points when they hit; your damaging finishers also strike up to 5 more enemies within 10 yards " ..
+          "in front of you for 50% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
+          "Veiled Rupture of 50% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
+          "Garrote work from any side. Vanish becomes Shadow Stalker (90 sec cooldown): for 15 sec you deal 15% " ..
+          "more damage, and Ambush, Garrote and Premeditation work without Stealth and from any side (not Cheap " ..
+          "Shot or Sap); it does not stealth you or drop threat. Each combo point you spend takes 1 sec off both " ..
+          "cooldowns. Generators: Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Gouge, Ambush, Garrote, " ..
+          "Shiv and Mutilate.",
+      loop = "Secret Technique on cooldown: a generator, then a 5-point finisher, again and again. Shadow Stalker " ..
+          "for Ambush and Garrote; every finisher brings both back sooner.",
+      mods = {
+        { name = "Crimson Opening",
+          text = "During Secret Technique, your generators make their target bleed for 40% of the damage they dealt " ..
+              "over 6 sec, added to what is left of it." },
+        { name = "Sweeping Shadows",
+          text = "During Secret Technique, your generators also strike up to 3 more enemies within 10 yards in " ..
+              "front of you for 50% of their hit." },
+        { name = "Stalker's Opportunity",
+          text = "During Shadow Stalker, your generators cost 30% less Energy and deal 20% more damage." },
+        { name = "Quickened Veil",
+          text = "A generator's critical strike takes 2 more sec off Secret Technique and Shadow Stalker." },
+        { name = "Throat Slit",
+          text = "Your generators deal 50% more damage to enemies below 35% health, and each one there takes 1 more " ..
+              "sec off Secret Technique." },
+        { name = "Crimson Tempest",
+          text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a combo point on its target " ..
+              "(10 at most, each enemy its own, 10 sec, renewed as you add more), each stack bleeding it for 3% of " ..
+              "your attack power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo point. During " ..
+              "Secret Technique it also lands on up to 5 more enemies in front of you, at 50% a stack." },
+        { name = "Crimson Crescendo",
+          text = "During Secret Technique, your damaging finishers make each enemy they strike bleed for 30% of the " ..
+              "damage it took over 6 sec, added to what is left of it." },
+        { name = "Fan of Blades",
+          text = "Secret Technique strikes up to 8 more enemies instead of 5, for 60% of the hit instead of 50%." },
+        { name = "Relentless Tempo",
+          text = "A finisher of 5 combo points gives you 15 Energy back." },
+        { name = "Severance",
+          text = "A damaging finisher that kills its target gives you 5 combo points on the nearest enemy within 10 " ..
+              "yards and takes 5 sec off Secret Technique." },
+        { name = "Death from Every Direction",
+          text = "During Shadow Stalker, your generators also strike up to 3 more enemies within 8 yards of their " ..
+              "target for 50% of their hit." },
+        { name = "Lingering Shadows",
+          text = "During Shadow Stalker, each finisher of 5 combo points makes it last 1 sec longer (8 sec more at " ..
+              "most)." },
+        { name = "Veiled Mark",
+          text = "Shadow Stalker marks your target for 15 sec: it takes 20% more damage from you. If it dies, the " ..
+              "mark passes to your next hostile target for the time left." },
+        { name = "Veil of Blood",
+          text = "During Shadow Stalker, your abilities that hit an enemy bleeding from you deal 20% more as Shadow " ..
+              "damage (once a sec)." },
+        { name = "Final Performance",
+          text = "As Shadow Stalker ends, up to 6 enemies within 10 yards in front of you share 40% of the direct " ..
+              "damage your finishers dealt their targets during it, as Shadow damage." },
+      },
+      builds = {
+        { name = "The Bleeding Massacre", mods = { "Crimson Opening", "Crimson Tempest", "Veil of Blood" },
+          text = "Bleed the whole pack: Crimson Tempest stacks on everything ahead, and Shadow Stalker turns your " ..
+              "bleeds into Shadow damage." },
+        { name = "The Pack Executioner", mods = { "Sweeping Shadows", "Fan of Blades", "Death from Every Direction" },
+          text = "Generators and finishers both carve through the pack, hardest when the two cooldowns line up." },
+        { name = "The Endless Assault", mods = { "Stalker's Opportunity", "Relentless Tempo", "Lingering Shadows" },
+          text = "Cheaper generators, Energy back from every finisher, and a Shadow Stalker that keeps going." },
+      },
+    },
     { id = 63,
       name = "Rune of the Rising Dragon",
       role = "Melee DPS (Monk, Windwalker)",
