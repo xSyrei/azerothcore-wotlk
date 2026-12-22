@@ -1198,6 +1198,25 @@ public:
     }
 };
 
+// Deep Wounds (12834, 12849, 12867): its bleed only from a single target's critical hit. An area ability's crits
+// started one on every target each tick (Fel Storm, Steel Cyclone, Blade Dance, Immolation Aura: a third of such a
+// build's damage on a pack, Deep Wounds itself). A second script beside the core's spell_warr_deep_wounds_aura.
+class spell_titan_deep_wounds_single_target : public AuraScript
+{
+    PrepareAuraScript(spell_titan_deep_wounds_single_target);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return !spellInfo || !spellInfo->IsAffectingArea();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_deep_wounds_single_target::CheckProc);
+    }
+};
+
 // Focused Rage (every rank): "reduces the Rage cost of your offensive abilities". Its modifier names the Warrior's
 // abilities only (its class family's flags), and a Hero's other Rage abilities are another class's: Bear Form's, the
 // Death Knight's (their Runic Power is Rage) and the Demon Hunter's kept their full cost, on the server and in the
@@ -1403,6 +1422,7 @@ void AddSC_hero_resources()
     RegisterSpellScript(spell_titan_fel_armor_healing);
     new titan_effect_modifier_refresh();
     RegisterSpellScript(spell_titan_focused_rage);
+    RegisterSpellScript(spell_titan_deep_wounds_single_target);
     new titan_hero_item_armor();
     new hero_resources();
     new hero_emberforged();

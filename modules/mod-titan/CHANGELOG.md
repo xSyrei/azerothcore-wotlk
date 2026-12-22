@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **Deep Wounds:** its bleed now comes only from single-target critical hits. Area abilities (Fel Storm, Steel
+  Cyclone, Blade Dance, Immolation Aura and the like) put a bleed on every target they crit, and it was a third of
+  such builds' damage on packs.
+
 - **The Arcatraz:** the Arcatraz Defenders at the entrance now hurt the Protean Horrors as they should (fights between
   a dungeon's own creatures no longer ignore its scaling), and the Protean Horrors and Spawn hit half as hard.
 
