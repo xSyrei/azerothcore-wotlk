@@ -42,7 +42,7 @@ HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
 GLOW_STRENGTH = 0.45                                    # the hood's face glow (full: a flat white sheet)
-HOOD_CROWN_GAP = 0.08                                   # the hood's roof over the crown (of the head's height)
+HOOD_CROWN_GAP = 0.20                                   # the hood's roof over the crown (of the head's height)
 HOOD_BACK = 0.15                                        # the hood moved back, of the head's depth
 # HelmetGeosetVisData (male, female): retail's raid hoods' (248, 306: hair hidden) with the ears hidden for every
 # race (they let a Blood Elf's through the hood); patch_items.py writes them.
