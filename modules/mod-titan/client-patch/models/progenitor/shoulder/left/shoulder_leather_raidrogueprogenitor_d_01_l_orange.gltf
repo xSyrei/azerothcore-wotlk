@@ -1,0 +1,578 @@
+{
+	"asset": {
+		"version": "2.0",
+		"generator": "wow.export v0.2.21 win-x64 [01a1b2f4-1a35-7000-9849-075ee4fa5b50]"
+	},
+	"nodes": [
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange",
+			"children": [
+				1,
+				18,
+				19
+			]
+		},
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange_skeleton",
+			"children": [
+				2,
+				16
+			]
+		},
+		{
+			"name": "bone_0_p",
+			"translation": [
+				0,
+				0,
+				0
+			],
+			"children": [
+				3
+			]
+		},
+		{
+			"name": "bone_0",
+			"children": [
+				4,
+				6,
+				8,
+				10,
+				12,
+				14
+			]
+		},
+		{
+			"name": "bone_1_p",
+			"translation": [
+				-0.141935795545578,
+				0.19101054966449738,
+				-0.2892129123210907
+			],
+			"children": [
+				5
+			]
+		},
+		{
+			"name": "bone_1"
+		},
+		{
+			"name": "bone_2_p",
+			"translation": [
+				-0.19600363075733185,
+				0.2341259866952896,
+				-0.21165145933628082
+			],
+			"children": [
+				7
+			]
+		},
+		{
+			"name": "bone_2"
+		},
+		{
+			"name": "bone_3_p",
+			"translation": [
+				-0.2620004713535309,
+				0.3011654317378998,
+				-0.15943004190921783
+			],
+			"children": [
+				9
+			]
+		},
+		{
+			"name": "bone_3"
+		},
+		{
+			"name": "bone_4_p",
+			"translation": [
+				-0.10077448189258575,
+				0.001834227005019784,
+				-0.40892770886421204
+			],
+			"children": [
+				11
+			]
+		},
+		{
+			"name": "bone_4"
+		},
+		{
+			"name": "bone_5_p",
+			"translation": [
+				-0.1519680768251419,
+				0.03657563403248787,
+				-0.3571184277534485
+			],
+			"children": [
+				13
+			]
+		},
+		{
+			"name": "bone_5"
+		},
+		{
+			"name": "bone_6_p",
+			"translation": [
+				-0.22670647501945496,
+				0.0745411291718483,
+				-0.3013448715209961
+			],
+			"children": [
+				15
+			]
+		},
+		{
+			"name": "bone_6"
+		},
+		{
+			"name": "bone_7_p",
+			"translation": [
+				-0.051576629281044006,
+				-0.041955821216106415,
+				-0.19387538731098175
+			],
+			"children": [
+				17
+			]
+		},
+		{
+			"name": "bone_7"
+		},
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange_Geoset0",
+			"mesh": 0,
+			"skin": 0
+		},
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange_Geoset1",
+			"mesh": 1,
+			"skin": 0
+		}
+	],
+	"scenes": [
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange_Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 122780,
+			"uri": "shoulder_leather_raidrogueprogenitor_d_01_l_orange.bin"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 29808,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 29808,
+			"byteOffset": 29808,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9936,
+			"byteOffset": 59616,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 9936,
+			"byteOffset": 69552,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 512,
+			"byteOffset": 79488
+		},
+		{
+			"buffer": 0,
+			"byteLength": 19872,
+			"byteOffset": 80000,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 19872,
+			"byteOffset": 99872,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 288,
+			"byteOffset": 119744,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2748,
+			"byteOffset": 120032,
+			"target": 34963
+		}
+	],
+	"accessors": [
+		{
+			"name": "POSITION",
+			"bufferView": 0,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 2484,
+			"type": "VEC3",
+			"min": [
+				-0.5412532091140747,
+				-0.2928871214389801,
+				-0.4723428189754486
+			],
+			"max": [
+				0.2307615876197815,
+				0.39630186557769775,
+				0.06871870160102844
+			]
+		},
+		{
+			"name": "NORMAL",
+			"bufferView": 1,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 2484,
+			"type": "VEC3",
+			"min": [
+				-0.9919495582580566,
+				-0.942435622215271,
+				-0.9967787861824036
+			],
+			"max": [
+				0.9911888837814331,
+				0.9964116811752319,
+				0.9844598770141602
+			]
+		},
+		{
+			"name": "JOINTS_0",
+			"byteOffset": 0,
+			"componentType": 5121,
+			"count": 2484,
+			"type": "VEC4",
+			"bufferView": 2,
+			"min": [
+				0,
+				0,
+				0,
+				0
+			],
+			"max": [
+				6,
+				0,
+				0,
+				0
+			]
+		},
+		{
+			"name": "WEIGHTS_0",
+			"byteOffset": 0,
+			"componentType": 5121,
+			"count": 2484,
+			"normalized": true,
+			"type": "VEC4",
+			"bufferView": 3,
+			"min": [
+				255,
+				0,
+				0,
+				0
+			],
+			"max": [
+				255,
+				0,
+				0,
+				0
+			]
+		},
+		{
+			"name": "INV_BIND_MATRICES",
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 8,
+			"type": "MAT4",
+			"bufferView": 4,
+			"min": [
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				-0.3011654317378998,
+				0,
+				1
+			],
+			"max": [
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0.2620004713535309,
+				0.041955821216106415,
+				0.40892770886421204,
+				1
+			]
+		},
+		{
+			"name": "TEXCOORD_0",
+			"bufferView": 5,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 2484,
+			"type": "VEC2",
+			"min": [
+				0.012619495391845703,
+				0.00391310453414917
+			],
+			"max": [
+				0.987377405166626,
+				0.9920507669448853
+			]
+		},
+		{
+			"name": "TEXCOORD_1",
+			"bufferView": 6,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 2484,
+			"type": "VEC2",
+			"min": [
+				0,
+				0
+			],
+			"max": [
+				0.9201452732086182,
+				0.796696662902832
+			]
+		},
+		{
+			"bufferView": 7,
+			"byteOffset": 0,
+			"componentType": 5121,
+			"count": 288,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 8,
+			"byteOffset": 0,
+			"componentType": 5123,
+			"count": 1374,
+			"type": "SCALAR"
+		}
+	],
+	"meshes": [
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 7,
+					"mode": 4,
+					"material": 2
+				}
+			]
+		},
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 8,
+					"mode": 4,
+					"material": 3
+				}
+			]
+		}
+	],
+	"scene": 0,
+	"skins": [
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange_Armature",
+			"joints": [
+				3,
+				5,
+				7,
+				9,
+				11,
+				13,
+				15,
+				17
+			],
+			"inverseBindMatrices": 4,
+			"skeleton": 0
+		}
+	],
+	"animations": [
+		{
+			"samplers": [],
+			"channels": [],
+			"name": "Stand (ID 0 variation 0)"
+		}
+	],
+	"images": [
+		{
+			"uri": "shoulder_leather_raidmonkprogenitor_d_01_l_3746121.png"
+		},
+		{
+			"uri": "shoulder_leather_raidmonkprogenitor_d_01_l_3746123.png"
+		},
+		{
+			"uri": "shoulder_leather_raidrogueprogenitor_d_01_l_gold.png"
+		},
+		{
+			"uri": "shoulder_leather_raidrogueprogenitor_d_01_l_orange.png"
+		},
+		{
+			"uri": "shoulder_cloth_raidpriestprogenitor_d_01_l_3784561.png"
+		},
+		{
+			"uri": "shoulder_leather_raidrogueprogenitor_d_01_l_3865049.png"
+		}
+	],
+	"textures": [
+		{
+			"source": 0
+		},
+		{
+			"source": 1
+		},
+		{
+			"source": 2
+		},
+		{
+			"source": 3
+		},
+		{
+			"source": 4
+		},
+		{
+			"source": 5
+		}
+	],
+	"materials": [
+		{
+			"name": "shoulder_leather_raidmonkprogenitor_d_01_l_3746121",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0
+			}
+		},
+		{
+			"name": "shoulder_leather_raidmonkprogenitor_d_01_l_3746123",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 1
+				},
+				"metallicFactor": 0
+			}
+		},
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_gold",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 2
+				},
+				"metallicFactor": 0
+			}
+		},
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_orange",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 3
+				},
+				"metallicFactor": 0
+			}
+		},
+		{
+			"name": "shoulder_cloth_raidpriestprogenitor_d_01_l_3784561",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 4
+				},
+				"metallicFactor": 0
+			}
+		},
+		{
+			"name": "shoulder_leather_raidrogueprogenitor_d_01_l_3865049",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 5
+				},
+				"metallicFactor": 0
+			}
+		}
+	]
+}

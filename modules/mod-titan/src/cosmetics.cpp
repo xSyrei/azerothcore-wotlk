@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "Chat.h"
+#include "CommandScript.h"
 #include "Item.h"
 #include "Player.h"
 #include "PlayerScript.h"
@@ -37,6 +39,8 @@
 //   untouched.
 // - Ember Footprints (94707), Flamewreath (94708) and Cinderstorm (94713), alongside anything.
 // The Firepit's cosmetics are its achievements' rewards (firepit_achievements.cpp).
+// Cosmetic armor sets, given by a GM: `.cosmetics progue <variant>` puts the Progenitor's Guise in that colour (8
+// pieces, titan_progenitor_set.sql; client-patch/progenitor_set.py) in the selected player's bags (or the GM's).
 namespace
 {
     constexpr uint32 SPELL_SERAPH_WINGS[] = { 94700, 94701, 94702, 94703, 94709, 94710, 94711, 94712, 94735,
@@ -174,9 +178,91 @@ public:
     }
 };
 
+// `.cosmetics <set> <variant>`: a cosmetic armor set's pieces in the bags of the selected player (or the GM).
+class titan_cosmetics_commands : public CommandScript
+{
+public:
+    titan_cosmetics_commands() : CommandScript("titan_cosmetics_commands") { }
+
+    Acore::ChatCommands::ChatCommandTable GetCommands() const override
+    {
+        using namespace Acore::ChatCommands;
+        static ChatCommandTable cosmeticsTable =
+        {
+            { "progue", HandleProgenitor, SEC_GAMEMASTER, Console::No },
+        };
+        static ChatCommandTable commandTable =
+        {
+            { "cosmetics", cosmeticsTable },
+        };
+        return commandTable;
+    }
+
+private:
+    // The Progenitor's Guise: 911000 + colour x 10 + slot (8 pieces), colours in progenitor_set.py's COLOURS order.
+    static constexpr uint32 PROGENITOR_FIRST = 911000, PROGENITOR_PIECES = 8;
+
+    struct Variant
+    {
+        char const* Name;
+        uint32 Colour;
+        std::vector<char const*> Keys;
+    };
+
+    static std::vector<Variant> const& ProgenitorVariants()
+    {
+        static std::vector<Variant> const variants =
+        {
+            { "Raid Finder", 3, { "rf", "lfr", "raidfinder", "green" } },
+            { "Normal", 0, { "n", "normal", "blue" } },
+            { "Heroic", 5, { "h", "hc", "heroic", "red" } },
+            { "Mythic", 4, { "m", "mythic", "orange" } },
+            { "PvP", 1, { "pvp", "dark" } },
+            { "Elite", 2, { "elite", "gold" } },
+        };
+        return variants;
+    }
+
+    static bool HandleProgenitor(ChatHandler* handler, Optional<std::string> variant)
+    {
+        std::string key = variant.value_or("");
+        std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return std::tolower(c); });
+        if (key == "glad" || key == "gladiator")
+        {
+            handler->SendErrorMessage("The Progenitor's Guise has no Gladiator colour: retail made six (RF, N, H, M, "
+                "PvP, Elite).");
+            return false;
+        }
+        Variant const* chosen = nullptr;
+        for (Variant const& v : ProgenitorVariants())
+            if (std::find_if(v.Keys.begin(), v.Keys.end(), [&key](char const* k) { return key == k; }) != v.Keys.end())
+                chosen = &v;
+        if (!chosen)
+        {
+            handler->SendErrorMessage("Usage: .cosmetics progue <RF|N|H|M|PvP|Elite> (or blue, dark, gold, green, "
+                "orange, red).");
+            return false;
+        }
+        Player* target = handler->getSelectedPlayerOrSelf();
+        if (!target)
+        {
+            handler->SendErrorMessage("No player selected.");
+            return false;
+        }
+        uint32 given = 0;
+        for (uint32 piece = 0; piece < PROGENITOR_PIECES; ++piece)
+            if (target->AddItem(PROGENITOR_FIRST + chosen->Colour * 10 + piece, 1))
+                ++given;
+        handler->PSendSysMessage("Progenitor's Guise ({}): {} of {} pieces given to {}.", chosen->Name, given,
+            PROGENITOR_PIECES, target->GetName());
+        return true;
+    }
+};
+
 void AddSC_cosmetics()
 {
     RegisterSpellScript(spell_titan_cosmetic_toggle);
     RegisterSpellScript(spell_titan_weapon_glow);
     new titan_weapon_glows();
+    new titan_cosmetics_commands();
 }

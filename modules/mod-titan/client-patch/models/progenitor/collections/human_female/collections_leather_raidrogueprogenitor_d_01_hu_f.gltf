@@ -1,0 +1,1226 @@
+{
+	"asset": {
+		"version": "2.0",
+		"generator": "wow.export v0.2.21 win-x64 [01a1b2f4-1a35-7000-9849-075ee4fa5b50]"
+	},
+	"nodes": [
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f",
+			"children": [
+				1,
+				90,
+				91,
+				92,
+				93,
+				94
+			]
+		},
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_skeleton",
+			"children": [
+				2
+			]
+		},
+		{
+			"name": "bone_Main_p",
+			"translation": [
+				0,
+				0,
+				0
+			],
+			"children": [
+				3
+			]
+		},
+		{
+			"name": "bone_Main",
+			"children": [
+				4
+			]
+		},
+		{
+			"name": "bone_Root_p",
+			"translation": [
+				0,
+				1.2218290567398071,
+				0
+			],
+			"children": [
+				5
+			]
+		},
+		{
+			"name": "bone_Root",
+			"children": [
+				6,
+				8
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Pelvis1_p",
+			"translation": [
+				0.018012071028351784,
+				-0.0613788366317749,
+				0
+			],
+			"children": [
+				7
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Pelvis1",
+			"children": [
+				10,
+				12
+			]
+		},
+		{
+			"name": "bone_SpineLow_p",
+			"translation": [
+				-0.0023427854757755995,
+				-0.009228229522705078,
+				0
+			],
+			"children": [
+				9
+			]
+		},
+		{
+			"name": "bone_SpineLow",
+			"children": [
+				14
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Leg1Twist1_p",
+			"translation": [
+				0.011734269559383392,
+				-0.06902122497558594,
+				0.08695405721664429
+			],
+			"children": [
+				11
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Leg1Twist1",
+			"children": [
+				16,
+				18
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Leg1Twist1_p",
+			"translation": [
+				0.011734269559383392,
+				-0.06902122497558594,
+				-0.08695405721664429
+			],
+			"children": [
+				13
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Leg1Twist1",
+			"children": [
+				20,
+				22
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Spine2_p",
+			"translation": [
+				-0.02297813561744988,
+				0.08508157730102539,
+				0
+			],
+			"children": [
+				15
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Spine2",
+			"children": [
+				24
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Leg1Twist3_p",
+			"translation": [
+				-0.03175338474102318,
+				-0.5021349787712097,
+				0
+			],
+			"children": [
+				17
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Leg1Twist3"
+		},
+		{
+			"name": "bone_EXP_R1_Leg2Twist1_p",
+			"translation": [
+				-0.03175338474102318,
+				-0.5021349787712097,
+				0
+			],
+			"children": [
+				19
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Leg2Twist1",
+			"children": [
+				26
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Leg2Twist1_p",
+			"translation": [
+				-0.031753391260281205,
+				-0.5021350979804993,
+				0
+			],
+			"children": [
+				21
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Leg2Twist1",
+			"children": [
+				28
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Leg1Twist3_p",
+			"translation": [
+				-0.031753391260281205,
+				-0.5021350979804993,
+				0
+			],
+			"children": [
+				23
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Leg1Twist3"
+		},
+		{
+			"name": "bone_Chest_p",
+			"translation": [
+				-0.003881506621837616,
+				0.09079086780548096,
+				0.0005549797206185758
+			],
+			"children": [
+				25
+			]
+		},
+		{
+			"name": "bone_Chest",
+			"children": [
+				30,
+				32,
+				34,
+				36,
+				38
+			]
+		},
+		{
+			"name": "bone_12_p",
+			"translation": [
+				-0.055048060370609164,
+				-0.5001155585050583,
+				0
+			],
+			"children": [
+				27
+			]
+		},
+		{
+			"name": "bone_12",
+			"children": [
+				40
+			]
+		},
+		{
+			"name": "bone_13_p",
+			"translation": [
+				-0.05504805385135114,
+				-0.5001154392957687,
+				0
+			],
+			"children": [
+				29
+			]
+		},
+		{
+			"name": "bone_13",
+			"children": [
+				42
+			]
+		},
+		{
+			"name": "bone_ShoulderL_p",
+			"translation": [
+				0.006412504240870476,
+				0.21110045909881592,
+				-0.029286415257956833
+			],
+			"children": [
+				31
+			]
+		},
+		{
+			"name": "bone_ShoulderL",
+			"children": [
+				44
+			]
+		},
+		{
+			"name": "bone_ShoulderR_p",
+			"translation": [
+				0.00641249492764473,
+				0.2110997438430786,
+				0.02928642282495275
+			],
+			"children": [
+				33
+			]
+		},
+		{
+			"name": "bone_ShoulderR",
+			"children": [
+				46
+			]
+		},
+		{
+			"name": "bone_16_p",
+			"translation": [
+				0.11662068590521812,
+				0.0658026933670044,
+				-0.08244428870966658
+			],
+			"children": [
+				35
+			]
+		},
+		{
+			"name": "bone_16"
+		},
+		{
+			"name": "bone_EXP_C1_Neck1_p",
+			"translation": [
+				-0.00726352259516716,
+				0.26670408248901367,
+				-0.0005549797206185758
+			],
+			"children": [
+				37
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Neck1",
+			"children": [
+				48
+			]
+		},
+		{
+			"name": "bone_18_p",
+			"translation": [
+				0.11662071570754051,
+				0.06580245494842529,
+				0.08244422735879198
+			],
+			"children": [
+				39
+			]
+		},
+		{
+			"name": "bone_18"
+		},
+		{
+			"name": "bone_FootR_p",
+			"translation": [
+				2.9802322387695312e-8,
+				0,
+				-5.21540641784668e-8
+			],
+			"children": [
+				41
+			]
+		},
+		{
+			"name": "bone_FootR"
+		},
+		{
+			"name": "bone_FootL_p",
+			"translation": [
+				-1.1175870895385742e-8,
+				-3.725290298461914e-8,
+				0
+			],
+			"children": [
+				43
+			]
+		},
+		{
+			"name": "bone_FootL"
+		},
+		{
+			"name": "bone_ArmL_p",
+			"translation": [
+				-0.020147057250142097,
+				-0.018821120262145996,
+				-0.14466725289821625
+			],
+			"children": [
+				45
+			]
+		},
+		{
+			"name": "bone_ArmL",
+			"children": [
+				50
+			]
+		},
+		{
+			"name": "bone_ArmR_p",
+			"translation": [
+				-0.02014704793691635,
+				-0.01882040500640869,
+				0.14355728588998318
+			],
+			"children": [
+				47
+			]
+		},
+		{
+			"name": "bone_ArmR",
+			"children": [
+				52
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Neck2_p",
+			"translation": [
+				3.725290298461914e-9,
+				0.026340246200561523,
+				0
+			],
+			"children": [
+				49
+			]
+		},
+		{
+			"name": "bone_EXP_C1_Neck2"
+		},
+		{
+			"name": "bone_ElbowL_p",
+			"translation": [
+				-0.015854451805353165,
+				-0.21617913246154785,
+				-0.19843031466007233
+			],
+			"children": [
+				51
+			]
+		},
+		{
+			"name": "bone_ElbowL",
+			"children": [
+				54,
+				56,
+				58
+			]
+		},
+		{
+			"name": "bone_ElbowR_p",
+			"translation": [
+				-0.0158543661236763,
+				-0.2161790132522583,
+				0.19843052327632904
+			],
+			"children": [
+				53
+			]
+		},
+		{
+			"name": "bone_ElbowR",
+			"children": [
+				60,
+				62,
+				64
+			]
+		},
+		{
+			"name": "bone_HandL_p",
+			"translation": [
+				0.048823555931448936,
+				-0.21555769443511963,
+				-0.19369348883628845
+			],
+			"children": [
+				55
+			]
+		},
+		{
+			"name": "bone_HandL",
+			"children": [
+				66,
+				68,
+				70,
+				72,
+				74
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Arm2Twist2_p",
+			"translation": [
+				0.024411771446466446,
+				-0.10777890682220459,
+				-0.09684661030769348
+			],
+			"children": [
+				57
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Arm2Twist2"
+		},
+		{
+			"name": "bone_EXP_L1_Arm2Twist3_p",
+			"translation": [
+				0.048823555931448936,
+				-0.21555769443511963,
+				-0.19369348883628845
+			],
+			"children": [
+				59
+			]
+		},
+		{
+			"name": "bone_EXP_L1_Arm2Twist3"
+		},
+		{
+			"name": "bone_EXP_R1_Arm2Twist2_p",
+			"translation": [
+				0.024411838501691818,
+				-0.10777902603149414,
+				0.09684672951698303
+			],
+			"children": [
+				61
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Arm2Twist2"
+		},
+		{
+			"name": "bone_EXP_R1_Arm2Twist3_p",
+			"translation": [
+				0.04882366210222244,
+				-0.21555793285369873,
+				0.19369357824325562
+			],
+			"children": [
+				63
+			]
+		},
+		{
+			"name": "bone_EXP_R1_Arm2Twist3"
+		},
+		{
+			"name": "bone_HandR_p",
+			"translation": [
+				0.04882366210222244,
+				-0.21555793285369873,
+				0.19369357824325562
+			],
+			"children": [
+				65
+			]
+		},
+		{
+			"name": "bone_HandR",
+			"children": [
+				76,
+				78,
+				80,
+				82,
+				84
+			]
+		},
+		{
+			"name": "bone_MiddleFingerL_p",
+			"translation": [
+				0.014001180417835712,
+				-0.07091474533081055,
+				-0.07069814205169678
+			],
+			"children": [
+				67
+			]
+		},
+		{
+			"name": "bone_MiddleFingerL",
+			"children": [
+				86
+			]
+		},
+		{
+			"name": "bone_PinkyFingerL_p",
+			"translation": [
+				-0.029662108048796654,
+				-0.07076108455657959,
+				-0.0707961916923523
+			],
+			"children": [
+				69
+			]
+		},
+		{
+			"name": "bone_PinkyFingerL"
+		},
+		{
+			"name": "bone_IndexFingerL_p",
+			"translation": [
+				0.03773152828216553,
+				-0.06832551956176758,
+				-0.06417101621627808
+			],
+			"children": [
+				71
+			]
+		},
+		{
+			"name": "bone_IndexFingerL"
+		},
+		{
+			"name": "bone_ThumbL_p",
+			"translation": [
+				0.025462337769567966,
+				-0.03314626216888428,
+				-0.014531850814819336
+			],
+			"children": [
+				73
+			]
+		},
+		{
+			"name": "bone_ThumbL"
+		},
+		{
+			"name": "bone_RingFingerL_p",
+			"translation": [
+				-0.009643740952014923,
+				-0.07189083099365234,
+				-0.07476824522018433
+			],
+			"children": [
+				75
+			]
+		},
+		{
+			"name": "bone_RingFingerL"
+		},
+		{
+			"name": "bone_RingFingerR_p",
+			"translation": [
+				-0.009602971374988556,
+				-0.07216274738311768,
+				0.07501393556594849
+			],
+			"children": [
+				77
+			]
+		},
+		{
+			"name": "bone_RingFingerR"
+		},
+		{
+			"name": "bone_MiddleFingerR_p",
+			"translation": [
+				0.014041592832654715,
+				-0.07118546962738037,
+				0.0709424614906311
+			],
+			"children": [
+				79
+			]
+		},
+		{
+			"name": "bone_MiddleFingerR",
+			"children": [
+				88
+			]
+		},
+		{
+			"name": "bone_IndexFingerR_p",
+			"translation": [
+				0.037770483642816544,
+				-0.06858682632446289,
+				0.06440573930740356
+			],
+			"children": [
+				81
+			]
+		},
+		{
+			"name": "bone_IndexFingerR"
+		},
+		{
+			"name": "bone_ThumbR_p",
+			"translation": [
+				0.025477098301053047,
+				-0.033243775367736816,
+				0.01462024450302124
+			],
+			"children": [
+				83
+			]
+		},
+		{
+			"name": "bone_ThumbR"
+		},
+		{
+			"name": "bone_PinkyFingerR_p",
+			"translation": [
+				-0.029623735696077347,
+				-0.07101976871490479,
+				0.07102799415588379
+			],
+			"children": [
+				85
+			]
+		},
+		{
+			"name": "bone_PinkyFingerR"
+		},
+		{
+			"name": "bone_MiddleFingerTipL_p",
+			"translation": [
+				0.007730207405984402,
+				-0.04288828372955322,
+				-0.02165043354034424
+			],
+			"children": [
+				87
+			]
+		},
+		{
+			"name": "bone_MiddleFingerTipL"
+		},
+		{
+			"name": "bone_MiddleFingerTipR_p",
+			"translation": [
+				0.007730222772806883,
+				-0.04288887977600098,
+				0.021649956703186035
+			],
+			"children": [
+				89
+			]
+		},
+		{
+			"name": "bone_MiddleFingerTipR"
+		},
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_Gloves1",
+			"mesh": 0,
+			"skin": 0
+		},
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_Boots1",
+			"mesh": 1,
+			"skin": 0
+		},
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_Pants1",
+			"mesh": 2,
+			"skin": 0
+		},
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_Torso1",
+			"mesh": 3,
+			"skin": 0
+		},
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_HandAttach1",
+			"mesh": 4,
+			"skin": 0
+		}
+	],
+	"scenes": [
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 258044,
+			"uri": "collections_leather_raidrogueprogenitor_d_01_hu_f.bin"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteLength": 61464,
+			"byteOffset": 0,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 61464,
+			"byteOffset": 61464,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 20488,
+			"byteOffset": 122928,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 20488,
+			"byteOffset": 143416,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 2816,
+			"byteOffset": 163904
+		},
+		{
+			"buffer": 0,
+			"byteLength": 40976,
+			"byteOffset": 166720,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 40976,
+			"byteOffset": 207696,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteLength": 648,
+			"byteOffset": 248672,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 4680,
+			"byteOffset": 249320,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1656,
+			"byteOffset": 254000,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 612,
+			"byteOffset": 255656,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteLength": 1776,
+			"byteOffset": 256268,
+			"target": 34963
+		}
+	],
+	"accessors": [
+		{
+			"name": "POSITION",
+			"bufferView": 0,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 5122,
+			"type": "VEC3",
+			"min": [
+				-0.17513054609298706,
+				0.09033811092376709,
+				-0.6946196556091309
+			],
+			"max": [
+				0.1517745554447174,
+				1.655397653579712,
+				0.6946207284927368
+			]
+		},
+		{
+			"name": "NORMAL",
+			"bufferView": 1,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 5122,
+			"type": "VEC3",
+			"min": [
+				-0.9996504187583923,
+				-0.999091386795044,
+				-0.9999889135360718
+			],
+			"max": [
+				0.999169647693634,
+				0.9989206194877625,
+				0.9987387657165527
+			]
+		},
+		{
+			"name": "JOINTS_0",
+			"byteOffset": 0,
+			"componentType": 5121,
+			"count": 5122,
+			"type": "VEC4",
+			"bufferView": 2,
+			"min": [
+				4,
+				0,
+				0,
+				0
+			],
+			"max": [
+				38,
+				43,
+				41,
+				40
+			]
+		},
+		{
+			"name": "WEIGHTS_0",
+			"byteOffset": 0,
+			"componentType": 5121,
+			"count": 5122,
+			"normalized": true,
+			"type": "VEC4",
+			"bufferView": 3,
+			"min": [
+				2,
+				0,
+				0,
+				0
+			],
+			"max": [
+				255,
+				253,
+				120,
+				135
+			]
+		},
+		{
+			"name": "INV_BIND_MATRICES",
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 44,
+			"type": "MAT4",
+			"bufferView": 4,
+			"min": [
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				-0.08741828799247742,
+				-1.6815176010131836,
+				-0.6581152081489563,
+				1
+			],
+			"max": [
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0.05879143252968788,
+				0,
+				0.6578710675239563,
+				1
+			]
+		},
+		{
+			"name": "TEXCOORD_0",
+			"bufferView": 5,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 5122,
+			"type": "VEC2",
+			"min": [
+				0.018764495849609375,
+				0.01328742504119873
+			],
+			"max": [
+				0.9765825271606445,
+				0.9839446544647217
+			]
+		},
+		{
+			"name": "TEXCOORD_1",
+			"bufferView": 6,
+			"byteOffset": 0,
+			"componentType": 5126,
+			"count": 5122,
+			"type": "VEC2",
+			"min": [
+				0,
+				0
+			],
+			"max": [
+				0,
+				0
+			]
+		},
+		{
+			"bufferView": 7,
+			"byteOffset": 0,
+			"componentType": 5121,
+			"count": 648,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 8,
+			"byteOffset": 0,
+			"componentType": 5123,
+			"count": 2340,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 9,
+			"byteOffset": 0,
+			"componentType": 5123,
+			"count": 828,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 10,
+			"byteOffset": 0,
+			"componentType": 5123,
+			"count": 306,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 11,
+			"byteOffset": 0,
+			"componentType": 5123,
+			"count": 888,
+			"type": "SCALAR"
+		}
+	],
+	"meshes": [
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 7,
+					"mode": 4,
+					"material": 0
+				}
+			]
+		},
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 8,
+					"mode": 4,
+					"material": 0
+				}
+			]
+		},
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 9,
+					"mode": 4,
+					"material": 0
+				}
+			]
+		},
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 10,
+					"mode": 4,
+					"material": 0
+				}
+			]
+		},
+		{
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"JOINTS_0": 2,
+						"WEIGHTS_0": 3,
+						"TEXCOORD_0": 5,
+						"TEXCOORD_1": 6
+					},
+					"indices": 11,
+					"mode": 4,
+					"material": 0
+				}
+			]
+		}
+	],
+	"scene": 0,
+	"skins": [
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_hu_f_Armature",
+			"joints": [
+				3,
+				5,
+				7,
+				9,
+				11,
+				13,
+				15,
+				17,
+				19,
+				21,
+				23,
+				25,
+				27,
+				29,
+				31,
+				33,
+				35,
+				37,
+				39,
+				41,
+				43,
+				45,
+				47,
+				49,
+				51,
+				53,
+				55,
+				57,
+				59,
+				61,
+				63,
+				65,
+				67,
+				69,
+				71,
+				73,
+				75,
+				77,
+				79,
+				81,
+				83,
+				85,
+				87,
+				89
+			],
+			"inverseBindMatrices": 4,
+			"skeleton": 0
+		}
+	],
+	"animations": [
+		{
+			"samplers": [],
+			"channels": [],
+			"name": "Stand (ID 0 variation 0)"
+		}
+	],
+	"images": [
+		{
+			"uri": "collections_leather_raidrogueprogenitor_d_01_blue.png"
+		},
+		{
+			"uri": "collections_cloth_raidpriestprogenitor_d_01_be_m_3786608.png"
+		}
+	],
+	"textures": [
+		{
+			"source": 0
+		},
+		{
+			"source": 1
+		}
+	],
+	"materials": [
+		{
+			"name": "collections_leather_raidrogueprogenitor_d_01_blue",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0
+			}
+		},
+		{
+			"name": "collections_cloth_raidpriestprogenitor_d_01_be_m_3786608",
+			"emissiveFactor": [
+				0,
+				0,
+				0
+			],
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 1
+				},
+				"metallicFactor": 0
+			}
+		}
+	]
+}

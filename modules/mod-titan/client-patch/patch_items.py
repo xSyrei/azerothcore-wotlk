@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / 'models'))
+import progenitor_set  # noqa: E402
 
 # (entry, class, subclass, SoundOverrideSubclass, Material, displayid, InventoryType, sheath)
 ITEMS = [
@@ -130,6 +132,10 @@ def main():
     # but layout 0 at start-up) that all look alike.
     for first, count, *look in firepit['blocks']:
         scaled += [(first + i, *look) for i in range(count)]
+    # The Progenitor's Guise (progenitor_set.py): leather (material 8), each piece its colour's display.
+    progenitor = [(progenitor_set.item_id(colour, slot), 4, 2, -1, 8, progenitor_set.display_id(colour, slot),
+                   inventory, 0) for colour in progenitor_set.COLOURS for slot, _, inventory, _ in progenitor_set.SLOTS]
+    scaled += progenitor
     items = Dbc(source / 'Item.dbc', ITEM_FIELDS)
     for row in ITEMS + scaled:
         items.rows[row[0]] = tuple(v & 0xFFFFFFFF for v in row)
@@ -149,6 +155,14 @@ def main():
         row[35:35 + len(spells)] = spells           # SetSpellID[8]
         row[43:43 + len(thresholds)] = thresholds   # SetThreshold[8]
         sets.rows[set_id] = tuple(row)
+    for index, colour in enumerate(progenitor_set.COLOURS):
+        row = [0] * ITEM_SET_FIELDS
+        row[0] = progenitor_set.ITEM_SET_FIRST + index
+        row[1] = sets.add_string(f"{progenitor_set.SET_NAME} ({progenitor_set.DIFFICULTY[colour]})")
+        row[17] = LANG_MASK
+        row[18:18 + len(progenitor_set.SLOTS)] = [progenitor_set.item_id(colour, slot)
+                                                  for slot, _, _, _ in progenitor_set.SLOTS]
+        sets.rows[row[0]] = tuple(row)
     sets.save(out / 'ItemSet.dbc')
     print(f'Wrote {out / "ItemSet.dbc"} ({len(tier_sets)} tier sets)')
 
@@ -161,6 +175,12 @@ def main():
         row[5] = displays.add_string(icon)          # InventoryIcon[0]
         row[12] = group_sound                       # GroupSoundIndex
         row[13] = row[14] = helmet_vis              # HelmetGeosetVisID (male, female)
+        displays.rows[display_id] = tuple(row)
+    for display_id, fields in progenitor_set.displays():
+        row = [0] * DISPLAY_FIELDS
+        row[0] = display_id
+        for field, value in fields.items():
+            row[field] = displays.add_string(value) if isinstance(value, str) else value
         displays.rows[display_id] = tuple(row)
     displays.save(out / 'ItemDisplayInfo.dbc')
     print(f'Wrote {out / "ItemDisplayInfo.dbc"} ({len(DISPLAYS)} custom displays)')

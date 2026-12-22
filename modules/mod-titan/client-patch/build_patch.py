@@ -68,6 +68,7 @@ import make_mpq  # noqa: E402
 import retarget_character  # noqa: E402
 import spell_classes  # noqa: E402
 import patch_spells  # noqa: E402
+import progenitor_set  # noqa: E402
 import spell_effects  # noqa: E402
 import suite_effect  # noqa: E402
 import wowexport_to_m2  # noqa: E402
@@ -226,12 +227,18 @@ def main():
                 characters.append((f'Creature\\{name}{sub}\\{f.name}', f.read_bytes()))
         for race, sex in HD_CHARACTERS:
             source = HERE / 'models' / 'characters_hd' / f'{race.lower()}_{sex.lower()}'
+            # The Progenitor's Guise's skinned pieces (progenitor_set.py), geosets of the model.
+            dressed = dict(zip(('.m2', '.skin'), progenitor_set.dress_character(
+                race, sex, (source / f'{race}{sex}.m2').read_bytes(), (source / f'{race}{sex}00.skin').read_bytes())))
             for f in sorted(source.iterdir()):
+                data = dressed.get(f.suffix, f.read_bytes()) if f.suffix in ('.m2', '.skin') else f.read_bytes()
                 if race in OWN_PATH_RACES and f.suffix in ('.m2', '.skin'):
-                    characters.append((f'Character\\{race}\\{sex}\\{f.name}', f.read_bytes()))
+                    characters.append((f'Character\\{race}\\{sex}\\{f.name}', data))
                     continue
                 name = f.name.replace(f'{race}{sex}', f'{race}{sex}HD', 1) if f.suffix in ('.m2', '.skin') else f.name
-                characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', f.read_bytes()))
+                characters.append((f'Character\\{race}\\{sex}\\HD\\{name}', data))
+        # Its hoods, shoulders and textures.
+        models += progenitor_set.client_files(tmp / 'progenitor')
         # The Void Elf's underwear (models/make_void_underwear.py: the Blood Elf's cloth on its own skin), in HD\\
         # beside its skin (patch_void_elf.py's CharSections rows name them)
         for png in sorted((HERE / 'models' / 'voidelf_underwear').glob('*.png')):

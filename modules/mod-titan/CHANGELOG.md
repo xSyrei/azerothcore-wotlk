@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: The Progenitor's Guise
+
+- A new cosmetic armor set, the Progenitor's Guise: a hood, mantle and leather armor with glowing gold plates, in six
+  colours. Game Masters can hand it out for now.
+
 ## 2026-12-22: Fel Storm and Steel Cyclone cut by 75%
 
 - **Fel Tempest:** each Fel Storm strike now deals 2.44% of attack power (was 9.75%).
