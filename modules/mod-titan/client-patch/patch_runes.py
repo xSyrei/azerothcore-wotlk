@@ -5710,7 +5710,8 @@ VEIL_SPELLS += [
     SHADOW_STALKER,
     veil_tick(95528, 'Secret Technique', SECRET_TECHNIQUE_ICON, PHYSICAL),
     veil_tick(95529, 'Sweeping Shadows', 'Ability_Rogue_FanOfKnives', PHYSICAL),
-    dot(95530, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    dot(95530, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL, VEIL_DURATION_30S,     # as long as Rupture
+        'Bleeding every second.'),
     veil_tick(95531, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL),
     dot(95532, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     veil_tick(95533, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL),
@@ -5719,7 +5720,7 @@ VEIL_SPELLS += [
     CRIMSON_TEMPEST,
     CRIMSON_TEMPEST_BLEED,
     veil_tick(95538, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL),
-    shown(95539, 'Crimson Haste', 'Ability_Rogue_SliceDice', 'Attack speed increased by 30%.', DURATION_10S,
+    shown(95539, 'Crimson Haste', 'Ability_Rogue_SliceDice', 'Attack speed increased by 30%.', VEIL_DURATION_30S,
           effects={1: aura(AURA_MOD_MELEE_HASTE, 30, 0)}),
     harmful(95540, 'Veiled Mark', 'Ability_Rogue_FindWeakness', "Taking 20% more damage from the Rogue.",
             VEIL_DURATION_15S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 20, ALL_SCHOOLS), PHYSICAL),
