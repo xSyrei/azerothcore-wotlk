@@ -105,7 +105,13 @@ def magnifier(size=32):
 def header_glow(width=256, height=64):
     """Warm light falling from the top edge of the window (additive)."""
     y, x = (np.mgrid[0:height * SS, 0:width * SS] + 0.5) / np.array([height * SS, width * SS])[:, None, None]
-    g = np.exp(-((x - 0.5) / 0.3) ** 2) * np.exp(-(y / 0.55) ** 2) * 0.5
+    # Each falloff eased to nothing at the texture's edges: the plain Gaussians stopped at 3% (sides) and 2% (bottom),
+    # an additive glow's hard edge on the dark window (the fade cut off).
+    def fade(v, sigma):
+        edge = np.exp(-(0.5 / sigma) ** 2) if v is x else np.exp(-(1 / sigma) ** 2)
+        g = (np.exp(-((v - 0.5 if v is x else v) / sigma) ** 2) - edge) / (1 - edge)
+        return np.clip(g, 0, 1) ** 1.15
+    g = fade(x, 0.3) * fade(y, 0.55) * 0.5
     return np.dstack([g, g * 0.42, g * 0.12, np.ones_like(g)])
 
 
