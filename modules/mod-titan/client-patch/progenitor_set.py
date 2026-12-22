@@ -43,6 +43,7 @@ CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogue
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
 GLOW_STRENGTH = 0.45                                    # the hood's face glow (full: a flat white sheet)
 HOOD_CROWN_GAP = 0.08                                   # the hood's roof over the crown (of the head's height)
+HOOD_BACK = 0.15                                        # the hood moved back, of the head's depth
 # HelmetGeosetVisData (male, female): retail's raid hoods' (248, 306: hair hidden) with the ears hidden for every
 # race (they let a Blood Elf's through the hood); patch_items.py writes them.
 HELM_VIS = (960, 961)
@@ -299,7 +300,8 @@ def client_files(tmp):
 def helm_origin(race, sex, roof):
     """Where the hood's origin is, in its export: the HD models' helm point (character_gltf_to_m2.py: fitted for the
     old helms) is the head joint, at the skull's base, and retail's hood has its own origin. So the hood is placed on
-    the head: across, by the head's middle (its skin's box, head joint and below); up, its roof (roof: the hood's
+    the head: across, by the head's middle (its skin's box, head joint and below), HOOD_BACK of its depth back (the
+    back of the head showed behind it); up, its roof (roof: the hood's
     highest point in the export) HOOD_CROWN_GAP of the head's height over the crown (centred on the
     head's middle, it sat a tenth of a yard high and stopped at the chin; retail's drapes onto the chest).
     The helm point hangs from a helper bone whose scale fits the old helms (made for the old heads) to the new head;
@@ -347,7 +349,8 @@ def helm_origin(race, sex, roof):
     pts = vertices['pos'][body[np.isin(strongest, list(under))]]
     middle = (pts.min(axis=0) + pts.max(axis=0)) / 2
     up = pts.max(axis=0)[2] + HOOD_CROWN_GAP * (pts.max(axis=0)[2] - pts.min(axis=0)[2]) - roof
-    return point - np.array([middle[0], 0.0, up]), scale
+    back = HOOD_BACK * (pts.max(axis=0)[0] - pts.min(axis=0)[0])
+    return point - np.array([middle[0] - back, 0.0, up]), scale
 
 
 def collections_texture(colour):
