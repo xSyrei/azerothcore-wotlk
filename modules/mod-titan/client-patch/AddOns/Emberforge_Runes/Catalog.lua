@@ -2564,14 +2564,11 @@ EmberforgeRunesCatalog = {
       resource = "Up to 3 Rejuvenations on each ally",
       core = "Rejuvenation stacks up to 3 times on one ally. Cast on an ally who has your Rejuvenation, it adds a " ..
           "Second, then a Third Rejuvenation: each extra one heals every 3 sec for half again as much as your " ..
-          "Rejuvenation does, for 15 sec. Cast on an ally with all 3 (a full stack), it renews them all. A first " ..
-          "Rejuvenation always stays on the ally you cast it on; the extra stacks seek the injured: cast on an ally " ..
-          "at 90% health or more, the new stack goes instead to the most injured ally within 30 yards of them who " ..
-          "has fewer than 3; cast on a full stack, it renews that stack and also adds a stack to that ally. " ..
-          "Swiftmend heals 20% more for each extra Rejuvenation on its target, and the extra ones stay (your own " ..
+          "Rejuvenation does, for 15 sec. Cast on an ally with all 3 (a full stack), it renews them all. " ..
+          "Rejuvenation always stays on the ally you cast it on. Swiftmend heals 20% more for each extra Rejuvenation on its target, and the extra ones stay (your own " ..
           "Rejuvenation is used up as usual). Swiftmend also sends a stack seeking: it adds one to the most injured " ..
           "ally within 15 yards of its target who has your Rejuvenation and fewer than 3.",
-      loop = "Stack Rejuvenation on whoever takes the hits, let it seek the injured, Swiftmend a full stack.",
+      loop = "Stack Rejuvenation on whoever takes the hits, Swiftmend a full stack to spread a stack on.",
       mods = {
         { name = "Deep Roots",
           text = "Your extra Rejuvenations heal 20% more." },
@@ -2584,8 +2581,8 @@ EmberforgeRunesCatalog = {
         { name = "Barkwoven",
           text = "An ally with a full stack takes 6% less damage." },
         { name = "Far Seeking",
-          text = "Rejuvenation seeks the injured when its ally is at 80% health or more instead of 90%, within 40 " ..
-              "yards instead of 30, and a stack that seeks heals 20% more." },
+          text = "Swiftmend's seeking stack reaches allies within 30 yards of its target instead of 15, and heals " ..
+              "20% more." },
         { name = "Evergreen",
           text = "Your Rejuvenations, your own and the extra ones, last 18 sec instead of 15." },
         { name = "Seed Drift",

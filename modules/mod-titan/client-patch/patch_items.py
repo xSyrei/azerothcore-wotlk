@@ -100,21 +100,26 @@ class Dbc:
 
 
 def item_subclasses(source, out):
-    """ItemSubClass.dbc: the dagger's plural (VerboseName, enUS, field 27), which the client writes into a spell's
-    requirement ("Requires Daggers"), now "Dagger in Main Hand": a dagger ability wants it in the main hand
-    (hero_resources.cpp, titan_main_hand_daggers). Its rows have no id of their own (class, subclass): read as is."""
+    """ItemSubClass.dbc: the plurals (VerboseName, enUS, field 27) the client lists in a spell's requirement, by
+    subclass ("Requires Daggers"). A dagger ability takes a fist weapon too, in the main hand (patch_spells.py
+    dagger_or_fist; hero_resources.cpp, titan_main_hand_daggers): Fist Weapons "Fist Weapon", Daggers "Dagger in
+    Main Hand", so it reads "Requires Fist Weapon, Dagger in Main Hand". Its rows have no id of their own (class,
+    subclass): read as is."""
     data = bytearray((source / 'ItemSubClass.dbc').read_bytes())
     magic, count, fields, size, string_size = struct.unpack_from('<4s4I', data)
     if magic != b'WDBC' or fields != 44 or size != 176:
         raise ValueError('ItemSubClass.dbc: unexpected layout. Is this a 3.3.5a file?')
     strings = bytearray(data[20 + count * size:])
-    offset = len(strings)
-    strings += 'Dagger in Main Hand'.encode() + b'\0'
+    names = {15: 'Dagger in Main Hand', 13: 'Fist Weapon'}     # Weapon: Dagger, Fist Weapon
+    offsets = {}
+    for subclass, name in names.items():
+        offsets[subclass] = len(strings)
+        strings += name.encode() + b'\0'
     rows = bytearray(data[20:20 + count * size])
     for i in range(count):
         item_class, subclass = struct.unpack_from('<2I', rows, i * size)
-        if (item_class, subclass) == (2, 15):              # Weapon, Dagger
-            struct.pack_into('<I', rows, i * size + 27 * 4, offset)
+        if item_class == 2 and subclass in offsets:
+            struct.pack_into('<I', rows, i * size + 27 * 4, offsets[subclass])
     header = struct.pack('<4s4I', b'WDBC', count, fields, size, len(strings))
     (out / 'ItemSubClass.dbc').write_bytes(header + rows + strings)
 

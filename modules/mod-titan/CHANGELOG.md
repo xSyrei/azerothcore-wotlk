@@ -11,12 +11,16 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Howling Storm 30% a stack (was 40%), Frost Strike's wind 15% (was 20%), the frozen ground 7.5% (was 10%),
   Rimeblade 30% (was 40%), Winter's Return 30% (was 40%).
 - **Item Upgrade:** the Upgrade button works again (it did nothing: its confirmation never opened). The window is
-  redone in the style of retail's Item Upgrade frame, and the rank list reads Level 1/8, 2/8 and so on, without its
-  text running into the item levels.
+  redone in the style of retail's Item Upgrade frame (wider than tall), the rank list reads Level 1/8, 2/8 and so
+  on without its text running into the item levels, and the Upgrade button is red when you can afford it (its
+  label no longer vanishes on mouse-over).
 - **Windows:** the warm glow at the top of the Emberforge windows fades out smoothly instead of ending in a hard
   edge.
-- **Dagger abilities** (Backstab, Ambush, Mutilate and the like) now need the dagger in your main hand, and say so:
-  "Requires Dagger in Main Hand". A dagger in the off hand no longer counts.
+- **Dagger abilities** (Backstab, Ambush, Mutilate and the like) work with a fist weapon too, and need it in your main
+  hand: "Requires Fist Weapon, Dagger in Main Hand". One in the off hand no longer counts.
+- **Evergrove:** Rejuvenation no longer seeks out the injured: every stack stays on the ally you cast it on.
+  Swiftmend still sends a stack to an injured ally nearby; Far Seeking now makes that stack reach 30 yards (was 15)
+  and heal 20% more.
 
 ## 2026-12-22: Heroic dungeon fixes
 

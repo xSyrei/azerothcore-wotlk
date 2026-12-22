@@ -2009,20 +2009,19 @@ namespace
 
     // The Evergrove's tuning: Rejuvenation stacks. Cast on the Hero's own Rejuvenation it grows a Second, then a Third
     // Rejuvenation (each its own heal over time, half again as much as their Rejuvenation every 3 sec for 15 sec: the
-    // share stored as a third, rune power triples it); cast on a full stack, it renews them all. It seeks: on an ally
-    // at 90% health or more, or on a full stack, it grows on the most injured ally within 30 yards without a full
-    // stack instead. Swiftmend 20% more for each extra Rejuvenation on its target (they stay), and it sends a stack
+    // share stored as a third, rune power triples it); cast on a full stack, it renews them all. It stays where it is
+    // cast (it sought the injured once: on an ally at 90% health or more, or a full stack, it grew on the most injured
+    // ally nearby instead, and would not heal whom the Hero chose; taken out 2026-12-22). Swiftmend 20% more for each extra Rejuvenation on its target (they stay), and it sends a stack
     // seeking: one grown on the most injured ally within 15 yards of its target with their Rejuvenation and no full
     // stack.
     constexpr uint8 GROVE_STACK = 3;
-    constexpr float GROVE_ECHO_SHARE = 1.5f * RUNE_THIRD, GROVE_SEEK_RANGE = 30.0f, GROVE_SWIFTMEND = 0.2f;
-    constexpr float GROVE_SEEK_PCT = 90.0f, SWIFTMEND_SEEK_RANGE = 15.0f;
+    constexpr float GROVE_ECHO_SHARE = 1.5f * RUNE_THIRD, GROVE_SWIFTMEND = 0.2f, SWIFTMEND_SEEK_RANGE = 15.0f;
     constexpr int32 GROVE_ECHO_MS = 15000;
     constexpr std::size_t SWIFTMEND_SEEKERS = 1;
     // Its options: Deep Roots (the extra ones 20% more), Fourfold Grove (up to 4), Heartwood (their own Rejuvenation
     // 25% more for each extra one on its ally), Tending Roots (the extra ones 30% more on an ally below 50% health),
-    // Barkwoven (an ally with a full stack takes 6% less damage); Far Seeking (it seeks at 80% health or more, within
-    // 40 yards, and a stack that seeks heals 20% more), Evergreen (their own and the extra ones 18 sec), Seed Drift (an
+    // Barkwoven (an ally with a full stack takes 6% less damage); Far Seeking (Swiftmend's seeking stack reaches 30
+    // yards, and heals 20% more), Evergreen (their own and the extra ones 18 sec), Seed Drift (an
     // extra one running out drifts to the most injured ally within 20 yards with their Rejuvenation and no full
     // stack, with 6 sec left; once), Swift Seeding (Swiftmend's seeking stack to 2), Quickening Grove (Swiftmend on a
     // full stack keeps their own Rejuvenation); Verdant Swiftmend (40% a stack), Overgrowth (Swiftmend on a full
@@ -2032,7 +2031,7 @@ namespace
     // a stack makes the next Rejuvenation within 10 sec free and 2 stacks; once every 12 sec). Overgrowth's, Grove
     // Shelter's and Blooming Ground's shares are stored as thirds too.
     constexpr float DEEP_ROOTS = 1.2f, TENDING_ROOTS = 1.3f, TENDING_ROOTS_PCT = 50.0f, HEARTWOOD = 0.25f;
-    constexpr float BARKWOVEN_TAKEN = 0.94f, FAR_SEEK_PCT = 80.0f, FAR_SEEK_RANGE = 40.0f, FAR_SEEK_MORE = 1.2f;
+    constexpr float BARKWOVEN_TAKEN = 0.94f, FAR_SEEK_RANGE = 30.0f, FAR_SEEK_MORE = 1.2f;
     constexpr float SEED_DRIFT_RANGE = 20.0f, BLOOMING_GROUND_POWER = 0.15f * RUNE_THIRD, BLOOMING_GROUND_RANGE = 8.0f;
     constexpr float VERDANT_SWIFTMEND = 0.4f, OVERGROWTH_SHARE = 0.5f * RUNE_THIRD, OVERGROWTH_RANGE = 10.0f;
     constexpr float GROVE_SHELTER = 0.6f * RUNE_THIRD;
@@ -10454,48 +10453,18 @@ namespace
         return grown;
     }
 
-    // Rejuvenation seeks the injured at 90% health or more (Far Seeking: 80%).
-    float GroveSeekPct(Player* player)
+    // The Hero's own Rejuvenation landed on the target (before: the stacks it had then). On their Rejuvenation it
+    // grows a stack there (on a full stack: renews it), whatever the ally's health. Verdant Surge armed: one more.
+    void GroveRejuvenation(Player* player, Unit* target, uint8 before)
     {
-        return HasGroveMarker(player, MOD_GROVE_FAR_SEEKING) ? FAR_SEEK_PCT : GROVE_SEEK_PCT;
-    }
-
-    // The most injured ally within 30 yards (Far Seeking: 40) of the target without a full stack (not the target),
-    // else nullptr.
-    Unit* GroveSeek(Player* player, Unit* target)
-    {
-        float range = HasGroveMarker(player, MOD_GROVE_FAR_SEEKING) ? FAR_SEEK_RANGE : GROVE_SEEK_RANGE;
-        for (Unit* ally : InjuredAllies(player, target, range, target))
-            if (GroveStacks(player, ally) < GroveMost(player))
-                return ally;
-        return nullptr;
-    }
-
-    // The Hero's own Rejuvenation landed on the target (before: the stacks it had then; full: it was at 90% health
-    // or more then, Far Seeking 80%). On their Rejuvenation it grows a stack; that high or on a full stack it seeks
-    // the most injured ally instead (Far Seeking: 20% more). A first Rejuvenation stays where it was cast, however
-    // healthy the ally: only the extra stacks seek, so the Hero can still lay it on whoever they choose. Verdant
-    // Surge armed: one stack more.
-    void GroveRejuvenation(Player* player, Unit* target, uint8 before, bool full)
-    {
-        uint8 most = GroveMost(player);
-        Unit* grows = target;
-        if (before && (full || before >= most))
-            if (Unit* seeker = GroveSeek(player, target))
-            {
-                if (before >= most)
-                    GrowStack(player, target);              // a full stack there: renewed all the same
-                grows = seeker;
-            }
-        float more = grows != target && HasGroveMarker(player, MOD_GROVE_FAR_SEEKING) ? FAR_SEEK_MORE : 1.0f;
         State& state = StateOf(player);
         bool surge = state.VerdantSurgeUntil && Now() < state.VerdantSurgeUntil;
         state.VerdantSurgeUntil = 0;
         player->RemoveAurasDueToSpell(SPELL_VERDANT_SURGE);
-        if (grows != target || before)
-            GrowStack(player, grows, more);
+        if (before)
+            GrowStack(player, target);
         if (surge)
-            GrowStack(player, grows, more);
+            GrowStack(player, target);
     }
 
     // Swiftmend (20% more an extra Rejuvenation on its target; 40% Verdant Swiftmend).
@@ -10532,21 +10501,22 @@ namespace
 
     // Swiftmend landed (before: the stacks then; ownMs: their own Rejuvenation's time left then). A stack sent
     // seeking to the most injured ally within 15 yards of its target with their Rejuvenation and no full stack (Swift
-    // Seeding: 2). On what was a full stack: Quickening Grove (the core ate their own Rejuvenation; it comes back with
+    // Seeding: 2; Far Seeking: within 30 yards, and it heals 20% more). On what was a full stack: Quickening Grove (the core ate their own Rejuvenation; it comes back with
     // the time it had), Overgrowth (50% of its heal to up to 4 injured allies within 10 yards), Blooming Ground (6 sec
     // of healing about the spot).
     void GroveSwiftmend(Player* player, Unit* target, float heal, uint8 before, int32 ownMs)
     {
         std::size_t seekers = HasGroveMarker(player, MOD_GROVE_SWIFT_SEEDING) ? SWIFT_SEEDING_SEEKERS
             : SWIFTMEND_SEEKERS;
-        for (Unit* ally : InjuredAllies(player, target, SWIFTMEND_SEEK_RANGE, target))
+        bool const far = HasGroveMarker(player, MOD_GROVE_FAR_SEEKING);
+        for (Unit* ally : InjuredAllies(player, target, far ? FAR_SEEK_RANGE : SWIFTMEND_SEEK_RANGE, target))
         {
             if (!seekers)
                 break;
             uint8 stacks = GroveStacks(player, ally);
             if (!stacks || stacks >= GroveMost(player))
                 continue;
-            GrowStack(player, ally);
+            GrowStack(player, ally, far ? FAR_SEEK_MORE : 1.0f);
             --seekers;
         }
         if (before < GroveMost(player))
@@ -28826,7 +28796,7 @@ class spell_titan_rune_extended_hit : public SpellScript
                 if (HasGroveMarker(player, MOD_GROVE_EVERGREEN))
                     GroveRenewOwn(player, target);          // Evergreen: 18 sec
                 if (!GetSpell()->IsTriggered())
-                    GroveRejuvenation(player, target, _groveBefore, _groveFull);
+                    GroveRejuvenation(player, target, _groveBefore);
             }
             else if (first == SPELL_SWIFTMEND)
                 GroveSwiftmend(player, target, _castHeal, _groveBefore, _groveOwnMs);
@@ -28945,8 +28915,7 @@ class spell_titan_rune_extended_hit : public SpellScript
             StrikerBefore(player, GetSpell(), GetExplTargetUnit());
     }
 
-    // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before, and whether the ally was
-    // at 90% health or more, Far Seeking 80%); Swiftmend about to land (the stacks before, and their own
+    // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before); Swiftmend about to land (the stacks before, and their own
     // Rejuvenation's time left: the core eats it).
     void Before(SpellMissInfo /*missInfo*/)
     {
@@ -28961,7 +28930,6 @@ class spell_titan_rune_extended_hit : public SpellScript
             || (first != SPELL_REJUVENATION && first != SPELL_SWIFTMEND))
             return;
         _groveBefore = GroveStacks(player, target);
-        _groveFull = target->GetHealthPct() >= GroveSeekPct(player);
         Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID());
         _groveOwnMs = own ? own->GetDuration() : 0;
     }
@@ -28978,7 +28946,6 @@ class spell_titan_rune_extended_hit : public SpellScript
 
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
     uint8 _groveBefore = 0;
-    bool _groveFull = false;
     int32 _groveOwnMs = 0;
     StrikerSpell _striker;
 };

@@ -18,7 +18,7 @@ local PREFIX = "EFUP"
 local ART = "Interface\\AddOns\\Emberforge_Upgrade\\Art\\"
 local EMBLEM = 40752
 local EMBLEM_ICON = "Interface\\Icons\\Spell_Holy_ProclaimChampion_02"
-local WIDTH, HEIGHT = 648, 656
+local WIDTH, HEIGHT = 820, 560
 local GOLD, WHITE = { 1, 0.82, 0 }, { 1, 1, 1 }
 local SUBTEXT = { 0.86, 0.64, 0.32 }
 local GREEN = { 0.12, 1, 0 }
@@ -128,13 +128,13 @@ end
 -- The layout (x right, y down from the window's top left), shared with client-patch/build_upgrade_art.py.
 local L = {
     title = 11, close = { WIDTH - 26, 1, 24 }, portrait = { -16, -16, 78 },
-    icon = { 166, 62, 64 }, name = { 262, 58 }, level = { 262, 110 }, to = { 262, 140 }, drop = { 354, 128, 128, 28 },
-    left = { 24, 216, 292, 256 }, right = { WIDTH - 24 - 292, 216, 292, 256 }, chevron = { WIDTH / 2, 334, 26, 44 },
-    cost = 534, button = { (WIDTH - 188) / 2, 556, 188, 24 }, strip = { 10, 620, WIDTH - 20, 22 },
+    icon = { 250, 50, 64 }, name = { 346, 46 }, level = { 346, 96 }, to = { 346, 126 }, drop = { 438, 114, 128, 28 },
+    left = { 24, 196, 362, 230 }, right = { WIDTH - 24 - 362, 196, 362, 230 }, chevron = { WIDTH / 2, 289, 26, 44 },
+    cost = 446, button = { (WIDTH - 188) / 2, 468, 188, 24 }, strip = { 10, 524, WIDTH - 20, 22 },
 }
 local FONT = "Fonts\\FRIZQT__.TTF"
 local HEAD = { 0.78, 0.78, 0.78 }
-local LINE_STEP, LINES = 20, 12
+local LINE_STEP, LINES = 20, 10
 
 local function Text(parent, size, color)
     local text = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -312,9 +312,17 @@ button:SetHeight(L.button[4])
 button:SetPoint("TOPLEFT", L.button[1], -L.button[2])
 local buttonBack = button:CreateTexture(nil, "BACKGROUND")
 buttonBack:SetAllPoints()
-local buttonLit = button:CreateTexture(nil, "HIGHLIGHT")
+-- Lit under the text (BORDER, shown on hover while it can be pressed): a HIGHLIGHT texture drew over the label.
+local buttonLit = button:CreateTexture(nil, "BORDER")
 buttonLit:SetTexture(ART .. "ButtonLit")
 buttonLit:SetAllPoints()
+buttonLit:Hide()
+button:SetScript("OnEnter", function(self)
+    if self:IsEnabled() then
+        buttonLit:Show()
+    end
+end)
+button:SetScript("OnLeave", function() buttonLit:Hide() end)
 local buttonText = Text(button, 13, GOLD)
 buttonText:SetPoint("CENTER", 0, 0)
 buttonText:SetText("Upgrade")
@@ -576,6 +584,7 @@ local function SetButton(enabled)
     else
         buttonBack:SetTexture(ART .. "ButtonOff")
         buttonText:SetTextColor(unpack(GREY))
+        buttonLit:Hide()
         button:Disable()
     end
 end

@@ -3418,9 +3418,8 @@ for _spell in SPELLS:
 SPELLS += [
     # The Evergrove: Rejuvenation's extra stacks, each its own heal over time.
     buff(93425, 'Rune of the Evergrove', GROVE_ICON,
-         'Rejuvenation stacks up to 3 times on one ally. An extra stack cast on an ally at 90% health or more, or '
-         'on a full stack, seeks the most injured ally nearby. Swiftmend heals more for each extra Rejuvenation and '
-         'sends a stack seeking.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Rejuvenation stacks up to 3 times on one ally. Swiftmend heals more for each extra Rejuvenation and sends '
+         'a stack seeking.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
       for extra, name in enumerate(('Second', 'Third', 'Fourth'))],

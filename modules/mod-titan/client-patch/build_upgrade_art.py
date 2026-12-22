@@ -32,17 +32,17 @@ import blp  # noqa: E402
 from build_collections_art import noise, vgradient, rounded, glow_edge  # noqa: E402
 
 OUT = HERE / 'AddOns' / 'Emberforge_Upgrade' / 'Art'
-W, H = 648, 656
+W, H = 820, 560          # wider than tall (the reference is square)
 
 # The layout (x right, y down from the frame's top left). Keep in step with Emberforge_Upgrade.lua's L table.
 L = {
     'title': 11, 'close': (W - 26, 1, 24), 'portrait': (-16, -16, 78),
-    'icon': (166, 62, 64), 'name': (262, 58), 'level': (262, 110), 'to': (262, 140), 'drop': (354, 128, 128, 28),
-    'divider': 188,
-    'left': (24, 216, 292, 256), 'right': (W - 24 - 292, 216, 292, 256), 'chevron': (W // 2, 334, 26, 44),
-    'cost': 534, 'button': ((W - 188) // 2, 556, 188, 24), 'strip': (10, 620, W - 20, 22),
+    'icon': (250, 50, 64), 'name': (346, 46), 'level': (346, 96), 'to': (346, 126), 'drop': (438, 114, 128, 28),
+    'divider': 174,
+    'left': (24, 196, 362, 230), 'right': (W - 24 - 362, 196, 362, 230), 'chevron': (W // 2, 289, 26, 44),
+    'cost': 446, 'button': ((W - 188) // 2, 468, 188, 24), 'strip': (10, 524, W - 20, 22),
 }
-HEADER_TOP, HEADER_BOTTOM = 24, 186
+HEADER_TOP, HEADER_BOTTOM = 24, 172
 STONE = (52, 49, 45)
 NAVY, NAVY_EDGE = (10, 12, 26), (118, 124, 140)
 ART = {}
@@ -264,16 +264,16 @@ def chevron():
 
 
 def buttons():
-    """The Upgrade button: grey stone, lighter lit, flat grey when it cannot be pressed."""
-    for name, top, bottom, edge in (('Button', (96, 92, 86), (52, 48, 44), (14, 12, 10)),
-                                    ('ButtonLit', (124, 118, 110), (70, 66, 60), (14, 12, 10)),
+    """The Upgrade button: retail's red when it can be pressed, brighter lit, flat grey when it cannot."""
+    for name, top, bottom, edge in (('Button', (164, 34, 22), (84, 12, 8), (14, 6, 4)),
+                                    ('ButtonLit', (206, 56, 36), (112, 22, 14), (14, 6, 4)),
                                     ('ButtonOff', (60, 58, 56), (40, 38, 36), (14, 12, 10))):
         image = Image.new('RGBA', (256, 32), (0, 0, 0, 0))
         g = vgradient((250, 26), [(0, top), (0.5, tuple((a + b) // 2 for a, b in zip(top, bottom))), (1, bottom)])
         image.paste(g, (3, 3), rounded((250, 26), 4, (255, 255, 255, 255)))
         d = ImageDraw.Draw(image)
         d.rounded_rectangle((0, 0, 255, 31), 6, outline=edge + (255,), width=2)
-        d.rounded_rectangle((2, 2, 253, 29), 5, outline=(150, 144, 134, 255) if name != 'ButtonOff'
+        d.rounded_rectangle((2, 2, 253, 29), 5, outline=(226, 128, 92, 255) if name != 'ButtonOff'
                             else (96, 92, 88, 255), width=1)
         save_tga(image, name)
 

@@ -1230,11 +1230,11 @@ utility or a tradeoff) take one pick each, from three.
     Renew or Reversion), Vow of the Wounded (90% below 35%), Drifting Petals (the first release drifts to a new ally),
     Crimson Tide (the Burst reaches 8 and echoes each); Verdant Embrace and Dream Breath are no longer its options. The
     Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, half again as much as the
-    Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks and
-    health taken in the extended hit's BeforeHit),
-    `GroveSeek`; Swiftmend also sends a stack seeking. Lifebloom no longer plays a part (its bloom script is a
+    Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks taken
+    in the extended hit's BeforeHit; it no longer seeks the injured: it grows where it is cast); Swiftmend
+    sends a stack seeking. Lifebloom no longer plays a part (its bloom script is a
     leftover the world database still binds). Its options: Tending Roots (30% below 50%), Barkwoven (6% less damage on
-    a full stack), Far Seeking (80%, 40 yards, 20% more), Seed Drift (an expiring extra drifts on with 6 sec), Swift
+    a full stack), Far Seeking (Swiftmend's seeking stack 30 yards, 20% more), Seed Drift (an expiring extra drifts on with 6 sec), Swift
     Seeding (Swiftmend seeks twice), Blooming Ground (Swiftmend on a full stack, 96303), Verdant Surge (filling a
     stack frees the next Rejuvenation for 2 stacks, 96304). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as

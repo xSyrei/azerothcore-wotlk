@@ -633,6 +633,12 @@ public:
             spellInfo->EquippedItemInventoryTypeMask = 0;
         }
 
+        // A dagger ability (not a passive: Dagger Specialization stays the dagger's) takes a fist weapon too, in the
+        // main hand (titan_main_hand_daggers); the client patch does the same (patch_spells.py, dagger_or_fist).
+        if (spellInfo->EquippedItemClass == ITEM_CLASS_WEAPON
+            && spellInfo->EquippedItemSubClassMask == (1 << ITEM_SUBCLASS_WEAPON_DAGGER) && !spellInfo->IsPassive())
+            spellInfo->EquippedItemSubClassMask |= 1 << ITEM_SUBCLASS_WEAPON_FIST;
+
         PhysicalForms(spellInfo);
         PointBlank(spellInfo);
 
@@ -1367,10 +1373,11 @@ private:
     }
 };
 
-// A dagger ability (Backstab, Ambush, Mutilate...: a spell that asks for a dagger and nothing else) wants the dagger in
-// the main hand. The core takes one in any weapon slot (Player::HasItemFitToSpellRequirements), so a Hero with a
-// sword in the main hand and a dagger in the off hand could Backstab. The client's text says so: "Requires Dagger in
-// Main Hand" (patch_items.py, item_subclasses), and the failure is its "Must have a Dagger in Main Hand equipped".
+// A dagger ability (Backstab, Ambush, Mutilate...: a spell that asked for a dagger and nothing else, a fist weapon now
+// too: the spell corrections above) wants it in the main hand. The core takes one in any weapon slot
+// (Player::HasItemFitToSpellRequirements), so a Hero with a sword in the main hand and a dagger in the off hand could
+// Backstab. The client's text says so: "Requires Fist Weapon, Dagger in Main Hand" (patch_items.py,
+// item_subclasses).
 class titan_main_hand_daggers : public AllSpellScript
 {
 public:
@@ -1382,7 +1389,8 @@ public:
         Player* player = spell->GetCaster() ? spell->GetCaster()->ToPlayer() : nullptr;
         if (res != SPELL_CAST_OK || !player || spell->IsTriggered()
             || spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON
-            || spellInfo->EquippedItemSubClassMask != (1 << ITEM_SUBCLASS_WEAPON_DAGGER))
+            || spellInfo->EquippedItemSubClassMask
+                != ((1 << ITEM_SUBCLASS_WEAPON_DAGGER) | (1 << ITEM_SUBCLASS_WEAPON_FIST)))
             return;
         Item* weapon = player->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
         if (!weapon || !weapon->IsFitToSpellRequirements(spellInfo))

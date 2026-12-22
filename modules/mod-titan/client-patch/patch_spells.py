@@ -1943,6 +1943,21 @@ def lava_lash_any_weapon(spells):
     spells.rows[LAVA_LASH] = tuple(row)
 
 
+DAGGER, FIST_WEAPON = 1 << 15, 1 << 13
+
+
+def dagger_or_fist(spells):
+    """A dagger ability (not a passive: Dagger Specialization stays the dagger's) takes a fist weapon too. The server
+    does the same (hero_resources.cpp, DaggerOrFist) and wants either in the main hand (titan_main_hand_daggers);
+    ItemSubClass.dbc's names make the requirement "Requires Fist Weapon, Dagger in Main Hand" (patch_items.py)."""
+    for key, row in spells.rows.items():
+        if (row[FIELDS['EquippedItemClass']] == ITEM_CLASS_WEAPON and row[FIELDS['EquippedItemSubClassMask']] == DAGGER
+                and not row[FIELDS['Attributes']] & SPELL_ATTR0_PASSIVE):
+            row = list(row)
+            row[FIELDS['EquippedItemSubClassMask']] = DAGGER | FIST_WEAPON
+            spells.rows[key] = tuple(row)
+
+
 # Any mount anywhere (the server: src/mount_anywhere.cpp): a flying mount loses SPELL_ATTR4_ONLY_FLYING_AREAS, by
 # which the client refused it outside Outland and Northrend ("You can't use that here"); it is then a ground mount
 # there, the server not letting it fly.
@@ -2304,6 +2319,7 @@ def main():
     caster_forms(spells)
     point_blank(spells)
     lava_lash_any_weapon(spells)
+    dagger_or_fist(spells)
     mounts = clear_mount_flying_areas(spells)
     buffs = buff_durations(spells, source)
     overpower_reactive(spells)
