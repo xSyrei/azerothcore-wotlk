@@ -39,7 +39,7 @@
 //   untouched.
 // - Ember Footprints (94707), Flamewreath (94708) and Cinderstorm (94713), alongside anything.
 // The Firepit's cosmetics are its achievements' rewards (firepit_achievements.cpp).
-// Cosmetic armor sets, given by a GM: `.cosmetics progue <variant>` puts the Progenitor's Guise in that colour (8
+// Cosmetic armor sets, given by a GM: `.cosmetics progue <variant>` puts the Progenitor's Guise in that colour (9
 // pieces, titan_progenitor_set.sql; client-patch/progenitor_set.py) in the selected player's bags (or the GM's).
 namespace
 {
@@ -199,8 +199,8 @@ public:
     }
 
 private:
-    // The Progenitor's Guise: 911000 + colour x 10 + slot (8 pieces), colours in progenitor_set.py's COLOURS order.
-    static constexpr uint32 PROGENITOR_FIRST = 911000, PROGENITOR_PIECES = 8;
+    // The Progenitor's Guise: 911000 + colour x 10 + slot (9 pieces), colours in progenitor_set.py's COLOURS order.
+    static constexpr uint32 PROGENITOR_FIRST = 911000, PROGENITOR_PIECES = 9;
 
     struct Variant
     {

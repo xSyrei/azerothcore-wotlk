@@ -3,9 +3,13 @@
 six colours, from the user's wow.export exports in models/progenitor/.
 
 - Hood (per race and sex) and shoulders: item models (convert_item: wow.export's glTF on creature_gltf_to_m2's
-  writer, moved to the bone they hang from as gltf_to_wowexport.py --pivot does). The colour's texture is the
-  model's type 2 texture, named by the display; the hood's face glow and the shoulder's wisp and gold piece are
-  their own (additive glows).
+  writer, moved to the bone they hang from as gltf_to_wowexport.py --pivot does), one per colour, each naming its
+  colour's texture outright (type 0, as every other Emberforge item model: a type 2 texture named by the display
+  drew black in the client). The hood's face glow and the shoulders' wisps are additive and scroll (retail animates
+  them); the left shoulder takes a mirror of the right's wisp (the export has it on the right only).
+- Textures: retail's alpha is a specular mask, not a cut-out; the client's alpha test (about 88%) punched holes
+  through a third of the pieces. The opaque textures' alpha is made all or nothing (the UV islands kept).
+- Cloak: retail's cape texture on the HD character model's cape (its UVs retail's).
 - The set's skinned pieces (chest plates, pants' flaps, gauntlets, boot cuffs): retail's "collections" model, put
   into each HD character model as geosets (models/collection_armor.py), each colour its own.
 - Chest, legs, wrists, hands, waist and feet paint the body (item texture components, as retail's).
@@ -34,6 +38,8 @@ SET_NAME = "Progenitor's Guise"
 HEAD_DIR, SHOULDER_DIR = 'Item\\ObjectComponents\\Head', 'Item\\ObjectComponents\\Shoulder'
 COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
+CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
+WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
 HELM_VIS = (248, 306)                                   # HelmetGeosetVisData (male, female): hair hidden, as a hood
 RACES = {'bloodelf': 'Be', 'draenei': 'Dr', 'dwarf': 'Dw', 'gnome': 'Gn', 'human': 'Hu', 'nightelf': 'Ni',
          'orc': 'Or', 'scourge': 'Sc', 'tauren': 'Ta', 'troll': 'Tr'}
@@ -44,7 +50,8 @@ SAME_AS = {'voidelf': 'bloodelf'}   # (too full for them so far: dress_character
 SLOTS = [('head', 'Hood', 1, 'INV_Helmet_08'), ('shoulder', 'Mantle', 3, 'INV_Shoulder_23'),
          ('chest', 'Vest', 5, 'INV_Chest_Leather_03'), ('wrist', 'Bindings', 9, 'INV_Bracer_07'),
          ('hands', 'Grips', 10, 'INV_Gauntlets_21'), ('waist', 'Belt', 6, 'INV_Belt_03'),
-         ('legs', 'Legguards', 7, 'INV_Pants_Leather_09'), ('feet', 'Boots', 8, 'INV_Boots_05')]
+         ('legs', 'Legguards', 7, 'INV_Pants_Leather_09'), ('feet', 'Boots', 8, 'INV_Boots_05'),
+         ('back', 'Cloak', 16, 'INV_Misc_Cape_18')]
 # The body's textures: retail's file id of each colour's first (the belt's) and each piece's place after it. The red
 # has no belt of its own (its pieces start one id earlier): it wears the dark's.
 COMPONENT_FIRST = {'blue': 3865502, 'dark': 3865516, 'gold': 3865530, 'green': 3865544, 'orange': 3865558,
@@ -94,13 +101,13 @@ def displays(valid_vis=HELM_VIS):
         c = COLOURS.index(colour)
         for slot, _, _, icon in SLOTS:
             row = {5: icon}
+            cap = colour.capitalize()
             if slot == 'head':
-                row.update({1: f'{HELM_MODEL}.mdx', 3: f'{HELM_MODEL}_{colour.capitalize()}', 13: valid_vis[0],
-                            14: valid_vis[1]})
+                row.update({1: f'{HELM_MODEL}_{cap}.mdx', 13: valid_vis[0], 14: valid_vis[1]})
             elif slot == 'shoulder':
-                row.update({1: f'L{SHOULDER_MODEL}.mdx', 2: f'R{SHOULDER_MODEL}.mdx',
-                            3: f'{SHOULDER_MODEL}_{colour.capitalize()}',
-                            4: f'{SHOULDER_MODEL}_{colour.capitalize()}'})
+                row.update({1: f'L{SHOULDER_MODEL}_{cap}.mdx', 2: f'R{SHOULDER_MODEL}_{cap}.mdx'})
+            elif slot == 'back':
+                row.update({3: f'{CAPE_TEXTURE}_{cap}'})
             for region, _, _ in PIECES.get(slot, []):
                 row[TEXTURE_FIELD[region]] = component_name(colour, slot, region)
             if slot in GEOSET_FIELD:
@@ -109,27 +116,53 @@ def displays(valid_vis=HELM_VIS):
     return rows
 
 
-def convert_item(export_dir, name, folder, textures, out_dir, origin=None):
-    """A static item model (a hood, a shoulder) from wow.export's glTF. textures: per mesh (in the export's order),
-    ('colour' | a texture path, glow?). origin: the export's point that is the model's origin (M2 axes), else its
-    root bone's pivot. The model's files (name -> bytes)."""
+def mirrored_wisp(right_dir, left):
+    """The right shoulder's wisp (its last mesh) mirrored onto the left export (left/right is M2's y): appended to its
+    vertex pool, about the left's root pivot as it was about the right's."""
     import creature_gltf_to_m2 as c2m
-    export = c2m.Export(export_dir)
+    right = c2m.Export(right_dir)
+    _, idx = right.meshes[-1]
+    verts = np.unique(idx)
+    remap = {v: i + len(left.positions) for i, v in enumerate(verts)}
+    flip = np.array([1.0, -1.0, 1.0])
+    left.positions = np.concatenate([left.positions, (right.positions[verts] - root_pivot(right)) * flip
+                                     + root_pivot(left)])
+    left.normals = np.concatenate([left.normals, right.normals[verts] * flip])
+    for attr in ('uv0', 'uv1', 'bone_ids', 'weights'):
+        setattr(left, attr, np.concatenate([getattr(left, attr), getattr(right, attr)[verts]]))
+    tris = np.vectorize(remap.get)(idx).reshape(-1, 3)[:, ::-1].ravel()     # mirrored: the winding turned back
+    left.meshes.append((right.meshes[-1][0], tris.astype(np.int64)))
+
+
+def root_pivot(export):
+    """The point the item hangs from: the pivot of its root bone's parent node (the attachment), M2 axes."""
+    import creature_gltf_to_m2 as c2m
     nodes = export.gltf['nodes']
     joint = export.gltf['skins'][0]['joints'][0]
     parent = next((n for n in nodes if joint in n.get('children', [])), None)
-    pivot = c2m.to_m2(np.array((parent or {}).get('translation', [0.0, 0.0, 0.0]))) if origin is None else origin
+    return c2m.to_m2(np.array((parent or {}).get('translation', [0.0, 0.0, 0.0])))
+
+
+def convert_item(export_dir, name, folder, textures, out_dir, origin=None, extend=None):
+    """A static item model (a hood, a shoulder) from wow.export's glTF. textures: per mesh (in the export's order),
+    (texture path, glow?, scroll or None). origin: the export's point that is the model's origin (M2 axes), else its
+    root bone's pivot. extend(export): meshes added first. The model's files (name -> bytes)."""
+    import creature_gltf_to_m2 as c2m
+    export = c2m.Export(export_dir)
+    if extend:
+        extend(export)
+    pivot = root_pivot(export) if origin is None else origin
     export.positions = export.positions - pivot
     export.pivots = export.pivots - pivot
     export.animations = {(0, 0): (1000, {})}
-    paths = sorted({t for t, _ in textures})
-    meta = {'textures': [{'fileNameInternal': f't{i}', 'type': 2} if p == 'colour'
-                         else {'fileNameInternal': f't{i}', 'path': p} for i, p in enumerate(paths)],
+    paths = sorted({t for t, _, _ in textures})
+    meta = {'textures': [{'fileNameInternal': f't{i}', 'path': p} for i, p in enumerate(paths)],
             'materials': [{'flags': 0x4, 'blendingMode': 1}, {'flags': 0x1 | 0x4 | 0x10, 'blendingMode': 4}],
             'textureCombos': list(range(len(paths))),
             'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': paths.index(t), 'textureCount': 1,
-                                       'materialIndex': int(glow), 'priority': int(glow)}
-                                      for i, (t, glow) in enumerate(textures)]}}
+                                       'materialIndex': int(glow), 'priority': int(glow),
+                                       **({'scroll': scroll} if scroll else {})}
+                                      for i, (t, glow, scroll) in enumerate(textures)]}}
     lo, hi = export.positions.min(axis=0), export.positions.max(axis=0)
     meta['collisionBox'] = {'min': [float(v) for v in lo], 'max': [float(v) for v in hi]}
     meta['collisionSphereRadius'] = float(np.linalg.norm(hi - lo) / 2)
@@ -138,46 +171,53 @@ def convert_item(export_dir, name, folder, textures, out_dir, origin=None):
     return {f: (Path(out_dir) / f).read_bytes() for f in files}
 
 
-def encode(png, size=None):
+def encode(png, size=None, opaque=False):
+    """opaque: alpha all or nothing (retail's is a specular mask: kept only as the UV islands' outline)."""
     with Image.open(png) as image:
         image = image.convert('RGBA')
         if size and image.size != size:
             image = image.resize(size, Image.LANCZOS)
+        if opaque:
+            alpha = np.array(image.getchannel('A'))
+            image.putalpha(Image.fromarray(np.where(alpha >= 32, 255, 0).astype(np.uint8)))
         return blp.encode(image)
 
 
 def client_files(tmp):
     """(client path, bytes) of the set's models and textures (patch-6's models)."""
+    import json
     tmp = Path(tmp)
     out = []
-    head_textures = None
-    for race, prefix in RACES.items():
-        for sex in ('male', 'female'):
-            source = SOURCE / 'helm' / f'{race}_{sex}'
-            name = f'{HELM_MODEL}_{prefix}{sex[0].upper()}'
-            # Geoset0-1 the hood, Geoset2 its feelers (the colour's texture too), Helm2 the face's glow.
-            meshes = len([n for n in __import__('json').loads(next(source.glob('*.gltf')).read_text())['nodes']
-                          if 'mesh' in n])
-            head_textures = [('colour', False)] * (meshes - 1) + [(f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp', True)]
-            for f, data in convert_item(source, name, HEAD_DIR, head_textures, tmp / name,
-                                        helm_origin(race, sex)).items():
-                out.append((f'{HEAD_DIR}\\{f}', data))
+    glow = f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp'
     piece = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Piece.blp'
     wisp = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Wisp.blp'
-    for side, folder in (('L', 'left'), ('R', 'right')):
-        name = f'{side}{SHOULDER_MODEL}'
-        textures = [(piece, False), ('colour', False), (wisp, True)][:3 if side == 'R' else 2]
-        for f, data in convert_item(SOURCE / 'shoulder' / folder, name, SHOULDER_DIR, textures, tmp / name).items():
-            out.append((f'{SHOULDER_DIR}\\{f}', data))
-    out.append((f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp', encode(SOURCE / 'textures' / 'hood_glow.png')))
-    out.append((piece, encode(SOURCE / 'textures' / 'shoulder_piece.png')))
-    out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
     for colour in COLOURS:
         cap = colour.capitalize()
-        out.append((f'{HEAD_DIR}\\{HELM_MODEL}_{cap}.blp', encode(SOURCE / 'textures' / f'hood_{colour}.png')))
-        out.append((f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp',
-                    encode(SOURCE / 'textures' / f'shoulder_{colour}.png')))
-        out.append((collections_texture(colour), encode(SOURCE / 'textures' / f'collections_{colour}.png')))
+        hood = f'{HEAD_DIR}\\{HELM_MODEL}_{cap}.blp'
+        for race, prefix in RACES.items():
+            for sex in ('male', 'female'):
+                source = SOURCE / 'helm' / f'{race}_{sex}'
+                name = f'{HELM_MODEL}_{cap}_{prefix}{sex[0].upper()}'
+                # Geoset0-1 the hood, Geoset2 its feelers (the colour's texture too), Helm2 the face's glow.
+                meshes = len([n for n in json.loads(next(source.glob('*.gltf')).read_text())['nodes']
+                              if 'mesh' in n])
+                textures = [(hood, False, None)] * (meshes - 1) + [(glow, True, GLOW_SCROLL)]
+                for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name,
+                                            helm_origin(race, sex)).items():
+                    out.append((f'{HEAD_DIR}\\{f}', data))
+        mantle = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp'
+        textures = [(piece, False, None), (mantle, False, None), (wisp, True, WISP_SCROLL)]
+        for side, folder in (('L', 'left'), ('R', 'right')):
+            name = f'{side}{SHOULDER_MODEL}_{cap}'
+            extend = (lambda export: mirrored_wisp(SOURCE / 'shoulder' / 'right', export)) if side == 'L' else None
+            for f, data in convert_item(SOURCE / 'shoulder' / folder, name, SHOULDER_DIR, textures, tmp / name,
+                                        extend=extend).items():
+                out.append((f'{SHOULDER_DIR}\\{f}', data))
+        out.append((hood, encode(SOURCE / 'textures' / f'hood_{colour}.png', opaque=True)))
+        out.append((mantle, encode(SOURCE / 'textures' / f'shoulder_{colour}.png', opaque=True)))
+        out.append((f'{CAPE_DIR}\\{CAPE_TEXTURE}_{cap}.blp', encode(SOURCE / 'textures' / f'cape_{colour}.png')))
+        out.append((collections_texture(colour),
+                    encode(SOURCE / 'textures' / f'collections_{colour}.png', opaque=True)))
         for slot, pieces in PIECES.items():
             for region, offset, gendered in pieces:
                 name = component_name(colour, slot, region)
@@ -189,6 +229,9 @@ def client_files(tmp):
                         out.append((f'{folder}\\{name}_{sex.upper()}.blp', encode(png)))
                 else:
                     out.append((f'{folder}\\{name}_U.blp', encode(component_source(colour, offset))))
+    out.append((glow, encode(SOURCE / 'textures' / 'hood_glow.png')))
+    out.append((piece, encode(SOURCE / 'textures' / 'shoulder_piece.png', opaque=True)))
+    out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
     return out
 
 

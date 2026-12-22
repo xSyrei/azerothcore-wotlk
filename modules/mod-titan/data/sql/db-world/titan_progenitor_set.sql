@@ -1,6 +1,6 @@
 -- The Progenitor's Guise: retail's Sepulcher rogue armor as a cosmetic set in six colours (client-patch/progenitor_set.py,
--- which makes its models, textures and Item.dbc / ItemDisplayInfo.dbc / ItemSet.dbc rows; written from it). Eight
--- leather pieces a colour (911000 + colour x 10 + slot: head, shoulders, chest, wrists, hands, waist, legs, feet), no
+-- which makes its models, textures and Item.dbc / ItemDisplayInfo.dbc / ItemSet.dbc rows; written from it). Nine
+-- pieces a colour (911000 + colour x 10 + slot: head, shoulders, chest, wrists, hands, waist, legs, feet, cloak), no
 -- stats, Bind on Pickup; given out with `.cosmetics progue <difficulty>` (src/cosmetics.cpp).
 DELETE FROM `item_template` WHERE `entry` BETWEEN 911000 AND 911059;
 INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclass`, `name`, `displayid`, `Quality`,
@@ -14,6 +14,7 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (911005, 4, 2, -1, 'Progenitor''s Belt (Normal)', 90305, 4, 0, 1, 0, 0, 6, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 960, 0),
 (911006, 4, 2, -1, 'Progenitor''s Legguards (Normal)', 90306, 4, 0, 1, 0, 0, 7, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 960, 0),
 (911007, 4, 2, -1, 'Progenitor''s Boots (Normal)', 90307, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 960, 0),
+(911008, 4, 1, -1, 'Progenitor''s Cloak (Normal)', 90308, 4, 0, 1, 0, 0, 16, -1, -1, 1, 1, 1, 'Cosmetic.', 7, 960, 0),
 (911010, 4, 2, -1, 'Progenitor''s Hood (PvP)', 90310, 4, 0, 1, 0, 0, 1, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 961, 0),
 (911011, 4, 2, -1, 'Progenitor''s Mantle (PvP)', 90311, 4, 0, 1, 0, 0, 3, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 961, 0),
 (911012, 4, 2, -1, 'Progenitor''s Vest (PvP)', 90312, 4, 0, 1, 0, 0, 5, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 961, 0),
@@ -22,6 +23,7 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (911015, 4, 2, -1, 'Progenitor''s Belt (PvP)', 90315, 4, 0, 1, 0, 0, 6, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 961, 0),
 (911016, 4, 2, -1, 'Progenitor''s Legguards (PvP)', 90316, 4, 0, 1, 0, 0, 7, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 961, 0),
 (911017, 4, 2, -1, 'Progenitor''s Boots (PvP)', 90317, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 961, 0),
+(911018, 4, 1, -1, 'Progenitor''s Cloak (PvP)', 90318, 4, 0, 1, 0, 0, 16, -1, -1, 1, 1, 1, 'Cosmetic.', 7, 961, 0),
 (911020, 4, 2, -1, 'Progenitor''s Hood (Elite)', 90320, 4, 0, 1, 0, 0, 1, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 962, 0),
 (911021, 4, 2, -1, 'Progenitor''s Mantle (Elite)', 90321, 4, 0, 1, 0, 0, 3, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 962, 0),
 (911022, 4, 2, -1, 'Progenitor''s Vest (Elite)', 90322, 4, 0, 1, 0, 0, 5, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 962, 0),
@@ -30,6 +32,7 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (911025, 4, 2, -1, 'Progenitor''s Belt (Elite)', 90325, 4, 0, 1, 0, 0, 6, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 962, 0),
 (911026, 4, 2, -1, 'Progenitor''s Legguards (Elite)', 90326, 4, 0, 1, 0, 0, 7, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 962, 0),
 (911027, 4, 2, -1, 'Progenitor''s Boots (Elite)', 90327, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 962, 0),
+(911028, 4, 1, -1, 'Progenitor''s Cloak (Elite)', 90328, 4, 0, 1, 0, 0, 16, -1, -1, 1, 1, 1, 'Cosmetic.', 7, 962, 0),
 (911030, 4, 2, -1, 'Progenitor''s Hood (Raid Finder)', 90330, 4, 0, 1, 0, 0, 1, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 963, 0),
 (911031, 4, 2, -1, 'Progenitor''s Mantle (Raid Finder)', 90331, 4, 0, 1, 0, 0, 3, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 963, 0),
 (911032, 4, 2, -1, 'Progenitor''s Vest (Raid Finder)', 90332, 4, 0, 1, 0, 0, 5, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 963, 0),
@@ -38,6 +41,7 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (911035, 4, 2, -1, 'Progenitor''s Belt (Raid Finder)', 90335, 4, 0, 1, 0, 0, 6, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 963, 0),
 (911036, 4, 2, -1, 'Progenitor''s Legguards (Raid Finder)', 90336, 4, 0, 1, 0, 0, 7, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 963, 0),
 (911037, 4, 2, -1, 'Progenitor''s Boots (Raid Finder)', 90337, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 963, 0),
+(911038, 4, 1, -1, 'Progenitor''s Cloak (Raid Finder)', 90338, 4, 0, 1, 0, 0, 16, -1, -1, 1, 1, 1, 'Cosmetic.', 7, 963, 0),
 (911040, 4, 2, -1, 'Progenitor''s Hood (Mythic)', 90340, 4, 0, 1, 0, 0, 1, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 964, 0),
 (911041, 4, 2, -1, 'Progenitor''s Mantle (Mythic)', 90341, 4, 0, 1, 0, 0, 3, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 964, 0),
 (911042, 4, 2, -1, 'Progenitor''s Vest (Mythic)', 90342, 4, 0, 1, 0, 0, 5, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 964, 0),
@@ -46,6 +50,7 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (911045, 4, 2, -1, 'Progenitor''s Belt (Mythic)', 90345, 4, 0, 1, 0, 0, 6, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 964, 0),
 (911046, 4, 2, -1, 'Progenitor''s Legguards (Mythic)', 90346, 4, 0, 1, 0, 0, 7, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 964, 0),
 (911047, 4, 2, -1, 'Progenitor''s Boots (Mythic)', 90347, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 964, 0),
+(911048, 4, 1, -1, 'Progenitor''s Cloak (Mythic)', 90348, 4, 0, 1, 0, 0, 16, -1, -1, 1, 1, 1, 'Cosmetic.', 7, 964, 0),
 (911050, 4, 2, -1, 'Progenitor''s Hood (Heroic)', 90350, 4, 0, 1, 0, 0, 1, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
 (911051, 4, 2, -1, 'Progenitor''s Mantle (Heroic)', 90351, 4, 0, 1, 0, 0, 3, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
 (911052, 4, 2, -1, 'Progenitor''s Vest (Heroic)', 90352, 4, 0, 1, 0, 0, 5, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
@@ -53,14 +58,15 @@ INSERT INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverrideSubclas
 (911054, 4, 2, -1, 'Progenitor''s Grips (Heroic)', 90354, 4, 0, 1, 0, 0, 10, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
 (911055, 4, 2, -1, 'Progenitor''s Belt (Heroic)', 90355, 4, 0, 1, 0, 0, 6, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
 (911056, 4, 2, -1, 'Progenitor''s Legguards (Heroic)', 90356, 4, 0, 1, 0, 0, 7, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
-(911057, 4, 2, -1, 'Progenitor''s Boots (Heroic)', 90357, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0);
+(911057, 4, 2, -1, 'Progenitor''s Boots (Heroic)', 90357, 4, 0, 1, 0, 0, 8, -1, -1, 1, 1, 1, 'Cosmetic.', 8, 965, 0),
+(911058, 4, 1, -1, 'Progenitor''s Cloak (Heroic)', 90358, 4, 0, 1, 0, 0, 16, -1, -1, 1, 1, 1, 'Cosmetic.', 7, 965, 0);
 
 DELETE FROM `itemset_dbc` WHERE `ID` BETWEEN 960 AND 965;
 INSERT INTO `itemset_dbc` (`ID`, `Name_Lang_enUS`, `Name_Lang_Mask`, `ItemID_1`, `ItemID_2`, `ItemID_3`,
-    `ItemID_4`, `ItemID_5`, `ItemID_6`, `ItemID_7`, `ItemID_8`) VALUES
-(960, 'Progenitor''s Guise (Normal)', 16712190, 911000, 911001, 911002, 911003, 911004, 911005, 911006, 911007),
-(961, 'Progenitor''s Guise (PvP)', 16712190, 911010, 911011, 911012, 911013, 911014, 911015, 911016, 911017),
-(962, 'Progenitor''s Guise (Elite)', 16712190, 911020, 911021, 911022, 911023, 911024, 911025, 911026, 911027),
-(963, 'Progenitor''s Guise (Raid Finder)', 16712190, 911030, 911031, 911032, 911033, 911034, 911035, 911036, 911037),
-(964, 'Progenitor''s Guise (Mythic)', 16712190, 911040, 911041, 911042, 911043, 911044, 911045, 911046, 911047),
-(965, 'Progenitor''s Guise (Heroic)', 16712190, 911050, 911051, 911052, 911053, 911054, 911055, 911056, 911057);
+    `ItemID_4`, `ItemID_5`, `ItemID_6`, `ItemID_7`, `ItemID_8`, `ItemID_9`) VALUES
+(960, 'Progenitor''s Guise (Normal)', 16712190, 911000, 911001, 911002, 911003, 911004, 911005, 911006, 911007, 911008),
+(961, 'Progenitor''s Guise (PvP)', 16712190, 911010, 911011, 911012, 911013, 911014, 911015, 911016, 911017, 911018),
+(962, 'Progenitor''s Guise (Elite)', 16712190, 911020, 911021, 911022, 911023, 911024, 911025, 911026, 911027, 911028),
+(963, 'Progenitor''s Guise (Raid Finder)', 16712190, 911030, 911031, 911032, 911033, 911034, 911035, 911036, 911037, 911038),
+(964, 'Progenitor''s Guise (Mythic)', 16712190, 911040, 911041, 911042, 911043, 911044, 911045, 911046, 911047, 911048),
+(965, 'Progenitor''s Guise (Heroic)', 16712190, 911050, 911051, 911052, 911053, 911054, 911055, 911056, 911057, 911058);

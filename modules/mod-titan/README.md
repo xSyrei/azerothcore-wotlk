@@ -2612,14 +2612,17 @@ slow, stately beat. For now only the GM item teaches them; they fold the other w
 
 ### The Progenitor's Guise
 Retail's Sepulcher of the First Ones rogue armor (leather, `raidrogueprogenitor_d_01`) as a cosmetic set, in its
-six colours: eight pieces each (911000 + colour x 10 + slot: hood, mantle, vest, bindings, grips, belt, legguards,
-boots; no stats, Bind on Pickup; item sets 960-965), `data/sql/db-world/titan_progenitor_set.sql`. Given by a GM:
+six colours: nine pieces each (911000 + colour x 10 + slot: hood, mantle, vest, bindings, grips, belt, legguards,
+boots, cloak; no stats, Bind on Pickup; item sets 960-965), `data/sql/db-world/titan_progenitor_set.sql`. Given by a GM:
 `.cosmetics progue <variant>` (`src/cosmetics.cpp`, to the selected player or the GM): RF green, N blue, H red, M
 orange (white and gold), PvP dark, Elite gold; the colour's name works too. There is no Gladiator colour (retail
 made six). The client's side is `client-patch/progenitor_set.py`, from the user's wow.export exports in
 `client-patch/models/progenitor/`:
-- The hood (one per race and sex) and the mantle (left and right) are item models (`convert_item`); the colour is
-  the model's texture, the hood's face glow and the mantle's wisp their own. Retail centres a hood on the head, the
+- The hood (one per race and sex) and the mantle (left and right) are item models (`convert_item`), one per colour
+  naming its texture outright (a type 2 texture, named by the display, drew black); the hood's face glow and the
+  mantle's wisps are additive and scroll (`GLOW_SCROLL`, `WISP_SCROLL`), and the left mantle wears a mirror of the
+  right's wisp (`mirrored_wisp`: retail's export has it on the right only). Retail's alpha is a specular mask: the
+  opaque textures' alpha is made all or nothing, or the client's alpha test cut holes through them. Retail centres a hood on the head, the
   HD models' helm point is the head joint, so each hood is moved by its race's head (`helm_origin`). Hair hidden
   (HelmetGeosetVisData 248 / 306, as retail's raid hoods).
 - The skinned plates, flaps, gauntlets and boot cuffs are retail's "collections" model put into each HD character
@@ -2627,7 +2630,8 @@ made six). The client's side is `client-patch/progenitor_set.py`, from the user'
   pants 1161+c, gloves 461+c, boots 561+c, each colour's texture its own. The Void Elf's skin is too full for them
   (a skin section starts at a 16 bit index); it wears the rest.
 - The vest, bindings, grips, belt, legguards and boots paint the body with retail's texture components (the red
-  wears the dark's belt: retail has none). The belt's buckle model and the cape are not in.
+  wears the dark's belt: retail has none). The cloak is retail's cape texture on the HD models' cape. The belt's
+  buckle model is not in.
 
 ### The Firepit's cosmetics
 Rewards of Firepit achievements (`REWARDS`, `src/firepit_achievements.cpp`), toggles in the General tab as the wings

@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **Progenitor's Guise:** the hood and mantle no longer render black, the pieces' textures no longer have holes,
+  both shoulders carry the glowing wisp and it moves, and the set has its cloak (nine pieces now).
+
 - **Tanks take more damage:** stacking "less damage taken" effects now has diminishing returns. The first 20%
   counts in full, anything past that counts at half (40% stacked becomes 30%). Armor now reduces physical damage
   by at most 65% instead of 75%. A well-geared tank should now actually need their healer.

@@ -157,9 +157,11 @@ def main():
     # but layout 0 at start-up) that all look alike.
     for first, count, *look in firepit['blocks']:
         scaled += [(first + i, *look) for i in range(count)]
-    # The Progenitor's Guise (progenitor_set.py): leather (material 8), each piece its colour's display.
-    progenitor = [(progenitor_set.item_id(colour, slot), 4, 2, -1, 8, progenitor_set.display_id(colour, slot),
-                   inventory, 0) for colour in progenitor_set.COLOURS for slot, _, inventory, _ in progenitor_set.SLOTS]
+    # The Progenitor's Guise (progenitor_set.py): leather (material 8; the cloak cloth, 7), each piece its colour's
+    # display.
+    progenitor = [(progenitor_set.item_id(colour, slot), 4, 1 if slot == 'back' else 2, -1, 7 if slot == 'back' else 8,
+                   progenitor_set.display_id(colour, slot), inventory, 0)
+                  for colour in progenitor_set.COLOURS for slot, _, inventory, _ in progenitor_set.SLOTS]
     scaled += progenitor
     items = Dbc(source / 'Item.dbc', ITEM_FIELDS)
     for row in ITEMS + scaled:
