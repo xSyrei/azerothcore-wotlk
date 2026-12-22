@@ -595,6 +595,20 @@ namespace
     }
 }
 
+// Blizzard's badges and emblems in a dungeon boss's loot (the Burning Crusade heroics' Badges of Justice, Wrath's
+// Emblems of Heroism, Valor, Conquest, Triumph and Frost): taken out. A heroic boss's Emblems of Heroism come from
+// heroic_upgrades.cpp alone (titan_heroic_emblems: so many a boss, more for the last), not its loot on top.
+static bool StockCurrency(uint32 itemId)
+{
+    switch (itemId)
+    {
+        case 29434: case 40752: case 40753: case 45624: case 47241: case 49426:
+            return true;
+        default:
+            return false;
+    }
+}
+
 class titan_dungeon_loot : public MiscScript
 {
 public:
@@ -619,7 +633,7 @@ public:
         for (std::size_t i = 0; i < loot->items.size();)
         {
             own = own || DungeonIndex().count(loot->items[i].itemid);
-            if (Convert(loot->items[i], level, false, heroicBoss))
+            if (!StockCurrency(loot->items[i].itemid) && Convert(loot->items[i], level, false, heroicBoss))
             {
                 ++i;
                 continue;
