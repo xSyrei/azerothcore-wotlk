@@ -1551,8 +1551,8 @@ namespace
 
     // The Rising Tide's tuning (tools/sim/runes/rising_tide.py). Healing Stream Totem becomes the Tidewell Totem
     // (20 sec cooldown): it stands 15 sec and heals as the Hero's Healing Stream Totem does (their rank's). 50% of
-    // every heal the Hero casts on an ally within 30 yards of it is stored as Tide, overhealing too (Healing Wave
-    // 100%), up to 1200% of their spell power. When it fades or is planted again, or Totemic Recall takes it back,
+    // every heal the Hero casts on an ally within 30 yards of it is stored as Tide, overhealing too but a heal over
+    // time's ticks' (Healing Wave 100%), up to 1200% of their spell power. When it fades or is planted again, or Totemic Recall takes it back,
     // the Tidal Surge splits the Tide among the 6 most injured allies within 30 yards of it, the most injured healed
     // most (shares 6:5:4:3:2:1). A surge from a Tide at least 75% full: every ally it heals regains 2% of their
     // mana. The shares are the code's: rune power triples the surge, the card's numbers three times these (as the
@@ -6988,7 +6988,11 @@ namespace
         }
         float room = float(ally->GetMaxHealth() - ally->GetHealth());
         float healed = std::min(float(heal), room), over = float(heal) - healed;
-        float overShare = HasTideMarker(player, MOD_TIDE_OVERFLOW) ? std::max(share, OVERFLOW_TIDE_SHARE) : share;
+        // A heal over time's tick stores only what it heals (its overhealing nothing, but with Overflow): a stack of
+        // them ticking on full-health allies filled the Tide on its own, and the surge landed as one huge heal.
+        bool tick = spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) && !spellInfo->HasEffect(SPELL_EFFECT_HEAL);
+        float overShare = HasTideMarker(player, MOD_TIDE_OVERFLOW) ? std::max(share, OVERFLOW_TIDE_SHARE)
+            : tick ? 0.0f : share;
         float more = healed * share + over * overShare;
         if (HasTideMarker(player, MOD_TIDE_SPRING_TIDE) && state.TidewellUntil <= Now() + SPRING_TIDE_MS)
             more *= SPRING_TIDE_MORE;
@@ -10372,6 +10376,11 @@ namespace
             tick *= DEEP_ROOTS;
         int32 points = std::max<int32>(1, int32(tick));
         Lasting(player, ally, spellId, GroveLasts(player), &points);
+        // Its tick exactly that share: the core runs the Hero's healing bonuses over a heal over time as it lands
+        // (SPELL_ATTR3_IGNORE_CASTER_MODIFIERS is not read there), and their Rejuvenation's amount has them already.
+        if (Aura* extra = ally->GetAura(spellId, player->GetGUID()))
+            if (AuraEffect* effect = extra->GetEffect(EFFECT_0); effect && effect->GetAmount() != points)
+                effect->ChangeAmount(points);
         if (HasGroveMarker(player, MOD_GROVE_SEED_DRIFT))
             StateOf(player).GroveSeeds[{ ally->GetGUID(), spellId }] = { Now() + uint32(GroveLasts(player)), drifted };
     }
@@ -10464,21 +10473,17 @@ namespace
 
     // The Hero's own Rejuvenation landed on the target (before: the stacks it had then; full: it was at 90% health
     // or more then, Far Seeking 80%). On their Rejuvenation it grows a stack; that high or on a full stack it seeks
-    // the most injured ally instead (taken back off the target if it had none; Far Seeking: 20% more). Verdant Surge
-    // armed: one stack more.
+    // the most injured ally instead (Far Seeking: 20% more). A first Rejuvenation stays where it was cast, however
+    // healthy the ally: only the extra stacks seek, so the Hero can still lay it on whoever they choose. Verdant
+    // Surge armed: one stack more.
     void GroveRejuvenation(Player* player, Unit* target, uint8 before, bool full)
     {
         uint8 most = GroveMost(player);
         Unit* grows = target;
-        if (full || before >= most)
+        if (before && (full || before >= most))
             if (Unit* seeker = GroveSeek(player, target))
             {
-                if (!before)
-                {
-                    if (Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
-                        own->Remove();
-                }
-                else if (before >= most)
+                if (before >= most)
                     GrowStack(player, target);              // a full stack there: renewed all the same
                 grows = seeker;
             }

@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: Evergrove and Rising Tide fixes
+
+- **Evergrove:** a first Rejuvenation now always stays on the ally you cast it on, however healthy they are; only the
+  extra stacks seek out the injured.
+- **Evergrove:** the Second, Third and Fourth Rejuvenations no longer count your healing bonuses twice.
+- **Rising Tide:** heals over time store only what they actually heal as Tide (overhealing from their ticks no longer
+  fills it; Overflow still counts it).
+
 ## 2026-12-22: The Progenitor's Guise
 
 - A new cosmetic armor set, the Progenitor's Guise: a hood, mantle and leather armor with glowing gold plates, in six

@@ -330,14 +330,14 @@ EmberforgeRunesCatalog = {
       builtFrom = "Your heals on allies near your Tidewell Totem",
       spentWith = "The Tidal Surge as the totem fades",
       resource = "The Tide, up to 3600% of your spell power",
-      core = "Healing Stream Totem becomes the Tidewell Totem (20 sec cooldown). It stands for 15 sec and heals " ..
-          "as your Healing Stream Totem does. 150% of every heal you cast on an ally within 30 yards of it is " ..
-          "stored as Tide, overhealing too: Healing Wave stores 300%. Each Chain Heal jump near it counts as its " ..
-          "own heal. The Tide holds up to 3600% of your spell power, and the number on your Tidewell buff shows " ..
-          "how full it is, in percent. When the totem fades, or you plant a new one, the Tidal Surge splits the " ..
-          "Tide among the 6 most injured allies within 30 yards of it, the most injured getting the most. Totemic " ..
-          "Recall takes it back and releases the surge at once, at full strength. A surge from a Tide at least 75% " ..
-          "full also restores 2% of their mana to every ally it heals.",
+      core = "Healing Stream Totem becomes the Tidewell Totem (20 sec cooldown). It stands for 15 sec and heals as " ..
+          "your Healing Stream Totem does. 150% of every heal you cast on an ally within 30 yards of it is stored " ..
+          "as Tide, overhealing too (but not your heals over time's): Healing Wave stores 300%. Each Chain Heal " ..
+          "jump near it counts as its own heal. The Tide holds up to 3600% of your spell power, and the number on " ..
+          "your Tidewell buff shows how full it is, in percent. When the totem fades, or you plant a new one, the " ..
+          "Tidal Surge splits the Tide among the 6 most injured allies within 30 yards of it, the most injured " ..
+          "getting the most. Totemic Recall takes it back and releases the surge at once, at full strength. A surge " ..
+          "from a Tide at least 75% full also restores 2% of their mana to every ally it heals.",
       loop = "Plant the Tidewell where the group stands, heal through it, then let the surge land as damage peaks.",
       mods = {
         { name = "Deep Well",
@@ -2564,12 +2564,13 @@ EmberforgeRunesCatalog = {
       resource = "Up to 3 Rejuvenations on each ally",
       core = "Rejuvenation stacks up to 3 times on one ally. Cast on an ally who has your Rejuvenation, it adds a " ..
           "Second, then a Third Rejuvenation: each extra one heals every 3 sec for half again as much as your " ..
-          "Rejuvenation does, for 15 sec. Cast on an ally with all 3 (a full stack), it renews them all. It seeks " ..
-          "the injured: cast on an ally at 90% health or more, the new stack goes instead to the most injured ally " ..
-          "within 30 yards of them who has fewer than 3; cast on a full stack, it renews that stack and also adds a " ..
-          "stack to that ally. Swiftmend heals 20% more for each extra Rejuvenation on its target, and the extra " ..
-          "ones stay (your own Rejuvenation is used up as usual). Swiftmend also sends a stack seeking: it adds " ..
-          "one to the most injured ally within 15 yards of its target who has your Rejuvenation and fewer than 3.",
+          "Rejuvenation does, for 15 sec. Cast on an ally with all 3 (a full stack), it renews them all. A first " ..
+          "Rejuvenation always stays on the ally you cast it on; the extra stacks seek the injured: cast on an ally " ..
+          "at 90% health or more, the new stack goes instead to the most injured ally within 30 yards of them who " ..
+          "has fewer than 3; cast on a full stack, it renews that stack and also adds a stack to that ally. " ..
+          "Swiftmend heals 20% more for each extra Rejuvenation on its target, and the extra ones stay (your own " ..
+          "Rejuvenation is used up as usual). Swiftmend also sends a stack seeking: it adds one to the most injured " ..
+          "ally within 15 yards of its target who has your Rejuvenation and fewer than 3.",
       loop = "Stack Rejuvenation on whoever takes the hits, let it seek the injured, Swiftmend a full stack.",
       mods = {
         { name = "Deep Roots",
