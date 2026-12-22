@@ -4,6 +4,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **New rune: the Rune of the Veilblade** (Rogue, melee). Blade Flurry becomes Secret Technique: for 30 seconds
+  your combo point generators give 5 combo points and your finishers strike up to 5 more enemies in front of you.
+  Vanish becomes Shadow Stalker: for 15 seconds you deal 15% more damage and can use Ambush, Garrote and
+  Premeditation without Stealth, from any side. Every combo point you spend brings both back 1 second sooner. Its
+  fifteen options include Crimson Tempest, a stacking bleed finisher that also gives attack speed, in Slice and
+  Dice's place.
+
 - **Deep Wounds:** its bleed now comes only from single-target critical hits. Area abilities (Fel Storm, Steel
   Cyclone, Blade Dance, Immolation Aura and the like) put a bleed on every target they crit, and it was a third of
   such builds' damage on packs.
