@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **The Arcatraz:** the Arcatraz Defenders at the entrance now hurt the Protean Horrors as they should (fights between
+  a dungeon's own creatures no longer ignore its scaling), and the Protean Horrors and Spawn hit half as hard.
+
 - **Healing:** healer abilities and healer runes' heals are 30% weaker. Self-healing from tank and damage abilities,
   potions and shields are unchanged.
 

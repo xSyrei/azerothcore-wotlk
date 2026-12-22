@@ -448,6 +448,30 @@ namespace
         return 0.0f;
     }
 
+    // Damage between two dungeon creatures (the Arcatraz' Defenders and the Protean Horrors they hold back, an
+    // escort's guards and their ambushers), as the fight was made: by its target's health now over what it was made
+    // with (both carry the dungeon's health factors, damage between them none: the Defenders' blows barely
+    // scratched the Horrors, which piled up), a blow first back to its attacker's original level's. 0: not such a
+    // fight.
+    float CreatureFightScale(Unit* target, Unit* attacker, bool melee)
+    {
+        Creature* hit = EnemyOf(target);
+        Creature* enemy = EnemyOf(attacker);
+        if (!hit || !enemy || hit == enemy || !IsScaled(hit->GetMap()) || !IsDungeonCreature(hit)
+            || !IsDungeonCreature(enemy))
+            return 0.0f;
+        float scale = HealthNowOverMade(hit);
+        if (melee)
+        {
+            CreatureTemplate const* info = enemy->GetCreatureTemplate();
+            Original original = OriginalOf(enemy);
+            float made = Damage(original.level, info->unit_class, original.expansion);
+            float now = Damage(enemy->GetLevel(), info->unit_class, info->expansion);
+            scale *= now > 0.0f && made > 0.0f ? made / now : 1.0f;
+        }
+        return scale;
+    }
+
     // The level the dungeon was made for: its Dungeon Finder target level (this difficulty's, else any), 0 if none.
     uint8 DungeonLevel(Map* map)
     {
@@ -829,6 +853,11 @@ public:
             Scale(damage, vehicle);
             return;
         }
+        if (float fight = CreatureFightScale(target, attacker, true); fight > 0.0f)
+        {
+            Scale(damage, fight);
+            return;
+        }
         Scale(damage, DamageScale(target, attacker) * ModifierCap(attacker) * BossRoleScale(target, attacker));
     }
 
@@ -837,6 +866,11 @@ public:
         if (float vehicle = VehicleScale(target, attacker, false); vehicle > 0.0f)
         {
             Scale(damage, vehicle);
+            return;
+        }
+        if (float fight = CreatureFightScale(target, attacker, false); fight > 0.0f)
+        {
+            Scale(damage, fight);
             return;
         }
         Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
@@ -854,6 +888,11 @@ public:
         if (float vehicle = VehicleScale(target, attacker, false); vehicle > 0.0f)
         {
             Scale(damage, vehicle);
+            return;
+        }
+        if (float fight = CreatureFightScale(target, attacker, false); fight > 0.0f)
+        {
+            Scale(damage, fight);
             return;
         }
         Scale(damage, DamageScale(target, attacker) * SpellScale(attacker, spellInfo, false)
