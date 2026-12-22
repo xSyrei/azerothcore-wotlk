@@ -254,9 +254,9 @@ def client_files(tmp):
                             else (glow, 1, GLOW_SCROLL) if 'raidpriest' in material
                             else (hood, 0, None) for material, _ in export.meshes]
                 textures.append((orb, 1, None))
-                lining = max(export.positions[np.unique(index)][:, 2].max()
-                             for material, index in export.meshes if material.endswith('_gold'))
-                origin, scale = helm_origin(race, sex, lining)
+                roof = max(export.positions[np.unique(index)][:, 2].max()
+                           for material, index in export.meshes if material.endswith('_gold'))
+                origin, scale = helm_origin(race, sex, roof)
                 for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name, origin,
                                             extend=face_glow, scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
