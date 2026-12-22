@@ -1308,6 +1308,29 @@ class spell_titan_focused_rage : public AuraScript
     std::vector<SpellModifier*> _mods;
 };
 
+// A dagger ability (Backstab, Ambush, Mutilate...: a spell that asks for a dagger and nothing else) wants the dagger in
+// the main hand. The core takes one in any weapon slot (Player::HasItemFitToSpellRequirements), so a Hero with a
+// sword in the main hand and a dagger in the off hand could Backstab. The client's text says so: "Requires Dagger in
+// Main Hand" (patch_items.py, item_subclasses), and the failure is its "Must have a Dagger in Main Hand equipped".
+class titan_main_hand_daggers : public AllSpellScript
+{
+public:
+    titan_main_hand_daggers() : AllSpellScript("titan_main_hand_daggers", { ALLSPELLHOOK_ON_SPELL_CHECK_CAST }) { }
+
+    void OnSpellCheckCast(Spell* spell, bool /*strict*/, SpellCastResult& res) override
+    {
+        SpellInfo const* spellInfo = spell->GetSpellInfo();
+        Player* player = spell->GetCaster() ? spell->GetCaster()->ToPlayer() : nullptr;
+        if (res != SPELL_CAST_OK || !player || spell->IsTriggered()
+            || spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON
+            || spellInfo->EquippedItemSubClassMask != (1 << ITEM_SUBCLASS_WEAPON_DAGGER))
+            return;
+        Item* weapon = player->GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        if (!weapon || !weapon->IsFitToSpellRequirements(spellInfo))
+            res = SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+    }
+};
+
 void AddSC_hero_resources()
 {
     RegisterSpellScript(spell_titan_fel_armor_healing);
@@ -1321,6 +1344,7 @@ void AddSC_hero_resources()
     new titan_dk_low_level();
     new titan_hero_damage_tuning();
     new titan_hero_low_level_buffs();
+    new titan_main_hand_daggers();
     new titan_hero_low_level_spells();
     new titan_hero_racials();
 }

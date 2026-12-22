@@ -2,6 +2,13 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: Item Upgrade window and dagger abilities
+
+- **Item Upgrade:** the Upgrade button works again (it did nothing: its confirmation never opened). The rank list
+  now reads simply 1/8, 2/8 and so on, without its text running into the item levels.
+- **Dagger abilities** (Backstab, Ambush, Mutilate and the like) now need the dagger in your main hand, and say so:
+  "Requires Dagger in Main Hand". A dagger in the off hand no longer counts.
+
 ## 2026-12-22: Heroic dungeon fixes
 
 - **Heroic spells hit less hard:** heroic creatures' magic spells (anything armor doesn't reduce) now deal half of

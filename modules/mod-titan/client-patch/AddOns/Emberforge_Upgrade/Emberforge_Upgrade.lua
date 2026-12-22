@@ -472,7 +472,7 @@ local function RankRow(index)
     row.name = Text(row, 12, GREEN)
     row.name:SetPoint("LEFT", 6, 0)
     row.level = Text(row, 11, SUBTEXT)
-    row.level:SetPoint("LEFT", 132, 0)
+    row.level:SetPoint("LEFT", 44, 0)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     row.icon:SetWidth(14)
@@ -501,7 +501,7 @@ local function ShowRankPicker()
         local row = RankRow(count)
         local cost = Cost(selected.rank, rank)
         row.rankValue = rank
-        row.name:SetText("Heroic Dungeon " .. rank .. "/" .. state.ranks)
+        row.name:SetText(rank .. "/" .. state.ranks)
         row.level:SetText("Item Level " .. (state.baseLevel + rank * state.levelStep))
         row.cost:SetText(cost)
         row.cost:SetTextColor(unpack(cost <= state.emblems and { 1, 1, 1 } or RED))
@@ -731,7 +731,9 @@ local function Rescan()
 end
 
 StaticPopupDialogs["EMBERFORGE_UPGRADE"] = {
-    text = "Upgrade %s to Heroic Dungeon %s for %s Emblems of Heroism?",
+    -- The whole question as one argument: 3.3.5's StaticPopup_Show formats two (the third is its data), and a
+    -- third %s made the popup fail to open (the Upgrade button did nothing).
+    text = "%s",
     button1 = ACCEPT,
     button2 = CANCEL,
     OnAccept = function(_, data)
@@ -749,8 +751,8 @@ button:SetScript("OnClick", function()
     if cost > state.emblems then
         return
     end
-    local dialog = StaticPopup_Show("EMBERFORGE_UPGRADE", selected.link, selected.target .. "/" .. state.ranks,
-        tostring(cost))
+    local dialog = StaticPopup_Show("EMBERFORGE_UPGRADE", ("Upgrade %s to Heroic Dungeon %d/%d for %d Emblems of "
+        .. "Heroism?"):format(selected.link or "this piece", selected.target, state.ranks, cost))
     if dialog then
         dialog.data = { bag = selected.bag, slot = selected.slot, entry = selected.entry, target = selected.target }
     end

@@ -99,6 +99,26 @@ class Dbc:
         Path(path).write_bytes(header + body + self.strings)
 
 
+def item_subclasses(source, out):
+    """ItemSubClass.dbc: the dagger's plural (VerboseName, enUS, field 27), which the client writes into a spell's
+    requirement ("Requires Daggers"), now "Dagger in Main Hand": a dagger ability wants it in the main hand
+    (hero_resources.cpp, titan_main_hand_daggers). Its rows have no id of their own (class, subclass): read as is."""
+    data = bytearray((source / 'ItemSubClass.dbc').read_bytes())
+    magic, count, fields, size, string_size = struct.unpack_from('<4s4I', data)
+    if magic != b'WDBC' or fields != 44 or size != 176:
+        raise ValueError('ItemSubClass.dbc: unexpected layout. Is this a 3.3.5a file?')
+    strings = bytearray(data[20 + count * size:])
+    offset = len(strings)
+    strings += 'Dagger in Main Hand'.encode() + b'\0'
+    rows = bytearray(data[20:20 + count * size])
+    for i in range(count):
+        item_class, subclass = struct.unpack_from('<2I', rows, i * size)
+        if (item_class, subclass) == (2, 15):              # Weapon, Dagger
+            struct.pack_into('<I', rows, i * size + 27 * 4, offset)
+    header = struct.pack('<4s4I', b'WDBC', count, fields, size, len(strings))
+    (out / 'ItemSubClass.dbc').write_bytes(header + rows + strings)
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -195,6 +215,7 @@ def main():
     for row in CURRENCIES:
         currencies.rows[row[0]] = row
     currencies.save(out / 'CurrencyTypes.dbc')
+    item_subclasses(source, out)
     print(f'Wrote ItemExtendedCost.dbc ({len(EXTENDED_COSTS)} prices) and CurrencyTypes.dbc (Emberspark)')
 
 

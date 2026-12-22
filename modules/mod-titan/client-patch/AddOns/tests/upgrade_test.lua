@@ -95,7 +95,11 @@ end
 
 StaticPopupDialogs = {}
 local popup
-function StaticPopup_Show(name, a, b, c) popup = { name = name, a = a, b = b, c = c } return popup end
+-- As the 3.3.5 client: two text arguments formatted into the dialog's text (a third %s errors), the third is data.
+function StaticPopup_Show(name, a, b, data)
+    popup = { name = name, text = StaticPopupDialogs[name].text:format(a, b), data = data }
+    return popup
+end
 function StaticPopup_Hide() popup = nil end
 ACCEPT, CANCEL = "Accept", "Cancel"
 local xp, xpMax = 0, 400
@@ -163,7 +167,8 @@ refreshByRank(8)
 server("S,124,1200000,2,1,1210000,8,1878,120,2,5,3")
 check(button.enabled == true, "124 Emblems: 0 to 8 at once")
 button.scripts.OnClick(button)
-check(popup and popup.name == "EMBERFORGE_UPGRADE" and popup.c == "124", "the upgrade asks first, for 124")
+check(popup and popup.name == "EMBERFORGE_UPGRADE" and popup.text:find("for 124 Emblems", 1, true),
+    "the upgrade asks first, for 124")
 StaticPopupDialogs.EMBERFORGE_UPGRADE.OnAccept(nil, popup.data)
 check(sent[#sent][2] == "UP,-1,5,1200001,8", "accepting asks the server for rank 8")
 
