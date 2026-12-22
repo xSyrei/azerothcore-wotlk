@@ -27383,6 +27383,49 @@ private:
     uint32 _until = 0;
 };
 
+
+namespace
+{
+    struct SavedButton
+    {
+        uint8 Button;
+        uint32 Spell;
+    };
+
+    // The active spec's spell buttons as character_action holds them (still there at login: the buttons the core
+    // dropped are deleted only by the next save).
+    std::vector<SavedButton> SavedButtons(Player* player)
+    {
+        std::vector<SavedButton> saved;
+        QueryResult result = CharacterDatabase.Query("SELECT `button`, `action` FROM `character_action` WHERE "
+            "`guid` = {} AND `spec` = {} AND `type` = {}", player->GetGUID().GetCounter(), player->GetActiveSpec(),
+            uint32(ACTION_BUTTON_SPELL));
+        if (result)
+            do
+            {
+                Field* fields = result->Fetch();
+                saved.push_back({ fields[0].Get<uint8>(), fields[1].Get<uint32>() });
+            } while (result->NextRow());
+        return saved;
+    }
+
+    // The saved spell buttons the core dropped at login (their spell not known yet: a rune teaches it), placed again
+    // where the Hero now knows the spell and the button was left empty.
+    void PutBackButtons(Player* player, std::vector<SavedButton> const& saved)
+    {
+        uint32 placed = 0;
+        for (SavedButton const& button : saved)
+            if (button.Button < MAX_ACTION_BUTTONS && !player->GetActionButton(button.Button)
+                && player->HasSpell(button.Spell)
+                && player->addActionButton(button.Button, button.Spell, ACTION_BUTTON_SPELL))
+                ++placed;
+        if (!placed)
+            return;
+        player->SendActionButtons(1);
+        LOG_INFO("module", "titan_runes: {} action button(s) put back for {} after login", placed, player->GetName());
+    }
+}
+
 class titan_runes_player : public PlayerScript
 {
 public:
@@ -27473,13 +27516,19 @@ public:
         Load(player);
         if (!Wildcard::IsHero(player))
             return;
+        // The bars as saved, read before the runes apply: the core dropped (and deletes at the next save) every
+        // button whose spell was not known yet when it loaded them, the runes' abilities among them.
+        std::vector<SavedButton> saved = SavedButtons(player);
         ReleaseRetired(player);
         Apply(player);
+        PutBackButtons(player, saved);
         ObjectGuid guid = player->GetGUID();
-        player->m_Events.AddEventAtOffset([player, guid]()
+        player->m_Events.AddEventAtOffset([player, guid, saved]()
         {
-            if (player->IsInWorld() && player->GetGUID() == guid)
-                SendState(player);
+            if (!player->IsInWorld() || player->GetGUID() != guid)
+                return;
+            PutBackButtons(player, saved);  // and anything taught since
+            SendState(player);
         }, 5s);
     }
 

@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **Rune abilities on your bars:** they no longer vanish from the action bars when you log in or the server
+  restarts.
+
 - **Progenitor's Guise:** the hood and mantle no longer render black, the pieces' textures no longer have holes,
   both shoulders carry the glowing wisp and it moves, and the set has its cloak (nine pieces now).
 
