@@ -2623,7 +2623,8 @@ made six). The client's side is `client-patch/progenitor_set.py`, from the user'
   mantle's wisps are additive and scroll (`GLOW_SCROLL`, `WISP_SCROLL`), and the left mantle wears a mirror of the
   right's wisp (`mirrored_wisp`: retail's export has it on the right only). Retail's alpha is a specular mask: the
   opaque textures' alpha is made all or nothing, or the client's alpha test cut holes through them. Retail centres a hood on the head, the
-  HD models' helm point is the head joint, so each hood is moved by its race's head (`helm_origin`). The helm point's
+  HD models' helm point is the head joint, so each hood is placed on its race's head (`helm_origin`: across by the head's middle, up by its lining's roof just over the
+  crown, `HOOD_CROWN_GAP`). The helm point's
   helper bone scales the old helms up to the HD heads; retail's hood is made for them, so that scale is taken back
   out. The face's white glow (a retail particle the export lacks) is the face plane again with retail's glow orb. Hair and ears
   hidden (HelmetGeosetVisData 960 / 961: retail's raid hoods' 248 / 306 with the ears hidden for every race).

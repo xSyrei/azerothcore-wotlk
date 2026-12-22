@@ -41,6 +41,7 @@ COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
+HOOD_CROWN_GAP = 0.08                                   # the hood lining's roof over the crown (of the head's height)
 # HelmetGeosetVisData (male, female): retail's raid hoods' (248, 306: hair hidden) with the ears hidden for every
 # race (they let a Blood Elf's through the hood); patch_items.py writes them.
 HELM_VIS = (960, 961)
@@ -248,11 +249,14 @@ def client_files(tmp):
                 # glow; and the face's white glow (retail's, a particle the export lacks) the sparks' plane again
                 # with retail's glow orb, added last (face_glow).
                 import creature_gltf_to_m2 as c2m
+                export = c2m.Export(source)
                 textures = [(lining, 0, None) if material.endswith('_gold')
                             else (glow, 1, GLOW_SCROLL) if 'raidpriest' in material
-                            else (hood, 0, None) for material, _ in c2m.Export(source).meshes]
+                            else (hood, 0, None) for material, _ in export.meshes]
                 textures.append((orb, 1, None))
-                origin, scale = helm_origin(race, sex)
+                lining = max(export.positions[np.unique(index)][:, 2].max()
+                             for material, index in export.meshes if material.endswith('_gold'))
+                origin, scale = helm_origin(race, sex, lining)
                 for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name, origin,
                                             extend=face_glow, scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
@@ -288,10 +292,12 @@ def client_files(tmp):
     return out
 
 
-def helm_origin(race, sex):
-    """Where the hood's origin is, in its export: retail's hood sits about its origin, which retail puts mid-head;
-    the HD models' helm point (character_gltf_to_m2.py: fitted for the old helms) is the head joint, at the skull's
-    base. So the hood is moved by the head's middle (its skin's box, head joint and below) from that point.
+def helm_origin(race, sex, lining):
+    """Where the hood's origin is, in its export: the HD models' helm point (character_gltf_to_m2.py: fitted for the
+    old helms) is the head joint, at the skull's base, and retail's hood has its own origin. So the hood is placed on
+    the head: across, by the head's middle (its skin's box, head joint and below); up, its lining's roof (lining:
+    the lining's highest point in the export) HOOD_CROWN_GAP of the head's height over the crown (centred on the
+    head's middle, it sat a tenth of a yard high and stopped at the chin; retail's drapes onto the chest).
     The helm point hangs from a helper bone whose scale fits the old helms (made for the old heads) to the new head;
     retail's hood is made for the new head already, so that scale is returned to be taken back out (it was twice the
     size): (origin, scale)."""
@@ -336,7 +342,8 @@ def helm_origin(race, sex):
     strongest = vertices['b'][body, np.argmax(vertices['w'][body], axis=1)]
     pts = vertices['pos'][body[np.isin(strongest, list(under))]]
     middle = (pts.min(axis=0) + pts.max(axis=0)) / 2
-    return point - np.array([middle[0], 0.0, middle[2]]), scale
+    up = pts.max(axis=0)[2] + HOOD_CROWN_GAP * (pts.max(axis=0)[2] - pts.min(axis=0)[2]) - lining
+    return point - np.array([middle[0], 0.0, up]), scale
 
 
 def collections_texture(colour):
