@@ -4029,15 +4029,15 @@ namespace
     };
 
     // Elune's Guardian's tuning: a direct Starfire hit calls a lunar owl (3 waiting at most) that dives 1 sec later
-    // for 75% of that Starfire's damage (the rework's, twice the Extended Options' 37.5%), each strike also at up to
-    // others within 6 yards for 15% of it (the core's cleave; Silver Wings' 20% instead, the first strike; 30% and
-    // 35% once, which made the owls tear through every pack).
+    // for 50% of that Starfire's damage (75% until 2026-12-22), each strike also at every other enemy within 6 yards
+    // for 12% of it (the core's cleave; Silver Wings' 16% instead, the first strike; 30% and 35% once, then 15% and
+    // 20%: the owls tore through every pack).
     constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 3, CHOSEN_EVERY = 2, SENTINEL_EVERY = 4;
     constexpr uint32 OWL_DELAY_MS = 1000, SWIFT_DELAY_MS = 100, VIGIL_DELAY_MS = 3000, WATCHFUL_SPACING_MS = 1000;
     constexpr uint32 WATCHFUL_ATTACKS = 3, CHOSEN_DELAY_MS = 500, GATHERING_MS = 4000;
-    constexpr float OWL_SHARE = 0.75f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.2f, WATCHFUL_SHARE = 0.4f;
+    constexpr float OWL_SHARE = 0.5f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.16f, WATCHFUL_SHARE = 0.4f;
     constexpr float PATIENT_VIGIL = 1.2f, LUNAR_WOUND_SHARE = 0.6f;
-    constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.15f;
+    constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.12f;
     constexpr int32 LUNAR_WOUND_MS = 6000;
     constexpr std::size_t SILVER_WINGS_TARGETS = UNCAPPED, OWL_CLEAVE_TARGETS = UNCAPPED;
     // Its interactions: the dive leaves Moonlit Prey (8 sec); a direct Starfire on it calls the owl back through it,
@@ -4047,13 +4047,13 @@ namespace
     // dived dives the nearest enemy within 10 yards of it instead, 20% harder), Gathering Flight (the owls hold
     // until 3 wait, or 4 sec after the first, then dive together, 20% harder each), Talons of Night (a dive 40% more
     // on an enemy below 35% health), Sun and Moon (the return strike also 15% of Nature spell power to all within 6
-    // yards), Twin Moons (the return strike also calls an owl for 50% of the Starfire, and the next Starfire there
+    // yards), Twin Moons (the return strike also calls an owl for 35% of the Starfire, and the next Starfire there
     // within 5 sec 15% more), Hunted by Moonlight (Moonlit Prey: Starfire and the owls 10% more on it), Elune's
     // Chosen (every second owl dives twice, 0.5 sec apart).
     constexpr int32 MOONLIT_PREY_MS = 8000, TWIN_MOONS_MS = 5000, TALONS_BELOW = 35;
     constexpr uint32 SENTINEL_EVERY_MS = 3000, SENTINEL_ATTACKS = 3;
     constexpr float RETURN_POWER = 0.3f, SENTINEL_SHARE = 0.45f, WATCHFUL_OWL = 1.2f, WATCHFUL_RADIUS = 10.0f;
-    constexpr float GATHERING_FLIGHT = 1.2f, TALONS_OF_NIGHT = 1.4f, TWIN_MOONS_OWL = 0.5f, TWIN_MOONS = 1.15f;
+    constexpr float GATHERING_FLIGHT = 1.2f, TALONS_OF_NIGHT = 1.4f, TWIN_MOONS_OWL = 0.35f, TWIN_MOONS = 1.15f;
     constexpr float HUNTED_BY_MOONLIGHT = 1.1f, SUN_AND_MOON_POWER = 0.15f, SUN_AND_MOON_RADIUS = 6.0f;
     constexpr std::size_t SUN_AND_MOON_TARGETS = UNCAPPED;
 
@@ -17618,7 +17618,7 @@ namespace
         }, Milliseconds(SENTINEL_EVERY_MS));
     }
 
-    // An owl called (3 waiting at most): 75% of the Starfire's damage, diving 1 sec later (Swift Judgment 0.1;
+    // An owl called (3 waiting at most): 50% of the Starfire's damage, diving 1 sec later (Swift Judgment 0.1;
     // Patient Vigil 3, 20% more; Gathering Flight: held until 3 wait or 4 sec after the first). starfire: a direct
     // Starfire's hit (its opener, Elder Sentinel's every fourth: a Sentinel instead, at once); else Twin Moons'.
     void CallOwl(Player* player, Unit* victim, float starfire, bool byStarfire = true)

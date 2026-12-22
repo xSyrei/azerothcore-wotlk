@@ -1446,8 +1446,8 @@ def druid_mod(spell_id, name, icon, text, duration, flag, mods, charges=0):
 SPELLS += [
     # Elune's Guardian.
     buff(91300, "Rune of Elune's Guardian", ELUNE_ICON,
-         "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 75% of the Starfire's "
-         'damage and every other enemy nearby for 15% of that. Starfire on its prey calls it back. Up to 3 wait at '
+         "A Starfire that hits calls a lunar owl: 1 sec later it dives on the same enemy for 50% of the Starfire's "
+         'damage and every other enemy nearby for 12% of that. Starfire on its prey calls it back. Up to 3 wait at '
          'once.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),

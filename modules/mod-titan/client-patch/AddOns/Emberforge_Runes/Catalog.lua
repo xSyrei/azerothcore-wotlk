@@ -1403,8 +1403,8 @@ EmberforgeRunesCatalog = {
       builtFrom = "Starfire",
       spentWith = "The owls dive on their own",
       resource = "Lunar owls, up to 3 waiting",
-      core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 75% of that " ..
-          "Starfire's damage, strikes every other enemy within 6 yards for 15% of that, and marks its target " ..
+      core = "Each Starfire that hits calls a lunar owl. 1 sec later it dives on the same enemy for 50% of that " ..
+          "Starfire's damage, strikes every other enemy within 6 yards for 12% of that, and marks its target " ..
           "with Moonlit Prey for 8 sec. Up to 3 owls can wait to dive at once; one whose target dies fades. " ..
           "Starfire hitting an enemy with Moonlit Prey also calls the owl back through it: this return strike " ..
           "deals 30% of your Arcane spell power and uses up the Prey (the new owl lays fresh Prey when it dives). " ..
@@ -1413,10 +1413,10 @@ EmberforgeRunesCatalog = {
       loop = "Starfire to send owls diving; Starfire the enemies they mark again to call them back.",
       mods = {
         { name = "Moonpiercer",
-          text = "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby " ..
+          text = "Owls deal 20% more to the enemy they dive on: 60% of the Starfire's damage. Their hits on nearby " ..
               "enemies are unchanged." },
         { name = "Silver Wings",
-          text = "Each dive strikes the other enemies within 6 yards for 20% of its damage instead of 15%." },
+          text = "Each dive strikes the other enemies within 6 yards for 16% of its damage instead of 12%." },
         { name = "Lunar Flock",
           text = "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike " ..
               "hits nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 " ..
@@ -1446,7 +1446,7 @@ EmberforgeRunesCatalog = {
         { name = "Guiding Wings",
           text = "Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec." },
         { name = "Twin Moons",
-          text = "The return strike also calls an owl that dives on that enemy for 50% of the Starfire's damage, " ..
+          text = "The return strike also calls an owl that dives on that enemy for 35% of the Starfire's damage, " ..
               "and makes your next Starfire on it within 5 sec deal 15% more." },
         { name = "Hunted by Moonlight",
           text = "Moonlit Prey also makes its enemy take 10% more damage from your Starfire and your owls until it " ..

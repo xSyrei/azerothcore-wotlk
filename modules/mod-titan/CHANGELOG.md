@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: Elune's Guardian toned down again
+
+- Owls dive for 50% of the Starfire's damage (was 75%), and hit nearby enemies for 12% of that (was 15%; Silver Wings
+  16%, was 20%). Twin Moons' extra owl 35% (was 50%). About 15% less on one enemy and about 25% less on a pack.
+
 ## 2026-12-21: Splintered Crown and Moonfrost buffed
 
 - **Splintered Crown:** Frostbolt's Icicles strike for 30% of the Frostbolt's damage each (was 20%), the crown's

@@ -1059,16 +1059,16 @@ utility or a tradeoff) take one pick each, from three.
       `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 40%); after the
       phantom, Phantom Opening 91742 (the next combo point builder -10 Energy). 91735-91740 (Phantom Wound, Frost and
       Flame Phantom, Corrupted Blade) are retired; 91743 is Lingering Edge now. Patient Killer is Perfect Ambush.
-    - Elune's Guardian (its rework): owls 75% of the Starfire, every strike cleaving 15% to every other within 6
-      yards (Silver Wings: 20%, the first strike; 30% and 35% until 2026-12-21); the first strike lays Moonlit Prey 91760, which a Starfire (no
-      longer Wrath) spends for the return strike 91761, 30% of spell power (`OwlReturn`); Moonfire and Hunter's Mark
-      no longer count. Watchful Flight is Lunar Flock. Elder Sentinel (every fourth Starfire a Sentinel striking 3
-      times at 45%; `SentinelAttack`, a generation number ends the last), Watchful Owl (its target dead, it dives on
-      the nearest, 20% harder), Gathering Flight (owls hold for 3 or 4 sec, then dive 20% harder), Talons of Night
-      (40% more below 35%), Twin Moons (the return strike calls an owl at 50% and the next Starfire 15% more, 91308),
-      Hunted by Moonlight (the Prey takes 10% more from Starfire and owls), Elune's Chosen (`OwlDive`: every second
-      owl again 0.5 sec on). Frostfeather, Lunar Guidance, Command the Hunt, Twilight Hunt and Hunter's Pursuit are
-      gone (`OwlShot`, Exposed Prey 91764 and Moonfrost 91763 retired).
+    - Elune's Guardian (its rework): owls 50% of the Starfire (75% until 2026-12-22), every strike cleaving 12% to every
+      other within 6 yards (Silver Wings: 16%, the first strike; 30% and 35%, then 15% and 20%); the first strike lays
+      Moonlit Prey 91760, which a Starfire (no longer Wrath) spends for the return strike 91761, 30% of spell power
+      (`OwlReturn`); Moonfire and Hunter's Mark no longer count. Watchful Flight is Lunar Flock. Elder Sentinel (every
+      fourth Starfire a Sentinel striking 3 times at 45%; `SentinelAttack`, a generation number ends the last), Watchful
+      Owl (its target dead, it dives on the nearest, 20% harder), Gathering Flight (owls hold for 3 or 4 sec, then dive
+      20% harder), Talons of Night (40% more below 35%), Twin Moons (the return strike calls an owl at 50% and the next
+      Starfire 15% more, 91308), Hunted by Moonlight (the Prey takes 10% more from Starfire and owls), Elune's Chosen
+      (`OwlDive`: every second owl again 0.5 sec on). Frostfeather, Lunar Guidance, Command the Hunt, Twilight Hunt and
+      Hunter's Pursuit are gone (`OwlShot`, Exposed Prey 91764 and Moonfrost 91763 retired).
     - Hollow Congregation (a redesign): 5% more an echo tick for each distinct damage over time of the Hero's on its
       target (5 at most); Shadow Word: Pain patch 91785-91786 at a barrage's end (`BarrageDone`), Corruption split on
       the first bolt (`HollowBolt`). Gathering, Lasting Echoes, Fervor, Shadow Mend and Swift Command are gone; Last
