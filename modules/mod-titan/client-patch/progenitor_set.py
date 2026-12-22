@@ -142,8 +142,8 @@ def mirrored_wisp(right_dir, left):
 
 
 def without_shell(export):
-    """The hood's export without Geoset2 (retail's "gold" material): an alternate shell of the hood's size that retail
-    leaves hidden."""
+    """An export without its retail "gold" material's mesh (the hood's Geoset2, the mantle's Geoset0): a shell of one
+    colour (its UVs a tiny patch) that retail leaves hidden."""
     export.meshes = [(name, index) for name, index in export.meshes if not name.endswith('_gold')]
 
 
@@ -244,7 +244,6 @@ def client_files(tmp):
     tmp = Path(tmp)
     out = []
     glow = f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp'
-    piece = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Piece.blp'
     wisp = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Wisp.blp'
     for colour in COLOURS:
         cap = colour.capitalize()
@@ -268,10 +267,16 @@ def client_files(tmp):
                                             extend=without_shell, scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
         mantle = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp'
-        textures = [(piece, False, None), (mantle, False, None), (wisp, True, WISP_SCROLL)]
+        # The mantle (Geoset1) and its wisp (Shoulders2; the left's a mirror of the right's). Geoset0 (retail's
+        # "gold" material) is a hidden shell, as the hood's: drawn, it stained the plates black.
+        textures = [(mantle, False, None), (wisp, True, WISP_SCROLL)]
         for side, folder in (('L', 'left'), ('R', 'right')):
             name = f'{side}{SHOULDER_MODEL}_{cap}'
-            extend = (lambda export: mirrored_wisp(SOURCE / 'shoulder' / 'right', export)) if side == 'L' else None
+
+            def extend(export, side=side):
+                without_shell(export)
+                if side == 'L':
+                    mirrored_wisp(SOURCE / 'shoulder' / 'right', export)
             for f, data in convert_item(SOURCE / 'shoulder' / folder, name, SHOULDER_DIR, textures, tmp / name,
                                         extend=extend).items():
                 out.append((f'{SHOULDER_DIR}\\{f}', data))
@@ -292,7 +297,6 @@ def client_files(tmp):
                 else:
                     out.append((f'{folder}\\{name}_U.blp', encode(component_source(colour, offset))))
     out.append((glow, encode(dimmed(SOURCE / 'textures' / 'hood_glow.png', GLOW_STRENGTH))))
-    out.append((piece, encode(SOURCE / 'textures' / 'shoulder_piece.png', opaque=True)))
     out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
     return out
 
