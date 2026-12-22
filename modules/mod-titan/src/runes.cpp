@@ -2266,12 +2266,12 @@ namespace
 
     // The Tempest of Steel's tuning: Whirlwind sets a Steel Cyclone spinning at its target for 8 sec (2 at most, a
     // third taking the oldest's place), first pulling the cyclones already out to the Hero, each cutting at once.
-    // Every second a cyclone cuts every enemy within 5 yards of it for 45% of attack power as Physical, then drifts to
+    // Every second a cyclone cuts every enemy within 5 yards of it for 11.25% of attack power as Physical, then drifts to
     // the nearest other enemy within 15 yards. Heroic Strike and Cleave whip the cyclones (each its next cut 100% more;
     // 2 whips held).
     constexpr int32 CYCLONE_MS = 8000, CYCLONE_CUT_MS = 1000;
     constexpr std::size_t CYCLONES = 2;
-    constexpr float CYCLONE_AP = 0.45f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
+    constexpr float CYCLONE_AP = 0.1125f, CYCLONE_REACH = 5.0f, CYCLONE_DRIFT_RANGE = 15.0f, WHIP_MORE = 2.0f;
     constexpr float CYCLONE_SPIN_RANGE = 8.0f;   // a Whirlwind's target this near
     constexpr float CYCLONE_PULL_SIDE = 2.0f;    // a pulled cyclone lands this far from the Hero
     constexpr uint8 CYCLONE_WHIPS = 2;
@@ -3422,9 +3422,9 @@ namespace
     // The Fel Tempest's tuning (71_FelTempest.md). Blade Dance spins up a Fel Storm where the Hero stands (6 sec);
     // Eye Beam tears open a Greater one at its target (12 sec, 50% stronger, a 7 yard reach). 3 at a time (the
     // oldest fades). Every second a storm whirls to another enemy within 10 yards of it (those it has not struck
-    // first) and strikes every enemy within 5 yards for 13% of attack power as Fire, 20% more for each different
+    // first) and strikes every enemy within 5 yards for 2.44% of attack power as Fire, 20% more for each different
     // enemy it has struck or each strike it has landed, whichever is more (5 at most: a lone enemy grows it too).
-    constexpr float FEL_STORM_AP = 0.0975f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
+    constexpr float FEL_STORM_AP = 0.0244f, GREATER_STORM_MORE = 1.5f, STORM_GROW = 0.2f;
     constexpr float STORM_REACH = 5.0f, GREATER_STORM_REACH = 7.0f, STORM_WHIRL_RANGE = 10.0f, STORM_SCALE = 0.6f;
     constexpr float GREATER_STORM_SCALE = 0.9f;
     constexpr uint8 STORM_GROW_MOST = 5;
@@ -23894,7 +23894,7 @@ namespace
         body->GetMotionMaster()->MovePoint(0, next->GetPositionX(), next->GetPositionY(), next->GetPositionZ());
     }
 
-    // The storm strikes every enemy in its reach: 9.75% of attack power as Fire, 20% more for each different enemy
+    // The storm strikes every enemy in its reach: 2.44% of attack power as Fire, 20% more for each different enemy
     // it has struck or each strike it has landed, whichever is more (5 at most), the Greater 50% more, the Fire
     // bonuses in it; Raging Winds, Gathering Storm, Fel Brand, Searing Winds, Dancing Tempest.
     void FelTempestStrike(Player* player, State::FelStorm& storm)

@@ -2,6 +2,11 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-22: Fel Storm and Steel Cyclone cut by 75%
+
+- **Fel Tempest:** each Fel Storm strike now deals 2.44% of attack power (was 9.75%).
+- **Tempest of Steel:** each Steel Cyclone cut now deals 11.25% of attack power (was 45%).
+
 ## 2026-12-22: Rune panel never blank
 
 - If the Legendary Runes panel fails to draw a page, it now shows the list of runes instead of a blank screen, and

@@ -4351,8 +4351,8 @@ EmberforgeRunesCatalog = {
       resource = "Steel Cyclones, up to 2",
       core = "Whirlwind sets a Steel Cyclone spinning at your target (at you if your target is more than 8 yards " ..
           "away) for 8 sec. You can have 2 at once; a third replaces the oldest. Every second a cyclone cuts every " ..
-          "enemy within 5 yards of it for 45% of your attack power as Physical damage, then drifts to another enemy " ..
-          "within 15 yards. Your Physical damage bonuses raise the cuts. Heroic Strike and Cleave whip your " ..
+          "enemy within 5 yards of it for 11.25% of your attack power as Physical damage, then drifts to another " ..
+          "enemy within 15 yards. Your Physical damage bonuses raise the cuts. Heroic Strike and Cleave whip your " ..
           "cyclones: a whip makes a cyclone's next cut deal 100% more, and each cyclone holds up to 2 whips, using " ..
           "one per cut. Whirlwind pulls the cyclones you already have to you before setting the new one spinning, " ..
           "and each one pulled cuts at once.",
@@ -4746,7 +4746,7 @@ EmberforgeRunesCatalog = {
       core = "Blade Dance spins up a Fel Storm where you stand, lasting 6 sec. Eye Beam opens a Greater Fel Storm " ..
           "at its target, lasting 12 sec, that deals 50% more and reaches farther. Up to 3 storms can be up at a " ..
           "time; a new one makes the oldest fade. Every second, each storm strikes every enemy within 5 yards of it " ..
-          "(7 for a Greater storm) for 9.75% of your attack power as Fire damage, then moves to another enemy within " ..
+          "(7 for a Greater storm) for 2.44% of your attack power as Fire damage, then moves to another enemy within " ..
           "10 yards, picking enemies it has not hit yet first. A storm deals 20% more for each different enemy it " ..
           "has hit or each time it has struck, whichever is more, up to 5 (100% more): even a lone enemy builds it.",
       loop = "Blade Dance and Eye Beam on cooldown to raise storms; Chaos Strike in between.",

@@ -33,7 +33,7 @@ SLOTS = [
 # ---- the rune's numbers (the doc) ----------------------------------------------------------------------------------
 CYCLONE_S = 8.0
 CYCLONES = 2
-CUT_AP = 0.60                   # a cut: of attack power
+CUT_AP = 0.1125                 # a cut: of attack power (2026-12-22: 75% off 0.45)
 WHIP_MORE = 1.00                # a whipped cyclone's next cut
 WHIPS_MOST = 2                  # whips a cyclone holds (each its next cut)
 WHIP_SPARE = 10.0               # the Rage kept for the rest when a Heroic Strike or Cleave would whip
