@@ -1,8 +1,8 @@
 -- Emberforge Upgrade: the Item Upgrade window, opened by talking to an Upgrade Forgemaster (every capital, Shattrath
 -- and Dalaran). Emblems of Heroism take a piece of Heroic Dungeon gear up from 0/8 to 8/8, +2 item levels a rank. Top:
 -- the piece (click its icon for any Heroic piece you wear or carry), its name and rank, and "Upgrade To:" (any rank
--- above it, several at once). Below: its numbers now and at that rank, the cost, and the Upgrade button. The look is
--- the Classless window's (its Art folder).
+-- above it, several at once). Below: its numbers now and at that rank, the cost, and the Upgrade button; the Emblems
+-- held in the strip at the bottom. The look is the later Item Upgrade frame's, in this add-on's own art (Art/).
 --
 -- The server (mod-titan, src/heroic_upgrades.cpp) talks in addon whispers to the player, prefix EFUP:
 --   from server  S,<Emblems>,<cap first>,<cap kinds>,<cap heroic>,<upgrade first>,<ranks>,<items>,<item level at 0>,
@@ -15,20 +15,16 @@
 --   (bag -1: worn, slot 1-19; bag 0-4: the bags, slot from 1)
 
 local PREFIX = "EFUP"
-local ART = "Interface\\AddOns\\Emberforge_Classless\\Art\\"
+local ART = "Interface\\AddOns\\Emberforge_Upgrade\\Art\\"
 local EMBLEM = 40752
 local EMBLEM_ICON = "Interface\\Icons\\Spell_Holy_ProclaimChampion_02"
-local WIDTH, HEIGHT = 620, 470
-local GOLD = { 1, 0.82, 0 }
+local WIDTH, HEIGHT = 648, 656
+local GOLD, WHITE = { 1, 0.82, 0 }, { 1, 1, 1 }
 local SUBTEXT = { 0.86, 0.64, 0.32 }
 local GREEN = { 0.12, 1, 0 }
 local RED = { 1, 0.3, 0.25 }
 local GREY = { 0.55, 0.55, 0.55 }
-local WINDOW_FILL, WINDOW_EDGE = { 0.045, 0.032, 0.026, 0.97 }, { 0.86, 0.64, 0.32, 1 }
-local PANEL_FILL, PANEL_EDGE = { 0.02, 0.014, 0.011, 0.85 }, { 0.55, 0.41, 0.2, 1 }
-local BUTTON_FILL, BUTTON_EDGE = { 0.3, 0.13, 0.03, 0.96 }, { 1, 0.72, 0.32, 1 }
-local OFF_FILL, OFF_EDGE = { 0.08, 0.07, 0.06, 0.96 }, { 0.4, 0.37, 0.33, 1 }
-local POPUP_FILL = { 0.03, 0.022, 0.018, 0.98 }
+local POPUP_FILL, POPUP_EDGE = { 0.03, 0.03, 0.04, 0.97 }, { 0.46, 0.43, 0.38, 1 }
 
 -- The server's numbers (S); these until it sends them (tools/scaling/dungeon_gear.py).
 local state = { emblems = 0, capFirst = 1200000, capKinds = 2, capHeroic = 1, upgradeFirst = 1210000, ranks = 8,
@@ -124,84 +120,56 @@ local function LinkAt(bag, slot)
     return GetContainerItemLink(bag, slot)
 end
 
--- Rounded boxes, as the Classless window draws them (Art\FillCorner, LineCorner, LineEdge).
-local FLIPS = { { 0, 1, 0, 1 }, { 1, 0, 0, 1 }, { 0, 1, 1, 0 }, { 1, 0, 1, 0 } }
-local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
+-- Window ------------------------------------------------------------------------------------------------------------
+-- Drawn after the later Item Upgrade frame with this add-on's own art (Art/, drawn by
+-- client-patch/build_upgrade_art.py, which also composes a mockup from the same numbers as L below): the frame is one
+-- texture (stone, title bar, header, divider, both panels, the currency strip), the rest drawn over it.
 
-local function BoxColor(target, fill, edge)
-    for _, piece in ipairs(target.boxFill) do
-        if piece.solid then
-            piece:SetTexture(unpack(fill))
-        else
-            piece:SetVertexColor(unpack(fill))
-        end
-    end
-    for _, piece in ipairs(target.boxEdge) do
-        piece:SetVertexColor(unpack(edge))
-    end
-end
+-- The layout (x right, y down from the window's top left), shared with client-patch/build_upgrade_art.py.
+local L = {
+    title = 11, close = { WIDTH - 26, 1, 24 }, portrait = { -16, -16, 78 },
+    icon = { 166, 62, 64 }, name = { 262, 58 }, level = { 262, 110 }, to = { 262, 140 }, drop = { 354, 128, 128, 28 },
+    left = { 24, 216, 292, 256 }, right = { WIDTH - 24 - 292, 216, 292, 256 }, chevron = { WIDTH / 2, 334, 26, 44 },
+    cost = 534, button = { (WIDTH - 188) / 2, 556, 188, 24 }, strip = { 10, 620, WIDTH - 20, 22 },
+}
+local FONT = "Fonts\\FRIZQT__.TTF"
+local HEAD = { 0.78, 0.78, 0.78 }
+local LINE_STEP, LINES = 20, 12
 
-local function Box(target, fill, edge, small)
-    local size, suffix = small and 8 or 16, small and "Small" or ""
-    target.boxFill, target.boxEdge = {}, {}
-    local function Piece(list, layer, file, flip)
-        local texture = target:CreateTexture(nil, layer)
-        if file then
-            texture:SetTexture(ART .. file .. suffix)
-            texture:SetTexCoord(unpack(flip or FLIPS[1]))
-        else
-            texture.solid = true
-        end
-        list[#list + 1] = texture
-        return texture
-    end
-    for index, corner in ipairs(CORNERS) do
-        for _, piece in ipairs({ Piece(target.boxFill, "BACKGROUND", "FillCorner", FLIPS[index]),
-            Piece(target.boxEdge, "BORDER", "LineCorner", FLIPS[index]) }) do
-            piece:SetWidth(size)
-            piece:SetHeight(size)
-            piece:SetPoint(corner)
-        end
-    end
-    local middle = Piece(target.boxFill, "BACKGROUND")
-    middle:SetPoint("TOPLEFT", size, -0.5)
-    middle:SetPoint("BOTTOMRIGHT", -size, 0.5)
-    local left = Piece(target.boxFill, "BACKGROUND")
-    left:SetPoint("TOPLEFT", 0.5, -size)
-    left:SetPoint("BOTTOMRIGHT", target, "BOTTOMLEFT", size, size)
-    local right = Piece(target.boxFill, "BACKGROUND")
-    right:SetPoint("TOPLEFT", target, "TOPRIGHT", -size, -size)
-    right:SetPoint("BOTTOMRIGHT", -0.5, size)
-    local top = Piece(target.boxEdge, "BORDER", "LineEdge")
-    top:SetPoint("TOPLEFT", size, 0)
-    top:SetPoint("BOTTOMRIGHT", target, "TOPRIGHT", -size, -size)
-    local bottom = Piece(target.boxEdge, "BORDER", "LineEdge", FLIPS[3])
-    bottom:SetPoint("TOPLEFT", target, "BOTTOMLEFT", size, size)
-    bottom:SetPoint("BOTTOMRIGHT", -size, 0)
-    local leftEdge = Piece(target.boxEdge, "BORDER", "LineEdgeV")
-    leftEdge:SetPoint("TOPLEFT", 0, -size)
-    leftEdge:SetPoint("BOTTOMRIGHT", target, "BOTTOMLEFT", size, size)
-    local rightEdge = Piece(target.boxEdge, "BORDER", "LineEdgeV", FLIPS[2])
-    rightEdge:SetPoint("TOPLEFT", target, "TOPRIGHT", -size, -size)
-    rightEdge:SetPoint("BOTTOMRIGHT", 0, size)
-    BoxColor(target, fill, edge)
-end
-
-local function Text(parent, size, color, font)
+local function Text(parent, size, color)
     local text = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    text:SetFont(font or "Fonts\\FRIZQT__.TTF", size)
+    text:SetFont(FONT, size)
     text:SetShadowOffset(1, -1)
-    text:SetTextColor(unpack(color or { 1, 1, 1 }))
+    text:SetTextColor(unpack(color or WHITE))
     return text
 end
 
-local function Panel(parent, x, y, width, height, fill, edge)
-    local panel = CreateFrame("Frame", nil, parent)
-    panel:SetWidth(width)
-    panel:SetHeight(height)
-    panel:SetPoint("TOPLEFT", x, y)
-    Box(panel, fill or PANEL_FILL, edge or PANEL_EDGE)
-    return panel
+local function Art(parent, layer, file, x, y, width, height)
+    local texture = parent:CreateTexture(nil, layer)
+    texture:SetTexture(ART .. file)
+    texture:SetWidth(width)
+    texture:SetHeight(height)
+    texture:SetPoint("TOPLEFT", x, -y)
+    return texture
+end
+
+-- A flat box: a fill and a one pixel edge (the pickers).
+local function Flat(target, fill, edge)
+    local back = target:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture(unpack(fill))
+    back:SetAllPoints()
+    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", nil, 1 }, { "BOTTOMLEFT", "BOTTOMRIGHT", nil, 1 },
+        { "TOPLEFT", "BOTTOMLEFT", 1 }, { "TOPRIGHT", "BOTTOMRIGHT", 1 } }) do
+        local line = target:CreateTexture(nil, "BORDER")
+        line:SetTexture(unpack(edge))
+        line:SetPoint(side[1])
+        line:SetPoint(side[2])
+        if side[3] then
+            line:SetWidth(side[3])
+        else
+            line:SetHeight(side[4])
+        end
+    end
 end
 
 local function EmblemIcon()
@@ -213,8 +181,6 @@ local function QualityColor(link)
     local r, g, b = GetItemQualityColor(quality or 4)
     return r, g, b
 end
-
--- Window -----------------------------------------------------------------------------------------------------------
 
 local frame = CreateFrame("Frame", "EmberforgeUpgrade", UIParent)
 frame:SetWidth(WIDTH)
@@ -228,149 +194,150 @@ frame:SetClampedToScreen(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", frame.StartMoving)
 frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-Box(frame, WINDOW_FILL, WINDOW_EDGE)
 frame:Hide()
 tinsert(UISpecialFrames, "EmberforgeUpgrade")     -- Escape closes it
 
-local headerGlow = frame:CreateTexture(nil, "BORDER")
-headerGlow:SetTexture(ART .. "HeaderGlow")
-headerGlow:SetBlendMode("ADD")
-headerGlow:SetWidth(520)
-headerGlow:SetHeight(120)
-headerGlow:SetPoint("TOP", 0, -1)
+local back = frame:CreateTexture(nil, "BACKGROUND")
+back:SetTexture(ART .. "Frame")
+back:SetTexCoord(0, WIDTH / 1024, 0, HEIGHT / 1024)
+back:SetAllPoints()
 
-local title = Text(frame, 22, GOLD, "Fonts\\MORPHEUS.TTF")
-title:SetPoint("TOP", 0, -14)
+-- The round portrait (the piece's icon, else the Emblem's) in its ring, over the top left corner.
+local portrait = frame:CreateTexture(nil, "ARTWORK")
+portrait:SetWidth(L.portrait[3] * 0.8)
+portrait:SetHeight(L.portrait[3] * 0.8)
+portrait:SetPoint("CENTER", frame, "TOPLEFT", L.portrait[1] + L.portrait[3] / 2,
+    -L.portrait[2] - L.portrait[3] / 2)
+Art(frame, "OVERLAY", "PortraitRing", L.portrait[1], L.portrait[2], L.portrait[3],
+    L.portrait[3])
+
+local title = Text(frame, 12, GOLD)
+title:SetPoint("CENTER", frame, "TOP", 0, -L.title)
 title:SetText("Item Upgrade")
-local divider = frame:CreateTexture(nil, "ARTWORK")
-divider:SetTexture(ART .. "Divider")
-divider:SetWidth(340)
-divider:SetHeight(16)
-divider:SetPoint("TOP", 0, -36)
 
 local close = CreateFrame("Button", nil, frame)
-close:SetWidth(28)
-close:SetHeight(28)
-close:SetPoint("TOPRIGHT", -12, -12)
+close:SetWidth(L.close[3])
+close:SetHeight(L.close[3])
+close:SetPoint("TOPLEFT", L.close[1], -L.close[2])
 close:SetNormalTexture(ART .. "Close")
-close:SetHighlightTexture(ART .. "RingHover", "ADD")
+close:SetPushedTexture(ART .. "CloseDown")
+close:SetHighlightTexture(ART .. "CloseHilite", "ADD")
 close:SetScript("OnClick", function() frame:Hide() end)
 
--- The Emblem balance, top left.
+-- The piece: its icon in the bronze frame (click: pick another), name, level, "Upgrade To:" and its dropdown.
+local itemButton = CreateFrame("Button", "EmberforgeUpgradeItem", frame)
+itemButton:SetWidth(L.icon[3])
+itemButton:SetHeight(L.icon[3])
+itemButton:SetPoint("TOPLEFT", L.icon[1], -L.icon[2])
+local itemIcon = itemButton:CreateTexture(nil, "ARTWORK")
+itemIcon:SetAllPoints()
+itemIcon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot")
+itemButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+Art(itemButton, "OVERLAY", "IconFrame", -12, -12, L.icon[3] + 24, L.icon[3] + 24)
+local itemName = Text(frame, 19, WHITE)
+itemName:SetPoint("TOPLEFT", L.name[1], -L.name[2])
+itemName:SetWidth(WIDTH - L.name[1] - 30)
+itemName:SetJustifyH("LEFT")
+local itemRank = Text(frame, 13, WHITE)
+itemRank:SetPoint("TOPLEFT", L.level[1], -L.level[2])
+itemRank:SetJustifyH("LEFT")
+
+local toLabel = Text(frame, 13, WHITE)
+toLabel:SetPoint("LEFT", frame, "TOPLEFT", L.to[1], -L.to[2])
+toLabel:SetText("Upgrade To:")
+local rankButton = CreateFrame("Button", "EmberforgeUpgradeRank", frame)
+rankButton:SetWidth(L.drop[3])
+rankButton:SetHeight(L.drop[4])
+rankButton:SetPoint("TOPLEFT", L.drop[1], -L.drop[2])
+local dropBack = rankButton:CreateTexture(nil, "BACKGROUND")
+dropBack:SetTexture(ART .. "Dropdown")
+dropBack:SetTexCoord(0, 1, 0, 28 / 32)
+dropBack:SetAllPoints()
+local dropHilite = rankButton:CreateTexture(nil, "HIGHLIGHT")
+dropHilite:SetTexture(ART .. "DropdownHilite")
+dropHilite:SetTexCoord(0, 1, 0, 28 / 32)
+dropHilite:SetAllPoints()
+local rankText = Text(rankButton, 12, WHITE)
+rankText:SetPoint("LEFT", 10, 0)
+local rankArrow = rankButton:CreateTexture(nil, "ARTWORK")
+rankArrow:SetTexture(ART .. "DropButton")
+rankArrow:SetWidth(22)
+rankArrow:SetHeight(22)
+rankArrow:SetPoint("RIGHT", -3, 0)
+
+-- Current and Upgrade: the piece's lines now and at the rank picked, in the frame's two panels.
+local function Column(box, heading)
+    local panel = CreateFrame("Frame", nil, frame)
+    panel:SetWidth(box[3])
+    panel:SetHeight(box[4])
+    panel:SetPoint("TOPLEFT", box[1], -box[2])
+    local head = Text(panel, 13, HEAD)
+    head:SetPoint("TOPLEFT", 10, -10)
+    head:SetText(heading)
+    panel.lines = {}
+    for index = 1, LINES do
+        local line = Text(panel, 13, WHITE)
+        line:SetPoint("TOPLEFT", 10, -10 - index * LINE_STEP)
+        line:SetWidth(box[3] - 20)
+        line:SetJustifyH("LEFT")
+        panel.lines[index] = line
+    end
+    return panel
+end
+local current = Column(L.left, "Current:")
+local upgrade = Column(L.right, "Upgrade:")
+local arrow = Art(frame, "OVERLAY", "Chevron", L.chevron[1] - L.chevron[3] / 2, L.chevron[2] - L.chevron[4] / 2,
+    L.chevron[3], L.chevron[4])
+
+local hint = Text(current, 13, SUBTEXT)
+hint:SetPoint("TOPLEFT", 10, -10 - LINE_STEP)
+hint:SetWidth(L.left[3] - 20)
+hint:SetJustifyH("LEFT")
+
+-- Total Cost, the button, the Emblems held (the strip at the bottom).
+local costLabel = Text(frame, 13, WHITE)
+costLabel:SetPoint("RIGHT", frame, "TOPLEFT", WIDTH / 2 - 4, -L.cost)
+costLabel:SetText("Total Cost:")
+local costText = Text(frame, 13, WHITE)
+costText:SetPoint("LEFT", frame, "TOPLEFT", WIDTH / 2 + 4, -L.cost)
+local costIcon = frame:CreateTexture(nil, "ARTWORK")
+costIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+costIcon:SetWidth(16)
+costIcon:SetHeight(16)
+costIcon:SetPoint("LEFT", costText, "RIGHT", 4, 0)
+
+local button = CreateFrame("Button", "EmberforgeUpgradeButton", frame)
+button:SetWidth(L.button[3])
+button:SetHeight(L.button[4])
+button:SetPoint("TOPLEFT", L.button[1], -L.button[2])
+local buttonBack = button:CreateTexture(nil, "BACKGROUND")
+buttonBack:SetAllPoints()
+local buttonLit = button:CreateTexture(nil, "HIGHLIGHT")
+buttonLit:SetTexture(ART .. "ButtonLit")
+buttonLit:SetAllPoints()
+local buttonText = Text(button, 13, GOLD)
+buttonText:SetPoint("CENTER", 0, 0)
+buttonText:SetText("Upgrade")
+
 local balance = CreateFrame("Frame", nil, frame)
 balance:SetWidth(120)
-balance:SetHeight(28)
-balance:SetPoint("TOPLEFT", 16, -14)
-Box(balance, PANEL_FILL, PANEL_EDGE, true)
+balance:SetHeight(L.strip[4])
+balance:SetPoint("TOPRIGHT", frame, "TOPLEFT", L.strip[1] + L.strip[3] - 4, -L.strip[2])
 local balanceIcon = balance:CreateTexture(nil, "ARTWORK")
 balanceIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-balanceIcon:SetWidth(20)
-balanceIcon:SetHeight(20)
-balanceIcon:SetPoint("LEFT", 5, 0)
-local balanceText = Text(balance, 13, { 1, 1, 1 })
-balanceText:SetPoint("LEFT", balanceIcon, "RIGHT", 6, 0)
+balanceIcon:SetWidth(16)
+balanceIcon:SetHeight(16)
+balanceIcon:SetPoint("RIGHT", -2, 0)
+local balanceText = Text(balance, 12, WHITE)
+balanceText:SetPoint("RIGHT", balanceIcon, "LEFT", -4, 0)
 balance:EnableMouse(true)
 balance:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+    GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
     GameTooltip:AddLine("Emblem of Heroism", 0.64, 0.21, 0.93)
     GameTooltip:AddLine("Every heroic dungeon boss gives 1, its last boss 3.", 1, 1, 1, true)
     GameTooltip:Show()
 end)
 balance:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
--- The piece: its icon (click: pick another), name and rank; "Upgrade To:" on the right.
-local header = Panel(frame, 20, -58, WIDTH - 40, 82)
-local itemButton = CreateFrame("Button", "EmberforgeUpgradeItem", header)
-itemButton:SetWidth(54)
-itemButton:SetHeight(54)
-itemButton:SetPoint("LEFT", 14, 0)
-local itemIcon = itemButton:CreateTexture(nil, "ARTWORK")
-itemIcon:SetAllPoints()
-itemIcon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot")
-itemButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-local itemBorder = itemButton:CreateTexture(nil, "OVERLAY")
-itemBorder:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
-itemBorder:SetBlendMode("ADD")
-itemBorder:SetWidth(96)
-itemBorder:SetHeight(96)
-itemBorder:SetPoint("CENTER")
-itemBorder:Hide()
-local itemName = Text(header, 15, { 1, 1, 1 })
-itemName:SetPoint("TOPLEFT", itemButton, "TOPRIGHT", 12, -4)
-itemName:SetWidth(250)
-itemName:SetJustifyH("LEFT")
-local itemRank = Text(header, 12, GREEN)
-itemRank:SetPoint("TOPLEFT", itemName, "BOTTOMLEFT", 0, -6)
-itemRank:SetJustifyH("LEFT")
-
-local toLabel = Text(header, 12, SUBTEXT)
-toLabel:SetPoint("TOPRIGHT", -16, -14)
-toLabel:SetText("Upgrade To:")
-local rankButton = CreateFrame("Button", "EmberforgeUpgradeRank", header)
-rankButton:SetWidth(190)
-rankButton:SetHeight(28)
-rankButton:SetPoint("TOPRIGHT", toLabel, "BOTTOMRIGHT", 0, -6)
-Box(rankButton, PANEL_FILL, PANEL_EDGE, true)
-rankButton:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
-local rankText = Text(rankButton, 12, GREEN)
-rankText:SetPoint("LEFT", 10, 0)
-local rankArrow = rankButton:CreateTexture(nil, "ARTWORK")
-rankArrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
-rankArrow:SetWidth(22)
-rankArrow:SetHeight(22)
-rankArrow:SetPoint("RIGHT", -3, 0)
-
--- Current and Upgrade: the piece's numbers now and at the rank picked.
-local COLUMN_WIDTH, COLUMN_HEIGHT, ROWS = (WIDTH - 52) / 2, 220, 11
-local function Column(x, heading)
-    local panel = Panel(frame, x, -152, COLUMN_WIDTH, COLUMN_HEIGHT)
-    local head = Text(panel, 15, GOLD, "Fonts\\MORPHEUS.TTF")
-    head:SetPoint("TOP", 0, -10)
-    head:SetText(heading)
-    panel.rows = {}
-    for index = 1, ROWS do
-        local label = Text(panel, 12, { 1, 1, 1 })
-        label:SetPoint("TOPLEFT", 16, -22 - index * 17)
-        label:SetJustifyH("LEFT")
-        local value = Text(panel, 12, { 1, 1, 1 })
-        value:SetPoint("TOPRIGHT", -16, -22 - index * 17)
-        value:SetJustifyH("RIGHT")
-        panel.rows[index] = { label = label, value = value }
-    end
-    return panel
-end
-local current = Column(20, "Current")
-local upgrade = Column(32 + COLUMN_WIDTH, "Upgrade")
-local arrow = frame:CreateTexture(nil, "OVERLAY")
-arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
-arrow:SetWidth(20)
-arrow:SetHeight(20)
-arrow:SetPoint("TOP", frame, "TOPLEFT", WIDTH / 2, -152 - COLUMN_HEIGHT / 2 + 10)
-
-local hint = Text(frame, 13, SUBTEXT)
-hint:SetPoint("TOP", 0, -152 - COLUMN_HEIGHT / 2 + 8)
-hint:SetWidth(WIDTH - 80)
-
--- Cost and the button.
-local costText = Text(frame, 14, { 1, 1, 1 })
-costText:SetPoint("BOTTOMLEFT", 26, 34)
-local costIcon = frame:CreateTexture(nil, "ARTWORK")
-costIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-costIcon:SetWidth(18)
-costIcon:SetHeight(18)
-costIcon:SetPoint("LEFT", costText, "RIGHT", 5, 0)
-local haveText = Text(frame, 11, SUBTEXT)
-haveText:SetPoint("TOPLEFT", costText, "BOTTOMLEFT", 0, -4)
-
-local button = CreateFrame("Button", "EmberforgeUpgradeButton", frame)
-button:SetWidth(170)
-button:SetHeight(40)
-button:SetPoint("BOTTOMRIGHT", -20, 20)
-Box(button, BUTTON_FILL, BUTTON_EDGE)
-button:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
-local buttonText = Text(button, 18, GOLD, "Fonts\\MORPHEUS.TTF")
-buttonText:SetPoint("CENTER", 0, 0)
-buttonText:SetText("Upgrade")
 
 -- Pickers ----------------------------------------------------------------------------------------------------------
 
@@ -381,7 +348,7 @@ local function Popup(name, anchor, width)
     popup:SetHeight(60)
     popup:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4)
     popup:EnableMouse(true)
-    Box(popup, POPUP_FILL, WINDOW_EDGE, true)
+    Flat(popup, POPUP_FILL, POPUP_EDGE)
     popup:Hide()
     return popup
 end
@@ -453,9 +420,7 @@ local function ShowItemPicker()
 end
 
 -- The ranks above the piece's: each with its item level and its cost from where the piece is.
-local rankPicker = Popup("EmberforgeUpgradeRanks", rankButton, 260)
-rankPicker:ClearAllPoints()
-rankPicker:SetPoint("TOPRIGHT", rankButton, "BOTTOMRIGHT", 0, -4)
+local rankPicker = Popup("EmberforgeUpgradeRanks", rankButton, 250)
 local rankRows = {}
 
 local Refresh    -- below
@@ -468,11 +433,13 @@ local function RankRow(index)
     row:SetWidth(rankPicker:GetWidth() - 16)
     row:SetHeight(22)
     row:SetPoint("TOPLEFT", 8, -8 - (index - 1) * 23)
-    row:SetHighlightTexture(ART .. "HeaderGlow", "ADD")
-    row.name = Text(row, 12, GREEN)
+    local lit = row:CreateTexture(nil, "HIGHLIGHT")
+    lit:SetTexture(1, 0.82, 0.3, 0.14)
+    lit:SetAllPoints()
+    row.name = Text(row, 12, WHITE)
     row.name:SetPoint("LEFT", 6, 0)
-    row.level = Text(row, 11, SUBTEXT)
-    row.level:SetPoint("LEFT", 44, 0)
+    row.level = Text(row, 11, GOLD)
+    row.level:SetPoint("LEFT", 84, 0)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     row.icon:SetWidth(14)
@@ -501,7 +468,7 @@ local function ShowRankPicker()
         local row = RankRow(count)
         local cost = Cost(selected.rank, rank)
         row.rankValue = rank
-        row.name:SetText(rank .. "/" .. state.ranks)
+        row.name:SetText("Level " .. rank .. "/" .. state.ranks)
         row.level:SetText("Item Level " .. (state.baseLevel + rank * state.levelStep))
         row.cost:SetText(cost)
         row.cost:SetTextColor(unpack(cost <= state.emblems and { 1, 1, 1 } or RED))
@@ -562,53 +529,52 @@ local function SortedStats(stats)
     return list
 end
 
--- A column's rows: item level, rank, armor, damage a second, stats; `base` (the current numbers) shows the gains.
+-- A column's lines (as the item's tooltip has them): its name, item level, rank, armor, damage a second and stats;
+-- `base` (the current numbers) shows the gains, the number and its gain in green.
 local function FillColumn(column, numbers, rank, base)
-    local rows = {}
-    local function Row(label, value, gain)
-        rows[#rows + 1] = { label, value, gain }
-    end
-    local function Gain(now, before)
-        return base and before and now > before and (" |cff1eff00(+" .. (now - before) .. ")|r") or ""
+    local lines = {}
+    local function Number(now, before, format)
+        local shown = (format or "%d"):format(now)
+        if base and before and now > before then
+            return "|cff1eff00" .. shown .. " (+" .. (format or "%d"):format(now - before) .. ")|r"
+        end
+        return shown
     end
     if numbers then
-        Row("Item Level", numbers.level, Gain(numbers.level, base and base.level))
-        Row("Upgrade Level", rank .. "/" .. state.ranks, "")
+        local r, g, b = QualityColor(selected.link)
+        lines[#lines + 1] = ("|cff%02x%02x%02x%s|r"):format(r * 255, g * 255, b * 255,
+            GetItemInfo(selected.link) or selected.link:match("%[(.-)%]") or "?")
+        lines[#lines + 1] = "|cffffd100Item Level|r " .. Number(numbers.level, base and base.level)
+        lines[#lines + 1] = "|cffffd100Upgrade Level: " .. rank .. "/" .. state.ranks .. "|r"
         if numbers.armor > 0 then
-            Row("Armor", numbers.armor, Gain(numbers.armor, base and base.armor))
+            lines[#lines + 1] = Number(numbers.armor, base and base.armor) .. " Armor"
         end
         if numbers.dps > 0 then
-            local before = base and base.dps
-            local gain = base and before and numbers.dps > before
-                and string.format(" |cff1eff00(+%.1f)|r", (numbers.dps - before) / 10) or ""
-            Row("Damage per Second", string.format("%.1f", numbers.dps / 10), gain)
+            lines[#lines + 1] = Number(numbers.dps / 10, base and base.dps and base.dps / 10, "%.1f")
+                .. " Damage per Second"
         end
         for _, stat in ipairs(SortedStats(numbers.stats)) do
-            local value = numbers.stats[stat]
-            Row(STAT_NAMES[stat] or ("Stat " .. stat), "+" .. value, Gain(value, base and base.stats[stat]))
+            lines[#lines + 1] = Number(numbers.stats[stat], base and base.stats[stat]) .. " "
+                .. (STAT_NAMES[stat] or ("Stat " .. stat))
         end
     end
-    for index, slot in ipairs(column.rows) do
-        local row = rows[index]
-        if row then
-            slot.label:SetText(row[1])
-            slot.value:SetText(row[2] .. row[3])
-            slot.label:Show()
-            slot.value:Show()
+    for index, line in ipairs(column.lines) do
+        if lines[index] then
+            line:SetText(lines[index])
+            line:Show()
         else
-            slot.label:Hide()
-            slot.value:Hide()
+            line:Hide()
         end
     end
 end
 
 local function SetButton(enabled)
     if enabled then
-        BoxColor(button, BUTTON_FILL, BUTTON_EDGE)
+        buttonBack:SetTexture(ART .. "Button")
         buttonText:SetTextColor(unpack(GOLD))
         button:Enable()
     else
-        BoxColor(button, OFF_FILL, OFF_EDGE)
+        buttonBack:SetTexture(ART .. "ButtonOff")
         buttonText:SetTextColor(unpack(GREY))
         button:Disable()
     end
@@ -618,67 +584,53 @@ function Refresh()
     balanceIcon:SetTexture(EmblemIcon())
     costIcon:SetTexture(EmblemIcon())
     balanceText:SetText(state.emblems)
-    haveText:SetText("You have " .. state.emblems .. " Emblems of Heroism")
-    hint:ClearAllPoints()
-    hint:SetPoint("TOP", 0, -152 - COLUMN_HEIGHT / 2 + 8)
-    hint:SetWidth(WIDTH - 80)
     if not selected then
+        SetPortraitToTexture(portrait, EmblemIcon())
         itemIcon:SetTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot")
-        itemBorder:Hide()
         itemName:SetText("Choose a piece")
-        itemName:SetTextColor(1, 1, 1)
+        itemName:SetTextColor(unpack(WHITE))
         itemRank:SetText("Click the slot for your Heroic Dungeon gear.")
-        itemRank:SetTextColor(unpack(SUBTEXT))
         rankText:SetText("--")
         FillColumn(current, nil)
         FillColumn(upgrade, nil)
-        current:Hide()
-        upgrade:Hide()
-        arrow:Hide()
         hint:SetText("Heroic dungeon bosses drop Heroic Dungeon gear at item level " .. state.baseLevel
-            .. ".\nEach upgrade adds " .. state.levelStep .. " item levels, up to " .. state.ranks .. "/"
+            .. ". Each upgrade adds " .. state.levelStep .. " item levels, up to " .. state.ranks .. "/"
             .. state.ranks .. ".")
         hint:Show()
-        costText:SetText("Total Cost: --")
+        costText:SetText("--")
+        costIcon:Hide()
         SetButton(false)
         return
     end
     hint:Hide()
-    current:Show()
-    upgrade:Show()
-    arrow:Show()
-    local name = GetItemInfo(selected.link)
-    itemIcon:SetTexture(GetItemIcon(selected.entry) or select(10, GetItemInfo(selected.link)))
-    itemBorder:SetVertexColor(QualityColor(selected.link))
-    itemBorder:Show()
-    itemName:SetText(name or selected.link:match("%[(.-)%]") or "?")
+    costIcon:Show()
+    local icon = GetItemIcon(selected.entry) or select(10, GetItemInfo(selected.link))
+    SetPortraitToTexture(portrait, icon)
+    itemIcon:SetTexture(icon)
+    itemName:SetText(GetItemInfo(selected.link) or selected.link:match("%[(.-)%]") or "?")
     itemName:SetTextColor(QualityColor(selected.link))
-    itemRank:SetText("Heroic Dungeon " .. selected.rank .. "/" .. state.ranks .. "   |cffffd100Item Level "
-        .. (state.baseLevel + selected.rank * state.levelStep) .. "|r")
-    itemRank:SetTextColor(unpack(GREEN))
-    local maxed = selected.rank >= state.ranks
+    local top = state.baseLevel + state.ranks * state.levelStep
+    itemRank:SetText("Level " .. selected.rank .. "/" .. state.ranks .. "  "
+        .. (state.baseLevel + selected.rank * state.levelStep) .. " |cff808080(" .. state.baseLevel .. "-" .. top
+        .. ")|r")
     local target = selected.target
     local now = preview[selected.rank]
     FillColumn(current, now, selected.rank)
-    if maxed then
+    if selected.rank >= state.ranks then
         rankText:SetText("Fully upgraded")
         FillColumn(upgrade, nil)
-        upgrade:Hide()
-        arrow:Hide()
-        hint:SetText("|cff1eff00This piece is fully upgraded.|r")
-        hint:ClearAllPoints()
-        hint:SetPoint("TOP", upgrade, "TOP", 0, -COLUMN_HEIGHT / 2 + 8)
-        hint:SetWidth(COLUMN_WIDTH - 20)
-        hint:Show()
-        costText:SetText("Total Cost: --")
+        upgrade.lines[1]:SetText("|cff1eff00This piece is fully upgraded.|r")
+        upgrade.lines[1]:Show()
+        costText:SetText("--")
+        costIcon:Hide()
         SetButton(false)
         return
     end
-    rankText:SetText("Heroic Dungeon " .. target .. "/" .. state.ranks)
+    rankText:SetText("Level " .. target .. "/" .. state.ranks)
     FillColumn(upgrade, preview[target], target, now)
     local cost = Cost(selected.rank, target)
-    costText:SetText("Total Cost: " .. (cost <= state.emblems and "" or "|cffff4d40") .. cost
-        .. (cost <= state.emblems and "" or "|r"))
+    costText:SetText(cost)
+    costText:SetTextColor(unpack(cost <= state.emblems and WHITE or RED))
     SetButton(cost <= state.emblems)
 end
 

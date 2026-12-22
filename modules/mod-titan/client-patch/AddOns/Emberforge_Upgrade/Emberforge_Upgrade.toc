@@ -2,5 +2,4 @@
 ## Title: Emberforge Upgrade
 ## Notes: The Item Upgrade window, opened by an Upgrade Forgemaster: Emblems of Heroism take Heroic Dungeon gear from 0/8 to 8/8.
 ## Author: Project Emberforge
-## OptionalDeps: Emberforge_Classless
 Emberforge_Upgrade.lua
