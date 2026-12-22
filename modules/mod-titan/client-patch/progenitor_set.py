@@ -8,7 +8,8 @@ six colours, from the user's wow.export exports in models/progenitor/.
   drew black in the client). The hood's face glow and the shoulders' wisps are additive and scroll (retail animates
   them); the left shoulder takes a mirror of the right's wisp (the export has it on the right only).
 - Textures: retail's alpha is a specular mask, not a cut-out; the client's alpha test (about 88%) punched holes
-  through a third of the pieces. The opaque textures' alpha is made all or nothing (the UV islands kept).
+  through a third of the pieces and ate their edges. The opaque textures are made fully solid, the UV islands'
+  colours bled over the empty texture about them (bleed).
 - Cloak: retail's cape texture on the HD character model's cape (its UVs retail's).
 - The set's skinned pieces (chest plates, pants' flaps, gauntlets, boot cuffs): retail's "collections" model, put
   into each HD character model as geosets (models/collection_armor.py), each colour its own.
@@ -173,15 +174,41 @@ def convert_item(export_dir, name, folder, textures, out_dir, origin=None, exten
     return {f: (Path(out_dir) / f).read_bytes() for f in files}
 
 
+def bleed(rgba, islands, steps=64):
+    """The islands' colours carried out over the empty texture around them (each empty pixel takes the average of
+    its filled neighbours, ring by ring), so filtering and smaller mip levels at an island's edge blend with its own
+    colour, not the black around it (black seams)."""
+    rgb = rgba[..., :3].astype(np.float64) * islands[..., None]
+    filled = islands.astype(np.float64)
+    for _ in range(steps):
+        if filled.all():
+            break
+        total = np.zeros_like(rgb)
+        count = np.zeros_like(filled)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+            total += np.roll(rgb * filled[..., None], (dy, dx), (0, 1))
+            count += np.roll(filled, (dy, dx), (0, 1))
+        grow = (filled == 0) & (count > 0)
+        rgb[grow] = total[grow] / count[grow][:, None]
+        filled[grow] = 1.0
+    out = rgba.copy()
+    out[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+    return out
+
+
 def encode(png, size=None, opaque=False):
-    """opaque: alpha all or nothing (retail's is a specular mask: kept only as the UV islands' outline)."""
+    """opaque: fully solid. Retail's alpha is a specular mask, and the empty texture about the UV islands clear: the
+    client's alpha test (about 88%) cut holes through the pieces, and their edges and smaller mip levels away (the
+    islands' edges blend with the clear). The islands' colours are bled out over the empty texture, alpha 255."""
     with Image.open(png) as image:
         image = image.convert('RGBA')
         if size and image.size != size:
             image = image.resize(size, Image.LANCZOS)
         if opaque:
-            alpha = np.array(image.getchannel('A'))
-            image.putalpha(Image.fromarray(np.where(alpha >= 32, 255, 0).astype(np.uint8)))
+            rgba = np.array(image)
+            rgba = bleed(rgba, rgba[..., 3] >= 32)
+            rgba[..., 3] = 255
+            image = Image.fromarray(rgba, 'RGBA')
         return blp.encode(image)
 
 
