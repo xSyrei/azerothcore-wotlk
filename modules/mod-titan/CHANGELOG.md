@@ -4,6 +4,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **Healing:** healer abilities and healer runes' heals are 30% weaker. Self-healing from tank and damage abilities,
+  potions and shields are unchanged.
+
 - **Rune abilities on your bars:** they no longer vanish from the action bars when you log in or the server
   restarts.
 

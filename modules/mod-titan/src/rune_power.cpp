@@ -46,7 +46,7 @@ namespace
     // role, every rank, what they trigger, their scripted and totem heals) and a healer rune's heals
     // (LegendaryRunes::HoldsHealerRune) HEALER_HEALING_POWER times; a tank's or a damage dealer's own healing (Death
     // Strike, leech, potions) is not cut, and no heal is capped. Shields are left as they are.
-    constexpr float HEALER_HEALING_POWER = 0.6f;
+    constexpr float HEALER_HEALING_POWER = 0.42f;    // 0.6, then 30% less (2026-12-22)
     // A tank deals 15% more on top, everything they (and their pets) deal to a creature: their abilities, swings and
     // runes (the rework left a tank's damage short; most of it is their own abilities): the Hero holding one of the
     // tank runes (their marker auras: Echoing Thunder, Ursoc's Champion, Red Communion, the Primal Worldwarden, the
