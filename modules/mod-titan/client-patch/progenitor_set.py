@@ -139,11 +139,6 @@ def mirrored_wisp(right_dir, left):
     left.meshes.append((right.meshes[-1][0], tris.astype(np.int64)))
 
 
-def face_glow(export):
-    """The hood's face plane (its sparks: retail's priest material) once more, last: the white glow's."""
-    export.meshes.append(next((name, index) for name, index in export.meshes if 'raidpriest' in name))
-
-
 def root_pivot(export):
     """The point the item hangs from: the pivot of its root bone's parent node (the attachment), M2 axes."""
     import creature_gltf_to_m2 as c2m
@@ -234,7 +229,6 @@ def client_files(tmp):
     out = []
     glow = f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp'
     lining = f'{HEAD_DIR}\\{HELM_MODEL}_Lining.blp'
-    orb = f'{HEAD_DIR}\\{HELM_MODEL}_Orb.blp'
     piece = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Piece.blp'
     wisp = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Wisp.blp'
     for colour in COLOURS:
@@ -246,19 +240,18 @@ def client_files(tmp):
                 name = f'{HELM_MODEL}_{cap}_{prefix}{sex[0].upper()}'
                 # By the meshes' retail material (their order is the race's own): the hood and its edge the colour's
                 # texture, its lining retail's "gold" texture (the colour's has none there), the face's sparks the
-                # glow; and the face's white glow (retail's, a particle the export lacks) the sparks' plane again
-                # with retail's glow orb, added last (face_glow).
+                # glow (its texture's upper half white: retail's white face, shaded toward the chin; a second layer
+                # over it, a glow orb, only washed the face out flat white).
                 import creature_gltf_to_m2 as c2m
                 export = c2m.Export(source)
                 textures = [(lining, 0, None) if material.endswith('_gold')
                             else (glow, 1, GLOW_SCROLL) if 'raidpriest' in material
                             else (hood, 0, None) for material, _ in export.meshes]
-                textures.append((orb, 1, None))
                 roof = max(export.positions[np.unique(index)][:, 2].max()
                            for material, index in export.meshes if material.endswith('_gold'))
                 origin, scale = helm_origin(race, sex, roof)
                 for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name, origin,
-                                            extend=face_glow, scale=scale).items():
+                                            scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
         mantle = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp'
         textures = [(piece, False, None), (mantle, False, None), (wisp, True, WISP_SCROLL)]
@@ -285,7 +278,6 @@ def client_files(tmp):
                 else:
                     out.append((f'{folder}\\{name}_U.blp', encode(component_source(colour, offset))))
     out.append((lining, encode(SOURCE / 'textures' / 'hood_lining.png', opaque=True)))
-    out.append((orb, encode(SOURCE / 'textures' / 'hood_orb.png')))
     out.append((glow, encode(SOURCE / 'textures' / 'hood_glow.png')))
     out.append((piece, encode(SOURCE / 'textures' / 'shoulder_piece.png', opaque=True)))
     out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
