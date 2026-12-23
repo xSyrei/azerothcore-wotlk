@@ -4,6 +4,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
+- **Poisons and weapon enchants on freshly looted gear:** clicking Okay on "Performing this action will make this item
+  non-tradeable" did nothing, so nothing could be applied to an item still in its group trade window. Fixed (an
+  Emberforge addon was blocking the game's own confirmation).
+
 - **Character stats show where they come from.** Mouse over a stat in the character window's stat column to see how
   much of it comes from your talents, your runes, your gear's effects, your buffs, your stances and forms, and other
   passives. Armor and Defense show the whole picture: how much physical damage your armor stops, how much less

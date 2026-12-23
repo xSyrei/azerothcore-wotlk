@@ -1821,7 +1821,9 @@ finder:SetScript("OnEvent", function(self)
     end
 end)
 
-StaticPopupDialogs = StaticPopupDialogs or {}
+-- Only our own keys: never StaticPopupDialogs itself. Writing the global from an addon (even to the same table) taints
+-- it, and every Blizzard popup read through it runs tainted: their protected actions are blocked (Okay on "this item
+-- will become non-tradeable" did nothing, so no poison or enchant could go on a freshly looted weapon).
 StaticPopupDialogs["EMBERFORGE_FIREPIT_PROPOSAL"] = {
     text = "%s is taking your group into the Firepit%s. Waves come every 60 seconds and never stop: you fight until "
         .. "you all fall. Enter?",

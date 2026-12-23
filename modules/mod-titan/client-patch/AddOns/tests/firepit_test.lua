@@ -119,7 +119,26 @@ MiniMapLFGFrame.shown = false
 local dungeonFinderClicked = false
 MiniMapLFGFrame.scripts.OnClick = function() dungeonFinderClicked = true end
 
+-- The addon only adds its own keys: assigning the global StaticPopupDialogs (even to itself) taints every Blizzard
+-- popup, and their protected actions (Okay on "this item will become non-tradeable") are blocked.
+local popupWrites = 0
+local dialogs = StaticPopupDialogs
+rawset(_G, "StaticPopupDialogs", nil)            -- read through __index, so every write reaches __newindex
+setmetatable(_G, {
+    __index = function(_, key) return key == "StaticPopupDialogs" and dialogs or nil end,
+    __newindex = function(t, key, value)
+        if key == "StaticPopupDialogs" then
+            popupWrites = popupWrites + 1
+            dialogs = value
+        else
+            rawset(t, key, value)
+        end
+    end,
+})
 dofile(DIR .. "Emberforge_Firepit.lua")
+setmetatable(_G, nil)
+rawset(_G, "StaticPopupDialogs", dialogs)
+check(popupWrites == 0, "the addon never assigns the global StaticPopupDialogs (it would taint Blizzard's popups)")
 local debug = EmberforgeFirepitDebug
 local events = frames[#frames]
 local function server(message)
