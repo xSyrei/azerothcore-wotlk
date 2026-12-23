@@ -11355,6 +11355,15 @@ void Player::ModifySpellCooldown(uint32 spellId, int32 cooldown)
     if (itr == m_spellCooldowns.end())
         return;
 
+    // A cut of more than is left ends it, the client told it is ready (not by the cut: its own timer could go past
+    // zero and keep the spell locked until the cooldowns were cleared).
+    uint32 now = getMSTime();
+    if (cooldown < 0 && itr->second.end <= now + uint32(-int64(cooldown)))
+    {
+        RemoveSpellCooldown(spellId, true);
+        return;
+    }
+
     itr->second.end += cooldown;
 
     WorldPacket data(SMSG_MODIFY_COOLDOWN, 4 + 8 + 4);

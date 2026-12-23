@@ -4,6 +4,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
+- **Dawn Vow no longer stays on you forever.** It leaves once its Dawnbound Crusader logs out, swears another vow
+  or unbinds the rune, and the vows already stuck go on their own. The echoes' heals now gain from your healing
+  bonuses.
+- **A cooldown cut by more than it has left now ends cleanly,** the ability usable at once. It may be what left
+  some abilities unpressable until `.cooldown`.
 - **The elemental invasions spawn again** in Un'Goro Crater, Winterspring, Azshara and Silithus. Each boss returns
   2 to 3 days after it falls.
 - **Conjured Mana Pie can be eaten from level 55,** the level Conjure Refreshment is learned (it needed level 74).

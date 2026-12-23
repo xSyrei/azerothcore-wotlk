@@ -7913,6 +7913,14 @@ namespace
             player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f);
     }
 
+    // The Hero's healing done bonuses, on the vow's heals and Aegis' ward (as the strikes take their damage done
+    // bonuses, SchoolBonus): the echo's heal ignores the caster's modifiers (patch_runes.py, HEAL_SET) and an absorb
+    // gets none, so the core gave them nothing and every talent and set bonus of healing was lost on them.
+    float DawnHealingDone(Player* player)
+    {
+        return player->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+    }
+
     // The vowed ally (in reach of the Hero's world), else the Hero.
     Unit* VowOf(Player* player)
     {
@@ -7936,7 +7944,7 @@ namespace
         state.Vow = ally->GetGUID();
         player->AddAura(SPELL_DAWN_VOWED, ally);
         if (moved && HasDawnMarker(player, MOD_PASSING_THE_TORCH))
-            Mend(player, ally, SPELL_DAWN_ECHO_HEAL, DawnPower(player) * TORCH_POWER);
+            Mend(player, ally, SPELL_DAWN_ECHO_HEAL, DawnPower(player) * TORCH_POWER * DawnHealingDone(player));
         state.PilgrimVow = ally->GetPosition();
     }
 
@@ -7946,6 +7954,26 @@ namespace
         if (Unit* old = state.Vow ? ObjectAccessor::GetUnit(*player, state.Vow) : nullptr)
             old->RemoveAurasDueToSpell(SPELL_DAWN_VOWED, player->GetGUID());
         state.Vow.Clear();
+    }
+
+    // A Dawn Vow on the player (anyone's, their own too) that no longer stands, let go: its Hero logged out (their
+    // vow went with their state; the aura stayed and was saved with the bearer), no longer bound to the rune, or
+    // vowed to another while this player was out of their reach. The aura never runs out (infinite in Spell.dbc), so
+    // such a vow stayed for days. A Hero online elsewhere keeps theirs: they may come back into reach.
+    void LetGoStaleVows(Player* bearer)
+    {
+        std::vector<ObjectGuid> stale;
+        Unit::AuraApplicationMapBounds vows = bearer->GetAppliedAuras().equal_range(SPELL_DAWN_VOWED);
+        for (auto itr = vows.first; itr != vows.second; ++itr)
+        {
+            Aura* vow = itr->second->GetBase();
+            Player* hero = vow->GetCaster() ? vow->GetCaster()->ToPlayer() : nullptr;   // in this map
+            if (hero ? !hero->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER) || StateOf(hero).Vow != bearer->GetGUID()
+                : !ObjectAccessor::FindConnectedPlayer(vow->GetCasterGUID()))
+                stale.push_back(vow->GetCasterGUID());
+        }
+        for (ObjectGuid const& hero : stale)
+            bearer->RemoveAurasDueToSpell(SPELL_DAWN_VOWED, hero);
     }
 
     // The marked enemy (alive, the Hero's), else nullptr.
@@ -7964,7 +7992,7 @@ namespace
         from->CastSpell(unit, heal ? SPELL_DAWN_BOLT_HEAL : SPELL_DAWN_BOLT, true);
         if (heal)
         {
-            Mend(player, unit, SPELL_DAWN_ECHO_HEAL, amount);
+            Mend(player, unit, SPELL_DAWN_ECHO_HEAL, amount * DawnHealingDone(player));
             return;
         }
         Strike(player, unit, SPELL_DAWN_ECHO_DAMAGE, amount * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY));
@@ -8005,7 +8033,7 @@ namespace
         else if (HasDawnMarker(player, MOD_AEGIS))
         {
             healPart = DAWN_AEGIS_POWER;
-            Ward(player, vow, SPELL_RADIANT_WARD, power * DAWN_AEGIS_WARD);
+            Ward(player, vow, SPELL_RADIANT_WARD, power * DAWN_AEGIS_WARD * DawnHealingDone(player));
             if (Aura* ward = vow->GetAura(SPELL_RADIANT_WARD, me))
             {
                 ward->SetMaxDuration(DAWN_AEGIS_MS);
@@ -8099,7 +8127,7 @@ namespace
             state.SacredAt = vow->GetPosition();
             state.SacredMap = player->GetMapId();
             state.SacredUntil = Now() + SACRED_MS;
-            state.SacredTick = DawnPower(player) * SACRED_POWER;
+            state.SacredTick = DawnPower(player) * SACRED_POWER * DawnHealingDone(player);
             state.SacredHeal = true;
             state.SacredTimer = 0;
             PlaceDecals(player, SPELL_SACRED_GROUND, { state.SacredAt });
@@ -28039,6 +28067,7 @@ public:
     void OnPlayerLogout(Player* player) override
     {
         ClearCombat(player);
+        ClearVow(player);       // the Dawn Vow goes with its Hero (a pet or creature has no LetGoStaleVows of its own)
         // The Bound Spell's modifiers die with the Player: forget their addresses, or a later modifier given the same
         // address (anyone's talent, buff or charge) would be forced onto the old Bound Spell's ranks until restart.
         if (auto itr = states.find(player->GetGUID().GetCounter()); itr != states.end())
@@ -28124,6 +28153,8 @@ public:
             WakeTick(player, diff);
         if (player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
             DawnTick(player, diff);
+        if (player->HasAura(SPELL_DAWN_VOWED))
+            LetGoStaleVows(player);             // a vow its Hero no longer holds (logged out, unbound, moved)
         if (player->HasAura(SPELL_RUNE_SHATTERED_SUN) || StateOf(player).SunPhase || StateOf(player).BurnUntil)
             SunTick(player, diff);
         if (player->HasAura(SPELL_RUNE_HUNGERING_RIFT) || !StateOf(player).Rifts.empty())
