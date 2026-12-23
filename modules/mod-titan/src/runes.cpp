@@ -3414,12 +3414,12 @@ namespace
     constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 15;
     constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.5f, OPPORTUNITY_REFUND = 0.3f;
     constexpr float OPPORTUNITY_MORE = 1.2f, THROAT_MORE = 1.5f, THROAT_BELOW = 35.0f, EVERY_DIRECTION_REACH = 8.0f;
-    constexpr float CRIMSON_TEMPEST_AP = 0.05f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    constexpr float CRIMSON_TEMPEST_AP = 0.2f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
     // Its shares are of a Rogue ability's hit as dealt, its 300% in it (HitDamage takes that out for every rune, so
     // VEIL_HIT_BOOST puts it back; Rupture's bleed, read off its aura, has none of the Rogue tuning). Secret
     // Technique's strikes half the hit (Fan of Blades 60%; the whole hit made it the top of every pack meter),
-    // Crimson Tempest 5% of attack power a stack (every finisher lays it now, so it stays at 10 stacks: 60% and 100%
-    // were for Crimson Tempest's own stacks alone) and its stacks on the enemies ahead during Secret Technique whole,
+    // Crimson Tempest 20% of attack power a stack (every finisher lays it now, so it stays at 10 stacks: 60% and 100%
+    // were for Crimson Tempest's own stacks alone; 5% was 2% of a meter) and its stacks on the enemies ahead during Secret Technique whole,
     // Crimson Crescendo 50%; the generators' strikes on others (Sweeping Shadows, Death from Every Direction) 30%.
     constexpr float VEIL_ROGUE_TUNING = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
     constexpr float VEIL_HIT_BOOST = HeroTuning::ROGUE_ABILITY_BOOST;

@@ -5678,14 +5678,14 @@ SHADOW_STALKER['stances'] = 1                               # Cat Form too (as S
 CRIMSON_TEMPEST = {
     'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
     # Per combo point, as Envenom lists its doses: what a finisher's stacks bleed over their time (4 sec + 2 a point,
-    # a tick every 2 sec of 5% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP), and Crimson Haste's time
+    # a tick every 2 sec of 20% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP), and Crimson Haste's time
     # (6 sec + 3 a point).
     'description': 'Finishing move that slashes your target and increases your attack speed by 30%. Every finisher '
                    'you use, this one too, leaves a Crimson Tempest on its target: 1 stack a combo point (10 at '
-                   'most, each enemy its own), each stack bleeding it for 5% of your attack power every 2 sec. '
+                   'most, each enemy its own), each stack bleeding it for 20% of your attack power every 2 sec. '
                    'Another finisher adds stacks and renews it. During Secret Technique it also lands on up to 5 '
                    'more enemies in front of you, at full stacks. Lasts longer per combo point:'
-                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.05*{n}*{2 + n}}} bleed damage over '
+                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.2*{n}*{2 + n}}} bleed damage over '
                              f'{4 + 2 * n} sec, {6 + 3 * n} sec attack speed' for n in range(1, 6)),
     'tooltip': '',
     'set': {'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'ManaCost': 35,

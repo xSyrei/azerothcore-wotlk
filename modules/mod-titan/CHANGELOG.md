@@ -12,7 +12,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   - Crimson Crescendo bleeds for 50% (was 30%).
 - **Crimson Tempest's bleed comes from every finisher.** With the option, each finisher you use (Eviscerate,
   Envenom, Rupture, Crimson Tempest itself...) lays 1 stack a combo point on its target, lasting 6 sec at 1 point up
-  to 14 sec at 5. Since it now stays up, each stack bleeds for 5% of your attack power every 2 sec. Crimson Tempest
+  to 14 sec at 5. Since it now stays up, each stack bleeds for 20% of your attack power every 2 sec. Crimson Tempest
   itself still gives the attack speed, and its tooltip lists the bleed's damage and the attack speed's time per combo
   point.
   - Spectral Blade's phantom sweeps the other enemies for 15% of its strike (was 40%; Shadow Cleave 20%, was 50%).

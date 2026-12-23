@@ -1019,7 +1019,7 @@ utility or a tradeoff) take one pick each, from three.
     Stalker's Opportunity (30% Energy back, 20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more
     below 35%, 1 sec off Secret Technique); Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: Crimson Haste
     95539, 30% attack speed for 6 sec + 3 a point; and every finisher, its own too, lays a stack a point on its target,
-    10 at most, 4 sec + 2 a point, 5% of attack power a stack every 2 sec, 95537/95538, `CrimsonBleed`; during Secret
+    10 at most, 4 sec + 2 a point, 20% of attack power a stack every 2 sec, 95537/95538, `CrimsonBleed`; during Secret
     Technique 5 more enemies ahead at full stacks), Crimson
     Crescendo (95534/95535, 50% over 6 sec on each struck), Fan of Blades (8 enemies, 60%), Relentless Tempo (15 Energy
     at 5 points), Severance (a kill: 5 points on the nearest enemy, 5 sec off Secret Technique); Death from Every
