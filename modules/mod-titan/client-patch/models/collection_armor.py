@@ -169,9 +169,7 @@ def add_collection(m2, skin, export_dir, textures):
     ucount, uoffset = read_array(m2.data, UV_LOOKUP)
     uv_at = list(struct.unpack_from(f'<{ucount}h', m2.data, uoffset)).index(0)
 
-    # Skin: every piece once, split so no part uses more than BONES_PER_SECTION bones; each colour a section of its
-    # own over the same vertices, triangles and bone palette (its geoset, its texture), so the six colours cost the
-    # skin's 16 bit starts one copy (six copies left no room in the Void Elf's).
+    # Skin: every piece once per colour, split so no part uses more than BONES_PER_SECTION bones.
     ccount, coffset = read_array(m2.data, COMBOS)
     combos = list(struct.unpack_from(f'<{ccount}H', m2.data, coffset))
     header = struct.unpack_from('<4s2I2I2I2I2II', skin)
@@ -183,75 +181,43 @@ def add_collection(m2, skin, export_dir, textures):
     batches = bytearray(skin[bt_o:bt_o + bt_n * 24])
     section_count, batch_count = sm_n, bt_n
     new_weights = weights
-    stored = []                                         # (piece, section's fields after the geoset)
-    added = []                                          # the pieces' triangles (skin vertex indices)
-    for piece, tris in pieces:
-        parts, current, palette = [], [], set()
-        for tri in tris:
-            need = {int(b) for v in tri for b, w in zip(bones[v], new_weights[v]) if w}
-            if len(palette | need) > BONES_PER_SECTION:
-                parts.append((current, sorted(palette)))
-                current, palette = [], set()
-            current.append(tri)
-            palette |= need
-        if current:
-            parts.append((current, sorted(palette)))
-        for part, palette in parts:
-            local = {b: i for i, b in enumerate(palette)}
-            order = sorted({int(v) for tri in part for v in tri})
-            vstart = len(skin_vertices)
-            at = {v: vstart + i for i, v in enumerate(order)}
-            skin_vertices += [vcount + v for v in order]
-            for v in order:
-                skin_props += bytes(local[int(b)] if w else 0 for b, w in zip(bones[v], new_weights[v]))
-            istart = len(added)                         # (among the pieces' own: placed below)
-            added += [at[int(v)] for tri in part for v in tri]
-            pts = export.positions[used[order]]
-            center = pts.mean(axis=0)
-            influence = max(int((new_weights[v] > 0).sum()) for v in order)
-            if vstart + len(order) > 0xFFFF:
-                raise OverflowError('the skin has no room left under its 16 bit section starts')
-            stored.append((piece, [0, vstart, len(order), istart, len(part) * 3, len(palette), len(combos),
-                                   influence, palette[0], *center, *center,
-                                   float(np.linalg.norm(pts - center, axis=1).max())]))
-            combos += palette
-    # A section's triangle start is 16 bit, the list's length not. The pieces' triangles go after the character's
-    # where all fits under it; else (the Void Elf's skin near the limit) the character's largest section's moves to
-    # the end, the pieces' before it: only the last start must fit.
-    at = len(skin_indices)
-    if at + len(added) > 0xFFFF + 1:
-        fields = [list(struct.unpack_from('<10H', sections, i * 48)) for i in range(section_count)]
-        big = max(range(section_count), key=lambda i: fields[i][5])
-        start, count = fields[big][4], fields[big][5]
-        if any(i != big and f[4] < start + count and f[4] + f[5] > start for i, f in enumerate(fields)):
-            raise OverflowError('the skin has no room left under its 16 bit section starts')
-        moved = skin_indices[start:start + count]
-        del skin_indices[start:start + count]
-        at = len(skin_indices)
-        if at + len(added) > 0xFFFF:
-            raise OverflowError('the skin has no room left under its 16 bit section starts')
-        for i, f in enumerate(fields):
-            if i == big:
-                f[4] = at + len(added)
-            elif f[4] >= start + count:
-                f[4] -= count
-            struct.pack_into('<10H', sections, i * 48, *f)
-        skin_indices += added + moved
-    else:
-        skin_indices += added
-    for _, fields in stored:
-        fields[3] += at
     for colour in range(len(textures)):
-        for piece, fields in stored:
-            sections += struct.pack('<10H3f3ff', geoset_of(piece, colour), *fields)
-            batches += struct.pack('<Bb11H', 16, 0, 0, section_count, section_count, NONE16, material, 0, 1,
-                                   first_lookup + colour, uv_at, weight_at, transform_at)
-            section_count += 1
-            batch_count += 1
-    # The vertex list is indexed 16 bit; the triangle list's length is 32 bit (only its sections' starts are 16 bit,
-    # kept under above): the Void Elf male's passes 65535.
-    if len(skin_vertices) > 0xFFFF:
-        raise ValueError(f'{len(skin_vertices)} skin vertices: over 65535')
+        for piece, tris in pieces:
+            parts, current, palette = [], [], set()
+            for tri in tris:
+                need = {int(b) for v in tri for b, w in zip(bones[v], new_weights[v]) if w}
+                if len(palette | need) > BONES_PER_SECTION:
+                    parts.append((current, sorted(palette)))
+                    current, palette = [], set()
+                current.append(tri)
+                palette |= need
+            if current:
+                parts.append((current, sorted(palette)))
+            for part, palette in parts:
+                local = {b: i for i, b in enumerate(palette)}
+                order = sorted({int(v) for tri in part for v in tri})
+                vstart = len(skin_vertices)
+                at = {v: vstart + i for i, v in enumerate(order)}
+                skin_vertices += [vcount + v for v in order]
+                for v in order:
+                    skin_props += bytes(local[int(b)] if w else 0 for b, w in zip(bones[v], new_weights[v]))
+                istart = len(skin_indices)
+                skin_indices += [at[int(v)] for tri in part for v in tri]
+                pts = export.positions[used[order]]
+                center = pts.mean(axis=0)
+                influence = max(int((new_weights[v] > 0).sum()) for v in order)
+                if max(istart, vstart + len(order)) > 0xFFFF:
+                    raise OverflowError('the skin has no room left under its 16 bit section starts')
+                sections += struct.pack('<10H3f3ff', geoset_of(piece, colour), 0, vstart, len(order), istart,
+                                        len(part) * 3, len(palette), len(combos), influence, palette[0],
+                                        *center, *center, float(np.linalg.norm(pts - center, axis=1).max()))
+                combos += palette
+                batches += struct.pack('<Bb11H', 16, 0, 0, section_count, section_count, NONE16, material, 0, 1,
+                                       first_lookup + colour, uv_at, weight_at, transform_at)
+                section_count += 1
+                batch_count += 1
+    if len(skin_vertices) > 0xFFFF or len(skin_indices) > 0xFFFF:
+        raise ValueError(f'{len(skin_vertices)} skin vertices / {len(skin_indices)} indices: over 65535')
     struct.pack_into('<2I', m2.data, COMBOS, *m2.add(struct.pack(f'<{len(combos)}H', *combos), len(combos)))
 
     out = Blob(bytes(48))

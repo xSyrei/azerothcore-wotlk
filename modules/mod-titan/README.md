@@ -2702,10 +2702,9 @@ made six). The client's side is `client-patch/progenitor_set.py`, from the user'
   hidden (HelmetGeosetVisData 960 / 961: retail's raid hoods' 248 / 306 with the ears hidden for every race).
 - The skinned plates, flaps, gauntlets and boot cuffs are retail's "collections" model put into each HD character
   model as geosets (`models/collection_armor.py`, matched to the character's bones by their pivots): chest 1061+c,
-  pants 1161+c, gloves 461+c, boots 561+c, each colour's texture its own. Each piece is stored once, the six
-  colours' sections sharing its triangles. A skin section's triangle start is 16 bit: the Void Elf male's skin is
-  near it, so its largest section's triangles move to the end and the pieces' go before them (its triangle list
-  then passes 65535 indices, which the format's 32 bit count allows).
+  pants 1161+c, gloves 461+c, boots 561+c, each colour's texture its own. The Void Elf's skin is too full for them
+  (a skin section starts at a 16 bit index); it wears the rest. Sections sharing one copy of a piece's triangles
+  (to make room) broke the client: the pieces vanished, then the terrain, then a fatal error.
 - The vest, bindings, grips, belt, legguards and boots paint the body with retail's texture components (the red
   wears the dark's belt: retail has none). The cloak is retail's cape texture on the HD models' cape. The belt's
   buckle model is not in.

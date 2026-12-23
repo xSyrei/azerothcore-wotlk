@@ -41,7 +41,8 @@ COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
-GLOW_STRENGTH = 0.45                                    # the hood's face sparks (full: a flat white sheet)
+GLOW_STRENGTH = 0.9                                     # the hood's face sparks, over the face's glow
+FACE_STRENGTH = 0.6                                     # the face's glow (full: the sparks over it lost in it)
 FACE_STRIP = 0.1                                        # the face's UVs span less of the texture's width than this
 HOOD_CROWN_GAP = 0.20                                   # the hood's roof over the crown (of the head's height)
 HOOD_BACK = 0.15                                        # the hood moved back, of the head's depth
@@ -52,7 +53,7 @@ HELM_VIS_FROM = (248, 306)
 RACES = {'bloodelf': 'Be', 'draenei': 'Dr', 'dwarf': 'Dw', 'gnome': 'Gn', 'human': 'Hu', 'nightelf': 'Ni',
          'orc': 'Or', 'scourge': 'Sc', 'tauren': 'Ta', 'troll': 'Tr'}
 # The races whose HD model takes another's pieces (the Void Elf's skeleton is the Blood Elf's).
-SAME_AS = {'voidelf': 'bloodelf'}
+SAME_AS = {'voidelf': 'bloodelf'}   # (too full for them so far: dress_character)
 
 # Slots: (key, name, InventoryType, icon)
 SLOTS = [('head', 'Hood', 1, 'INV_Helmet_08'), ('shoulder', 'Mantle', 3, 'INV_Shoulder_23'),
@@ -288,7 +289,7 @@ def client_files(tmp):
                                         extend=extend).items():
                 out.append((f'{SHOULDER_DIR}\\{f}', data))
         out.append((hood, encode(SOURCE / 'textures' / f'hood_{colour}.png', opaque=True)))
-        out.append((face, encode(SOURCE / 'textures' / f'hood_{colour}.png')))
+        out.append((face, encode(dimmed(SOURCE / 'textures' / f'hood_{colour}.png', FACE_STRENGTH))))
         out.append((mantle, encode(SOURCE / 'textures' / f'shoulder_{colour}.png', opaque=True)))
         out.append((f'{CAPE_DIR}\\{CAPE_TEXTURE}_{cap}.blp', encode(SOURCE / 'textures' / f'cape_{colour}.png')))
         out.append((collections_texture(colour),
@@ -371,7 +372,7 @@ def collections_texture(colour):
 
 def dress_character(race, sex, m2, skin):
     """An HD character model with the set's skinned pieces (unchanged for a race without them, or whose skin is too
-    full for them: collection_armor.add_collection's 16 bit limits)."""
+    full for them: a section starts at a 16 bit index, and the Void Elf's skin is near that already)."""
     from collection_armor import add_collection
     source = SOURCE / 'collections' / f'{SAME_AS.get(race.lower(), race.lower())}_{sex.lower()}'
     if not source.is_dir():
