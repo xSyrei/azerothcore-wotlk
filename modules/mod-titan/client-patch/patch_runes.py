@@ -1967,11 +1967,6 @@ COVENANT_TINT = 0x6A5010A0                      # ARGB: Shadowform's own is 0x4A
 KIT_TINT = 21                                   # the kit's first character effect's first parameter: its colour
 VISUALS['CovenantBound'] = {'copy': 3619, 'id': 16808, 'kits': {
     'state': (15747, {KIT_TINT: COVENANT_TINT, KIT_CHEST: FX_SHADOW_DANCE})}}
-# The Scarlet Craving's clone: Shadowform's darkening tinted blood red, Hunger for Blood's red wisps about the body.
-SCARLET_CLONE_TINT = 0x7AC01414                 # ARGB: a deep blood red
-FX_HUNGER_FOR_BLOOD = 4578                      # spells\\hungerforblood_state: Hunger for Blood's red wisps
-VISUALS['ScarletCloneForm'] = {'copy': 3619, 'id': 17173, 'kits': {
-    'state': (16123, {KIT_TINT: SCARLET_CLONE_TINT, KIT_CHEST: FX_HUNGER_FOR_BLOOD, KIT_BASE: 0})}}
 
 AURA_ADD_FLAT_MODIFIER = 107
 SHRED_FLAG, MAUL_FLAG = 0x8000, 0x800
@@ -4537,16 +4532,15 @@ SHADOW_AMBUSH = action(94049, 'Shadow Ambush', 'Ability_Rogue_Ambush',
 SHADOW_AMBUSH['set'] = {**SHADOW_AMBUSH['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 40,
                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 SHADOW_AMBUSH['tooltip'] = SHADOW_AMBUSH['description']
-BACKSTAB_FLAG, UNSEEN_BLADE_COST = 0x4, 15
 BATCH2_MODIFIERS = [
     (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Concentrated Dose', 'Seeping Venom',
                           'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
                          ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Venom Cycle', 'Envenomed Blades')]),
-    (94031, NIGHT_ICON, [('Deep Craving', 'Hungering Strikes', 'Open Veins', 'Serrated Edge', 'Unseen Blade'),
-                         ('Twin Cravings', 'Lasting Clones', 'Blood Mirror', 'Crimson Sweep', 'Sanguine Pact'),
-                         ('Deep Gash', 'Crimson Fuel', 'Bursting Veins', 'Lingering Craving',
-                          'Blood in the Water')]),
+    (94031, NIGHT_ICON, [('Serrated Edge', 'Lacerate', 'Deep Gash', 'Open Veins', 'Crimson Fuel'),
+                         ('Lingering Dosage', 'Quickened Dosage', 'Virulent Blood', 'Sanguine Toxin',
+                          'Hemorrhagic Fever'),
+                         ('Sanguine Pact', 'Blood in the Water', 'Bursting Veins', 'Red Harvest', 'Blood Frenzy')]),
     (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Converging Gale', 'Storm Lash'),
                            ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Shredding Steel', 'Executing Steel'),
                            ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', 'Tailwind', 'Steel Squall')]),
@@ -4609,22 +4603,20 @@ BATCH2_SPELLS += [
      'tooltip': 'Your Rogue abilities apply every poison, fill Toxin and discharge it around the enemy.',
      'unset': {'Attributes': 0x10000}, 'procs': PROC_DONE_MELEE_SPELL | PROC_DONE_RANGED_SPELL,
      'effects': {1: aura(AURA_DUMMY, 1, 0)}, 'clear': [1, 2, 3]},
-    # The Scarlet Craving (the Nightmantle once: its old mantle, 94047, kept unused).
+    # The Scarlet Craving (the Nightmantle once: its old mantle, 94047, kept unused; its Cravings and Scarlet Clones
+    # gone, 94048 and 94053 with them). Bloody Dosage and the Bloody poisons: BLOODY_SPELLS (95560 on).
     buff(94030, 'Rune of the Scarlet Craving', NIGHT_ICON,
-         'Your combo point generators give Cravings, up to 5. Rupture spends them to call a Scarlet Clone for 3 sec '
-         'per Craving (3 at most): it repeats your abilities\' hits for 25%, and each clone standing makes your '
-         'bleeds 15% stronger.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(94046, 'Craving', 'Ability_Rogue_HungerforBlood',
-         'Rupture spends every Craving to call a Scarlet Clone: 3 sec per Craving.', DURATION_30S,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),
+         'Each of your bleeds on an enemy makes your bleeds on it deal 15% more. Shadow Dance becomes Bloody Dosage: '
+         'for 10 sec, the poisons you apply land as bleeds.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94046, 'Open Wounds', 'Ability_Rogue_HungerforBlood',
+         'Your bleeds on your target: each makes your bleeds on it deal 15% more.', DURATION_INFINITE,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
     family_mod(94047, 'Nightmantle', NIGHT_ICON, 'You fight as in Shadow Dance; Ambush costs 30 less Energy.',
                DURATION_6S, ROGUE_FAMILY, AMBUSH_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -30),
-    strike(94048, 'Scarlet Clone', 'Ability_Rogue_Rupture', PHYSICAL),
     SHADOW_AMBUSH,
     dot(94050, 'Serrated Edge', 'Spell_Shadow_LifeDrain', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(94051, 'Serrated Edge', 'Spell_Shadow_LifeDrain', PHYSICAL),
-    strike(94052, 'Bursting Veins', 'Spell_DeathKnight_BloodBoil', PHYSICAL),
-    shown(94053, 'Scarlet Form', NIGHT_ICON, '', DURATION_INFINITE, key='ScarletCloneForm'),
+    strike(94052, 'Red Harvest', 'Spell_DeathKnight_BloodBoil', PHYSICAL),
     # The Tempest of Steel.
     buff(94060, 'Rune of the Tempest of Steel', TEMPEST_ICON,
          'Whirlwind pulls your Steel Cyclones to you and sets a new one spinning through the pack for 8 sec, cutting '
@@ -4647,12 +4639,8 @@ for _spell in BATCH2_SPELLS:
         _spell['set'] = {**_spell['set'], 'StackAmount': 12}
     if _id in (94020, 94027, 94047):                # lasting buffs, not one use
         _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
-    if _id in (94017, 94022, 94025, 94048, 94051, 94076, 94080):   # the rune's strikes never crit
+    if _id in (94017, 94022, 94025, 94051, 94076, 94080):   # the rune's strikes never crit
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
-    if _id == 94035:                                # Unseen Blade: Backstab costs 15 more (75; from any side: server)
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY}
-        _spell['effects'] = {1: {**aura(AURA_ADD_FLAT_MODIFIER, UNSEEN_BLADE_COST, SPELLMOD_COST),
-                                 'Mask': BACKSTAB_FLAG}}
     if _id == 94022:                                # Fan of Knives' family: its talents raise Venom Burst
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags1': FAN_OF_KNIVES_FLAG}
     if _id == 94027:                                # Assassin's Edge: 10 sec, 15 Energy, on the global cooldown
@@ -4663,13 +4651,13 @@ for _spell in BATCH2_SPELLS:
         _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 # Their looks, Blizzard's: Envenom's impact on the burst, Poison Cloud's green ground (the Venom Cloud's and Poison
 # Bomb's), the poisons' drip on the Toxin and on Venom Burst's and Poison Bomb's hits; Hunger for Blood's for the
-# Cravings, Shadow Dance's wisps for the old mantle, Ambush's strike for the clone, Rupture's blood on Serrated Edge,
-# Blood Boil's burst on Bursting Veins; Cyclone's tornado on the Steel Cyclone,
+# Shadow Dance's wisps for the old mantle, Rupture's blood on Serrated Edge, Blood Boil's burst on Red Harvest;
+# Cyclone's tornado on the Steel Cyclone,
 # Whirlwind's swirl on its cuts, Sweeping Strikes' gleam on a whipped one, Rupture's blood, Flash Heal's light,
 # Clearcasting's glow.
 for _visual, _ids in ((8144, (94017,)), (10397, (94018, 94024)), (5100, (94016, 94022, 94025)),
                       (3077, (94019, 94081)),
-                      (2736, (94020,)), (11821, (94046,)), (11827, (94047,)), (155, (94048,)), (8206, (94077,)),
+                      (2736, (94020,)), (11827, (94047,)), (8206, (94077,)),
                       (223, (94076,)), (211, (94078,)), (250, (94079, 94050)), (5119, (94080, 94051)),
                       (11117, (94052,))):
     for _spell in BATCH2_SPELLS:
@@ -5758,3 +5746,62 @@ ICONS += ['Ability_Rogue_FanOfKnives', 'Ability_Rogue_Rupture', 'Ability_Rogue_B
 # The Veilblade's painting: last, so every icon id before it stays put.
 BATCH2_PAINTINGS[95510] = VEIL_ICON
 ICONS += [VEIL_ICON]
+
+# ---- The Scarlet Craving's Bloody Dosage (95560 on; runes.cpp's Scarlet Craving section) ------------------------
+# Bloody Dosage in Shadow Dance's place (its look: Hunger for Blood's red; 1 min, 10 sec: the options' time and
+# cooldown are the server's). The Bloody poisons (95561-95585, runes.cpp BLOODY_POISONS: Instant Poison's 9 ranks,
+# Deadly Poison's 9, Wound Poison's 7), cast in their poison's place during it: their rank's copy (its family flags,
+# so the poison talents keep to it), Physical, a bleed, in Rupture's red. Deadly Poison's doses bleed as its own did
+# (5 stacks, a tick every 3 sec); Instant and Wound Poison's hit (Wound Poison's healing cut no more) bleeds over 4
+# sec, a tick a second. Lacerate's bleed (Eviscerate's and Envenom's option) and its tick.
+BLOODY_DOSAGE_ICON = 'Ability_Rogue_HungerforBlood'
+DURATION_4S = 35                                    # SpellDuration.dbc
+BLOODY_RED = 250                                    # Rupture's bleed
+ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX']
+# Each poison: its ranks, and (Instant and Wound Poison) each rank's hit as the game rolls it on average.
+BLOODY_POISONS = [
+    ('Instant Poison', 'Ability_Poisons', [8680, 8685, 8689, 11335, 11336, 11337, 26890, 57964, 57965],
+     [15, 23, 34, 51, 71, 88, 188, 286, 350]),
+    ('Deadly Poison', 'Ability_Rogue_DualWeild', [2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969, 57970],
+     None),
+    ('Wound Poison', 'INV_Misc_Herb_16', [13218, 13222, 13223, 13224, 27189, 57974, 57975],
+     [17, 25, 38, 53, 112, 188, 231]),
+]
+BLOODY_DOSAGE = buff(95560, 'Bloody Dosage', BLOODY_DOSAGE_ICON,
+                     'For 10 sec, the poisons you apply land as bleeds: Deadly Poison bleeds as it would poison, and '
+                     'Instant and Wound Poison\'s hit bleeds over 4 sec instead. Each counts as a bleed of yours.',
+                     DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)})
+BLOODY_DOSAGE['copy'] = SHADOW_DANCE_SPELL          # its cooldown's place on the bars, off the global cooldown
+BLOODY_DOSAGE['set'] = {**BLOODY_DOSAGE['set'], 'Attributes': 0x50010, 'RecoveryTime': 60000,
+                        'SpellVisual': 11821, 'PowerType': POWER_ENERGY, 'ManaCost': 0,
+                        'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0,
+                        'SpellFamilyFlags2': 0}
+BLOODY_DOSAGE['tooltip'] = 'Your poisons land as bleeds.'
+BLOODY_SPELLS = [BLOODY_DOSAGE]
+_bloody = 95561
+for _name, _icon, _ranks, _hits in BLOODY_POISONS:
+    for _rank, _source in enumerate(_ranks):
+        _spell = {'id': _bloody, 'copy': _source, 'name': 'Bloody ' + _name + ROMAN[_rank],
+                  'icon': _icon, 'description': '', 'tooltip': 'Bleeding every $t1 sec.',
+                  'set': {'SchoolMask': PHYSICAL, 'SpellMechanic': MECHANIC_BLEED, 'Dispel': DISPEL_NONE,
+                          'SpellVisual': BLOODY_RED, 'FacingCasterFlags': 0,
+                          'SpellFamilyName': ROGUE_FAMILY}}   # its family flags kept: the poison talents
+        if _hits:                                   # the hit over 4 sec, a tick a second
+            _spell['set']['DurationIndex'] = DURATION_4S
+            _spell['effects'] = {1: {'Effect': EFFECT_APPLY_AURA, 'Aura': AURA_PERIODIC_DAMAGE,
+                                     'BasePoints': max(1, round(_hits[_rank] / 4)) - 1, 'DieSides': 1,
+                                     'RealPointsPerLevel': 0.0, 'Amplitude': 1000, 'MiscValue': 0,
+                                     'TargetA': TARGET_UNIT_TARGET_ENEMY, 'TargetB': 0, 'TriggerSpell': 0}}
+            _spell['clear'] = [2, 3]
+        BLOODY_SPELLS.append(_spell)
+        _bloody += 1
+assert _bloody == 95586
+_lacerate_tick = strike(95587, 'Lacerate', 'Ability_Rogue_Eviscerate', PHYSICAL)
+_lacerate_tick['set'] = {**_lacerate_tick['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT, 'SpellVisual': 5119}
+_lacerate = dot(95586, 'Lacerate', 'Ability_Rogue_Eviscerate', PHYSICAL, DURATION_6S, 'Bleeding every second.')
+_lacerate['set'] = {**_lacerate['set'], 'SpellVisual': BLOODY_RED, 'FacingCasterFlags': 0}
+BLOODY_SPELLS += [_lacerate, _lacerate_tick]
+SPELL_CLASSES.update({95560: 'ROGUE'})
+SPELLS += BLOODY_SPELLS
+ICONS += [BLOODY_DOSAGE_ICON, 'Ability_Poisons', 'Ability_Rogue_DualWeild', 'INV_Misc_Herb_16',
+          'Ability_Rogue_Eviscerate']

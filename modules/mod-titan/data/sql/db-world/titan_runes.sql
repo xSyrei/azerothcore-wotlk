@@ -1339,9 +1339,9 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94258, 0, 0, 0, 0, 'Penitent Flame - Absolution'),
 (94261, 0, 0, 0, 0, 'Penitent Flame - Smoldering Penance tick');
 
--- Batch 2's runes (runes.cpp's striker runes): the Scarlet Craving's Scarlet Clone (913680: the Spectral Blade's
--- phantom, the Hero's look in red; out of reach, passive: its strikes are the rune's) and the Tempest of Steel's Steel
--- Cyclone (913690: invisible, wearing Cyclone's tornado, 94077; it drifts where the rune sends it).
+-- Batch 2's runes (runes.cpp's striker runes): the Tempest of Steel's Steel Cyclone (913690: invisible, wearing
+-- Cyclone's tornado, 94077; it drifts where the rune sends it). The Scarlet Craving's Scarlet Clone (913680) is gone
+-- with its clones.
 SET @SHADOW_CLONE := 913680;
 SET @STEEL_CYCLONE := 913690;
 DELETE FROM `creature_template` WHERE `entry` IN (@SHADOW_CLONE, @STEEL_CYCLONE);
@@ -1353,9 +1353,6 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     `pickpocketloot`, `skinloot`, `PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`,
     `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`,
     `movementId`, `RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
-(@SHADOW_CLONE, 0, 0, 0, 0, 0, 'Scarlet Clone', 'Scarlet Craving', NULL, 0, 1, 80, 0, 35, 0, 1, 1.14286, 1, 1, 20, 0,
-    0, 1, 2000, 2000, 1, 1, 4, 33554434, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
-    'npc_titan_rune_scarlet_clone', 0),
 (@STEEL_CYCLONE, 0, 0, 0, 0, 0, 'Steel Cyclone', 'Tempest of Steel', NULL, 0, 1, 80, 0, 35, 0, 1, 1, 1, 1, 20, 0,
     0, 1, 2000, 2000, 1, 1, 1, 33554434, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0,
     'npc_titan_rune_flier', 0);
@@ -1363,7 +1360,6 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
 DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@SHADOW_CLONE, @STEEL_CYCLONE);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`,
     `VerifiedBuild`) VALUES
-(@SHADOW_CLONE, 0, 11686, 1, 1, 0),
 (@STEEL_CYCLONE, 0, 11686, 1, 1, 0);
 
 -- Their abilities' hits and casts: the Venomweaver's (Mutilate, Envenom, the poisons' procs, Shiv; Fan of Knives no
@@ -1372,6 +1368,36 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 -- Clap) are bound already.
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` IN (-1329,
     -32645, -8680, -2818, -13218, 5938, 51723, -53, -16511, -8676, -2098, 36554, 51713);
+-- The Scarlet Craving's Bloody poisons (95561-95585, no rank chain: each its own), so they add Venomweaver Toxin as
+-- their poisons do.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_extended_hit' AND `spell_id` BETWEEN 95561
+    AND 95585;
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(95561, 'spell_titan_rune_extended_hit'),
+(95562, 'spell_titan_rune_extended_hit'),
+(95563, 'spell_titan_rune_extended_hit'),
+(95564, 'spell_titan_rune_extended_hit'),
+(95565, 'spell_titan_rune_extended_hit'),
+(95566, 'spell_titan_rune_extended_hit'),
+(95567, 'spell_titan_rune_extended_hit'),
+(95568, 'spell_titan_rune_extended_hit'),
+(95569, 'spell_titan_rune_extended_hit'),
+(95570, 'spell_titan_rune_extended_hit'),
+(95571, 'spell_titan_rune_extended_hit'),
+(95572, 'spell_titan_rune_extended_hit'),
+(95573, 'spell_titan_rune_extended_hit'),
+(95574, 'spell_titan_rune_extended_hit'),
+(95575, 'spell_titan_rune_extended_hit'),
+(95576, 'spell_titan_rune_extended_hit'),
+(95577, 'spell_titan_rune_extended_hit'),
+(95578, 'spell_titan_rune_extended_hit'),
+(95579, 'spell_titan_rune_extended_hit'),
+(95580, 'spell_titan_rune_extended_hit'),
+(95581, 'spell_titan_rune_extended_hit'),
+(95582, 'spell_titan_rune_extended_hit'),
+(95583, 'spell_titan_rune_extended_hit'),
+(95584, 'spell_titan_rune_extended_hit'),
+(95585, 'spell_titan_rune_extended_hit');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-1329, 'spell_titan_rune_extended_hit'),
 (-32645, 'spell_titan_rune_extended_hit'),
@@ -1407,36 +1433,78 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (94027, 0, 8, 0, 0, 0, 272, 5, 2, 3, 0, 0, 0, 100, 0, 0);
 
--- Bleeding Steel's and Serrated Edge's (the Scarlet Craving's) damage over time. The Nightmantle's swing aura and
--- its proc are gone (the Scarlet Craving's clones repeat ability hits only).
+-- Bleeding Steel's, and Serrated Edge's and Lacerate's (the Scarlet Craving's), damage over time. The Nightmantle's
+-- swing aura and its proc are gone.
 DELETE FROM `spell_script_names` WHERE `spell_id` = 94030 AND `ScriptName` = 'spell_titan_rune_nightmantle';
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (94050, 94079) AND `ScriptName` = 'spell_titan_rune_dot';
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (94050, 94079, 95586) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (94050, 'spell_titan_rune_dot'),
-(94079, 'spell_titan_rune_dot');
+(94079, 'spell_titan_rune_dot'),
+(95586, 'spell_titan_rune_dot');
+
+-- The Scarlet Craving's Bloody Dosage (in Shadow Dance's place: its time, cooldown and Red Harvest), and the poisons
+-- it turns into bleeds (Instant, Deadly and Wound Poison, every rank: their Bloody copies cast in their place).
+DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_bloody_dosage',
+    'spell_titan_rune_bloody_poison');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(95560, 'spell_titan_rune_bloody_dosage'),
+(-8680, 'spell_titan_rune_bloody_poison'),
+(-2818, 'spell_titan_rune_bloody_poison'),
+(-13218, 'spell_titan_rune_bloody_poison');
+
+-- The Bloody poisons (95561-95585: Instant Poison's 9 ranks, Deadly Poison's 9, Wound Poison's 7) take their
+-- poison's attack power: Deadly Poison's a tick as its own (3%), Instant and Wound Poison's hit (10%, 4%) over its 4
+-- ticks.
+DELETE FROM `spell_bonus_data` WHERE `entry` BETWEEN 95561 AND 95585;
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(95561, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 1'),
+(95562, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 2'),
+(95563, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 3'),
+(95564, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 4'),
+(95565, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 5'),
+(95566, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 6'),
+(95567, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 7'),
+(95568, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 8'),
+(95569, 0, 0, 0, 0.025, 'Scarlet Craving - Bloody Instant Poison rank 9'),
+(95570, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 1'),
+(95571, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 2'),
+(95572, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 3'),
+(95573, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 4'),
+(95574, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 5'),
+(95575, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 6'),
+(95576, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 7'),
+(95577, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 8'),
+(95578, 0, 0, 0, 0.03, 'Scarlet Craving - Bloody Deadly Poison rank 9'),
+(95579, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 1'),
+(95580, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 2'),
+(95581, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 3'),
+(95582, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 4'),
+(95583, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 5'),
+(95584, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 6'),
+(95585, 0, 0, 0, 0.01, 'Scarlet Craving - Bloody Wound Poison rank 7');
 DELETE FROM `spell_proc` WHERE `SpellId` = 94030;
 
 -- Their strikes and heals carry the Hero's power already (runes.cpp): none of their own.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (94017, 94019, 94022, 94025, 94048, 94051, 94052, 94076, 94080,
-    94081);
+    94081, 95587);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (94017, 0, 0, 0, 0, 'Venomweaver - Toxin Burst'),
 (94019, 0, 0, 0, 0, 'Venomweaver - Leeching Venom'),
 (94022, 0, 0, 0, 0, 'Venomweaver - Venom Burst'),
 (94025, 0, 0, 0, 0, 'Venomweaver - Poison Bomb'),
-(94048, 0, 0, 0, 0, 'Scarlet Craving - Scarlet Clone'),
 (94051, 0, 0, 0, 0, 'Scarlet Craving - Serrated Edge tick'),
-(94052, 0, 0, 0, 0, 'Scarlet Craving - Bursting Veins'),
+(94052, 0, 0, 0, 0, 'Scarlet Craving - Red Harvest'),
+(95587, 0, 0, 0, 0, 'Scarlet Craving - Lacerate tick'),
 (94076, 0, 0, 0, 0, 'Tempest of Steel - Steel Cyclone'),
 (94080, 0, 0, 0, 0, 'Tempest of Steel - Bleeding Steel tick'),
 (94081, 0, 0, 0, 0, 'Tempest of Steel - Steel Wind');
 
--- The Scarlet Clone's repeat and Serrated Edge's tick are shares of what a hit dealt, armor already taken: Physical,
--- through no armor again (SPELL_ATTR0_CU_IGNORE_ARMOR).
-DELETE FROM `spell_custom_attr` WHERE `spell_id` IN (94048, 94051);
+-- Serrated Edge's and Lacerate's ticks are shares of what a hit dealt, armor already taken: Physical, through no
+-- armor again (SPELL_ATTR0_CU_IGNORE_ARMOR). The Scarlet Clone's repeat (94048) is gone.
+DELETE FROM `spell_custom_attr` WHERE `spell_id` IN (94048, 94051, 95587);
 INSERT INTO `spell_custom_attr` (`spell_id`, `attributes`) VALUES
-(94048, 0x00008000),
-(94051, 0x00008000);
+(94051, 0x00008000),
+(95587, 0x00008000);
 
 -- The second batch's new runes (runes.cpp): the Exorcist (Exorcism, the Judgements, Holy Shock's and Hammer of
 -- Wrath's hits; Holy Wrath's and Consecration's casts), the Deathcaller (Death Coil's damage, Icy Touch, Howling

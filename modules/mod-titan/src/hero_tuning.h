@@ -26,17 +26,21 @@ namespace HeroTuning
 {
     // Every Rogue ability's damage (hero_resources.cpp, titan_hero_damage_tuning): 30% more, then 300% more on top
     // (x4). The runes keep to the 30%: their own spells get no 300%, and what reads a Rogue ability's hit as dealt
-    // (runes.cpp HitDamage: an AfterHit's GetHitDamage is the damage dealt; a Scarlet Clone's mirror) takes it
-    // back out.
+    // (runes.cpp HitDamage: an AfterHit's GetHitDamage is the damage dealt) takes it back out.
     constexpr float ROGUE_ABILITY_SHARE = 1.3f;
     constexpr float ROGUE_ABILITY_BOOST = 4.0f;
     constexpr uint32 FIRST_RUNE_SPELL = 90000;      // Emberforge's own spells (the runes') from here: no boost
+    // The Scarlet Craving's Bloody poisons (runes.cpp BLOODY_POISONS): the poisons themselves as bleeds, boosted as
+    // they are.
+    constexpr uint32 FIRST_BLOODY_POISON = 95561, LAST_BLOODY_POISON = 95585;
 
     // A spell the 300% is on: the game's own Rogue abilities (their bleeds and poisons too), never a rune's spell.
     inline bool RogueBoosted(SpellInfo const* spellInfo)
     {
-        return spellInfo && spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE
-            && spellInfo->GetFirstRankSpell()->Id < FIRST_RUNE_SPELL;
+        if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE)
+            return false;
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        return first < FIRST_RUNE_SPELL || (first >= FIRST_BLOODY_POISON && first <= LAST_BLOODY_POISON);
     }
 }
 

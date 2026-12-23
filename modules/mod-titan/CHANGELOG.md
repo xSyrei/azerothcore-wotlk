@@ -4,18 +4,19 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
-- **Nightmantle is now the Rune of the Scarlet Craving.** Every combo point generator you land gives a Craving
-  (up to 5). Rupture spends them all (2 at least) to call a Scarlet Clone behind its target for 3 seconds per
-  Craving, up to 3 clones at once. Each clone repeats your abilities' hits (generators and finishers, not auto
-  attacks) for 25% of their damage, and while they stand your bleeds deal 15% more per clone. Shadow Ambush is gone:
-  Ambush is your own again. It has fifteen new options, most of them about bleeds, and your old picks are cleared so
-  you can choose again. It also has new art.
+- **Nightmantle is now the Rune of the Scarlet Craving.** Each different bleed you have on an enemy makes all your
+  bleeds on it deal 15% more, and your rune tracker shows how many are on your target. Shadow Dance becomes Bloody
+  Dosage (1 minute cooldown): for 10 seconds, the poisons you apply land as bleeds instead, in red. Deadly Poison
+  bleeds as it would poison; Instant and Wound Poison's hit bleeds over 4 seconds. Each one counts as a bleed of
+  yours, Envenom still eats your bleeding Deadly Poison, and with the Venomweaver they still build Toxin. Shadow
+  Ambush is gone: Ambush is your own again. It has fifteen new options, all about bleeds, and your old
+  picks are cleared so you can choose again. It also has new art.
 - **Veilblade: Shadow Stalker is now Predator's Fury.** It still gives 15% more damage for 15 seconds from any side,
   but no longer lets you use Ambush, Garrote or Premeditation out of Stealth. Stalker's Opportunity is now
   Predator's Opportunity.
 - **Two runes no longer weaken each other's abilities.** With two runes bound, an ability one rune boosted could
   fall to the other rune's lower number: Spectral Blade's Eviscerate (and the phantom that repeats it) dropped to a
-  third with the Nightmantle beside it. Each ability now takes the better of the two.
+  third with the Nightmantle (now the Scarlet Craving) beside it. Each ability now takes the better of the two.
 - **Rogue damage evened out.** The strongest sources come down and the weakest go up, so no one ability
   carries a Rogue's damage:
   - Builders (Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Mutilate) and Envenom deal 50% more.

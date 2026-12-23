@@ -4113,59 +4113,57 @@ EmberforgeRunesArt = {
             hue = { 1, 0.255, 0.298 },
             inner = { 0.973, 0.847, 0.855 },
             built = true,
-            core = "Every **generator** gives a **Craving** (up to **5**). **Rupture** " ..
-                    "spends them: a **Scarlet Clone** for **3 sec** per Craving (up to " ..
-                    "**3**) that repeats your abilities' hits for **25%**. Each clone " ..
-                    "standing makes your **bleeds 15% stronger**.",
+            core = "Each **bleed** of yours on an enemy makes your bleeds on it deal **15% " ..
+                    "more**. **Shadow Dance** becomes **Bloody Dosage** (**1 min**): for " ..
+                    "**10 sec**, the **poisons** you apply land as **bleeds**, in red, and " ..
+                    "each counts.",
             asks = {
-                "What gives more Cravings",
-                "What your clones do",
-                "What feeds your bleeds",
+                "Where more bleeds come from",
+                "What Bloody Dosage does",
+                "What your bleeds pay off",
             },
             abilities = {
-                "Deeper",
-                "Backstab",
-                "Open Veins",
                 "Serrated",
-                "All Five",
-                "Two",
-                "Lasting",
-                "Mirror",
-                "Pack",
-                "Pact",
+                "Finisher",
                 "Rupture",
+                "Generator",
                 "Energy",
-                "Burst",
-                "Craving",
+                "Longer",
+                "Sooner",
+                "Poison",
+                "Double",
+                "Fever",
+                "Pact",
                 "Execute",
+                "Burst",
+                "Harvest",
+                "Frenzy",
             },
             texts = {
-                "You hold up to 8 Cravings instead of 5, but clones stay 2 sec per " ..
-                        "Craving instead of 3.",
-                "Backstab and Mutilate give 2 Cravings instead of 1.",
-                "A generator on an enemy bleeding from you gives 1 more Craving.",
                 "Your generators make their enemy bleed for 30% of their damage over 6 " ..
                         "sec.",
-                "Backstab no longer needs you behind your target, but costs 75 Energy " ..
-                        "instead of 60.",
-                "Rupture with 5 or more Cravings calls two clones, each staying two " ..
-                        "thirds as long.",
-                "Clones stay 4 sec longer.",
-                "Clones repeat your hits for 35% of their damage instead of 25%.",
-                "Each clone strike also hits every other enemy within 5 yards of its " ..
-                        "target for 35% of it.",
-                "Each clone makes your bleeds 20% stronger instead of 15%: 60% with 3.",
+                "Eviscerate and Envenom make their enemy bleed for 30% of their damage " ..
+                        "over 6 sec.",
                 "Your Rupture deals 30% more.",
+                "Your generators deal 5% more for each of your bleeds on their enemy.",
                 "Each tick of your Rupture gives you 3 Energy.",
-                "Each clone that fades bursts its enemy for 100% of your attack power " ..
-                        "as Physical damage.",
-                "Each clone that fades gives you 2 Cravings.",
+                "Bloody Dosage lasts 15 sec instead of 10.",
+                "Bloody Dosage's cooldown is 40 sec instead of 1 min.",
+                "Your poisons' bleeds deal 30% more.",
+                "Each of your poisons' bleeds counts as 2 bleeds.",
+                "During Bloody Dosage, your bleeds deal 20% more.",
+                "Each bleed makes your bleeds 20% stronger instead of 15%.",
                 "Your bleeds deal 30% more to enemies below 35% health.",
+                "Eviscerate and Envenom deal 10% more for each of your bleeds on their " ..
+                        "enemy.",
+                "When Bloody Dosage ends, your target takes 50% of your attack power as " ..
+                        "Physical damage for each of your bleeds on it.",
+                "Your Rupture deals 10% more for each of your bleeds on its enemy.",
             },
             slots = {
-                "Craving",
-                "Clone",
                 "Bleed",
+                "Dosage",
+                "Wound",
             },
         },
         [69] = {

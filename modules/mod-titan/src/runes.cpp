@@ -824,17 +824,19 @@ namespace
         SPELL_POISON_BOMB_STRIKE        = 94025,
         SPELL_LETHAL_DOSAGE             = 94026,    // taught
         SPELL_ASSASSINS_EDGE            = 94027,    // taught in Hunger for Blood's place: the buff (its proc)
-        // The Scarlet Craving (the Nightmantle once).
+        // The Scarlet Craving (the Nightmantle once; its Cravings and Scarlet Clones gone: 94047-94049, 94053).
         SPELL_RUNE_SCARLET_CRAVING      = 94030,
         SPELL_CRAVING_MODIFIER_FIRST    = 94031,
-        SPELL_CRAVING                   = 94046,    // on the Hero: a stack a Craving
+        SPELL_OPEN_WOUNDS               = 94046,    // on the Hero: a stack a bleed of theirs on their target
         SPELL_NIGHTMANTLE               = 94047,    // the old mantle (no longer put on: cleared from old auras)
-        SPELL_SCARLET_CLONE_STRIKE      = 94048,
         SPELL_SHADOW_AMBUSH             = 94049,    // retired (it stood in Ambush's place): taken back where held
         SPELL_SERRATED_EDGE             = 94050,    // Serrated Edge's bleed (a periodic dummy) and its tick
         SPELL_SERRATED_EDGE_TICK        = 94051,
-        SPELL_BURSTING_VEINS            = 94052,
-        SPELL_SCARLET_FORM              = 94053,    // on a Scarlet Clone: Hunger for Blood's red wisps
+        SPELL_RED_HARVEST               = 94052,
+        SPELL_BLOODY_DOSAGE             = 95560,    // taught in Shadow Dance's place: the buff
+        SPELL_BLOODY_POISON_FIRST       = 95561,    // the poisons as bleeds: BLOODY_POISONS' ranks in order
+        SPELL_LACERATE_BLEED            = 95586,    // Lacerate's bleed (a periodic dummy) and its tick
+        SPELL_LACERATE_TICK             = 95587,
         // The Tempest of Steel.
         SPELL_RUNE_TEMPEST_OF_STEEL     = 94060,
         SPELL_TEMPEST_MODIFIER_FIRST    = 94061,
@@ -856,6 +858,7 @@ namespace
         SPELL_HUNGER_FOR_BLOOD          = 51662,
         SPELL_AMBUSH                    = 8676,
         SPELL_VANISH                    = 1856,
+        SPELL_SHADOW_DANCE              = 51713,
         SPELL_SUNDER_ARMOR              = 7386,
         // Their classes' own abilities (first ranks).
         SPELL_OVERPOWER                 = 7384,
@@ -2221,39 +2224,50 @@ namespace
     constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
         57970 };
 
-    // The Scarlet Craving's modifiers: slot (0 Craving, 1 Clone, 2 Bleed) x 5 + choice.
+    // The Scarlet Craving's modifiers: slot (0 Bleed, 1 Dosage, 2 Wound) x 5 + choice.
     enum CravingModifier : uint8
     {
-        MOD_CRAVING_DEEP, MOD_CRAVING_HUNGERING, MOD_CRAVING_OPEN_VEINS, MOD_CRAVING_SERRATED, MOD_CRAVING_UNSEEN,
-        MOD_CRAVING_TWIN, MOD_CRAVING_LASTING, MOD_CRAVING_BLOOD_MIRROR, MOD_CRAVING_SWEEP, MOD_CRAVING_PACT,
-        MOD_CRAVING_DEEP_GASH, MOD_CRAVING_FUEL, MOD_CRAVING_BURSTING, MOD_CRAVING_LINGERING, MOD_CRAVING_BLOOD_WATER,
+        MOD_CRAVING_SERRATED, MOD_CRAVING_LACERATE, MOD_CRAVING_DEEP_GASH, MOD_CRAVING_OPEN_VEINS, MOD_CRAVING_FUEL,
+        MOD_CRAVING_LINGERING, MOD_CRAVING_QUICKENED, MOD_CRAVING_VIRULENT, MOD_CRAVING_TOXIN, MOD_CRAVING_FEVER,
+        MOD_CRAVING_PACT, MOD_CRAVING_BLOOD_WATER, MOD_CRAVING_BURSTING, MOD_CRAVING_HARVEST, MOD_CRAVING_FRENZY,
     };
 
-    // The Scarlet Craving's tuning (it was the Nightmantle, its Shadow Ambush gone: Ambush is the Hero's own again):
-    // every combo point generator that lands (the Veilblade's list) gives a Craving, 5 at most (30 sec, renewed).
-    // Rupture spends them all (2 at least) to call a Scarlet Clone behind its target for 3 sec a Craving, 3 at most
-    // (a 4th takes the oldest's place). Each clone repeats the Hero's ability hits (generators and finishers, never
-    // a swing) for 25% of what they dealt, stepping behind whichever enemy the Hero strikes; while they stand the
-    // Hero's bleeds (every periodic bleed, the runes' own too) deal 15% more a clone.
-    constexpr uint8 CRAVINGS = 5, CRAVINGS_TO_CALL = 2;
-    constexpr int32 CRAVING_MS = 30000, CLONE_CRAVING_MS = 3000;
-    constexpr std::size_t SCARLET_CLONES = 3;
-    constexpr float CLONE_SHARE = 0.25f, CLONE_BLEED_MORE = 0.15f, CLONE_BEHIND = 1.5f, CLONE_SPREAD = 0.7f;
-    constexpr uint32 NPC_SCARLET_CLONE = 913680;
-    // Its options: Deep Craving (8 Cravings, a clone 2 sec a Craving), Hungering Strikes (Backstab and Mutilate 2),
-    // Open Veins (a generator on an enemy bleeding from the Hero 1 more), Serrated Edge (a generator's enemy bleeds
-    // 30% of the hit over 6 sec), Unseen Blade (Backstab from any side, for 75 Energy: its client spell's +15 cost on
-    // Backstab, FreesBackstab its position); Twin Cravings (Rupture on 5 or more: two clones, 2/3 the time each),
-    // Lasting Clones (4 sec longer), Blood Mirror (35%), Crimson Sweep (a clone's strike cuts every other enemy within
-    // 5 yards for 35% of it), Sanguine Pact (20% more bleeding a clone); Deep Gash (Rupture's bleed 30% more), Crimson
-    // Fuel (each Rupture tick 3 Energy), Bursting Veins (a clone fading bursts its enemy for 100% of attack power),
-    // Lingering Craving (a clone fading 2 Cravings), Blood in the Water (bleeds 30% more below 35% health).
-    constexpr uint8 DEEP_CRAVINGS = 8, HUNGERING_CRAVINGS = 2, TWIN_AT = 5, LINGERING_CRAVINGS = 2;
-    constexpr int32 DEEP_CLONE_CRAVING_MS = 2000, LASTING_CLONE_MS = 4000, SERRATED_MS = 6000;
-    constexpr float TWIN_TIME = 2.0f / 3.0f, BLOOD_MIRROR = 0.35f, CRIMSON_SWEEP = 0.35f, CRIMSON_SWEEP_RANGE = 5.0f;
-    constexpr float SANGUINE_PACT_MORE = 0.2f, SERRATED_SHARE = 0.3f, DEEP_GASH = 1.3f, BURSTING_VEINS_AP = 1.0f;
-    constexpr float BLOOD_WATER_MORE = 1.3f, BLOOD_WATER_BELOW = 35.0f;
+    // The Scarlet Craving's tuning (it was the Nightmantle; its Cravings and Scarlet Clones gone, 2026-12-23): each
+    // different bleed of the Hero's on an enemy (every periodic bleed, the runes' own and the Bloody poisons too: one
+    // each, whatever its stacks) makes their bleeds on it deal 15% more; the Hero wears the count on their target
+    // (Open Wounds). Shadow Dance becomes Bloody Dosage (1 min, 10 sec): the poisons they apply (Instant, Deadly and
+    // Wound Poison: their weapon procs, and any cast of them) land as bleeds, red copies of their ranks
+    // (BLOODY_POISONS): Deadly Poison's doses bleed as its own did; Instant and Wound Poison's hit bleeds over 4 sec.
+    constexpr float BLEED_MORE = 0.15f;
+    constexpr uint32 WOUNDS_EVERY_MS = 500;         // the tracker's count read again
+    constexpr uint8 WOUNDS_SHOWN = 10;
+    constexpr int32 BLOODY_DOSAGE_MS = 10000;
+    // Its options: Serrated Edge (a generator's enemy bleeds 30% of the hit over 6 sec), Lacerate (Eviscerate's and
+    // Envenom's 30% over 6 sec), Deep Gash (Rupture's bleed 30% more), Open Veins (generators 5% more a bleed on
+    // their enemy), Crimson Fuel (each Rupture tick 3 Energy); Lingering Dosage (15 sec), Quickened Dosage (40 sec
+    // cooldown), Virulent Blood (the Bloody poisons 30% more), Sanguine Toxin (a Bloody poison counts as 2 bleeds),
+    // Hemorrhagic Fever (bleeds 20% more during Bloody Dosage); Sanguine Pact (20% a bleed), Blood in the Water
+    // (bleeds 30% more below 35% health), Bursting Veins (Eviscerate and Envenom 10% more a bleed), Red Harvest
+    // (Bloody Dosage ending: 50% of attack power a bleed on the Hero's target), Blood Frenzy (Rupture 10% more a
+    // bleed: counted as it ticks).
+    constexpr int32 SERRATED_MS = 6000, LACERATE_MS = 6000, LINGERING_DOSAGE_MS = 15000;
+    constexpr int32 QUICKENED_DOSAGE_CUT_MS = 20000;
+    constexpr float SERRATED_SHARE = 0.3f, LACERATE_SHARE = 0.3f, DEEP_GASH = 1.3f, OPEN_VEINS_MORE = 0.05f;
+    constexpr float VIRULENT_BLOOD = 1.3f, HEMORRHAGIC_FEVER = 1.2f, SANGUINE_PACT_MORE = 0.2f;
+    constexpr float BLOOD_WATER_MORE = 1.3f, BLOOD_WATER_BELOW = 35.0f, BURSTING_VEINS_MORE = 0.1f;
+    constexpr float RED_HARVEST_AP = 0.5f, BLOOD_FRENZY_MORE = 0.1f;
+    constexpr uint8 SANGUINE_TOXIN_COUNT = 2;
     constexpr uint32 CRIMSON_FUEL_ENERGY = 3;
+    // The poisons Bloody Dosage turns: each one's ranks (first to last), their Bloody copies from
+    // SPELL_BLOODY_POISON_FIRST on in this order (patch_runes.py's BLOODY_POISONS).
+    constexpr std::array<std::array<uint32, 9>, 3> BLOODY_POISONS = { {
+        { 8680, 8685, 8689, 11335, 11336, 11337, 26890, 57964, 57965 },     // Instant Poison
+        { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969, 57970 },    // Deadly Poison
+        { 13218, 13222, 13223, 13224, 27189, 57974, 57975, 0, 0 },          // Wound Poison
+    } };
+    constexpr uint32 BLOODY_POISON_LAST = SPELL_BLOODY_POISON_FIRST + 9 + 9 + 7 - 1;
+    static_assert(SPELL_BLOODY_POISON_FIRST == HeroTuning::FIRST_BLOODY_POISON
+        && BLOODY_POISON_LAST == HeroTuning::LAST_BLOODY_POISON);
 
     // The Tempest of Steel's modifiers: slot (0 Gale, 1 Edge, 2 Wind) x 5 + choice.
     enum TempestModifier : uint8
@@ -4703,9 +4717,9 @@ namespace
             { RUNE_VENOMWEAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_MUTILATE }, { SPELL_ENVENOM } }, SPELL_RUNE_VENOMWEAVER, SPELL_VENOM_MODIFIER_FIRST,
               MAX_CHOICES },
-            // Melee DPS: generators gather Cravings, Rupture spends them on Scarlet Clones.
+            // Melee DPS: every bleed on an enemy makes the others stronger; Bloody Dosage turns poisons into bleeds.
             { RUNE_SCARLET_CRAVING, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_RUPTURE } }, SPELL_RUNE_SCARLET_CRAVING, SPELL_CRAVING_MODIFIER_FIRST, MAX_CHOICES },
+              { { SPELL_SHADOW_DANCE } }, SPELL_RUNE_SCARLET_CRAVING, SPELL_CRAVING_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Whirlwind sets Steel Cyclones spinning, Heroic Strike and Cleave whip them.
             { RUNE_TEMPEST_OF_STEEL, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_WHIRLWIND }, { SPELL_HEROIC_STRIKE, SPELL_CLEAVE } }, SPELL_RUNE_TEMPEST_OF_STEEL,
@@ -4871,8 +4885,11 @@ namespace
         if (rune == RUNE_SCARLET_CRAVING)
             switch (modifier)
             {
-                case MOD_CRAVING_HUNGERING: return { { SPELL_BACKSTAB, SPELL_MUTILATE } };
-                case MOD_CRAVING_UNSEEN: return { { SPELL_BACKSTAB } };
+                case MOD_CRAVING_LACERATE:
+                case MOD_CRAVING_BURSTING: return { { SPELL_EVISCERATE, SPELL_ENVENOM } };
+                case MOD_CRAVING_DEEP_GASH:
+                case MOD_CRAVING_FUEL:
+                case MOD_CRAVING_FRENZY: return { { SPELL_RUPTURE } };
                 default: return {};
             }
         if (rune == RUNE_TEMPEST_OF_STEEL)
@@ -5350,14 +5367,8 @@ namespace
         Position PoisonBombAt;
         uint32 PoisonBombMap = 0, PoisonBombUntil = 0, PoisonBombTimer = 0;
         uint8 PoisonBombTicks = 0;
-        // The Scarlet Craving: its Scarlet Clones (oldest first), each with the enemy it stands behind and its end
-        // (game ms).
-        struct Clone
-        {
-            ObjectGuid Body, Enemy;
-            uint32 Until = 0;
-        };
-        std::vector<Clone> CravingClones;
+        // The Scarlet Craving: when its tracker next counts the bleeds on the Hero's target (game ms).
+        uint32 WoundsAt = 0;
         // The Tempest of Steel: its Steel Cyclones (oldest first): their ends, next cuts (game ms), whips and what
         // Gathering Storm has grown; Storm Rage's second and the Rage it has given in it.
         struct Cyclone
@@ -7675,6 +7686,7 @@ namespace
             case SPELL_SEARING_WINDS: return SPELL_SEARING_WINDS_TICK;
             case SPELL_SEETHING_ERUPTION: return SPELL_SEETHING_ERUPTION_TICK;
             case SPELL_SERRATED_EDGE: return SPELL_SERRATED_EDGE_TICK;
+            case SPELL_LACERATE_BLEED: return SPELL_LACERATE_TICK;
             default: return 0;
         }
     }
@@ -20771,197 +20783,147 @@ namespace
 
     // ---- The Scarlet Craving -----------------------------------------------------------------------------------
 
-    // The Veilblade's (further on): its generators, and whether an enemy bleeds from the Hero.
+    // The Veilblade's (further on): its generators.
     bool IsVeilGenerator(uint32 first);
-    bool BleedsFrom(Player* player, Unit* enemy);
 
     bool HasCravingMarker(Unit* unit, uint8 modifier)
     {
         return Marked(unit, SPELL_CRAVING_MODIFIER_FIRST, modifier);
     }
 
-    // The Cravings the Hero holds at most (Deep Craving: 8).
-    uint8 CravingCap(Player* player)
+    bool IsBleed(SpellInfo const* info)
     {
-        return HasCravingMarker(player, MOD_CRAVING_DEEP) ? DEEP_CRAVINGS : CRAVINGS;
+        return info && (info->Mechanic == MECHANIC_BLEED
+            || (info->GetAllEffectsMechanicMask() & (1 << MECHANIC_BLEED)));
     }
 
-    // Cravings gained, up to the cap (each gain renews them all).
-    void CravingGain(Player* player, uint8 count)
+    bool IsBloodyPoison(uint32 spellId)
     {
-        if (!count || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
-            return;
-        uint8 cravings = uint8(std::min<uint32>(StacksOf(player, player, SPELL_CRAVING) + count, CravingCap(player)));
-        SetStacks(player, player, SPELL_CRAVING, cravings, CRAVING_MS);
+        return spellId >= SPELL_BLOODY_POISON_FIRST && spellId <= BLOODY_POISON_LAST;
     }
 
-    // Where the index-th clone stands behind the enemy, seen from the Hero.
-    Position CloneSpot(Player* player, Unit* enemy, std::size_t index)
+    // A poison's rank's Bloody copy (BLOODY_POISONS), else 0.
+    uint32 BloodyPoisonOf(uint32 spellId)
     {
-        float angle = player->GetAngle(enemy) + (index == 1 ? CLONE_SPREAD : index == 2 ? -CLONE_SPREAD : 0.0f);
-        return Position(enemy->GetPositionX() + CLONE_BEHIND * std::cos(angle),
-            enemy->GetPositionY() + CLONE_BEHIND * std::sin(angle), enemy->GetPositionZ(), angle + float(M_PI));
-    }
-
-    // A clone fading: Bursting Veins on its enemy, Lingering Craving's Cravings.
-    void CloneFade(Player* player, State::Clone const& clone)
-    {
-        if (HasCravingMarker(player, MOD_CRAVING_BURSTING))
-            if (Unit* enemy = ProcUnit(player, clone.Enemy); enemy && enemy->IsAlive()
-                && player->IsValidAttackTarget(enemy))
-                Strike(player, enemy, SPELL_BURSTING_VEINS, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                    * BURSTING_VEINS_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL));
-        if (HasCravingMarker(player, MOD_CRAVING_LINGERING))
-            CravingGain(player, LINGERING_CRAVINGS);
-    }
-
-    // A clone's strike on its enemy (what was dealt times its share), and Crimson Sweep's: every other enemy within
-    // 5 yards for 35% of it.
-    void CloneStrike(Player* player, Creature* clone, Unit* target, float amount)
-    {
-        if (amount <= 0.0f || !Valid(player, target))
-            return;
-        clone->SetFacingToObject(target);
-        clone->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
-        Strike(player, target, SPELL_SCARLET_CLONE_STRIKE, amount);
-        if (HasCravingMarker(player, MOD_CRAVING_SWEEP))
-            for (Unit* enemy : EnemiesAround(player, target, CRIMSON_SWEEP_RANGE))
-                if (enemy != target)
-                    Strike(player, enemy, SPELL_SCARLET_CLONE_STRIKE, amount * CRIMSON_SWEEP);
-    }
-
-    // Every clone repeats an ability hit of the Hero's (dealt: what it did, before armor's tuning is put back): one
-    // standing behind another enemy steps behind this one first.
-    void CloneMirror(Player* player, Unit* target, float dealt)
-    {
-        State& state = StateOf(player);
-        if (dealt <= 0.0f || state.CravingClones.empty())
-            return;
-        float share = HasCravingMarker(player, MOD_CRAVING_BLOOD_MIRROR) ? BLOOD_MIRROR : CLONE_SHARE;
-        for (std::size_t i = 0; i < state.CravingClones.size(); ++i)
-        {
-            State::Clone& called = state.CravingClones[i];
-            Creature* clone = ObjectAccessor::GetCreature(*player, called.Body);
-            if (!clone)
-                continue;
-            if (called.Enemy != target->GetGUID())
+        uint32 copy = SPELL_BLOODY_POISON_FIRST;
+        for (auto const& ranks : BLOODY_POISONS)
+            for (uint32 rank : ranks)
             {
-                called.Enemy = target->GetGUID();
-                Position spot = CloneSpot(player, target, i);
-                clone->NearTeleportTo(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(),
-                    spot.GetOrientation());
+                if (!rank)
+                    continue;
+                if (rank == spellId)
+                    return copy;
+                ++copy;
             }
-            CloneStrike(player, clone, target, dealt * share);
-        }
+        return 0;
     }
 
-    // count Scarlet Clones behind the target for ms (3 at most: a 4th takes the oldest's place, which fades).
-    void CloneCall(Player* player, Unit* target, uint8 count, int32 ms)
+    // The poison a Bloody copy was made from (its first rank: Instant, Deadly or Wound Poison), else the spell itself.
+    uint32 UnbloodiedPoison(uint32 spellId)
     {
-        State& state = StateOf(player);
-        for (uint8 i = 0; i < count; ++i)
-        {
-            if (state.CravingClones.size() >= SCARLET_CLONES)
+        if (!IsBloodyPoison(spellId))
+            return spellId;
+        uint32 copy = SPELL_BLOODY_POISON_FIRST;
+        for (auto const& ranks : BLOODY_POISONS)
+            for (uint32 rank : ranks)
             {
-                State::Clone oldest = state.CravingClones.front();
-                Dismiss(player, oldest.Body);
-                state.CravingClones.erase(state.CravingClones.begin());
-                CloneFade(player, oldest);
+                if (!rank)
+                    continue;
+                if (copy++ == spellId)
+                    return ranks[0];
             }
-            TempSummon* clone = player->GetMap()->SummonCreature(NPC_SCARLET_CLONE,
-                CloneSpot(player, target, state.CravingClones.size()),
-                sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), uint32(ms), player);
-            if (!clone)
-                continue;
-            clone->SetFacingToObject(target);
-            clone->m_Events.AddEventAtOffset([clone]() { clone->CastSpell(clone, SPELL_PHANTOM_VANISH, true); },
-                Milliseconds(std::max(0, ms - 200)));
-            State::Clone called;
-            called.Body = clone->GetGUID();
-            called.Enemy = target->GetGUID();
-            called.Until = Now() + uint32(ms);
-            state.CravingClones.push_back(called);
-        }
-        Trace(player, Acore::StringFormat("Scarlet Clones: {} ({} ms)", state.CravingClones.size(), ms));
+        return spellId;
     }
 
-    // Rupture cast: every Craving spent (2 at least) on its clone, 3 sec a Craving (Deep Craving 2, Lasting Clones 4
-    // more); Twin Cravings: on 5 or more, two for 2/3 the time.
-    void CravingRupture(Player* player, Unit* target)
+    // The Hero's different bleeds on the enemy (each once, whatever its stacks: Sanguine Toxin's Bloody poisons 2).
+    uint8 BleedCount(Player* player, Unit* enemy)
     {
-        uint8 cravings = uint8(StacksOf(player, player, SPELL_CRAVING));
-        if (cravings < CRAVINGS_TO_CALL || !target || !player->IsValidAttackTarget(target))
-            return;
-        player->RemoveAurasDueToSpell(SPELL_CRAVING);
-        int32 ms = int32(cravings) * (HasCravingMarker(player, MOD_CRAVING_DEEP) ? DEEP_CLONE_CRAVING_MS
-            : CLONE_CRAVING_MS);
-        if (HasCravingMarker(player, MOD_CRAVING_LASTING))
-            ms += LASTING_CLONE_MS;
-        uint8 count = 1;
-        if (cravings >= TWIN_AT && HasCravingMarker(player, MOD_CRAVING_TWIN))
+        if (!enemy)
+            return 0;
+        bool toxin = HasCravingMarker(player, MOD_CRAVING_TOXIN);
+        std::set<uint32> seen;
+        uint32 count = 0;
+        for (auto const& [id, app] : enemy->GetAppliedAuras())
         {
-            count = 2;
-            ms = int32(float(ms) * TWIN_TIME);
+            Aura const* aura = app->GetBase();
+            if (aura->GetCasterGUID() != player->GetGUID() || !IsBleed(aura->GetSpellInfo()))
+                continue;
+            uint32 first = aura->GetSpellInfo()->GetFirstRankSpell()->Id;
+            if (!seen.insert(first).second)
+                continue;
+            count += toxin && IsBloodyPoison(first) ? SANGUINE_TOXIN_COUNT : 1;
         }
-        CloneCall(player, target, count, ms);
+        return uint8(std::min<uint32>(count, 255));
     }
 
-    // A generator's or finisher's hit landed (AfterHit, the Veilblade's script on them: its damage as HitDamage
-    // reads it): the clones repeat it; a generator's Cravings (Mutilate's cast, not its hits), Serrated Edge.
-    void CravingHit(Player* player, Unit* target, Spell const* spell, float damage)
+    // The enemy the Hero means: the one they have selected if it may be attacked, else the one they fight.
+    Unit* CravingTarget(Player* player)
     {
-        SpellInfo const* info = spell->GetSpellInfo();
-        uint32 first = LegendaryRunes::CountsAs(info);
-        bool mutilated = first == SPELL_MUTILATE_MAIN_HIT || first == SPELL_MUTILATE_OFF_HIT;
-        if ((!LegendaryRunes::IsOriginal(spell) && !mutilated) || target == player
-            || !player->IsValidAttackTarget(target))
-            return;
-        bool generator = IsVeilGenerator(first);
-        if (!generator && !info->NeedsComboPoints())
-            return;
-        if (HeroTuning::RogueBoosted(info))
-            damage *= HeroTuning::ROGUE_ABILITY_BOOST;
-        CloneMirror(player, target, damage);
-        if (!generator)
-            return;
-        if (damage >= 1.0f && HasCravingMarker(player, MOD_CRAVING_SERRATED) && target->IsAlive())
-            AddDot(player, target, SPELL_SERRATED_EDGE, damage * SERRATED_SHARE, SERRATED_MS,
-                DotLeft(player, target, SPELL_SERRATED_EDGE) + damage * SERRATED_SHARE);
-        if (mutilated)
-            return;
-        uint8 count = 1;
-        if ((first == SPELL_BACKSTAB || first == SPELL_MUTILATE) && HasCravingMarker(player, MOD_CRAVING_HUNGERING))
-            count = HUNGERING_CRAVINGS;
-        if (HasCravingMarker(player, MOD_CRAVING_OPEN_VEINS) && BleedsFrom(player, target))
-            ++count;
-        CravingGain(player, count);
+        Unit* target = player->GetSelectedUnit();
+        if (!target || !target->IsAlive() || !player->IsValidAttackTarget(target))
+            target = player->GetVictim();
+        return target && target->IsAlive() ? target : nullptr;
     }
 
-    // A cast of a generator or spender done (AfterCast): Rupture calls its clones.
-    void CravingCast(Player* player, Spell const* spell)
-    {
-        if (!spell->IsTriggered() && LegendaryRunes::CountsAs(spell->GetSpellInfo()) == SPELL_RUPTURE)
-            CravingRupture(player, spell->m_targets.GetUnitTarget());
-    }
-
-    // What the clones make of a bleed's damage of the Hero's on the target: 15% more a clone standing (Sanguine
-    // Pact 20%); Deep Gash on Rupture's; Blood in the Water below 35% health.
+    // What the Hero's bleed on the enemy deals more: 15% a bleed of theirs on it (Sanguine Pact 20%); Deep Gash and
+    // Blood Frenzy on Rupture's; Virulent Blood on a Bloody poison's; Hemorrhagic Fever during Bloody Dosage; Blood
+    // in the Water below 35% health.
     float CravingBleedMore(Player* player, Unit* target, SpellInfo const* info)
     {
-        if (!info || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING)
-            || (info->Mechanic != MECHANIC_BLEED && !(info->GetAllEffectsMechanicMask() & (1 << MECHANIC_BLEED))))
+        if (!target || !IsBleed(info) || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
             return 1.0f;
-        float more = 1.0f + float(StateOf(player).CravingClones.size())
-            * (HasCravingMarker(player, MOD_CRAVING_PACT) ? SANGUINE_PACT_MORE : CLONE_BLEED_MORE);
-        if (info->GetFirstRankSpell()->Id == SPELL_RUPTURE && HasCravingMarker(player, MOD_CRAVING_DEEP_GASH))
-            more *= DEEP_GASH;
-        if (target && HasCravingMarker(player, MOD_CRAVING_BLOOD_WATER)
-            && target->HealthBelowPct(int32(BLOOD_WATER_BELOW)))
+        uint8 bleeds = BleedCount(player, target);
+        float more = 1.0f + float(bleeds) * (HasCravingMarker(player, MOD_CRAVING_PACT) ? SANGUINE_PACT_MORE
+            : BLEED_MORE);
+        uint32 first = info->GetFirstRankSpell()->Id;
+        if (first == SPELL_RUPTURE)
+        {
+            if (HasCravingMarker(player, MOD_CRAVING_DEEP_GASH))
+                more *= DEEP_GASH;
+            if (HasCravingMarker(player, MOD_CRAVING_FRENZY))
+                more *= 1.0f + float(bleeds) * BLOOD_FRENZY_MORE;
+        }
+        if (IsBloodyPoison(first) && HasCravingMarker(player, MOD_CRAVING_VIRULENT))
+            more *= VIRULENT_BLOOD;
+        if (HasCravingMarker(player, MOD_CRAVING_FEVER) && player->HasAura(SPELL_BLOODY_DOSAGE))
+            more *= HEMORRHAGIC_FEVER;
+        if (HasCravingMarker(player, MOD_CRAVING_BLOOD_WATER) && target->HealthBelowPct(int32(BLOOD_WATER_BELOW)))
             more *= BLOOD_WATER_MORE;
         return more;
     }
 
-    // A periodic bleed of the Hero's ticking (the periodic damage hook): the clones' bonus; Crimson Fuel's Energy on
+    // A generator's or finisher's hit, before it lands (OnHit, the Veilblade's script on them): Open Veins on a
+    // generator's, Bursting Veins on Eviscerate's and Envenom's.
+    float CravingDamage(Player* player, Unit* target, uint32 first)
+    {
+        if (!target || target == player)
+            return 1.0f;
+        if (IsVeilGenerator(first) && HasCravingMarker(player, MOD_CRAVING_OPEN_VEINS))
+            return 1.0f + float(BleedCount(player, target)) * OPEN_VEINS_MORE;
+        if ((first == SPELL_EVISCERATE || first == SPELL_ENVENOM) && HasCravingMarker(player, MOD_CRAVING_BURSTING))
+            return 1.0f + float(BleedCount(player, target)) * BURSTING_VEINS_MORE;
+        return 1.0f;
+    }
+
+    // A generator's or finisher's hit landed (AfterHit, the Veilblade's script on them: its damage as HitDamage
+    // reads it): Serrated Edge's bleed on a generator's enemy, Lacerate's on Eviscerate's and Envenom's.
+    void CravingHit(Player* player, Unit* target, Spell const* spell, float damage)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = LegendaryRunes::CountsAs(info);
+        if (damage < 1.0f || target == player || !target->IsAlive() || !player->IsValidAttackTarget(target))
+            return;
+        if (HeroTuning::RogueBoosted(info))
+            damage *= HeroTuning::ROGUE_ABILITY_BOOST;      // the bleed a share of the hit as dealt
+        if (IsVeilGenerator(first) && HasCravingMarker(player, MOD_CRAVING_SERRATED))
+            AddDot(player, target, SPELL_SERRATED_EDGE, damage * SERRATED_SHARE, SERRATED_MS,
+                DotLeft(player, target, SPELL_SERRATED_EDGE) + damage * SERRATED_SHARE);
+        else if ((first == SPELL_EVISCERATE || first == SPELL_ENVENOM) && LegendaryRunes::IsOriginal(spell)
+            && HasCravingMarker(player, MOD_CRAVING_LACERATE))
+            AddDot(player, target, SPELL_LACERATE_BLEED, damage * LACERATE_SHARE, LACERATE_MS);
+    }
+
+    // A periodic bleed of the Hero's ticking (the periodic damage hook): the bleeds' bonus; Crimson Fuel's Energy on
     // Rupture's.
     void CravingTick(Unit* attacker, Unit* target, uint32& damage, SpellInfo const* info)
     {
@@ -20974,22 +20936,68 @@ namespace
             player->EnergizeBySpell(player, info->Id, CRIMSON_FUEL_ENERGY, POWER_ENERGY);
     }
 
-    // The clones' time (the update loop): those gone fade.
-    void CravingClonesTick(Player* player)
+    // The tracker (the update loop, twice a second): Open Wounds' stacks the bleeds of the Hero's on their target.
+    void CravingWoundsTick(Player* player)
     {
         State& state = StateOf(player);
         uint32 now = Now();
-        std::vector<State::Clone> kept, faded;
-        for (State::Clone const& clone : state.CravingClones)
+        if (now < state.WoundsAt)
+            return;
+        state.WoundsAt = now + WOUNDS_EVERY_MS;
+        uint8 bleeds = std::min(BleedCount(player, CravingTarget(player)), WOUNDS_SHOWN);
+        if (StacksOf(player, player, SPELL_OPEN_WOUNDS) != bleeds)
+            SetStacks(player, player, SPELL_OPEN_WOUNDS, bleeds);
+    }
+
+    // Bloody Dosage put on (its aura): Lingering Dosage's time, Quickened Dosage's cooldown.
+    void DosageBegin(Player* player, Aura* aura)
+    {
+        if (HasCravingMarker(player, MOD_CRAVING_LINGERING))
         {
-            if (now < clone.Until && ObjectAccessor::GetCreature(*player, clone.Body))
-                kept.push_back(clone);
-            else
-                faded.push_back(clone);
+            aura->SetMaxDuration(LINGERING_DOSAGE_MS);
+            aura->SetDuration(LINGERING_DOSAGE_MS);
         }
-        state.CravingClones = kept;
-        for (State::Clone const& clone : faded)
-            CloneFade(player, clone);
+        if (HasCravingMarker(player, MOD_CRAVING_QUICKENED))
+            player->ModifySpellCooldown(SPELL_BLOODY_DOSAGE, -QUICKENED_DOSAGE_CUT_MS);
+    }
+
+    // Bloody Dosage ending: Red Harvest on the Hero's target, 50% of attack power a bleed of theirs on it.
+    void DosageEnd(Player* player)
+    {
+        if (!HasCravingMarker(player, MOD_CRAVING_HARVEST) || !player->IsAlive())
+            return;
+        Unit* target = CravingTarget(player);
+        uint8 bleeds = BleedCount(player, target);
+        if (!target || !bleeds)
+            return;
+        Strike(player, target, SPELL_RED_HARVEST, AttackPower(player) * RED_HARVEST_AP * float(bleeds));
+        Trace(player, Acore::StringFormat("Red Harvest: {} bleeds", bleeds));
+    }
+
+    // A poison the Hero casts during Bloody Dosage (its cast's check): its Bloody copy cast instead, the poison
+    // itself not. Deadly Poison changes over: the doses of it already on the enemy join the Bloody one's (5 at most).
+    // Returns whether it was turned.
+    bool DosagePoison(Player* player, Spell const* spell, Unit* target)
+    {
+        if (!target || !player->HasAura(SPELL_BLOODY_DOSAGE) || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
+            return false;
+        uint32 copy = BloodyPoisonOf(spell->GetSpellInfo()->Id);
+        if (!copy)
+            return false;
+        uint8 doses = 0;
+        if (spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_DEADLY_POISON)
+            if (Aura* deadly = target->GetAuraOfRankedSpell(SPELL_DEADLY_POISON, player->GetGUID()))
+            {
+                doses = deadly->GetStackAmount();
+                deadly->Remove();
+            }
+        player->CastSpell(target, copy, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD),
+            spell->m_CastItem);
+        if (doses)
+            if (Aura* bloody = target->GetAura(copy, player->GetGUID()))
+                bloody->SetStackAmount(uint8(std::min<uint32>(bloody->GetStackAmount() + doses,
+                    bloody->GetSpellInfo()->StackAmount)));
+        return true;
     }
 
     // ---- The Tempest of Steel ----------------------------------------------------------------------------------
@@ -21253,12 +21261,15 @@ namespace
 
     void ClearCraving(Player* player)
     {
-        State& state = StateOf(player);
-        for (State::Clone const& clone : state.CravingClones)
-            Dismiss(player, clone.Body);
-        state.CravingClones.clear();
-        player->RemoveAurasDueToSpell(SPELL_NIGHTMANTLE);
-        player->RemoveAurasDueToSpell(SPELL_CRAVING);
+        StateOf(player).WoundsAt = 0;
+        for (uint32 spell : { SPELL_NIGHTMANTLE, SPELL_OPEN_WOUNDS, SPELL_BLOODY_DOSAGE })
+            player->RemoveAurasDueToSpell(spell);
+    }
+
+    // Shadow Dance becomes Bloody Dosage.
+    void TeachCraving(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_BLOODY_DOSAGE, { SPELL_SHADOW_DANCE }, bound);
     }
 
     // The Nightmantle's Shadow Ambush retired: Ambush given back to whoever still holds it.
@@ -22790,8 +22801,8 @@ namespace
                 && HasTriadMarker(player, MOD_TRIAD_CRANES_CALL))
                 TriadCraneCall(player);
         }
-        if (player->HasAura(SPELL_RUNE_VENOMWEAVER))
-            VenomHit(player, target, first, original, cast);
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER))         // a Bloody poison adds Toxin as its poison
+            VenomHit(player, target, UnbloodiedPoison(first), original, cast);
         if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original && !cast.Whipped
             && (first == SPELL_HEROIC_STRIKE || first == SPELL_CLEAVE))
         {
@@ -22929,8 +22940,8 @@ namespace
             HostTick(player);
         if (state.GlaiveTarget)
             GlaiveTick(player);
-        if (!state.CravingClones.empty())
-            CravingClonesTick(player);
+        if (player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
+            CravingWoundsTick(player);
         if (!state.Cyclones.empty())
             TempestTick(player);
         if (state.PoisonBombUntil)
@@ -25735,6 +25746,7 @@ namespace
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
         TeachBlade(player, player->HasAura(SPELL_RUNE_SPELLBLADE));
         RetireShadowAmbush(player);
+        TeachCraving(player, player->HasAura(SPELL_RUNE_SCARLET_CRAVING));
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
@@ -26381,9 +26393,7 @@ namespace LegendaryRunes
 
     bool FreesBackstab(Player* player)
     {
-        return player && ((player->HasAura(SPELL_RUNE_SCARLET_CRAVING)
-            && HasCravingMarker(player, MOD_CRAVING_UNSEEN))
-            || FreesPosition(player));
+        return player && FreesPosition(player);
     }
 
     bool FreesPosition(Player* player)
@@ -26872,7 +26882,7 @@ namespace LegendaryRunes
                 out.push_back(Laid(player, target, 1, SPELL_TOXIN, TOXIN_MOST));
                 break;
             case RUNE_SCARLET_CRAVING:
-                out.push_back(Worn(player, 1, SPELL_CRAVING, CravingCap(player)));
+                out.push_back(Worn(player, 1, SPELL_OPEN_WOUNDS, float(WOUNDS_SHOWN)));
                 break;
             case RUNE_TEMPEST_OF_STEEL:
                 out.push_back({ 1, float(state.Cyclones.size()), float(CYCLONES) });
@@ -27706,7 +27716,7 @@ class spell_titan_rune_dot : public AuraScript
         // The tick the script keeps; else the one the aura was cast with (never nothing).
         auto tick = dotTicks.find({ target->GetGUID(), GetId(), caster->GetGUID() });
         int32 damage = std::max(1, tick != dotTicks.end() ? tick->second : aurEff->GetAmount());
-        // The Scarlet Craving's clones on a bleed of the runes' own.
+        // The Scarlet Craving's bleeds on a bleed of the runes' own.
         if (Player* player = caster->ToPlayer())
             damage = std::max(1, int32(float(damage) * CravingBleedMore(player, target, GetSpellInfo())));
         if (Player* player = caster->ToPlayer())
@@ -27762,33 +27772,6 @@ struct npc_titan_rune_phantom_assassin : public ScriptedAI
             me->SetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + i, item ? item->GetEntry() : 0);
         }
         me->AddAura(SPELL_PHANTOM_FORM, me);
-        me->CastSpell(me, SPELL_PHANTOM_VANISH, true);
-        me->SetReactState(REACT_PASSIVE);
-    }
-
-    void AttackStart(Unit* /*who*/) override { }
-    void UpdateAI(uint32 /*diff*/) override { }
-};
-
-// The Scarlet Craving's Scarlet Clone (913680): the Hero's double, in Hunger for Blood's red wisps, out of a Vanish
-// puff behind its enemy (CloneCall); it holds the Hero's weapons and strikes as CloneStrike says.
-struct npc_titan_rune_scarlet_clone : public ScriptedAI
-{
-    npc_titan_rune_scarlet_clone(Creature* creature) : ScriptedAI(creature) { }
-
-    void IsSummonedBy(WorldObject* summoner) override
-    {
-        Player* owner = summoner ? summoner->ToPlayer() : nullptr;
-        if (!owner)
-            return;
-        owner->CastSpell(me, SPELL_CLONE_ME, true);
-        for (uint8 i = 0; i < 3; ++i)
-        {
-            uint8 slot = i == 0 ? EQUIPMENT_SLOT_MAINHAND : i == 1 ? EQUIPMENT_SLOT_OFFHAND : EQUIPMENT_SLOT_RANGED;
-            Item* item = owner->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-            me->SetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + i, item ? item->GetEntry() : 0);
-        }
-        me->AddAura(SPELL_SCARLET_FORM, me);
         me->CastSpell(me, SPELL_PHANTOM_VANISH, true);
         me->SetReactState(REACT_PASSIVE);
     }
@@ -28016,6 +27999,7 @@ public:
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
         TeachBlade(player, player->HasAura(SPELL_RUNE_SPELLBLADE));
         RetireShadowAmbush(player);
+        TeachCraving(player, player->HasAura(SPELL_RUNE_SCARLET_CRAVING));
         TankRunes::Apply(player);
     }
 
@@ -28261,7 +28245,7 @@ public:
         override
     {
         ReworkedTick(target, attacker, damage, spellInfo);
-        CravingTick(attacker, target, damage, spellInfo);     // the Scarlet Craving's clones on a bleed
+        CravingTick(attacker, target, damage, spellInfo);     // the Scarlet Craving's bleeds on a bleed
         if (damage)
         {
             float amount = float(damage);
@@ -29031,7 +29015,7 @@ class spell_titan_rune_light_sear : public SpellScript
 
 // The Veilblade's generators and spenders (every rank; spell_script_names): their points before they are spent and
 // their cost (OnCast), their hits made more (OnHit) and landed (AfterHit), the cast done (AfterCast). The Scarlet
-// Craving's run on them too (its Cravings, its clones' repeats, Rupture's call).
+// Craving's run on them too (Open Veins and Bursting Veins on their hits, Serrated Edge's and Lacerate's bleeds).
 class spell_titan_rune_veilblade : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_veilblade);
@@ -29052,9 +29036,14 @@ class spell_titan_rune_veilblade : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (!target || GetHitDamage() <= 0 || !player->HasAura(SPELL_RUNE_VEILBLADE))
+        if (!target || GetHitDamage() <= 0)
             return;
-        float more = VeilDamage(player, target, LegendaryRunes::CountsAs(GetSpellInfo()));
+        uint32 first = LegendaryRunes::CountsAs(GetSpellInfo());
+        float more = 1.0f;
+        if (player->HasAura(SPELL_RUNE_VEILBLADE))
+            more *= VeilDamage(player, target, first);
+        if (player->HasAura(SPELL_RUNE_SCARLET_CRAVING) && LegendaryRunes::IsOriginal(GetSpell()))
+            more *= CravingDamage(player, target, first);
         if (more != 1.0f)
             SetHitDamage(int32(float(GetHitDamage()) * more));
     }
@@ -29076,8 +29065,6 @@ class spell_titan_rune_veilblade : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (player->HasAura(SPELL_RUNE_VEILBLADE))
             VeilCast(player, GetSpell(), _points, _cost);
-        if (player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
-            CravingCast(player, GetSpell());
     }
 
     void Register() override
@@ -29142,6 +29129,54 @@ class spell_titan_rune_predators_fury : public AuraScript
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_predators_fury::End, EFFECT_0,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// The Scarlet Craving's Bloody Dosage (in Shadow Dance's place): its time and cooldown as the options say, Red
+// Harvest as it ends.
+class spell_titan_rune_bloody_dosage : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_bloody_dosage);
+
+    void Begin(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer(); player && player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
+            DosageBegin(player, GetAura());
+    }
+
+    void End(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer(); player && player->HasAura(SPELL_RUNE_SCARLET_CRAVING)
+            && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            DosageEnd(player);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_rune_bloody_dosage::Begin, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_bloody_dosage::End, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Instant, Deadly and Wound Poison (every rank: their weapon procs, and any cast of them): during the Scarlet
+// Craving's Bloody Dosage their Bloody copy lands in their place (the check fails them silently).
+class spell_titan_rune_bloody_poison : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_bloody_poison);
+
+    SpellCastResult Check()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && DosagePoison(player, GetSpell(), GetExplTargetUnit()))
+            return SPELL_FAILED_DONT_REPORT;
+        return SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_bloody_poison::Check);
     }
 };
 
@@ -29809,7 +29844,7 @@ public:
         if (!player || !target || !spellInfo || target == player)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && first == SPELL_DEADLY_POISON
+        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && UnbloodiedPoison(first) == SPELL_DEADLY_POISON
             && HasVenomMarker(player, MOD_VENOM_SEEPING))
             VenomAdd(player, target, 1);
         if (first == SPELL_REND && player->HasAura(SPELL_RUNE_CONDEMNED))
@@ -32243,7 +32278,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_spellblade_swing);
     RegisterCreatureAI(npc_titan_rune_hollow_echo);
     RegisterCreatureAI(npc_titan_rune_phantom_assassin);
-    RegisterCreatureAI(npc_titan_rune_scarlet_clone);
     RegisterSpellScript(spell_titan_rune_eviscerate);
     RegisterSpellScript(spell_titan_rune_kill_command);
     RegisterSpellScript(spell_titan_rune_bestial_wrath);
@@ -32301,6 +32335,8 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_veilblade);
     RegisterSpellScript(spell_titan_rune_crimson_tempest);
     RegisterSpellScript(spell_titan_rune_predators_fury);
+    RegisterSpellScript(spell_titan_rune_bloody_dosage);
+    RegisterSpellScript(spell_titan_rune_bloody_poison);
     RegisterSpellScript(spell_titan_rune_wildfire_spring);
     RegisterSpellScript(spell_titan_rune_fel_tempest);
     RegisterSpellScript(spell_titan_rune_arctic);

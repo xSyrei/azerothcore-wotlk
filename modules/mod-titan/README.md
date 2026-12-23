@@ -1030,23 +1030,27 @@ utility or a tradeoff) take one pick each, from three.
     (`VEIL_ROGUE_TUNING`). The replaced abilities' talents carry over: Elusiveness (whatever cuts Vanish's 3 min) the
     same share off Shadow Stalker's 90 sec, Master of Subtlety and Overkill as from Stealth (`StalkerTalents`); Improved
     Slice and Dice, its glyph and set bonuses on Crimson Haste's time, Cut to the Chase renewing it (`CrimsonHasteMs`).
-  - **Scarlet Craving** (68; Melee, Rogue; Rupture; 2026-12-23, the Nightmantle rebuilt; `scarlet_craving.py`, plan
-    `.agents/plans/nightmantle-rework`): every combo point generator that lands (the Veilblade's list,
-    `IsVeilGenerator`; the rune runs on spell_titan_rune_veilblade) gives a Craving (94046, 5 at most, 30 sec,
-    renewed). Rupture spends them all (2 at least): a Scarlet Clone (913680, `npc_titan_rune_scarlet_clone`: the
-    Hero's look, Shadowform's darkening tinted blood red and Hunger for Blood's wisps, 94053) behind its target for 3
-    sec a Craving, 3 at most (a 4th replaces the oldest). Each clone repeats the Hero's ability hits, generators and
-    finishers (not swings), for 25% of what they dealt (94048, Physical through no armor: `spell_custom_attr`),
-    stepping behind whichever enemy the Hero strikes; while they stand the Hero's bleeds deal 15% more a clone
-    (`CravingBleedMore`: the periodic damage hook, and the runes' own bleeds' ticks). Options: Deep Craving (8, 2 sec
-    a Craving), Hungering Strikes (Backstab and Mutilate 2), Open Veins (1 more on a bleeding enemy), Serrated Edge
-    (generators bleed 30% of the hit over 6 sec, 94050/94051), Unseen Blade; Twin Cravings (5 or more: two clones,
-    2/3 the time), Lasting Clones (4 sec more), Blood Mirror (35%), Crimson Sweep (35% to every other enemy within 5
-    yards), Sanguine Pact (20% a clone); Deep Gash (Rupture 30% more), Crimson Fuel (3 Energy a Rupture tick),
-    Bursting Veins (a clone fading: 100% of attack power, 94052), Lingering Craving (a clone fading: 2 Cravings), Blood
-    in the Water (bleeds 30% more below 35% health). Shadow Ambush (94049) retired: taken back where held, Ambush
-    given back. Plan: own spells 0.5 (rune power's 2 back to the shares written), Rupture amplified. Picks cleared by
-    `titan_runes_zz_extended_reset25.sql`.
+  - **Scarlet Craving** (68; Melee, Rogue; Rupture; 2026-12-23, the Nightmantle rebuilt, then its Cravings and
+    Scarlet Clones dropped; `scarlet_craving.py`, plan `.agents/plans/nightmantle-rework`): each different bleed of
+    the Hero's on an enemy (mechanic bleed, each first rank once whatever its stacks: `BleedCount`) makes their
+    bleeds on it deal 15% more (`CravingBleedMore`: the periodic damage hook, and the runes' own bleeds' ticks); Open
+    Wounds (94046, on the Hero) shows the count on their target, renewed every 500 ms in `StrikerTick`. Shadow Dance
+    becomes Bloody Dosage (95560, 1 min, 10 sec, `spell_titan_rune_bloody_dosage`): while it is up, every poison the
+    Hero casts (weapon procs, Assassin's Edge) is turned in its cast's check (`spell_titan_rune_bloody_poison` on
+    every rank of Instant, Deadly and Wound Poison) into its Bloody copy (95561-95585, `BLOODY_POISONS`: Physical,
+    mechanic bleed, Rupture's red, the family flags kept so poison talents still apply, boosted as Rogue spells):
+    Deadly Poison's bleeds as it poisons (the poison's doses already on the enemy join it), Instant and Wound Poison's
+    hit bleeds over 4 sec (Wound's healing cut dropped). Envenom eats converted Deadly Poison as its own (the
+    flags kept), and the copies add Venomweaver Toxin as their poisons (on spell_titan_rune_extended_hit,
+    `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Options: Serrated Edge (generators bleed 30% over 6 sec, 94050/94051), Lacerate (Eviscerate
+    and Envenom bleed 30% over 6 sec, 95586/95587), Deep Gash (Rupture 30% more), Open Veins (generators 5% more a
+    bleed), Crimson Fuel (3 Energy a Rupture tick); Lingering Dosage (15 sec), Quickened Dosage (40 sec cooldown),
+    Virulent Blood (poisons' bleeds 30% more), Sanguine Toxin (each counts 2), Hemorrhagic Fever (bleeds 20% more
+    during it); Sanguine Pact (20% a bleed), Blood in the Water (30% more below 35% health), Bursting Veins (Eviscerate
+    and Envenom 10% more a bleed), Red Harvest (Dosage ending: 50% of attack power a bleed, 94052), Blood Frenzy
+    (Rupture 10% more a bleed). Shadow Ambush (94049) retired: taken back where held, Ambush given back. Plan: own
+    spells 0.5, Rupture and the Bloody poisons amplified. Picks cleared by `titan_runes_zz_extended_reset25.sql`, then
+    `reset26`.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1

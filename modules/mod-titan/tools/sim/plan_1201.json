@@ -335,7 +335,10 @@
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
-   "Rupture"
+   "Rupture",
+   "Bloody Deadly Poison",
+   "Bloody Instant Poison",
+   "Bloody Wound Poison"
   ],
   "replacements": [],
   "whole_kit": false
