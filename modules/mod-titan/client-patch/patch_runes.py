@@ -5748,13 +5748,13 @@ BATCH2_PAINTINGS[95510] = VEIL_ICON
 ICONS += [VEIL_ICON]
 
 # ---- The Scarlet Craving's Bloody Dosage (95560 on; runes.cpp's Scarlet Craving section) ------------------------
-# Bloody Dosage in Shadow Dance's place (its look: Hunger for Blood's red; 1 min, 10 sec: the options' time and
+# Bloody Dosage in Shadow Dance's place (its own painting, last of the icons; 1 min, 10 sec: the options' time and
 # cooldown are the server's). The Bloody poisons (95561-95585, runes.cpp BLOODY_POISONS: Instant Poison's 9 ranks,
 # Deadly Poison's 9, Wound Poison's 7), cast in their poison's place during it: their rank's copy (its family flags,
 # so the poison talents keep to it), Physical, a bleed, in Rupture's red. Deadly Poison's doses bleed as its own did
 # (5 stacks, a tick every 3 sec); Instant and Wound Poison's hit (Wound Poison's healing cut no more) bleeds over 4
 # sec, a tick a second. Lacerate's bleed (Eviscerate's and Envenom's option) and its tick.
-BLOODY_DOSAGE_ICON = 'Ability_Rogue_HungerforBlood'
+BLOODY_DOSAGE_ICON = 'Ability_Rogue_BloodyDosage'        # Syrei's painting (icons/spells)
 DURATION_4S = 35                                    # SpellDuration.dbc
 BLOODY_RED = 250                                    # Rupture's bleed
 ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX']
@@ -5803,5 +5803,7 @@ _lacerate['set'] = {**_lacerate['set'], 'SpellVisual': BLOODY_RED, 'FacingCaster
 BLOODY_SPELLS += [_lacerate, _lacerate_tick]
 SPELL_CLASSES.update({95560: 'ROGUE'})
 SPELLS += BLOODY_SPELLS
-ICONS += [BLOODY_DOSAGE_ICON, 'Ability_Poisons', 'Ability_Rogue_DualWeild', 'INV_Misc_Herb_16',
-          'Ability_Rogue_Eviscerate']
+ICONS += ['Ability_Poisons', 'Ability_Rogue_DualWeild', 'INV_Misc_Herb_16', 'Ability_Rogue_Eviscerate']
+# Bloody Dosage's painting: last, so every icon id before it stays put.
+BATCH2_PAINTINGS[95560] = BLOODY_DOSAGE_ICON
+ICONS += [BLOODY_DOSAGE_ICON]
