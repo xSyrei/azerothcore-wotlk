@@ -4,6 +4,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
+- **The elemental invasions spawn again** in Un'Goro Crater, Winterspring, Azshara and Silithus. Each boss returns
+  2 to 3 days after it falls.
+- **Conjured Mana Pie can be eaten from level 55,** the level Conjure Refreshment is learned (it needed level 74).
+- **Master Demonologist works:** your demon and you get its bonus. Demonic Knowledge works too.
+- **The rune panel shows each option's current text.** Some runes, among them the Coiled Serpent, still showed
+  options from before their rework: Lingering Toxin keeps your Venom 8 sec after Serpent Sting ends, and doesn't
+  let Scorpid Sting stay with it.
+- **Arrows and bullets no longer sell to vendors.** Your ammo is refilled for free, so selling it made endless gold.
 - **Healing Training Dummies can be healed.** Healing one used to heal you instead. Party and raid heals reach them too.
 - **Crimson Tempest's bleed deals damage again,** as do the bleeds and damage over time of a few other runes that
   had gone silent. Its tooltip now shows exactly how much each tick deals.

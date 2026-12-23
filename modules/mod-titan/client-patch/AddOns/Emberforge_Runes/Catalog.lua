@@ -2466,7 +2466,7 @@ EmberforgeRunesCatalog = {
       },
       builds = {
         { name = "The Viper", mods = { "Deep Coil", "Gaping Fang", "Coiled Strike" },
-          text = "A deep well of Venom, a huge bite, and a Kill Shot that strikes twice." },
+          text = "A deep well of Venom, a huge bite, and free bites from Steady Shot at 10." },
         { name = "The Cobra", mods = { "Lingering Venom", "Spitting Cobra", "Shed Skin" },
           text = "Venom that stays after each bite, spits on nearby enemies, and moves on when its target dies." },
         { name = "The Black Mamba", mods = { "Twin Fangs", "Rearming Fang", "Black Venom" },

@@ -1505,7 +1505,8 @@ local function DrawOptions(runeId)
             option.ability:SetText(missing and Spaced("Needs " .. missing) or Spaced(entry.abilities
                 and entry.abilities[number] or ""))
             option.ability:SetTextColor(unpack(missing and RED or BLUE))
-            option.text:SetText(entry.texts and entry.texts[number] or mod.text or "")
+            -- The catalog's words first (the server's): the art's are the mockup's, behind on reworked runes
+            option.text:SetText(mod.text or entry.texts and entry.texts[number] or "")
             local line = option.selected and GOLD or { 0.7, 0.7, 0.75 }
             option.top:SetVertexColor(line[1], line[2], line[3], option.selected and 1 or 0.5)
             option.bottom:SetVertexColor(line[1], line[2], line[3], option.selected and 1 or 0.5)

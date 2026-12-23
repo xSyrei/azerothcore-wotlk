@@ -2299,57 +2299,58 @@ EmberforgeRunesArt = {
                     "Shots** on a stung enemy build **Venom** (**10** at most): your Nature " ..
                     "damage to it **2%** stronger for each. **Chimera Shot** bites for " ..
                     "**45%** of your ranged attack power plus **15%** a Venom and leaves " ..
-                    "**2**; **Kill Shot** at **6** or more deals **4%** more a Venom.",
+                    "**2**; below **20%** health it bites **25%** harder and spends none.",
             asks = {
                 "How your Venom builds",
                 "What the bite does",
-                "What Kill Shot and your cooldowns do",
+                "What your Venom sets off",
             },
             abilities = {
                 "Deeper",
                 "Lingering",
                 "Twin Fangs",
-                "Scorpid Sting",
-                "Viper Sting",
+                "Toxin",
+                "Arcane Shot",
                 "Gaping",
                 "Spit",
                 "Paralytic",
-                "Aimed Shot",
-                "Silencing Shot",
-                "Mercy",
+                "Rearming",
+                "Festering",
+                "Patience",
                 "Shed Skin",
                 "Coiled Strike",
-                "Rapid Fire",
-                "Black Arrow",
+                "Venom Surge",
+                "Black Venom",
             },
             texts = {
                 "An enemy holds up to 12 Venom instead of 10.",
                 "Chimera Shot leaves 7 Venom instead of 2.",
                 "Your Serpent Sting's ticks can critically strike, and each one that " ..
                         "does adds 3 Venom instead of 1.",
-                "Your Serpent Sting and Scorpid Sting can both be on an enemy; while " ..
-                        "both are, the ticks build Venom three times as fast.",
-                "Viper Sting on an enemy with your Serpent Sting adds 8 Venom, and the " ..
-                        "Serpent Sting stays.",
-                "The bite deals 15% of your ranged attack power for each Venom instead " ..
+                "When your Serpent Sting ends, its Venom stays on the enemy for 8 sec. " ..
+                        "A new Serpent Sting within that time picks it back up.",
+                "Arcane Shot on a stung enemy also adds 1 Venom to every other stung " ..
+                        "enemy within 8 yards of it.",
+                "The bite deals 19% of your ranged attack power for each Venom instead " ..
                         "of 15%.",
-                "The bite also hits up to 2 other enemies within 8 yards for 24% of its " ..
-                        "damage.",
+                "The bite also hits up to 2 other enemies within 8 yards of the target " ..
+                        "for 24% of its damage.",
                 "A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 " ..
                         "sec.",
-                "Chimera Shot with 7 or more Venom on the target makes Aimed Shot ready " ..
-                        "to use again, and Aimed Shot adds 5 Venom instead of 2.",
-                "Silencing Shot bites too, at 60% strength, and leaves half the Venom.",
-                "Kill Shot can be used on an enemy with 10 Venom at any health, once " ..
-                        "every 15 sec.",
-                "When an enemy with 6 or more Venom dies, its Venom and your sting jump " ..
-                        "to the nearest enemy within 15 yards.",
-                "Kill Shot on an enemy with 10 Venom deals 25% more and is ready again " ..
-                        "at once, once for each enemy.",
-                "While Rapid Fire is on (or for 6 sec after each Trueshot), Arcane Shot " ..
-                        "and Steady Shot add 2 Venom.",
-                "Your Black Arrow's ticks add Venom too, and Black Arrow deals 30% more " ..
-                        "to an enemy with 10 Venom.",
+                "A bite with 7 or more Venom takes 4 sec off Chimera Shot's cooldown, " ..
+                        "and your next Steady Shot within 6 sec adds 3 Venom.",
+                "A bite with 10 Venom also burns the enemy for 40% of the bite's damage " ..
+                        "as Nature damage over 6 sec.",
+                "When an enemy reaches 10 Venom, your next Chimera Shot on it within 10 " ..
+                        "sec is ready at once and bites 25% harder, once every 20 sec.",
+                "When an enemy with 6 or more Venom dies, its Venom and your Serpent " ..
+                        "Sting jump to the nearest enemy within 15 yards.",
+                "Steady Shot on an enemy with 10 Venom sets off a free bite at 30% " ..
+                        "strength that spends no Venom, once every 6 sec.",
+                "For 6 sec after a bite, Arcane Shot and Steady Shot add 2 Venom " ..
+                        "instead of 1.",
+                "While an enemy holds 10 Venom, your Serpent Sting's ticks on it come " ..
+                        "twice as fast.",
             },
             slots = {
                 "Venom",

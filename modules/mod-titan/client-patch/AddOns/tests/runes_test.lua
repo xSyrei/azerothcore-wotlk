@@ -463,8 +463,8 @@ check(view.mode == "browse", "Back to all runes returns to the list")
 debug.browser.back:Click()
 check(view.mode == "build" and view.active == 1, "Back to your rune: the build, as it was")
 local options = build.options
-check(options[1].name.text == "Infernal Pact" and options[1].text.text:find("twice as often")
-    and options[1].ability.text == "Y O U R  D E M O N", "the modifiers in the mockup's words")
+check(options[1].name.text == "Infernal Pact" and options[1].text.text:find("Fel Command twice as fast")
+    and options[1].ability.text == "Y O U R  D E M O N", "the modifiers in the catalog's words, the mockup's line")
 check(options[3].missing and options[3].ability.text:find("N E E D S"), "Dreadfire Discipline, missing an ability")
 local before = #sent
 options[3]:Click()

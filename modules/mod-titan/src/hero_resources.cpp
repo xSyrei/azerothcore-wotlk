@@ -27,6 +27,7 @@
 #include "SpellScript.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "TemporarySummon.h"
 #include "Unit.h"
 #include "World.h"
 #include "WorldPacket.h"
@@ -44,15 +45,16 @@
 // bar stays mana; this script makes the core also run rage (gain from combat, decay out of
 // combat), energy (regen) and runes for Heroes, and
 // treats a Hero as every class for ability mechanics (runes, combo points, reactive abilities like
-// Overpower and Revenge, form power swaps), and as a Hunter for pets (taming, resummoning,
-// stables). Class contexts that are not about abilities (starting zone, quests, trainers, stats,
+// Overpower and Revenge, form power swaps), and as a Hunter and a Warlock for pets (taming, resummoning,
+// stables, demons). Class contexts that are not about abilities (starting zone, quests, trainers, stats,
 // equipment) keep the Hero's real class.
 class hero_resources : public PlayerScript
 {
 public:
     hero_resources() : PlayerScript("hero_resources", {
         PLAYERHOOK_ON_PLAYER_IS_CLASS,
-        PLAYERHOOK_ON_PLAYER_HAS_ACTIVE_POWER_TYPE
+        PLAYERHOOK_ON_PLAYER_HAS_ACTIVE_POWER_TYPE,
+        PLAYERHOOK_ON_BEFORE_GUARDIAN_INIT_STATS_FOR_LEVEL
     }) { }
 
     static constexpr uint8 HERO_CLASS = CLASS_PALADIN;
@@ -78,7 +80,21 @@ public:
         if (context == CLASS_CONTEXT_PET && playerClass == CLASS_HUNTER)
             return true;
 
+        // Warlock demons: a Hero's summoned demon is their permanent pet (Pet::IsPermanentPetFor), so it takes the
+        // owner's pet auras (Master Demonologist, Demonic Knowledge) and shows its spellbook and pet tab.
+        if (context == CLASS_CONTEXT_PET && playerClass == CLASS_WARLOCK)
+            return true;
+
         return {};
+    }
+
+    // Guardian::InitStatsForLevel asks for the Warlock before the Hunter and would now init every Hero pet, tamed
+    // beasts too, as a demon: keep it on the Hunter pet stats a Hero's pets always had.
+    void OnPlayerBeforeGuardianInitStatsForLevel(Player* player, Guardian* guardian, CreatureTemplate const* /*cinfo*/,
+        PetType& petType) override
+    {
+        if (IsHero(player) && guardian->IsPet())
+            petType = HUNTER_PET;
     }
 
     bool OnPlayerHasActivePowerType(Player const* player, Powers power) override
