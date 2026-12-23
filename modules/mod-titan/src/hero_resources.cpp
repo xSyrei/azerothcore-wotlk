@@ -481,6 +481,13 @@ public:
     static constexpr std::array<uint32, 12> SINISTER_STRIKE = { 1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294,
         26861, 26862, 48637, 48638 };
     static constexpr uint32 SINISTER_STRIKE_ENERGY = 30;
+    // Vigor: 40 more maximum Energy, not 10 (50 with Glyph of Vigor's 10, held with the talent: talent_glyphs.cpp).
+    static constexpr uint32 VIGOR = 14983;
+    static constexpr int32 VIGOR_ENERGY = 40;
+    // Vitality (the Rogue's ranks): Energy regenerating 20/40/60% faster, not 8/16/25% (the Spectral Blade's Phantom
+    // Rush, Energy twice as fast, made that rune a must for every Energy build: it is gone).
+    static constexpr std::array<std::pair<uint32, int32>, 3> VITALITY = { { { 31122, 20 }, { 31123, 40 },
+        { 61329, 60 } } };
     // The Duelist's Sabre Slash (Sinister Strike's copy, in its place while the rune is bound) costs the same 30.
     static constexpr uint32 SABRE_SLASH = 91370;
     // Hits dealt as a share of a hit that armor already reduced (the Duelist's Loaded Steel strike, the Raptor Pack's
@@ -667,6 +674,11 @@ public:
             spellInfo->_GetEffect(EFFECT_0).Mechanic = MECHANIC_BLEED;
         if (spellInfo->Id == HEARTHSTONE)
             spellInfo->CategoryRecoveryTime = HEARTHSTONE_COOLDOWN_MS;
+        if (spellInfo->Id == VIGOR)
+            spellInfo->_GetEffect(EFFECT_0).BasePoints = VIGOR_ENERGY - 1;
+        for (auto const& [rank, pct] : VITALITY)
+            if (spellInfo->Id == rank)
+                spellInfo->_GetEffect(EFFECT_0).BasePoints = pct - 1;
         // Blink keeps its 15 second cooldown but leaves category 44, which it shared with Sprint and Dash: the client
         // greys every spell of a category, so a Hero who sprinted saw Blink locked for 3 minutes. The client patch
         // does the same (patch_spells.py, hero_tuning).

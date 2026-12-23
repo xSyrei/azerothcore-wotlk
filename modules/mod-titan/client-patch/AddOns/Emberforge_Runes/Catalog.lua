@@ -793,11 +793,10 @@ EmberforgeRunesCatalog = {
       spentWith = "Eviscerate",
       resource = "Phantom strikes",
       core = "Eviscerate calls a phantom assassin behind its target. 0.6 sec after Eviscerate it strikes that enemy " ..
-          "for 360% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 40% of its " ..
+          "for 70% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 40% of its " ..
           "strike. It cannot land critical hits and does not trigger your other effects, poisons included. More " ..
-          "combo points mean a bigger Eviscerate, so a bigger phantom. Each phantom strike makes your Energy " ..
-          "regenerate 100% faster for 8 sec, and your next ability that gives a combo point within 6 sec costs " ..
-          "10 less Energy. Reaching 5 combo points marks your target for 6 sec: the phantom uses up the mark to " ..
+          "combo points mean a bigger Eviscerate, so a bigger phantom. Each phantom strike makes your next " ..
+          "ability that gives a combo point within 6 sec cost 10 less Energy. Reaching 5 combo points marks your target for 6 sec: the phantom uses up the mark to " ..
           "deal 25% more.",
       loop = "Build combo points, then Eviscerate: your blow first, the phantom's a moment later.",
       mods = {
@@ -815,10 +814,9 @@ EmberforgeRunesCatalog = {
         { name = "Coup de Grace",
           text = "The phantom deals 50% more to an enemy below 35% health." },
         { name = "Fatal Opening",
-          text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its Energy surge lasts 12 sec " ..
-              "instead of 8." },
+          text = "The phantom strikes 0.1 sec after Eviscerate instead of 0.6." },
         { name = "Perfect Ambush",
-          text = "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% of Eviscerate's damage." },
+          text = "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 91% of Eviscerate's damage." },
         { name = "Open Wound",
           text = "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's damage over 4 sec, on its " ..
               "sweep targets too. A new bleed refreshes the old one rather than stacking." },

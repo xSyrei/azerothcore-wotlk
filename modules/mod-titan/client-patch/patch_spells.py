@@ -1926,6 +1926,8 @@ BLINK = 1953
 RIGHTEOUS_FURY = 25780
 ELEMENTAL_MASTERY, SPELL_ATTR0_COOLDOWN_ON_EVENT = 16166, 0x02000000
 NATURES_GRACE, WARLOCK_FAMILY = (16880, 61345, 61346), 5
+VIGOR, VIGOR_ENERGY = 14983, 40           # +40 maximum Energy (and Glyph of Vigor's 10: 50 in all)
+VITALITY = {31122: 20, 31123: 40, 61329: 60}   # Energy regenerating 20/40/60% faster (8/16/25%)
 ENVENOM = (32645, 32684, 57992, 57993)     # any poison opens it (the server checks), not Deadly Poison's aura state
 
 
@@ -2014,6 +2016,16 @@ def hero_tuning(spells):
         for name, value in changes.items():
             row[FIELDS[name]] = value
         spells.rows[spell_id] = tuple(row)
+    # Vigor: 40 more maximum Energy, not 10 (50 with its glyph's 10, which a Hero holds with it). The server does the
+    # same (hero_resources.cpp); its tooltip reads the value ($s1).
+    row = list(spells.rows[VIGOR])
+    row[EFFECT_FIELDS['BasePoints'][0]] = VIGOR_ENERGY - 1
+    spells.rows[VIGOR] = tuple(row)
+    # Vitality (the Rogue's): Energy 20/40/60% faster, not 8/16/25% (the Spectral Blade's Phantom Rush's place).
+    for rank, pct in VITALITY.items():
+        row = list(spells.rows[rank])
+        row[EFFECT_FIELDS['BasePoints'][0]] = pct - 1
+        spells.rows[rank] = tuple(row)
     # Elemental Mastery's cooldown starts as it is cast (not once its instant cast is used: unused, it stayed unusable).
     row = list(spells.rows[ELEMENTAL_MASTERY])
     row[FIELDS['Attributes']] &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT

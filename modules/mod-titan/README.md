@@ -821,12 +821,12 @@ utility or a tradeoff) take one pick each, from three.
   Dawn's damage options cut 2026-12-13 (Kindling 6% a Fireball, 30% at most; Wildfire 18%, 10 yards; Midsummer 35%),
   and Ignite (12654, a share of hits that took Dawn's more already) takes none of its own.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
-  and calls a phantom behind its victim: 0.6 sec later it strikes for 360% of Eviscerate's damage (Phantom Strike
+  and calls a phantom behind its victim: 0.6 sec later it strikes for 70% of Eviscerate's damage as dealt (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 40% of it
-  (`PhantomSweep`), and Phantom Rush (90987) doubles Energy regeneration for 8 sec. Executioner (30% more), Thousand
+  (`PhantomSweep`); no Energy of its own (Phantom Rush is gone: Vitality gives more instead). Executioner (30% more), Thousand
   Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 50%), Shadow Twin (a 5-point
   Eviscerate calls a second phantom at another enemy for 60%), Coup de Grace (50% more below 35%); Fatal Opening
-  (0.1 sec, the Energy surge 12 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
+  (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
   more over 4 sec, 90983, the swept too), Second Shadow (a strike again 3 sec on for 40%), Cutthroat Tempo (the next
   builder a combo point more, 91744); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing
   Act (30% speed, 3 sec, 90985), Marked for Murder (the 5-point mark 40% instead of 25%, 10 sec, 90986), Blood Price
@@ -1608,6 +1608,10 @@ Strength to 2 attack power and Agility to 1 ranged attack power:
 It also cuts the pushback of being hit while casting to 10% of the usual (90602: Reduce Pushback 90%): a cast is
 delayed by 0.05 sec a hit instead of 0.5, a channel loses 2.5% of its time instead of 25%. Heroes are pulled from far
 off and hit often; the full pushback left casters unable to finish a spell.
+
+Energy in place of the Spectral Blade's Phantom Rush (it made that rune a must for every Energy build): Vitality (the
+Rogue's, 31122/31123/61329) makes Energy regenerate 20/40/60% faster, not 8/16/25%, and Vigor gives 40 more maximum
+Energy, not 10, 50 with Glyph of Vigor's (`hero_resources.cpp`; the client patch's `hero_tuning`).
 
 The role chosen in the Classless window puts on its own buff (90603-90606, `client-patch/patch_player.py`): threat
 -50% (Melee, Ranged), unchanged (Healer, no spell haste) or +200% (Tank, with 5% less damage taken and 5% more armor). Healing

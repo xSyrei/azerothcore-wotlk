@@ -20,6 +20,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Relentless Strikes and Energy Burst work on every finisher**: Crimson Tempest, Spinning Crane Kick and the
   Demon Hunter's finishers too, not only the Rogue's own.
 - **Heroic dungeons:** every enemy and boss has 30% less health. Their damage is unchanged.
+- **Rune of the Spectral Blade:** the phantom strikes for 70% of Eviscerate's damage (was 360%), and it no longer
+  makes your Energy regenerate faster (Phantom Rush is gone; Fatal Opening now only quickens the phantom).
+- **Vitality** makes your Energy regenerate up to 60% faster (20/40/60% by rank, was 8/16/25%), so no rune is
+  required for an Energy build.
+- **Vigor** gives 50 more maximum Energy (40, plus 10 from its glyph, which you already get with it), up from 20.
 - **Deep Wounds** deals 50% less damage. Heroes crit with so many abilities that its bleed never fell off.
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities

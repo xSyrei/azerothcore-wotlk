@@ -782,9 +782,8 @@ VISUAL_GHOSTLY_STRIKE, VISUAL_GHOST, VISUAL_KILL_COMMAND, VISUAL_DASH = 4159, 88
 VISUAL_VANISH = 255                         # Vanish: its puff of smoke (the cast kit)
 SPELLS += [
     buff(90980, 'Rune of the Spectral Blade', BLADE_ICON,
-         "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 360% of Eviscerate's "
-         'damage, sweeping every other enemy within 8 yards for 40% of it, and your Energy regenerates 100% '
-         'faster for 8 sec.', DURATION_INFINITE,
+         "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 70% of Eviscerate's "
+         'damage, sweeping every other enemy within 8 yards for 40% of it.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**strike(90981, 'Phantom Strike', 'Ability_Rogue_Eviscerate', SHADOW, VISUAL_GHOSTLY_STRIKE),
      'visual': 'PhantomStrikeLook'},

@@ -335,7 +335,6 @@ namespace
         SPELL_OPEN_WOUND_TICK           = 90984,
         SPELL_VANISHING_ACT             = 90985,
         SPELL_MARKED_FOR_MURDER         = 90986,
-        SPELL_PHANTOM_RUSH              = 90987,    // Energy regenerating twice as fast, 8 sec
         SPELL_PHANTOM_FORM              = 90988,    // on the phantom: Shadow Dance's wisps, a shadow at its feet
         SPELL_PHANTOM_VANISH            = 90989,    // the phantom arriving and leaving: Vanish's puff
         // 91120-91128: its first 9 markers, retired (the Extended Options' block, below)
@@ -3822,12 +3821,12 @@ namespace
         MOD_DEATH_FOLLOWS, MOD_VANISHING_ACT, MOD_MARKED_FOR_MURDER, MOD_BLADE_BLOOD_PRICE, MOD_BLADE_LINGERING_EDGE,
     };
 
-    // The Spectral Blade's tuning: Eviscerate's phantom strikes for 360% of its damage, 0.6 sec later; it cannot
-    // crit and triggers nothing (a spell of its own). Its strike sweeps every other enemy within 8 yards for 40%
-    // of it (Shadow Cleave: 50%). Each phantom's strike: Phantom Rush, Energy regenerating twice as fast for 8 sec
-    // (Fatal Opening: 12).
-    constexpr uint32 PHANTOM_RUSH_MS = 8000, FATAL_RUSH_MS = 12000;
-    constexpr float PHANTOM_SHARE = 3.6f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.5f;
+    // The Spectral Blade's tuning: Eviscerate's phantom strikes for 70% of its damage as dealt (its Rogue 300% in it:
+    // 360% of it before that was far too much), 0.6 sec later; it cannot crit and triggers nothing (a spell of its
+    // own). Its strike sweeps every other enemy within 8 yards for 40% of it (Shadow Cleave: 50%). No Energy of its
+    // own any more (Phantom Rush, twice as fast for 8 sec, made the rune a must for every Energy build: Vitality gives
+    // 60% instead, hero_resources.cpp).
+    constexpr float PHANTOM_SHARE = 0.7f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.5f;
     constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.4f;
     constexpr float CLEAVE_RADIUS = 8.0f, FOLLOW_RANGE = 10.0f;
     constexpr uint32 PHANTOM_DELAY_MS = 600, QUICK_DEATH_MS = 100, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
@@ -11111,8 +11110,6 @@ namespace
         }
         if (twin)
             return;
-        Lasting(player, player, SPELL_PHANTOM_RUSH,
-            HasBladeMarker(player, MOD_FATAL_OPENING) ? FATAL_RUSH_MS : PHANTOM_RUSH_MS);
         if (HasBladeMarker(player, MOD_VANISHING_ACT))
             Lasting(player, player, SPELL_VANISHING_ACT, VANISHING_ACT_MS);
         PhantomAftermath(player, hit);
@@ -31916,7 +31913,8 @@ class spell_titan_rune_eviscerate : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
-            QueuePhantom(player, target, HitDamage(this), player->GetComboPoints(target));
+            QueuePhantom(player, target, HitDamage(this) * HeroTuning::ROGUE_ABILITY_BOOST,     // as dealt
+                player->GetComboPoints(target));
     }
 
     void Register() override

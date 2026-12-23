@@ -46,11 +46,11 @@ DAGGER_NORMALIZED = 1.7
 USE_SND = True           # the baseline's Slice and Dice (the rune's rotation spends every finisher on Eviscerate)
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
-ROGUE_SHARE = 1.3               # hero_resources.cpp:570: every Rogue ability 30% more
+ROGUE_SHARE = 1.3 * 4.0         # hero_tuning.h: every Rogue ability 30% more, then 300% more
 
 # runes.cpp:1451-1471
-PHANTOM_RUSH, FATAL_RUSH = 8.0, 12.0    # rework: 4 (Fatal Opening: 12)
-PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 2.9, 1.3, 1.15, 0.4    # rework: 2.0, 1.4, 0.5
+PHANTOM_RUSH, FATAL_RUSH = 0.0, 0.0      # Phantom Rush removed (Vitality 60% instead)
+PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 0.7, 1.3, 1.15, 0.4    # rework: 2.0, 1.4, 0.5
 CORE_CLEAVE_SHARE, CORE_CLEAVE_TARGETS = 0.3, 1000  # rework: the phantom's sweep (new, core)
 PATIENT_KILLER, OPEN_WOUND = 1.3, 1.2          # rework: 1.4
 PHANTOM_DELAY, QUICK_DEATH, PATIENT_KILLER_DELAY, CUT_SPACING, CUTS = 0.6, 0.1, 2.0, 0.2, 3
