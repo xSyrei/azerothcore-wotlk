@@ -786,6 +786,7 @@ namespace
             if (int32 ms = TalentValue(unit, TALENT_FEED_THE_DEMON))
                 player->ModifySpellCooldown(SPELL_DEMON_SPIKES, -ms * points);
         CastWithValue(unit, SPELL_PAINBRINGER, TalentValue(unit, TALENT_PAINBRINGER), unit);
+        ComboPoints::Spent(unit, points, nullptr);
         ComboPoints::Refund(unit, unit->GetVictim(), points);
         return points;
     }

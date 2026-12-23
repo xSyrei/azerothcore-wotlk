@@ -98,6 +98,8 @@ namespace
     constexpr float HEROIC_HEALTH_PASS = 70.0f;
     constexpr float HEROIC_BOSS_HEALTH_PASS = 60.0f;
     constexpr float HEROIC_BOSS_HEALTH_MIN = 7500000.0f;
+    // And every heroic creature's health, bosses' and their floor included, 30% less of all that (still too slow).
+    constexpr float HEROIC_HEALTH_CUT = 0.7f;
     // Under this today, a creature built to fall to a hit (eggs, bombs, a boss's swarm): left as it is. Bosses always
     // get theirs.
     constexpr float HEALTH_PASS_FLOOR = 1000.0f;
@@ -178,7 +180,8 @@ namespace
 
     float CapHealth(Map const* map, uint8 level)
     {
-        return AtCapDifficulty(map, level) ? CAP_HEALTH * (map->IsHeroic() ? HEROIC_HEALTH : 1.0f) : 1.0f;
+        return AtCapDifficulty(map, level)
+            ? CAP_HEALTH * (map->IsHeroic() ? HEROIC_HEALTH * HEROIC_HEALTH_CUT : 1.0f) : 1.0f;
     }
 
     float CapDamage(Map const* map, uint8 level)
@@ -299,10 +302,11 @@ namespace
         if (!boss && health < HEALTH_PASS_FLOOR)
             return 0.0f;
         bool heroic = map->IsHeroic();
+        float const cut = heroic ? HEROIC_HEALTH_CUT : 1.0f;
         if (boss)
-            return std::max(health * (heroic ? HEROIC_BOSS_HEALTH_PASS : CAP_BOSS_HEALTH_PASS),
+            return cut * std::max(health * (heroic ? HEROIC_BOSS_HEALTH_PASS : CAP_BOSS_HEALTH_PASS),
                 heroic ? HEROIC_BOSS_HEALTH_MIN : CAP_BOSS_HEALTH_MIN);
-        return health * (heroic ? HEROIC_HEALTH_PASS : CAP_HEALTH_PASS)
+        return cut * health * (heroic ? HEROIC_HEALTH_PASS : CAP_HEALTH_PASS)
             * (creature->IsSummon() ? SUMMON_HEALTH_SHARE : 1.0f);
     }
 

@@ -30,6 +30,9 @@ namespace
     // The talents' ranks (client-patch/patch_talents.py, patch_monk_talents.py), each rank's % in it.
     constexpr std::array<uint32, 3> TALENT_ANCIENT_TEACHINGS = { 90579, 90580, 90581 };
     constexpr std::array<uint32, 3> TALENT_SHATTERED_SOULS = { 90529, 90530, 90531 };
+    constexpr std::array<uint32, 2> TALENT_ENERGY_BURST = { 90481, 90482 };
+    constexpr uint32 RELENTLESS_STRIKES_ICON = 559;     // its ranks' (the core's own test: Spell.cpp)
+    constexpr uint8 ENERGY_BURST_POINTS = 5;
 
     template <std::size_t N>
     int32 TalentValue(Unit const* unit, std::array<uint32, N> const& ranks)
@@ -54,6 +57,26 @@ void ComboPoints::Refund(Unit* unit, Unit* target, uint8 points)
         unit->AddComboPoints(target && target->IsAlive() ? target : nullptr, points);
 }
 
+void ComboPoints::Spent(Unit* unit, uint8 points, SpellInfo const* finisher)
+{
+    if (!points)
+        return;
+    // Relentless Strikes: the core's target trigger reaches the Rogue's own finishers only.
+    for (AuraEffect const* effect : unit->GetAuraEffectsByType(SPELL_AURA_ADD_TARGET_TRIGGER))
+    {
+        SpellInfo const* talent = effect->GetSpellInfo();
+        if (talent->SpellIconID != RELENTLESS_STRIKES_ICON || (finisher && effect->IsAffectedOnSpell(finisher)))
+            continue;
+        SpellEffectInfo const& info = talent->Effects[effect->GetEffIndex()];
+        float chance = float(info.BasePoints + 1) + info.PointsPerComboPoint * float(points);
+        if (info.TriggerSpell && roll_chance_f(chance))
+            unit->CastSpell(unit, info.TriggerSpell, true);
+    }
+    if (points >= ENERGY_BURST_POINTS)
+        if (int32 energy = TalentValue(unit, TALENT_ENERGY_BURST))
+            unit->EnergizeBySpell(unit, TALENT_ENERGY_BURST[0], energy, POWER_ENERGY);
+}
+
 // The game's own finishers (Eviscerate, Ferocious Bite, Slice and Dice...): it takes their combo points after the
 // cast, so the refund comes a moment later, on whatever the player targets then.
 class titan_combo_point_refund : public PlayerScript
@@ -66,7 +89,10 @@ public:
         if (spell->IsTriggered() || !spell->GetSpellInfo()->NeedsComboPoints())
             return;
         uint8 points = player->GetComboPoints();
-        if (!points || !roll_chance_i(ComboPoints::RefundChance(player)))
+        if (!points)
+            return;
+        ComboPoints::Spent(player, points, spell->GetSpellInfo());
+        if (!roll_chance_i(ComboPoints::RefundChance(player)))
             return;
         player->m_Events.AddEventAtOffset([player, points]()
         {

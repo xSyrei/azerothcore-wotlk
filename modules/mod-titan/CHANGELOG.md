@@ -2,6 +2,21 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
+
+- **Rogue abilities deal four times the damage** (a 300% increase): Sinister Strike, Backstab, Mutilate, Eviscerate,
+  Envenom, Rupture, Fan of Knives and every other Rogue ability, their bleeds and poisons included. Runes are not
+  part of it.
+- **Rune of the Veilblade, much stronger.** Secret Technique's strikes, Veiled Rupture, Crimson Opening, Crimson
+  Crescendo, Veil of Blood and Final Performance now take their share of your hit as it lands, about five times
+  what they dealt before. Crimson Tempest bleeds for 25% of your attack power a stack every 2 sec (was 3%).
+- **Your talents work on the Veilblade's abilities.** Elusiveness shortens Shadow Stalker's cooldown, and Master of
+  Subtlety and Overkill trigger from it as from Stealth. Improved Slice and Dice, the Glyph of Slice and Dice and
+  set bonuses lengthen Crimson Haste, and Cut to the Chase renews it.
+- **Relentless Strikes and Energy Burst work on every finisher**: Crimson Tempest, Spinning Crane Kick and the
+  Demon Hunter's finishers too, not only the Rogue's own.
+- **Heroic dungeons:** every enemy and boss has 30% less health. Their damage is unchanged.
+
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 
 - **Poisons and weapon enchants on freshly looted gear:** clicking Okay on "Performing this action will make this item

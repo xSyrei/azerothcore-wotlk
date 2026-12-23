@@ -61,7 +61,6 @@ constexpr std::array<uint32, 3> TALENT_DANCING_MISTS = { 90436, 90437, 90438 };
 constexpr std::array<uint32, 1> TALENT_CELESTIAL_FLOCK = { 90446 };
 constexpr std::array<uint32, 3> TALENT_TEACHINGS_OF_THE_MONASTERY = { 90456, 90457, 90458 };
 constexpr std::array<uint32, 3> TALENT_COMBO_BREAKER = { 90471, 90472, 90473 };
-constexpr std::array<uint32, 2> TALENT_ENERGY_BURST = { 90481, 90482 };
 constexpr std::array<uint32, 3> TALENT_THUNDERFIST = { 90484, 90485, 90486 };
 
 enum MonkCreatures
@@ -379,9 +378,7 @@ class spell_titan_monk_finisher : public SpellScript
     {
         Unit* caster = GetCaster();
         caster->ClearComboPoints();
-        if (_points >= MAX_COMBO_POINTS)
-            if (int32 energy = TalentValue(caster, TALENT_ENERGY_BURST))
-                caster->EnergizeBySpell(caster, GetSpellInfo()->Id, energy, POWER_ENERGY);
+        ComboPoints::Spent(caster, _points, GetSpellInfo());
         Unit* target = GetExplTargetUnit() && GetExplTargetUnit() != caster ? GetExplTargetUnit() : caster->GetVictim();
         ComboPoints::Refund(caster, target, _points);
     }

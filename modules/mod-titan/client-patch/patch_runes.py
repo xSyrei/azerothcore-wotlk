@@ -5676,7 +5676,7 @@ SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'Recove
 CRIMSON_TEMPEST = {
     'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
     'description': 'Finishing move that slashes your target, leaving a Crimson Tempest on it for 10 sec: 1 stack a '
-                   'combo point (10 at most, each enemy its own), each stack bleeding it for 3% of your attack power '
+                   'combo point (10 at most, each enemy its own), each stack bleeding it for 25% of your attack power '
                    'every 2 sec. Using it again adds stacks and renews it. You gain 30% attack speed for 6 sec, 3 sec '
                    'more a combo point. During Secret Technique it also lands on up to 5 more enemies in front of '
                    'you, their bleed 50% a stack.',

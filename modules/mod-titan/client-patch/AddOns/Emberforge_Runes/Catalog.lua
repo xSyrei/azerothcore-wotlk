@@ -3134,7 +3134,7 @@ EmberforgeRunesCatalog = {
               "sec off Secret Technique." },
         { name = "Crimson Tempest",
           text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a combo point on its target " ..
-              "(10 at most, each enemy its own, 10 sec, renewed as you add more), each stack bleeding it for 3% of " ..
+              "(10 at most, each enemy its own, 10 sec, renewed as you add more), each stack bleeding it for 25% of " ..
               "your attack power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo point. During " ..
               "Secret Technique it also lands on up to 5 more enemies in front of you, at 50% a stack." },
         { name = "Crimson Crescendo",

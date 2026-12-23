@@ -70,7 +70,8 @@ class's, Stealth and Shadowform too) toggle off for a Hero, in or out of combat:
 right-clicking its buff, has the Classless addon ask the server to leave it (`CANCEL`, `classless.cpp`), since the
 client (a Paladin's) neither toggles another class's forms nor lets a stance or presence go. Tuning by ability
 (`titan_hero_damage_tuning`, same file): Soul Cleave deals 25% less, Blade Dance's strikes 15% less, every Feral Combat
-ability 25% more and every Rogue ability 30% more, Rising Sun Kick 20% less, Demon's Bite and Chaos Strike 25% less,
+ability 25% more and every Rogue ability 30% more and then 300% more on top (x4, `hero_tuning.h`; the runes'
+strikes not), Rising Sun Kick 20% less, Demon's Bite and Chaos Strike 25% less,
 Death and Decay 15% less (Soul Cleave heals, for each enemy struck, half of 8% and 3% a combo point of maximum
 health, never critically; Fel Rush dashes 15% farther and faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
 minutes (server and client patch: `hero_tuning`). Spell modifiers by family: the client applies a
@@ -1014,7 +1015,7 @@ utility or a tradeoff) take one pick each, from three.
     Tempest (`spell_titan_rune_veilblade`, titan_veilblade.sql). Options (markers 95511-95525): Crimson Opening
     (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 50%), Stalker's Opportunity (30% Energy back,
     20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more below 35%, 1 sec off Secret Technique);
-    Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: a stack a point on its target, 10 at most, 10 sec, 3%
+    Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: a stack a point on its target, 10 at most, 10 sec, 25%
     of attack power a stack every 2 sec, 95537/95538; Crimson Haste 95539, 30% attack speed for 6 sec + 3 a point;
     during Secret Technique 5 more enemies ahead at 50% a stack), Crimson Crescendo (95534/95535, 30% over 6 sec on
     each struck), Fan of Blades (8 enemies, 60%), Relentless Tempo (15 Energy at 5 points), Severance (a kill: 5
@@ -1022,7 +1023,10 @@ utility or a tradeoff) take one pick each, from three.
     Lingering Shadows (1 sec more a 5-point finisher, 8 at most), Veiled Mark (95540, 20% more from the Hero for
     15 sec, passed on at death to the next hostile target), Veil of Blood (95541, 20% as Shadow on a bleeding enemy,
     once a second), Final Performance (95542, 40% of the finishers' direct damage during it, shared by up to 6
-    enemies ahead as it ends).
+    enemies ahead as it ends). Its shares are of the hit as dealt, the Rogue tuning in it (`VEIL_ROGUE_TUNING`). The
+    replaced abilities' talents carry over: Elusiveness (whatever cuts Vanish's 3 min) the same share off Shadow
+    Stalker's 90 sec, Master of Subtlety and Overkill as from Stealth (`StalkerTalents`); Improved Slice and Dice, its
+    glyph and set bonuses on Crimson Haste's time, Cut to the Chase renewing it (`CrimsonHasteMs`).
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1
@@ -1716,7 +1720,8 @@ replaced mod-autobalance):
   Damage is multiplied, so each creature keeps its own: `CAP_DAMAGE` 1.18 times `CAP_DAMAGE_PASS` 4 (trash swings
   about 1K to 2K, some more; bosses about 3K to 5K). Their gear is item level 95 there.
 - **Heroic dungeons** (5-player, at the cap: health its own, `HEROIC_HEALTH_PASS` 70 for elites and non-elites
-  (elites about 1.5M, some much more), `HEROIC_BOSS_HEALTH_PASS` 60 for bosses, at least 7.5M; `HEROIC_DAMAGE` 4 over
+  (elites about 1.5M, some much more), `HEROIC_BOSS_HEALTH_PASS` 60 for bosses, at least 7.5M, all of it then 30% less
+  (`HEROIC_HEALTH_CUT`: elites about 1M, bosses at least 5.25M); `HEROIC_DAMAGE` 4 over
   the normal level 60's damage: trash swings about 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic
   dungeons get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc

@@ -19,7 +19,9 @@ Performance: the finishers' direct hits on the target during the Stalker, shared
 """
 
 import data as D
-from runes.nightmantle import ROGUE, DAGGER_NORMALIZED, ROGUE_SHARE
+from runes.nightmantle import ROGUE, DAGGER_NORMALIZED
+
+ROGUE_SHARE = 1.3 * 4.0     # hero_tuning.h: every Rogue spell 30% more, then 300% more (the Veilblade's shares of it)
 
 RUNE, NAME, ROLE, PROFILE = 92, 'Veilblade', 'damage', 'striker'
 SLOTS = [
@@ -41,7 +43,7 @@ SWEEP_MOST = 3
 OPPORTUNITY_REFUND, OPPORTUNITY_MORE = 0.3, 1.2
 QUICKENED_SOONER = 2.0
 THROAT_MORE, THROAT_BELOW, THROAT_SOONER = 1.5, 0.35, 1.0
-TEMPEST_STACKS, TEMPEST_S, TEMPEST_AP, TEMPEST_TICK = 10, 10.0, 0.03, 2.0
+TEMPEST_STACKS, TEMPEST_S, TEMPEST_AP, TEMPEST_TICK = 10, 10.0, 0.25, 2.0
 TEMPEST_ENERGY, HASTE_BASE, HASTE_POINT, TEMPEST_HASTE = 35, 6.0, 3.0, 0.30
 CRESCENDO_SHARE = 0.3
 FAN_MOST, FAN_SHARE = 8, 0.6

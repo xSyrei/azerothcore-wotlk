@@ -18,6 +18,7 @@
 #include "runes.h"
 #include "cards.h"
 #include "dungeon_scaling.h"
+#include "hero_tuning.h"
 #include "tank_runes.h"
 #include "specs.h"
 #include "wildcard.h"
@@ -3366,6 +3367,11 @@ namespace
         SPELL_SHIV                      = 5938,
         SPELL_MUTILATE_MAIN_HIT         = 5374,     // Mutilate's two hits (its own cast strikes nothing)
         SPELL_MUTILATE_OFF_HIT          = 27576,
+        SPELL_CUT_TO_THE_CHASE          = 51664,    // the talents on the abilities it replaces (first ranks)
+        SPELL_MASTER_OF_SUBTLETY        = 31221,
+        SPELL_MASTER_OF_SUBTLETY_DAMAGE = 31665,
+        SPELL_OVERKILL                  = 58426,
+        SPELL_OVERKILL_ENERGY           = 58427,
     };
 
     // The Veilblade's modifiers: slot (0 Opening, 1 Technique, 2 Stalker) x 5 + choice.
@@ -3405,7 +3411,19 @@ namespace
     constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 15;
     constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.3f, OPPORTUNITY_REFUND = 0.3f;
     constexpr float OPPORTUNITY_MORE = 1.2f, THROAT_MORE = 1.5f, THROAT_BELOW = 35.0f, EVERY_DIRECTION_REACH = 8.0f;
-    constexpr float CRIMSON_TEMPEST_AP = 0.03f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    constexpr float CRIMSON_TEMPEST_AP = 0.25f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    // Its shares are of a Rogue ability's hit as dealt, the Hero's Rogue tuning in it (hero_tuning.h: the hit the
+    // core hands a script has none). Crimson Tempest 25% of attack power a stack (3% did next to nothing); its stacks
+    // on the enemies ahead during Secret Technique 50% a stack.
+    constexpr float VEIL_ROGUE_TUNING = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
+    constexpr float TEMPEST_SPREAD_SHARE = 0.5f;
+    // The talents of the abilities it replaces. Vanish's: Elusiveness (whatever takes time off Vanish's 3 min) the
+    // same share off Shadow Stalker's 90 sec; Master of Subtlety and Overkill as from Stealth (6 and 20 sec past
+    // it). Slice and Dice's: Improved Slice and Dice, its glyph and set bonuses on Crimson Haste's time; Cut to the
+    // Chase renewing Crimson Haste to its 5 points' time. Blade Flurry has none but its glyph (no Energy cost: Secret
+    // Technique has none).
+    constexpr int32 VANISH_COOLDOWN_MS = 180000, STALKER_COOLDOWN_MS = 90000;
+    constexpr int32 SUBTLETY_PAST_MS = 6000, OVERKILL_PAST_MS = 20000;
 
     // ---- The Rune of the Radiant Blade (91; .agents/plans/radiant-blade): its spells (95470 on), its modifiers and
     // tuning -------------------------------------------------------------------------------------------------------
@@ -23997,6 +24015,14 @@ namespace
             aura->SetStackAmount(stacks);
     }
 
+    // Crimson Haste's time for points spent: 6 sec + 3 a point, Slice and Dice's talents, glyph and set bonuses on it.
+    int32 CrimsonHasteMs(Player* player, uint8 points)
+    {
+        int32 ms = int32(CRIMSON_HASTE_BASE_MS + CRIMSON_HASTE_POINT_MS * uint32(points));
+        player->ApplySpellMod(SPELL_SLICE_AND_DICE, SPELLMOD_DURATION, ms);
+        return ms;
+    }
+
     // Crimson Tempest (Slice and Dice's place) spent its points on its target: its stacks there and, during Secret
     // Technique, on up to 5 more enemies ahead at 50% a stack; the Hero's attack speed for 6 sec + 3 a point.
     void CrimsonTempest(Player* player, Unit* target, uint8 points)
@@ -24006,9 +24032,8 @@ namespace
         TempestOn(player, target, points, 1.0f);
         if (InTechnique(player))
             for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, VEIL_CLEAVE_MOST))
-                TempestOn(player, enemy, points, VEIL_CLEAVE_SHARE);
-        Lasting(player, player, SPELL_CRIMSON_HASTE,
-            int32(CRIMSON_HASTE_BASE_MS + CRIMSON_HASTE_POINT_MS * uint32(points)));
+                TempestOn(player, enemy, points, TEMPEST_SPREAD_SHARE);
+        Lasting(player, player, SPELL_CRIMSON_HASTE, CrimsonHasteMs(player, points));
         Trace(player, Acore::StringFormat("Crimson Tempest: {} stacks", points));
     }
 
@@ -24029,6 +24054,16 @@ namespace
                 player->ModifyPower(POWER_ENERGY, int32(float(cost) * VEIL_SPENDER_REFUND));
             if (points >= VEIL_POINTS && HasVeilMarker(player, MOD_VEIL_TEMPO))
                 player->ModifyPower(POWER_ENERGY, RELENTLESS_ENERGY);
+            // Cut to the Chase: Eviscerate or Envenom, its chance, renews Crimson Haste to its 5 points' time.
+            if (first == SPELL_EVISCERATE || first == SPELL_ENVENOM)
+                if (Aura* chase = player->GetAuraOfRankedSpell(SPELL_CUT_TO_THE_CHASE))
+                    if (Aura* haste = player->GetAura(SPELL_CRIMSON_HASTE, player->GetGUID());
+                        haste && roll_chance_i(int32(chase->GetSpellInfo()->ProcChance)))
+                    {
+                        int32 ms = CrimsonHasteMs(player, VEIL_POINTS);
+                        haste->SetMaxDuration(ms);
+                        haste->SetDuration(ms);
+                    }
             if (points >= VEIL_POINTS && HasVeilMarker(player, MOD_VEIL_LINGERING)
                 && state.VeilLingered < LINGERING_MOST_MS)
                 if (Aura* stalker = player->GetAura(SPELL_SHADOW_STALKER))
@@ -24064,6 +24099,8 @@ namespace
             return;
         State& state = StateOf(player);
         bool technique = InTechnique(player), stalker = InStalker(player);
+        if (info->SpellFamilyName == SPELLFAMILY_ROGUE)
+            damage *= VEIL_ROGUE_TUNING;
         // Veil of Blood: an ability's hit on an enemy bleeding from the Hero, 20% more as Shadow (once a sec).
         if (damage > 0.0f && stalker && HasVeilMarker(player, MOD_VEIL_BLOOD)
             && Ready(state.VeilBloodAt, VEIL_BLOOD_EVERY_MS) && BleedsFrom(player, target))
@@ -24124,7 +24161,7 @@ namespace
                     {
                         bleedMs = own->GetDuration();
                         bled = float(effect->GetAmount()) * float(bleedMs / effect->GetAmplitude())
-                            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+                            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL) * VEIL_ROGUE_TUNING;
                     }
             for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, fan ? VEIL_FAN_MOST : VEIL_CLEAVE_MOST))
             {
@@ -24162,6 +24199,37 @@ namespace
         }
     }
 
+    // Vanish's talents on Shadow Stalker begun (its tuning above).
+    void StalkerTalents(Player* player)
+    {
+        int32 vanish = VANISH_COOLDOWN_MS;
+        player->ApplySpellMod(SPELL_VANISH, SPELLMOD_COOLDOWN, vanish);
+        if (vanish < VANISH_COOLDOWN_MS)
+        {
+            int32 ms = int32(int64(STALKER_COOLDOWN_MS) * (VANISH_COOLDOWN_MS - std::max(0, vanish))
+                / VANISH_COOLDOWN_MS);
+            AfterProcs(player, [ms](Player* hero) { Sooner(hero, SPELL_SHADOW_STALKER, ms); });
+        }
+        Aura const* stalker = player->GetAura(SPELL_SHADOW_STALKER);
+        int32 lasts = stalker ? stalker->GetDuration() : 0;
+        auto buff = [player, lasts](uint32 spellId, int32 past, int32* amount)
+        {
+            player->CastCustomSpell(player, spellId, amount, nullptr, nullptr, true);
+            if (Aura* aura = player->GetAura(spellId))
+            {
+                aura->SetMaxDuration(lasts + past);
+                aura->SetDuration(lasts + past);
+            }
+        };
+        if (AuraEffect const* subtlety = player->GetAuraEffectOfRankedSpell(SPELL_MASTER_OF_SUBTLETY, EFFECT_0))
+        {
+            int32 amount = subtlety->GetAmount();
+            buff(SPELL_MASTER_OF_SUBTLETY_DAMAGE, SUBTLETY_PAST_MS, &amount);
+        }
+        if (player->HasAura(SPELL_OVERKILL))
+            buff(SPELL_OVERKILL_ENERGY, OVERKILL_PAST_MS, nullptr);
+    }
+
     // Shadow Stalker began: Lingering Shadows' count anew, Final Performance's tally anew, the Veiled Mark on the
     // Hero's hostile target.
     void StalkerBegin(Player* player)
@@ -24170,6 +24238,7 @@ namespace
         state.VeilLingered = 0;
         state.VeilPerformance = 0.0f;
         state.VeilMarkUntil = 0;
+        StalkerTalents(player);
         if (!HasVeilMarker(player, MOD_VEIL_MARK))
             return;
         Unit* target = player->GetSelectedUnit();
@@ -29715,6 +29784,9 @@ class spell_titan_rune_nightmantle : public AuraScript
             && player->IsValidAttackTarget(target))
         {
             float dealt = DungeonScaling::Unscaled(target, player, float(damage->GetDamage()));
+            // A Rogue ability's hit as dealt carries its 300% (hero_tuning.h): the clones mirror it without.
+            if (SpellInfo const* hit = damage->GetSpellInfo(); hit && hit->SpellFamilyName == SPELLFAMILY_ROGUE)
+                dealt /= HeroTuning::ROGUE_ABILITY_BOOST;
             float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
             AfterProcs(player, [guid = target->GetGUID(), dealt, share](Player* hero)
             {
