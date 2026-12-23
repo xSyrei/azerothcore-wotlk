@@ -34,6 +34,9 @@ CUT_OUT = (0x4, 1)                                      # two-sided, alpha teste
 # chest's geosetGroup[1] (10xx), and they never showed there.
 GEOSETS = {'Torso': 4, 'Pants': 11, 'Boots': 5, 'Gloves': 4, 'HandAttach': 4}
 VALUE_FIRST = 60
+# Pieces moved down the body, by this share of their own height, keeping their gap over its surface: the chest's
+# plate sat at the collar, over the neck, while the vest's painting has its place lower, between collarbone and chest.
+LOWERED = {'Torso': 0.55}
 
 
 def geoset_of(piece, colour):
@@ -105,6 +108,35 @@ class Blob:
         return count, offset
 
 
+def body_points(m2, skin):
+    """The character's body (geoset 0) vertex positions."""
+    count, offset = read_array(m2, VERTICES)
+    positions = np.frombuffer(m2, '<f4', count * VERTEX_SIZE // 4, offset).reshape(count, VERTEX_SIZE // 4)[:, :3]
+    lookup = np.frombuffer(skin, '<u2', *struct.unpack_from('<I', skin, 4), struct.unpack_from('<I', skin, 8)[0])
+    count, offset = struct.unpack_from('<2I', skin, 0x1C)
+    body = set()
+    for i in range(count):
+        section = struct.unpack_from('<10H', skin, offset + i * 48)
+        if section[0] == 0:
+            body.update(lookup[section[2]:section[2] + section[3]].tolist())
+    return positions[sorted(body)]
+
+
+def lower_onto_body(points, body, share, reach=0.03):
+    """points moved down by share of their height, each keeping its gap in front of the body's surface (the body's
+    frontmost point near it across and up)."""
+    def front(at):
+        near = np.linalg.norm(body[:, 1:] - at[1:], axis=1) < reach
+        return body[near, 0].max() if near.any() else None
+    drop = share * (points[:, 2].max() - points[:, 2].min())
+    out = points.copy()
+    for i, p in enumerate(points):
+        lowered = p - np.array([0.0, 0.0, drop])
+        was, now = front(p), front(lowered)
+        out[i] = lowered + (np.array([now - was, 0.0, 0.0]) if was is not None and now is not None else 0.0)
+    return out
+
+
 def add_collection(m2, skin, export_dir, textures):
     """m2, skin: the character's files (bytes). textures: each colour's texture path (the client's). The new files."""
     export = Export(export_dir)
@@ -125,6 +157,10 @@ def add_collection(m2, skin, export_dir, textures):
         piece = name.rstrip('0123456789')
         if piece in GEOSETS:
             pieces.append((piece, remap[idx].reshape(-1, 3)))
+            if piece in LOWERED:
+                moved = np.unique(idx)
+                export.positions[moved] = lower_onto_body(export.positions[moved], body_points(bytes(m2.data), skin),
+                                                          LOWERED[piece])
     weights = export.weights[used].copy()
     weights[weights.sum(axis=1) == 0, 0] = 255
     fix = weights.sum(axis=1) != 255
