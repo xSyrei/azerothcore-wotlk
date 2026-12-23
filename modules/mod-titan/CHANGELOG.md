@@ -9,7 +9,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   - Builders (Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Mutilate) and Envenom deal 50% more.
   - Secret Technique's strikes deal 50% of the finisher's hit (was 100%; Fan of Blades 60%, was 120%), and
     Veiled Rupture 50% of Rupture's bleed. Sweeping Shadows and Death from Every Direction strike for 30% (was 50%).
-  - Crimson Tempest bleeds for 100% of your attack power a stack (was 60%), Crimson Crescendo for 50% (was 30%).
+  - Crimson Crescendo bleeds for 50% (was 30%).
+- **Crimson Tempest's bleed comes from every finisher.** With the option, each finisher you use (Eviscerate,
+  Envenom, Rupture, Crimson Tempest itself...) lays 1 stack a combo point on its target, lasting 6 sec at 1 point up
+  to 14 sec at 5. Since it now stays up, each stack bleeds for 5% of your attack power every 2 sec. Crimson Tempest
+  itself still gives the attack speed, and its tooltip lists the bleed's damage and the attack speed's time per combo
+  point.
   - Spectral Blade's phantom sweeps the other enemies for 15% of its strike (was 40%; Shadow Cleave 20%, was 50%).
   - Venomweaver's Toxin Burst deals 25% of your attack power a Toxin (was 40%).
   - Nightmantle's Shadow Clones repeat your attacks for 35% (was 85%; Mirror Edge 55%, Executioner's Shade 65%),

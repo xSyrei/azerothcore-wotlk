@@ -3132,11 +3132,12 @@ EmberforgeRunesCatalog = {
           text = "Your generators deal 50% more damage to enemies below 35% health, and each one there takes 1 more " ..
               "sec off Secret Technique." },
         { name = "Crimson Tempest",
-          text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a combo point on its target " ..
-              "(10 at most, each enemy its own, renewed as you add more), each stack bleeding it for 100% of your " ..
-              "attack power every 2 sec, and 30% attack speed. Lasts longer per combo point: the bleed 6 sec at " ..
-              "1 point up to 14 sec at 5, the attack speed 9 sec up to 21. During " ..
-              "Secret Technique it also lands on up to 5 more enemies in front of you, at full stacks." },
+          text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 30% attack speed for 9 sec at 1 " ..
+              "combo point up to 21 sec at 5. Every finisher you use, Crimson Tempest too, leaves a bleed on " ..
+              "its target: 1 stack a combo point (10 at most, each enemy its own, renewed by each finisher), " ..
+              "each stack bleeding it for 5% of your attack power every 2 sec, for 6 sec at 1 point up to 14 " ..
+              "sec at 5. During Secret Technique it also lands on up to 5 more enemies in front of you, at full " ..
+              "stacks." },
         { name = "Crimson Crescendo",
           text = "During Secret Technique, your damaging finishers make each enemy they strike bleed for 50% of the " ..
               "damage it took over 6 sec, added to what is left of it." },

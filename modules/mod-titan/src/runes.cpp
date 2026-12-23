@@ -3414,11 +3414,12 @@ namespace
     constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 15;
     constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.5f, OPPORTUNITY_REFUND = 0.3f;
     constexpr float OPPORTUNITY_MORE = 1.2f, THROAT_MORE = 1.5f, THROAT_BELOW = 35.0f, EVERY_DIRECTION_REACH = 8.0f;
-    constexpr float CRIMSON_TEMPEST_AP = 1.0f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    constexpr float CRIMSON_TEMPEST_AP = 0.05f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
     // Its shares are of a Rogue ability's hit as dealt, its 300% in it (HitDamage takes that out for every rune, so
     // VEIL_HIT_BOOST puts it back; Rupture's bleed, read off its aura, has none of the Rogue tuning). Secret
     // Technique's strikes half the hit (Fan of Blades 60%; the whole hit made it the top of every pack meter),
-    // Crimson Tempest 100% of attack power a stack and its stacks on the enemies ahead during Secret Technique whole,
+    // Crimson Tempest 5% of attack power a stack (every finisher lays it now, so it stays at 10 stacks: 60% and 100%
+    // were for Crimson Tempest's own stacks alone) and its stacks on the enemies ahead during Secret Technique whole,
     // Crimson Crescendo 50%; the generators' strikes on others (Sweeping Shadows, Death from Every Direction) 30%.
     constexpr float VEIL_ROGUE_TUNING = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
     constexpr float VEIL_HIT_BOOST = HeroTuning::ROGUE_ABILITY_BOOST;
@@ -24036,17 +24037,28 @@ namespace
         return ms;
     }
 
-    // Crimson Tempest (Slice and Dice's place) spent its points on its target: its stacks there and, during Secret
-    // Technique, on up to 5 more enemies ahead at 50% a stack; the Hero's attack speed for 6 sec + 3 a point.
-    void CrimsonTempest(Player* player, Unit* target, uint8 points)
+    // Crimson Tempest (Slice and Dice's place) spent its points: the Hero's attack speed for 6 sec + 3 a point (its
+    // bleed is every finisher's, CrimsonBleed).
+    void CrimsonTempest(Player* player, uint8 points)
     {
-        if (!points)
+        if (points)
+            Lasting(player, player, SPELL_CRIMSON_HASTE, CrimsonHasteMs(player, points));
+    }
+
+    // The Crimson Tempest option: a finisher that spent points (Crimson Tempest's own too) lays a stack a point on its
+    // enemy (a self-cast one, Slice and Dice's or Savage Roar's, on the Hero's target), for 4 sec + 2 a point, and
+    // during Secret Technique on up to 5 more enemies ahead.
+    void CrimsonBleed(Player* player, Spell const* spell, uint8 points)
+    {
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (!target || target == player)
+            target = player->GetSelectedUnit();
+        if (!target || !player->IsValidAttackTarget(target))
             return;
         TempestOn(player, target, points, 1.0f);
         if (InTechnique(player))
             for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, VEIL_CLEAVE_MOST))
                 TempestOn(player, enemy, points, TEMPEST_SPREAD_SHARE);
-        Lasting(player, player, SPELL_CRIMSON_HASTE, CrimsonHasteMs(player, points));
         Trace(player, Acore::StringFormat("Crimson Tempest: {} stacks", points));
     }
 
@@ -24063,6 +24075,8 @@ namespace
         if (info->NeedsComboPoints() && points)
         {
             VeilSooner(player, VEIL_POINT_SOONER_MS * int32(points));
+            if (HasVeilMarker(player, MOD_VEIL_TEMPEST))
+                CrimsonBleed(player, spell, points);
             if (InTechnique(player) && cost > 0)
                 player->ModifyPower(POWER_ENERGY, int32(float(cost) * VEIL_SPENDER_REFUND));
             if (points >= VEIL_POINTS && HasVeilMarker(player, MOD_VEIL_TEMPO))
@@ -29059,7 +29073,7 @@ class spell_titan_rune_veilblade : public SpellScript
     int32 _cost = 0;
 };
 
-// Crimson Tempest (the Veilblade's, in Slice and Dice's place): its stacks on its target (and ahead).
+// Crimson Tempest (the Veilblade's, in Slice and Dice's place): its attack speed (its bleed is every finisher's).
 class spell_titan_rune_crimson_tempest : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_crimson_tempest);
@@ -29074,7 +29088,7 @@ class spell_titan_rune_crimson_tempest : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (player && GetHitUnit() && player->HasAura(SPELL_RUNE_VEILBLADE))
-            CrimsonTempest(player, GetHitUnit(), _points);
+            CrimsonTempest(player, _points);
     }
 
     void Register() override

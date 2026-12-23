@@ -5677,15 +5677,16 @@ SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'Recove
 SHADOW_STALKER['stances'] = 1                               # Cat Form too (as Secret Technique and Crimson Tempest)
 CRIMSON_TEMPEST = {
     'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
-    # Per combo point, as Rupture and Slice and Dice list theirs: the bleed 4 sec + 2 a point (runes.cpp,
-    # CRIMSON_TEMPEST_BASE_MS), Crimson Haste 6 sec + 3 a point.
-    'description': 'Finishing move that slashes your target, leaving a Crimson Tempest on it: 1 stack a combo point '
-                   '(10 at most, each enemy its own), each stack bleeding it for 100% of your attack power every '
-                   '2 sec, and you gain 30% attack speed. Using it again adds stacks and renews it. During Secret '
-                   'Technique it also lands on up to 5 more enemies in front of you, at full stacks. Lasts longer '
-                   'per combo point:'
-                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: {n} stack{"s" if n > 1 else ""} for '
-                             f'{4 + 2 * n} sec, attack speed for {6 + 3 * n} sec' for n in range(1, 6)),
+    # Per combo point, as Envenom lists its doses: what a finisher's stacks bleed over their time (4 sec + 2 a point,
+    # a tick every 2 sec of 5% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP), and Crimson Haste's time
+    # (6 sec + 3 a point).
+    'description': 'Finishing move that slashes your target and increases your attack speed by 30%. Every finisher '
+                   'you use, this one too, leaves a Crimson Tempest on its target: 1 stack a combo point (10 at '
+                   'most, each enemy its own), each stack bleeding it for 5% of your attack power every 2 sec. '
+                   'Another finisher adds stacks and renews it. During Secret Technique it also lands on up to 5 '
+                   'more enemies in front of you, at full stacks. Lasts longer per combo point:'
+                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.05*{n}*{2 + n}}} bleed damage over '
+                             f'{4 + 2 * n} sec, {6 + 3 * n} sec attack speed' for n in range(1, 6)),
     'tooltip': '',
     'set': {'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'ManaCost': 35,
             'RecoveryTime': 0, 'CategoryRecoveryTime': 0, 'Category': 0, 'ProcFlags': 0},
