@@ -2180,7 +2180,7 @@ namespace
     // Deadly Poison. The Hero's Deadly Poison at 5 doses on the target bursts it 10% more.
     constexpr uint8 TOXIN_MOST = 12, VENOM_DOSED_AT = 5;
     constexpr int32 TOXIN_MS = 20000, VENOM_CLOUD_MS = 3000;
-    constexpr float VENOM_BURST_AP = 0.4f, VENOM_OTHERS = 0.35f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
+    constexpr float VENOM_BURST_AP = 0.25f, VENOM_OTHERS = 0.35f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
     constexpr float TOXIN_RAMP = 0.1f;
     constexpr uint32 VENOM_BURST_ENERGY = 3;
     // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 10% of attack
@@ -2230,13 +2230,13 @@ namespace
     // points) in combat, out of stealth, for 3 Shades; in Stealth or Vanish it costs none. (It was a Nightmantle of 6
     // sec at 5 Shades, the only way to Ambush in combat but Vanish: an Ambush once a fight.) Each Ambush calls a
     // Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first called mirrors
-    // the Ambush for 240% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs, Hemorrhages
-    // and Shadow Ambushes on its enemy for 85%, and cuts every other enemy within 5 yards of it for 25% of that, as
-    // Shadow. An Ambush from Stealth or Vanish calls two.
+    // the Ambush for 140% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs, Hemorrhages
+    // and Shadow Ambushes on its enemy for 35%, and cuts every other enemy within 5 yards of it for 25% of that, as
+    // Shadow. An Ambush from Stealth or Vanish calls two. (240% and 85% made the clones half a Hero's damage.)
     constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, AMBUSH_SHADES = 3;
     constexpr int32 SHADE_MS = 30000, CLONE_MS = 8000;
     constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = UNCAPPED;
-    constexpr float CLONE_AMBUSH = 2.4f, CLONE_SHARE = 0.85f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
+    constexpr float CLONE_AMBUSH = 1.4f, CLONE_SHARE = 0.35f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
     constexpr float CLONE_BEHIND = 1.5f;
     constexpr uint32 NPC_SHADOW_CLONE = 913680;
     // Its options: Deep Shadows (8 Shades, 60 sec), Quick Shades (Backstab 3), Gathering Shades (Hemorrhage 1 more a
@@ -2252,7 +2252,7 @@ namespace
     constexpr int32 FADING_SOONER_MS = 30000;
     constexpr uint8 QUICK_SHADES = 3;
     constexpr std::size_t UMBRAL_TARGETS = UNCAPPED;
-    constexpr float MIRROR_EDGE = 1.3f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 1.5f;
+    constexpr float MIRROR_EDGE = 0.55f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 0.65f;
     constexpr float EXECUTIONERS_BELOW = 35.0f;
     constexpr uint32 SHADOWS_FUEL_ENERGY = 7;
 
@@ -3392,7 +3392,7 @@ namespace
     constexpr uint8 VEIL_POINTS = 5;
     constexpr std::size_t VEIL_CLEAVE_MOST = 5, VEIL_FAN_MOST = 8, VEIL_SWEEP_MOST = 3, VEIL_FINALE_MOST = 6;
     constexpr int32 VEIL_POINT_SOONER_MS = 1000;
-    constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 1.0f, VEIL_FAN_SHARE = 1.2f, VEIL_SPENDER_REFUND = 0.2f;
+    constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 0.5f, VEIL_FAN_SHARE = 0.6f, VEIL_SPENDER_REFUND = 0.2f;
     // Its options. Opening: Crimson Opening (generators bleed 40% of their hit over 6 sec, during Secret Technique),
     // Sweeping Shadows (generators strike 3 more ahead for 50%, during it), Stalker's Opportunity (generators 30% less
     // Energy and 20% more, during Shadow Stalker), Quickened Veil (a generator's crit 2 sec off both), Throat Slit
@@ -3412,16 +3412,17 @@ namespace
     constexpr int32 VEIL_LINGERING_MS = 1000, LINGERING_MOST_MS = 8000, VEIL_BLOOD_EVERY_MS = 1000;
     constexpr uint32 CRIMSON_HASTE_BASE_MS = 6000, CRIMSON_HASTE_POINT_MS = 3000;
     constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 15;
-    constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.3f, OPPORTUNITY_REFUND = 0.3f;
+    constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.5f, OPPORTUNITY_REFUND = 0.3f;
     constexpr float OPPORTUNITY_MORE = 1.2f, THROAT_MORE = 1.5f, THROAT_BELOW = 35.0f, EVERY_DIRECTION_REACH = 8.0f;
-    constexpr float CRIMSON_TEMPEST_AP = 0.6f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    constexpr float CRIMSON_TEMPEST_AP = 1.0f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
     // Its shares are of a Rogue ability's hit as dealt, its 300% in it (HitDamage takes that out for every rune, so
-    // VEIL_HIT_BOOST puts it back; Rupture's bleed, read off its aura, has none of the Rogue tuning). Secret Technique's strikes the whole hit (Fan of Blades 120%), Crimson Tempest 60%
-    // of attack power a stack and its stacks on the enemies ahead during Secret Technique whole (both were far too
-    // little); the generators' strikes on others (Sweeping Shadows, Death from Every Direction) 50%.
+    // VEIL_HIT_BOOST puts it back; Rupture's bleed, read off its aura, has none of the Rogue tuning). Secret
+    // Technique's strikes half the hit (Fan of Blades 60%; the whole hit made it the top of every pack meter),
+    // Crimson Tempest 100% of attack power a stack and its stacks on the enemies ahead during Secret Technique whole,
+    // Crimson Crescendo 50%; the generators' strikes on others (Sweeping Shadows, Death from Every Direction) 30%.
     constexpr float VEIL_ROGUE_TUNING = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
     constexpr float VEIL_HIT_BOOST = HeroTuning::ROGUE_ABILITY_BOOST;
-    constexpr float TEMPEST_SPREAD_SHARE = 1.0f, VEIL_SWEEP_SHARE = 0.5f;
+    constexpr float TEMPEST_SPREAD_SHARE = 1.0f, VEIL_SWEEP_SHARE = 0.3f;
     // The talents of the abilities it replaces. Vanish's: Elusiveness (whatever takes time off Vanish's 3 min) the
     // same share off Shadow Stalker's 90 sec; Master of Subtlety and Overkill as from Stealth (6 and 20 sec past
     // it). Slice and Dice's: Improved Slice and Dice, its glyph and set bonuses on Crimson Haste's time; Cut to the
@@ -3827,11 +3828,12 @@ namespace
 
     // The Spectral Blade's tuning: Eviscerate's phantom strikes for 70% of its damage as dealt (its Rogue 300% in it:
     // 360% of it before that was far too much), 0.6 sec later; it cannot crit and triggers nothing (a spell of its
-    // own). Its strike sweeps every other enemy within 8 yards for 40% of it (Shadow Cleave: 50%). No Energy of its
+    // own). Its strike sweeps every other enemy within 8 yards for 15% of it (Shadow Cleave: 20%; 40% made it the top
+    // of every pack meter). No Energy of its
     // own any more (Phantom Rush, twice as fast for 8 sec, made the rune a must for every Energy build: Vitality gives
     // 60% instead, hero_resources.cpp).
-    constexpr float PHANTOM_SHARE = 0.7f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.5f;
-    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.4f;
+    constexpr float PHANTOM_SHARE = 0.7f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.2f;
+    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.15f;
     constexpr float CLEAVE_RADIUS = 8.0f, FOLLOW_RANGE = 10.0f;
     constexpr uint32 PHANTOM_DELAY_MS = 600, QUICK_DEATH_MS = 100, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
     constexpr uint32 CUTS = 3;

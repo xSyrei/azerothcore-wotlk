@@ -4,6 +4,16 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
+- **Rogue damage evened out.** The strongest sources come down and the weakest go up, so no one ability
+  carries a Rogue's damage:
+  - Builders (Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Mutilate) and Envenom deal 50% more.
+  - Secret Technique's strikes deal 50% of the finisher's hit (was 100%; Fan of Blades 60%, was 120%), and
+    Veiled Rupture 50% of Rupture's bleed. Sweeping Shadows and Death from Every Direction strike for 30% (was 50%).
+  - Crimson Tempest bleeds for 100% of your attack power a stack (was 60%), Crimson Crescendo for 50% (was 30%).
+  - Spectral Blade's phantom sweeps the other enemies for 15% of its strike (was 40%; Shadow Cleave 20%, was 50%).
+  - Venomweaver's Toxin Burst deals 25% of your attack power a Toxin (was 40%).
+  - Nightmantle's Shadow Clones repeat your attacks for 35% (was 85%; Mirror Edge 55%, Executioner's Shade 65%),
+    and the first clone's Ambush for 140% (was 240%).
 - **Rogue abilities deal four times the damage** (a 300% increase): Sinister Strike, Backstab, Mutilate, Eviscerate,
   Envenom, Rupture, Fan of Knives and every other Rogue ability, their bleeds and poisons included. Runes are not
   part of it.

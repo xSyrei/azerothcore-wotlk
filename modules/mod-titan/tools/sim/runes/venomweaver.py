@@ -67,7 +67,7 @@ ROGUE_SHARE = 1.3
 
 # ---- the rune's numbers (the doc; runes.cpp's VENOM_* and the abilities') -------------------------------------------
 TOXIN_MOST = 12
-BURST_AP = 0.31                 # a Toxin burst: of attack power
+BURST_AP = 0.25                 # a Toxin burst: of attack power
 BURST_ENERGY = 3                # Energy back a Toxin
 CLOUD_S, CLOUD_EVERY = 3.0, 3.0      # the cloud: 3 sec, its coating as it settles (at 3)
 OTHERS_SHARE = 0.10             # the other enemies within 8 yards: their own Toxin burst at 10%

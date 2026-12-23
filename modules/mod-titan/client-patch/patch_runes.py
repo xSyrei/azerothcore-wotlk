@@ -784,7 +784,7 @@ VISUAL_VANISH = 255                         # Vanish: its puff of smoke (the cas
 SPELLS += [
     buff(90980, 'Rune of the Spectral Blade', BLADE_ICON,
          "Eviscerate calls a phantom assassin behind its target: a moment later it strikes for 70% of Eviscerate's "
-         'damage, sweeping every other enemy within 8 yards for 40% of it.', DURATION_INFINITE,
+         'damage, sweeping every other enemy within 8 yards for 15% of it.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     {**strike(90981, 'Phantom Strike', 'Ability_Rogue_Eviscerate', SHADOW, VISUAL_GHOSTLY_STRIKE),
      'visual': 'PhantomStrikeLook'},
@@ -5656,8 +5656,8 @@ VEIL_SPELLS = [buff(95511 + slot * 5 + choice, name, VEIL_ICON, '', DURATION_INF
                     {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
                for slot, names in enumerate(VEIL_MODIFIERS) for choice, name in enumerate(names)]
 SECRET_TECHNIQUE_TEXT = ('For 15 sec, your combo point generators give 5 combo points when they hit, your damaging '
-                         'finishers also strike up to 5 more enemies within 10 yards in front of you for 100% of '
-                         'their hit (Rupture bleeds them for 100%), your finishers cost 20% less Energy, and your '
+                         'finishers also strike up to 5 more enemies within 10 yards in front of you for 50% of '
+                         'their hit (Rupture bleeds them for 50%), your finishers cost 20% less Energy, and your '
                          'abilities need no position. Each combo point you spend takes 1 sec off its cooldown.')
 SHADOW_STALKER_TEXT = ('For 15 sec, you deal 15% more damage, and Ambush, Garrote and Premeditation can be used '
                        'without Stealth, from any side (not Cheap Shot or Sap). It does not stealth you or drop '
@@ -5680,7 +5680,7 @@ CRIMSON_TEMPEST = {
     # Per combo point, as Rupture and Slice and Dice list theirs: the bleed 4 sec + 2 a point (runes.cpp,
     # CRIMSON_TEMPEST_BASE_MS), Crimson Haste 6 sec + 3 a point.
     'description': 'Finishing move that slashes your target, leaving a Crimson Tempest on it: 1 stack a combo point '
-                   '(10 at most, each enemy its own), each stack bleeding it for 60% of your attack power every '
+                   '(10 at most, each enemy its own), each stack bleeding it for 100% of your attack power every '
                    '2 sec, and you gain 30% attack speed. Using it again adds stacks and renews it. During Secret '
                    'Technique it also lands on up to 5 more enemies in front of you, at full stacks. Lasts longer '
                    'per combo point:'
@@ -5709,7 +5709,7 @@ CRIMSON_TEMPEST_BLEED['set'] = {**CRIMSON_TEMPEST_BLEED['set'], 'StackAmount': 1
 VEIL_SPELLS += [
     buff(95510, 'Rune of the Veilblade', VEIL_ICON,
          'Blade Flurry becomes Secret Technique: for 15 sec, generators give 5 combo points and finishers strike up '
-         'to 5 more enemies in front of you for 100%. Vanish becomes Shadow Stalker: for 15 sec, 15% more damage and '
+         'to 5 more enemies in front of you for 50%. Vanish becomes Shadow Stalker: for 15 sec, 15% more damage and '
          'stealth abilities without Stealth. Each combo point you spend takes 1 sec off both.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     SECRET_TECHNIQUE,

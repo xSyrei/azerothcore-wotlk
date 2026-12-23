@@ -847,6 +847,11 @@ public:
     static constexpr float DEATH_AND_DECAY_SHARE = 0.85f;
     static constexpr float FERAL_SHARE = 1.25f * 1.5f;
     static constexpr float ROGUE_SHARE = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
+    // The Rogue's builders (first ranks: Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Mutilate's two hits)
+    // and Envenom 50% more on top: they trailed the finishers and the runes' payoffs on every meter.
+    static constexpr std::array<uint32, 6> ROGUE_BUILDERS = { 1752, 53, 16511, 14278, 5374, 27576 };
+    static constexpr uint32 ENVENOM = 32645;
+    static constexpr float ROGUE_BUILDER_MORE = 1.5f, ENVENOM_MORE = 1.5f;
     static constexpr uint32 FLAMESTRIKE = 2120;
     static constexpr float FLAMESTRIKE_SHARE = 1.15f;
     // Deep Wounds' bleed (its ticks) 50% less: a Hero crits with every class's abilities, so it never fell off.
@@ -883,7 +888,13 @@ public:
         if (std::find(BLADE_DANCE.begin(), BLADE_DANCE.end(), first->Id) != BLADE_DANCE.end())
             return BLADE_DANCE_SHARE;
         if (HeroTuning::RogueBoosted(spellInfo))
+        {
+            if (std::find(ROGUE_BUILDERS.begin(), ROGUE_BUILDERS.end(), first->Id) != ROGUE_BUILDERS.end())
+                return ROGUE_SHARE * ROGUE_BUILDER_MORE;
+            if (first->Id == ENVENOM)
+                return ROGUE_SHARE * ENVENOM_MORE;
             return ROGUE_SHARE;
+        }
         if (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE)
             return HeroTuning::ROGUE_ABILITY_SHARE;     // a rune's own Rogue spell (Sabre Slash...): no 300%
         if (IsFeral(first))

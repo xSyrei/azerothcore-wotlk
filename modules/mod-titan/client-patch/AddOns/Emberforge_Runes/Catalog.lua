@@ -793,7 +793,7 @@ EmberforgeRunesCatalog = {
       spentWith = "Eviscerate",
       resource = "Phantom strikes",
       core = "Eviscerate calls a phantom assassin behind its target. 0.6 sec after Eviscerate it strikes that enemy " ..
-          "for 70% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 40% of its " ..
+          "for 70% of Eviscerate's damage and sweeps every other enemy within 8 yards of it for 15% of its " ..
           "strike. It cannot land critical hits and does not trigger your other effects, poisons included. More " ..
           "combo points mean a bigger Eviscerate, so a bigger phantom. Each phantom strike makes your next " ..
           "ability that gives a combo point within 6 sec cost 10 less Energy. Reaching 5 combo points marks your target for 6 sec: the phantom uses up the mark to " ..
@@ -801,13 +801,13 @@ EmberforgeRunesCatalog = {
       loop = "Build combo points, then Eviscerate: your blow first, the phantom's a moment later.",
       mods = {
         { name = "Executioner",
-          text = "The phantom deals 30% more damage: 468% of Eviscerate's damage." },
+          text = "The phantom deals 30% more damage: 91% of Eviscerate's damage." },
         { name = "Thousand Cuts",
-          text = "The phantom strikes 3 times, 0.2 sec apart, for 414% of Eviscerate's damage in all. Each cut " ..
+          text = "The phantom strikes 3 times, 0.2 sec apart, for 81% of Eviscerate's damage in all. Each cut " ..
               "sweeps nearby enemies too." },
         { name = "Shadow Cleave",
-          text = "The phantom's sweep hits the other enemies for 50% of its strike (180% of Eviscerate's damage " ..
-              "each) instead of 40%." },
+          text = "The phantom's sweep hits the other enemies for 20% of its strike (14% of Eviscerate's damage " ..
+              "each) instead of 15%." },
         { name = "Shadow Twin",
           text = "A 5-combo-point Eviscerate calls a second phantom at another enemy within 10 yards. It strikes " ..
               "0.6 sec later for 60% of the first phantom's strike and sweeps too." },
@@ -3107,8 +3107,8 @@ EmberforgeRunesCatalog = {
       resource = "Combo points: each one spent hastens Secret Technique and Shadow Stalker",
       core = "Blade Flurry becomes Secret Technique (2 min cooldown): for 15 sec, your combo point generators give " ..
           "5 combo points when they hit; your damaging finishers also strike up to 5 more enemies within 10 yards " ..
-          "in front of you for 100% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
-          "Veiled Rupture of 100% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
+          "in front of you for 50% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
+          "Veiled Rupture of 50% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
           "Garrote work from any side. Vanish becomes Shadow Stalker (90 sec cooldown): for 15 sec you deal 15% " ..
           "more damage, and Ambush, Garrote and Premeditation work without Stealth and from any side (not Cheap " ..
           "Shot or Sap); it does not stealth you or drop threat. Each combo point you spend takes 1 sec off both " ..
@@ -3123,7 +3123,7 @@ EmberforgeRunesCatalog = {
               "over 6 sec, added to what is left of it." },
         { name = "Sweeping Shadows",
           text = "During Secret Technique, your generators also strike up to 3 more enemies within 10 yards in " ..
-              "front of you for 50% of their hit." },
+              "front of you for 30% of their hit." },
         { name = "Stalker's Opportunity",
           text = "During Shadow Stalker, your generators cost 30% less Energy and deal 20% more damage." },
         { name = "Quickened Veil",
@@ -3133,15 +3133,15 @@ EmberforgeRunesCatalog = {
               "sec off Secret Technique." },
         { name = "Crimson Tempest",
           text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a combo point on its target " ..
-              "(10 at most, each enemy its own, renewed as you add more), each stack bleeding it for 60% of your " ..
+              "(10 at most, each enemy its own, renewed as you add more), each stack bleeding it for 100% of your " ..
               "attack power every 2 sec, and 30% attack speed. Lasts longer per combo point: the bleed 6 sec at " ..
               "1 point up to 14 sec at 5, the attack speed 9 sec up to 21. During " ..
               "Secret Technique it also lands on up to 5 more enemies in front of you, at full stacks." },
         { name = "Crimson Crescendo",
-          text = "During Secret Technique, your damaging finishers make each enemy they strike bleed for 30% of the " ..
+          text = "During Secret Technique, your damaging finishers make each enemy they strike bleed for 50% of the " ..
               "damage it took over 6 sec, added to what is left of it." },
         { name = "Fan of Blades",
-          text = "Secret Technique strikes up to 8 more enemies instead of 5, for 120% of the hit instead of 100%." },
+          text = "Secret Technique strikes up to 8 more enemies instead of 5, for 60% of the hit instead of 50%." },
         { name = "Relentless Tempo",
           text = "A finisher of 5 combo points gives you 15 Energy back." },
         { name = "Severance",
@@ -4286,7 +4286,7 @@ EmberforgeRunesCatalog = {
       resource = "Toxin on the enemy, up to 12",
       core = "Your poisons and Mutilate build Toxin on an enemy: each Instant Poison hit, Deadly Poison dose, Wound " ..
           "Poison hit and Mutilate adds 1 Toxin, up to 12. Toxin lasts 20 sec, renewed each time more is added. " ..
-          "Envenom spends it in a Toxin Burst: 40% of your attack power as Nature damage for each Toxin on its " ..
+          "Envenom spends it in a Toxin Burst: 25% of your attack power as Nature damage for each Toxin on its " ..
           "target, and each Toxin deals 10% more for every Toxin burst with it (120% more at 12), 10% more if " ..
           "your Deadly Poison is at 5 doses on it, and 3 Energy back for each Toxin. Every " ..
           "other enemy within 8 yards has its own Toxin burst at 35%. A Venom Cloud then rises where the target " ..
@@ -4365,8 +4365,8 @@ EmberforgeRunesCatalog = {
           "usable in or out of stealth. In combat it also costs 3 Shades; in Stealth or Vanish it costs none. " ..
           "Shades are stacks you hold, up to 5, for 30 sec (renewed when you gain more): Backstab gives 2 and " ..
           "Hemorrhage 1. Each Ambush calls a Shadow Clone behind its target for 8 sec (up to 3 at once; a fourth " ..
-          "replaces the oldest). The first clone repeats the Ambush for 240% of its damage, then while they stand, " ..
-          "clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes on that enemy for 85% of " ..
+          "replaces the oldest). The first clone repeats the Ambush for 140% of its damage, then while they stand, " ..
+          "clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes on that enemy for 35% of " ..
           "their damage, as Shadow damage. Each clone strike also hits every other enemy within 5 yards of the " ..
           "target for 25% of it. An Ambush from Stealth or Vanish calls two clones.",
       loop = "Backstab and Hemorrhage for Shades, Shadow Ambush at 3 to call a clone, Eviscerate with the combo " ..
@@ -4387,8 +4387,8 @@ EmberforgeRunesCatalog = {
         { name = "Lasting Clones",
           text = "Clones stay 11 sec instead of 8." },
         { name = "Mirror Edge",
-          text = "Clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes for 130% of their " ..
-              "damage instead of 85%." },
+          text = "Clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes for 55% of their " ..
+              "damage instead of 35%." },
         { name = "Umbral Sweep",
           text = "Each clone strike hits the other enemies for 35% instead of 25%." },
         { name = "Shadow Chorus",
@@ -4402,7 +4402,7 @@ EmberforgeRunesCatalog = {
         { name = "Clone's Gift",
           text = "Each clone that fades gives you 1 Shade." },
         { name = "Executioner's Shade",
-          text = "Clones repeat your Backstabs for 150% of their damage instead of 85% against an enemy below 35% " ..
+          text = "Clones repeat your Backstabs for 65% of their damage instead of 35% against an enemy below 35% " ..
               "health." },
       },
       builds = {

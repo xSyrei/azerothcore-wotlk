@@ -50,8 +50,8 @@ ROGUE_SHARE = 1.3 * 4.0         # hero_tuning.h: every Rogue ability 30% more, t
 
 # runes.cpp:1451-1471
 PHANTOM_RUSH, FATAL_RUSH = 0.0, 0.0      # Phantom Rush removed (Vitality 60% instead)
-PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 0.7, 1.3, 1.15, 0.4    # rework: 2.0, 1.4, 0.5
-CORE_CLEAVE_SHARE, CORE_CLEAVE_TARGETS = 0.3, 1000  # rework: the phantom's sweep (new, core)
+PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS, CLEAVE_SHARE = 0.7, 1.3, 1.15, 0.2    # rework: 2.0, 1.4, 0.5
+CORE_CLEAVE_SHARE, CORE_CLEAVE_TARGETS = 0.15, 1000  # rework: the phantom's sweep (new, core)
 PATIENT_KILLER, OPEN_WOUND = 1.3, 1.2          # rework: 1.4
 PHANTOM_DELAY, QUICK_DEATH, PATIENT_KILLER_DELAY, CUT_SPACING, CUTS = 0.6, 0.1, 2.0, 0.2, 3
 OPEN_WOUND_SECONDS, OPEN_WOUND_TICKS = 4.0, 4

@@ -822,9 +822,9 @@ utility or a tradeoff) take one pick each, from three.
   and Ignite (12654, a share of hits that took Dawn's more already) takes none of its own.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 70% of Eviscerate's damage as dealt (Phantom Strike
-  90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 40% of it
+  90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 15% of it
   (`PhantomSweep`); no Energy of its own (Phantom Rush is gone: Vitality gives more instead). Executioner (30% more), Thousand
-  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 50%), Shadow Twin (a 5-point
+  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 20%), Shadow Twin (a 5-point
   Eviscerate calls a second phantom at another enemy for 60%), Coup de Grace (50% more below 35%); Fatal Opening
   (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
   more over 4 sec, 90983, the swept too), Second Shadow (a strike again 3 sec on for 40%), Cutthroat Tempo (the next
@@ -1005,8 +1005,8 @@ utility or a tradeoff) take one pick each, from three.
     Sear.
   - **Veilblade** (92; Melee, Rogue; Blade Flurry and Vanish; 2026-12-22; `veilblade.py`, plan
     `.agents/plans/veilblade`): Blade Flurry becomes Secret Technique (95526, 2 min, 15 sec): generators that hit give
-    5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 100% of their
-    hit (95528, no crit), Rupture lays a Veiled Rupture (95530/95531) of 100% of its bleed on them; finishers cost 20%
+    5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 50% of their
+    hit (95528, no crit), Rupture lays a Veiled Rupture (95530/95531) of 50% of its bleed on them; finishers cost 20%
     less Energy (refunded after the cast); no positional rules (`FreesPosition`). Vanish becomes Shadow Stalker (95527,
     90 sec, 15 sec, 15% more damage): Ambush, Garrote and Premeditation work out of Stealth (`FreesStealth`,
     rune_effects.cpp's checks; the client's copies freed in patch_spells.py `RUNE_FREED`), from any side. Each combo
@@ -1015,12 +1015,12 @@ utility or a tradeoff) take one pick each, from three.
     own), in Cat Form Claw, Rake, Shred, Mangle (Cat), Ravage and Pounce; spenders: Eviscerate, Envenom, Rupture, Deadly
     Throw, Slice and Dice, Kidney Shot, Expose Armor and Crimson Tempest, in Cat Form Rip, Ferocious Bite, Maim and
     Savage Roar (`spell_titan_rune_veilblade`, titan_veilblade.sql). All three abilities work in Cat Form. Options
-    (markers 95511-95525): Crimson Opening (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 50%),
+    (markers 95511-95525): Crimson Opening (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 30%),
     Stalker's Opportunity (30% Energy back, 20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more
     below 35%, 1 sec off Secret Technique); Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: a stack a point
-    on its target, 10 at most, 4 sec + 2 a point, 60% of attack power a stack every 2 sec, 95537/95538; Crimson Haste
+    on its target, 10 at most, 4 sec + 2 a point, 100% of attack power a stack every 2 sec, 95537/95538; Crimson Haste
     95539, 30% attack speed for 6 sec + 3 a point; during Secret Technique 5 more enemies ahead at full stacks), Crimson
-    Crescendo (95534/95535, 30% over 6 sec on each struck), Fan of Blades (8 enemies, 120%), Relentless Tempo (15 Energy
+    Crescendo (95534/95535, 50% over 6 sec on each struck), Fan of Blades (8 enemies, 60%), Relentless Tempo (15 Energy
     at 5 points), Severance (a kill: 5 points on the nearest enemy, 5 sec off Secret Technique); Death from Every
     Direction (3 within 8 yards, 50%), Lingering Shadows (1 sec more a 5-point finisher, 8 at most), Veiled Mark (95540,
     20% more from the Hero for 15 sec, passed on at death to the next hostile target), Veil of Blood (95541, 20% as
