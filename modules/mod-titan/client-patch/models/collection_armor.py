@@ -37,6 +37,9 @@ VALUE_FIRST = 60
 # Pieces moved down the body, by this share of their own height, keeping their gap over its surface: the chest's
 # plate sat at the collar, over the neck, while the vest's painting has its place lower, between collarbone and chest.
 LOWERED = {'Torso': 0.55}
+# And made larger (across and up, about its middle once lowered): the plate was small for the vest, Syrei's sketch
+# had it reaching out under the collar's points and down the chest.
+GROWN = {'Torso': 1.35}
 
 
 def geoset_of(piece, colour):
@@ -123,25 +126,29 @@ def body_points(m2, skin):
 
 
 CLEARANCE = 0.006                                       # how far a lowered piece stays in front of the body
-DEPTH = 0.08                                            # how far from a piece's point (forward, back) the body near it is
+DEPTH = 0.08                                            # how far from a piece's point (forward, back) the body is
 
 
-def lower_onto_body(points, body, share, reach=0.03, surface=0.012):
-    """points moved down by share of their height, each keeping its gap in front of the body's surface (the body's
-    frontmost point near it across and up), then pushed out to CLEARANCE in front of the surface right behind it
-    (within surface across and up) where it was under it: half the chest's plate was inside the chest, the body
-    showing through it."""
+def lower_onto_body(points, body, share, grow=1.0, reach=0.03, surface=0.012):
+    """points moved down by share of their height and grown by grow about their middle (across and up), each
+    keeping its gap in front of the body's surface (the body's frontmost point near it across and up), then pushed
+    out to CLEARANCE in front of the surface right behind it (within surface across and up) where it was under it:
+    half the chest's plate was inside the chest, the body showing through it."""
     def front(at, radius):                          # (not a jaw or snout ahead of it: the surface near it)
         near = (np.linalg.norm(body[:, 1:] - at[1:], axis=1) < radius) & (np.abs(body[:, 0] - at[0]) < DEPTH)
         return body[near, 0].max() if near.any() else None
     drop = share * (points[:, 2].max() - points[:, 2].min())
+    middle = (points.min(axis=0) + points.max(axis=0)) / 2 - np.array([0.0, 0.0, drop])
     out = points.copy()
     for i, p in enumerate(points):
         lowered = p - np.array([0.0, 0.0, drop])
+        lowered[1:] = middle[1:] + (lowered[1:] - middle[1:]) * grow
         was, now = front(p, reach), front(lowered, reach)
         out[i] = lowered + (np.array([now - was, 0.0, 0.0]) if was is not None and now is not None else 0.0)
-        behind = front(out[i], surface)
-        if behind is not None and out[i][0] < behind + CLEARANCE:
+        for _ in range(4):                          # (pushed out, more of the surface can come within DEPTH)
+            behind = front(out[i], surface)
+            if behind is None or out[i][0] >= behind + CLEARANCE:
+                break
             out[i][0] = behind + CLEARANCE
     return out
 
@@ -169,7 +176,7 @@ def add_collection(m2, skin, export_dir, textures):
             if piece in LOWERED:
                 moved = np.unique(idx)
                 export.positions[moved] = lower_onto_body(export.positions[moved], body_points(bytes(m2.data), skin),
-                                                          LOWERED[piece])
+                                                          LOWERED[piece], GROWN.get(piece, 1.0))
     weights = export.weights[used].copy()
     weights[weights.sum(axis=1) == 0, 0] = 255
     fix = weights.sum(axis=1) != 255
