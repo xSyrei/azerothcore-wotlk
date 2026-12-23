@@ -71,7 +71,9 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position
 --   910998 Heroic Training Dummy           a raid boss: 3 levels above its attacker (skull), 1.5x as large
 --   910999 Heroic Healing Training Dummy   three times its healer's health, bleeding harder, 1.5x as large
 -- The damage dummies are the dummy above (its script); the healing ones npc_titan_healing_dummy: friendly to everyone
--- (faction 35), no regeneration, always missing health.
+-- (faction 35), no regeneration, always missing health, and healable: type_flags CAN_ASSIST (0x1000; without it a
+-- player may not assist a creature that is not PvP flagged, and their heal landed on themselves) and
+-- TREAT_AS_RAID_UNIT (0x4000000: party and raid heals take them too).
 -- They replace 910990-910993 (.trainingground's first dummies): those and every spawn of them go, and so do the
 -- first layout's decoration spawns (911850-911869) in Northshire Valley, where the yard is now built by hand.
 DELETE FROM `creature` WHERE `id` BETWEEN 910990 AND 910993;
@@ -103,16 +105,16 @@ INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entr
     2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     1074003968, 'npc_titan_training_dummy', 0),
 (@HEALING, 0, 0, 0, 0, 0, 'Healing Training Dummy', 'Emberforge', '', 0, 60, 60, 0, 35, 0, 1, 1, 1, 1, 20, 0,
-    0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 10, 1, 1, 0, 0, 0, 0, 0,
+    0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 67112960, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 10, 1, 1, 0, 0, 0, 0, 0,
     1074003968, 'npc_titan_healing_dummy', 0),
 (@CLEAVE_HEALING, 0, 0, 0, 0, 0, 'Cleave Healing Training Dummy', 'Emberforge', '', 0, 60, 60, 0, 35, 0, 1, 1,
-    1, 1, 20, 0, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 5, 1, 1, 0, 0,
+    1, 1, 20, 0, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 67112960, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 5, 1, 1, 0, 0,
     0, 0, 0, 1074003968, 'npc_titan_healing_dummy', 0),
 (@HEROIC, 0, 0, 0, 0, 0, 'Heroic Training Dummy', 'Emberforge', '', 0, 1, 1, 0, 7, 0, 1, 1, 1, 1, 20, 3, 0, 1,
     2000, 2000, 1, 1, 1, 131072, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
     1074003968, 'npc_titan_training_dummy', 0),
 (@HEROIC_HEALING, 0, 0, 0, 0, 0, 'Heroic Healing Training Dummy', 'Emberforge', '', 0, 60, 60, 0, 35, 0, 1, 1,
-    1, 1, 20, 3, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 15, 1, 1, 0, 0,
+    1, 1, 20, 3, 0, 1, 2000, 2000, 1, 1, 1, 0, 2048, 0, 0, 9, 67112960, 0, 0, 0, 0, 0, 0, 0, '', 0, 1, 15, 1, 1, 0, 0,
     0, 0, 0, 1074003968, 'npc_titan_healing_dummy', 0);
 
 DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN @TRAINING AND @HEROIC_HEALING;

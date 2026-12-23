@@ -4,6 +4,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
+- **Healing Training Dummies can be healed.** Healing one used to heal you instead. Party and raid heals reach them too.
 - **Crimson Tempest's bleed deals damage again,** as do the bleeds and damage over time of a few other runes that
   had gone silent. Its tooltip now shows exactly how much each tick deals.
 - **Progenitor's Guise:** the hood's face now glows and fades out as it does on retail (it was a dark grey sheet),
