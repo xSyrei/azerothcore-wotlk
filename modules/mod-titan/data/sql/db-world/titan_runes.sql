@@ -245,8 +245,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90955, 0, 0, 0, 0, 'Shattered Sun - Sear');
 
 -- The runes' damage over time (Bloodletting, Hollow Flay, ...): periodic dummies whose ticks the script deals as their
--- own damage spells (90833-90834, ...), the amount kept by the script.
-DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot';
+-- own damage spells (90833-90834, ...), the amount kept by the script. Only these three cleared: the other files bind
+-- theirs (titan_veilblade.sql, titan_runes_batch2_79_81.sql), and this file re-run cleared them all, theirs never
+-- put back (their files unchanged, not re-run): Crimson Tempest's bleed, among others, dealt nothing.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot' AND `spell_id` IN (90862, 90983, 91133);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90862, 'spell_titan_rune_dot'),
 (90983, 'spell_titan_rune_dot'),

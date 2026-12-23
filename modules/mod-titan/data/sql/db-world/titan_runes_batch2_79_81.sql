@@ -1,3 +1,4 @@
+-- Re-run 2026-12-23: its spell_titan_rune_dot bindings were cleared by titan_runes.sql's (now its own only).
 -- The second batch's new runes (runes.cpp): the Soul Harvest (79; Haunt and Shadow Bolt landing; the ticks are the
 -- periodic damage hook's), the Fel Barrage (80; Chaos Strike, Blade Dance's last strike, Chaos Cleave's hit,
 -- Sweeping Strikes' and Blade Flurry's extra attacks, Eye Beam and its ticks) and the Spellblade (81; Bind Spell

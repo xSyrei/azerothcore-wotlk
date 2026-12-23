@@ -122,18 +122,27 @@ def body_points(m2, skin):
     return positions[sorted(body)]
 
 
-def lower_onto_body(points, body, share, reach=0.03):
+CLEARANCE = 0.006                                       # how far a lowered piece stays in front of the body
+DEPTH = 0.08                                            # how far from a piece's point (forward, back) the body near it is
+
+
+def lower_onto_body(points, body, share, reach=0.03, surface=0.012):
     """points moved down by share of their height, each keeping its gap in front of the body's surface (the body's
-    frontmost point near it across and up)."""
-    def front(at):
-        near = np.linalg.norm(body[:, 1:] - at[1:], axis=1) < reach
+    frontmost point near it across and up), then pushed out to CLEARANCE in front of the surface right behind it
+    (within surface across and up) where it was under it: half the chest's plate was inside the chest, the body
+    showing through it."""
+    def front(at, radius):                          # (not a jaw or snout ahead of it: the surface near it)
+        near = (np.linalg.norm(body[:, 1:] - at[1:], axis=1) < radius) & (np.abs(body[:, 0] - at[0]) < DEPTH)
         return body[near, 0].max() if near.any() else None
     drop = share * (points[:, 2].max() - points[:, 2].min())
     out = points.copy()
     for i, p in enumerate(points):
         lowered = p - np.array([0.0, 0.0, drop])
-        was, now = front(p), front(lowered)
+        was, now = front(p, reach), front(lowered, reach)
         out[i] = lowered + (np.array([now - was, 0.0, 0.0]) if was is not None and now is not None else 0.0)
+        behind = front(out[i], surface)
+        if behind is not None and out[i][0] < behind + CLEARANCE:
+            out[i][0] = behind + CLEARANCE
     return out
 
 

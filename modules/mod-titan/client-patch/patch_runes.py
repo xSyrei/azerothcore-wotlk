@@ -5704,7 +5704,8 @@ def veil_tick(spell_id, name, icon, school):
 
 
 CRIMSON_TEMPEST_BLEED = dot(95537, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL, VEIL_DURATION_15S,   # 6-14
-                            'Bleeding every 2 sec, more a stack.')
+                            # $w1: the aura's own amount, the tick's damage the server set (TempestOn: its stacks in)
+                            'Bleeding for $w1 Physical damage every 2 sec.')
 CRIMSON_TEMPEST_BLEED['effects'][1]['Amplitude'] = 2000
 CRIMSON_TEMPEST_BLEED['set'] = {**CRIMSON_TEMPEST_BLEED['set'], 'StackAmount': 10}
 VEIL_SPELLS += [

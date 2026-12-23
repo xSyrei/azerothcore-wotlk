@@ -1,3 +1,4 @@
+-- Re-run 2026-12-23: its spell_titan_rune_dot bindings were cleared by titan_runes.sql's (now its own only).
 -- The Rune of the Veilblade (92; runes.cpp's Veilblade section): the rogue's generators and spenders (every rank)
 -- run it through spell_titan_rune_veilblade (the Scarlet Craving's run there too); Crimson Tempest (Slice and Dice's
 -- place) and Predator's Fury (Vanish's; Shadow Stalker once) through their own; its bleeds tick as rune damage over
