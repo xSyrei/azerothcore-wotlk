@@ -2689,8 +2689,10 @@ orange (white and gold), PvP dark, Elite gold; the colour's name works too. Ther
 made six). The client's side is `client-patch/progenitor_set.py`, from the user's wow.export exports in
 `client-patch/models/progenitor/`:
 - The hood (one per race and sex) and the mantle (left and right) are item models (`convert_item`), one per colour
-  naming its texture outright (a type 2 texture, named by the display, drew black); the hood's face glow and the
-  mantle's wisps are additive and scroll (`GLOW_SCROLL`, `WISP_SCROLL`), and the left mantle wears a mirror of the
+  naming its texture outright (a type 2 texture, named by the display, drew black); the hood's face (Geoset1, a
+  thin strip of the hood texture holding a gradient that fades out in its alpha: `FACE_STRIP`) is drawn unlit and
+  additive from that texture with its alpha kept (`_Face.blp`; drawn as the hood, lit from inside it, it was a dark
+  grey sheet); the face's sparks and the mantle's wisps are additive and scroll (`GLOW_SCROLL`, `WISP_SCROLL`), and the left mantle wears a mirror of the
   right's wisp (`mirrored_wisp`: retail's export has it on the right only). Retail's alpha is a specular mask: the
   opaque textures' alpha is made all or nothing, or the client's alpha test cut holes through them. Retail centres a hood on the head, the
   HD models' helm point is the head joint, so each hood is placed on its race's head (`helm_origin`: across by the head's middle, up by its lining's roof just over the
@@ -2700,8 +2702,10 @@ made six). The client's side is `client-patch/progenitor_set.py`, from the user'
   hidden (HelmetGeosetVisData 960 / 961: retail's raid hoods' 248 / 306 with the ears hidden for every race).
 - The skinned plates, flaps, gauntlets and boot cuffs are retail's "collections" model put into each HD character
   model as geosets (`models/collection_armor.py`, matched to the character's bones by their pivots): chest 1061+c,
-  pants 1161+c, gloves 461+c, boots 561+c, each colour's texture its own. The Void Elf's skin is too full for them
-  (a skin section starts at a 16 bit index); it wears the rest.
+  pants 1161+c, gloves 461+c, boots 561+c, each colour's texture its own. Each piece is stored once, the six
+  colours' sections sharing its triangles. A skin section's triangle start is 16 bit: the Void Elf male's skin is
+  near it, so its largest section's triangles move to the end and the pieces' go before them (its triangle list
+  then passes 65535 indices, which the format's 32 bit count allows).
 - The vest, bindings, grips, belt, legguards and boots paint the body with retail's texture components (the red
   wears the dark's belt: retail has none). The cloak is retail's cape texture on the HD models' cape. The belt's
   buckle model is not in.

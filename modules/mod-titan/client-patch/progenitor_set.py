@@ -41,7 +41,8 @@ COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
-GLOW_STRENGTH = 0.45                                    # the hood's face glow (full: a flat white sheet)
+GLOW_STRENGTH = 0.45                                    # the hood's face sparks (full: a flat white sheet)
+FACE_STRIP = 0.1                                        # the face's UVs span less of the texture's width than this
 HOOD_CROWN_GAP = 0.20                                   # the hood's roof over the crown (of the head's height)
 HOOD_BACK = 0.15                                        # the hood moved back, of the head's depth
 # HelmetGeosetVisData (male, female): retail's raid hoods' (248, 306: hair hidden) with the ears hidden for every
@@ -51,7 +52,7 @@ HELM_VIS_FROM = (248, 306)
 RACES = {'bloodelf': 'Be', 'draenei': 'Dr', 'dwarf': 'Dw', 'gnome': 'Gn', 'human': 'Hu', 'nightelf': 'Ni',
          'orc': 'Or', 'scourge': 'Sc', 'tauren': 'Ta', 'troll': 'Tr'}
 # The races whose HD model takes another's pieces (the Void Elf's skeleton is the Blood Elf's).
-SAME_AS = {'voidelf': 'bloodelf'}   # (too full for them so far: dress_character)
+SAME_AS = {'voidelf': 'bloodelf'}
 
 # Slots: (key, name, InventoryType, icon)
 SLOTS = [('head', 'Hood', 1, 'INV_Helmet_08'), ('shoulder', 'Mantle', 3, 'INV_Shoulder_23'),
@@ -248,19 +249,25 @@ def client_files(tmp):
     for colour in COLOURS:
         cap = colour.capitalize()
         hood = f'{HEAD_DIR}\\{HELM_MODEL}_{cap}.blp'
+        face = f'{HEAD_DIR}\\{HELM_MODEL}_{cap}_Face.blp'
         for race, prefix in RACES.items():
             for sex in ('male', 'female'):
                 source = SOURCE / 'helm' / f'{race}_{sex}'
                 name = f'{HELM_MODEL}_{cap}_{prefix}{sex[0].upper()}'
-                # By the meshes' retail material (their order is the race's own): the hood (Geoset0) and its face
-                # (Geoset1) the colour's texture, the face's sparks (Helm2) the glow. Geoset2 (retail's "gold"
+                # By the meshes' retail material (their order is the race's own): the hood (Geoset0) the colour's
+                # texture; its face (Geoset1: the hood's material, on a thin strip of its texture, a gradient fading
+                # out in its alpha) that strip glowing, as retail draws it: unlit and additive, from the texture with
+                # its alpha kept (drawn as the hood, lit from inside the hood, it was a dark grey sheet); the face's
+                # sparks (Helm2) the glow. Geoset2 (retail's "gold"
                 # material) is an alternate shell retail does not show: drawn, it covered the hood, black
                 # (without_shell).
                 import creature_gltf_to_m2 as c2m
                 export = c2m.Export(source)
                 without_shell(export)
-                textures = [(glow, 1, GLOW_SCROLL) if 'raidpriest' in material else (hood, 0, None)
-                            for material, _ in export.meshes]
+                textures = [(glow, 1, GLOW_SCROLL) if 'raidpriest' in material
+                            else (face, 1, None) if np.ptp(export.uv0[np.unique(index)][:, 0]) < FACE_STRIP
+                            else (hood, 0, None)
+                            for material, index in export.meshes]
                 roof = export.positions[np.unique(np.concatenate([index for _, index in export.meshes]))][:, 2].max()
                 origin, scale = helm_origin(race, sex, roof)
                 for f, data in convert_item(source, name, HEAD_DIR, textures, tmp / name, origin,
@@ -281,6 +288,7 @@ def client_files(tmp):
                                         extend=extend).items():
                 out.append((f'{SHOULDER_DIR}\\{f}', data))
         out.append((hood, encode(SOURCE / 'textures' / f'hood_{colour}.png', opaque=True)))
+        out.append((face, encode(SOURCE / 'textures' / f'hood_{colour}.png')))
         out.append((mantle, encode(SOURCE / 'textures' / f'shoulder_{colour}.png', opaque=True)))
         out.append((f'{CAPE_DIR}\\{CAPE_TEXTURE}_{cap}.blp', encode(SOURCE / 'textures' / f'cape_{colour}.png')))
         out.append((collections_texture(colour),
@@ -363,7 +371,7 @@ def collections_texture(colour):
 
 def dress_character(race, sex, m2, skin):
     """An HD character model with the set's skinned pieces (unchanged for a race without them, or whose skin is too
-    full for them: a section starts at a 16 bit index, and the Void Elf's skin is near that already)."""
+    full for them: collection_armor.add_collection's 16 bit limits)."""
     from collection_armor import add_collection
     source = SOURCE / 'collections' / f'{SAME_AS.get(race.lower(), race.lower())}_{sex.lower()}'
     if not source.is_dir():
