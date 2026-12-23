@@ -22,6 +22,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Heroic dungeons:** every enemy and boss has 30% less health. Their damage is unchanged.
 - **Rune of the Spectral Blade:** the phantom strikes for 70% of Eviscerate's damage (was 360%), and it no longer
   makes your Energy regenerate faster (Phantom Rush is gone; Fatal Opening now only quickens the phantom).
+- **Rune of the Veilblade:** Secret Technique lasts 15 sec (was 30). Crimson Tempest's bleed now lasts longer per
+  combo point, 6 sec at 1 point up to 14 sec at 5 (was 10 sec at any), and its tooltip lists each combo point as
+  Rupture's does. Shadow Stalker can be used in Cat Form, and in Cat Form Claw, Rake, Shred, Mangle, Ravage and
+  Pounce count as generators, Rip, Ferocious Bite, Maim and Savage Roar as finishers.
 - **Vitality** makes your Energy regenerate up to 60% faster (20/40/60% by rank, was 8/16/25%), so no rune is
   required for an Energy build.
 - **Vigor** gives 50 more maximum Energy (40, plus 10 from its glyph, which you already get with it), up from 20.

@@ -129,6 +129,7 @@ AURA_PERIODIC_HEAL, DURATION_4S = 8, 35
 SHOCKWAVE, THUNDER_CLAP = 46968, 6343
 VISUAL_SHOCKWAVE, VISUAL_THUNDER_BURST, VISUAL_THUNDER_HIT = 10703, 7449, 145
 SPELL_ATTR2_CANT_CRIT = 0x20000000
+SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED = 0x80000       # in a form it allows (Stances) and out of every form
 DURATION_6S_INDEX = 32
 LIGHTNING_BOLT, CHAIN_LIGHTNING = 403, 421
 # Client SpellVisuals the Stormbound Conduit borrows (impact or state only: nothing on the Hero): a crackle looping
@@ -5654,14 +5655,14 @@ VEIL_DURATION_15S, VEIL_DURATION_30S = 8, 9                 # SpellDuration.dbc
 VEIL_SPELLS = [buff(95511 + slot * 5 + choice, name, VEIL_ICON, '', DURATION_INFINITE,
                     {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
                for slot, names in enumerate(VEIL_MODIFIERS) for choice, name in enumerate(names)]
-SECRET_TECHNIQUE_TEXT = ('For 30 sec, your combo point generators give 5 combo points when they hit, your damaging '
+SECRET_TECHNIQUE_TEXT = ('For 15 sec, your combo point generators give 5 combo points when they hit, your damaging '
                          'finishers also strike up to 5 more enemies within 10 yards in front of you for 100% of '
                          'their hit (Rupture bleeds them for 100%), your finishers cost 20% less Energy, and your '
                          'abilities need no position. Each combo point you spend takes 1 sec off its cooldown.')
 SHADOW_STALKER_TEXT = ('For 15 sec, you deal 15% more damage, and Ambush, Garrote and Premeditation can be used '
                        'without Stealth, from any side (not Cheap Shot or Sap). It does not stealth you or drop '
                        'threat. Each combo point you spend takes 1 sec off its cooldown.')
-SECRET_TECHNIQUE = buff(95526, 'Secret Technique', SECRET_TECHNIQUE_ICON, SECRET_TECHNIQUE_TEXT, VEIL_DURATION_30S,
+SECRET_TECHNIQUE = buff(95526, 'Secret Technique', SECRET_TECHNIQUE_ICON, SECRET_TECHNIQUE_TEXT, VEIL_DURATION_15S,
                         {1: aura(AURA_DUMMY, 1, 0)})
 SECRET_TECHNIQUE['copy'] = BLADE_FLURRY_SPELL               # its look, its 2 min cooldown, the global cooldown
 SECRET_TECHNIQUE['set'] = {**SECRET_TECHNIQUE['set'], 'Attributes': 0x40010, 'RecoveryTime': 120000,
@@ -5671,14 +5672,20 @@ SHADOW_STALKER = buff(95527, 'Shadow Stalker', SHADOW_STALKER_ICON, SHADOW_STALK
                       {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 15, ALL_SCHOOLS)})
 SHADOW_STALKER['copy'] = SHADOW_DANCE_SPELL                 # its look (the purple shadow about the Hero)
 SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'RecoveryTime': 90000,
-                         'SpellVisual': 11827, 'PowerType': POWER_ENERGY, 'ManaCost': 0}
+                         'SpellVisual': 11827, 'PowerType': POWER_ENERGY, 'ManaCost': 0,
+                         'AttributesEx2': SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED}
+SHADOW_STALKER['stances'] = 1                               # Cat Form too (as Secret Technique and Crimson Tempest)
 CRIMSON_TEMPEST = {
     'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
-    'description': 'Finishing move that slashes your target, leaving a Crimson Tempest on it for 10 sec: 1 stack a '
-                   'combo point (10 at most, each enemy its own), each stack bleeding it for 60% of your attack power '
-                   'every 2 sec. Using it again adds stacks and renews it. You gain 30% attack speed for 6 sec, 3 sec '
-                   'more a combo point. During Secret Technique it also lands on up to 5 more enemies in front of '
-                   'you, at full stacks.',
+    # Per combo point, as Rupture and Slice and Dice list theirs: the bleed 4 sec + 2 a point (runes.cpp,
+    # CRIMSON_TEMPEST_BASE_MS), Crimson Haste 6 sec + 3 a point.
+    'description': 'Finishing move that slashes your target, leaving a Crimson Tempest on it: 1 stack a combo point '
+                   '(10 at most, each enemy its own), each stack bleeding it for 60% of your attack power every '
+                   '2 sec, and you gain 30% attack speed. Using it again adds stacks and renews it. During Secret '
+                   'Technique it also lands on up to 5 more enemies in front of you, at full stacks. Lasts longer '
+                   'per combo point:'
+                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: {n} stack{"s" if n > 1 else ""} for '
+                             f'{4 + 2 * n} sec, attack speed for {6 + 3 * n} sec' for n in range(1, 6)),
     'tooltip': '',
     'set': {'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'ManaCost': 35,
             'RecoveryTime': 0, 'CategoryRecoveryTime': 0, 'Category': 0, 'ProcFlags': 0},
@@ -5695,13 +5702,13 @@ def veil_tick(spell_id, name, icon, school):
     return spell
 
 
-CRIMSON_TEMPEST_BLEED = dot(95537, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL, DURATION_10S,
+CRIMSON_TEMPEST_BLEED = dot(95537, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL, VEIL_DURATION_15S,   # 6-14
                             'Bleeding every 2 sec, more a stack.')
 CRIMSON_TEMPEST_BLEED['effects'][1]['Amplitude'] = 2000
 CRIMSON_TEMPEST_BLEED['set'] = {**CRIMSON_TEMPEST_BLEED['set'], 'StackAmount': 10}
 VEIL_SPELLS += [
     buff(95510, 'Rune of the Veilblade', VEIL_ICON,
-         'Blade Flurry becomes Secret Technique: for 30 sec, generators give 5 combo points and finishers strike up '
+         'Blade Flurry becomes Secret Technique: for 15 sec, generators give 5 combo points and finishers strike up '
          'to 5 more enemies in front of you for 100%. Vanish becomes Shadow Stalker: for 15 sec, 15% more damage and '
          'stealth abilities without Stealth. Each combo point you spend takes 1 sec off both.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),

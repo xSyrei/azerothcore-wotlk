@@ -1488,6 +1488,7 @@ def build_spells(spells, icon_id):
         # No stance or form needed (or forbidden): Blade Dance's Whirlwind wanted Berserker Stance.
         for column in range(FIELDS['Stances'], FIELDS['StancesNot'] + 2):
             row[column] = 0
+        row[FIELDS['Stances']] = spell.get('stances', 0)   # the forms it may be used in, out of form too (its own)
         row[FIELDS['SpellIconID']] = icon_id[spell['icon']]
         row[FIELDS['ActiveIconID']] = 0
         # A two weapon ability: the client's own line names the main hand's weapon types; the description says both

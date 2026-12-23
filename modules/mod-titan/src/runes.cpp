@@ -3371,6 +3371,8 @@ namespace
         SPELL_MASTER_OF_SUBTLETY_DAMAGE = 31665,
         SPELL_OVERKILL                  = 58426,
         SPELL_OVERKILL_ENERGY           = 58427,
+        SPELL_VEIL_RAVAGE               = 6785,     // Cat Form's openers (first ranks)
+        SPELL_VEIL_POUNCE               = 9005,
     };
 
     // The Veilblade's modifiers: slot (0 Opening, 1 Technique, 2 Stalker) x 5 + choice.
@@ -3383,7 +3385,7 @@ namespace
 
     // The Veilblade's tuning (Syrei's compendium, revised with her: shares 50% rather than 75%, every combo point
     // spent 1 sec off both cooldowns, Crimson Tempest with 3/4 of Slice and Dice's attack speed). Secret Technique
-    // (Blade Flurry's place, 2 min, 30 sec): a generator landing gives 5 combo points on its target; a damaging
+    // (Blade Flurry's place, 2 min, 15 sec): a generator landing gives 5 combo points on its target; a damaging
     // spender strikes up to 5 more enemies within 10 yards ahead for 50% of its hit (Rupture: a Veiled Rupture of
     // 50% of its bleed); spenders cost 20% less Energy; no positional rule. Shadow Stalker (Vanish's place, 90 sec,
     // 15 sec): 15% more damage (its aura), Ambush, Garrote and Premeditation out of Stealth, no positional rule.
@@ -3403,7 +3405,9 @@ namespace
     // more from the Hero 15 sec, passed on as it dies), Veil of Blood (hits on an enemy with the Hero's bleed 20% more
     // as Shadow, once a sec), Final Performance (as it ends, 40% of its spenders' direct damage shared by up to 6
     // enemies ahead).
-    constexpr int32 VEIL_BLEED_MS = 6000, CRIMSON_TEMPEST_MS = 10000, VEILED_MARK_MS = 15000;
+    constexpr int32 VEIL_BLEED_MS = 6000, VEILED_MARK_MS = 15000;
+    // Crimson Tempest's bleed: 4 sec + 2 a combo point spent (6 to 14 sec), renewed to that by every cast.
+    constexpr int32 CRIMSON_TEMPEST_BASE_MS = 4000, CRIMSON_TEMPEST_POINT_MS = 2000;
     constexpr int32 QUICKENED_SOONER_MS = 2000, THROAT_SOONER_MS = 1000, SEVERANCE_SOONER_MS = 5000;
     constexpr int32 VEIL_LINGERING_MS = 1000, LINGERING_MOST_MS = 8000, VEIL_BLOOD_EVERY_MS = 1000;
     constexpr uint32 CRIMSON_HASTE_BASE_MS = 6000, CRIMSON_HASTE_POINT_MS = 3000;
@@ -23942,7 +23946,8 @@ namespace
         Sooner(player, SPELL_SHADOW_STALKER, ms);
     }
 
-    // The combo point generators (first ranks; Sabre Slash the Duelist's Sinister Strike), and Mutilate's two hits.
+    // The combo point generators (first ranks; Sabre Slash the Duelist's Sinister Strike), and Mutilate's two hits;
+    // in Cat Form, Claw, Rake, Shred, Mangle (Cat), Ravage and Pounce.
     bool IsVeilGenerator(uint32 first)
     {
         switch (first)
@@ -23950,6 +23955,8 @@ namespace
             case SPELL_SINISTER_STRIKE: case SPELL_SABRE_SLASH: case SPELL_BACKSTAB: case SPELL_HEMORRHAGE:
             case SPELL_GHOSTLY_STRIKE: case SPELL_GOUGE: case SPELL_AMBUSH: case SPELL_GARROTE: case SPELL_SHIV:
             case SPELL_MUTILATE: case SPELL_MUTILATE_MAIN_HIT: case SPELL_MUTILATE_OFF_HIT:
+            case SPELL_CLAW: case SPELL_RAKE: case SPELL_SHRED: case SPELL_MANGLE_CAT: case SPELL_VEIL_RAVAGE:
+            case SPELL_VEIL_POUNCE:
                 return true;
             default:
                 return false;
@@ -24003,8 +24010,8 @@ namespace
         return more;
     }
 
-    // Crimson Tempest on one enemy: points stacks more (10 at most) for 10 sec, its tick 3% of attack power a stack
-    // (share of it on the enemies ahead), the tick timer running on.
+    // Crimson Tempest on one enemy: points stacks more (10 at most) for 4 sec + 2 a point, its tick 60% of attack
+    // power a stack (share of it on the enemies ahead), the tick timer running on.
     void TempestOn(Player* player, Unit* enemy, uint8 points, float share)
     {
         if (!enemy->IsAlive())
@@ -24013,7 +24020,8 @@ namespace
         uint8 stacks = std::min<uint8>(CRIMSON_TEMPEST_STACKS, uint8((before ? before->GetStackAmount() : 0) + points));
         int32 tick = std::max<int32>(1, int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * CRIMSON_TEMPEST_AP
             * float(stacks) * share * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL)));
-        Lasting(player, enemy, SPELL_CRIMSON_TEMPEST_BLEED, CRIMSON_TEMPEST_MS, &tick);
+        Lasting(player, enemy, SPELL_CRIMSON_TEMPEST_BLEED,
+            CRIMSON_TEMPEST_BASE_MS + CRIMSON_TEMPEST_POINT_MS * int32(points), &tick);
         if (Aura* aura = enemy->GetAura(SPELL_CRIMSON_TEMPEST_BLEED, player->GetGUID()))
             aura->SetStackAmount(stacks);
     }

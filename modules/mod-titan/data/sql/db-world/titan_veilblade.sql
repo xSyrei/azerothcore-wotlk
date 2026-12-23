@@ -7,7 +7,7 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot'
     AND `spell_id` IN (95530, 95532, 95534, 95537);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- Generators: Sinister Strike, Sabre Slash, Backstab, Hemorrhage, Ghostly Strike, Gouge, Ambush, Garrote, Shiv,
--- Mutilate and its two hits.
+-- Mutilate and its two hits; in Cat Form, Claw, Rake, Shred, Mangle (Cat), Ravage and Pounce.
 (-1752, 'spell_titan_rune_veilblade'),
 (91370, 'spell_titan_rune_veilblade'),
 (-53, 'spell_titan_rune_veilblade'),
@@ -20,7 +20,14 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-1329, 'spell_titan_rune_veilblade'),
 (-5374, 'spell_titan_rune_veilblade'),
 (-27576, 'spell_titan_rune_veilblade'),
--- Spenders: Eviscerate, Envenom, Rupture, Deadly Throw, Slice and Dice, Kidney Shot, Expose Armor, Crimson Tempest.
+(-1082, 'spell_titan_rune_veilblade'),
+(-1822, 'spell_titan_rune_veilblade'),
+(-5221, 'spell_titan_rune_veilblade'),
+(-33876, 'spell_titan_rune_veilblade'),
+(-6785, 'spell_titan_rune_veilblade'),
+(-9005, 'spell_titan_rune_veilblade'),
+-- Spenders: Eviscerate, Envenom, Rupture, Deadly Throw, Slice and Dice, Kidney Shot, Expose Armor, Crimson Tempest;
+-- in Cat Form, Rip, Ferocious Bite, Maim and Savage Roar.
 (-2098, 'spell_titan_rune_veilblade'),
 (-32645, 'spell_titan_rune_veilblade'),
 (-1943, 'spell_titan_rune_veilblade'),
@@ -29,6 +36,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-408, 'spell_titan_rune_veilblade'),
 (8647, 'spell_titan_rune_veilblade'),
 (95536, 'spell_titan_rune_veilblade'),
+(-1079, 'spell_titan_rune_veilblade'),
+(-22568, 'spell_titan_rune_veilblade'),
+(-22570, 'spell_titan_rune_veilblade'),
+(52610, 'spell_titan_rune_veilblade'),
 (95536, 'spell_titan_rune_crimson_tempest'),
 (95527, 'spell_titan_rune_shadow_stalker'),
 (95530, 'spell_titan_rune_dot'),

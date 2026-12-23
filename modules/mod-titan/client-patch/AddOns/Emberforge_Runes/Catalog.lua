@@ -3105,7 +3105,7 @@ EmberforgeRunesCatalog = {
       builtFrom = "Your combo point generators (5 points each during Secret Technique)",
       spentWith = "Your finishers (they cleave ahead during Secret Technique)",
       resource = "Combo points: each one spent hastens Secret Technique and Shadow Stalker",
-      core = "Blade Flurry becomes Secret Technique (2 min cooldown): for 30 sec, your combo point generators give " ..
+      core = "Blade Flurry becomes Secret Technique (2 min cooldown): for 15 sec, your combo point generators give " ..
           "5 combo points when they hit; your damaging finishers also strike up to 5 more enemies within 10 yards " ..
           "in front of you for 100% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
           "Veiled Rupture of 100% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
@@ -3113,7 +3113,8 @@ EmberforgeRunesCatalog = {
           "more damage, and Ambush, Garrote and Premeditation work without Stealth and from any side (not Cheap " ..
           "Shot or Sap); it does not stealth you or drop threat. Each combo point you spend takes 1 sec off both " ..
           "cooldowns. Generators: Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Gouge, Ambush, Garrote, " ..
-          "Shiv and Mutilate.",
+          "Shiv and Mutilate; in Cat Form, Claw, Rake, Shred, Mangle, Ravage and Pounce. All three abilities " ..
+          "work in Cat Form.",
       loop = "Secret Technique on cooldown: a generator, then a 5-point finisher, again and again. Shadow Stalker " ..
           "for Ambush and Garrote; every finisher brings both back sooner.",
       mods = {
@@ -3132,8 +3133,9 @@ EmberforgeRunesCatalog = {
               "sec off Secret Technique." },
         { name = "Crimson Tempest",
           text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a combo point on its target " ..
-              "(10 at most, each enemy its own, 10 sec, renewed as you add more), each stack bleeding it for 60% of " ..
-              "your attack power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo point. During " ..
+              "(10 at most, each enemy its own, renewed as you add more), each stack bleeding it for 60% of your " ..
+              "attack power every 2 sec, and 30% attack speed. Lasts longer per combo point: the bleed 6 sec at " ..
+              "1 point up to 14 sec at 5, the attack speed 9 sec up to 21. During " ..
               "Secret Technique it also lands on up to 5 more enemies in front of you, at full stacks." },
         { name = "Crimson Crescendo",
           text = "During Secret Technique, your damaging finishers make each enemy they strike bleed for 30% of the " ..
