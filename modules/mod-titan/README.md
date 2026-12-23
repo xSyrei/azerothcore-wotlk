@@ -73,7 +73,8 @@ client (a Paladin's) neither toggles another class's forms nor lets a stance or 
 ability 25% more and every Rogue ability 30% more and then 300% more on top (x4, `hero_tuning.h`; not a rune's
 own spell, and runes read a Rogue hit without it: `HitDamage`), Rising Sun Kick 20% less, Demon's Bite and
 Chaos Strike 25% less, Death and Decay 15% less, Deep Wounds' bleed 50% less (Soul Cleave heals, for each
-enemy struck, half of 8% and 3% a combo point of maximum health, never critically; Fel Rush dashes 15% farther and faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
+enemy struck, half of 8% and 3% a combo point of maximum health, never critically; Fel Rush dashes 15% farther and
+faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
 minutes (server and client patch: `hero_tuning`). Spell modifiers by family: the client applies a
 spell modifier (talents' cost, cooldown, cast time, range cuts) only to its own class's spells, and a Hero is a
 Paladin to it. The server sends every modifier the player has, totalled by class family, on opcode 0x51A whenever they
