@@ -16,6 +16,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Relentless Strikes and Energy Burst work on every finisher**: Crimson Tempest, Spinning Crane Kick and the
   Demon Hunter's finishers too, not only the Rogue's own.
 - **Heroic dungeons:** every enemy and boss has 30% less health. Their damage is unchanged.
+- **Deep Wounds** deals 50% less damage. Heroes crit with so many abilities that its bleed never fell off.
 
 ## 2026-12-22: Tanks, Howling North, Item Upgrade window and dagger abilities
 

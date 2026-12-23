@@ -814,8 +814,8 @@ public:
 
 // A Hero's damage tuning by ability (players' reports): Soul Cleave 25% less, Blade Dance (its strikes) 15% less, every
 // Feral Combat ability 87.5% more (25%, then 50% on top), every Rogue ability 30% more and then 300% more on top
-// (x4; hero_tuning.h: not the runes' strikes, a Rogue family spell's only), Flamestrike 15% more (its
-// blast and its burning ground). Direct damage and ticks; by first rank, so every rank.
+// (x4; hero_tuning.h: not the runes' strikes, a Rogue family spell's only), Deep Wounds' bleed 50% less,
+// Flamestrike 15% more (its blast and its burning ground). Direct damage and ticks; by first rank, so every rank.
 class titan_hero_damage_tuning : public UnitScript
 {
 public:
@@ -837,6 +837,9 @@ public:
     static constexpr float ROGUE_SHARE = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
     static constexpr uint32 FLAMESTRIKE = 2120;
     static constexpr float FLAMESTRIKE_SHARE = 1.15f;
+    // Deep Wounds' bleed (its ticks) 50% less: a Hero crits with every class's abilities, so it never fell off.
+    static constexpr uint32 DEEP_WOUNDS_BLEED = 12721;
+    static constexpr float DEEP_WOUNDS_SHARE = 0.5f;
 
     static bool IsFeral(SpellInfo const* spellInfo)
     {
@@ -863,6 +866,8 @@ public:
             return DEATH_AND_DECAY_SHARE;
         if (first->Id == FLAMESTRIKE)
             return FLAMESTRIKE_SHARE;
+        if (first->Id == DEEP_WOUNDS_BLEED)
+            return DEEP_WOUNDS_SHARE;
         if (std::find(BLADE_DANCE.begin(), BLADE_DANCE.end(), first->Id) != BLADE_DANCE.end())
             return BLADE_DANCE_SHARE;
         if (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE)
