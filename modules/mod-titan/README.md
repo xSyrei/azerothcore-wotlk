@@ -2701,8 +2701,9 @@ made six). The client's side is `client-patch/progenitor_set.py`, from the user'
   out. Geoset2 (an alternate shell retail leaves hidden) is left out: drawn, it covered the hood black. Hair and ears
   hidden (HelmetGeosetVisData 960 / 961: retail's raid hoods' 248 / 306 with the ears hidden for every race).
 - The skinned plates, flaps, gauntlets and boot cuffs are retail's "collections" model put into each HD character
-  model as geosets (`models/collection_armor.py`, matched to the character's bones by their pivots): chest 1061+c,
-  pants 1161+c, gloves 461+c, boots 561+c, each colour's texture its own. The Void Elf's skin is too full for them
+  model as geosets (`models/collection_armor.py`, matched to the character's bones by their pivots): pants 1161+c,
+  gloves 461+c (the chest's plates too: the client sets nothing from a chest's geosetGroup[1], so on 1061+c they
+  never showed), boots 561+c, each colour's texture its own. The Void Elf's skin is too full for them
   (a skin section starts at a 16 bit index); it wears the rest. Sections sharing one copy of a piece's triangles
   (to make room) broke the client: the pieces vanished, then the terrain, then a fatal error.
 - The vest, bindings, grips, belt, legguards and boots paint the body with retail's texture components (the red

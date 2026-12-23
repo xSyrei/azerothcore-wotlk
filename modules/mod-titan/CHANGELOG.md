@@ -4,7 +4,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
-- **Progenitor's Guise:** the hood's face now glows and fades out as it does on retail (it was a dark grey sheet).
+- **Progenitor's Guise:** the hood's face now glows and fades out as it does on retail (it was a dark grey sheet),
+  and the vest's raised plates now show. They come with the Progenitor's Grips.
 - **Nightmantle is now the Rune of the Scarlet Craving.** Each different bleed you have on an enemy makes all your
   bleeds on it deal 15% more, and your rune tracker shows how many are on your target. Shadow Dance becomes Bloody
   Dosage (1 minute cooldown): for 10 seconds, the poisons you apply land as bleeds instead, in red. Deadly Poison

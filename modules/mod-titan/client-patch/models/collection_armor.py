@@ -29,9 +29,10 @@ VERTICES, TEXTURES, MATERIALS, COMBOS, TEXTURE_LOOKUP = 0x3C, 0x50, 0x70, 0x78, 
 BONES, TRANSPARENCY_LOOKUP, TRANSFORM_LOOKUP, UV_LOOKUP = 0x2C, 0x90, 0x98, 0x88
 CUT_OUT = (0x4, 1)                                      # two-sided, alpha tested
 # A collections mesh (wow.export's name, its number dropped) -> the 3.3.5a geoset group the client sets from the item:
-# chest geosetGroup[1] (10xx), pants [0] (11xx), boots [0] (5xx), gloves [0] (4xx). Its geoset: group x 100 + 1 +
-# VALUE_FIRST + colour (the items' geoset group values never pass 5).
-GEOSETS = {'Torso': 10, 'Pants': 11, 'Boots': 5, 'Gloves': 4, 'HandAttach': 4}
+# pants [0] (11xx), boots [0] (5xx), gloves [0] (4xx). Its geoset: group x 100 + 1 + VALUE_FIRST + colour (the items'
+# geoset group values never pass 5). The chest's plates (Torso) go with the gloves: the client set nothing from a
+# chest's geosetGroup[1] (10xx), and they never showed there.
+GEOSETS = {'Torso': 4, 'Pants': 11, 'Boots': 5, 'Gloves': 4, 'HandAttach': 4}
 VALUE_FIRST = 60
 
 

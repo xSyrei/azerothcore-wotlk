@@ -77,8 +77,9 @@ PIECES = {
     'hands': [('AL', 8, False), ('HA', 9, False)],
     'legs': [('LL', 10, False), ('LU', 11, False)],
 }
-# The geoset group values of each slot's display (collection_armor.GEOSETS: chest geosetGroup[1], the rest [0]).
-GEOSET_FIELD = {'chest': 1, 'legs': 0, 'hands': 0, 'feet': 0}
+# The geoset group values of each slot's display (collection_armor.GEOSETS, each geosetGroup[0]); the chest's plates
+# are the grips' (the client sets nothing from a chest's geosetGroup[1]).
+GEOSET_FIELD = {'legs': 0, 'hands': 0, 'feet': 0}
 TEXTURE_FIELD = {'AU': 15, 'AL': 16, 'HA': 17, 'TU': 18, 'TL': 19, 'LU': 20, 'LL': 21, 'FO': 22}
 
 
