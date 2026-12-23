@@ -70,10 +70,10 @@ class's, Stealth and Shadowform too) toggle off for a Hero, in or out of combat:
 right-clicking its buff, has the Classless addon ask the server to leave it (`CANCEL`, `classless.cpp`), since the
 client (a Paladin's) neither toggles another class's forms nor lets a stance or presence go. Tuning by ability
 (`titan_hero_damage_tuning`, same file): Soul Cleave deals 25% less, Blade Dance's strikes 15% less, every Feral Combat
-ability 25% more and every Rogue ability 30% more and then 300% more on top (x4, `hero_tuning.h`; the runes'
-strikes not), Rising Sun Kick 20% less, Demon's Bite and Chaos Strike 25% less, Death and Decay 15% less, Deep
-Wounds' bleed 50% less (Soul Cleave heals, for each enemy struck, half of 8% and 3% a combo point of maximum
-health, never critically; Fel Rush dashes 15% farther and faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
+ability 25% more and every Rogue ability 30% more and then 300% more on top (x4, `hero_tuning.h`; not a rune's
+own spell, and runes read a Rogue hit without it: `HitDamage`), Rising Sun Kick 20% less, Demon's Bite and
+Chaos Strike 25% less, Death and Decay 15% less, Deep Wounds' bleed 50% less (Soul Cleave heals, for each
+enemy struck, half of 8% and 3% a combo point of maximum health, never critically; Fel Rush dashes 15% farther and faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
 minutes (server and client patch: `hero_tuning`). Spell modifiers by family: the client applies a
 spell modifier (talents' cost, cooldown, cast time, range cuts) only to its own class's spells, and a Hero is a
 Paladin to it. The server sends every modifier the player has, totalled by class family, on opcode 0x51A whenever they
@@ -1004,8 +1004,8 @@ utility or a tradeoff) take one pick each, from three.
     Sear.
   - **Veilblade** (92; Melee, Rogue; Blade Flurry and Vanish; 2026-12-22; `veilblade.py`, plan
     `.agents/plans/veilblade`): Blade Flurry becomes Secret Technique (95526, 2 min, 30 sec): generators that hit give
-    5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 50% of their
-    hit (95528, no crit), Rupture lays a Veiled Rupture (95530/95531) of 50% of its bleed on them; finishers cost 20%
+    5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 100% of their
+    hit (95528, no crit), Rupture lays a Veiled Rupture (95530/95531) of 100% of its bleed on them; finishers cost 20%
     less Energy (refunded after the cast); no positional rules (`FreesPosition`). Vanish becomes Shadow Stalker (95527,
     90 sec, 15 sec, 15% more damage): Ambush, Garrote and Premeditation work out of Stealth (`FreesStealth`,
     rune_effects.cpp's checks; the client's copies freed in patch_spells.py `RUNE_FREED`), from any side. Each combo
@@ -1015,10 +1015,10 @@ utility or a tradeoff) take one pick each, from three.
     Tempest (`spell_titan_rune_veilblade`, titan_veilblade.sql). Options (markers 95511-95525): Crimson Opening
     (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 50%), Stalker's Opportunity (30% Energy back,
     20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more below 35%, 1 sec off Secret Technique);
-    Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: a stack a point on its target, 10 at most, 10 sec, 25%
+    Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: a stack a point on its target, 10 at most, 10 sec, 60%
     of attack power a stack every 2 sec, 95537/95538; Crimson Haste 95539, 30% attack speed for 6 sec + 3 a point;
-    during Secret Technique 5 more enemies ahead at 50% a stack), Crimson Crescendo (95534/95535, 30% over 6 sec on
-    each struck), Fan of Blades (8 enemies, 60%), Relentless Tempo (15 Energy at 5 points), Severance (a kill: 5
+    during Secret Technique 5 more enemies ahead at full stacks), Crimson Crescendo (95534/95535, 30% over 6 sec on
+    each struck), Fan of Blades (8 enemies, 120%), Relentless Tempo (15 Energy at 5 points), Severance (a kill: 5
     points on the nearest enemy, 5 sec off Secret Technique); Death from Every Direction (3 within 8 yards, 50%),
     Lingering Shadows (1 sec more a 5-point finisher, 8 at most), Veiled Mark (95540, 20% more from the Hero for
     15 sec, passed on at death to the next hostile target), Veil of Blood (95541, 20% as Shadow on a bleeding enemy,

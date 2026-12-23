@@ -3109,8 +3109,8 @@ EmberforgeRunesCatalog = {
       resource = "Combo points: each one spent hastens Secret Technique and Shadow Stalker",
       core = "Blade Flurry becomes Secret Technique (2 min cooldown): for 30 sec, your combo point generators give " ..
           "5 combo points when they hit; your damaging finishers also strike up to 5 more enemies within 10 yards " ..
-          "in front of you for 50% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
-          "Veiled Rupture of 50% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
+          "in front of you for 100% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
+          "Veiled Rupture of 100% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
           "Garrote work from any side. Vanish becomes Shadow Stalker (90 sec cooldown): for 15 sec you deal 15% " ..
           "more damage, and Ambush, Garrote and Premeditation work without Stealth and from any side (not Cheap " ..
           "Shot or Sap); it does not stealth you or drop threat. Each combo point you spend takes 1 sec off both " ..
@@ -3134,14 +3134,14 @@ EmberforgeRunesCatalog = {
               "sec off Secret Technique." },
         { name = "Crimson Tempest",
           text = "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a combo point on its target " ..
-              "(10 at most, each enemy its own, 10 sec, renewed as you add more), each stack bleeding it for 25% of " ..
+              "(10 at most, each enemy its own, 10 sec, renewed as you add more), each stack bleeding it for 60% of " ..
               "your attack power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo point. During " ..
-              "Secret Technique it also lands on up to 5 more enemies in front of you, at 50% a stack." },
+              "Secret Technique it also lands on up to 5 more enemies in front of you, at full stacks." },
         { name = "Crimson Crescendo",
           text = "During Secret Technique, your damaging finishers make each enemy they strike bleed for 30% of the " ..
               "damage it took over 6 sec, added to what is left of it." },
         { name = "Fan of Blades",
-          text = "Secret Technique strikes up to 8 more enemies instead of 5, for 60% of the hit instead of 50%." },
+          text = "Secret Technique strikes up to 8 more enemies instead of 5, for 120% of the hit instead of 100%." },
         { name = "Relentless Tempo",
           text = "A finisher of 5 combo points gives you 15 Energy back." },
         { name = "Severance",

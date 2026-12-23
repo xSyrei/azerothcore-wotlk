@@ -18,14 +18,26 @@
 #ifndef MOD_TITAN_HERO_TUNING_H
 #define MOD_TITAN_HERO_TUNING_H
 
+#include "SharedDefines.h"
+#include "SpellInfo.h"
+
 // A Hero's damage tuning shared by more than one file.
 namespace HeroTuning
 {
     // Every Rogue ability's damage (hero_resources.cpp, titan_hero_damage_tuning): 30% more, then 300% more on top
-    // (x4). The runes keep to the 30%: what reads a Rogue ability's damage as dealt (a Nightmantle clone's mirror)
-    // takes the 300% back out (the rest read it before the tuning: SpellScript::GetHitDamage).
+    // (x4). The runes keep to the 30%: their own spells get no 300%, and what reads a Rogue ability's hit as dealt
+    // (runes.cpp HitDamage: an AfterHit's GetHitDamage is the damage dealt; a Nightmantle clone's mirror) takes it
+    // back out.
     constexpr float ROGUE_ABILITY_SHARE = 1.3f;
     constexpr float ROGUE_ABILITY_BOOST = 4.0f;
+    constexpr uint32 FIRST_RUNE_SPELL = 90000;      // Emberforge's own spells (the runes') from here: no boost
+
+    // A spell the 300% is on: the game's own Rogue abilities (their bleeds and poisons too), never a rune's spell.
+    inline bool RogueBoosted(SpellInfo const* spellInfo)
+    {
+        return spellInfo && spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE
+            && spellInfo->GetFirstRankSpell()->Id < FIRST_RUNE_SPELL;
+    }
 }
 
 #endif

@@ -34,7 +34,7 @@ SLOTS = [
 TECHNIQUE_CD, TECHNIQUE_S = 120.0, 30.0
 STALKER_CD, STALKER_S, STALKER_MORE = 90.0, 15.0, 1.15
 POINT_SOONER = 1.0                      # VEIL_POINT_SOONER_MS
-CLEAVE_MOST, CLEAVE_SHARE = 5, 0.5      # VEIL_CLEAVE_MOST, VEIL_CLEAVE_SHARE
+CLEAVE_MOST, CLEAVE_SHARE = 5, 1.0      # VEIL_CLEAVE_MOST, VEIL_CLEAVE_SHARE
 SPENDER_REFUND = 0.2                    # VEIL_SPENDER_REFUND
 BLEED_S = 6.0                           # VEIL_BLEED_MS
 # ---- the options ----------------------------------------------------------------------------------------------------
@@ -43,10 +43,11 @@ SWEEP_MOST = 3
 OPPORTUNITY_REFUND, OPPORTUNITY_MORE = 0.3, 1.2
 QUICKENED_SOONER = 2.0
 THROAT_MORE, THROAT_BELOW, THROAT_SOONER = 1.5, 0.35, 1.0
-TEMPEST_STACKS, TEMPEST_S, TEMPEST_AP, TEMPEST_TICK = 10, 10.0, 0.25, 2.0
+TEMPEST_STACKS, TEMPEST_S, TEMPEST_AP, TEMPEST_TICK = 10, 10.0, 0.6, 2.0
 TEMPEST_ENERGY, HASTE_BASE, HASTE_POINT, TEMPEST_HASTE = 35, 6.0, 3.0, 0.30
 CRESCENDO_SHARE = 0.3
-FAN_MOST, FAN_SHARE = 8, 0.6
+FAN_MOST, FAN_SHARE = 8, 1.2
+SWEEP_SHARE = 0.5      # VEIL_SWEEP_SHARE: the generators' strikes on others
 TEMPO_ENERGY = 15
 SEVERANCE_SOONER, SEVERANCE_EVERY = 5.0, 30.0
 DIRECTION_MOST = 3
@@ -167,9 +168,9 @@ def simulate(sim, picks):
             if technique() and pick(0, 'Crimson Opening'):
                 bleed('Crimson Opening', dealt * CRIMSON_OPENING_SHARE)
             if technique() and pick(0, 'Sweeping Shadows') and n > 1:
-                strike('Sweeping Shadows', dealt * CLEAVE_SHARE, targets=min(SWEEP_MOST, n - 1))
+                strike('Sweeping Shadows', dealt * SWEEP_SHARE, targets=min(SWEEP_MOST, n - 1))
             if stalker() and pick(2, 'Death from Every Direction') and n > 1:
-                strike('Death from Every Direction', dealt * CLEAVE_SHARE, targets=min(DIRECTION_MOST, n - 1))
+                strike('Death from Every Direction', dealt * SWEEP_SHARE, targets=min(DIRECTION_MOST, n - 1))
             blood(dealt)
             sim.use(name, gcd=1.0)
         return go

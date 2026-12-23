@@ -3391,7 +3391,7 @@ namespace
     constexpr uint8 VEIL_POINTS = 5;
     constexpr std::size_t VEIL_CLEAVE_MOST = 5, VEIL_FAN_MOST = 8, VEIL_SWEEP_MOST = 3, VEIL_FINALE_MOST = 6;
     constexpr int32 VEIL_POINT_SOONER_MS = 1000;
-    constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 0.5f, VEIL_FAN_SHARE = 0.6f, VEIL_SPENDER_REFUND = 0.2f;
+    constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 1.0f, VEIL_FAN_SHARE = 1.2f, VEIL_SPENDER_REFUND = 0.2f;
     // Its options. Opening: Crimson Opening (generators bleed 40% of their hit over 6 sec, during Secret Technique),
     // Sweeping Shadows (generators strike 3 more ahead for 50%, during it), Stalker's Opportunity (generators 30% less
     // Energy and 20% more, during Shadow Stalker), Quickened Veil (a generator's crit 2 sec off both), Throat Slit
@@ -3411,12 +3411,14 @@ namespace
     constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 15;
     constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.3f, OPPORTUNITY_REFUND = 0.3f;
     constexpr float OPPORTUNITY_MORE = 1.2f, THROAT_MORE = 1.5f, THROAT_BELOW = 35.0f, EVERY_DIRECTION_REACH = 8.0f;
-    constexpr float CRIMSON_TEMPEST_AP = 0.25f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
-    // Its shares are of a Rogue ability's hit as dealt, the Hero's Rogue tuning in it (hero_tuning.h: the hit the
-    // core hands a script has none). Crimson Tempest 25% of attack power a stack (3% did next to nothing); its stacks
-    // on the enemies ahead during Secret Technique 50% a stack.
+    constexpr float CRIMSON_TEMPEST_AP = 0.6f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    // Its shares are of a Rogue ability's hit as dealt, its 300% in it (HitDamage takes that out for every rune, so
+    // VEIL_HIT_BOOST puts it back; Rupture's bleed, read off its aura, has none of the Rogue tuning). Secret Technique's strikes the whole hit (Fan of Blades 120%), Crimson Tempest 60%
+    // of attack power a stack and its stacks on the enemies ahead during Secret Technique whole (both were far too
+    // little); the generators' strikes on others (Sweeping Shadows, Death from Every Direction) 50%.
     constexpr float VEIL_ROGUE_TUNING = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
-    constexpr float TEMPEST_SPREAD_SHARE = 0.5f;
+    constexpr float VEIL_HIT_BOOST = HeroTuning::ROGUE_ABILITY_BOOST;
+    constexpr float TEMPEST_SPREAD_SHARE = 1.0f, VEIL_SWEEP_SHARE = 0.5f;
     // The talents of the abilities it replaces. Vanish's: Elusiveness (whatever takes time off Vanish's 3 min) the
     // same share off Shadow Stalker's 90 sec; Master of Subtlety and Overkill as from Stealth (6 and 20 sec past
     // it). Slice and Dice's: Improved Slice and Dice, its glyph and set bonuses on Crimson Haste's time; Cut to the
@@ -11452,9 +11454,13 @@ namespace
 
     // A spell's hit as the Hero dealt it, before a dungeon's scaling (DungeonScaling::Unscaled): an after-hit
     // handler's damage that a rune takes a share of.
+    // The hit's damage as a rune reads it (every rune reads it AfterHit: the damage dealt), the dungeon's scaling and a
+    // Rogue ability's 300% (hero_tuning.h: not the runes') taken back out.
     float HitDamage(SpellScript* script)
     {
-        return DungeonScaling::Unscaled(script->GetHitUnit(), script->GetCaster(), float(script->GetHitDamage()));
+        float dealt = DungeonScaling::Unscaled(script->GetHitUnit(), script->GetCaster(),
+            float(script->GetHitDamage()));
+        return HeroTuning::RogueBoosted(script->GetSpellInfo()) ? dealt / HeroTuning::ROGUE_ABILITY_BOOST : dealt;
     }
 
     // A rune's hit on the target (none on a fallen one: a payoff about it still strikes the others).
@@ -24099,8 +24105,8 @@ namespace
             return;
         State& state = StateOf(player);
         bool technique = InTechnique(player), stalker = InStalker(player);
-        if (info->SpellFamilyName == SPELLFAMILY_ROGUE)
-            damage *= VEIL_ROGUE_TUNING;
+        if (HeroTuning::RogueBoosted(info))
+            damage *= VEIL_HIT_BOOST;
         // Veil of Blood: an ability's hit on an enemy bleeding from the Hero, 20% more as Shadow (once a sec).
         if (damage > 0.0f && stalker && HasVeilMarker(player, MOD_VEIL_BLOOD)
             && Ready(state.VeilBloodAt, VEIL_BLOOD_EVERY_MS) && BleedsFrom(player, target))
@@ -24123,7 +24129,7 @@ namespace
                 VeilBleed(player, target, SPELL_CRIMSON_OPENING, damage * CRIMSON_OPENING_SHARE);
             if (technique && HasVeilMarker(player, MOD_VEIL_SWEEPING))
                 for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, VEIL_SWEEP_MOST))
-                    Strike(player, enemy, SPELL_VEIL_SWEEP, damage * VEIL_CLEAVE_SHARE);
+                    Strike(player, enemy, SPELL_VEIL_SWEEP, damage * VEIL_SWEEP_SHARE);
             if (stalker && HasVeilMarker(player, MOD_VEIL_EVERY_DIRECTION))
             {
                 std::size_t struck = 0;
@@ -24131,7 +24137,7 @@ namespace
                     if (enemy != target && struck < VEIL_SWEEP_MOST)
                     {
                         ++struck;
-                        Strike(player, enemy, SPELL_VEIL_SWEEP, damage * VEIL_CLEAVE_SHARE);
+                        Strike(player, enemy, SPELL_VEIL_SWEEP, damage * VEIL_SWEEP_SHARE);
                     }
             }
             return;
@@ -24161,7 +24167,8 @@ namespace
                     {
                         bleedMs = own->GetDuration();
                         bled = float(effect->GetAmount()) * float(bleedMs / effect->GetAmplitude())
-                            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL) * VEIL_ROGUE_TUNING;
+                            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL)
+                            * (HeroTuning::RogueBoosted(own->GetSpellInfo()) ? VEIL_ROGUE_TUNING : 1.0f);
                     }
             for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, fan ? VEIL_FAN_MOST : VEIL_CLEAVE_MOST))
             {
@@ -29785,7 +29792,7 @@ class spell_titan_rune_nightmantle : public AuraScript
         {
             float dealt = DungeonScaling::Unscaled(target, player, float(damage->GetDamage()));
             // A Rogue ability's hit as dealt carries its 300% (hero_tuning.h): the clones mirror it without.
-            if (SpellInfo const* hit = damage->GetSpellInfo(); hit && hit->SpellFamilyName == SPELLFAMILY_ROGUE)
+            if (HeroTuning::RogueBoosted(damage->GetSpellInfo()))
                 dealt /= HeroTuning::ROGUE_ABILITY_BOOST;
             float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
             AfterProcs(player, [guid = target->GetGUID(), dealt, share](Player* hero)

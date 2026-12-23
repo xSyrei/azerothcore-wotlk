@@ -7,9 +7,13 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Rogue abilities deal four times the damage** (a 300% increase): Sinister Strike, Backstab, Mutilate, Eviscerate,
   Envenom, Rupture, Fan of Knives and every other Rogue ability, their bleeds and poisons included. Runes are not
   part of it.
-- **Rune of the Veilblade, much stronger.** Secret Technique's strikes, Veiled Rupture, Crimson Opening, Crimson
-  Crescendo, Veil of Blood and Final Performance now take their share of your hit as it lands, about five times
-  what they dealt before. Crimson Tempest bleeds for 25% of your attack power a stack every 2 sec (was 3%).
+- **Rune of the Veilblade, much stronger.** Secret Technique's strikes now deal 100% of your finisher's hit to each
+  enemy ahead (was 50%; Fan of Blades 120%), Rupture leaves them 100% of its bleed, and its other effects take their
+  share of your hit as it lands. Crimson Tempest bleeds for 60% of your attack power a stack every 2 sec (was 3%),
+  and during Secret Technique it lands on the enemies ahead at full stacks.
+- **Runes no longer get the Rogue boost.** The 300% made every rune that copies a Rogue ability's hit four times as
+  strong (Spectral Blade's Phantom Strike above all): they are back to their own numbers, and runes' own Rogue
+  spells (Sabre Slash, Venomweaver's strikes) no longer get it either.
 - **Your talents work on the Veilblade's abilities.** Elusiveness shortens Shadow Stalker's cooldown, and Master of
   Subtlety and Overkill trigger from it as from Stealth. Improved Slice and Dice, the Glyph of Slice and Dice and
   set bonuses lengthen Crimson Haste, and Cut to the Chase renews it.

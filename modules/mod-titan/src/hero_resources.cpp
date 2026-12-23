@@ -870,8 +870,10 @@ public:
             return DEEP_WOUNDS_SHARE;
         if (std::find(BLADE_DANCE.begin(), BLADE_DANCE.end(), first->Id) != BLADE_DANCE.end())
             return BLADE_DANCE_SHARE;
-        if (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE)
+        if (HeroTuning::RogueBoosted(spellInfo))
             return ROGUE_SHARE;
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE)
+            return HeroTuning::ROGUE_ABILITY_SHARE;     // a rune's own Rogue spell (Sabre Slash...): no 300%
         if (IsFeral(first))
             return FERAL_SHARE;
         return 1.0f;
