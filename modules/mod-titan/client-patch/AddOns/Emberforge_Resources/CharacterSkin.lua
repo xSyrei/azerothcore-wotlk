@@ -230,10 +230,17 @@ local function Apply()
         inset:SetPoint("TOPLEFT", CharacterHeadSlot, "TOPRIGHT", 6, 4)
         inset:SetPoint("BOTTOMRIGHT", CharacterTrinket1Slot, "BOTTOMLEFT", -6, -4)
     end
-    -- The title menu under the title bar, centered over the model; the Equipment Manager's button at its right.
+    -- The title menu under the title bar, centered over the model (the inset), not the title bar: that spans the
+    -- stats column too, which put the menu half over it and the Equipment Manager's button on its Item Level line.
+    -- The menu and the button at its right are centered together.
     local titles = PlayerTitleDropDown or PlayerTitleFrame
     if titles then
-        Move(titles, "TOP", title, "BOTTOM", 0, -1)
+        local insetX, titleX = inset:GetCenter(), title:GetCenter()
+        local shift = (insetX and titleX) and (insetX - titleX) or 0
+        if GearManagerToggleButton then
+            shift = shift - (GearManagerToggleButton:GetWidth() - 8) / 2
+        end
+        Move(titles, "TOP", title, "BOTTOM", shift, -1)
         titles:SetFrameLevel(skin:GetFrameLevel() + 10)
     end
     if GearManagerToggleButton then
