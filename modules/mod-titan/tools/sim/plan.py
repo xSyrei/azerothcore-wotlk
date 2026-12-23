@@ -3,7 +3,7 @@
 
 Three levers a rune: its rune scale (a multiplier on everything it makes itself: its strikes, clones, storms,
 heals), amplify (a multiplier, at most AMPLIFY_MOST, on the kit abilities it names, the Catalog's builtFrom and
-spentWith: Backstab and Hemorrhage for the Nightmantle), and a kit bonus (at most KIT_BONUS_MOST) on the rest of the
+spentWith: Rupture for the Scarlet Craving), and a kit bonus (at most KIT_BONUS_MOST) on the rest of the
 kit, for a rune whose named abilities are too small a share to carry it. A replacement ability (Sabre Slash for
 Sinister Strike, Recall Glaive for Throw Glaive: REPLACEMENTS) is the rune's own, an interaction with it (counted as
 the kit's, amplified with it, only with REPLACEMENTS_ARE_KIT). A pass after the first takes half its step (the square

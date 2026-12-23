@@ -26,7 +26,7 @@ namespace HeroTuning
 {
     // Every Rogue ability's damage (hero_resources.cpp, titan_hero_damage_tuning): 30% more, then 300% more on top
     // (x4). The runes keep to the 30%: their own spells get no 300%, and what reads a Rogue ability's hit as dealt
-    // (runes.cpp HitDamage: an AfterHit's GetHitDamage is the damage dealt; a Nightmantle clone's mirror) takes it
+    // (runes.cpp HitDamage: an AfterHit's GetHitDamage is the damage dealt; a Scarlet Clone's mirror) takes it
     // back out.
     constexpr float ROGUE_ABILITY_SHARE = 1.3f;
     constexpr float ROGUE_ABILITY_BOOST = 4.0f;

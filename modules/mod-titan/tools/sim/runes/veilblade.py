@@ -8,8 +8,8 @@ The design:
 - Vanish becomes Shadow Stalker (90 sec, 15 sec): 15% more damage; Ambush, Garrote and Premeditation without Stealth.
 - Each combo point spent takes 1 sec off both cooldowns.
 
-The Hero (level 60): nightmantle.py's daggers, from behind (positions are not modelled). Backstab (1 point; 5 in Secret
-Technique), Ambush in Shadow Stalker (2; 5), Eviscerate at 5 points, Slice and Dice kept up (Crimson Tempest in its
+The Hero (level 60): scarlet_craving.py's daggers, from behind (positions are not modelled). Backstab (1 point; 5 in
+Secret Technique), Ambush in Predator's Fury (2; 5), Eviscerate at 5 points, Slice and Dice kept up (Crimson Tempest in its
 place when picked), every Rogue spell 30% more (ROGUE_SHARE). Energy 10 a second.
 
 Approximations: expected values; the pack: 5 enemies, all ahead of the Hero within 10 yards. The enemy's health falls
@@ -19,13 +19,13 @@ Performance: the finishers' direct hits on the target during the Stalker, shared
 """
 
 import data as D
-from runes.nightmantle import ROGUE, DAGGER_NORMALIZED
+from runes.scarlet_craving import ROGUE, DAGGER_NORMALIZED
 
 ROGUE_SHARE = 1.3 * 4.0     # hero_tuning.h: every Rogue spell 30% more, then 300% more (the Veilblade's shares of it)
 
 RUNE, NAME, ROLE, PROFILE = 92, 'Veilblade', 'damage', 'striker'
 SLOTS = [
-    ['Crimson Opening', 'Sweeping Shadows', "Stalker's Opportunity", 'Quickened Veil', 'Throat Slit'],
+    ['Crimson Opening', 'Sweeping Shadows', "Predator's Opportunity", 'Quickened Veil', 'Throat Slit'],
     ['Crimson Tempest', 'Crimson Crescendo', 'Fan of Blades', 'Relentless Tempo', 'Severance'],
     ['Death from Every Direction', 'Lingering Shadows', 'Veiled Mark', 'Veil of Blood', 'Final Performance'],
 ]
@@ -140,7 +140,7 @@ def simulate(sim, picks):
 
     def generator(name):
         cost = ENERGY[name]
-        opportunity = pick(0, "Stalker's Opportunity") and stalker()
+        opportunity = pick(0, "Predator's Opportunity") and stalker()
         if opportunity:
             cost *= 1.0 - OPPORTUNITY_REFUND
         if not sim.has('energy', cost):

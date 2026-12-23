@@ -4106,67 +4106,66 @@ EmberforgeRunesArt = {
             },
         },
         [68] = {
-            rgb = { 0.549, 0.431, 0.863 },
-            hot = { 0.843, 0.8, 0.953 },
-            ink = { 0.957, 0.941, 0.988 },
-            muted = { 0.725, 0.667, 0.863 },
-            hue = { 0.694, 0.561, 1 },
-            inner = { 0.918, 0.898, 0.976 },
+            rgb = { 0.843, 0.157, 0.196 },
+            hot = { 0.945, 0.706, 0.718 },
+            ink = { 0.984, 0.918, 0.918 },
+            muted = { 0.843, 0.557, 0.596 },
+            hue = { 1, 0.255, 0.298 },
+            inner = { 0.973, 0.847, 0.855 },
             built = true,
-            core = "**Ambush** becomes **Shadow Ambush**: usable in combat for **3 " ..
-                    "Shades**. **Backstab** gives **2 Shades**, **Hemorrhage 1** (up to 5). " ..
-                    "Every Ambush calls a **Shadow Clone** for **8 sec** (up to 3) that " ..
-                    "repeats the Ambush for **240%**, then your swings, Backstabs, " ..
-                    "Hemorrhages and Shadow Ambushes for **85%**. From **Stealth** or " ..
-                    "**Vanish**, two clones.",
+            core = "Every **generator** gives a **Craving** (up to **5**). **Rupture** " ..
+                    "spends them: a **Scarlet Clone** for **3 sec** per Craving (up to " ..
+                    "**3**) that repeats your abilities' hits for **25%**. Each clone " ..
+                    "standing makes your **bleeds 15% stronger**.",
             asks = {
-                "What gives more Shades",
+                "What gives more Cravings",
                 "What your clones do",
-                "What fading clones give back",
+                "What feeds your bleeds",
             },
             abilities = {
                 "Deeper",
                 "Backstab",
-                "Hemorrhage",
-                "Surge",
+                "Open Veins",
+                "Serrated",
                 "All Five",
                 "Two",
                 "Lasting",
                 "Mirror",
                 "Pack",
-                "Chorus",
+                "Pact",
+                "Rupture",
                 "Energy",
-                "Ambush",
-                "Vanish",
-                "Shade",
+                "Burst",
+                "Craving",
                 "Execute",
             },
             texts = {
-                "You hold up to 8 Shades instead of 5, and they last 60 sec instead of " ..
-                        "30.",
-                "Backstab gives 3 Shades instead of 2.",
-                "Hemorrhage gives 1 more Shade for each clone standing.",
-                "Every 3rd Backstab makes your next Shadow Ambush cost no Shades.",
+                "You hold up to 8 Cravings instead of 5, but clones stay 2 sec per " ..
+                        "Craving instead of 3.",
+                "Backstab and Mutilate give 2 Cravings instead of 1.",
+                "A generator on an enemy bleeding from you gives 1 more Craving.",
+                "Your generators make their enemy bleed for 30% of their damage over 6 " ..
+                        "sec.",
                 "Backstab no longer needs you behind your target, but costs 75 Energy " ..
                         "instead of 60.",
-                "Each Ambush calls two clones instead of one, but each stays 6 sec " ..
-                        "instead of 8.",
-                "Clones stay 11 sec instead of 8.",
-                "Clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow " ..
-                        "Ambushes for 130% of their damage instead of 85%.",
-                "Each clone strike hits the other enemies for 35% instead of 25%.",
-                "A Shadow Ambush made while 2 or more clones stand calls two clones.",
-                "Each clone called gives you 7 Energy.",
-                "Ambush deals 40% more, and so does its clone's repeat.",
-                "Each clone that fades takes 30 sec off Vanish's cooldown.",
-                "Each clone that fades gives you 1 Shade.",
-                "Clones repeat your Backstabs for 150% of their damage instead of 85% " ..
-                        "against an enemy below 35% health.",
+                "Rupture with 5 or more Cravings calls two clones, each staying two " ..
+                        "thirds as long.",
+                "Clones stay 4 sec longer.",
+                "Clones repeat your hits for 35% of their damage instead of 25%.",
+                "Each clone strike also hits every other enemy within 5 yards of its " ..
+                        "target for 35% of it.",
+                "Each clone makes your bleeds 20% stronger instead of 15%: 60% with 3.",
+                "Your Rupture deals 30% more.",
+                "Each tick of your Rupture gives you 3 Energy.",
+                "Each clone that fades bursts its enemy for 100% of your attack power " ..
+                        "as Physical damage.",
+                "Each clone that fades gives you 2 Cravings.",
+                "Your bleeds deal 30% more to enemies below 35% health.",
             },
             slots = {
-                "Shade",
+                "Craving",
                 "Clone",
-                "Mantle",
+                "Bleed",
             },
         },
         [69] = {
@@ -4922,13 +4921,13 @@ EmberforgeRunesArt = {
             built = true,
             core = "**Blade Flurry** becomes **Secret Technique** (**30 sec**): generators " ..
                     "give **5** combo points, finishers strike up to **5** more enemies " ..
-                    "ahead for **50%**. **Vanish** becomes **Shadow Stalker** (**15 sec**): " ..
-                    "**15%** more damage, stealth abilities without Stealth. Each combo " ..
-                    "point spent takes **1 sec** off both.",
+                    "ahead for **50%**. **Vanish** becomes **Predator's Fury** (**15 " ..
+                    "sec**): **15%** more damage. Each combo point spent takes **1 sec** " ..
+                    "off both.",
             asks = {
                 "What your generators do",
                 "What your finishers do",
-                "What Shadow Stalker does",
+                "What Predator's Fury does",
             },
             abilities = {
                 "Crimson",
@@ -4952,10 +4951,10 @@ EmberforgeRunesArt = {
                         "40% of the damage they dealt over 6 sec, added to what is left of it.",
                 "During Secret Technique, your generators also strike up to 3 more " ..
                         "enemies within 10 yards in front of you for 50% of their hit.",
-                "During Shadow Stalker, your generators cost 30% less Energy and deal " ..
+                "During Predator's Fury, your generators cost 30% less Energy and deal " ..
                         "20% more damage.",
                 "A generator's critical strike takes 2 more sec off Secret Technique " ..
-                        "and Shadow Stalker.",
+                        "and Predator's Fury.",
                 "Your generators deal 50% more damage to enemies below 35% health, and " ..
                         "each one there takes 1 more sec off Secret Technique.",
                 "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a " ..
@@ -4973,23 +4972,23 @@ EmberforgeRunesArt = {
                 "A damaging finisher that kills its target gives you 5 combo points on " ..
                         "the nearest enemy within 10 yards and takes 5 sec off Secret " ..
                         "Technique.",
-                "During Shadow Stalker, your generators also strike up to 3 more " ..
+                "During Predator's Fury, your generators also strike up to 3 more " ..
                         "enemies within 8 yards of their target for 50% of their hit.",
-                "During Shadow Stalker, each finisher of 5 combo points makes it last 1 " ..
-                        "sec longer (8 sec more at most).",
-                "Shadow Stalker marks your target for 15 sec: it takes 20% more damage " ..
+                "During Predator's Fury, each finisher of 5 combo points makes it last " ..
+                        "1 sec longer (8 sec more at most).",
+                "Predator's Fury marks your target for 15 sec: it takes 20% more damage " ..
                         "from you. If it dies, the mark passes to your next hostile target for " ..
                         "the time left.",
-                "During Shadow Stalker, your abilities that hit an enemy bleeding from " ..
+                "During Predator's Fury, your abilities that hit an enemy bleeding from " ..
                         "you deal 20% more as Shadow damage (once a sec).",
-                "As Shadow Stalker ends, up to 6 enemies within 10 yards in front of " ..
+                "As Predator's Fury ends, up to 6 enemies within 10 yards in front of " ..
                         "you share 40% of the direct damage your finishers dealt their targets " ..
                         "during it, as Shadow damage.",
             },
             slots = {
                 "Opening",
                 "Technique",
-                "Stalker",
+                "Fury",
             },
         },
     },

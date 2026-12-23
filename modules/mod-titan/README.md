@@ -1007,16 +1007,16 @@ utility or a tradeoff) take one pick each, from three.
     `.agents/plans/veilblade`): Blade Flurry becomes Secret Technique (95526, 2 min, 15 sec): generators that hit give
     5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 50% of their
     hit (95528, no crit), Rupture lays a Veiled Rupture (95530/95531) of 50% of its bleed on them; finishers cost 20%
-    less Energy (refunded after the cast); no positional rules (`FreesPosition`). Vanish becomes Shadow Stalker (95527,
-    90 sec, 15 sec, 15% more damage): Ambush, Garrote and Premeditation work out of Stealth (`FreesStealth`,
-    rune_effects.cpp's checks; the client's copies freed in patch_spells.py `RUNE_FREED`), from any side. Each combo
+    less Energy (refunded after the cast); no positional rules (`FreesPosition`). Vanish becomes Predator's Fury (95527,
+    Shadow Stalker once; 90 sec, 15 sec, 15% more damage), from any side (the stealth abilities out of Stealth no
+    more: `FreesStealth` gone, Garrote and Premeditation out of `RUNE_FREED`). Each combo
     point a finisher spends takes 1 sec off both cooldowns (`VeilCast`). Generators: Sinister Strike, Sabre Slash,
     Backstab, Hemorrhage, Ghostly Strike, Gouge, Ambush, Garrote, Shiv, Mutilate (its hits give no points of their
     own), in Cat Form Claw, Rake, Shred, Mangle (Cat), Ravage and Pounce; spenders: Eviscerate, Envenom, Rupture, Deadly
     Throw, Slice and Dice, Kidney Shot, Expose Armor and Crimson Tempest, in Cat Form Rip, Ferocious Bite, Maim and
     Savage Roar (`spell_titan_rune_veilblade`, titan_veilblade.sql). All three abilities work in Cat Form. Options
     (markers 95511-95525): Crimson Opening (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 30%),
-    Stalker's Opportunity (30% Energy back, 20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more
+    Predator's Opportunity (30% Energy back, 20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more
     below 35%, 1 sec off Secret Technique); Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: Crimson Haste
     95539, 30% attack speed for 6 sec + 3 a point; and every finisher, its own too, lays a stack a point on its target,
     10 at most, 4 sec + 2 a point, 20% of attack power a stack every 2 sec, 95537/95538, `CrimsonBleed`; during Secret
@@ -1030,6 +1030,23 @@ utility or a tradeoff) take one pick each, from three.
     (`VEIL_ROGUE_TUNING`). The replaced abilities' talents carry over: Elusiveness (whatever cuts Vanish's 3 min) the
     same share off Shadow Stalker's 90 sec, Master of Subtlety and Overkill as from Stealth (`StalkerTalents`); Improved
     Slice and Dice, its glyph and set bonuses on Crimson Haste's time, Cut to the Chase renewing it (`CrimsonHasteMs`).
+  - **Scarlet Craving** (68; Melee, Rogue; Rupture; 2026-12-23, the Nightmantle rebuilt; `scarlet_craving.py`, plan
+    `.agents/plans/nightmantle-rework`): every combo point generator that lands (the Veilblade's list,
+    `IsVeilGenerator`; the rune runs on spell_titan_rune_veilblade) gives a Craving (94046, 5 at most, 30 sec,
+    renewed). Rupture spends them all (2 at least): a Scarlet Clone (913680, `npc_titan_rune_scarlet_clone`: the
+    Hero's look, Shadowform's darkening tinted blood red and Hunger for Blood's wisps, 94053) behind its target for 3
+    sec a Craving, 3 at most (a 4th replaces the oldest). Each clone repeats the Hero's ability hits, generators and
+    finishers (not swings), for 25% of what they dealt (94048, Physical through no armor: `spell_custom_attr`),
+    stepping behind whichever enemy the Hero strikes; while they stand the Hero's bleeds deal 15% more a clone
+    (`CravingBleedMore`: the periodic damage hook, and the runes' own bleeds' ticks). Options: Deep Craving (8, 2 sec
+    a Craving), Hungering Strikes (Backstab and Mutilate 2), Open Veins (1 more on a bleeding enemy), Serrated Edge
+    (generators bleed 30% of the hit over 6 sec, 94050/94051), Unseen Blade; Twin Cravings (5 or more: two clones,
+    2/3 the time), Lasting Clones (4 sec more), Blood Mirror (35%), Crimson Sweep (35% to every other enemy within 5
+    yards), Sanguine Pact (20% a clone); Deep Gash (Rupture 30% more), Crimson Fuel (3 Energy a Rupture tick),
+    Bursting Veins (a clone fading: 100% of attack power, 94052), Lingering Craving (a clone fading: 2 Cravings), Blood
+    in the Water (bleeds 30% more below 35% health). Shadow Ambush (94049) retired: taken back where held, Ambush
+    given back. Plan: own spells 0.5 (rune power's 2 back to the shares written), Rupture amplified. Picks cleared by
+    `titan_runes_zz_extended_reset25.sql`.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1
@@ -2158,8 +2175,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   rune, while it is bound: its **rune scale** on its own output (its spells, by id block or by the name its
   simulation gives them, and the player abilities used only with it), its **amplify** on the kit abilities it names,
   its **kit bonus** on the rest of the Hero's output of its role (damage, or healing and shields); a tank rune its
-  scale alone. Two runes bound: a spell of either's takes its own rune's scale, anything else the larger of what the
-  bound runes of that role give. Damage on creatures only (as simulated); heals and shields on anyone.
+  scale alone. Two runes bound: a rune's own spell (Emberforge's, 90000 on) takes its rune's scale; a class ability
+  (Eviscerate) the larger of what each bound rune gives it, one rune's scale if it counts it as its own beside the
+  other's amplify or kit bonus (the first rune in the plan's order to own it won before: the Spectral Blade's
+  amplified Eviscerate fell to the Nightmantle's 34% beside it). Damage on creatures only (as simulated); heals and
+  shields on anyone.
   `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the Runes window's
   account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client

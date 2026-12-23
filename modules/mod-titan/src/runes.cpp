@@ -175,7 +175,7 @@ namespace
     constexpr uint8 RUNE_FEL_BARRAGE = 80;
     constexpr uint8 RUNE_SPELLBLADE = 81;
     constexpr uint8 RUNE_VENOMWEAVER = 67;          // batch 2's new runes, each its own doc
-    constexpr uint8 RUNE_NIGHTMANTLE = 68;
+    constexpr uint8 RUNE_SCARLET_CRAVING = 68;
     constexpr uint8 RUNE_TEMPEST_OF_STEEL = 69;
     constexpr uint8 RUNE_EXORCIST = 76;             // the second batch's (67-83), each its own doc
     constexpr uint8 RUNE_DEATHCALLER = 77;
@@ -824,13 +824,17 @@ namespace
         SPELL_POISON_BOMB_STRIKE        = 94025,
         SPELL_LETHAL_DOSAGE             = 94026,    // taught
         SPELL_ASSASSINS_EDGE            = 94027,    // taught in Hunger for Blood's place: the buff (its proc)
-        // The Nightmantle.
-        SPELL_RUNE_NIGHTMANTLE          = 94030,    // its procs: the Hero's swings (a clone mirrors them)
-        SPELL_NIGHT_MODIFIER_FIRST      = 94031,
-        SPELL_SHADE                     = 94046,    // on the Hero: a stack a Shade
+        // The Scarlet Craving (the Nightmantle once).
+        SPELL_RUNE_SCARLET_CRAVING      = 94030,
+        SPELL_CRAVING_MODIFIER_FIRST    = 94031,
+        SPELL_CRAVING                   = 94046,    // on the Hero: a stack a Craving
         SPELL_NIGHTMANTLE               = 94047,    // the old mantle (no longer put on: cleared from old auras)
-        SPELL_SHADOW_CLONE_STRIKE       = 94048,
-        SPELL_SHADOW_AMBUSH             = 94049,    // taught in Ambush's place: casts the Hero's own Ambush
+        SPELL_SCARLET_CLONE_STRIKE      = 94048,
+        SPELL_SHADOW_AMBUSH             = 94049,    // retired (it stood in Ambush's place): taken back where held
+        SPELL_SERRATED_EDGE             = 94050,    // Serrated Edge's bleed (a periodic dummy) and its tick
+        SPELL_SERRATED_EDGE_TICK        = 94051,
+        SPELL_BURSTING_VEINS            = 94052,
+        SPELL_SCARLET_FORM              = 94053,    // on a Scarlet Clone: Hunger for Blood's red wisps
         // The Tempest of Steel.
         SPELL_RUNE_TEMPEST_OF_STEEL     = 94060,
         SPELL_TEMPEST_MODIFIER_FIRST    = 94061,
@@ -2217,44 +2221,39 @@ namespace
     constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
         57970 };
 
-    // The Nightmantle's modifiers: slot (0 Shade, 1 Clone, 2 Mantle) x 5 + choice.
-    enum NightModifier : uint8
+    // The Scarlet Craving's modifiers: slot (0 Craving, 1 Clone, 2 Bleed) x 5 + choice.
+    enum CravingModifier : uint8
     {
-        MOD_NIGHT_DEEP, MOD_NIGHT_QUICK, MOD_NIGHT_GATHERING, MOD_NIGHT_SURGE, MOD_NIGHT_UNSEEN,
-        MOD_NIGHT_TWIN, MOD_NIGHT_LASTING, MOD_NIGHT_MIRROR_EDGE, MOD_NIGHT_UMBRAL, MOD_NIGHT_CHORUS,
-        MOD_NIGHT_FUEL, MOD_NIGHT_EDGE, MOD_NIGHT_FADING, MOD_NIGHT_GIFT, MOD_NIGHT_EXECUTIONER,
+        MOD_CRAVING_DEEP, MOD_CRAVING_HUNGERING, MOD_CRAVING_OPEN_VEINS, MOD_CRAVING_SERRATED, MOD_CRAVING_UNSEEN,
+        MOD_CRAVING_TWIN, MOD_CRAVING_LASTING, MOD_CRAVING_BLOOD_MIRROR, MOD_CRAVING_SWEEP, MOD_CRAVING_PACT,
+        MOD_CRAVING_DEEP_GASH, MOD_CRAVING_FUEL, MOD_CRAVING_BURSTING, MOD_CRAVING_LINGERING, MOD_CRAVING_BLOOD_WATER,
     };
 
-    // The Nightmantle's tuning: Backstab (2) and Hemorrhage (1) gather Shades on the Hero, 5 at most (30 sec). The
-    // rune teaches Shadow Ambush in Ambush's place: the Hero's own Ambush (best rank: its damage, talents and combo
-    // points) in combat, out of stealth, for 3 Shades; in Stealth or Vanish it costs none. (It was a Nightmantle of 6
-    // sec at 5 Shades, the only way to Ambush in combat but Vanish: an Ambush once a fight.) Each Ambush calls a
-    // Shadow Clone behind its target for 8 sec, 3 at most (a 4th takes the oldest's place): the first called mirrors
-    // the Ambush for 140% of what it dealt; while they stand each mirrors the Hero's swings, Backstabs, Hemorrhages
-    // and Shadow Ambushes on its enemy for 35%, and cuts every other enemy within 5 yards of it for 25% of that, as
-    // Shadow. An Ambush from Stealth or Vanish calls two. (240% and 85% made the clones half a Hero's damage.)
-    constexpr uint8 SHADES = 5, BACKSTAB_SHADES = 2, HEMORRHAGE_SHADES = 1, AMBUSH_SHADES = 3;
-    constexpr int32 SHADE_MS = 30000, CLONE_MS = 8000;
-    constexpr std::size_t NIGHT_CLONES = 3, CLONE_SWEEP_TARGETS = UNCAPPED;
-    constexpr float CLONE_AMBUSH = 1.4f, CLONE_SHARE = 0.35f, CLONE_SWEEP = 0.25f, CLONE_SWEEP_RANGE = 5.0f;
-    constexpr float CLONE_BEHIND = 1.5f;
-    constexpr uint32 NPC_SHADOW_CLONE = 913680;
-    // Its options: Deep Shadows (8 Shades, 60 sec), Quick Shades (Backstab 3), Gathering Shades (Hemorrhage 1 more a
-    // clone standing), Shade Surge (every 3rd Backstab: the next Shadow Ambush free), Unseen Blade (Backstab from any
-    // side, for 75 Energy: its client spell's +15 cost on Backstab, FreesBackstab its position; it took Premeditated
-    // Dark's place, the weakest option in every simulation); Twin Shadows (two an Ambush, 6 sec each), Lasting Clones
-    // (11 sec), Mirror Edge (130%), Umbral Sweep (4 others for 35%), Shadow Chorus (a Shadow Ambush with 2 or more
-    // clones standing calls two); Shadow's Fuel (7 Energy a clone), Night's Edge (Ambush 40% more), Fading Strike (a
-    // clone fading 30 sec off Vanish), Clone's Gift (a clone fading a Shade), Executioner's Shade (Backstab mirrored at
-    // 150% on an enemy below 35% health).
-    constexpr int32 DEEP_SHADE_MS = 60000, TWIN_CLONE_MS = 6000, LASTING_CLONE_MS = 11000;
-    constexpr uint8 DEEP_SHADES = 8, SURGE_BACKSTABS = 3, CHORUS_CLONES = 2;
-    constexpr int32 FADING_SOONER_MS = 30000;
-    constexpr uint8 QUICK_SHADES = 3;
-    constexpr std::size_t UMBRAL_TARGETS = UNCAPPED;
-    constexpr float MIRROR_EDGE = 0.55f, UMBRAL_SHARE = 0.35f, NIGHTS_EDGE = 1.4f, EXECUTIONERS_SHADE = 0.65f;
-    constexpr float EXECUTIONERS_BELOW = 35.0f;
-    constexpr uint32 SHADOWS_FUEL_ENERGY = 7;
+    // The Scarlet Craving's tuning (it was the Nightmantle, its Shadow Ambush gone: Ambush is the Hero's own again):
+    // every combo point generator that lands (the Veilblade's list) gives a Craving, 5 at most (30 sec, renewed).
+    // Rupture spends them all (2 at least) to call a Scarlet Clone behind its target for 3 sec a Craving, 3 at most
+    // (a 4th takes the oldest's place). Each clone repeats the Hero's ability hits (generators and finishers, never
+    // a swing) for 25% of what they dealt, stepping behind whichever enemy the Hero strikes; while they stand the
+    // Hero's bleeds (every periodic bleed, the runes' own too) deal 15% more a clone.
+    constexpr uint8 CRAVINGS = 5, CRAVINGS_TO_CALL = 2;
+    constexpr int32 CRAVING_MS = 30000, CLONE_CRAVING_MS = 3000;
+    constexpr std::size_t SCARLET_CLONES = 3;
+    constexpr float CLONE_SHARE = 0.25f, CLONE_BLEED_MORE = 0.15f, CLONE_BEHIND = 1.5f, CLONE_SPREAD = 0.7f;
+    constexpr uint32 NPC_SCARLET_CLONE = 913680;
+    // Its options: Deep Craving (8 Cravings, a clone 2 sec a Craving), Hungering Strikes (Backstab and Mutilate 2),
+    // Open Veins (a generator on an enemy bleeding from the Hero 1 more), Serrated Edge (a generator's enemy bleeds
+    // 30% of the hit over 6 sec), Unseen Blade (Backstab from any side, for 75 Energy: its client spell's +15 cost on
+    // Backstab, FreesBackstab its position); Twin Cravings (Rupture on 5 or more: two clones, 2/3 the time each),
+    // Lasting Clones (4 sec longer), Blood Mirror (35%), Crimson Sweep (a clone's strike cuts every other enemy within
+    // 5 yards for 35% of it), Sanguine Pact (20% more bleeding a clone); Deep Gash (Rupture's bleed 30% more), Crimson
+    // Fuel (each Rupture tick 3 Energy), Bursting Veins (a clone fading bursts its enemy for 100% of attack power),
+    // Lingering Craving (a clone fading 2 Cravings), Blood in the Water (bleeds 30% more below 35% health).
+    constexpr uint8 DEEP_CRAVINGS = 8, HUNGERING_CRAVINGS = 2, TWIN_AT = 5, LINGERING_CRAVINGS = 2;
+    constexpr int32 DEEP_CLONE_CRAVING_MS = 2000, LASTING_CLONE_MS = 4000, SERRATED_MS = 6000;
+    constexpr float TWIN_TIME = 2.0f / 3.0f, BLOOD_MIRROR = 0.35f, CRIMSON_SWEEP = 0.35f, CRIMSON_SWEEP_RANGE = 5.0f;
+    constexpr float SANGUINE_PACT_MORE = 0.2f, SERRATED_SHARE = 0.3f, DEEP_GASH = 1.3f, BURSTING_VEINS_AP = 1.0f;
+    constexpr float BLOOD_WATER_MORE = 1.3f, BLOOD_WATER_BELOW = 35.0f;
+    constexpr uint32 CRIMSON_FUEL_ENERGY = 3;
 
     // The Tempest of Steel's modifiers: slot (0 Gale, 1 Edge, 2 Wind) x 5 + choice.
     enum TempestModifier : uint8
@@ -3342,7 +3341,7 @@ namespace
         SPELL_RUNE_VEILBLADE            = 95510,
         SPELL_VEIL_MODIFIER_FIRST       = 95511,
         SPELL_SECRET_TECHNIQUE          = 95526,    // in Blade Flurry's place: the buff it gives
-        SPELL_SHADOW_STALKER            = 95527,    // in Vanish's place: the buff it gives (15% more damage)
+        SPELL_PREDATORS_FURY            = 95527,    // in Vanish's place: the buff it gives (15% more damage)
         SPELL_VEIL_CLEAVE               = 95528,    // a spender's strike on the enemies ahead
         SPELL_VEIL_SWEEP                = 95529,    // a generator's strike on other enemies
         SPELL_VEILED_RUPTURE            = 95530,    // Rupture's share on the enemies ahead; its tick 95531
@@ -3375,7 +3374,7 @@ namespace
         SPELL_VEIL_POUNCE               = 9005,
     };
 
-    // The Veilblade's modifiers: slot (0 Opening, 1 Technique, 2 Stalker) x 5 + choice.
+    // The Veilblade's modifiers: slot (0 Opening, 1 Technique, 2 Fury) x 5 + choice.
     enum VeilModifier : uint8
     {
         MOD_VEIL_CRIMSON_OPENING, MOD_VEIL_SWEEPING, MOD_VEIL_OPPORTUNITY, MOD_VEIL_QUICKENED, MOD_VEIL_THROAT,
@@ -3387,21 +3386,22 @@ namespace
     // spent 1 sec off both cooldowns, Crimson Tempest with 3/4 of Slice and Dice's attack speed). Secret Technique
     // (Blade Flurry's place, 2 min, 15 sec): a generator landing gives 5 combo points on its target; a damaging
     // spender strikes up to 5 more enemies within 10 yards ahead for 50% of its hit (Rupture: a Veiled Rupture of
-    // 50% of its bleed); spenders cost 20% less Energy; no positional rule. Shadow Stalker (Vanish's place, 90 sec,
-    // 15 sec): 15% more damage (its aura), Ambush, Garrote and Premeditation out of Stealth, no positional rule.
+    // 50% of its bleed); spenders cost 20% less Energy; no positional rule. Predator's Fury (Vanish's place, 90 sec,
+    // 15 sec; Shadow Stalker once): 15% more damage (its aura), no positional rule (the stealth abilities out of
+    // Stealth no more).
     constexpr uint8 VEIL_POINTS = 5;
     constexpr std::size_t VEIL_CLEAVE_MOST = 5, VEIL_FAN_MOST = 8, VEIL_SWEEP_MOST = 3, VEIL_FINALE_MOST = 6;
     constexpr int32 VEIL_POINT_SOONER_MS = 1000;
     constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 0.5f, VEIL_FAN_SHARE = 0.6f, VEIL_SPENDER_REFUND = 0.2f;
     // Its options. Opening: Crimson Opening (generators bleed 40% of their hit over 6 sec, during Secret Technique),
-    // Sweeping Shadows (generators strike 3 more ahead for 50%, during it), Stalker's Opportunity (generators 30% less
-    // Energy and 20% more, during Shadow Stalker), Quickened Veil (a generator's crit 2 sec off both), Throat Slit
+    // Sweeping Shadows (generators strike 3 more ahead for 50%, during it), Predator's Opportunity (generators 30% less
+    // Energy and 20% more, during Predator's Fury), Quickened Veil (a generator's crit 2 sec off both), Throat Slit
     // (generators 50% more below 35% health, 1 sec off Secret Technique each there). Technique: Crimson Tempest (Slice
     // and Dice's place), Crimson Crescendo (spenders bleed each enemy they strike 30% over 6 sec, during Secret
     // Technique), Fan of Blades (8 more enemies, 60%), Relentless Tempo (a spender of 5 points 15 Energy back),
     // Severance (a spender's kill: 5 points on the nearest enemy within 10 yards, 5 sec off Secret Technique).
-    // Stalker: Death from Every Direction (generators strike 3 more within 8 yards of their target for 50%),
-    // Lingering Shadows (a spender of 5 points 1 sec more Shadow Stalker, 8 at most), Veiled Mark (its target 20%
+    // Fury: Death from Every Direction (generators strike 3 more within 8 yards of their target for 50%),
+    // Lingering Shadows (a spender of 5 points 1 sec more Predator's Fury, 8 at most), Veiled Mark (its target 20%
     // more from the Hero 15 sec, passed on as it dies), Veil of Blood (hits on an enemy with the Hero's bleed 20% more
     // as Shadow, once a sec), Final Performance (as it ends, 40% of its spenders' direct damage shared by up to 6
     // enemies ahead).
@@ -3425,7 +3425,7 @@ namespace
     constexpr float VEIL_HIT_BOOST = HeroTuning::ROGUE_ABILITY_BOOST;
     constexpr float TEMPEST_SPREAD_SHARE = 1.0f, VEIL_SWEEP_SHARE = 0.3f;
     // The talents of the abilities it replaces. Vanish's: Elusiveness (whatever takes time off Vanish's 3 min) the
-    // same share off Shadow Stalker's 90 sec; Master of Subtlety and Overkill as from Stealth (6 and 20 sec past
+    // same share off Predator's Fury's 90 sec; Master of Subtlety and Overkill as from Stealth (6 and 20 sec past
     // it). Slice and Dice's: Improved Slice and Dice, its glyph and set bonuses on Crimson Haste's time; Cut to the
     // Chase renewing Crimson Haste to its 5 points' time. Blade Flurry has none but its glyph (no Energy cost: Secret
     // Technique has none).
@@ -4703,10 +4703,9 @@ namespace
             { RUNE_VENOMWEAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_MUTILATE }, { SPELL_ENVENOM } }, SPELL_RUNE_VENOMWEAVER, SPELL_VENOM_MODIFIER_FIRST,
               MAX_CHOICES },
-            // Melee DPS: Backstab and Hemorrhage gather Shades, the Nightmantle's Ambushes call Shadow Clones.
-            { RUNE_NIGHTMANTLE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_AMBUSH }, { SPELL_BACKSTAB, SPELL_HEMORRHAGE } }, SPELL_RUNE_NIGHTMANTLE,
-              SPELL_NIGHT_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: generators gather Cravings, Rupture spends them on Scarlet Clones.
+            { RUNE_SCARLET_CRAVING, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+              { { SPELL_RUPTURE } }, SPELL_RUNE_SCARLET_CRAVING, SPELL_CRAVING_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Whirlwind sets Steel Cyclones spinning, Heroic Strike and Cleave whip them.
             { RUNE_TEMPEST_OF_STEEL, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_WHIRLWIND }, { SPELL_HEROIC_STRIKE, SPELL_CLEAVE } }, SPELL_RUNE_TEMPEST_OF_STEEL,
@@ -4740,7 +4739,7 @@ namespace
               { { SPELL_DIVINE_STORM }, { SPELL_HOLY_SHOCK } }, SPELL_RUNE_RADIANT_BLADE,
               SPELL_RADIANT_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Blade Flurry becomes Secret Technique (5 combo points a generator, spenders cleave ahead),
-            // Vanish becomes Shadow Stalker (stealth abilities out of Stealth); each point spent hastens both.
+            // Vanish becomes Predator's Fury (15% more damage); each point spent hastens both.
             { RUNE_VEILBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_BLADE_FLURRY }, { SPELL_VANISH } }, SPELL_RUNE_VEILBLADE, SPELL_VEIL_MODIFIER_FIRST,
               MAX_CHOICES },
@@ -4869,13 +4868,11 @@ namespace
                 case MOD_VENOM_HUNGERING: return { { SPELL_HUNGER_FOR_BLOOD } };
                 default: return {};
             }
-        if (rune == RUNE_NIGHTMANTLE)
+        if (rune == RUNE_SCARLET_CRAVING)
             switch (modifier)
             {
-                case MOD_NIGHT_FADING: return { { SPELL_VANISH } };
-                case MOD_NIGHT_QUICK: case MOD_NIGHT_SURGE: case MOD_NIGHT_UNSEEN: case MOD_NIGHT_EXECUTIONER:
-                    return { { SPELL_BACKSTAB } };
-                case MOD_NIGHT_GATHERING: return { { SPELL_HEMORRHAGE } };
+                case MOD_CRAVING_HUNGERING: return { { SPELL_BACKSTAB, SPELL_MUTILATE } };
+                case MOD_CRAVING_UNSEEN: return { { SPELL_BACKSTAB } };
                 default: return {};
             }
         if (rune == RUNE_TEMPEST_OF_STEEL)
@@ -5353,15 +5350,14 @@ namespace
         Position PoisonBombAt;
         uint32 PoisonBombMap = 0, PoisonBombUntil = 0, PoisonBombTimer = 0;
         uint8 PoisonBombTicks = 0;
-        // The Nightmantle: its Shadow Clones (oldest first), each with the enemy it mirrors and its end (game ms).
+        // The Scarlet Craving: its Scarlet Clones (oldest first), each with the enemy it stands behind and its end
+        // (game ms).
         struct Clone
         {
             ObjectGuid Body, Enemy;
             uint32 Until = 0;
         };
-        std::vector<Clone> NightClones;
-        bool NightFreeAmbush = false;               // Shade Surge: the next Shadow Ambush costs no Shades
-        uint8 NightBackstabs = 0;                   // Shade Surge's count
+        std::vector<Clone> CravingClones;
         // The Tempest of Steel: its Steel Cyclones (oldest first): their ends, next cuts (game ms), whips and what
         // Gathering Storm has grown; Storm Rage's second and the Rage it has given in it.
         struct Cyclone
@@ -5724,7 +5720,7 @@ namespace
         float ScorchedAmount = 0.0f;
         uint32 ScorchedUntil = 0, ScorchedTickAt = 0, ScorchedMap = 0;
         Position ScorchedAt;
-        // The Veilblade: Lingering Shadows' time added to this Shadow Stalker (ms); Final Performance's direct damage
+        // The Veilblade: Lingering Shadows' time added to this Predator's Fury (ms); Final Performance's direct damage
         // of its spenders; the Veiled Mark's enemy and end (game ms); Veil of Blood's last strike.
         int32 VeilLingered = 0;
         float VeilPerformance = 0.0f;
@@ -7678,6 +7674,7 @@ namespace
             case SPELL_RAPTOR_REND: return SPELL_RAPTOR_REND_TICK;
             case SPELL_SEARING_WINDS: return SPELL_SEARING_WINDS_TICK;
             case SPELL_SEETHING_ERUPTION: return SPELL_SEETHING_ERUPTION_TICK;
+            case SPELL_SERRATED_EDGE: return SPELL_SERRATED_EDGE_TICK;
             default: return 0;
         }
     }
@@ -20772,87 +20769,107 @@ namespace
         }
     }
 
-    // ---- The Nightmantle ---------------------------------------------------------------------------------------
+    // ---- The Scarlet Craving -----------------------------------------------------------------------------------
 
-    bool HasNightMarker(Unit* unit, uint8 modifier)
+    // The Veilblade's (further on): its generators, and whether an enemy bleeds from the Hero.
+    bool IsVeilGenerator(uint32 first);
+    bool BleedsFrom(Player* player, Unit* enemy);
+
+    bool HasCravingMarker(Unit* unit, uint8 modifier)
     {
-        return Marked(unit, SPELL_NIGHT_MODIFIER_FIRST, modifier);
+        return Marked(unit, SPELL_CRAVING_MODIFIER_FIRST, modifier);
     }
 
-    // The Shades the Hero holds at most, and how long they last (Deep Shadows: 8, 60 sec).
-    uint8 ShadeCap(Player* player)
+    // The Cravings the Hero holds at most (Deep Craving: 8).
+    uint8 CravingCap(Player* player)
     {
-        return HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADES : SHADES;
+        return HasCravingMarker(player, MOD_CRAVING_DEEP) ? DEEP_CRAVINGS : CRAVINGS;
     }
 
-    // Shades gathered, up to the cap (each gathering renews them all).
-    void NightGather(Player* player, uint8 count)
+    // Cravings gained, up to the cap (each gain renews them all).
+    void CravingGain(Player* player, uint8 count)
     {
-        if (!count || !player->HasAura(SPELL_RUNE_NIGHTMANTLE))
+        if (!count || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
             return;
-        uint8 shades = uint8(std::min<uint32>(StacksOf(player, player, SPELL_SHADE) + count, ShadeCap(player)));
-        SetStacks(player, player, SPELL_SHADE, shades,
-            HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADE_MS : SHADE_MS);
+        uint8 cravings = uint8(std::min<uint32>(StacksOf(player, player, SPELL_CRAVING) + count, CravingCap(player)));
+        SetStacks(player, player, SPELL_CRAVING, cravings, CRAVING_MS);
     }
 
-    // A clone fading: Fading Strike's Vanish, Clone's Gift's Shade.
-    void NightFade(Player* player)
+    // Where the index-th clone stands behind the enemy, seen from the Hero.
+    Position CloneSpot(Player* player, Unit* enemy, std::size_t index)
     {
-        if (HasNightMarker(player, MOD_NIGHT_FADING))
-            Sooner(player, SPELL_VANISH, FADING_SOONER_MS);
-        if (HasNightMarker(player, MOD_NIGHT_GIFT))
-            NightGather(player, 1);
+        float angle = player->GetAngle(enemy) + (index == 1 ? CLONE_SPREAD : index == 2 ? -CLONE_SPREAD : 0.0f);
+        return Position(enemy->GetPositionX() + CLONE_BEHIND * std::cos(angle),
+            enemy->GetPositionY() + CLONE_BEHIND * std::sin(angle), enemy->GetPositionZ(), angle + float(M_PI));
     }
 
-    // A clone's strike on its enemy (Shadow, what was dealt times its share), and its sweep: every other enemy
-    // within 5 yards for 25% (Umbral Sweep: 4 for 35%).
-    void NightStrike(Player* player, Creature* clone, Unit* target, float amount)
+    // A clone fading: Bursting Veins on its enemy, Lingering Craving's Cravings.
+    void CloneFade(Player* player, State::Clone const& clone)
+    {
+        if (HasCravingMarker(player, MOD_CRAVING_BURSTING))
+            if (Unit* enemy = ProcUnit(player, clone.Enemy); enemy && enemy->IsAlive()
+                && player->IsValidAttackTarget(enemy))
+                Strike(player, enemy, SPELL_BURSTING_VEINS, player->GetTotalAttackPowerValue(BASE_ATTACK)
+                    * BURSTING_VEINS_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL));
+        if (HasCravingMarker(player, MOD_CRAVING_LINGERING))
+            CravingGain(player, LINGERING_CRAVINGS);
+    }
+
+    // A clone's strike on its enemy (what was dealt times its share), and Crimson Sweep's: every other enemy within
+    // 5 yards for 35% of it.
+    void CloneStrike(Player* player, Creature* clone, Unit* target, float amount)
     {
         if (amount <= 0.0f || !Valid(player, target))
             return;
         clone->SetFacingToObject(target);
         clone->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
-        Strike(player, target, SPELL_SHADOW_CLONE_STRIKE, amount);
-        bool umbral = HasNightMarker(player, MOD_NIGHT_UMBRAL);
-        std::size_t most = umbral ? UMBRAL_TARGETS : CLONE_SWEEP_TARGETS, cut = 0;
-        float share = umbral ? UMBRAL_SHARE : CLONE_SWEEP;
-        for (Unit* enemy : EnemiesAround(player, target, CLONE_SWEEP_RANGE))
-            if (enemy != target && cut++ < most)
-                Strike(player, enemy, SPELL_SHADOW_CLONE_STRIKE, amount * share);
+        Strike(player, target, SPELL_SCARLET_CLONE_STRIKE, amount);
+        if (HasCravingMarker(player, MOD_CRAVING_SWEEP))
+            for (Unit* enemy : EnemiesAround(player, target, CRIMSON_SWEEP_RANGE))
+                if (enemy != target)
+                    Strike(player, enemy, SPELL_SCARLET_CLONE_STRIKE, amount * CRIMSON_SWEEP);
     }
 
-    // Every clone on the enemy mirrors a blow of the Hero's there (dealt: what it did) at share.
-    void NightMirror(Player* player, Unit* target, float dealt, float share)
+    // Every clone repeats an ability hit of the Hero's (dealt: what it did, before armor's tuning is put back): one
+    // standing behind another enemy steps behind this one first.
+    void CloneMirror(Player* player, Unit* target, float dealt)
     {
         State& state = StateOf(player);
-        if (dealt <= 0.0f || state.NightClones.empty())
+        if (dealt <= 0.0f || state.CravingClones.empty())
             return;
-        std::vector<ObjectGuid> bodies;
-        for (State::Clone const& clone : state.NightClones)
-            if (clone.Enemy == target->GetGUID())
-                bodies.push_back(clone.Body);
-        for (ObjectGuid body : bodies)
-            if (Creature* clone = ObjectAccessor::GetCreature(*player, body))
-                NightStrike(player, clone, target, dealt * share);
+        float share = HasCravingMarker(player, MOD_CRAVING_BLOOD_MIRROR) ? BLOOD_MIRROR : CLONE_SHARE;
+        for (std::size_t i = 0; i < state.CravingClones.size(); ++i)
+        {
+            State::Clone& called = state.CravingClones[i];
+            Creature* clone = ObjectAccessor::GetCreature(*player, called.Body);
+            if (!clone)
+                continue;
+            if (called.Enemy != target->GetGUID())
+            {
+                called.Enemy = target->GetGUID();
+                Position spot = CloneSpot(player, target, i);
+                clone->NearTeleportTo(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(),
+                    spot.GetOrientation());
+            }
+            CloneStrike(player, clone, target, dealt * share);
+        }
     }
 
-    // count Shadow Clones behind the target for ms (3 at most: a 4th takes the oldest's place, which fades); the first
-    // called mirrors the Ambush (dealt: what it did) for 240%.
-    void NightCall(Player* player, Unit* target, uint8 count, int32 ms, float dealt)
+    // count Scarlet Clones behind the target for ms (3 at most: a 4th takes the oldest's place, which fades).
+    void CloneCall(Player* player, Unit* target, uint8 count, int32 ms)
     {
         State& state = StateOf(player);
         for (uint8 i = 0; i < count; ++i)
         {
-            if (state.NightClones.size() >= NIGHT_CLONES)
+            if (state.CravingClones.size() >= SCARLET_CLONES)
             {
-                Dismiss(player, state.NightClones.front().Body);
-                state.NightClones.erase(state.NightClones.begin());
-                NightFade(player);
+                State::Clone oldest = state.CravingClones.front();
+                Dismiss(player, oldest.Body);
+                state.CravingClones.erase(state.CravingClones.begin());
+                CloneFade(player, oldest);
             }
-            float angle = player->GetAngle(target) + (i ? frand(-0.8f, 0.8f) : 0.0f);
-            Position behind(target->GetPositionX() + CLONE_BEHIND * std::cos(angle),
-                target->GetPositionY() + CLONE_BEHIND * std::sin(angle), target->GetPositionZ(), angle + float(M_PI));
-            TempSummon* clone = player->GetMap()->SummonCreature(NPC_SHADOW_CLONE, behind,
+            TempSummon* clone = player->GetMap()->SummonCreature(NPC_SCARLET_CLONE,
+                CloneSpot(player, target, state.CravingClones.size()),
                 sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_GUARDIAN), uint32(ms), player);
             if (!clone)
                 continue;
@@ -20863,51 +20880,116 @@ namespace
             called.Body = clone->GetGUID();
             called.Enemy = target->GetGUID();
             called.Until = Now() + uint32(ms);
-            state.NightClones.push_back(called);
-            if (dealt > 0.0f)
-            {
-                NightStrike(player, clone, target, dealt * CLONE_AMBUSH);
-                dealt = 0.0f;
-            }
-            if (HasNightMarker(player, MOD_NIGHT_FUEL))
-                player->EnergizeBySpell(player, SPELL_SHADOW_CLONE_STRIKE, SHADOWS_FUEL_ENERGY, POWER_ENERGY);
+            state.CravingClones.push_back(called);
         }
-        Trace(player, Acore::StringFormat("Shadow Clones: {}", state.NightClones.size()));
+        Trace(player, Acore::StringFormat("Scarlet Clones: {} ({} ms)", state.CravingClones.size(), ms));
     }
 
-    // An Ambush landed: its clones (two: from Stealth or Vanish, or the Shadow Ambush said so; Twin Shadows two of 6
-    // sec).
-    void NightAmbush(Player* player, Unit* target, float dealt, bool two)
+    // Rupture cast: every Craving spent (2 at least) on its clone, 3 sec a Craving (Deep Craving 2, Lasting Clones 4
+    // more); Twin Cravings: on 5 or more, two for 2/3 the time.
+    void CravingRupture(Player* player, Unit* target)
     {
+        uint8 cravings = uint8(StacksOf(player, player, SPELL_CRAVING));
+        if (cravings < CRAVINGS_TO_CALL || !target || !player->IsValidAttackTarget(target))
+            return;
+        player->RemoveAurasDueToSpell(SPELL_CRAVING);
+        int32 ms = int32(cravings) * (HasCravingMarker(player, MOD_CRAVING_DEEP) ? DEEP_CLONE_CRAVING_MS
+            : CLONE_CRAVING_MS);
+        if (HasCravingMarker(player, MOD_CRAVING_LASTING))
+            ms += LASTING_CLONE_MS;
         uint8 count = 1;
-        int32 ms = HasNightMarker(player, MOD_NIGHT_LASTING) ? LASTING_CLONE_MS : CLONE_MS;
-        if (HasNightMarker(player, MOD_NIGHT_TWIN))
+        if (cravings >= TWIN_AT && HasCravingMarker(player, MOD_CRAVING_TWIN))
         {
             count = 2;
-            ms = TWIN_CLONE_MS;
+            ms = int32(float(ms) * TWIN_TIME);
         }
-        if (two)
-            count = std::max<uint8>(count, 2);
-        NightCall(player, target, count, ms, dealt);
+        CloneCall(player, target, count, ms);
+    }
+
+    // A generator's or finisher's hit landed (AfterHit, the Veilblade's script on them: its damage as HitDamage
+    // reads it): the clones repeat it; a generator's Cravings (Mutilate's cast, not its hits), Serrated Edge.
+    void CravingHit(Player* player, Unit* target, Spell const* spell, float damage)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        uint32 first = LegendaryRunes::CountsAs(info);
+        bool mutilated = first == SPELL_MUTILATE_MAIN_HIT || first == SPELL_MUTILATE_OFF_HIT;
+        if ((!LegendaryRunes::IsOriginal(spell) && !mutilated) || target == player
+            || !player->IsValidAttackTarget(target))
+            return;
+        bool generator = IsVeilGenerator(first);
+        if (!generator && !info->NeedsComboPoints())
+            return;
+        if (HeroTuning::RogueBoosted(info))
+            damage *= HeroTuning::ROGUE_ABILITY_BOOST;
+        CloneMirror(player, target, damage);
+        if (!generator)
+            return;
+        if (damage >= 1.0f && HasCravingMarker(player, MOD_CRAVING_SERRATED) && target->IsAlive())
+            AddDot(player, target, SPELL_SERRATED_EDGE, damage * SERRATED_SHARE, SERRATED_MS,
+                DotLeft(player, target, SPELL_SERRATED_EDGE) + damage * SERRATED_SHARE);
+        if (mutilated)
+            return;
+        uint8 count = 1;
+        if ((first == SPELL_BACKSTAB || first == SPELL_MUTILATE) && HasCravingMarker(player, MOD_CRAVING_HUNGERING))
+            count = HUNGERING_CRAVINGS;
+        if (HasCravingMarker(player, MOD_CRAVING_OPEN_VEINS) && BleedsFrom(player, target))
+            ++count;
+        CravingGain(player, count);
+    }
+
+    // A cast of a generator or spender done (AfterCast): Rupture calls its clones.
+    void CravingCast(Player* player, Spell const* spell)
+    {
+        if (!spell->IsTriggered() && LegendaryRunes::CountsAs(spell->GetSpellInfo()) == SPELL_RUPTURE)
+            CravingRupture(player, spell->m_targets.GetUnitTarget());
+    }
+
+    // What the clones make of a bleed's damage of the Hero's on the target: 15% more a clone standing (Sanguine
+    // Pact 20%); Deep Gash on Rupture's; Blood in the Water below 35% health.
+    float CravingBleedMore(Player* player, Unit* target, SpellInfo const* info)
+    {
+        if (!info || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING)
+            || (info->Mechanic != MECHANIC_BLEED && !(info->GetAllEffectsMechanicMask() & (1 << MECHANIC_BLEED))))
+            return 1.0f;
+        float more = 1.0f + float(StateOf(player).CravingClones.size())
+            * (HasCravingMarker(player, MOD_CRAVING_PACT) ? SANGUINE_PACT_MORE : CLONE_BLEED_MORE);
+        if (info->GetFirstRankSpell()->Id == SPELL_RUPTURE && HasCravingMarker(player, MOD_CRAVING_DEEP_GASH))
+            more *= DEEP_GASH;
+        if (target && HasCravingMarker(player, MOD_CRAVING_BLOOD_WATER)
+            && target->HealthBelowPct(int32(BLOOD_WATER_BELOW)))
+            more *= BLOOD_WATER_MORE;
+        return more;
+    }
+
+    // A periodic bleed of the Hero's ticking (the periodic damage hook): the clones' bonus; Crimson Fuel's Energy on
+    // Rupture's.
+    void CravingTick(Unit* attacker, Unit* target, uint32& damage, SpellInfo const* info)
+    {
+        Player* player = attacker ? attacker->ToPlayer() : nullptr;
+        if (!player || !damage || !info || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
+            return;
+        if (float more = CravingBleedMore(player, target, info); more != 1.0f)
+            damage = uint32(float(damage) * more);
+        if (info->GetFirstRankSpell()->Id == SPELL_RUPTURE && HasCravingMarker(player, MOD_CRAVING_FUEL))
+            player->EnergizeBySpell(player, info->Id, CRIMSON_FUEL_ENERGY, POWER_ENERGY);
     }
 
     // The clones' time (the update loop): those gone fade.
-    void NightTick(Player* player)
+    void CravingClonesTick(Player* player)
     {
         State& state = StateOf(player);
         uint32 now = Now();
-        std::vector<State::Clone> kept;
-        uint8 faded = 0;
-        for (State::Clone const& clone : state.NightClones)
+        std::vector<State::Clone> kept, faded;
+        for (State::Clone const& clone : state.CravingClones)
         {
             if (now < clone.Until && ObjectAccessor::GetCreature(*player, clone.Body))
                 kept.push_back(clone);
             else
-                ++faded;
+                faded.push_back(clone);
         }
-        state.NightClones = kept;
-        for (; faded; --faded)
-            NightFade(player);
+        state.CravingClones = kept;
+        for (State::Clone const& clone : faded)
+            CloneFade(player, clone);
     }
 
     // ---- The Tempest of Steel ----------------------------------------------------------------------------------
@@ -21169,71 +21251,20 @@ namespace
         state.SquallUntil = 0;
     }
 
-    void ClearNight(Player* player)
+    void ClearCraving(Player* player)
     {
         State& state = StateOf(player);
-        for (State::Clone const& clone : state.NightClones)
+        for (State::Clone const& clone : state.CravingClones)
             Dismiss(player, clone.Body);
-        state.NightClones.clear();
-        state.NightFreeAmbush = false;
-        state.NightBackstabs = 0;
+        state.CravingClones.clear();
         player->RemoveAurasDueToSpell(SPELL_NIGHTMANTLE);
-        player->RemoveAurasDueToSpell(SPELL_SHADE);
+        player->RemoveAurasDueToSpell(SPELL_CRAVING);
     }
 
-    // Shadow Ambush in Ambush's place while the Nightmantle is bound (only for a Hero who knows Ambush).
-    void TeachNight(Player* player, bool bound)
+    // The Nightmantle's Shadow Ambush retired: Ambush given back to whoever still holds it.
+    void RetireShadowAmbush(Player* player)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_SHADOW_AMBUSH, { SPELL_AMBUSH }, bound);
-    }
-
-    // The Hero's best Ambush (0: none).
-    uint32 BestAmbush(Player* player)
-    {
-        uint32 best = 0;
-        for (uint32 rank = SPELL_AMBUSH; rank; rank = sSpellMgr->GetNextSpellInChain(rank))
-            if (player->HasSpell(rank))
-                best = rank;
-        return best;
-    }
-
-    // Shadow Ambush's cost: none in Stealth or Vanish, or after Shade Surge's third Backstab; else 3 Shades.
-    bool NightAmbushFree(Player* player)
-    {
-        return player->HasStealthAura() || StateOf(player).NightFreeAmbush;
-    }
-
-    // Set while a Shadow Ambush's Ambush lands: it calls two clones.
-    thread_local bool nightTwoClones = false;
-
-    // Shadow Ambush: the Hero's own Ambush on the target (counted as theirs: the rune's hooks, Night's Edge), out of
-    // stealth. Two clones from Stealth or Vanish, or with 2 clones standing with Shadow Chorus.
-    void ShadowAmbush(Player* player, Unit* target)
-    {
-        uint32 ambush = BestAmbush(player);
-        if (!ambush || !player->HasAura(SPELL_RUNE_NIGHTMANTLE))
-            return;
-        State& state = StateOf(player);
-        bool stealthed = player->HasStealthAura();
-        bool two = stealthed
-            || (HasNightMarker(player, MOD_NIGHT_CHORUS) && state.NightClones.size() >= CHORUS_CLONES);
-        if (!NightAmbushFree(player))
-        {
-            uint8 shades = uint8(StacksOf(player, player, SPELL_SHADE));
-            if (shades > AMBUSH_SHADES)
-                SetStacks(player, player, SPELL_SHADE, uint8(shades - AMBUSH_SHADES),
-                    HasNightMarker(player, MOD_NIGHT_DEEP) ? DEEP_SHADE_MS : SHADE_MS);
-            else
-                player->RemoveAurasDueToSpell(SPELL_SHADE);
-        }
-        else if (!stealthed)
-            state.NightFreeAmbush = false;
-        nightTwoClones = two;
-        LegendaryRunes::CountHitAs(ambush, SPELL_AMBUSH);
-        player->CastSpell(target, ambush, TRIGGERED_FULL_MASK);
-        LegendaryRunes::CountHitAs(0, 0);
-        nightTwoClones = false;
-        Trace(player, two ? "Shadow Ambush: two clones" : "Shadow Ambush");
+        LegendaryRunes::ReplaceAbility(player, SPELL_SHADOW_AMBUSH, { SPELL_AMBUSH }, false);
     }
 
     // ---- The Festering Host ------------------------------------------------------------------------------------
@@ -22587,7 +22618,6 @@ namespace
     {
         bool Crescendo = false, Dragon = false, Spent = false, Carved = false;
         bool Dosed = false;                         // the Venomweaver: Envenom begun on 5 Deadly Poison doses
-        bool Stealthed = false;                     // the Nightmantle: Ambush begun in Stealth or Vanish
         bool Whipped = false;                       // the Tempest of Steel: the cast has whipped the cyclones
         bool Tailwind = false;                      // the Tempest of Steel: Tailwind made the cast free
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
@@ -22633,9 +22663,6 @@ namespace
         if (info->Id == SPELL_SPINNING_CRANE_STRIKE && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
             && StateOf(player).TriadRenewedSpin && player->HasAura(SPELL_SPINNING_CRANE_KICK))
             more *= TRIAD_RENEWAL;
-        if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && first == SPELL_AMBUSH && original
-            && HasNightMarker(player, MOD_NIGHT_EDGE))
-            more *= NIGHTS_EDGE;
         return more;
     }
 
@@ -22657,45 +22684,6 @@ namespace
                 {
                     cast.Spent = true;
                     ToxinBurst(player, target, cast.Dosed);
-                }
-                break;
-            default:
-                break;
-        }
-    }
-
-    // The Nightmantle on a hit of the Hero's: Backstab and Hemorrhage mirrored and gathering Shades (Gathering
-    // Shades, Shade Surge, Executioner's Shade), Ambush mirrored and calling the clones.
-    void NightHit(Player* player, Unit* target, uint32 first, float damage, StrikerSpell& cast)
-    {
-        float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
-        switch (first)
-        {
-            case SPELL_BACKSTAB:
-            {
-                bool executing = HasNightMarker(player, MOD_NIGHT_EXECUTIONER)
-                    && target->HealthBelowPct(int32(EXECUTIONERS_BELOW));
-                NightMirror(player, target, damage, executing ? EXECUTIONERS_SHADE : share);
-                NightGather(player, HasNightMarker(player, MOD_NIGHT_QUICK) ? QUICK_SHADES : BACKSTAB_SHADES);
-                State& state = StateOf(player);
-                if (HasNightMarker(player, MOD_NIGHT_SURGE) && ++state.NightBackstabs >= SURGE_BACKSTABS)
-                {
-                    state.NightBackstabs = 0;
-                    state.NightFreeAmbush = true;
-                }
-                break;
-            }
-            case SPELL_HEMORRHAGE:
-                NightMirror(player, target, damage, share);
-                NightGather(player, HEMORRHAGE_SHADES + (HasNightMarker(player, MOD_NIGHT_GATHERING)
-                    ? uint8(StateOf(player).NightClones.size()) : 0));
-                break;
-            case SPELL_AMBUSH:
-                if (!cast.Spent)
-                {
-                    cast.Spent = true;
-                    NightMirror(player, target, damage, share);     // the clones standing, before the new ones
-                    NightAmbush(player, target, damage, cast.Stealthed || nightTwoClones);
                 }
                 break;
             default:
@@ -22804,8 +22792,6 @@ namespace
         }
         if (player->HasAura(SPELL_RUNE_VENOMWEAVER))
             VenomHit(player, target, first, original, cast);
-        if (player->HasAura(SPELL_RUNE_NIGHTMANTLE) && original)
-            NightHit(player, target, first, damage, cast);
         if (player->HasAura(SPELL_RUNE_TEMPEST_OF_STEEL) && original && !cast.Whipped
             && (first == SPELL_HEROIC_STRIKE || first == SPELL_CLEAVE))
         {
@@ -22915,8 +22901,6 @@ namespace
         if (first == SPELL_EXECUTE && player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
             && player->HasAura(SPELL_EXECUTIONERS_CRESCENDO))
             cast.Rage = int32(player->GetPower(POWER_RAGE));
-        if (first == SPELL_AMBUSH && player->HasAura(SPELL_RUNE_NIGHTMANTLE))
-            cast.Stealthed = player->HasStealthAura();
         // Envenom eats Deadly Poison's doses as it strikes: those on its target as it begins.
         if (first == SPELL_ENVENOM && player->HasAura(SPELL_RUNE_VENOMWEAVER))
             if (Unit* target = spell->m_targets.GetUnitTarget())
@@ -22945,8 +22929,8 @@ namespace
             HostTick(player);
         if (state.GlaiveTarget)
             GlaiveTick(player);
-        if (!state.NightClones.empty())
-            NightTick(player);
+        if (!state.CravingClones.empty())
+            CravingClonesTick(player);
         if (!state.Cyclones.empty())
             TempestTick(player);
         if (state.PoisonBombUntil)
@@ -22974,7 +22958,7 @@ namespace
         state.SentenceWounds = state.CondemnedRendTicks = 0;
         DismissHusks(player);
         ClearGlaive(player);
-        ClearNight(player);
+        ClearCraving(player);
         ClearTempest(player);
         state.DragonLast = state.SerpentUntil = 0;
         state.TriadRenewedSpin = false;
@@ -23939,14 +23923,14 @@ namespace
 
     bool InStalker(Player* player)
     {
-        return player->HasAura(SPELL_SHADOW_STALKER);
+        return player->HasAura(SPELL_PREDATORS_FURY);
     }
 
     // Both its cooldowns ms shorter.
     void VeilSooner(Player* player, int32 ms)
     {
         Sooner(player, SPELL_SECRET_TECHNIQUE, ms);
-        Sooner(player, SPELL_SHADOW_STALKER, ms);
+        Sooner(player, SPELL_PREDATORS_FURY, ms);
     }
 
     // The combo point generators (first ranks; Sabre Slash the Duelist's Sinister Strike), and Mutilate's two hits;
@@ -23999,7 +23983,7 @@ namespace
             AddDot(player, enemy, spellId, fresh, VEIL_BLEED_MS, DotLeft(player, enemy, spellId) + fresh);
     }
 
-    // A generator's or spender's hit made more (OnHit): Stalker's Opportunity during Shadow Stalker, Throat Slit
+    // A generator's or spender's hit made more (OnHit): Predator's Opportunity during Predator's Fury, Throat Slit
     // below 35% health.
     float VeilDamage(Player* player, Unit* target, uint32 first)
     {
@@ -24063,7 +24047,7 @@ namespace
     }
 
     // A cast of a generator or spender done (its Energy taken, its points spent): each point 1 sec off both
-    // cooldowns; Secret Technique's cheaper spenders, Relentless Tempo, Lingering Shadows; Stalker's Opportunity's
+    // cooldowns; Secret Technique's cheaper spenders, Relentless Tempo, Lingering Shadows; Predator's Opportunity's
     // cheaper generators; the Veiled Mark passed on from a fallen enemy.
     void VeilCast(Player* player, Spell const* spell, uint8 points, int32 cost)
     {
@@ -24093,7 +24077,7 @@ namespace
                     }
             if (points >= VEIL_POINTS && HasVeilMarker(player, MOD_VEIL_LINGERING)
                 && state.VeilLingered < LINGERING_MOST_MS)
-                if (Aura* stalker = player->GetAura(SPELL_SHADOW_STALKER))
+                if (Aura* stalker = player->GetAura(SPELL_PREDATORS_FURY))
                 {
                     state.VeilLingered += VEIL_LINGERING_MS;
                     stalker->SetMaxDuration(stalker->GetMaxDuration() + VEIL_LINGERING_MS);
@@ -24227,7 +24211,7 @@ namespace
         }
     }
 
-    // Vanish's talents on Shadow Stalker begun (its tuning above).
+    // Vanish's talents on Predator's Fury begun (its tuning above).
     void StalkerTalents(Player* player)
     {
         int32 vanish = VANISH_COOLDOWN_MS;
@@ -24236,9 +24220,9 @@ namespace
         {
             int32 ms = int32(int64(STALKER_COOLDOWN_MS) * (VANISH_COOLDOWN_MS - std::max(0, vanish))
                 / VANISH_COOLDOWN_MS);
-            AfterProcs(player, [ms](Player* hero) { Sooner(hero, SPELL_SHADOW_STALKER, ms); });
+            AfterProcs(player, [ms](Player* hero) { Sooner(hero, SPELL_PREDATORS_FURY, ms); });
         }
-        Aura const* stalker = player->GetAura(SPELL_SHADOW_STALKER);
+        Aura const* stalker = player->GetAura(SPELL_PREDATORS_FURY);
         int32 lasts = stalker ? stalker->GetDuration() : 0;
         auto buff = [player, lasts](uint32 spellId, int32 past, int32* amount)
         {
@@ -24258,7 +24242,7 @@ namespace
             buff(SPELL_OVERKILL_ENERGY, OVERKILL_PAST_MS, nullptr);
     }
 
-    // Shadow Stalker began: Lingering Shadows' count anew, Final Performance's tally anew, the Veiled Mark on the
+    // Predator's Fury began: Lingering Shadows' count anew, Final Performance's tally anew, the Veiled Mark on the
     // Hero's hostile target.
     void StalkerBegin(Player* player)
     {
@@ -24279,7 +24263,7 @@ namespace
         Lasting(player, target, SPELL_VEILED_MARK, VEILED_MARK_MS);
     }
 
-    // Shadow Stalker ended: Final Performance, 40% of its spenders' direct damage shared by up to 6 enemies ahead.
+    // Predator's Fury ended: Final Performance, 40% of its spenders' direct damage shared by up to 6 enemies ahead.
     void StalkerEnd(Player* player)
     {
         State& state = StateOf(player);
@@ -24293,11 +24277,12 @@ namespace
         Trace(player, Acore::StringFormat("Final Performance: {} over {} enemies", total, enemies.size()));
     }
 
-    // Blade Flurry becomes Secret Technique, Vanish Shadow Stalker, and with its option Slice and Dice Crimson Tempest.
+    // Blade Flurry becomes Secret Technique, Vanish Predator's Fury, and with its option Slice and Dice Crimson
+    // Tempest.
     void TeachVeil(Player* player, bool bound)
     {
         LegendaryRunes::ReplaceAbility(player, SPELL_SECRET_TECHNIQUE, { SPELL_BLADE_FLURRY }, bound);
-        LegendaryRunes::ReplaceAbility(player, SPELL_SHADOW_STALKER, { SPELL_VANISH }, bound);
+        LegendaryRunes::ReplaceAbility(player, SPELL_PREDATORS_FURY, { SPELL_VANISH }, bound);
         LegendaryRunes::ReplaceAbility(player, SPELL_CRIMSON_TEMPEST, { SPELL_SLICE_AND_DICE },
             bound && HasVeilMarker(player, MOD_VEIL_TEMPEST));
     }
@@ -25749,7 +25734,7 @@ namespace
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
         TeachBlade(player, player->HasAura(SPELL_RUNE_SPELLBLADE));
-        TeachNight(player, player->HasAura(SPELL_RUNE_NIGHTMANTLE));
+        RetireShadowAmbush(player);
         TankRunes::Apply(player);
         RetireCatCopy(player, SPELL_CAT_FIRE_BLAST, SPELL_FIRE_BLAST);
         RetireCatCopy(player, SPELL_CAT_ICY_TOUCH, SPELL_ICY_TOUCH);
@@ -26396,18 +26381,14 @@ namespace LegendaryRunes
 
     bool FreesBackstab(Player* player)
     {
-        return player && ((player->HasAura(SPELL_RUNE_NIGHTMANTLE) && HasNightMarker(player, MOD_NIGHT_UNSEEN))
+        return player && ((player->HasAura(SPELL_RUNE_SCARLET_CRAVING)
+            && HasCravingMarker(player, MOD_CRAVING_UNSEEN))
             || FreesPosition(player));
     }
 
     bool FreesPosition(Player* player)
     {
         return player && player->HasAura(SPELL_RUNE_VEILBLADE) && (InTechnique(player) || InStalker(player));
-    }
-
-    bool FreesStealth(Player* player)
-    {
-        return player && player->HasAura(SPELL_RUNE_VEILBLADE) && InStalker(player);
     }
 
     bool IsOriginal(Spell const* spell)
@@ -26520,7 +26501,7 @@ namespace LegendaryRunes
         { SPELL_SPELL_SIGIL, SPELL_SIGIL_OF_CHAINS, true },
         { SPELL_VOID_LASH, SPELL_MIND_FLAY, true }, { SPELL_VOID_LASH_HIT, SPELL_MIND_FLAY, false },
         { SPELL_VENOM_BURST, SPELL_FAN_OF_KNIVES, true }, { SPELL_VENOM_BURST_HIT, SPELL_FAN_OF_KNIVES, false },
-        { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true }, { SPELL_SHADOW_AMBUSH, SPELL_AMBUSH, true },
+        { SPELL_ASSASSINS_EDGE, SPELL_HUNGER_FOR_BLOOD, true },
         { SPELL_PHOENIX_STRIKE, SPELL_FIRE_BLAST, true }, { SPELL_PHOENIX_DASH, SPELL_FIREBALL, true },
         { SPELL_MIND_UNBOUND_CAST, SPELL_EVOCATION, true },
         { SPELL_TIDEWELL_TOTEM, SPELL_HEALING_STREAM_TOTEM, true },
@@ -26890,8 +26871,8 @@ namespace LegendaryRunes
             case RUNE_VENOMWEAVER:
                 out.push_back(Laid(player, target, 1, SPELL_TOXIN, TOXIN_MOST));
                 break;
-            case RUNE_NIGHTMANTLE:
-                out.push_back(Worn(player, 1, SPELL_SHADE, ShadeCap(player)));
+            case RUNE_SCARLET_CRAVING:
+                out.push_back(Worn(player, 1, SPELL_CRAVING, CravingCap(player)));
                 break;
             case RUNE_TEMPEST_OF_STEEL:
                 out.push_back({ 1, float(state.Cyclones.size()), float(CYCLONES) });
@@ -27725,6 +27706,9 @@ class spell_titan_rune_dot : public AuraScript
         // The tick the script keeps; else the one the aura was cast with (never nothing).
         auto tick = dotTicks.find({ target->GetGUID(), GetId(), caster->GetGUID() });
         int32 damage = std::max(1, tick != dotTicks.end() ? tick->second : aurEff->GetAmount());
+        // The Scarlet Craving's clones on a bleed of the runes' own.
+        if (Player* player = caster->ToPlayer())
+            damage = std::max(1, int32(float(damage) * CravingBleedMore(player, target, GetSpellInfo())));
         if (Player* player = caster->ToPlayer())
             Trace(player, Acore::StringFormat("{} ticks for {}", GetSpellInfo()->SpellName[0], damage));
         // A summon's (a Hollow Echo's Hollow Flay): struck as its Hero's own, their spell crit chance.
@@ -27778,6 +27762,33 @@ struct npc_titan_rune_phantom_assassin : public ScriptedAI
             me->SetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + i, item ? item->GetEntry() : 0);
         }
         me->AddAura(SPELL_PHANTOM_FORM, me);
+        me->CastSpell(me, SPELL_PHANTOM_VANISH, true);
+        me->SetReactState(REACT_PASSIVE);
+    }
+
+    void AttackStart(Unit* /*who*/) override { }
+    void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// The Scarlet Craving's Scarlet Clone (913680): the Hero's double, in Hunger for Blood's red wisps, out of a Vanish
+// puff behind its enemy (CloneCall); it holds the Hero's weapons and strikes as CloneStrike says.
+struct npc_titan_rune_scarlet_clone : public ScriptedAI
+{
+    npc_titan_rune_scarlet_clone(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        Player* owner = summoner ? summoner->ToPlayer() : nullptr;
+        if (!owner)
+            return;
+        owner->CastSpell(me, SPELL_CLONE_ME, true);
+        for (uint8 i = 0; i < 3; ++i)
+        {
+            uint8 slot = i == 0 ? EQUIPMENT_SLOT_MAINHAND : i == 1 ? EQUIPMENT_SLOT_OFFHAND : EQUIPMENT_SLOT_RANGED;
+            Item* item = owner->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            me->SetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + i, item ? item->GetEntry() : 0);
+        }
+        me->AddAura(SPELL_SCARLET_FORM, me);
         me->CastSpell(me, SPELL_PHANTOM_VANISH, true);
         me->SetReactState(REACT_PASSIVE);
     }
@@ -28004,7 +28015,7 @@ public:
         TeachKnight(player, player->HasAura(SPELL_RUNE_VOID_KNIGHT));
         TeachVenom(player, player->HasAura(SPELL_RUNE_VENOMWEAVER));
         TeachBlade(player, player->HasAura(SPELL_RUNE_SPELLBLADE));
-        TeachNight(player, player->HasAura(SPELL_RUNE_NIGHTMANTLE));
+        RetireShadowAmbush(player);
         TankRunes::Apply(player);
     }
 
@@ -28250,6 +28261,7 @@ public:
         override
     {
         ReworkedTick(target, attacker, damage, spellInfo);
+        CravingTick(attacker, target, damage, spellInfo);     // the Scarlet Craving's clones on a bleed
         if (damage)
         {
             float amount = float(damage);
@@ -29018,7 +29030,8 @@ class spell_titan_rune_light_sear : public SpellScript
 };
 
 // The Veilblade's generators and spenders (every rank; spell_script_names): their points before they are spent and
-// their cost (OnCast), their hits made more (OnHit) and landed (AfterHit), the cast done (AfterCast).
+// their cost (OnCast), their hits made more (OnHit) and landed (AfterHit), the cast done (AfterCast). The Scarlet
+// Craving's run on them too (its Cravings, its clones' repeats, Rupture's call).
 class spell_titan_rune_veilblade : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_veilblade);
@@ -29050,8 +29063,12 @@ class spell_titan_rune_veilblade : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (target && player->HasAura(SPELL_RUNE_VEILBLADE))
+        if (!target)
+            return;
+        if (player->HasAura(SPELL_RUNE_VEILBLADE))
             VeilHit(player, target, GetSpell(), HitDamage(this), HitCrit(GetSpell(), target), _points);
+        if (player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
+            CravingHit(player, target, GetSpell(), HitDamage(this));
     }
 
     void Cast()
@@ -29059,6 +29076,8 @@ class spell_titan_rune_veilblade : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (player->HasAura(SPELL_RUNE_VEILBLADE))
             VeilCast(player, GetSpell(), _points, _cost);
+        if (player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
+            CravingCast(player, GetSpell());
     }
 
     void Register() override
@@ -29100,10 +29119,10 @@ class spell_titan_rune_crimson_tempest : public SpellScript
     uint8 _points = 0;
 };
 
-// Shadow Stalker (the Veilblade's, in Vanish's place): its Veiled Mark as it begins, Final Performance as it ends.
-class spell_titan_rune_shadow_stalker : public AuraScript
+// Predator's Fury (the Veilblade's, in Vanish's place): its Veiled Mark as it begins, Final Performance as it ends.
+class spell_titan_rune_predators_fury : public AuraScript
 {
-    PrepareAuraScript(spell_titan_rune_shadow_stalker);
+    PrepareAuraScript(spell_titan_rune_predators_fury);
 
     void Begin(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
@@ -29119,9 +29138,9 @@ class spell_titan_rune_shadow_stalker : public AuraScript
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_titan_rune_shadow_stalker::Begin, EFFECT_0,
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_rune_predators_fury::Begin, EFFECT_0,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_shadow_stalker::End, EFFECT_0,
+        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_predators_fury::End, EFFECT_0,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
     }
 };
@@ -29798,39 +29817,6 @@ public:
     }
 };
 
-// The Nightmantle's aura on the Hero's swings: every Shadow Clone on the enemy mirrors a swing that lands.
-class spell_titan_rune_nightmantle : public AuraScript
-{
-    PrepareAuraScript(spell_titan_rune_nightmantle);
-
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        Player* player = GetTarget()->ToPlayer();
-        Unit* target = eventInfo.GetActionTarget();
-        DamageInfo* damage = eventInfo.GetDamageInfo();
-        if (player && target && target != player && damage && damage->GetDamage()
-            && player->IsValidAttackTarget(target))
-        {
-            float dealt = DungeonScaling::Unscaled(target, player, float(damage->GetDamage()));
-            // A Rogue ability's hit as dealt carries its 300% (hero_tuning.h): the clones mirror it without.
-            if (HeroTuning::RogueBoosted(damage->GetSpellInfo()))
-                dealt /= HeroTuning::ROGUE_ABILITY_BOOST;
-            float share = HasNightMarker(player, MOD_NIGHT_MIRROR_EDGE) ? MIRROR_EDGE : CLONE_SHARE;
-            AfterProcs(player, [guid = target->GetGUID(), dealt, share](Player* hero)
-            {
-                if (Unit* enemy = ProcUnit(hero, guid); enemy && hero->IsValidAttackTarget(enemy))
-                    NightMirror(hero, enemy, dealt, share);
-            });
-        }
-        return false;
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_titan_rune_nightmantle::CheckProc);
-    }
-};
-
 // The Venomweaver's abilities: Venom Burst's cast bursts about the Hero; Poison Bomb's lands its cloud where it was
 // thrown (the spot, else its target); Lethal Dosage's hit doubles the Toxin.
 class spell_titan_rune_venomweaver : public SpellScript
@@ -29867,37 +29853,6 @@ class spell_titan_rune_venomweaver : public SpellScript
     {
         AfterCast += SpellCastFn(spell_titan_rune_venomweaver::Cast);
         AfterHit += SpellHitFn(spell_titan_rune_venomweaver::Hit);
-    }
-};
-
-// Shadow Ambush (the Nightmantle's, in Ambush's place): needs 3 Shades out of Stealth and Vanish (or after Shade
-// Surge), then casts the Hero's own Ambush on the target.
-class spell_titan_rune_shadow_ambush : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_shadow_ambush);
-
-    SpellCastResult Check()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (!player || !player->HasAura(SPELL_RUNE_NIGHTMANTLE) || !BestAmbush(player))
-            return SPELL_FAILED_DONT_REPORT;
-        if (!NightAmbushFree(player) && StacksOf(player, player, SPELL_SHADE) < AMBUSH_SHADES)
-            return SPELL_FAILED_CASTER_AURASTATE;
-        return SPELL_CAST_OK;
-    }
-
-    void Hit(SpellEffIndex /*effIndex*/)
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && player->IsValidAttackTarget(target))
-            ShadowAmbush(player, target);
-    }
-
-    void Register() override
-    {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_shadow_ambush::Check);
-        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_shadow_ambush::Hit, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -32252,9 +32207,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_ghoul_frenzy);
     RegisterSpellScript(spell_titan_rune_death_pact);
     new titan_runes_striker_unit();
-    RegisterSpellScript(spell_titan_rune_nightmantle);
     RegisterSpellScript(spell_titan_rune_venomweaver);
-    RegisterSpellScript(spell_titan_rune_shadow_ambush);
     RegisterSpellScript(spell_titan_rune_assassins_edge);
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
     RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
@@ -32290,6 +32243,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_spellblade_swing);
     RegisterCreatureAI(npc_titan_rune_hollow_echo);
     RegisterCreatureAI(npc_titan_rune_phantom_assassin);
+    RegisterCreatureAI(npc_titan_rune_scarlet_clone);
     RegisterSpellScript(spell_titan_rune_eviscerate);
     RegisterSpellScript(spell_titan_rune_kill_command);
     RegisterSpellScript(spell_titan_rune_bestial_wrath);
@@ -32346,7 +32300,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_light_sear);
     RegisterSpellScript(spell_titan_rune_veilblade);
     RegisterSpellScript(spell_titan_rune_crimson_tempest);
-    RegisterSpellScript(spell_titan_rune_shadow_stalker);
+    RegisterSpellScript(spell_titan_rune_predators_fury);
     RegisterSpellScript(spell_titan_rune_wildfire_spring);
     RegisterSpellScript(spell_titan_rune_fel_tempest);
     RegisterSpellScript(spell_titan_rune_arctic);

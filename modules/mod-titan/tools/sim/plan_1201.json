@@ -329,14 +329,13 @@
   "replacements": [],
   "whole_kit": false
  },
- "Nightmantle": {
+ "Scarlet Craving": {
   "role": "damage",
-  "rune_scale": 0.337,
+  "rune_scale": 0.5,
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
-   "Ambush",
-   "Backstab"
+   "Rupture"
   ],
   "replacements": [],
   "whole_kit": false

@@ -1967,6 +1967,11 @@ COVENANT_TINT = 0x6A5010A0                      # ARGB: Shadowform's own is 0x4A
 KIT_TINT = 21                                   # the kit's first character effect's first parameter: its colour
 VISUALS['CovenantBound'] = {'copy': 3619, 'id': 16808, 'kits': {
     'state': (15747, {KIT_TINT: COVENANT_TINT, KIT_CHEST: FX_SHADOW_DANCE})}}
+# The Scarlet Craving's clone: Shadowform's darkening tinted blood red, Hunger for Blood's red wisps about the body.
+SCARLET_CLONE_TINT = 0x7AC01414                 # ARGB: a deep blood red
+FX_HUNGER_FOR_BLOOD = 4578                      # spells\\hungerforblood_state: Hunger for Blood's red wisps
+VISUALS['ScarletCloneForm'] = {'copy': 3619, 'id': 17173, 'kits': {
+    'state': (16123, {KIT_TINT: SCARLET_CLONE_TINT, KIT_CHEST: FX_HUNGER_FOR_BLOOD, KIT_BASE: 0})}}
 
 AURA_ADD_FLAT_MODIFIER = 107
 SHRED_FLAG, MAUL_FLAG = 0x8000, 0x800
@@ -4513,18 +4518,18 @@ ICONS += [HARVEST_ICON, FEL_BARRAGE_ICON, SPELLBLADE_ICON, 'Spell_Shadow_Hauntin
 
 # ---- Batch 2's runes (94000 on: 30 ids a rune by its number, 94000 + (rune - 67) x 30): the aura, the 15 markers,
 # the spells (src/runes.cpp's striker runes). Their icons are the game's own until their art is painted.
-VENOM_ICON, NIGHT_ICON, TEMPEST_ICON = 'Ability_Rogue_Disembowel', 'Ability_Rogue_ShadowDance', 'Ability_Whirlwind'
+VENOM_ICON, NIGHT_ICON, TEMPEST_ICON = 'Ability_Rogue_Disembowel', 'Ability_Rogue_Rupture', 'Ability_Whirlwind'
 SPELLMOD_CHANCE_OF_SUCCESS = 18
 POISON_FLAGS = (0x2000 | 0x10000 | 0x10000000, 0, 0)    # Instant, Deadly and Wound Poison
 AMBUSH_FLAGS = (0x200, 0, 0)
 FAN_OF_KNIVES, DISTRACT, FAN_OF_KNIVES_FLAG = 51723, 1725, 0x40000     # Fan of Knives' family flag: its second word
 POISON_BOMB_ICON = 'INV_Misc_Bomb_08'
 PROC_DONE_RANGED_SPELL = 0x100
-# The abilities the Venomweaver and the Nightmantle teach: the Rogue's spellbook tab, their own facing.
+# The abilities the Venomweaver teaches (and the Nightmantle's retired Shadow Ambush): the Rogue's spellbook tab, their
+# own facing.
 SPELL_CLASSES.update({94021: 'ROGUE', 94023: 'ROGUE', 94026: 'ROGUE', 94027: 'ROGUE', 94049: 'ROGUE'})
-# The Nightmantle's Shadow Ambush (Ambush's place): an action on an enemy in melee range, 40 Energy, on the global
-# cooldown; the script (spell_titan_rune_shadow_ambush) takes 3 Shades out of stealth and casts the Hero's own Ambush
-# (its damage, talents and combo points).
+# The Nightmantle's Shadow Ambush, retired with it (the Scarlet Craving took its place; the server takes it back from
+# whoever holds it): kept, unused, so its id stays the same spell.
 SHADOW_AMBUSH = action(94049, 'Shadow Ambush', 'Ability_Rogue_Ambush',
                        'Ambush your target from the shadows, in or out of stealth: your Ambush, for 3 Shades (none in '
                        'Stealth or Vanish). Each calls a Shadow Clone.', 0,
@@ -4538,9 +4543,10 @@ BATCH2_MODIFIERS = [
                           'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
                          ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Venom Cycle', 'Envenomed Blades')]),
-    (94031, NIGHT_ICON, [('Deep Shadows', 'Quick Shades', 'Gathering Shades', 'Shade Surge', 'Unseen Blade'),
-                         ('Twin Shadows', 'Lasting Clones', 'Mirror Edge', 'Umbral Sweep', 'Shadow Chorus'),
-                         ("Shadow's Fuel", "Night's Edge", 'Fading Strike', "Clone's Gift", "Executioner's Shade")]),
+    (94031, NIGHT_ICON, [('Deep Craving', 'Hungering Strikes', 'Open Veins', 'Serrated Edge', 'Unseen Blade'),
+                         ('Twin Cravings', 'Lasting Clones', 'Blood Mirror', 'Crimson Sweep', 'Sanguine Pact'),
+                         ('Deep Gash', 'Crimson Fuel', 'Bursting Veins', 'Lingering Craving',
+                          'Blood in the Water')]),
     (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Converging Gale', 'Storm Lash'),
                            ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Shredding Steel', 'Executing Steel'),
                            ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', 'Tailwind', 'Steel Squall')]),
@@ -4603,18 +4609,22 @@ BATCH2_SPELLS += [
      'tooltip': 'Your Rogue abilities apply every poison, fill Toxin and discharge it around the enemy.',
      'unset': {'Attributes': 0x10000}, 'procs': PROC_DONE_MELEE_SPELL | PROC_DONE_RANGED_SPELL,
      'effects': {1: aura(AURA_DUMMY, 1, 0)}, 'clear': [1, 2, 3]},
-    # The Nightmantle.
-    {**buff(94030, 'Rune of the Nightmantle', NIGHT_ICON,
-            'Backstab and Hemorrhage give Shades. Shadow Ambush replaces Ambush and can be used in combat for 3 '
-            'Shades. Every Ambush calls a Shadow Clone that repeats your attacks on its '
-            'target.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-     'procs': PROC_DONE_MELEE_AUTO_ATTACK},
-    buff(94046, 'Shade', 'Ability_Vanish', 'Shadow Ambush spends 3 Shades.', DURATION_30S,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+    # The Scarlet Craving (the Nightmantle once: its old mantle, 94047, kept unused).
+    buff(94030, 'Rune of the Scarlet Craving', NIGHT_ICON,
+         'Your combo point generators give Cravings, up to 5. Rupture spends them to call a Scarlet Clone for 3 sec '
+         'per Craving (3 at most): it repeats your abilities\' hits for 25%, and each clone standing makes your '
+         'bleeds 15% stronger.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    buff(94046, 'Craving', 'Ability_Rogue_HungerforBlood',
+         'Rupture spends every Craving to call a Scarlet Clone: 3 sec per Craving.', DURATION_30S,
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),
     family_mod(94047, 'Nightmantle', NIGHT_ICON, 'You fight as in Shadow Dance; Ambush costs 30 less Energy.',
                DURATION_6S, ROGUE_FAMILY, AMBUSH_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -30),
-    strike(94048, 'Shadow Clone', 'Ability_Rogue_Ambush', SHADOW),
+    strike(94048, 'Scarlet Clone', 'Ability_Rogue_Rupture', PHYSICAL),
     SHADOW_AMBUSH,
+    dot(94050, 'Serrated Edge', 'Spell_Shadow_LifeDrain', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
+    strike(94051, 'Serrated Edge', 'Spell_Shadow_LifeDrain', PHYSICAL),
+    strike(94052, 'Bursting Veins', 'Spell_DeathKnight_BloodBoil', PHYSICAL),
+    shown(94053, 'Scarlet Form', NIGHT_ICON, '', DURATION_INFINITE, key='ScarletCloneForm'),
     # The Tempest of Steel.
     buff(94060, 'Rune of the Tempest of Steel', TEMPEST_ICON,
          'Whirlwind pulls your Steel Cyclones to you and sets a new one spinning through the pack for 8 sec, cutting '
@@ -4637,7 +4647,7 @@ for _spell in BATCH2_SPELLS:
         _spell['set'] = {**_spell['set'], 'StackAmount': 12}
     if _id in (94020, 94027, 94047):                # lasting buffs, not one use
         _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
-    if _id in (94017, 94022, 94025, 94048, 94076, 94080):   # the rune's strikes never crit
+    if _id in (94017, 94022, 94025, 94048, 94051, 94076, 94080):   # the rune's strikes never crit
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
     if _id == 94035:                                # Unseen Blade: Backstab costs 15 more (75; from any side: server)
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': ROGUE_FAMILY}
@@ -4652,21 +4662,24 @@ for _spell in BATCH2_SPELLS:
     if _id not in SPELL_CLASSES:                    # the abilities taught keep their own facing
         _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 # Their looks, Blizzard's: Envenom's impact on the burst, Poison Cloud's green ground (the Venom Cloud's and Poison
-# Bomb's), the poisons' drip on the Toxin and on Venom Burst's and Poison Bomb's hits; Vanish's puff for the Shades,
-# Shadow Dance's wisps for the mantle, Ambush's strike for the clone; Cyclone's tornado on the Steel Cyclone,
+# Bomb's), the poisons' drip on the Toxin and on Venom Burst's and Poison Bomb's hits; Hunger for Blood's for the
+# Cravings, Shadow Dance's wisps for the old mantle, Ambush's strike for the clone, Rupture's blood on Serrated Edge,
+# Blood Boil's burst on Bursting Veins; Cyclone's tornado on the Steel Cyclone,
 # Whirlwind's swirl on its cuts, Sweeping Strikes' gleam on a whipped one, Rupture's blood, Flash Heal's light,
 # Clearcasting's glow.
 for _visual, _ids in ((8144, (94017,)), (10397, (94018, 94024)), (5100, (94016, 94022, 94025)),
                       (3077, (94019, 94081)),
-                      (2736, (94020,)), (255, (94046,)), (11827, (94047,)), (155, (94048,)), (8206, (94077,)),
-                      (223, (94076,)), (211, (94078,)), (250, (94079,)), (5119, (94080,))):
+                      (2736, (94020,)), (11821, (94046,)), (11827, (94047,)), (155, (94048,)), (8206, (94077,)),
+                      (223, (94076,)), (211, (94078,)), (250, (94079, 94050)), (5119, (94080, 94051)),
+                      (11117, (94052,))):
     for _spell in BATCH2_SPELLS:
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
 SPELLS += BATCH2_SPELLS
 ICONS += [VENOM_ICON, NIGHT_ICON, TEMPEST_ICON, 'Ability_Rogue_DualWeild', 'Ability_Poisons', 'Ability_Vanish',
           'Ability_Rogue_Ambush', 'Ability_Warrior_Cleave', 'Ability_Rogue_FanofKnives', POISON_BOMB_ICON,
-          'Ability_Rogue_DeadlyBrew', 'Ability_Rogue_HungerforBlood']
+          'Ability_Rogue_DeadlyBrew', 'Ability_Rogue_HungerforBlood', 'Ability_Rogue_Rupture',
+          'Spell_Shadow_LifeDrain']
 # ---- The second batch of new runes (67-83; runes.cpp's sections of theirs, each one's doc in the rework's plans):
 # 94000 + (rune id - 67) x 30, each the rune, its 15 markers (+ slot * 5 + choice) and then its spells. Here 94270 the
 # Exorcist, 94300 the Deathcaller, 94330 the Thornstorm.
@@ -4993,7 +5006,7 @@ ICONS += ['Ability_Hunter_Pet_Raptor', 'Ability_Druid_Disembowel', 'Ability_Drui
 # The second batch's rune paintings (icons/spells/Ability_Rune_*.png): each rune's own spell wears its painting.
 BATCH2_PAINTINGS = {
     94000: 'Ability_Rune_Venomweaver',
-    94030: 'Ability_Rune_Nightmantle',
+    94030: 'Ability_Rune_ScarletCraving',
     94060: 'Ability_Rune_TempestOfSteel',
     94090: 'Ability_Rune_WildfireTrapper',
     94120: 'Ability_Rune_FelTempest',
@@ -5638,7 +5651,7 @@ ICONS += [RADIANT_ICON]
 
 # ---- The Rune of the Veilblade (95510 on; runes.cpp's Veilblade section; .agents/plans/veilblade) ------------------
 # Its modifier markers (95511 + slot x 5 + choice), Secret Technique in Blade Flurry's place (its look and cooldown),
-# Shadow Stalker in Vanish's (Shadow Dance's look), the strikes on the enemies ahead and about (a share of a hit: never
+# Predator's Fury in Vanish's (Shadow Dance's look), the strikes on the enemies ahead and about (a share of a hit: never
 # a crit), its bleeds (Veiled Rupture, Crimson Opening, Crimson Crescendo: rune damage over time), Crimson Tempest in
 # Slice and Dice's place (a finisher on an enemy, Eviscerate's; its bleed's stacks the enemy's own, a tick every
 # 2 sec), Crimson Haste, the Veiled Mark, Veil of Blood and Final Performance. Its paintings: Syrei's (icons/spells).
@@ -5646,7 +5659,7 @@ VEIL_ICON = 'Ability_Rune_Veilblade'
 SECRET_TECHNIQUE_ICON = 'Ability_Rogue_SecretTechnique'
 SHADOW_STALKER_ICON = 'Ability_Rogue_ShadowStalker'
 CRIMSON_TEMPEST_ICON = 'Ability_Rogue_CrimsonTempest'
-VEIL_MODIFIERS = [('Crimson Opening', 'Sweeping Shadows', "Stalker's Opportunity", 'Quickened Veil', 'Throat Slit'),
+VEIL_MODIFIERS = [('Crimson Opening', 'Sweeping Shadows', "Predator's Opportunity", 'Quickened Veil', 'Throat Slit'),
                   ('Crimson Tempest', 'Crimson Crescendo', 'Fan of Blades', 'Relentless Tempo', 'Severance'),
                   ('Death from Every Direction', 'Lingering Shadows', 'Veiled Mark', 'Veil of Blood',
                    'Final Performance')]
@@ -5659,16 +5672,15 @@ SECRET_TECHNIQUE_TEXT = ('For 15 sec, your combo point generators give 5 combo p
                          'finishers also strike up to 5 more enemies within 10 yards in front of you for 50% of '
                          'their hit (Rupture bleeds them for 50%), your finishers cost 20% less Energy, and your '
                          'abilities need no position. Each combo point you spend takes 1 sec off its cooldown.')
-SHADOW_STALKER_TEXT = ('For 15 sec, you deal 15% more damage, and Ambush, Garrote and Premeditation can be used '
-                       'without Stealth, from any side (not Cheap Shot or Sap). It does not stealth you or drop '
-                       'threat. Each combo point you spend takes 1 sec off its cooldown.')
+SHADOW_STALKER_TEXT = ('For 15 sec, you deal 15% more damage, and your abilities need no position. It does not '
+                       'stealth you or drop threat. Each combo point you spend takes 1 sec off its cooldown.')
 SECRET_TECHNIQUE = buff(95526, 'Secret Technique', SECRET_TECHNIQUE_ICON, SECRET_TECHNIQUE_TEXT, VEIL_DURATION_15S,
                         {1: aura(AURA_DUMMY, 1, 0)})
 SECRET_TECHNIQUE['copy'] = BLADE_FLURRY_SPELL               # its look, its 2 min cooldown, the global cooldown
 SECRET_TECHNIQUE['set'] = {**SECRET_TECHNIQUE['set'], 'Attributes': 0x40010, 'RecoveryTime': 120000,
                            'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
                            'SpellVisual': 211, 'PowerType': POWER_ENERGY, 'ManaCost': 0}
-SHADOW_STALKER = buff(95527, 'Shadow Stalker', SHADOW_STALKER_ICON, SHADOW_STALKER_TEXT, VEIL_DURATION_15S,
+SHADOW_STALKER = buff(95527, 'Predator\'s Fury', SHADOW_STALKER_ICON, SHADOW_STALKER_TEXT, VEIL_DURATION_15S,
                       {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 15, ALL_SCHOOLS)})
 SHADOW_STALKER['copy'] = SHADOW_DANCE_SPELL                 # its look (the purple shadow about the Hero)
 SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'RecoveryTime': 90000,
@@ -5710,8 +5722,8 @@ CRIMSON_TEMPEST_BLEED['set'] = {**CRIMSON_TEMPEST_BLEED['set'], 'StackAmount': 1
 VEIL_SPELLS += [
     buff(95510, 'Rune of the Veilblade', VEIL_ICON,
          'Blade Flurry becomes Secret Technique: for 15 sec, generators give 5 combo points and finishers strike up '
-         'to 5 more enemies in front of you for 50%. Vanish becomes Shadow Stalker: for 15 sec, 15% more damage and '
-         'stealth abilities without Stealth. Each combo point you spend takes 1 sec off both.',
+         'to 5 more enemies in front of you for 50%. Vanish becomes Predator\'s Fury: for 15 sec, 15% more damage. '
+         'Each combo point you spend takes 1 sec off both.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     SECRET_TECHNIQUE,
     SHADOW_STALKER,

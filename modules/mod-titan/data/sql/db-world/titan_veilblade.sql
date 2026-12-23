@@ -1,8 +1,9 @@
 -- The Rune of the Veilblade (92; runes.cpp's Veilblade section): the rogue's generators and spenders (every rank)
--- run it through spell_titan_rune_veilblade; Crimson Tempest (Slice and Dice's place) and Shadow Stalker (Vanish's)
--- through their own; its bleeds tick as rune damage over time.
+-- run it through spell_titan_rune_veilblade (the Scarlet Craving's run there too); Crimson Tempest (Slice and Dice's
+-- place) and Predator's Fury (Vanish's; Shadow Stalker once) through their own; its bleeds tick as rune damage over
+-- time.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_veilblade',
-    'spell_titan_rune_crimson_tempest', 'spell_titan_rune_shadow_stalker');
+    'spell_titan_rune_crimson_tempest', 'spell_titan_rune_predators_fury', 'spell_titan_rune_shadow_stalker');
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot'
     AND `spell_id` IN (95530, 95532, 95534, 95537);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -41,7 +42,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-22570, 'spell_titan_rune_veilblade'),
 (52610, 'spell_titan_rune_veilblade'),
 (95536, 'spell_titan_rune_crimson_tempest'),
-(95527, 'spell_titan_rune_shadow_stalker'),
+(95527, 'spell_titan_rune_predators_fury'),
 (95530, 'spell_titan_rune_dot'),
 (95532, 'spell_titan_rune_dot'),
 (95534, 'spell_titan_rune_dot'),

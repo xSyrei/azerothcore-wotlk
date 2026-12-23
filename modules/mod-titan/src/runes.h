@@ -80,13 +80,11 @@ namespace LegendaryRunes
     // Hammer of Wrath at any health on the target: the Final Verdict's Hammer's Sentence (8 sec on the target of a
     // Verdict that spent 5 Zeal). Without a target: whether such a window is open on any enemy.
     bool FreesHammerOfWrath(Player* player, Unit* target);
-    // Backstab from any side: the Nightmantle's Unseen Blade (its client spell adds 15 to Backstab's cost), and
+    // Backstab from any side: the Scarlet Craving's Unseen Blade (its client spell adds 15 to Backstab's cost), and
     // FreesPosition.
     bool FreesBackstab(Player* player);
-    // Backstab, Ambush and Garrote from any side: the Veilblade's Secret Technique and Shadow Stalker.
+    // Backstab, Ambush and Garrote from any side: the Veilblade's Secret Technique and Predator's Fury.
     bool FreesPosition(Player* player);
-    // Ambush, Garrote and Premeditation out of Stealth: the Veilblade's Shadow Stalker.
-    bool FreesStealth(Player* player);
     // An original cast (not triggered), or a replacement's hit counting as its base.
     bool IsOriginal(Spell const* spell);
     // The ability (first rank) a spell stands for: a rune's replacement ability, and its own hit on one target, the

@@ -96,6 +96,9 @@ namespace
         return OnCreature(target, attacker) ? PLAYER_DAMAGE_POWER * TankPower(target, attacker) : 1.0f;
     }
 
+    // Emberforge's own spells begin here; below are the game's (the class abilities).
+    constexpr uint32 FIRST_EMBERFORGE_SPELL = 90000;
+
     // The last rune heal that landed on this thread (its spell, its amount after every bonus): a rune that shields
     // as a share of its heal reads it right after casting that heal (LandedHeal).
     thread_local uint32 lastHealSpell = 0, lastHealAmount = 0;
@@ -138,19 +141,30 @@ namespace
         Player* player = source ? source->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
         if (!player)
             return 1.0f;
-        float kit = 0.0f;
+        // A class ability one bound rune counts as its own (used only with it in its simulation: Eviscerate for the
+        // Nightmantle) may be another bound rune's amplified ability (Eviscerate for the Spectral Blade): it takes
+        // the larger of the two, as anything else does. Before, the first rune in the plan's order to own it won,
+        // and the Spectral Blade's Eviscerate fell to the Nightmantle's 34% beside it.
+        float kit = 0.0f, own = 0.0f;
         for (uint8 i = 0; i < std::size(RunePlan::RUNES); ++i)
         {
             RunePlan::Rune const& rune = RunePlan::RUNES[i];
             if (!player->HasAura(rune.Marker))
                 continue;
             if (spellId && PlanHas(PLAN_OWNED, spellId, i))
-                return rune.Scale;
+            {
+                if (spellId >= FIRST_EMBERFORGE_SPELL)      // a rune's own spell: its rune's scale alone
+                    return rune.Scale;
+                own = std::max(own, rune.Scale);
+                continue;
+            }
             bool role = rune.RuneRole == RunePlan::ROLE_DAMAGE ? output == Output::Damage
                 : rune.RuneRole == RunePlan::ROLE_HEAL && output != Output::Damage;
             if (role)
                 kit = std::max(kit, spellId && PlanHas(PLAN_AMPLIFIED, spellId, i) ? rune.Amplify : rune.KitBonus);
         }
+        if (own > 0.0f)
+            return std::max(own, kit);
         return kit > 0.0f ? kit : 1.0f;
     }
 

@@ -3101,22 +3101,21 @@ EmberforgeRunesCatalog = {
       keywords = "rogue combat subtlety assassination combo points secret technique shadow stalker blade flurry " ..
           "vanish cleave finisher generator crimson tempest bleed rupture ambush garrote backstab stealth veil " ..
           "shadow",
-      slots = { "Opening", "Technique", "Stalker" },
+      slots = { "Opening", "Technique", "Fury" },
       builtFrom = "Your combo point generators (5 points each during Secret Technique)",
       spentWith = "Your finishers (they cleave ahead during Secret Technique)",
-      resource = "Combo points: each one spent hastens Secret Technique and Shadow Stalker",
+      resource = "Combo points: each one spent hastens Secret Technique and Predator's Fury",
       core = "Blade Flurry becomes Secret Technique (2 min cooldown): for 15 sec, your combo point generators give " ..
           "5 combo points when they hit; your damaging finishers also strike up to 5 more enemies within 10 yards " ..
           "in front of you for 50% of their hit (these cannot critically strike again), and Rupture leaves them a " ..
           "Veiled Rupture of 50% of its bleed; your finishers cost 20% less Energy; and Backstab, Ambush and " ..
-          "Garrote work from any side. Vanish becomes Shadow Stalker (90 sec cooldown): for 15 sec you deal 15% " ..
-          "more damage, and Ambush, Garrote and Premeditation work without Stealth and from any side (not Cheap " ..
-          "Shot or Sap); it does not stealth you or drop threat. Each combo point you spend takes 1 sec off both " ..
-          "cooldowns. Generators: Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Gouge, Ambush, Garrote, " ..
+          "Garrote work from any side. Vanish becomes Predator's Fury (90 sec cooldown): for 15 sec you deal 15% " ..
+          "more damage, from any side; it does not stealth you or drop threat. Each combo point you spend takes " ..
+          "1 sec off both cooldowns. Generators: Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Gouge, Ambush, Garrote, " ..
           "Shiv and Mutilate; in Cat Form, Claw, Rake, Shred, Mangle, Ravage and Pounce. All three abilities " ..
           "work in Cat Form.",
-      loop = "Secret Technique on cooldown: a generator, then a 5-point finisher, again and again. Shadow Stalker " ..
-          "for Ambush and Garrote; every finisher brings both back sooner.",
+      loop = "Secret Technique on cooldown: a generator, then a 5-point finisher, again and again. Predator's " ..
+          "Fury with it for the burst; every finisher brings both back sooner.",
       mods = {
         { name = "Crimson Opening",
           text = "During Secret Technique, your generators make their target bleed for 40% of the damage they dealt " ..
@@ -3124,10 +3123,10 @@ EmberforgeRunesCatalog = {
         { name = "Sweeping Shadows",
           text = "During Secret Technique, your generators also strike up to 3 more enemies within 10 yards in " ..
               "front of you for 30% of their hit." },
-        { name = "Stalker's Opportunity",
-          text = "During Shadow Stalker, your generators cost 30% less Energy and deal 20% more damage." },
+        { name = "Predator's Opportunity",
+          text = "During Predator's Fury, your generators cost 30% less Energy and deal 20% more damage." },
         { name = "Quickened Veil",
-          text = "A generator's critical strike takes 2 more sec off Secret Technique and Shadow Stalker." },
+          text = "A generator's critical strike takes 2 more sec off Secret Technique and Predator's Fury." },
         { name = "Throat Slit",
           text = "Your generators deal 50% more damage to enemies below 35% health, and each one there takes 1 more " ..
               "sec off Secret Technique." },
@@ -3149,29 +3148,29 @@ EmberforgeRunesCatalog = {
           text = "A damaging finisher that kills its target gives you 5 combo points on the nearest enemy within 10 " ..
               "yards and takes 5 sec off Secret Technique." },
         { name = "Death from Every Direction",
-          text = "During Shadow Stalker, your generators also strike up to 3 more enemies within 8 yards of their " ..
+          text = "During Predator's Fury, your generators also strike up to 3 more enemies within 8 yards of their " ..
               "target for 50% of their hit." },
         { name = "Lingering Shadows",
-          text = "During Shadow Stalker, each finisher of 5 combo points makes it last 1 sec longer (8 sec more at " ..
+          text = "During Predator's Fury, each finisher of 5 combo points makes it last 1 sec longer (8 sec more at " ..
               "most)." },
         { name = "Veiled Mark",
-          text = "Shadow Stalker marks your target for 15 sec: it takes 20% more damage from you. If it dies, the " ..
+          text = "Predator's Fury marks your target for 15 sec: it takes 20% more damage from you. If it dies, the " ..
               "mark passes to your next hostile target for the time left." },
         { name = "Veil of Blood",
-          text = "During Shadow Stalker, your abilities that hit an enemy bleeding from you deal 20% more as Shadow " ..
-              "damage (once a sec)." },
+          text = "During Predator's Fury, your abilities that hit an enemy bleeding from you deal 20% more as " ..
+              "Shadow damage (once a sec)." },
         { name = "Final Performance",
-          text = "As Shadow Stalker ends, up to 6 enemies within 10 yards in front of you share 40% of the direct " ..
+          text = "As Predator's Fury ends, up to 6 enemies within 10 yards in front of you share 40% of the direct " ..
               "damage your finishers dealt their targets during it, as Shadow damage." },
       },
       builds = {
         { name = "The Bleeding Massacre", mods = { "Crimson Opening", "Crimson Tempest", "Veil of Blood" },
-          text = "Bleed the whole pack: Crimson Tempest stacks on everything ahead, and Shadow Stalker turns your " ..
+          text = "Bleed the whole pack: Crimson Tempest stacks on everything ahead, and Predator's Fury turns your " ..
               "bleeds into Shadow damage." },
         { name = "The Pack Executioner", mods = { "Sweeping Shadows", "Fan of Blades", "Death from Every Direction" },
           text = "Generators and finishers both carve through the pack, hardest when the two cooldowns line up." },
-        { name = "The Endless Assault", mods = { "Stalker's Opportunity", "Relentless Tempo", "Lingering Shadows" },
-          text = "Cheaper generators, Energy back from every finisher, and a Shadow Stalker that keeps going." },
+        { name = "The Endless Assault", mods = { "Predator's Opportunity", "Relentless Tempo", "Lingering Shadows" },
+          text = "Cheaper generators, Energy back from every finisher, and a Predator's Fury that keeps going." },
       },
     },
     { id = 63,
@@ -4352,67 +4351,63 @@ EmberforgeRunesCatalog = {
       },
     },
     { id = 68,
-      name = "Rune of the Nightmantle",
-      role = "Melee DPS (Rogue, Subtlety)",
+      name = "Rune of the Scarlet Craving",
+      role = "Melee DPS (Rogue)",
       roles = { "DAMAGER" },
-      icon = "Ability_Rune_Nightmantle",
-      keywords = "rogue subtlety shadow shade clone mirror ambush backstab hemorrhage stealth vanish surge chorus " ..
-          "gathering nightmantle",
-      slots = { "Shade", "Clone", "Mantle" },
-      builtFrom = "Backstab and Hemorrhage (Shades)",
-      spentWith = "Shadow Ambush (Shadow Clones)",
-      resource = "Shades, 1-5",
-      core = "Ambush becomes Shadow Ambush (40 Energy): your own Ambush, with its damage, talents and combo points, " ..
-          "usable in or out of stealth. In combat it also costs 3 Shades; in Stealth or Vanish it costs none. " ..
-          "Shades are stacks you hold, up to 5, for 30 sec (renewed when you gain more): Backstab gives 2 and " ..
-          "Hemorrhage 1. Each Ambush calls a Shadow Clone behind its target for 8 sec (up to 3 at once; a fourth " ..
-          "replaces the oldest). The first clone repeats the Ambush for 140% of its damage, then while they stand, " ..
-          "clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes on that enemy for 35% of " ..
-          "their damage, as Shadow damage. Each clone strike also hits every other enemy within 5 yards of the " ..
-          "target for 25% of it. An Ambush from Stealth or Vanish calls two clones.",
-      loop = "Backstab and Hemorrhage for Shades, Shadow Ambush at 3 to call a clone, Eviscerate with the combo " ..
-          "points.",
+      icon = "Ability_Rune_ScarletCraving",
+      keywords = "rogue scarlet craving clone mirror rupture bleed blood generator backstab mutilate hemorrhage " ..
+          "sinister strike crimson red nightmantle",
+      slots = { "Craving", "Clone", "Bleed" },
+      builtFrom = "Every combo point generator (Cravings)",
+      spentWith = "Rupture (Scarlet Clones)",
+      resource = "Cravings, 1-5",
+      core = "Every combo point generator that lands gives you a Craving: stacks you hold, up to 5, for 30 sec " ..
+          "(renewed when you gain more). Rupture spends them all (2 at least) to call a Scarlet Clone behind its " ..
+          "target for 3 sec per Craving: 15 sec at 5. Up to 3 clones stand at once; a fourth replaces the oldest. " ..
+          "Each clone repeats the hits of your abilities, generators and finishers (not auto attacks), for 25% of " ..
+          "their damage, stepping behind whichever enemy you strike. While they stand, every bleed you deal is " ..
+          "15% stronger per clone: 45% with 3.",
+      loop = "Generators for Cravings and combo points, Rupture at 5 to call a clone and keep your bleeds up, " ..
+          "Eviscerate or Envenom with the combo points in between.",
       mods = {
-        { name = "Deep Shadows",
-          text = "You hold up to 8 Shades instead of 5, and they last 60 sec instead of 30." },
-        { name = "Quick Shades",
-          text = "Backstab gives 3 Shades instead of 2." },
-        { name = "Gathering Shades",
-          text = "Hemorrhage gives 1 more Shade for each clone standing." },
-        { name = "Shade Surge",
-          text = "Every 3rd Backstab makes your next Shadow Ambush cost no Shades." },
+        { name = "Deep Craving",
+          text = "You hold up to 8 Cravings instead of 5, but clones stay 2 sec per Craving instead of 3." },
+        { name = "Hungering Strikes",
+          text = "Backstab and Mutilate give 2 Cravings instead of 1." },
+        { name = "Open Veins",
+          text = "A generator on an enemy bleeding from you gives 1 more Craving." },
+        { name = "Serrated Edge",
+          text = "Your generators make their enemy bleed for 30% of their damage over 6 sec." },
         { name = "Unseen Blade",
           text = "Backstab no longer needs you behind your target, but costs 75 Energy instead of 60." },
-        { name = "Twin Shadows",
-          text = "Each Ambush calls two clones instead of one, but each stays 6 sec instead of 8." },
+        { name = "Twin Cravings",
+          text = "Rupture with 5 or more Cravings calls two clones, each staying two thirds as long." },
         { name = "Lasting Clones",
-          text = "Clones stay 11 sec instead of 8." },
-        { name = "Mirror Edge",
-          text = "Clones repeat your auto attacks, Backstabs, Hemorrhages and Shadow Ambushes for 55% of their " ..
-              "damage instead of 35%." },
-        { name = "Umbral Sweep",
-          text = "Each clone strike hits the other enemies for 35% instead of 25%." },
-        { name = "Shadow Chorus",
-          text = "A Shadow Ambush made while 2 or more clones stand calls two clones." },
-        { name = "Shadow's Fuel",
-          text = "Each clone called gives you 7 Energy." },
-        { name = "Night's Edge",
-          text = "Ambush deals 40% more, and so does its clone's repeat." },
-        { name = "Fading Strike",
-          text = "Each clone that fades takes 30 sec off Vanish's cooldown." },
-        { name = "Clone's Gift",
-          text = "Each clone that fades gives you 1 Shade." },
-        { name = "Executioner's Shade",
-          text = "Clones repeat your Backstabs for 65% of their damage instead of 35% against an enemy below 35% " ..
-              "health." },
+          text = "Clones stay 4 sec longer." },
+        { name = "Blood Mirror",
+          text = "Clones repeat your hits for 35% of their damage instead of 25%." },
+        { name = "Crimson Sweep",
+          text = "Each clone strike also hits every other enemy within 5 yards of its target for 35% of it." },
+        { name = "Sanguine Pact",
+          text = "Each clone makes your bleeds 20% stronger instead of 15%: 60% with 3." },
+        { name = "Deep Gash",
+          text = "Your Rupture deals 30% more." },
+        { name = "Crimson Fuel",
+          text = "Each tick of your Rupture gives you 3 Energy." },
+        { name = "Bursting Veins",
+          text = "Each clone that fades bursts its enemy for 100% of your attack power as Physical damage." },
+        { name = "Lingering Craving",
+          text = "Each clone that fades gives you 2 Cravings." },
+        { name = "Blood in the Water",
+          text = "Your bleeds deal 30% more to enemies below 35% health." },
       },
       builds = {
-        { name = "The Mirror Hall", mods = { "Quick Shades", "Lasting Clones", "Clone's Gift" },
-          text = "Gather Shades fast and keep clones up longer, so the next Shadow Ambush comes before they fade." },
-        { name = "The Umbral Host", mods = { "Unseen Blade", "Umbral Sweep", "Clone's Gift" },
-          text = "Backstab from any side while every clone strike hits every enemy around its target." },
-        { name = "The Night Chorus", mods = { "Deep Shadows", "Shadow Chorus", "Night's Edge" },
-          text = "Save up to 8 Shades for stronger Ambushes, each calling two clones once two already stand." },
+        { name = "The Blood Moon", mods = { "Open Veins", "Sanguine Pact", "Deep Gash" },
+          text = "Keep Rupture up, call clones quickly and let three of them make every bleed 60% stronger." },
+        { name = "The Scarlet Host", mods = { "Hungering Strikes", "Crimson Sweep", "Lingering Craving" },
+          text = "Gather Cravings fast and keep three clones up, each cutting the whole pack around its target." },
+        { name = "The Butcher", mods = { "Serrated Edge", "Blood Mirror", "Blood in the Water" },
+          text = "Every generator bleeds and every clone hits harder, and your bleeds finish wounded enemies." },
       },
     },
     { id = 69,

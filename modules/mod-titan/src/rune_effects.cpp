@@ -455,23 +455,23 @@ public:
                     res = SPELL_FAILED_TARGET_AURASTATE;
                 break;
             case SPELL_AMBUSH:
-                // Ambush itself: the Nightmantle's Shadow Ambush stands for it, out of stealth by design
+                // Ambush itself: out of Stealth only with the Shadow Dance rune
                 if (spellInfo->GetFirstRankSpell()->Id == SPELL_AMBUSH && !caster->HasStealthAura()
-                    && !has(RUNE_SHADOW_DANCE) && !LegendaryRunes::FreesStealth(hero))
+                    && !has(RUNE_SHADOW_DANCE))
                     res = SPELL_FAILED_ONLY_STEALTHED;
                 else if (spellInfo->GetFirstRankSpell()->Id == SPELL_AMBUSH && target
                     && target->HasInArc(float(M_PI), caster) && !LegendaryRunes::FreesPosition(hero))
                     res = SPELL_FAILED_NOT_BEHIND;
                 break;
-            // Garrote and Premeditation: in Stealth, Garrote from behind, unless the Veilblade frees them.
+            // Garrote and Premeditation: in Stealth; Garrote from behind, unless the Veilblade frees its side.
             case SPELL_GARROTE:
-                if (!caster->HasStealthAura() && !LegendaryRunes::FreesStealth(hero))
+                if (!caster->HasStealthAura())
                     res = SPELL_FAILED_ONLY_STEALTHED;
                 else if (target && target->HasInArc(float(M_PI), caster) && !LegendaryRunes::FreesPosition(hero))
                     res = SPELL_FAILED_NOT_BEHIND;
                 break;
             case SPELL_PREMEDITATION:
-                if (!caster->HasStealthAura() && !LegendaryRunes::FreesStealth(hero))
+                if (!caster->HasStealthAura())
                     res = SPELL_FAILED_ONLY_STEALTHED;
                 break;
             case SPELL_BACKSTAB:
