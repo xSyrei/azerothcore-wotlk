@@ -1187,6 +1187,7 @@ SPELLS += [
     missile(91223, 'Crown Volley', CROWN_ICON, FROST, VISUAL_ICE_LANCE, 30.0),
     {**ground(91224, 'Frozen Field', 'Spell_Frost_FrostShock', None, DURATION_6S), 'visual': None},
     strike(91225, 'Frozen Field', 'Spell_Frost_FrostShock', FROST),
+    # 91226 (Permafrost's slow): retired with its option (2026-12-24), kept defined.
     harmful(91226, 'Permafrost', 'Spell_Frost_FrostShock', 'Movement speed reduced by 20%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -20, 0), FROST),
     quickening(91227, 'Cold Front', 'Spell_Frost_ColdHearted',
@@ -2038,6 +2039,8 @@ EXTENDED_MODIFIERS = [
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'),
                          ('Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen")]),
+    # The Splintered Crown's, three a slot since 2026-12-24 (runes.cpp's Layout): Shard Volley, Crystal Burst, Glacial
+    # Spear, Splintering Ice, Permafrost and Shatter retired (their markers never worn).
     (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
@@ -2241,14 +2244,15 @@ SPELLS += [
     strike(91788, 'Devouring Command', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT),
     # The Splintered Crown.
     harmful(91810, 'Frostbite', 'Spell_Frost_FrostArmor',
-            'Your Frostbolt and Ice Lance deal 10% more to this target for each stack.',
+            'Your Frostbolt and Ice Lance deal 3.5% more to this target for each stack.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
     harmful(91811, 'Frozen Field', 'Spell_Frost_FrostShock', 'Movement speed reduced by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
-    # Swift Formation: Frostbolt 0.1 sec faster a stack (a stack every 3 Splinters, 5 at most; a family 3 modifier).
-    buff(96100, 'Swift Formation', 'Spell_Frost_FrostBolt02', 'Frostbolt casts 0.1 sec faster for each application.',
-         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': FROSTBOLT_FLAG}},
+    # Swift Formation: Frostbolt 0.4 sec faster a stack (a stack every 3 Splinters, 5 at most; a family 3 modifier).
+    buff(96100, 'Swift Formation', 'Spell_Frost_FrostBolt02', 'Frostbolt casts 0.4 sec faster for each application.',
+         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -400, SPELLMOD_CASTING_TIME), 'Mask': FROSTBOLT_FLAG}},
          stacks=5),
+    # 96101 (Shatter's freeze): retired with its option (2026-12-24), kept defined.
     harmful(96101, 'Shatter', 'Spell_Frost_FrostNova', 'Frozen in place.', DURATION_2S, aura(AURA_MOD_ROOT, 0, 0),
             FROST),
     # The Duelist.

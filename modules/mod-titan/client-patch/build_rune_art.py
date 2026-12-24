@@ -1119,64 +1119,44 @@ BUILT = {
                 'the crown: an **Icicle** for each Splinter, **40%** of your power each, and each **shatters** onto '
                 'every enemy near its target. A full crown makes your next **Frostbolt instant**. The crown refills '
                 'itself out of combat.',
-        'slots': ['Formation', 'Winter', 'Arctic Force'],
-        'asks': ['What fills the crown', 'How your Icicles strike', 'What a full crown does'],
+        'slots': ['Spread', 'Focus', 'Rhythm'],
+        'asks': ['What reaches the pack', 'What lands on your target', 'How the crown runs'],
         'texts': [
-            'Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 Icicles at '
-            'its target, 10% of your power each.',
-            'Each Icicle a Frostbolt forms adds a Splinter when it strikes.',
-            'A critical Frostbolt forms 4 Icicles instead of 2.',
-            'A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it strikes '
-            "that enemy for 20% of the Frostbolt's damage and adds a Splinter.",
-            'Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15).',
-            "Frostbolt's Icicles deal 50% more: 30% of the Frostbolt's damage each.",
-            "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 yards "
-            'for 35% of its damage. With no other enemy that close, it deals 30% more instead.',
-            'Your Icicles and shatters slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy.',
-            'Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal 10% '
-            'more to that enemy for each stack (50% more at 5).',
-            'A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your Icicles and '
-            'shatters deal double damage to a frozen enemy, and 50% more to one below 35% health.',
-            "The crown's Icicles deal 50% more: 60% of your power each.",
-            "The crown's shatters deal 60% more: 19% of your power onto every enemy near the target.",
-            'Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take 15% of '
+            'A Frostbolt that hits also forms an Icicle over each of the 2 nearest other enemies within 8 yards: 1 '
+            "sec later it strikes that enemy for 30% of the Frostbolt's damage and adds a Splinter.",
+            "The crown's shatters deal 120% more: 22% of your power onto every enemy near the target.",
+            'Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take 21% of '
             'your power every second and are slowed by 50%.',
-            'After you loose a full crown, the next one starts with 5 Splinters.',
+            'Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal 3.5% '
+            'more to that enemy for each stack (17.5% more at 5).',
+            'The first Icicle each Frostbolt forms adds a Splinter when it strikes.',
+            "The crown's Icicles deal 45% more: 52% of your power each.",
+            'After you loose a full crown, the next one starts with 4 Splinters.',
             'Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters.',
+            'Frostbolt casts 0.4 sec faster for every 3 Splinters in your crown (2 sec faster at 15). Hold the crown '
+            'full and loose it late.',
         ],
         'abilities': [
-            'Ice Lance',
-            'Icicles',
             'Frostbolt',
-            'Frostbolt',
-            'Frostbolt',
-            'Frostbolt',
-            'Icicles',
-            'Icicles',
-            'Frostbite',
-            'Shatter',
-            'Crown',
             'Shatters',
             'Crown',
+            'Frostbite',
+            'Icicles',
             'Crown',
+            'Crown',
+            'Frostbolt',
             'Frostbolt',
         ],
         'icons': [
-            'M4 20 20 4M14 4h6v6',
-            'M6 18 18 6M4 12l4-4M12 20l4-4',
+            'M2 12h20M16 7l5 5-5 5',
             'M12 2v20M2 12h20M5 5l14 14M19 5 5 19',
             'M2 12h20M16 7l5 5-5 5',
-            'M4 18c4-10 12-10 16-12M16 4l4 2-2 4',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4',
             'M3 17c3-3 6-3 9 0s6 3 9 0M3 11c3-3 6-3 9 0s6 3 9 0',
-            'M4 20 20 4M14 4h6v6',
             'M6 18 18 6M4 12l4-4M12 20l4-4',
-            'M12 2v20M2 12h20M5 5l14 14M19 5 5 19',
-            'M2 12h20M16 7l5 5-5 5',
+            'M6 18 18 6M4 12l4-4M12 20l4-4',
             'M4 18c4-10 12-10 16-12M16 4l4 2-2 4',
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+            'M4 18c4-10 12-10 16-12M16 4l4 2-2 4',
         ],
     },
     36: {
