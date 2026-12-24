@@ -3423,30 +3423,31 @@ BUILT.update({
                 'near it for **13%** of your attack power as Fire damage, then moves to the next enemy, **20%** '
                 'stronger for each different enemy it has hit (up to 5).',
         'slots': ['Storm', 'Fury', 'Wake'],
-        'asks': ['What raises more storms', 'What makes storms stronger', 'What storms give back'],
+        'asks': ['What makes the storms surge', 'What keeps the storms burning', 'What the storms give back'],
         'texts': [
-            "Up to 5 storms can be up at a time instead of 3, and Blade Dance's storms last 10 sec instead of 6.",
+            'Eye Beam makes every storm already up strike at once, and each one gains 3 build-up. Its Greater Fel '
+            'Storm deals 30% more.',
+            'A Greater Fel Storm strikes and moves twice a second for its first 4 sec.',
+            'A storm at full strength (5 different enemies hit, or 5 strikes) deals 20% more.',
             "Eye Beam's Greater Fel Storm lasts 20 sec instead of 12.",
-            'Immolation Aura also spins up a Fel Storm where you stand.',
-            'Fel Rush leaves a Fel Storm where your dash ends.',
-            'Each time Fel Barrage fires, every storm strikes at once.',
-            'Storms deal 30% more.',
             'Storms strike every enemy within 8 yards instead of 5 (a Greater storm 10 instead of 7).',
-            'Chaos Strike on an enemy within 8 yards of a storm makes the nearest storm strike at once and last 1 sec '
-            'longer (up to twice its normal time).',
-            'Every enemy a storm hits burns for 40% of that strike over 6 sec.',
-            'Metamorphosis opens a Greater Fel Storm where you stand, and while Metamorphosis lasts, storms strike '
-            'and move twice a second.',
-            'Enemies a storm hits take 8% more damage from you for 3 sec.',
-            "Each storm that fades takes 6 sec off Eye Beam's cooldown.",
-            "Each time a storm strikes, it takes 0.3 sec off Blade Dance's cooldown.",
-            'A storm that fades bursts, dealing 3% of your attack power as Fire damage for each different enemy it '
-            'hit (up to 5) to every enemy within 8 yards.',
-            'A storm that has hit 5 different enemies deals 50% more.',
+            'Every enemy a storm hits burns for 50% of that strike over 6 sec.',
+            "Each storm that fades takes 4 sec off Eye Beam's cooldown.",
+            "Each time a storm strikes, it takes 0.45 sec off Blade Dance's cooldown.",
+            'Blade Dance within 8 yards of a storm makes the nearest storm strike at once and last 3 sec longer (up to '
+            'twice its normal time).',
         ],
-        'abilities': ['Five', 'Eye Beam', 'Immolation Aura', 'Fel Rush', 'Fel Barrage', 'Stronger', 'Wider',
-                      'Chaos Strike', 'Burn', 'Metamorphosis', 'Brand', 'Eye Beam', 'Blade Dance', 'Scar',
-                      'Five struck'],
+        'abilities': [
+            'Fel Barrage',
+            'Metamorphosis',
+            'Five struck',
+            'Eye Beam',
+            'Wider',
+            'Burn',
+            'Eye Beam',
+            'Blade Dance',
+            'Chaos Strike',
+        ],
         'icons': [],
     },
     72: {

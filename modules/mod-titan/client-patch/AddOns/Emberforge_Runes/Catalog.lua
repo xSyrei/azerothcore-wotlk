@@ -4657,54 +4657,40 @@ EmberforgeRunesCatalog = {
       core = "Blade Dance spins up a Fel Storm where you stand, lasting 6 sec. Eye Beam opens a Greater Fel Storm " ..
           "at its target, lasting 12 sec, that deals 50% more and reaches farther. Up to 3 storms can be up at a " ..
           "time; a new one makes the oldest fade. Every second, each storm strikes every enemy within 5 yards of it " ..
-          "(7 for a Greater storm) for 2.44% of your attack power as Fire damage, then moves to another enemy within " ..
-          "10 yards, picking enemies it has not hit yet first. A storm deals 20% more for each different enemy it " ..
-          "has hit or each time it has struck, whichever is more, up to 5 (100% more): even a lone enemy builds it.",
+          "(7 for a Greater storm) for 9.75% of your attack power as Fire damage, then moves to another enemy " ..
+          "within 10 yards, picking enemies it has not hit yet first. A storm deals 20% more for each different " ..
+          "enemy it has hit or each time it has struck, whichever is more, up to 5 (100% more): even a lone enemy " ..
+          "builds it.",
       loop = "Blade Dance and Eye Beam on cooldown to raise storms; Chaos Strike in between.",
       mods = {
-        { name = "Hurricane",
-          text = "Up to 5 storms can be up at a time instead of 3, and Blade Dance's storms last 10 sec instead of " ..
-              "6." },
-        { name = "Gaze of the Tempest",
-          text = "Eye Beam's Greater Fel Storm lasts 20 sec instead of 12." },
-        { name = "Twin Dance",
-          text = "Blade Dance also spins up a second Fel Storm at your target, lasting 4 sec." },
-        { name = "Storm Chaser",
-          text = "Storms move to enemies up to 20 yards away instead of 10, and a storm with no enemy to move to " ..
-              "follows you." },
         { name = "Eye of Chaos",
-          text = "Eye Beam makes every storm already up strike at once, and each one gains 1 build-up." },
-        { name = "Raging Winds",
-          text = "Storms deal 30% more." },
-        { name = "Wide Gale",
-          text = "Storms strike every enemy within 8 yards instead of 5 (a Greater storm 10 instead of 7)." },
-        { name = "Dancing Winds",
-          text = "Blade Dance within 8 yards of a storm makes the nearest storm strike at once and last 2 sec " ..
-              "longer (up to twice its normal time)." },
-        { name = "Searing Winds",
-          text = "Every enemy a storm hits burns for 40% of that strike over 6 sec." },
+          text = "Eye Beam makes every storm already up strike at once, and each one gains 3 build-up. Its Greater " ..
+              "Fel Storm deals 30% more." },
         { name = "Fel Surge",
           text = "A Greater Fel Storm strikes and moves twice a second for its first 4 sec." },
-        { name = "Fel Brand",
-          text = "Enemies a storm hits take 8% more damage from you for 3 sec." },
-        { name = "Eye in the Storm",
-          text = "Each storm that fades takes 6 sec off Eye Beam's cooldown." },
-        { name = "Dancing Tempest",
-          text = "Each time a storm strikes, it takes 0.3 sec off Blade Dance's cooldown." },
-        { name = "Fel Scar",
-          text = "A storm that fades bursts, dealing 3% of your attack power as Fire damage for each different " ..
-              "enemy it hit (up to 5) to every enemy within 8 yards." },
         { name = "Gathering Storm",
-          text = "A storm at full strength (5 different enemies hit, or 5 strikes) deals 50% more." },
+          text = "A storm at full strength (5 different enemies hit, or 5 strikes) deals 20% more." },
+        { name = "Gaze of the Tempest",
+          text = "Eye Beam's Greater Fel Storm lasts 20 sec instead of 12." },
+        { name = "Wide Gale",
+          text = "Storms strike every enemy within 8 yards instead of 5 (a Greater storm 10 instead of 7)." },
+        { name = "Searing Winds",
+          text = "Every enemy a storm hits burns for 50% of that strike over 6 sec." },
+        { name = "Eye in the Storm",
+          text = "Each storm that fades takes 4 sec off Eye Beam's cooldown." },
+        { name = "Dancing Tempest",
+          text = "Each time a storm strikes, it takes 0.45 sec off Blade Dance's cooldown." },
+        { name = "Dancing Winds",
+          text = "Blade Dance within 8 yards of a storm makes the nearest storm strike at once and last 3 sec " ..
+              "longer (up to twice its normal time)." },
       },
       builds = {
-        { name = "The Maelstrom", mods = { "Gaze of the Tempest", "Wide Gale", "Fel Scar" },
-          text = "One long Greater storm and wide reach, and every storm bursts on the pack when it fades." },
-        { name = "The Dancer", mods = { "Hurricane", "Raging Winds", "Dancing Tempest" },
-          text = "Up to five longer storms, and their strikes bring Blade Dance back sooner for more." },
-        { name = "The Brand", mods = { "Eye of Chaos", "Dancing Winds", "Fel Brand" },
-          text = "Eye Beam and Blade Dance make the storms strike more often, and everything they hit takes 8% " ..
-              "more from you." },
+        { name = "The Maelstrom", mods = { "Gathering Storm", "Gaze of the Tempest", "Dancing Winds" },
+          text = "One long Greater storm grown to full strength, kept going with every Blade Dance." },
+        { name = "The Dancer", mods = { "Fel Surge", "Wide Gale", "Dancing Tempest" },
+          text = "Wide storms that strike fast, and every strike brings Blade Dance back sooner for more." },
+        { name = "The Eye", mods = { "Eye of Chaos", "Searing Winds", "Eye in the Storm" },
+          text = "Eye Beam sets every storm off and comes back sooner as they fade, leaving the pack burning." },
       },
     },
     { id = 72,

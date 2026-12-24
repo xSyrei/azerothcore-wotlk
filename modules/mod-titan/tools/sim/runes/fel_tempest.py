@@ -22,8 +22,7 @@ Rage and a 2 sec channel); with the rune it is cast on cooldown.
 Approximations: expected values. The pack: 5 enemies close together; a storm's first strike finds REACH_HITS of them
 (5 yards: 3, the greater's 7: 4, Wide Gale's 8 and 10: 5), and it has struck 2 more different enemies with each
 whirl after (all 5 by its third strike). One enemy: the storm stays on it (struck by every strike, one enemy: GROW
-once). Storm Chaser changes nothing here (the pack stands together). Dancing Winds: the Hero dances within 8 yards
-of the newest storm (it whirls about the pack they fight in). Twin Dance's storm counts toward the cap like the others.
+once). Dancing Winds: the Hero dances within 8 yards of the newest storm (it whirls about the pack they fight in).
 """
 
 import dataclasses
@@ -32,34 +31,31 @@ import data as D
 from profiles import MELEE as STRIKER
 
 RUNE, NAME, ROLE, PROFILE = 71, 'Fel Tempest', 'damage', 'striker'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Hurricane', 'Gaze of the Tempest', 'Twin Dance', 'Storm Chaser', 'Eye of Chaos'],
-    ['Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'],
-    ['Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm'],
+    ['Eye of Chaos', 'Fel Surge', 'Gathering Storm'],
+    ['Gaze of the Tempest', 'Wide Gale', 'Searing Winds'],
+    ['Eye in the Storm', 'Dancing Tempest', 'Dancing Winds'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
 STORM_SEC, GREATER_SEC, STORMS = 6.0, 12.0, 3
-STORM_AP, GREATER_MORE = 0.0244, 1.5           # 2026-12-22: 75% off 0.0975
+STORM_AP, GREATER_MORE = 0.0975, 1.5           # 2026-12-24: the rune-wide lift (back from 0.0244)
 GROW, GROW_MOST = 0.20, 5
 REACH_HITS = {5: 3, 7: 4, 8: 5, 10: 5}               # a storm's reach (yards): the pack's enemies it first finds
-# ---- slot 1: Storm --------------------------------------------------------------------------------------------
-HURRICANE_STORMS, HURRICANE_SEC = 5, 10.0
-GAZE_SEC = 20.0
-TWIN_SEC = 4.0                                     # TWIN_DANCE_MS
-EYE_OF_CHAOS_GROW = 1                              # EYE_OF_CHAOS_GROW
-# ---- slot 2: Fury ---------------------------------------------------------------------------------------------
-RAGING_MORE = 1.30
-WIDE_REACH, WIDE_GREATER_REACH = 8, 10
-SEARING_SHARE, SEARING_SEC = 0.40, 6.0
-DANCING_WINDS_SEC = 2.0                            # DANCING_WINDS_MS
+# ---- slot 1: burst --------------------------------------------------------------------------------------------
+EYE_OF_CHAOS_GROW = 3                              # EYE_OF_CHAOS_GROW
+EYE_OF_CHAOS_GREATER = 1.3                         # and the Greater storm 30% more
 SURGE_SEC, SURGE_EVERY = 4.0, 0.5                  # FEL_SURGE_MS, FEL_SURGE_EVERY_MS
-# ---- slot 3: Wake ---------------------------------------------------------------------------------------------
-BRAND_MORE, BRAND_SEC = 1.08, 3.0                  # enemies a storm struck: 6% more from the Hero for 3 sec
-EYE_CUT = 6.0                                      # a storm ending: 4 sec off Eye Beam
-DANCE_CUT = 0.3                                    # a storm strike: 0.3 sec off Blade Dance
-SCAR_AP = 0.03                                     # a storm fading: 4% of attack power an enemy it struck
-GATHERING_MORE = 1.5                               # a storm that has struck 5 different enemies
+GATHERING_MORE = 1.2                               # a storm grown full (5 different enemies, or 5 strikes)
+# ---- slot 2: sustained ----------------------------------------------------------------------------------------
+GAZE_SEC = 20.0
+WIDE_REACH, WIDE_GREATER_REACH = 8, 10
+SEARING_SHARE, SEARING_SEC = 0.50, 6.0
+# ---- slot 3: how it plays -------------------------------------------------------------------------------------
+EYE_CUT = 4.0                                      # a storm ending: 4 sec off Eye Beam
+DANCE_CUT = 0.45                                   # a storm strike: 0.45 sec off Blade Dance
+DANCING_WINDS_SEC = 3.0                            # DANCING_WINDS_MS
 
 SPEED = 2.6
 _BARE = [(v - STRIKER.attack_power / 14.0 * STRIKER.weapon[2]) * SPEED / STRIKER.weapon[2]
@@ -92,22 +88,15 @@ def simulate(sim, picks):
     st = sim.state
     n = sim.target.count
     ap = p.attack_power
-    st.update(meta_until=-1.0, storms=[], gen=0, brand_until=-1.0, brand_hits=0)
+    st.update(meta_until=-1.0, storms=[], gen=0)
     sim.resource('rage', 0, 100, 0)
-    most = HURRICANE_STORMS if has('Hurricane') else STORMS
+    most = STORMS
 
     def mult():
         return META_MORE if st['meta_until'] > sim.t + 1e-9 else 1.0
 
-    def branded(targets):
-        """Fel Brand: the share of `targets` a storm struck lately take 6% more from the Hero."""
-        if not has('Fel Brand') or sim.t >= st['brand_until']:
-            return 1.0
-        return 1.0 + (BRAND_MORE - 1.0) * min(1.0, st['brand_hits'] / max(1, targets))
-
     def hit(source, amount, school, kind, targets=1, rune_hit=False, landed=None):
-        return sim.hit(source, amount * mult() * branded(targets), school, kind, targets=targets, rune=rune_hit,
-                       landed=landed)
+        return sim.hit(source, amount * mult(), school, kind, targets=targets, rune=rune_hit, landed=landed)
 
     # ---- autos and their Rage --------------------------------------------------------------------------------
     conversion = 0.0091107836 * p.level * p.level + 3.225598133 * p.level + 4.2652911
@@ -136,8 +125,7 @@ def simulate(sim, picks):
         if not rune:
             return
         if seconds is None:
-            seconds = (GAZE_SEC if has('Gaze of the Tempest') else GREATER_SEC) if greater \
-                else (HURRICANE_SEC if has('Hurricane') else STORM_SEC)
+            seconds = (GAZE_SEC if has('Gaze of the Tempest') else GREATER_SEC) if greater else STORM_SEC
         st['gen'] += 1
         storm = {'id': st['gen'], 'until': sim.t + seconds, 'longest': sim.t + 2 * seconds, 'greater': greater,
                  'strikes': 0, 'struck': 0, 'grown': 0,
@@ -169,9 +157,7 @@ def simulate(sim, picks):
         grown = 1.0 + GROW * min(GROW_MOST, size)
         amount = ap * STORM_AP * grown * share
         if storm['greater']:
-            amount *= GREATER_MORE
-        if has('Raging Winds'):
-            amount *= RAGING_MORE
+            amount *= GREATER_MORE * (EYE_OF_CHAOS_GREATER if has('Eye of Chaos') else 1.0)
         if has('Gathering Storm') and size >= 5:
             amount *= GATHERING_MORE
         hit('Fel Storm', amount, 'fire', 'melee', targets=hits, rune_hit=True, landed=1.0)
@@ -180,18 +166,12 @@ def simulate(sim, picks):
             for i in range(1, int(SEARING_SEC) + 1):
                 sim.at(float(i), lambda s, a=per, k=hits: s.hit('Searing Winds', a * mult(), 'fire', 'dot', targets=k,
                                                                  rune=True))
-        if has('Fel Brand'):
-            st['brand_until'] = sim.t + BRAND_SEC
-            st['brand_hits'] = hits
         if has('Dancing Tempest'):
             sim.reduce_cooldown('Blade Dance', DANCE_CUT)
 
     def fade(sim, storm):
         if has('Eye in the Storm'):
             sim.reduce_cooldown('Eye Beam', EYE_CUT)
-        if has('Fel Scar') and storm['struck']:
-            hit('Fel Scar', ap * SCAR_AP * storm['struck'], 'fire', 'melee', targets=storm['struck'] if n > 1 else 1,
-                rune_hit=True, landed=1.0)
 
     # ---- the kit ------------------------------------------------------------------------------------------------
     def demons_bite(sim):
@@ -211,8 +191,6 @@ def simulate(sim, picks):
             storm['until'] = min(storm['longest'], storm['until'] + DANCING_WINDS_SEC)    # twice its time at most
             strike(sim, storm)
         raise_storm(sim, False)
-        if has('Twin Dance'):
-            raise_storm(sim, False, TWIN_SEC)
 
     def immolation(sim):
         sim.gain('rage', IMMOLATION_RAGE)

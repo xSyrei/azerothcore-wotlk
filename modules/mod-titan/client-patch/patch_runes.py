@@ -4879,6 +4879,8 @@ WILD_MODIFIERS = [
     (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'),
                            ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'),
                            ('Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites')]),
+    # The Fel Tempest, three a slot (2026-12-24): Hurricane, Twin Dance, Storm Chaser, Raging Winds, Fel Brand and Fel
+    # Scar retired (their hidden markers kept, never reused).
     (94121, TEMPEST_ICON, [('Hurricane', 'Gaze of the Tempest', 'Twin Dance', 'Storm Chaser', 'Eye of Chaos'),
                            ('Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'),
                            ('Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm')]),
@@ -4915,6 +4917,7 @@ WILD_SPELLS += [
     shown(94137, 'Fel Storm', 'Spell_Nature_Cyclone', '', DURATION_INFINITE),
     dot(94138, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94139, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE),
+    # 94140-94141: Fel Brand's and Fel Scar's, retired with them (2026-12-24).
     harmful(94140, 'Fel Brand', 'Ability_DemonHunter_FieryBrand', 'Takes 8% more damage from the Demon Hunter.',
             DURATION_3S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), FIRE),
     melee_strike(94141, 'Fel Scar', 'Spell_Fire_FelFireNova', FIRE),
