@@ -932,15 +932,14 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (913562, 0, 7534, 0.8, 1, 0);
 
 -- Ghoul Frenzy (no pet target needed: spell_titan_rune_ghoul_frenzy puts it on the ghoul) and Army of the Dead (the
--- Festering Host's Army, at once: spell_titan_rune_extended_hit; Restless Legion's cooldown:
--- spell_titan_rune_restless_legion).
+-- Festering Host's Army, at once: spell_titan_rune_extended_hit; Restless Legion's cooldown script retired with it,
+-- 2026-12-24: its binding still deleted here).
 DELETE FROM `spell_script_names` WHERE `spell_id` = 63560 AND `ScriptName` = 'spell_titan_rune_ghoul_frenzy';
 DELETE FROM `spell_script_names` WHERE `spell_id` = 42650 AND `ScriptName` IN ('spell_titan_rune_extended_hit',
     'spell_titan_rune_restless_legion');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (63560, 'spell_titan_rune_ghoul_frenzy'),
-(42650, 'spell_titan_rune_extended_hit'),
-(42650, 'spell_titan_rune_restless_legion');
+(42650, 'spell_titan_rune_extended_hit');
 
 -- Their abilities' hits and casts: the Warrior's (the Tempo's Beats, the Condemned's Wounds and Sentence), the Death
 -- Knight's (the Husks), the Demon Hunter's (the glaive's Charges and recalls), the Paladin's (Zeal, the Verdict) and
@@ -1743,24 +1742,18 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94676, 0, 0, 0, 0, 'Flame Speaker - Dragon Tongue');
 
 -- The Rune of the Coiled Serpent (89): Kill Shot (every rank), Readiness, Viper Sting and Scorpid Sting
--- (spell_titan_rune_coiled_serpent); the rune's aura, its ticks that crit (Twin Fangs); Venom, Shed Skin as an enemy
--- with it falls.
+-- (spell_titan_rune_coiled_serpent). The rune's aura (its ticks that crit, Twin Fangs) and Venom (Shed Skin as an
+-- enemy with it falls) are bound no more: both options cut (2026-12-24); the deletes clear their old rows.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_coiled_serpent',
     'spell_titan_rune_coiled_aura', 'spell_titan_rune_coiled_venom');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-53351, 'spell_titan_rune_coiled_serpent'),
 (23989, 'spell_titan_rune_coiled_serpent'),
 (3034, 'spell_titan_rune_coiled_serpent'),
-(3043, 'spell_titan_rune_coiled_serpent'),
-(94870, 'spell_titan_rune_coiled_aura'),
-(94886, 'spell_titan_rune_coiled_venom');
+(3043, 'spell_titan_rune_coiled_serpent');
 
--- The rune's aura: the Hero's Serpent Sting ticks that crit (Hunter family, Serpent Sting's mask).
+-- The rune's aura procs no more (Twin Fangs, its Serpent Sting ticks that crit, cut).
 DELETE FROM `spell_proc` WHERE `SpellId` = 94870;
-INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
-    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
-    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(94870, 0, 9, 16384, 0, 0, 262144, 1, 2, 2, 0, 0, 0, 100, 0, 0);
 
 -- Its strikes carry the Hero's power already (runes.cpp): none of their own.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (94887, 94890);

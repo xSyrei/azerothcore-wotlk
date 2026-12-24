@@ -1216,15 +1216,15 @@ SPELLS += [
     buff(91251, 'Fire Blast', 'Spell_Fire_Fireball', 'Fire Blast charges ready.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
     buff(91252, 'Kindling', 'Spell_Fire_Burnout', 'Your next Pyroblast deals 10% more damage for each Kindling.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=13),
     {**shown(91253, 'Rise of the Phoenix', PHOENIX_ICON,
              'You are the phoenix: your Fire spells always strike critically, Kindling is full and never spent, '
              'Fire Blast recharges 4 times as fast and every Pyroblast calls the Phoenix.', DURATION_12S,
              key='PhoenixForm', effects={1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 100, FIRE)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_12S}},
-    harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 25% more damage from the Hero's Pyroblasts.",
+    harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 15% more damage from the Hero's Pyroblasts.",
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
-    strike(91258, 'Cinder Storm', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
+    strike(91258, 'Cinder Storm', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),   # retired with its option
     # Astral Horizon (its fourth rework; 91264, the Astral Field, retired).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
          'Arcane Blast gives an Astral Charge (5 at most), a finished Arcane Missiles 1; they fade after 20 sec. '
@@ -1456,8 +1456,8 @@ SPELLS += [
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
     dot(91302, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91303, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE),
-    druid_mod(91304, 'Swift Judgment', ELUNE_ICON, 'Your next Starfire casts 10% faster.', DURATION_5S,
-              STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 10)], charges=1),
+    druid_mod(91304, 'Swift Judgment', ELUNE_ICON, 'Your next Starfire casts 15% faster.', DURATION_5S,
+              STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 15)], charges=1),
     druid_mod(91305, 'Lunar Flock', ELUNE_ICON, 'Your next Starfire costs 20% less mana.', DURATION_5S,
               STARFIRE_FLAG, [(SPELLMOD_COST, 20)], charges=1),
     druid_mod(91306, 'Guiding Wings', ELUNE_ICON, 'Your next Starfire is instant.', DURATION_5S, STARFIRE_FLAG,
@@ -1466,7 +1466,7 @@ SPELLS += [
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
     harmful(91308, 'Twin Moons', 'Ability_Druid_TwilightsWrath',
-            'Your next Starfire on this target deals 15% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
+            'Your next Starfire on this target deals 10% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
          'Wrath leaves Sunlight. Starfire on Sunlight collides for 100% of your Arcane spell power, and 90% of that '
@@ -1481,8 +1481,9 @@ SPELLS += [
     strike(91324, 'Solar Flare', 'Ability_Druid_EclipseOrange', NATURE, VISUAL_SOLAR_ECLIPSE),
     dot(91325, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91326, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE),
-    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire casts 40% faster.', DURATION_5S,
-              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 40)], charges=1),
+    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire casts 50% faster.', DURATION_5S,
+              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 50)], charges=1),
+    # Lunar Dominance's (91328): retired with it (2026-12-24).
     druid_mod(91328, 'Lunar Dominance', CONVERGENCE_ICON,
               'Your next Starfire casts 50% faster and costs 20% less mana.', DURATION_5S, STARFIRE_FLAG,
               [(SPELLMOD_CASTING_TIME, 50), (SPELLMOD_COST, 20)], charges=1),
@@ -2012,13 +2013,19 @@ EXTENDED_MODIFIERS = [
                         ('Retaliation', 'Shaking Ground', 'Stored Force', 'Echoing Slam', 'Rending Impact'),
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
+    # Astral Convergence, three a slot (2026-12-24): Starfall Shards, Dawn Chorus, Shared Light, Lunar Dominance, Solar
+    # Scorch and Total Eclipse retired (their hidden markers kept, never reused).
     (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Starfall Shards',
                                 'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Dawn Chorus', 'Shared Light'),
                                ('Solar Return', 'Lunar Dominance', 'Eventide', 'Solar Scorch', 'Total Eclipse')]),
+    # Phoenix Wake, three a slot (2026-12-24): Searing Blast, Firestarter, Fuel the Fire, Heat Wave, Ashes to Ashes and
+    # Cinder Storm retired (their hidden markers kept, never reused).
     (91620, PHOENIX_ICON, [('Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'),
                            ('Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'),
                            ('Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm')]),
+    # Astral Horizon, three a slot (2026-12-24): Deep Charge, Overcharged Blast, Missile Charge, Steady Charge,
+    # Afterglow and Free Power retired (their hidden markers kept, never reused).
     (91645, HORIZON_ICON, [('Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'),
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
@@ -2035,9 +2042,13 @@ EXTENDED_MODIFIERS = [
                            ('Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'),
                            ('Final Benediction', 'Afterglow', 'Parting Grace', 'Starburst Farewell',
                             'Greater Farewell')]),
+    # The Spectral Blade, three a slot (2026-12-24): Shadow Cleave, Shadow Twin, Fatal Opening, Death Follows,
+    # Vanishing Act and Blood Price retired (their hidden markers kept, never reused).
     (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
                          ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
                          ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
+    # Elune's Guardian, three a slot (2026-12-24): Silver Wings, Elder Sentinel, Watchful Owl, Sun and Moon, Hunted by
+    # Moonlight and Elune's Chosen retired (their hidden markers kept, never reused).
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'),
                          ('Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen")]),
@@ -2136,6 +2147,8 @@ EXTENDED_MODIFIERS = [
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
                          ('Shattering Sentence', 'Icy Wound', 'Deep Winter', 'Relentless North', "Winter's Herald")]),
+    # Trueshot, three a slot (2026-12-24): Rapid Reload, Overflowing Aim, Arcane Arrow, Splintering Arrow, Deadeye and
+    # Steady Recovery retired (their hidden markers kept, never reused).
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
@@ -2173,11 +2186,12 @@ _volley['effects'] = {**_volley['effects'],
                       2: {**aura(AURA_ADD_FLAT_MODIFIER, 1, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
-    # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, now Starfall Shards').
+    # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, then Starfall Shards'; retired with it
+    # 2026-12-24).
     strike(91615, 'Starfall Shards', 'Spell_Nature_StarFall', ARCANE, VISUAL_STARFALL_STAR),
     # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
     strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
-    # Solar Scorch (the own-kit pass): its burn, and its tick.
+    # Solar Scorch (the own-kit pass): its burn, and its tick (retired with it, 2026-12-24).
     dot(96200, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE, DURATION_6S, 'Nature damage every second.'),
     strike(96201, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE),
     # Phoenix Wake: Blazing Talon's burn (v4).
@@ -2232,7 +2246,7 @@ SPELLS.append(PLACE_STAR)
 SPELLS += [
     # Astral Horizon (its fourth rework; 91660 and 91662-91666 retired).
     buff(91661, 'Astral Charge', HORIZON_ICON, 'Your next Arcane Barrage deals 25% more damage for each charge.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     # Its Arcane Power, taught to a Hero without the Mage's own (Arcane Power itself, as it is).
     {'id': 94947, 'copy': 12042, 'name': 'Arcane Power', 'icon': 'Spell_Nature_Lightning',
      'description': 'When activated, your spells deal 20% more damage while costing 20% more mana to cast. This '
@@ -2247,12 +2261,12 @@ SPELLS += [
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
     # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
     # its tick, retired by its own-kit rework).
-    heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
+    heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),   # retired with it
     family_mod(91742, 'Phantom Opening', BLADE_ICON, 'Your next combo point builder costs 10 less Energy.',
                DURATION_6S, ROGUE_FAMILY, BUILDER_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
     family_mod(91743, 'Lingering Edge', 'Ability_Rogue_Eviscerate',
-               'Your next Eviscerate deals 20% more damage, and so its phantom too.', DURATION_6S, ROGUE_FAMILY,
-               EVISCERATE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
+               'Your next Eviscerate deals 15% more damage, and so its phantom too.', DURATION_INFINITE, ROGUE_FAMILY,
+               EVISCERATE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 15),
     buff(91744, 'Cutthroat Tempo', 'Ability_Rogue_SliceDice',
          'Your next ability that gives a combo point gives 1 more.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Elune's Guardian.
@@ -2505,7 +2519,8 @@ SPELLS += [
             PHYSICAL),
     strike(93379, 'Trueshot', TRUESHOT_ICON, PHYSICAL),
     strike(93380, 'Charged Payload', 'Ability_TheBlackArrow', ARCANE),
-    # Splintering Arrow (93381, once Venom Arrow): a share of an arrow that already rolled its crit (never again).
+    # Splintering Arrow (93381, once Venom Arrow): a share of an arrow that already rolled its crit (never again);
+    # retired with its option (2026-12-24).
     {**(_splinter := strike(93381, 'Splintering Arrow', 'Ability_Hunter_Quickshot', PHYSICAL)),
      'set': {**_splinter['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}},
     # The shot itself (93382, once Concussive Pierce): Arcane Shot's copy, a ranged attack (the Hero's ranged crit,
@@ -2528,6 +2543,7 @@ SPELLS += [
     buff(95464, 'Loaded Arrows', 'Ability_Hunter_SniperShot',
          'Arrows loaded by Arcane Shot, Steady Shot and Aimed Shot. Trueshot looses them all.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
+    # Steady Recovery (93384) and Deadeye (93385): retired with their options (2026-12-24).
     {**family_mod(93384, 'Steady Recovery', 'Ability_Hunter_SteadyShot', 'Your next 2 Steady Shots cast 50% faster.',
                   DURATION_15S, HUNTER_FAMILY, (0, 0x1, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)},
     # Deadeye (93385, once Mending Aim's heal): the shot's crit chance, on the Hero for its cast only.
@@ -2577,15 +2593,15 @@ SPELLS.append({'id': 95463, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRU
 SPELL_CLASSES[95463] = 'HUNTER'
 # ---- The Rune of the Coiled Serpent (94870 on; runes.cpp's Coiled Serpent section) --------------------------------
 # Its modifier markers (94871 + slot x 5 + choice), the Venom it builds, the bite Chimera Shot sets loose, Paralytic
-# Fang's weakness, Festering Bite's burn (94889, once Scorpid Venom's stand-in sting) and Spitting Cobra's spit.
-# Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
+# Fang's weakness and Spitting Cobra's spit (94888, 94890: retired with them), Festering Bite's burn (94889, once
+# Scorpid Venom's stand-in sting). Three a slot (2026-12-24): Twin Fangs (its marker let Serpent Sting's ticks crit;
+# a plain marker now), Lingering Toxin, Venom Splash, Spitting Cobra, Paralytic Fang and Shed Skin retired (their
+# hidden markers kept, never reused); Potent Venom took Venom Surge's marker (94884).
 COILED_ICON = 'Ability_Rune_CoiledSerpent'
 COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Lingering Toxin', 'Venom Splash'),
                     ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Rearming Fang', 'Festering Bite'),
-                    ("Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Venom Surge', 'Black Venom')]
+                    ("Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Potent Venom', 'Black Venom')]
 VISUAL_VIPER_STING, VISUAL_CHIMERA_SERPENT = 3181, 11725
-AURA_ABILITY_PERIODIC_CRIT_, PROC_DONE_PERIODIC_ = 286, 0x40000
-SERPENT_STING_FLAG = (0x4000, 0, 0)
 COILED_SPELLS = [buff(94871 + slot * 5 + choice, name, COILED_ICON, '', DURATION_INFINITE,
                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
                  for slot, names in enumerate(COILED_MODIFIERS) for choice, name in enumerate(names)]
@@ -2595,8 +2611,7 @@ COILED_SPELLS += [
             'Arcane Shots and Steady Shots on a stung enemy, build Venom on it, up to 10. Each Venom makes your '
             'Nature damage to that enemy 2% stronger. Chimera Shot bites with the Venom for extra Nature damage and '
             'spends all but 2; below 20% health it bites 25% harder and spends none.',
-            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-     'procs': PROC_DONE_PERIODIC_},
+            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
     {**harmful(94886, 'Venom', 'Ability_Hunter_Quickshot',
                "Taking 2% more Nature damage from the Hunter for each Venom.", DURATION_INFINITE,
                aura(AURA_DUMMY, 1, 0), NATURE)},
@@ -2610,11 +2625,8 @@ COILED_SPELLS += [
 for _spell in COILED_SPELLS:
     if _spell['id'] == 94870:                       # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
-    if _spell['id'] == 94873:                       # Twin Fangs: Serpent Sting's ticks crit
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': HUNTER_FAMILY}
-        _spell['effects'] = {1: {**aura(AURA_ABILITY_PERIODIC_CRIT_, 1, 0), 'Mask': SERPENT_STING_FLAG}}
-    if _spell['id'] == 94886:                       # Venom: up to 12 (Deep Coil), Viper Sting's look
-        _spell['set'] = {**_spell['set'], 'StackAmount': 12, 'SpellVisual': VISUAL_VIPER_STING}
+    if _spell['id'] == 94886:                       # Venom: up to 15 (Deep Coil), Viper Sting's look
+        _spell['set'] = {**_spell['set'], 'StackAmount': 15, 'SpellVisual': VISUAL_VIPER_STING}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += COILED_SPELLS
 SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
@@ -3861,10 +3873,14 @@ TEMPO_ICON, HOST_ICON, GLAIVE_ICON = ('Ability_Rune_CrimsonTempo', 'Ability_Rune
 CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON = ('Ability_Rune_Condemned', 'Ability_Rune_FinalVerdict',
                                              'Ability_Rune_RisingDragon')
 STRIKER_MODIFIERS = [
+    # The Crimson Tempo, three a slot (2026-12-24): Fifth Beat, Sweeping Rhythm, Bloodied Crescendo, Battle Trance,
+    # Second Wind and Accelerando retired (their hidden markers kept, never reused).
     (93601, TEMPO_ICON, [('Quickened Tempo', 'Forgiving Rhythm', 'Fifth Beat', 'Rending Beat', 'Sweeping Rhythm'),
                          ('Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo",
                           'Rolling Thunder', 'Overpowering Crescendo'),
                          ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence')]),
+    # The Festering Host, three a slot (2026-12-24): Enduring Ghouls, Gluttonous Feast, Grave Feast, Frenzied Feast,
+    # Ebon Plague and Restless Legion retired (their hidden markers kept, never reused).
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
                         ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Restless Legion')]),
@@ -3928,20 +3944,23 @@ STRIKER_SPELLS += [
             DURATION_10S, aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, PHYSICAL), 5),
     look(93617, 'Lost Beat', TEMPO_ICON, 0),
     strike(93618, 'Crescendo Wave', TEMPO_ICON, PHYSICAL, VISUAL_SHOCKWAVE, modifiers=True),
+    # 93619-93622: Bloodied Crescendo's, Sweeping Rhythm's and Second Wind's, retired with them (2026-12-24).
     dot(93619, 'Bloodied Crescendo', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(93620, 'Bloodied Crescendo', 'Ability_Gouge', PHYSICAL),
     strike(93621, 'Sweeping Rhythm', 'Ability_Rogue_SliceDice', PHYSICAL),
     heal(93622, 'Second Wind', 'Ability_Warrior_SecondWind', 'The Crescendo mends you.'),
     look(93623, 'Crescendo', TEMPO_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
     buff(93624, "Executioner's Crescendo", 'Inv_Sword_48',
-         'Your next Execute can be used at any health, costs no Rage and deals 80% more.', DURATION_5S,
+         'Your next Execute can be used at any health, costs no Rage, deals 50% more and releases a Crescendo Wave '
+         'of 1 Beat.', DURATION_5S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Festering Host.
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
          'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
          'Festering Ghoul that attacks that enemy, up to 25. Death Coil and Blood Boil each consume up to 5 '
          'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). With 8 or more out, they '
-         'frenzy; a Death Coil that consumes 5 flies as a volley of 3.',
+         'frenzy; a Death Coil that consumes 5 flies as a volley of 3, each coil diseasing an enemy that has none of '
+         'your diseases.',
          DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Ghoul', HOST_ICON, SHADOW, modifiers=True),
@@ -3950,6 +3969,7 @@ STRIKER_SPELLS += [
     look(93649, 'Ghoul Consumed', HOST_ICON, 0, TARGET_UNIT_TARGET_ANY),
     dot(93650, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW, DURATION_10S, 'Shadow damage every second.'),
     strike(93651, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW),
+    # 93652: Ebon Plague's, retired with it (2026-12-24).
     harmful(93652, 'Ebon Plague', 'Spell_Shadow_UnholyStrength', 'Shadow damage taken from the Death Knight increased '
             'by 15%.', DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
     buff(93653, 'Festering Ghouls', HOST_ICON, 'A Festering Ghoul a stack. Death Coil and Blood Boil consume up to 5.',
@@ -3962,7 +3982,7 @@ STRIKER_SPELLS += [
     strike(93657, 'Gargoyle Strike', HOST_ICON, NATURE, modifiers=True),
     buff(93658, 'Frenzied Host', 'Spell_Shadow_UnholyFrenzy', 'Your Festering Ghouls attack 150% faster.',
          DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
-    heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),
+    heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),    # retired with it (2026-12-24)
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
          'Throw Glaive buries your glaive in its target; Chaos Strike and Blade Dance on that enemy add Charges. '
@@ -4396,6 +4416,8 @@ BATCH2_MODIFIERS = [
                                 'Searing Gaze'),
                                ('Lasting Overcharge', 'Chaos Gaze', 'Gaze Glaives', 'Overcharged Afterglow',
                                 'Burning Gaze')]),
+    # The Spellblade, three a slot (2026-12-24): Bound Rush, Rebind, Spellcleave, Elemental Rhythm, Warding Steel and
+    # Siphoning Edge retired (their hidden markers kept, never reused).
     (94421, SPELLBLADE_ICON, [('Critical Edge', 'Flurry', 'Bound Rush', 'Tempered Store', 'Lingering Charge'),
                               ('Steelcaster', 'Spell Echo', 'Rebind', 'Spellcleave', 'Spellweaver'),
                               ('Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel',
@@ -4473,9 +4495,9 @@ BATCH2_SPELLS += [
         (94515, 'Unleashed', ((NATURE, 'Spell_Nature_StormReach', 173), (SHADOW, 'Spell_Shadow_ShadowFury', 3057),
                               (HOLY, 'Spell_Holy_HolyNova', 7250))))
       for i, (school, icon, visual) in enumerate(schools)],
-    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 20%.', DURATION_6S,
-         {1: aura(AURA_MOD_MELEE_HASTE, 20, 0)}),
-    absorb(94446, 'Warding Steel', 'Spell_Arcane_ArcaneResilience', DURATION_10S),
+    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 50%.', DURATION_6S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 50, 0)}),
+    absorb(94446, 'Warding Steel', 'Spell_Arcane_ArcaneResilience', DURATION_10S),        # retired with it
     buff(94447, 'Spellsurge', 'Spell_Arcane_FocusedPower', 'Your Spellstrikes deal 4% more a stack.', DURATION_10S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
     dot(94448, 'Blade Burn', 'Spell_Fire_Immolation', FIRE, DURATION_4S, 'Fire damage every second.'),
@@ -4487,7 +4509,7 @@ BATCH2_SPELLS += [
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
     heal(94534, 'Shadow Mend', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),
     heal(94535, 'Holy Mend', 'Spell_Holy_FlashHeal', 'Heals the Spellblade.'),
-    heal(94536, 'Siphoning Edge', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),
+    heal(94536, 'Siphoning Edge', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),   # retired with it
     look(94537, 'Spell Sigil', 'Spell_Arcane_MindMastery', 268, TARGET_UNIT_TARGET_ANY),
     look(94538, 'Spellcatch', 'Spell_Frost_IceShock', 7962),
     look(94539, 'Unleashed', 'Spell_Arcane_ArcanePotency', 965),
@@ -4588,6 +4610,8 @@ BATCH2_MODIFIERS = [
                           'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
                          ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Venom Cycle', 'Envenomed Blades')]),
+    # The Scarlet Craving, three a slot (2026-12-24): Lacerate, Deep Gash, Open Veins, Crimson Fuel, Bursting Veins and
+    # Blood Frenzy retired (their hidden markers kept, never reused).
     (94031, NIGHT_ICON, [('Serrated Edge', 'Lacerate', 'Deep Gash', 'Open Veins', 'Crimson Fuel'),
                          ('Lingering Dosage', 'Quickened Dosage', 'Virulent Blood', 'Sanguine Toxin',
                           'Hemorrhagic Fever'),
@@ -4915,6 +4939,8 @@ WILD_MODIFIERS = [
     (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'),
                            ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'),
                            ('Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites')]),
+    # The Fel Tempest, three a slot (2026-12-24): Hurricane, Twin Dance, Storm Chaser, Raging Winds, Fel Brand and Fel
+    # Scar retired (their hidden markers kept, never reused).
     (94121, TEMPEST_ICON, [('Hurricane', 'Gaze of the Tempest', 'Twin Dance', 'Storm Chaser', 'Eye of Chaos'),
                            ('Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'),
                            ('Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm')]),
@@ -4954,6 +4980,7 @@ WILD_SPELLS += [
     shown(94137, 'Fel Storm', 'Spell_Nature_Cyclone', '', DURATION_INFINITE),
     dot(94138, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94139, 'Searing Winds', 'Spell_Fire_FelFireNova', FIRE),
+    # 94140-94141: Fel Brand's and Fel Scar's, retired with them (2026-12-24).
     harmful(94140, 'Fel Brand', 'Ability_DemonHunter_FieryBrand', 'Takes 8% more damage from the Demon Hunter.',
             DURATION_3S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), FIRE),
     melee_strike(94141, 'Fel Scar', 'Spell_Fire_FelFireNova', FIRE),
@@ -5106,6 +5133,8 @@ for _spell in SPELLS:
 # Its modifier markers (94611 + slot x 5 + choice), its three buttons (Glacial Storm in Blizzard's place, Glacial
 # Guardian in Summon Water Elemental's, Arctic Ascension in Deep Freeze's: free of their talents, the rune teaches
 # them), its strikes and auras. Its icons: the user's painting of the three (icons/spells, large/ for the cards).
+# Three a slot (2026-12-24): Widening Gyre, Biting Gale, Iron Grip, Bulwark of Winter (94640 with it), Endless
+# Winter and Absolute Zero retired (their hidden markers kept, never reused).
 ARCTIC_ICON = 'Ability_Rune_ArcticAscension'
 GLACIAL_STORM_ICON, GLACIAL_GUARDIAN_ICON = 'Ability_Mage_GlacialStorm', 'Ability_Mage_GlacialGuardian'
 ARCTIC_MODIFIERS = [('Raging Squall', 'Widening Gyre', 'Deep Frostbite', 'Twin Gale', 'Biting Gale'),
@@ -5161,7 +5190,7 @@ ARCTIC_SPELLS += [
     harmful(94639, 'Chilled', GLACIAL_GUARDIAN_ICON, 'Movement slowed by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
     buff(94640, 'Bulwark of Winter', GLACIAL_GUARDIAN_ICON, 'Damage taken reduced by 20%.', DURATION_20S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -20, ALL_SCHOOLS)}),
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -20, ALL_SCHOOLS)}),          # retired with Bulwark of Winter
 ]
 for _spell in ARCTIC_SPELLS:
     if _spell['id'] == 94610:                       # the rune's own aura: hidden, as every rune's
@@ -5828,7 +5857,8 @@ ICONS += [VEIL_ICON]
 # Deadly Poison's 9, Wound Poison's 7), cast in their poison's place during it: their rank's copy (its family flags,
 # so the poison talents keep to it), Physical, a bleed, in Rupture's red. Deadly Poison's doses bleed as its own did
 # (5 stacks, a tick every 3 sec); Instant and Wound Poison's hit (Wound Poison's healing cut no more) bleeds over 4
-# sec, a tick a second. Lacerate's bleed (Eviscerate's and Envenom's option) and its tick.
+# sec, a tick a second. Lacerate's bleed (Eviscerate's and Envenom's option) and its tick: retired with it
+# (2026-12-24).
 BLOODY_DOSAGE_ICON = 'Ability_Rogue_BloodyDosage'        # Syrei's painting (icons/spells)
 DURATION_4S = 35                                    # SpellDuration.dbc
 BLOODY_RED = 250                                    # Rupture's bleed

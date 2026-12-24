@@ -839,15 +839,14 @@ utility or a tradeoff) take one pick each, from three.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 70% of Eviscerate's damage as dealt (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 15% of it
-  (`PhantomSweep`); no Energy of its own (Phantom Rush is gone: Vitality gives more instead). Executioner (30% more), Thousand
-  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 20%), Shadow Twin (a 5-point
-  Eviscerate calls a second phantom at another enemy for 60%), Coup de Grace (50% more below 35%); Fatal Opening
-  (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
-  more over 4 sec, 90983, the swept too), Second Shadow (a strike again 3 sec on for 40%), Cutthroat Tempo (the next
-  builder a combo point more, 91744); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing
-  Act (30% speed, 3 sec, 90985), Marked for Murder (the 5-point mark 40% instead of 25%, 10 sec, 90986), Blood Price
-  (3% health an enemy hit, 12% at most, once every 6 sec, 91741), Lingering Edge (the next Eviscerate 20% more,
-  91743). It plays on combo points, Eviscerate and the phantom only.
+  (`PhantomSweep`); no Energy of its own (Phantom Rush is gone: Vitality gives more instead). Three a slot
+  (2026-12-24, its Catalog entry `Laid`). Burst: Executioner (25% more), Marked for Murder (the 5-point mark 50% instead
+  of 25%, 10 sec, 90986), Coup de Grace (50% more below 35%). Sustained: Second Shadow (a strike again 3 sec on for
+  40%), Lingering Edge (the next Eviscerate 15% more, no time limit, 91743), Thousand Cuts (3 cuts, 25% more in all,
+  each sweeping a third; with Executioner both count). How it plays: Cutthroat Tempo (the next builder a combo point
+  more, 91744), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 35% more over 4 sec, 90983,
+  the swept too). Shadow Cleave, Shadow Twin, Fatal Opening, Death Follows, Vanishing Act (90985) and Blood Price
+  (91741) are cut, their markers retired. It plays on combo points, Eviscerate and the phantom only.
 - **The Rune of the Wild Hunt** (rune 33; DPS with a pet; Kill Command, Bestial Wrath or Multi-Shot). Kill Command
   keeps its effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's
   target (else the Hero's) for 10 sec, and Multi-Shot one at each enemy it hits (`HuntMultiShot`); each bites every
@@ -927,6 +926,12 @@ utility or a tradeoff) take one pick each, from three.
     fast, every Pyroblast calling the Phoenix; what the Hero deals each enemy in it is kept (`PhoenixDealt`) and as
     it ends (`EndRise`) the Phoenix dives through the enemy hurt most for 60% of it (Phoenix Wake 91248), every other
     enemy struck for its own 60%. Phoenix Strike (91250) and Phoenix Flight (91254) are retired and taken back.
+    Three a slot (2026-12-24, its Catalog entry `Laid`): burst Twin Phoenix (a second bird for half, 0.25 sec later),
+    Phoenix Fury (the Wake 100%), Long Rise (15 sec); sustained Searing Talon 91256 (Pyroblasts 15% more on the
+    target, 8 sec), Blazing Talon 91635-91636 (the dive burns 50% more over 6 sec), Pyromaniac (a Pyroblast gives a
+    charge back); how it plays Ember Heart (13 Kindling), Lingering Heat (half kept), Reborn (a Pyroblast crit 6 sec
+    off Rise). Searing Blast, Firestarter, Fuel the Fire, Heat Wave, Ashes to Ashes and Cinder Storm (91258) are cut;
+    their markers stay retired.
   - **Flame Speaker** (85; Ranged; Flamestrike and Blast Wave, with Dragon's Breath; Fire AoE,
     `tools/sim/runes/flame_speaker.py`): a Flamestrike lays a Word of Flame where it lands
     (`spell_titan_rune_speaker_word`, `LayWord`; 94668's decals, 8 yards, 12 sec, 3 at once, the oldest goes), every
@@ -996,12 +1001,14 @@ utility or a tradeoff) take one pick each, from three.
       with the sting): the Hero's Nature damage 2% stronger there each. Chimera Shot bites (94887: 45% of ranged
       attack power and 15% a Venom as Nature), keeps 2 and renews the sting; below 20% health it bites 25% harder and
       spends none (Kill Shot is no longer the rune's); Steady Shot at 10 Venom takes 1 sec off Chimera Shot, and for
-      6 sec after a bite the sting's ticks build 50% faster. Options (94871-94885): Deep Coil, Lingering Venom, Twin
-      Fangs (crit ticks), Lingering Toxin (the Venom waits 8 sec after the sting), Venom Splash (Arcane Shot adds 1
-      to every stung enemy near); Gaping Fang, Spitting Cobra (94890), Paralytic Fang (94888), Rearming Fang (7 or
-      more: 4 sec off Chimera Shot, the next Steady Shot 3 Venom), Festering Bite (at 10 a burn of 40% over 6 sec,
-      94889); Serpent's Patience (at 10 the next Chimera Shot ready and 25% harder, once every 20 sec), Shed Skin,
-      Coiled Strike, Venom Surge (6 sec after a bite the shots add 2), Black Venom.
+      6 sec after a bite the sting's ticks build 50% faster. Options (94871-94885), three a slot (2026-12-24, its
+      Catalog entry `Laid`): burst Gaping Fang (20% a Venom), Serpent's Patience (at 10 the next Chimera Shot ready
+      and 60% harder, once every 15 sec), Festering Bite (at 10 a burn of 30% over 6 sec, 94889); sustained Coiled
+      Strike (a free bite at 20%), Black Venom (at 10 the sting's ticks three times as fast), Potent Venom (new, on
+      Venom Surge's marker 94884: 3% a Venom instead of 2%); how it plays Rearming Fang (7 or more: 3 sec off Chimera
+      Shot, the next Steady Shot 2 Venom), Deep Coil (15 at most; every "10 Venom" stays at 10), Lingering Venom.
+      Twin Fangs, Lingering Toxin, Venom Splash, Spitting Cobra (94890), Paralytic Fang (94888) and Shed Skin are
+      cut, their markers retired; the rune's aura procs no more and Venom has no script (titan_runes.sql).
     - **Raptor Pack** (90; Melee; Raptor Strike and Mongoose Bite; `raptor_pack.py`): Raptor Strike rakes every
       enemy within 5 yards in front for 50% (94929), each bleeding (Raptor Rend 94927/94928, 15% of attack power
       over 6 sec) and giving Ferocity (94926, 10 at most, 20 sec). Mongoose Bite spends it: a Raptor (913900, the
@@ -1069,13 +1076,13 @@ utility or a tradeoff) take one pick each, from three.
     Deadly Poison's bleeds as it poisons (the poison's doses already on the enemy join it), Instant and Wound Poison's
     hit bleeds over 4 sec (Wound's healing cut dropped). Envenom eats converted Deadly Poison as its own (the
     flags kept), and the copies add Venomweaver Toxin as their poisons (on spell_titan_rune_extended_hit,
-    `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Options: Serrated Edge (generators bleed 30% over 6 sec, 94050/94051), Lacerate (Eviscerate
-    and Envenom bleed 30% over 6 sec, 95586/95587), Deep Gash (Rupture 30% more), Open Veins (generators 5% more a
-    bleed), Crimson Fuel (3 Energy a Rupture tick); Lingering Dosage (15 sec), Quickened Dosage (40 sec cooldown),
-    Virulent Blood (poisons' bleeds 30% more), Sanguine Toxin (each counts 2), Hemorrhagic Fever (bleeds 20% more
-    during it); Sanguine Pact (20% a bleed), Blood in the Water (30% more below 35% health), Bursting Veins (Eviscerate
-    and Envenom 10% more a bleed), Red Harvest (Dosage ending: 50% of attack power a bleed, 94052), Blood Frenzy
-    (Rupture 10% more a bleed). Shadow Ambush (94049) retired: taken back where held, Ambush given back. Plan: own
+    `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Three a slot
+    (2026-12-24, its Catalog entry `Laid`): burst Hemorrhagic Fever (bleeds 20% more during it), Red Harvest (Dosage
+    ending: 80% of attack power a bleed, 94052), Blood in the Water (25% more below 35% health); sustained Serrated
+    Edge (generators bleed 20% over 6 sec, 94050/94051), Sanguine Pact (25% a bleed), Virulent Blood (poisons' bleeds
+    30% more); how it plays Quickened Dosage (40 sec cooldown), Lingering Dosage (15 sec), Sanguine Toxin (each counts
+    2). Lacerate (95586/95587), Deep Gash, Open Veins, Crimson Fuel, Bursting Veins and Blood Frenzy are cut, their
+    markers retired. Shadow Ambush (94049) retired: taken back where held, Ambush given back. Plan: own
     spells 0.5, Rupture and the Bloody poisons amplified. Picks cleared by `titan_runes_zz_extended_reset25.sql`, then
     `reset26`.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
@@ -1086,11 +1093,13 @@ utility or a tradeoff) take one pick each, from three.
     with one or more 50% of its hit to every other enemy within 8 yards (Astral Cleave 91263); at 5 a Starburst
     (`HorizonBarrageHit`, `Burst`: a Star 91261 following the target, 2 sec later 25% of the hit within 10 yards,
     91265, look 91269). In Arcane Power (taught as 94947 to a Hero without it, `TeachHorizon`) Barrage counts as
-    fully charged and spends nothing (`HorizonPower`). Options: Deep Charge (7), Quick Start, Overcharged Blast,
-    Missile Charge, Steady Charge; Wide Barrage, Focused Barrage, Bigger Starburst (40%), Ricochet (Star Bolt 91262),
-    Star Field (91266-91267, 6% of the hit a second); Endless Power, Afterglow, Empowered Cleave, Recharged Power,
-    Free Power. Place Star (91268) is retired: `TeachHorizon` takes it back and puts Arcane Barrage on its buttons;
-    91660, 91662-91665 and 91264 are retired. Picks reset by `titan_runes_zz_extended_reset18.sql`.
+    fully charged and spends nothing (`HorizonPower`). Options, three a slot (2026-12-24, its Catalog entry `Laid`):
+    burst Empowered Cleave (110% in Arcane Power), Endless Power, Bigger Starburst (40%); sustained Star Field
+    (91266-91267, 5% of the hit a second), Ricochet (Star Bolt 91262, 30%), Wide Barrage (80%, 10 yards); how it
+    plays Quick Start, Focused Barrage (35% a charge, the cleave 20% less: the boss pick), Recharged Power (6 sec).
+    Deep Charge, Overcharged Blast, Missile Charge, Steady Charge, Afterglow and Free Power are cut. Place Star
+    (91268) is retired: `TeachHorizon` takes it back and puts Arcane Barrage on its buttons; 91660, 91662-91665 and
+    91264 are retired. Picks reset by `titan_runes_zz_extended_reset18.sql`.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
@@ -1115,13 +1124,13 @@ utility or a tradeoff) take one pick each, from three.
     (91330-91338 retired; the old three stay first in each slot, so saved picks keep their meaning), new spells 91615
     (Starfall Shards' shard, once Flame Eclipse) and 91619 (Lunar Aftershock; 91616-91618, Frozen Eclipse, Insect
     Renewal's haste and Astral Ward, retired with the rework, Lunar Aftershock and Total Eclipse in their slots).
-    Eventide's fields overlap (`EventideField`, 4 at most); Total Eclipse counts flares (`ConvergenceFlares`). It no
-    longer reads Moonfire, Insect Swarm, Lightning Bolt, Flame Shock or Frostbolt: a collision with no other enemy
-    within 8 yards deals 30% more instead. Own-kit options: Starfall Shards (a collision crit fires 3 shards at 20%),
-    Dawn Chorus (Sunlight also on the nearest unmarked enemy, once every 6 sec), Shared Light (a dying enemy's mark
-    jumps), Solar Scorch (a flare scorches for 50% over 6 sec, 96200, its tick 96201); its set is The Wildfire (was
-    The Swarm). Astral Rupture: a flare deals the rupture's next tick at once and shortens it a tick. Steady Orbit
-    makes the next Wrath or Starfire 40% faster (91327).
+    Eventide's fields overlap (`EventideField`, 4 at most). It no longer reads Moonfire, Insect Swarm, Lightning Bolt,
+    Flame Shock or Frostbolt: a collision with no other enemy within 8 yards deals 30% more instead. Three a slot
+    (2026-12-24, its Catalog entry `Laid`): burst Perfect Alignment (30% more), Converging Skies, Lunar Aftershock;
+    sustained Eventide (10% a second), Astral Rupture (a flare deals the rupture's next tick at once and shortens it a
+    tick), Solar Return (100% more); how it plays Crossed Horizons, Long Twilight, Steady Orbit (the next Wrath or
+    Starfire 50% faster, 91327). Starfall Shards (91615), Dawn Chorus, Shared Light (its unit hook gone), Lunar
+    Dominance (91328), Solar Scorch (96200, 96201) and Total Eclipse are cut, their markers retired.
   - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670
     (Mind), 91620 (Phoenix), 91645 (Horizon), 91695 (Guiding), each + slot * 5 + choice (their first nine blocks
     retired), and their new spells after them (25 ids a rune). The rule: cores take the document's numbers where they
@@ -1134,14 +1143,8 @@ utility or a tradeoff) take one pick each, from three.
     Explosion, Arcane Barrage and Pyroblast through their rune scripts. "Castable while moving" is instant (Mind
     Flow 91685, the next Arcane Blast).
     - Arcane Mind (v3): see its entry above; its options no longer reach other classes' spells.
-    - Phoenix Wake (v4, its picks reset by `titan_runes_zz_extended_reset19.sql`): Searing Blast (4 charges), Ember
-      Heart (15 Kindling), Firestarter (twice the Kindling above 80% health), Lingering Heat (half kept), Fuel the
-      Fire (a Fire Blast crit 3 more); Twin Phoenix (a second bird for half, 0.25 sec later), Searing Talon 91256
-      (Pyroblasts 25% more on the target, 8 sec), Pyromaniac (a Pyroblast gives a charge back), Blazing Talon
-      91635-91636 (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling); Long Rise (18
-      sec), Phoenix Fury (Wake 75%), Reborn (a Pyroblast crit 10 sec off Rise), Ashes to Ashes (`RiseFallen`), Cinder
-      Storm 91258 (60% splash in the window). v3's Nest (91642-91643), Nest Call (91257), Scorched Path (91244-91245)
-      and Healing Ashes are retired.
+    - Phoenix Wake: three a slot since 2026-12-24, see its entry above. v3's Nest (91642-91643), Nest Call
+      (91257), Scorched Path (91244-91245) and Healing Ashes are retired.
     - Astral Horizon (v4, its picks reset by `titan_runes_zz_extended_reset18.sql`): see its entry above.
     - Guiding Light: Greater Heal's ward 91711; 91710 is Lingering Light's glow (once the Renew trail). Earthen Star,
       Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell and Renewed Farewell (other classes' spells) are gone.
@@ -1151,19 +1154,20 @@ utility or a tradeoff) take one pick each, from three.
     `db-characters/titan_runes_zz_extended_reset.sql` (Hollow's Congregation and Command slots; Elune's Moonlit
     Pursuit). The helpers they share with the later sections are declared before the Hollow section.
     - Spectral Blade: reaching 5 combo points marks the target (6 sec; Backstab no longer does, and
-      `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 40%); after the
+      `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 50%); after the
       phantom, Phantom Opening 91742 (the next combo point builder -10 Energy). 91735-91740 (Phantom Wound, Frost and
       Flame Phantom, Corrupted Blade) are retired; 91743 is Lingering Edge now. Patient Killer is Perfect Ambush.
     - Elune's Guardian (its rework): owls 50% of the Starfire (75% until 2026-12-22), every strike cleaving 12% to every
-      other within 6 yards (Silver Wings: 16%, the first strike; 30% and 35%, then 15% and 20%); the first strike lays
-      Moonlit Prey 91760, which a Starfire (no longer Wrath) spends for the return strike 91761, 30% of spell power
-      (`OwlReturn`); Moonfire and Hunter's Mark no longer count. Watchful Flight is Lunar Flock. Elder Sentinel (every
-      fourth Starfire a Sentinel striking 3 times at 45%; `SentinelAttack`, a generation number ends the last), Watchful
-      Owl (its target dead, it dives on the nearest, 20% harder), Gathering Flight (owls hold for 3 or 4 sec, then dive
-      20% harder), Talons of Night (40% more below 35%), Twin Moons (the return strike calls an owl at 50% and the next
-      Starfire 15% more, 91308), Hunted by Moonlight (the Prey takes 10% more from Starfire and owls), Elune's Chosen
-      (`OwlDive`: every second owl again 0.5 sec on). Frostfeather, Lunar Guidance, Command the Hunt, Twilight Hunt and
-      Hunter's Pursuit are gone (`OwlShot`, Exposed Prey 91764 and Moonfrost 91763 retired).
+      other within 6 yards (30%, then 15%); the first strike lays Moonlit Prey 91760, which a Starfire (no longer Wrath)
+      spends for the return strike 91761, 30% of spell power (`OwlReturn`); Moonfire and Hunter's Mark no longer
+      count. Watchful Flight is Lunar Flock. Three a slot (2026-12-24, its Catalog entry `Laid`): burst Moonpiercer,
+      Talons of Night (50% more below 35%), Gathering Flight (owls hold for 3 or 4 sec, then dive 35% harder; the hold
+      decides when they dive, Swift Judgment's and Patient Vigil's delays not added); sustained Twin Moons (the return
+      strike calls an owl at 20% and the next Starfire 10% more, 91308), Lunar Wound (80%), Lunar Flock (3 strikes at
+      50%); how it plays Swift Judgment (0.1 sec, the next Starfire 15% faster, 91304), Patient Vigil (3 sec, 30%
+      more), Guiding Wings (every fourth owl). Silver Wings, Elder Sentinel, Watchful Owl, Sun and Moon, Hunted by
+      Moonlight and Elune's Chosen are cut, their markers retired. Frostfeather, Lunar Guidance, Command the Hunt,
+      Twilight Hunt and Hunter's Pursuit are gone (`OwlShot`, Exposed Prey 91764 and Moonfrost 91763 retired).
     - Hollow Congregation (a redesign): 5% more an echo tick for each distinct damage over time of the Hero's on its
       target (5 at most); Shadow Word: Pain patch 91785-91786 at a barrage's end (`BarrageDone`), Corruption split on
       the first bolt (`HollowBolt`). Gathering, Lasting Echoes, Fervor, Shadow Mend and Swift Command are gone; Last
@@ -1230,12 +1234,13 @@ utility or a tradeoff) take one pick each, from three.
     Snap Shot: at the held Aim's strength), Aimed Shot spends it (`TrueshotDamage`) and loads an arrow of that
     strength (`TrueshotLoad`; a full quiver swaps out its weakest for a stronger one; shown as Loaded Arrows 95464),
     and Trueshot's script looses them all at its target 0.2 sec apart (93382 each,
-    `ReleaseTrueshot`, `LooseArrow`; Deadeye's crit 93385 worn for an arrow's cast). Trueshot leaves Exposed Target
-    (93378: the next Arcane Shot 20% more and an arrow more), and a 5-Aim Aimed Shot charges the next Trueshot with
-    30% of ranged attack power as Arcane (Charged Payload 93380). Overflowing Aim (Aim past the limit loads an arrow,
-    once every 2 sec), Marked Weakness (two Arcane Shots, 60%), Arcane Arrow (the charge 110%), Splintering Arrow (a
-    crit arrow splinters 30% to 2 more, 93381, once Venom Arrow); Arcane Infusion is gone. Picks cleared by
-    `titan_runes_zz_extended_reset21.sql`.
+    `ReleaseTrueshot`, `LooseArrow`). Trueshot leaves Exposed Target (93378: the next Arcane Shot 20% more and an
+    arrow more), and a 5-Aim Aimed Shot charges the next Trueshot with 30% of ranged attack power as Arcane (Charged
+    Payload 93380). Three a slot (2026-12-24, its Catalog entry `Laid`): burst Full Quiver (7 arrows), Perfect Shot
+    (arrows 25% more), Executioner (60% more below 35%); sustained Steady Hand (an Aim 22%), Follow-Up Shot, Marked
+    Weakness (two Arcane Shots, 75%); how it plays Snap Shot, Focused Aim (8 Aim), Quick Recovery. Rapid Reload,
+    Overflowing Aim, Arcane Arrow, Splintering Arrow (93381), Deadeye (93385) and Steady Recovery (93384) are cut,
+    their markers and spells retired.
   **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs in
     `.agents/plans/rune-rework/`, one per rune, with its simulator prototype; `tools/sim` models each). Every saved pick
     of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their spells 93600
@@ -1243,10 +1248,15 @@ utility or a tradeoff) take one pick each, from three.
     Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo Wave over the pack),
     **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise Festering Ghouls, 25 at
     most, creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 25: a new one replaces the oldest), that Death Coil and Blood
-    Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (90% with Frenzied Feast; 2026-12-17, its
+    Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (2026-12-17, its
     Ghouls' swings 16% to 12% AP, 10.8% on 2026-12-21) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their own (150%
     faster for 5 sec, once every 30 sec), and a Death Coil eating 5 is a full feast, a 3-coil disease volley
-    (`HostVolleyHit`). Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
+    (`HostVolleyHit`; since 2026-12-24 a coil diseases only an enemy with none of the Hero's diseases). Three a slot
+    (2026-12-24): burst Plague Volley (20%, a Ghoul a coil), Bursting Feast (20% AP), Endless Frenzy (12 sec, 8
+    Ghouls); sustained Plagueborn (its Ghouls 5 sec), Gnawing Ghouls (also 0.1 sec off the frenzy's wait a swing),
+    Swollen Ghouls (50%); how it plays Shambling Horde (3), Runic Feast, Corpse Echo (10%). Enduring Ghouls,
+    Gluttonous Feast, Grave Feast, Frenzied Feast, Ebon Plague and Restless Legion (its cooldown script with it) are
+    cut. Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
     `titan_runes_restless_legion` are gone; `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again
     2026-12-07, picks cleared by `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw
     Glaive anchors, Chaos Strike charges, Recall Glaive tears back through the line; since 2026-12-24 three options a
@@ -1283,10 +1293,9 @@ utility or a tradeoff) take one pick each, from three.
       of the Dragon. Cut: Blackout Combo, Crane Flow, Greater Dragon, Twin Dragons, Blackout Strike (93860), Dragon
       Combo (into Inner Peace), Ancient Dragon.
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
-      Thunder (a second Crescendo at 40%) and Accelerando (a Crescendo 1.5 sec off both strikes); the Festering
-      Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)
-      and Restless Legion (Army of the Dead's cooldown 4 min, 3 / 2 min with Night of the Dead rank 1 / 2, in Ghoul
-      Brute's place); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
+      Thunder (a second Crescendo at 50%; Accelerando cut with its three a slot, 2026-12-24); the Festering
+      Host's Plague Volley (the feast's coils 20% more, a Ghoul each; Grave Feast, 96307, and Restless Legion cut
+      2026-12-24); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
       Recall, Shattering Recall (a stun at 5 Charges), Whetted Edge (4% crit a Charge, 96308), Rebound Throw and Glaive
       Frenzy (3% attack speed a Charge, 96309), with a crit Chaos Strike adding 2 Charges and a full recall when the
       Anchored enemy dies (Eye Beam and Fel Rush out); the Condemned's Headsman's Due, Bloodsworn Oath and Wrathful

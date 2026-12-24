@@ -16,8 +16,7 @@ more); an Aimed Shot that spends 5 Aim charges the next volley within 8 sec (30%
 
 Approximations: hits are expected values. The volley's arrows land together (0.2 sec apart in game). Execute: an
 enemy's health falls evenly over the fight, so it is below 35% for the last 35% of it. The rotation looses Trueshot
-as soon as it is ready with an arrow loaded. Single target by design: in a pack the arrows still hit one enemy
-(Splintering Arrow's splinters reach 2 of the pack). Overflowing Aim: an arrow whenever Aim overflows (2 sec apart).
+as soon as it is ready with an arrow loaded. Single target by design: in a pack the arrows still hit one enemy.
 """
 
 import dataclasses
@@ -26,10 +25,11 @@ import data as D
 from profiles import MELEE as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 51, 'Trueshot', 'damage', 'dixecups'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'],
-    ['Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'],
-    ['Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery'],
+    ['Full Quiver', 'Perfect Shot', 'Executioner'],
+    ['Steady Hand', 'Follow-Up Shot', 'Marked Weakness'],
+    ['Snap Shot', 'Focused Aim', 'Quick Recovery'],
 ]
 
 _AP_PART = DIXECUPS.attack_power / 14.0
@@ -51,22 +51,16 @@ ARROW_WEAPON, ARROW_RAP, AIM_MORE = 0.5, 0.35, 0.15
 AIM_MOST, ARROWS_MOST, AIM_SECONDS, STEADY_COOLDOWN_CUT = 5, 5, 20.0, 1.0
 ARCANE_ARROWS, STEADY_CRIT_ARROWS, EXPOSED_ARROWS = 3, 2, 1     # no boost (Snap Shot: the held Aim's)
 PAYLOAD_RAP, CHARGING_AIM = 0.3, 5
-# Slot 1 (the shot).
-STEADY_HAND_MORE = 0.25
-FOCUSED_AIM_MOST = 8
-RAPID_RELOAD_CUT = 2.0
-OVERFLOW_SECONDS = 2.0
-# Slot 2 (the arrows).
-PERFECT_SHOT = 1.25
-MARKED_WEAKNESS, WEAKNESS_SHOTS = 1.6, 2
-ARCANE_ARROW_RAP = 1.1
-SPLINTER_SHARE, SPLINTER_TARGETS, ARROW_CRIT = 0.3, 2, 2.0     # a critical arrow, to 2 others
+# Burst.
 FULL_QUIVER_MOST = 7
-# Slot 3 (the volley).
-DEADEYE_STEP = 0.05                                 # crit chance an arrow's place in the volley
-EXECUTE_BELOW, EXECUTE_MORE = 0.35, 1.5
+PERFECT_SHOT = 1.25
+EXECUTE_BELOW, EXECUTE_MORE = 0.35, 1.6
+# Sustained.
+STEADY_HAND_MORE = 0.22
 FOLLOW_UP_MORE, FOLLOW_UP_SECONDS, FOLLOW_UP_AIM = 1.35, 6.0, 2
-STEADY_RECOVERY, RECOVERY_CUT, RECOVERY_SHOTS, RECOVERY_SECONDS = 0.5, 2.0, 2, 15.0
+MARKED_WEAKNESS, WEAKNESS_SHOTS = 1.75, 2
+# How it plays.
+FOCUSED_AIM_MOST = 8
 
 
 def simulate(sim, picks):
@@ -74,11 +68,12 @@ def simulate(sim, picks):
     p = sim.p
     rap = p.ranged_attack_power
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][j] for i, j in enumerate(picks)} if rune else set()
+    pick = (lambda slot, name: name in chosen)          # by name: the slot is the layout's
     st = sim.state
     st.update(sting_until=-1.0, rapid_until=-1.0, exposed_until=-1.0, follow_until=-1.0, follow_aim=False,
-              arcane_until=-1.0, recovery=0, recovery_until=-1.0, sting_gen=0, exposed=0, aim=0, aim_until=-1.0,
-              arrows=[], boost=1.0, overflow=-10.0, exposed_arrow=False)
+              arcane_until=-1.0, sting_gen=0, exposed=0, aim=0, aim_until=-1.0, arrows=[], boost=1.0,
+              exposed_arrow=False)
     weapon = (p.ranged[0] + p.ranged[1]) / 2.0
     aim_most = FOCUSED_AIM_MOST if pick(0, 'Focused Aim') else AIM_MOST
     arrows_most = FULL_QUIVER_MOST if pick(1, 'Full Quiver') else ARROWS_MOST
@@ -95,9 +90,6 @@ def simulate(sim, picks):
     def aim(sim, n=1):
         if not rune:
             return
-        if held(sim) + n > aim_most and pick(0, 'Overflowing Aim') and sim.t - st['overflow'] >= OVERFLOW_SECONDS:
-            st['overflow'] = sim.t
-            load(1.0)
         st['aim'] = min(aim_most, held(sim) + n)
         st['aim_until'] = sim.t + AIM_SECONDS
 
@@ -166,11 +158,7 @@ def simulate(sim, picks):
                 st['crit_owed'] -= 1.0
                 quick_arrows(sim, STEADY_CRIT_ARROWS)
             aim(sim)
-            cut = RAPID_RELOAD_CUT if pick(0, 'Rapid Reload') else STEADY_COOLDOWN_CUT
-            if st.get('boosted'):
-                cut = max(cut, RECOVERY_CUT)
-                st['boosted'] = 0
-            sim.reduce_cooldown('Aimed Shot', cut)
+            sim.reduce_cooldown('Aimed Shot', STEADY_COOLDOWN_CUT)
 
     def aimed(sim):
         boost = 1.0
@@ -192,23 +180,16 @@ def simulate(sim, picks):
                 amount *= PERFECT_SHOT
             if pick(2, 'Executioner') and sim.t >= sim.duration * (1.0 - EXECUTE_BELOW):
                 amount *= EXECUTE_MORE
-            crit = p.melee_crit + (DEADEYE_STEP * i if pick(2, 'Deadeye') else 0.0)
-            sim.hit('Trueshot', amount, 'physical', 'ranged', rune=True, crit=min(1.0, crit))
-            if pick(1, 'Splintering Arrow') and sim.target.count > 1:
-                sim.hit('Splintering Arrow', amount * ARROW_CRIT * SPLINTER_SHARE * min(1.0, crit), 'physical',
-                        'dot', targets=min(sim.target.count - 1, SPLINTER_TARGETS), rune=True)
+            sim.hit('Trueshot', amount, 'physical', 'ranged', rune=True, crit=min(1.0, p.melee_crit))
         st['exposed_until'] = sim.t + EXPOSED_SECONDS
         st['exposed'] = WEAKNESS_SHOTS if pick(1, 'Marked Weakness') else 1
         if st['arcane_until'] > sim.t:
-            payload = rap * (ARCANE_ARROW_RAP if pick(1, 'Arcane Arrow') else PAYLOAD_RAP)
-            sim.hit('Charged Payload', payload, 'arcane', 'spell', rune=True)
+            sim.hit('Charged Payload', rap * PAYLOAD_RAP, 'arcane', 'spell', rune=True)
         st['arcane_until'] = -1.0
         if pick(2, 'Quick Recovery'):
             sim.cooldowns['Aimed Shot'] = sim.t
         if pick(2, 'Follow-Up Shot'):
             st['follow_until'] = sim.t + FOLLOW_UP_SECONDS
-        if pick(2, 'Steady Recovery'):
-            st['recovery'], st['recovery_until'] = RECOVERY_SHOTS, sim.t + RECOVERY_SECONDS
 
     def rotation(sim):
         t = sim.t
@@ -229,11 +210,6 @@ def simulate(sim, picks):
             return lambda: sim.use('Arcane Shot', arcane, cooldown=D.cooldown(ARCANE))
         if sim.ready('Multi-Shot') and sim.target.count > 1:
             return lambda: sim.use('Multi-Shot', multi, cooldown=D.cooldown(MULTI))
-        cast = D.cast_time(STEADY)
-        if st['recovery'] > 0 and st['recovery_until'] > t:
-            st['recovery'] -= 1
-            cast *= STEADY_RECOVERY
-            st['boosted'] = 1
-        return lambda: sim.use('Steady Shot', steady, cast=cast, hasted_cast=False)
+        return lambda: sim.use('Steady Shot', steady, cast=D.cast_time(STEADY), hasted_cast=False)
 
     sim.run(rotation)

@@ -658,62 +658,44 @@ EmberforgeRunesArt = {
                     "point** ability cheaper. Reaching **5 combo points** marks your target " ..
                     "so the phantom deals **25%** more.",
             asks = {
-                "How the phantom strikes",
-                "When the phantom strikes",
-                "What follows its strike",
+                "How hard the phantom lands",
+                "What keeps the phantom cutting",
+                "When and how the phantom strikes",
             },
             abilities = {
                 "Execute",
-                "Cuts",
-                "Cleave",
-                "Twin",
+                "5 points",
                 "Low health",
-                "Fatal",
+                "Again",
+                "Eviscerate",
+                "Cuts",
+                "Tempo",
                 "Ambush",
                 "Bleed",
-                "Again",
-                "Tempo",
-                "Follow",
-                "Speed",
-                "5 points",
-                "Heal",
-                "Eviscerate",
             },
             texts = {
-                "The phantom deals 30% more damage: 377% of Eviscerate's damage.",
-                "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's " ..
-                        "damage in all. Each cut sweeps nearby enemies too.",
-                "The phantom's sweep hits the other enemies for 40% of its strike (116% " ..
-                        "of Eviscerate's damage each) instead of 30%.",
-                "A 5-combo-point Eviscerate calls a second phantom at another enemy " ..
-                        "within 10 yards. It strikes 0.6 sec later for 60% of the first " ..
-                        "phantom's strike and sweeps too.",
+                "The phantom deals 25% more damage: 88% of Eviscerate's damage.",
+                "Your 5-combo-point mark makes the phantom deal 50% more instead of " ..
+                        "25%, and lasts 10 sec instead of 6.",
                 "The phantom deals 50% more to an enemy below 35% health.",
-                "The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its " ..
-                        "Energy surge lasts 12 sec instead of 8.",
-                "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% " ..
-                        "of Eviscerate's damage.",
-                "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's " ..
-                        "damage over 4 sec, on its sweep targets too. A new bleed refreshes the " ..
-                        "old one rather than stacking.",
                 "3 sec after its strike, the phantom strikes its target once more for " ..
                         "40% of its first strike, without the sweep.",
+                "A phantom strike makes your next Eviscerate deal 15% more, and so its " ..
+                        "phantom too. It waits until you use it.",
+                "The phantom strikes 3 times, 0.2 sec apart, for 25% more in all. Each " ..
+                        "cut sweeps nearby enemies too. With Executioner, both count.",
                 "A phantom strike makes your next ability that gives a combo point " ..
                         "within 6 sec give 1 more.",
-                "If its target dies before the phantom strikes, it strikes the nearest " ..
-                        "enemy within 10 yards instead.",
-                "Each phantom strike gives you 30% more movement speed for 3 sec.",
-                "Your 5-combo-point mark makes the phantom deal 40% more instead of " ..
-                        "25%, and lasts 10 sec instead of 6.",
-                "A phantom strike heals you for 3% of your maximum health for each " ..
-                        "enemy it hits, 12% at most. Once every 6 sec.",
-                "A phantom strike makes your next Eviscerate within 6 sec deal 20% " ..
-                        "more, and so its phantom too.",
+                "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 91% " ..
+                        "of Eviscerate's damage.",
+                "Instead of striking, the phantom opens a bleed: 95% of Eviscerate's " ..
+                        "damage over 4 sec, on its sweep targets too. A new bleed refreshes the " ..
+                        "old one rather than stacking.",
             },
             slots = {
-                "Execution Style",
+                "Kill",
+                "Edge",
                 "Timing",
-                "Aftermath",
             },
         },
         [33] = {
@@ -904,59 +886,42 @@ EmberforgeRunesArt = {
                     "Pyroblast a Phoenix, then the **Phoenix Wake**: **50%** of what you " ..
                     "dealt.",
             asks = {
-                "How you build Kindling",
-                "What your Pyroblasts do",
-                "How the Rise plays",
+                "How big the window lands",
+                "What every Phoenix leaves behind",
+                "How the fire comes round",
             },
             abilities = {
-                "Charges",
-                "Heart",
-                "Firestarter",
-                "Lingering",
-                "Fuel",
                 "Twin",
-                "Talon",
-                "Pyromaniac",
-                "Burn",
-                "Heat Wave",
-                "Longer",
                 "Fury",
+                "Longer",
+                "Talon",
+                "Burn",
+                "Pyromaniac",
+                "Heart",
+                "Lingering",
                 "Reborn",
-                "Ashes",
-                "Cinders",
             },
             texts = {
-                "Fire Blast holds 4 charges instead of 2.",
-                "You hold up to 15 Kindling instead of 10 (150% more for a full " ..
-                        "Pyroblast).",
-                "Fireball and Fire Blast give twice the Kindling on an enemy above 80% " ..
-                        "health.",
-                "Pyroblast spends only half your Kindling: the rest stays for the next.",
-                "A critical Fire Blast gives 3 Kindling more.",
                 "A second, smaller Phoenix dives a moment after the first, for half its " ..
                         "damage.",
-                "The Phoenix sears its target for 8 sec: your Pyroblasts deal 25% more " ..
-                        "to it.",
-                "Each Pyroblast gives you back a Fire Blast charge.",
-                "The Phoenix's dive sets its target burning for 40% of the dive more " ..
-                        "over 6 sec.",
-                "A critical Pyroblast leaves you 5 Kindling (not in Rise of the " ..
-                        "Phoenix).",
-                "Rise of the Phoenix lasts 18 sec instead of 12.",
-                "The Phoenix Wake deals 75% of the damage you dealt in the window " ..
+                "The Phoenix Wake deals 100% of the damage you dealt in the window " ..
                         "instead of 50%.",
-                "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's " ..
+                "Rise of the Phoenix lasts 15 sec instead of 12.",
+                "The Phoenix sears its target for 8 sec: your Pyroblasts deal 15% more " ..
+                        "to it.",
+                "The Phoenix's dive sets its target burning for 50% of the dive more " ..
+                        "over 6 sec.",
+                "Each Pyroblast gives you back a Fire Blast charge.",
+                "You hold up to 13 Kindling instead of 10 (130% more for a full " ..
+                        "Pyroblast).",
+                "Pyroblast spends only half your Kindling: the rest stays for the next.",
+                "Each critical Pyroblast takes 6 sec off Rise of the Phoenix's " ..
                         "cooldown.",
-                "An enemy that falls in Rise of the Phoenix sends its Wake on to the " ..
-                        "nearest enemy at once, and the window lasts 4 sec longer (3 times at " ..
-                        "most).",
-                "In Rise of the Phoenix, each Pyroblast also strikes every other enemy " ..
-                        "within 8 yards of its target for 60% of its damage.",
             },
             slots = {
-                "Kindling",
-                "Pyroblast",
                 "Rise",
+                "Talon",
+                "Rhythm",
             },
         },
         [37] = {
@@ -976,55 +941,43 @@ EmberforgeRunesArt = {
                     "Power** (taught if you lack it), Barrage is **fully charged** and " ..
                     "spends nothing.",
             asks = {
-                "How you charge",
-                "What Arcane Barrage does with them",
-                "What Arcane Power adds",
+                "What a full Barrage unleashes",
+                "What each Barrage leaves on the pack",
+                "How you charge and spend",
             },
             abilities = {
-                "Deep",
-                "Quick",
-                "Overcharge",
-                "Missile",
-                "Steady",
-                "Wide",
-                "Focused",
-                "Starburst",
-                "Ricochet",
-                "Field",
-                "Endless",
-                "Afterglow",
                 "Empowered",
+                "Endless",
+                "Starburst",
+                "Field",
+                "Ricochet",
+                "Wide",
+                "Quick",
+                "Focused",
                 "Recharge",
-                "Free",
             },
             texts = {
-                "You can hold up to 7 Astral Charges instead of 5.",
-                "An Arcane Blast with no charges gives 2 instead of 1.",
-                "At full charges (or in Arcane Power), Arcane Blast deals 20% more " ..
-                        "damage.",
-                "A finished Arcane Missiles channel gives 2 charges instead of 1.",
-                "Your charges never fade while you are in combat.",
-                "Arcane Barrage's cleave deals 75% of its damage instead of 50%, within " ..
-                        "10 yards instead of 8.",
-                "Arcane Barrage no longer cleaves, but deals 40% more for each charge " ..
-                        "instead of 25%.",
-                "The Starburst deals 40% of the Barrage's damage instead of 25%.",
-                "For each charge it spends, Arcane Barrage also looses a Star Bolt at " ..
-                        "another enemy within 15 yards of its target for 25% of its damage.",
-                "Arcane Barrage's cleave leaves a Star Field for 6 sec: each second, " ..
-                        "every enemy within 8 yards takes 6% of the Barrage's damage.",
+                "In Arcane Power, Arcane Barrage's cleave deals 110% of its damage.",
                 "In Arcane Power, each Arcane Blast that hits resets Arcane Barrage's " ..
                         "cooldown.",
-                "When Arcane Power ends, you gain full Astral Charges.",
-                "In Arcane Power, Arcane Barrage's cleave deals 100% of its damage.",
-                "Each Arcane Barrage that spends 5 charges or more takes 5 sec off " ..
+                "The Starburst deals 40% of the Barrage's damage instead of 25%.",
+                "Arcane Barrage's cleave leaves a Star Field on its target's ground for " ..
+                        "6 sec: each second, every enemy within 8 yards takes 5% of the " ..
+                        "Barrage's damage.",
+                "For each charge it spends, Arcane Barrage also looses a Star Bolt at " ..
+                        "another enemy within 15 yards of its target for 30% of its damage.",
+                "Arcane Barrage's cleave deals 80% of its damage instead of 50%, within " ..
+                        "10 yards instead of 8.",
+                "An Arcane Blast with no charges gives 2 instead of 1.",
+                "Arcane Barrage deals 35% more for each charge instead of 25%, but its " ..
+                        "cleave deals 20% less.",
+                "Each Arcane Barrage that spends 5 charges or more takes 6 sec off " ..
                         "Arcane Power's cooldown.",
-                "In Arcane Power, Arcane Barrage costs no mana.",
             },
             slots = {
-                "Charging",
+                "Burst",
                 "Barrage",
-                "Arcane Power",
+                "Charging",
             },
         },
         [38] = {
@@ -1098,65 +1051,46 @@ EmberforgeRunesArt = {
                     "Prey**. **Starfire** on Moonlit Prey calls the owl back for **30%** of " ..
                     "your Arcane spell power.",
             asks = {
-                "What kind of owl comes",
-                "When and where the owls strike",
-                "What the owls give you",
+                "How hard each dive lands",
+                "What the owls leave behind",
+                "When the owls take flight",
             },
             abilities = {
                 "Pierce",
-                "Wings",
+                "Talons",
+                "Gather",
+                "Twin Moons",
+                "Wound",
                 "Flock",
-                "Sentinel",
-                "Watchful",
                 "Swift",
                 "Vigil",
-                "Gather",
-                "Talons",
-                "Sun",
-                "Wound",
                 "Guide",
-                "Twin Moons",
-                "Hunted",
-                "Chosen",
             },
             texts = {
-                "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's " ..
+                "Owls deal 20% more to the enemy they dive on: 60% of the Starfire's " ..
                         "damage. Their hits on nearby enemies are unchanged.",
-                "Each dive strikes the other enemies within 6 yards for 35% of its " ..
-                        "damage instead of 30%.",
-                "Each owl strikes 3 times, 1 sec apart, for 40% of its damage each " ..
-                        "(120% in all). Every strike hits nearby enemies; only the first lays " ..
+                "An owl's dive deals 50% more to an enemy below 35% health.",
+                "Your owls hold until 3 are waiting, or 4 sec after the first, then " ..
+                        "dive together, each 35% harder.",
+                "The return strike also calls an owl that dives on that enemy for 20% " ..
+                        "of the Starfire's damage, and makes your next Starfire on it within 5 " ..
+                        "sec deal 10% more.",
+                "Each owl strike wounds its target for 80% of that strike again over 6 " ..
+                        "sec. A new wound adds to what is left of the last.",
+                "Each owl strikes 3 times, 1 sec apart, for 50% of its damage each " ..
+                        "(150% in all). Every strike hits nearby enemies; only the first lays " ..
                         "Moonlit Prey. The last makes your next Starfire within 5 sec cost 20% " ..
                         "less mana.",
-                "Every fourth Starfire calls a Sentinel instead of an owl: it strikes " ..
-                        "that enemy at once, after 3 sec and after 6 sec, each for 45% of an " ..
-                        "owl's damage, following it.",
-                "An owl whose target dies before it dives does not fade: it dives on " ..
-                        "the nearest enemy within 10 yards instead, 20% harder.",
                 "Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your " ..
-                        "next Starfire within 5 sec cast 10% faster.",
-                "Owls wait 3 sec instead of 1, then dive for 20% more damage.",
-                "Your owls hold until 3 are waiting, or 4 sec after the first, then " ..
-                        "dive together, each 20% harder.",
-                "An owl's dive deals 40% more to an enemy below 35% health.",
-                "The return strike also deals 15% of your Nature spell power to every " ..
-                        "other enemy within 6 yards.",
-                "Each owl strike wounds its target for 60% of that strike again over 6 " ..
-                        "sec. A new wound adds to what is left of the last.",
-                "Every third owl makes your next Starfire within 5 sec instant, and you " ..
-                        "move 20% faster for 5 sec.",
-                "The return strike also calls an owl that dives on that enemy for 50% " ..
-                        "of the Starfire's damage, and makes your next Starfire on it within 5 " ..
-                        "sec deal 15% more.",
-                "Moonlit Prey also makes its enemy take 10% more damage from your " ..
-                        "Starfire and your owls until it is used up.",
-                "Every second owl dives twice: a second full dive 0.5 sec after the " ..
-                        "first.",
+                        "next Starfire within 5 sec cast 15% faster.",
+                "Owls wait 3 sec instead of 1, then dive for 30% more damage.",
+                "Every fourth owl makes your next Starfire within 5 sec instant, and " ..
+                        "you move 20% faster for 5 sec.",
             },
             slots = {
-                "Guardian",
-                "Descent",
-                "Blessing",
+                "Dive",
+                "Moonlight",
+                "Flight",
             },
         },
         [40] = {
@@ -1173,67 +1107,47 @@ EmberforgeRunesArt = {
                     "for **40%** of your Nature spell power (**75%** to every other enemy " ..
                     "near it) and leaves Sunlight again.",
             asks = {
-                "What the collision does",
-                "What changes between your casts",
-                "What the flare does",
+                "How hard the collision lands",
+                "What the flare and the collision leave",
+                "How you run the cycle",
             },
             abilities = {
                 "Align",
                 "Skies",
-                "Rupture",
-                "Shards",
                 "Aftershock",
-                "Twilight",
-                "Crossed",
-                "Orbit",
-                "Chorus",
-                "Shared",
-                "Return",
-                "Dominance",
                 "Eventide",
-                "Scorch",
-                "Eclipse",
+                "Rupture",
+                "Return",
+                "Crossed",
+                "Twilight",
+                "Orbit",
             },
             texts = {
-                "The collision deals 40% more: 140% of your Arcane spell power.",
+                "The collision deals 30% more: 130% of your Arcane spell power.",
                 "The collision's and the flare's hits on nearby enemies deal 30% more " ..
                         "and reach 12 yards instead of 8.",
+                "2 sec after a collision, an aftershock hits every enemy within 8 yards " ..
+                        "of its target for 30% of the collision's damage.",
+                "Each flare leaves a field for 4 sec: each second, every enemy within 6 " ..
+                        "yards of it takes 10% of your Arcane spell power. Up to 4 fields can " ..
+                        "be out at once.",
                 "Instead of hitting at once, the collision ruptures each enemy it " ..
                         "strikes for 150% of that hit over 6 sec. A new rupture adds to what is " ..
                         "left of the last. A flare on a ruptured enemy deals the rupture's next " ..
                         "second of damage at once.",
-                "A collision that crits also fires 3 shards at random enemies within 12 " ..
-                        "yards, each for 20% of the collision's damage.",
-                "2 sec after a collision, an aftershock hits every enemy within 8 yards " ..
-                        "of its target for 30% of the collision's damage.",
-                "Sunlight and Moonlight last 22 sec instead of 18. Each full second " ..
-                        "Sunlight was on an enemy adds 5% to the collision on it, up to 25%.",
+                "The flare deals 100% more: 80% of your Nature spell power.",
                 "The collision leaves Moonlight for 6 sec on the nearby enemies it hits " ..
                         "that carry no mark. Your flare's hit on a nearby enemy with Moonlight " ..
                         "deals 80% more and uses up that Moonlight.",
-                "Each flare makes your next Wrath or Starfire within 5 sec cast 40% " ..
+                "Sunlight and Moonlight last 22 sec instead of 18. Each full second " ..
+                        "Sunlight was on an enemy adds 5% to the collision on it, up to 25%.",
+                "Each flare makes your next Wrath or Starfire within 5 sec cast 50% " ..
                         "faster.",
-                "When Wrath leaves Sunlight, it also lays Sunlight for 9 sec on the " ..
-                        "nearest unmarked enemy within 8 yards, once every 6 sec. It still " ..
-                        "counts toward the 5-mark cap.",
-                "When an enemy with your Sunlight or Moonlight dies, its mark jumps, " ..
-                        "with the time it had left, to the nearest unmarked enemy within 10 " ..
-                        "yards.",
-                "The flare deals 80% more: 72% of your Nature spell power.",
-                "Each flare makes your next Starfire within 5 sec cast 50% faster and " ..
-                        "cost 20% less mana.",
-                "Each flare leaves a field for 4 sec: each second, every enemy within 6 " ..
-                        "yards of it takes 12% of your Arcane spell power. Up to 4 fields can " ..
-                        "be out at once.",
-                "Each flare scorches its target for 50% of the flare's damage as Nature " ..
-                        "damage over 6 sec. A new scorch adds to what is left of the last.",
-                "Every third flare also sets off a collision on its target (nearby hits " ..
-                        "included), without using up or leaving Sunlight or Moonlight.",
             },
             slots = {
                 "Collision",
-                "Alignment",
                 "Flare",
+                "Cycle",
             },
         },
         [41] = {
@@ -1821,60 +1735,40 @@ EmberforgeRunesArt = {
                     "uses all your Aim, adding **25%** of your ranged attack power for " ..
                     "each, and pierces **every** enemy behind its target for **20%**.",
             asks = {
-                "What the shot hits besides its target",
-                "What makes the shot hit harder",
-                "What comes with or after the shot",
+                "How hard the volley lands",
+                "What keeps every shot strong",
+                "How you fill and loose the quiver",
             },
             abilities = {
-                "Pierce",
-                "Wide",
-                "Hunter's Mark",
-                "Multi-Shot",
-                "Silencing Shot",
-                "Harder",
-                "Hunter's Mark",
-                "Silencing Shot",
-                "Serpent Sting",
                 "2.5 sec",
-                "Deadeye",
+                "Harder",
                 "Execute",
+                "Pierce",
                 "Arcane Shot",
-                "Steady Shot",
+                "Hunter's Mark",
+                "Hunter's Mark",
+                "Wide",
                 "Arcane Shot",
             },
             texts = {
-                "Trueshot's pierce deals 40% of its damage instead of 20%.",
-                "Trueshot always pierces the wider line, as after Multi-Shot, and the " ..
-                        "pierced take 50% more.",
-                "Trueshot on your Hunter's Mark target also bounces to every other " ..
-                        "enemy within 8 yards of it for 30% of its damage.",
-                "Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 " ..
-                        "at most), and you can hold up to 7 Aim instead of 5.",
-                "Silencing Shot's extra Arcane damage also hits every enemy Trueshot " ..
-                        "pierces, for 75% of your ranged attack power each.",
-                "Trueshot deals 25% more to its target.",
-                "Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on " ..
-                        "that enemy, and each deals 60% more instead of 20%.",
-                "Silencing Shot's extra Arcane damage is 110% of your ranged attack " ..
-                        "power instead of 30%.",
-                "Trueshot on your Serpent Sting target also deals 40% of your ranged " ..
-                        "attack power as Nature damage.",
-                "Trueshot takes 2.5 sec to cast instead of 1.5, but each Aim adds 45% " ..
-                        "of your ranged attack power instead of 25%.",
-                "Trueshot has 6% more critical strike chance for each Aim it uses (30% " ..
-                        "at 5).",
-                "Trueshot deals 50% more to an enemy below 35% health.",
+                "You can load up to 7 arrows instead of 5.",
+                "Trueshot's arrows deal 25% more.",
+                "Trueshot's arrows deal 60% more to an enemy below 35% health.",
+                "Each Aim makes your next Aimed Shot, and the arrow it loads, 22% " ..
+                        "stronger instead of 15%.",
                 "After Trueshot, your next Arcane Shot within 6 sec deals 35% more and " ..
                         "gives 2 more Aim.",
-                "After Trueshot, your next 2 Steady Shots within 15 sec cast 50% " ..
-                        "faster, and each takes 2 sec off Trueshot's cooldown instead of 1.",
-                "Trueshot makes Arcane Shot ready to use again at once, and Arcane Shot " ..
-                        "gives 2 Aim instead of 1.",
+                "Exposed Target lasts for your next 2 Arcane Shots on that enemy, and " ..
+                        "each deals 75% more instead of 20%.",
+                "The arrows Arcane Shot and Steady Shot load are as strong as your Aim " ..
+                        "would make an Aimed Shot, without spending it.",
+                "You can hold up to 8 Aim instead of 5.",
+                "Trueshot makes Aimed Shot ready to use again at once.",
             },
             slots = {
-                "Shot",
-                "Mark",
-                "Recovery",
+                "Volley",
+                "Aim",
+                "Quiver",
             },
         },
         [89] = {
@@ -1892,60 +1786,43 @@ EmberforgeRunesArt = {
                     "**45%** of your ranged attack power plus **15%** a Venom and leaves " ..
                     "**2**; below **20%** health it bites **25%** harder and spends none.",
             asks = {
-                "How your Venom builds",
                 "What the bite does",
-                "What your Venom sets off",
+                "What your Venom does while it waits",
+                "How you fill and spend the coil",
             },
             abilities = {
+                "Gaping",
+                "Patience",
+                "Festering",
+                "Coiled Strike",
+                "Black Venom",
+                "Potent",
+                "Rearming",
                 "Deeper",
                 "Lingering",
-                "Twin Fangs",
-                "Toxin",
-                "Arcane Shot",
-                "Gaping",
-                "Spit",
-                "Paralytic",
-                "Rearming",
-                "Festering",
-                "Patience",
-                "Shed Skin",
-                "Coiled Strike",
-                "Venom Surge",
-                "Black Venom",
             },
             texts = {
-                "An enemy holds up to 12 Venom instead of 10.",
-                "Chimera Shot leaves 7 Venom instead of 2.",
-                "Your Serpent Sting's ticks can critically strike, and each one that " ..
-                        "does adds 3 Venom instead of 1.",
-                "When your Serpent Sting ends, its Venom stays on the enemy for 8 sec. " ..
-                        "A new Serpent Sting within that time picks it back up.",
-                "Arcane Shot on a stung enemy also adds 1 Venom to every other stung " ..
-                        "enemy within 8 yards of it.",
-                "The bite deals 19% of your ranged attack power for each Venom instead " ..
+                "The bite deals 20% of your ranged attack power for each Venom instead " ..
                         "of 15%.",
-                "The bite also hits up to 2 other enemies within 8 yards of the target " ..
-                        "for 24% of its damage.",
-                "A bite with 8 or more Venom makes the enemy deal 10% less damage for 6 " ..
-                        "sec.",
-                "A bite with 7 or more Venom takes 4 sec off Chimera Shot's cooldown, " ..
-                        "and your next Steady Shot within 6 sec adds 3 Venom.",
-                "A bite with 10 Venom also burns the enemy for 40% of the bite's damage " ..
-                        "as Nature damage over 6 sec.",
                 "When an enemy reaches 10 Venom, your next Chimera Shot on it within 10 " ..
-                        "sec is ready at once and bites 25% harder, once every 20 sec.",
-                "When an enemy with 6 or more Venom dies, its Venom and your Serpent " ..
-                        "Sting jump to the nearest enemy within 15 yards.",
-                "Steady Shot on an enemy with 10 Venom sets off a free bite at 30% " ..
+                        "sec is ready at once and bites 60% harder, once every 15 sec.",
+                "A bite with 10 Venom also burns the enemy for 30% of the bite's damage " ..
+                        "as Nature damage over 6 sec.",
+                "Steady Shot on an enemy with 10 Venom sets off a free bite at 20% " ..
                         "strength that spends no Venom, once every 6 sec.",
-                "For 6 sec after a bite, Arcane Shot and Steady Shot add 2 Venom " ..
-                        "instead of 1.",
                 "While an enemy holds 10 Venom, your Serpent Sting's ticks on it come " ..
-                        "twice as fast.",
+                        "three times as fast.",
+                "Each Venom makes your Nature damage to that enemy 3% stronger instead " ..
+                        "of 2%.",
+                "A bite with 7 or more Venom takes 3 sec off Chimera Shot's cooldown, " ..
+                        "and your next Steady Shot within 6 sec adds 2 Venom.",
+                "An enemy holds up to 15 Venom instead of 10. What happens at 10 Venom " ..
+                        "still happens at 10.",
+                "Chimera Shot leaves 7 Venom instead of 2.",
             },
             slots = {
-                "Venom",
                 "Fang",
+                "Venom",
                 "Coil",
             },
         },
@@ -2135,59 +2012,43 @@ EmberforgeRunesArt = {
                     "damage, and a **Crescendo Wave** hits every enemy for **57%** of your " ..
                     "attack power per Beat.",
             asks = {
+                "What the Crescendo unleashes",
+                "What keeps you going between Crescendos",
                 "How you gain Beats",
-                "What the Crescendo does",
-                "What you get between Crescendos",
             },
             abilities = {
-                "Longer",
-                "Forgiving",
-                "Five",
-                "Rend",
-                "Sweeping Strikes",
                 "Eight",
-                "Bleed",
-                "Execute",
                 "Bladestorm",
+                "Execute",
+                "Longer",
                 "Overpower",
-                "Rage",
-                "Heal",
-                "One left",
-                "Death Wish",
                 "Victory Rush",
+                "Rend",
+                "One left",
+                "Forgiving",
             },
             texts = {
-                "The Tempo lasts 10 sec instead of 8.",
-                "Using the same ability twice in a row adds a Beat instead of losing " ..
-                        "one.",
-                "You hold up to 5 Beats, and the Crescendo needs all 5. It deals 190% " ..
-                        "more instead of 150%, and its Wave deals 285% of your attack power.",
-                "Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage " ..
-                        "while a Tempo is open.",
-                "While Sweeping Strikes is on you, each Beat you gain also strikes " ..
-                        "another enemy within 8 yards of your target for 40% of your weapon " ..
-                        "damage.",
-                "The Crescendo Wave deals 50% more to the other enemies it hits.",
-                "The Crescendo also makes its target bleed for 60% of its damage over 6 " ..
-                        "sec.",
+                "The Crescendo Wave deals 70% more to the other enemies it hits.",
+                "1 sec after a Crescendo, a second Crescendo Wave rolls out from its " ..
+                        "target at 50% strength.",
                 "After a Crescendo, your next Execute within 5 sec can be used at any " ..
-                        "health, costs no Rage and deals 80% more.",
-                "Bladestorm at full Beats spends them: while it spins, each spin deals " ..
-                        "25% more and sends out a Crescendo Wave at 40% strength.",
+                        "health, costs no Rage, deals 50% more and releases a Crescendo Wave of " ..
+                        "1 Beat.",
+                "The Tempo lasts 12 sec instead of 8.",
                 "A Crescendo lets you use Overpower for 5 sec, as if your target had " ..
                         "dodged.",
-                "A Crescendo gives you 20 Rage.",
-                "A Crescendo heals you for 3% of your maximum health.",
-                "The new Tempo after a Crescendo starts with 1 Beat, once every 15 sec.",
-                "While Death Wish is on you, each Beat gives 6% instead of 5%. Each " ..
-                        "Crescendo takes 15 sec off Death Wish's cooldown.",
                 "A Crescendo lets you use Victory Rush for 10 sec. Victory Rush adds a " ..
                         "Beat like your other abilities.",
+                "Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage " ..
+                        "while a Tempo is open.",
+                "The new Tempo after a Crescendo starts with 1 Beat, once every 20 sec.",
+                "Using the same ability twice in a row adds a Beat instead of losing " ..
+                        "one.",
             },
             slots = {
-                "Rhythm",
                 "Crescendo",
                 "Cadence",
+                "Rhythm",
             },
         },
         [56] = {
@@ -2206,62 +2067,45 @@ EmberforgeRunesArt = {
                     "speeds them up; **Army of the Dead** raises 10 Ghouls, 5 Liches and 5 " ..
                     "Gargoyles and makes Death Coil a volley of 3.",
             asks = {
+                "What a full feast unleashes",
                 "How your Ghouls rise and fight",
-                "What a feast gives",
-                "Ghoul Frenzy and the Army",
+                "How you raise and feed the horde",
             },
             abilities = {
+                "Army of the Dead",
+                "Burst",
+                "Ghoul Frenzy",
+                "Every tick",
+                "Diseases",
                 "Stronger",
                 "Two",
-                "Longer",
-                "Diseases",
-                "Every tick",
-                "Eight",
-                "Echo",
-                "Burst",
                 "Rune",
-                "Bone Shield",
-                "Ghoul Frenzy",
-                "Frenzy",
-                "Army of the Dead",
-                "Shadow",
-                "Cooldown",
+                "Echo",
             },
             texts = {
-                "Your Ghouls' attacks deal 40% more damage.",
-                "Scourge Strike on an enemy with your Frost Fever or Blood Plague " ..
-                        "raises 2 Ghouls instead of 1, and Blood Strike on one raises 2 as " ..
-                        "well.",
-                "Ghouls stay 25 sec instead of 15.",
-                "Each Ghoul attack adds 1 sec to your Frost Fever and Blood Plague on " ..
-                        "its enemy (never past their full duration).",
-                "Every hit of your Frost Fever or Blood Plague raises a Ghoul, not " ..
-                        "every 2nd.",
-                "Death Coil and Blood Boil consume up to 8 Ghouls instead of 5.",
-                "Each Ghoul consumed has a 20% chance to raise a new Ghoul beside its " ..
-                        "enemy.",
-                "Each Ghoul consumed bursts on its enemy for 25% of your attack power " ..
+                "The coils of a full feast deal 20% more, and each raises a Ghoul " ..
+                        "beside its enemy.",
+                "Each Ghoul consumed bursts on its enemy for 20% of your attack power " ..
                         "as Shadow damage, and 40% of that to other enemies within 6 yards, " ..
                         "giving them both diseases.",
+                "Your Ghouls' frenzy lasts 12 sec instead of 5, and starting it raises " ..
+                        "8 Ghouls beside your target.",
+                "Every hit of your Frost Fever or Blood Plague raises a Ghoul, not " ..
+                        "every 2nd, but those Ghouls stay 5 sec instead of 15.",
+                "Each Ghoul attack adds 1 sec to your Frost Fever and Blood Plague on " ..
+                        "its enemy (never past their full duration) and brings the next frenzy " ..
+                        "0.1 sec sooner.",
+                "Your Ghouls' attacks deal 50% more damage.",
+                "Scourge Strike on an enemy with your Frost Fever or Blood Plague " ..
+                        "raises 3 Ghouls instead of 1, and they attack at once.",
                 "Consuming 3 or more Ghouls at once makes your rune closest to ready " ..
                         "usable at once.",
-                "While Bone Shield is up, each Ghoul consumed restores one of its " ..
-                        "charges (up to 3 every 20 sec).",
-                "Ghoul Frenzy lasts 10 sec instead of 5 and raises 3 Ghouls beside your " ..
-                        "target.",
-                "While your Ghouls are frenzied, each one consumed adds 40% damage " ..
-                        "instead of 25%, and Death Coil 90% of your attack power a Ghoul " ..
-                        "instead of 60%.",
-                "Your Army stands 40 sec instead of 30, and its Liches and Gargoyles " ..
-                        "deal 30% more.",
-                "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take " ..
-                        "15% more Shadow damage from you for 8 sec.",
-                "Army of the Dead's cooldown is reduced to 4 min (2 min with Night of " ..
-                        "the Dead).",
+                "Each Ghoul consumed has a 10% chance to raise a new Ghoul beside its " ..
+                        "enemy.",
             },
             slots = {
-                "Horde",
                 "Feast",
+                "Horde",
                 "Legion",
             },
         },
@@ -3255,64 +3099,47 @@ EmberforgeRunesArt = {
                     "free, **100% more**. Your Bound Spell deals **25% more** to an enemy " ..
                     "you struck in melee in the last **5 sec**.",
             asks = {
-                "What adds more stacks",
-                "How your Bound Spell hits",
-                "What spending stacks gives you",
+                "How hard a spend hits",
+                "What keeps the blade going",
+                "How you fill and spend the store",
             },
             abilities = {
-                "Crits",
+                "Attack power",
+                "Spell power",
+                "Echo",
+                "Spellstrikes",
+                "Swing speed",
                 "Auto attacks",
-                "New target",
+                "Crits",
                 "Stored time",
                 "Long hold",
-                "Attack power",
-                "Unleashed",
-                "Rebind",
-                "Pack",
-                "Spell power",
-                "Swing speed",
-                "Spellstrikes",
-                "Alternate",
-                "Shield",
-                "Healing",
             },
             texts = {
-                "A melee ability that lands as a critical hit adds 2 Spellbound stacks " ..
-                        "instead of 1.",
-                "Each auto attack that lands has a 30% chance to add a Spellbound " ..
-                        "stack.",
-                "The first melee ability that lands on a new target adds 3 Spellbound " ..
-                        "stacks. This can happen once every 15 sec.",
-                "Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec " ..
-                        "instead of 0.75 at 10 or more stacks).",
-                "Your Spellbound stacks last 40 sec instead of 20, and Unleashed leaves " ..
-                        "you 3 stacks instead of none.",
                 "A Bound Spell that spends stacks deals extra damage equal to 100% of " ..
                         "your attack power (140% for an instant spell's spend, 200% when " ..
                         "Unleashed).",
-                "Unleashed casts your Bound Spell again at the same target 1 sec later, " ..
-                        "for 50% of its damage.",
-                "Unleashed resets Bind Spell School's cooldown, and binding a spell of " ..
-                        "a different school gives you 2 Spellbound stacks.",
-                "Your Spellstrikes also hit every other enemy within 8 yards of the " ..
-                        "target for 20% of their damage.",
                 "A Bound Spell that spends stacks deals damage as if your spell power " ..
-                        "were 75% higher (140% of that bonus for an instant spell's spend, 200% " ..
+                        "were 60% higher (140% of that bonus for an instant spell's spend, 200% " ..
                         "when Unleashed).",
-                "Each time your Bound Spell spends stacks, your attack speed rises by " ..
-                        "20% for 6 sec.",
+                "A Bound Spell that spends stacks is cast again at the same target 1 " ..
+                        "sec later, for 50% of its damage (60% when Unleashed).",
                 "Each stack your Bound Spell spends makes your Spellstrikes 4% stronger " ..
                         "for 10 sec, up to 40%.",
-                "Unleashed deals 30% more when your Bound Spell is of a different " ..
-                        "school than at your last Unleashed.",
-                "Unleashed shields you for 45% of the damage it deals (the spell and " ..
-                        "the weapon burst) for 10 sec.",
-                "Your Spellstrikes heal you for 15% of the damage they deal.",
+                "Each time your Bound Spell spends stacks, your attack speed rises by " ..
+                        "50% for 6 sec.",
+                "Each auto attack that lands has a 15% chance to add a Spellbound " ..
+                        "stack.",
+                "A melee ability that lands as a critical hit adds 2 Spellbound stacks " ..
+                        "instead of 1.",
+                "Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec " ..
+                        "instead of 0.75 at 10 or more stacks).",
+                "Your Spellbound stacks last 40 sec instead of 20, and Unleashed deals " ..
+                        "125% more instead of 100% and leaves you 10 stacks.",
             },
             slots = {
-                "Steel",
                 "Spell",
                 "Bond",
+                "Steel",
             },
         },
         [67] = {
@@ -3380,52 +3207,38 @@ EmberforgeRunesArt = {
                     "**10 sec**, the **poisons** you apply land as **bleeds**, in red, and " ..
                     "each counts.",
             asks = {
-                "Where more bleeds come from",
-                "What Bloody Dosage does",
-                "What your bleeds pay off",
+                "What your window bursts with",
+                "What keeps your bleeds strong",
+                "How Bloody Dosage comes round",
             },
             abilities = {
-                "Serrated",
-                "Finisher",
-                "Rupture",
-                "Generator",
-                "Energy",
-                "Longer",
-                "Sooner",
-                "Poison",
-                "Double",
                 "Fever",
-                "Pact",
-                "Execute",
-                "Burst",
                 "Harvest",
-                "Frenzy",
+                "Execute",
+                "Serrated",
+                "Pact",
+                "Poison",
+                "Sooner",
+                "Longer",
+                "Double",
             },
             texts = {
-                "Your generators make their enemy bleed for 30% of their damage over 6 " ..
-                        "sec.",
-                "Eviscerate and Envenom make their enemy bleed for 30% of their damage " ..
-                        "over 6 sec.",
-                "Your Rupture deals 30% more.",
-                "Your generators deal 5% more for each of your bleeds on their enemy.",
-                "Each tick of your Rupture gives you 3 Energy.",
-                "Bloody Dosage lasts 15 sec instead of 10.",
-                "Bloody Dosage's cooldown is 40 sec instead of 1 min.",
-                "Your poisons' bleeds deal 30% more.",
-                "Each of your poisons' bleeds counts as 2 bleeds.",
                 "During Bloody Dosage, your bleeds deal 20% more.",
-                "Each bleed makes your bleeds 20% stronger instead of 15%.",
-                "Your bleeds deal 30% more to enemies below 35% health.",
-                "Eviscerate and Envenom deal 10% more for each of your bleeds on their " ..
-                        "enemy.",
-                "When Bloody Dosage ends, your target takes 50% of your attack power as " ..
+                "When Bloody Dosage ends, your target takes 80% of your attack power as " ..
                         "Physical damage for each of your bleeds on it.",
-                "Your Rupture deals 10% more for each of your bleeds on its enemy.",
+                "Your bleeds deal 25% more to enemies below 35% health.",
+                "Your generators make their enemy bleed for 20% of their damage over 6 " ..
+                        "sec.",
+                "Each bleed makes your bleeds 25% stronger instead of 15%.",
+                "Your poisons' bleeds deal 30% more.",
+                "Bloody Dosage's cooldown is 40 sec instead of 1 min.",
+                "Bloody Dosage lasts 15 sec instead of 10.",
+                "Each of your poisons' bleeds counts as 2 bleeds.",
             },
             slots = {
+                "Window",
                 "Bleed",
                 "Dosage",
-                "Wound",
             },
         },
         [69] = {
@@ -3707,51 +3520,37 @@ EmberforgeRunesArt = {
                     "**13%** of your attack power as Fire damage, then moves to the next " ..
                     "enemy, **20%** stronger for each different enemy it has hit (up to 5).",
             asks = {
-                "What raises more storms",
-                "What makes storms stronger",
-                "What storms give back",
+                "What makes the storms surge",
+                "What keeps the storms burning",
+                "What the storms give back",
             },
             abilities = {
-                "Five",
-                "Eye Beam",
-                "Immolation Aura",
-                "Fel Rush",
                 "Fel Barrage",
-                "Stronger",
-                "Wider",
-                "Chaos Strike",
-                "Burn",
                 "Metamorphosis",
-                "Brand",
+                "Five struck",
+                "Eye Beam",
+                "Wider",
+                "Burn",
                 "Eye Beam",
                 "Blade Dance",
-                "Scar",
-                "Five struck",
+                "Chaos Strike",
             },
             texts = {
-                "Up to 5 storms can be up at a time instead of 3, and Blade Dance's " ..
-                        "storms last 10 sec instead of 6.",
+                "Eye Beam makes every storm already up strike at once, and each one " ..
+                        "gains 3 build-up. Its Greater Fel Storm deals 30% more.",
+                "A Greater Fel Storm strikes and moves twice a second for its first 4 " ..
+                        "sec.",
+                "A storm at full strength (5 different enemies hit, or 5 strikes) deals " ..
+                        "20% more.",
                 "Eye Beam's Greater Fel Storm lasts 20 sec instead of 12.",
-                "Immolation Aura also spins up a Fel Storm where you stand.",
-                "Fel Rush leaves a Fel Storm where your dash ends.",
-                "Each time Fel Barrage fires, every storm strikes at once.",
-                "Storms deal 30% more.",
                 "Storms strike every enemy within 8 yards instead of 5 (a Greater storm " ..
                         "10 instead of 7).",
-                "Chaos Strike on an enemy within 8 yards of a storm makes the nearest " ..
-                        "storm strike at once and last 1 sec longer (up to twice its normal " ..
-                        "time).",
-                "Every enemy a storm hits burns for 40% of that strike over 6 sec.",
-                "Metamorphosis opens a Greater Fel Storm where you stand, and while " ..
-                        "Metamorphosis lasts, storms strike and move twice a second.",
-                "Enemies a storm hits take 8% more damage from you for 3 sec.",
-                "Each storm that fades takes 6 sec off Eye Beam's cooldown.",
-                "Each time a storm strikes, it takes 0.3 sec off Blade Dance's " ..
+                "Every enemy a storm hits burns for 50% of that strike over 6 sec.",
+                "Each storm that fades takes 4 sec off Eye Beam's cooldown.",
+                "Each time a storm strikes, it takes 0.45 sec off Blade Dance's " ..
                         "cooldown.",
-                "A storm that fades bursts, dealing 3% of your attack power as Fire " ..
-                        "damage for each different enemy it hit (up to 5) to every enemy within " ..
-                        "8 yards.",
-                "A storm that has hit 5 different enemies deals 50% more.",
+                "Blade Dance within 8 yards of a storm makes the nearest storm strike " ..
+                        "at once and last 3 sec longer (up to twice its normal time).",
             },
             slots = {
                 "Storm",
@@ -3881,56 +3680,41 @@ EmberforgeRunesArt = {
                     "**15%** of what you dealt it; **Arctic Ascension** drops a storm on " ..
                     "the densest group every **5 sec** for **20 sec**.",
             asks = {
-                "What the storms do",
-                "What the Guardian does",
-                "What Ascension does",
+                "What hits hardest",
+                "What keeps the storms raging",
+                "How the Guardian and Ascension line up",
             },
             abilities = {
-                "Longer",
-                "Wider",
-                "Deeper",
-                "Three",
-                "Biting",
-                "Longer",
-                "Iron Grip",
                 "Cataclysm",
-                "Cold Heart",
-                "Bulwark",
-                "Longer",
                 "Faster",
-                "Guardian",
-                "Full Frostbite",
                 "Whiteout",
+                "Three",
+                "Longer",
+                "Deeper",
+                "Guardian",
+                "Cold Heart",
+                "Longer",
             },
             texts = {
-                "Your Glacial Storms last 18 sec instead of 12.",
-                "Your Glacial Storms strike every enemy within 9 yards instead of 6.",
-                "Frostbite stacks up to 5 times at 4% a stack (20% in all) instead of 4 " ..
-                        "times at 3%.",
-                "Up to 3 Glacial Storms at a time instead of 2, and Glacial Storm comes " ..
-                        "back 2 sec sooner.",
-                "Your Glacial Storms deal 4% more to an enemy for each stack of " ..
-                        "Frostbite on it.",
-                "Your Glacial Guardian stands 20 sec instead of 15.",
-                "Your Glacial Guardian slams every 2 sec instead of 3, and reaches 15 " ..
-                        "yards instead of 10.",
-                "Your Glacial Guardian's shatter deals 30% of the damage you did " ..
+                "Your Glacial Guardian's shatter deals 35% of the damage you did " ..
                         "instead of 15%.",
+                "During Arctic Ascension a storm falls every 3 sec instead of 5.",
+                "As Arctic Ascension ends, every Glacial Storm collapses: 300% of your " ..
+                        "spell power as Frost damage to every enemy within 8 yards of it.",
+                "Up to 3 Glacial Storms at a time instead of 2, and Glacial Storm comes " ..
+                        "back 1 sec sooner.",
+                "Your Glacial Storms last 18 sec instead of 12.",
+                "Frostbite stacks up to 5 times at 5% a stack (25% in all) instead of 4 " ..
+                        "times at 3%.",
+                "Arctic Ascension makes Glacial Guardian ready again.",
                 "When your Glacial Guardian shatters, Glacial Storm is ready again and " ..
                         "a storm rises where it stood.",
-                "While your Glacial Guardian stands, you take 20% less damage.",
-                "Arctic Ascension lasts 25 sec instead of 20.",
-                "During Arctic Ascension a storm falls every 3 sec instead of 5.",
-                "Arctic Ascension makes Glacial Guardian ready again.",
-                "The first strike of each storm Arctic Ascension drops gives full " ..
-                        "Frostbite.",
-                "As Arctic Ascension ends, every Glacial Storm collapses: 150% of your " ..
-                        "spell power as Frost damage to every enemy within 8 yards of it.",
+                "Your Glacial Guardian stands 18 sec instead of 15.",
             },
             slots = {
+                "Cataclysm",
                 "Storm",
-                "Guardian",
-                "Ascension",
+                "Winter",
             },
         },
         [85] = {

@@ -1,5 +1,5 @@
 """Rune of Elune's Guardian (39), spell damage: src/runes.cpp CallOwl, OwlDive, OwlStrike, OwlSummoned,
-ReleaseGathering, SentinelAttack, OwlReturn; hooked from spell_titan_rune_starfire (Hunted, Hit).
+ReleaseGathering, OwlReturn; hooked from spell_titan_rune_starfire (Hunted, Hit).
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60): the right shape for a caster; Dixecups'
 spell power is too low for a spell damage rune.
@@ -17,38 +17,38 @@ Approximations:
   engine.hit applies both.
 - A Starfire that misses calls no owl: the owl and the return strike are scaled by the chance to land (expected
   value), their state changes are not.
-- Pack: the 4 others within 6 yards of the main target (Silver Wings, Sun and Moon).
-- Nothing dies: Watchful Owl does nothing here. Talons of Night: the main target's health falls evenly over the
-  fight, so it is below 35% for the last 35%.
+- Pack: the 4 others within 6 yards of the main target (the owls' cleave).
+- Talons of Night: the main target's health falls evenly over the fight, so it is below 35% for the last 35%.
+- Gathering Flight with Swift Judgment or Patient Vigil: the hold decides when the owls dive (at the release);
+  Patient Vigil's 30% and Swift Judgment's faster Starfire still apply.
 - Starfall and Hurricane (capstone / AoE channel) are not played, neither in the baseline nor with the rune.
 - Mana not modelled: Lunar Flock's 20% cheaper Starfire (Watchful Flight) does nothing here.
 - Lunar Flock with Lunar Wound: each of the 3 strikes adds its wound, an old one kept up to twice the whole flock's
-  (AddDot's most), so a flock's wound comes to all 3 strikes' (120% of the owl).
+  (AddDot's most), so a flock's wound comes to all 3 strikes'.
 """
 
 import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 39, "Elune's Guardian", 'damage', 'healer'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'],
-    ['Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'],
-    ['Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen"],
+    ['Moonpiercer', 'Talons of Night', 'Gathering Flight'],
+    ['Twin Moons', 'Lunar Wound', 'Lunar Flock'],
+    ['Swift Judgment', 'Patient Vigil', 'Guiding Wings'],
 ]
 
 OPENER_OWL_SPACING = 0.3                                # the caster's opener's owls, 0.3 sec apart
-MAX_OWLS, GUIDING_EVERY, CHOSEN_EVERY, SENTINEL_EVERY = 3, 3, 2, 4
+MAX_OWLS, GUIDING_EVERY = 3, 4
 OWL_DELAY, SWIFT_DELAY, VIGIL_DELAY, FLOCK_SPACING = 1.0, 0.1, 3.0, 1.0
-FLOCK_ATTACKS, CHOSEN_DELAY, GATHERING_SEC = 3, 0.5, 4.0
-OWL_SHARE, MOONPIERCER, SILVER_SHARE, FLOCK_SHARE = 0.5, 1.2, 0.16, 0.4
-PATIENT_VIGIL, LUNAR_WOUND_SHARE, LUNAR_WOUND_SEC = 1.2, 0.6, 6.0
-CLEAVE_SHARE, CLEAVE_TARGETS, SILVER_TARGETS = 0.12, 1000, 1000
+FLOCK_ATTACKS, GATHERING_SEC = 3, 4.0
+OWL_SHARE, MOONPIERCER, FLOCK_SHARE = 0.5, 1.2, 0.5
+PATIENT_VIGIL, LUNAR_WOUND_SHARE, LUNAR_WOUND_SEC = 1.3, 0.8, 6.0
+CLEAVE_SHARE, CLEAVE_TARGETS = 0.12, 1000
 MOONLIT_PREY_SEC, TWIN_MOONS_SEC, TALONS_BELOW = 8.0, 5.0, 0.35
-SENTINEL_SPACING, SENTINEL_ATTACKS, SENTINEL_SHARE = 3.0, 3, 0.45
-RETURN_POWER, SUN_AND_MOON_POWER, SUN_AND_MOON_TARGETS = 0.3, 0.15, 1000
-GATHERING_FLIGHT, TALONS_OF_NIGHT, TWIN_MOONS_OWL, TWIN_MOONS = 1.2, 1.4, 0.35, 1.15
-HUNTED_BY_MOONLIGHT = 1.1
-SWIFT_SPEED, BUFF_SEC = 0.10, 5.0                       # patch_runes.py (91304, 91306: 5 sec, 1 charge)
+RETURN_POWER = 0.3
+GATHERING_FLIGHT, TALONS_OF_NIGHT, TWIN_MOONS_OWL, TWIN_MOONS = 1.35, 1.5, 0.2, 1.1
+SWIFT_SPEED, BUFF_SEC = 0.15, 5.0                       # patch_runes.py (91304, 91306: 5 sec, 1 charge)
 
 STARFIRE, MOONFIRE, SWARM = D.rank_at(2912), D.rank_at(8921), D.rank_at(5570)
 
@@ -82,7 +82,7 @@ def play(sim, picks, policy):
     enemies = list(range(sim.target.count))
     others = enemies[1:]
     st = sim.state
-    st.update(opener=True, owls=0, owl_count=0, chosen=0, starfires=0, sentinel_gen=0, gathering=[], gather_gen=0)
+    st.update(opener=True, owls=0, owl_count=0, gathering=[], gather_gen=0)
     dots = {}               # (name, enemy) -> {'until', 'tick', 'alive'}
     debuffs = {}            # (name, enemy) -> until
 
@@ -164,17 +164,12 @@ def play(sim, picks, policy):
                 sim.apply('Guiding Wings', BUFF_SEC)
 
     def owl_strike(victim, amount, first, pierce=1.0, strikes=1):
-        hunted = has('Hunted by Moonlight') and debuff('Moonlit Prey', victim)
-        if hunted:
-            amount *= HUNTED_BY_MOONLIGHT
         own = amount * pierce
         if has('Talons of Night') and victim == 0 and sim.t >= sim.duration * (1.0 - TALONS_BELOW):
             own *= TALONS_OF_NIGHT
         rune_strike('Lunar Owl', own)
-        if has('Silver Wings') and first:
-            rune_strike('Silver Wings', amount * SILVER_SHARE, targets=min(SILVER_TARGETS, len(others)))
-        elif not has('Silver Wings'):                    # every strike (a flock's 3, a Sentinel's 3)
-            rune_strike('Lunar Owl (cleave)', amount * CLEAVE_SHARE, targets=min(CLEAVE_TARGETS, len(others)))
+        # every strike cleaves (a flock's 3)
+        rune_strike('Lunar Owl (cleave)', amount * CLEAVE_SHARE, targets=min(CLEAVE_TARGETS, len(others)))
         if first:
             lay('Moonlit Prey', victim, MOONLIT_PREY_SEC)
         if has('Lunar Wound'):
@@ -190,11 +185,6 @@ def play(sim, picks, policy):
                                                                      FLOCK_ATTACKS))
         else:
             owl_strike(victim, owl, True, pierce)
-        if has("Elune's Chosen"):
-            st['chosen'] += 1
-            if st['chosen'] >= CHOSEN_EVERY:
-                st['chosen'] = 0
-                sim.at(CHOSEN_DELAY, lambda s2: owl_strike(victim, owl, True, pierce))
         owl_summoned()
 
     def release(s, gen):
@@ -202,26 +192,11 @@ def play(sim, picks, policy):
             return
         st['gather_gen'] += 1
         owls, st['gathering'] = st['gathering'], []
-        for victim, owl in owls:
+        for victim, owl in owls:                        # the hold decides: Swift's or Vigil's delay none
             owl_dive(s, victim, owl * GATHERING_FLIGHT)
-
-    def sentinel_attack(s, gen, owl, attack):
-        if st['sentinel_gen'] != gen:
-            return
-        owl_strike(0, owl * SENTINEL_SHARE, attack == 0)
-        if attack + 1 < SENTINEL_ATTACKS:
-            sim.at(SENTINEL_SPACING, sentinel_attack, gen, owl, attack + 1)
 
     def call_owl(victim, starfire, by_starfire=True):
         owl = starfire * OWL_SHARE * (PATIENT_VIGIL if has('Patient Vigil') else 1.0) * land
-        if by_starfire and has('Elder Sentinel'):
-            st['starfires'] += 1
-            if st['starfires'] >= SENTINEL_EVERY:
-                st['starfires'] = 0
-                st['sentinel_gen'] += 1
-                owl_summoned()
-                sentinel_attack(sim, st['sentinel_gen'], owl, 0)
-                return
         if st['owls'] >= MAX_OWLS:
             return
         calls = MAX_OWLS if by_starfire and st['opener'] else 1   # the caster's opener: the first Starfire, 3 owls
@@ -252,9 +227,6 @@ def play(sim, picks, policy):
             return
         strip('Moonlit Prey', enemy)
         rune_strike("Owl's Return", sp * RETURN_POWER * land)
-        if has('Sun and Moon'):
-            rune_strike('Sun and Moon', sp * SUN_AND_MOON_POWER * land, 'nature',
-                        targets=min(SUN_AND_MOON_TARGETS, len(others)))
         if has('Twin Moons'):
             call_owl(enemy, starfire * TWIN_MOONS_OWL / OWL_SHARE, False)
             lay('Twin Moons', enemy, TWIN_MOONS_SEC)
@@ -263,8 +235,6 @@ def play(sim, picks, policy):
     def starfire(s):
         raw = starfire_raw()
         prey = rune and debuff('Moonlit Prey', 0)
-        if prey and has('Hunted by Moonlight'):
-            raw *= HUNTED_BY_MOONLIGHT
         if rune and debuff('Twin Moons', 0):
             strip('Twin Moons', 0)
             raw *= TWIN_MOONS

@@ -1,7 +1,7 @@
 """Rune of the Scarlet Craving (68; the Nightmantle once, its Cravings and Scarlet Clones gone): src/runes.cpp's
 "Scarlet Craving" block (BLEED_MORE and the options' constants) holds the same numbers.
 
-The rune: each different bleed of the Hero's on an enemy (Rupture, Serrated Edge's, Lacerate's, each Bloody poison:
+The rune: each different bleed of the Hero's on an enemy (Rupture, Serrated Edge's, each Bloody poison:
 one each, whatever its stacks) makes their bleeds on it deal 15% more. Shadow Dance becomes Bloody Dosage (1 min,
 10 sec): the poisons they apply land as bleeds, Physical (the Bloody poisons, their poison's rank copied): Deadly
 Poison's doses bleed as its own would (a tick every 3 sec, 12 sec, 5 doses; the poison's doses on the enemy join them
@@ -25,10 +25,11 @@ import data as D
 from profiles import MELEE
 
 RUNE, NAME, ROLE, PROFILE = 68, 'Scarlet Craving', 'damage', 'striker'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Serrated Edge', 'Lacerate', 'Deep Gash', 'Open Veins', 'Crimson Fuel'],
-    ['Lingering Dosage', 'Quickened Dosage', 'Virulent Blood', 'Sanguine Toxin', 'Hemorrhagic Fever'],
-    ['Sanguine Pact', 'Blood in the Water', 'Bursting Veins', 'Red Harvest', 'Blood Frenzy'],
+    ['Hemorrhagic Fever', 'Red Harvest', 'Blood in the Water'],
+    ['Serrated Edge', 'Sanguine Pact', 'Virulent Blood'],
+    ['Quickened Dosage', 'Lingering Dosage', 'Sanguine Toxin'],
 ]
 
 _BARE = [(v - MELEE.attack_power / 14.0 * 3.3) * 1.8 / 3.3 + MELEE.attack_power / 14.0 * 1.8 for v in MELEE.weapon[:2]]
@@ -41,22 +42,17 @@ ROGUE_SHARE = 1.3 * 4.0         # hero_tuning.h: every Rogue ability 30% more, t
 BLEED_MORE = 0.15
 DOSAGE_S, DOSAGE_EVERY = 10.0, 60.0
 BLOODY_INSTANT_S = 4.0
-# Slot 1
-SERRATED_SHARE, LACERATE_SHARE, BLEED_S = 0.3, 0.3, 6.0
-DEEP_GASH = 1.3
-OPEN_VEINS_MORE = 0.05
-CRIMSON_FUEL_ENERGY = 3
-# Slot 2
-LINGERING_S, QUICKENED_EVERY = 15.0, 40.0
-VIRULENT_BLOOD = 1.3
-SANGUINE_TOXIN = 2
+# Burst
 HEMORRHAGIC_FEVER = 1.2
-# Slot 3
-SANGUINE_PACT_MORE = 0.2
-BLOOD_WATER_MORE, BLOOD_WATER_BELOW = 1.3, 0.35
-BURSTING_VEINS_MORE = 0.1
-RED_HARVEST_AP = 0.5
-BLOOD_FRENZY_MORE = 0.1
+RED_HARVEST_AP = 0.8
+BLOOD_WATER_MORE, BLOOD_WATER_BELOW = 1.25, 0.35
+# Sustained
+SERRATED_SHARE, BLEED_S = 0.2, 6.0
+SANGUINE_PACT_MORE = 0.25
+VIRULENT_BLOOD = 1.3
+# How it plays
+LINGERING_S, QUICKENED_EVERY = 15.0, 40.0
+SANGUINE_TOXIN = 2
 
 # ---- the kit -------------------------------------------------------------------------------------------------------
 BS, EVIS, SND, RUPTURE = D.rank_at(53), D.rank_at(2098), D.rank_at(5171), D.rank_at(1943)
@@ -77,10 +73,11 @@ def simulate(sim, picks):
     sim.p = ROGUE
     p = sim.p
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][j] for i, j in enumerate(picks)} if rune else set()
+    pick = (lambda slot, name: name in chosen)          # by name: the slot is the layout's
     st = sim.state
     ap = p.attack_power
-    # Each bleed's end (the enemy's own: Rupture, Serrated Edge, Lacerate, the Bloody poisons); Deadly Poison's doses
+    # Each bleed's end (the enemy's own: Rupture, Serrated Edge, the Bloody poisons); Deadly Poison's doses
     # (the poison, and the Bloody one).
     st.update(cp=0, snd_until=-1.0, dosage_until=-1.0, ends={}, doses=0.0, deadly_until=-1.0, bloody_doses=0.0,
               bloody_deadly_until=-1.0, rupture=0)
@@ -108,9 +105,6 @@ def simulate(sim, picks):
             return 1.0
         count = bleeds()
         more = 1.0 + count * per_bleed
-        if name == 'Rupture':
-            more *= (DEEP_GASH if pick(0, 'Deep Gash') else 1.0) \
-                * (1.0 + count * BLOOD_FRENZY_MORE if pick(2, 'Blood Frenzy') else 1.0)
         if name.startswith('Bloody') and pick(1, 'Virulent Blood'):
             more *= VIRULENT_BLOOD
         if pick(1, 'Hemorrhagic Fever') and dosed():
@@ -190,9 +184,8 @@ def simulate(sim, picks):
 
         def go():
             sim.spend('energy', ENERGY['Backstab'])
-            more = 1.0 + bleeds() * OPEN_VEINS_MORE if pick(0, 'Open Veins') else 1.0
             base = sim.normalized('main', DAGGER_NORMALIZED) * D.effect(BS, 1) / 100.0 + D.effect(BS, 0)
-            dealt = sim.hit('Backstab', base * ROGUE_SHARE * more, 'physical', 'melee')
+            dealt = sim.hit('Backstab', base * ROGUE_SHARE, 'physical', 'melee')
             st['cp'] = min(5, st['cp'] + 1)
             proc(sim, 'main', sim.melee_land(True))
             if pick(0, 'Serrated Edge') and dealt > 0:
@@ -208,11 +201,8 @@ def simulate(sim, picks):
             sim.spend('energy', ENERGY[name])
             cp, st['cp'] = st['cp'], 0
             if name == 'Eviscerate':
-                more = 1.0 + bleeds() * BURSTING_VEINS_MORE if pick(2, 'Bursting Veins') else 1.0
-                dealt = sim.hit('Eviscerate', (D.effect(EVIS, 0) + EVIS_PER_POINT * cp + EVIS_AP * ap * cp)
-                                * ROGUE_SHARE * more, 'physical', 'melee')
-                if pick(0, 'Lacerate') and dealt > 0:
-                    lay('Lacerate', dealt * LACERATE_SHARE, BLEED_S, rune_bleed=True)
+                sim.hit('Eviscerate', (D.effect(EVIS, 0) + EVIS_PER_POINT * cp + EVIS_AP * ap * cp) * ROGUE_SHARE,
+                        'physical', 'melee')
             elif name == 'Rupture':
                 ticks = 3 + cp
                 each = (RUPTURE_BASE + RUPTURE_AP[cp] * ap) * ROGUE_SHARE
@@ -222,8 +212,6 @@ def simulate(sim, picks):
                     if which != st['rupture']:
                         return
                     s.hit('Rupture', each * bleed_more('Rupture'), 'physical', 'dot')
-                    if pick(0, 'Crimson Fuel'):
-                        s.gain('energy', CRIMSON_FUEL_ENERGY)
                 for i in range(1, ticks + 1):
                     sim.at(2.0 * i, tick)
                 st['ends']['Rupture'] = sim.t + 2.0 * ticks
