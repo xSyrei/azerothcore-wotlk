@@ -1616,6 +1616,8 @@ SPELLS += [
          'Stormstrike makes your next Lava Lash deal 40% more and charges you, so your melee abilities discharge '
          'lightning, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    # 91401, 91402 (Stormfront), 91404 (Echoing Strike), 91408 (Ride the Lightning): retired with their options
+    # (three choices a slot), kept defined, never cast.
     {**buff(91401, 'Stormfront', 'Spell_Shaman_ThunderStorm',
             'A storm strikes the enemies around you.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S, 'SpellVisual': VISUAL_THUNDERSTORM}},
@@ -2109,6 +2111,8 @@ EXTENDED_MODIFIERS = [
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
+    # The Stormreaver, three a slot since 2026-12-24 (its Catalog Layout): Eye of the Tempest, Echoing Strike, Molten
+    # Brand, Cinder Echo, Stormfront and Ride the Lightning retired (markers kept, never worn).
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
@@ -2317,9 +2321,9 @@ SPELLS += [
     strike(93094, 'Magma Breaker', 'Spell_Shaman_LavaFlow', FIRE, VISUAL_FIRE_BLAST, modifiers=True),
     family_mod(93095, 'Stormbringer', 'Ability_Shaman_Stormstrike', 'Stormstrike is ready, and your next one is free.',
                DURATION_10S, SHAMAN_FAMILY, (0, 0x10, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
-    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 4% a stack.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, 127)}, stacks=5),
-    strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),
+    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 5% a stack.', DURATION_10S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, 127)}, stacks=5),
+    strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),     # retired, never cast
     {**look(93098, 'Thunderbomb', THUNDERBOMB_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'ThunderbombBurst'},
     buff(96204, 'Charged', 'Spell_Nature_LightningShield',
          'Your melee abilities discharge lightning at their target, once a second.', DURATION_10S,
@@ -2595,11 +2599,11 @@ SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light'
 STORMSTRIKE_SPELL, LAVA_LASH_SPELL, EARTH_SHOCK_SPELL = 17364, 60103, 8042
 for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
         (93091, STORMSTRIKE_SPELL, 'Thunderbomb', THUNDERBOMB_ICON,
-         'Hurl a bomb of lightning at an enemy up to 20 yards away. After 1 sec it bursts for 65% of your weapon '
+         'Hurl a bomb of lightning at an enemy up to 20 yards away. After 1 sec it bursts for 80% of your weapon '
          'damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.', (0, 0x10, 0),
          {'RangeIndex': RANGE_20, 'Speed': THUNDERBOMB_SPEED}, TARGET_UNIT_TARGET_ENEMY),
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
-         'Break the ground before you: 35% of your weapon damage as Fire damage to every enemy in a 10 yard '
+         'Break the ground before you: 110% of your weapon damage as Fire damage to every enemy in a 10 yard '
          'cone. Molten Charge and Eruption apply to every one of them you hit with Stormstrike in the last '
          '8 sec.', (0, 0, 0x4),
          {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,

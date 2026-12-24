@@ -248,7 +248,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
     and convergence.mods[6].name == "Long Twilight" and convergence.mods[11].name == "Solar Return"
     and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
--- builds naming real options.
+-- builds naming real options. A rune laid out in three choices a slot (2026-12-24): 9, its new firsts.
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Searing Blast", "Twin Phoenix", "Long Rise" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
@@ -263,7 +263,7 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [41] = { "Crushing Champion", "Rolling Guard", "Defiant Roar" },
     [45] = { "Predator's Fang", "Frozen Wound", "Glacial Burst" },
     [22] = { "Boundless Sanctity", "Sanctified Condemnation", "Bastion of Faith" },
-    [43] = { "Thunderbomb", "Magma Breaker", "Stormfront" },
+    [43] = { "Violent Grounding", "Static Strikes", "Overcharge" },
     [46] = { "Sovereign Bond", "Crimson Feast", "Coagulated Throne" },
     [47] = { "Earthen Command", "Deepstone Heart", "Resonant Strikes" },
     [48] = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
@@ -299,9 +299,10 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [78] = { "Moonthorn", "Raging Storm", "Festering Thorns" },
     [33] = { "Alpha Predator", "Fixed Prey", "Final Pounce" } }) do
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
-    check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]
-        and rune.mods[6].name == firsts[2] and rune.mods[11].name == firsts[3],
-        rune.name .. ": its 15 Extended Options, by slot")
+    local per = #rune.mods == 9 and 3 or 5
+    check(#rune.mods == 3 * per and #entry.texts == 3 * per and #entry.abilities == 3 * per
+        and rune.mods[1].name == firsts[1] and rune.mods[per + 1].name == firsts[2]
+        and rune.mods[2 * per + 1].name == firsts[3], rune.name .. ": its options, by slot")
     for _, build in ipairs(rune.builds) do
         for _, mod in ipairs(build.mods) do
             local found = false

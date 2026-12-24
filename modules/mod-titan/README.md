@@ -1393,16 +1393,17 @@ utility or a tradeoff) take one pick each, from three.
     chance, `ModifyMeleeDamage`, to reset Stormstrike, the next free: 93095); Molten Charge (Stormstrike makes the next
     Lava Lash 40% more, 93090); Magma Surge (a swing on an enemy Stormstruck in the last 8 sec: a 10% chance to reset
     Lava Lash, 1.5 sec apart; no longer Flame Shock's ticks); Eruption (Lava Lash on an enemy Stormstruck in the last
-    8 sec: 50% AP to all within 8 yards, 91403). Stormstrike's hits (32175, 32176) are counted for Echoing Strike
-    (91404) and Cinder Echo (93097). Discharge no longer needs Lightning Shield or Maelstrom Weapon: Stormstrike
-    charges the Hero for 10 sec (96204), and meanwhile melee abilities discharge (91407) once a second. Static
-    Strikes (3 discharges at once), Magma Breaker, Hot Hand (20%, the reset Lava Lash 60% more) and Ride the
-    Lightning (40% melee haste on a reset) were reworked; Molten Brand (Eruption brands as Stormstruck) and
-    Thunderhead (96205: 3 resets, then a 60% AP blast within 8 yards, 96206) are new. The abilities it teaches
-    (`TeachStormreaver`): Thunderbomb (Stormstrike's place, 93091, its fuse 93098 and burst 93092) and Magma Breaker
-    (Lava Lash's place, 93093, its hits 93094). The Stormfront (91401, pulse 91402, 15% AP) is an option now; Tempo
-    93096; Ride the Lightning 91408. Its picks and the Conduit's are cleared once by
-    `titan_runes_zz_extended_reset7.sql`. The four replacements count as their bases: their hits (93092, 93094,
+    8 sec: 50% AP to all within 8 yards, 91403). Discharge no longer needs Lightning Shield or Maelstrom Weapon:
+    Stormstrike charges the Hero for 10 sec (96204), and meanwhile melee abilities discharge (91407) once a second.
+    Three choices a slot (2026-12-24; its picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack,
+    Violent Grounding (a quarter of each discharge to all others within 8 yards), Thunderbomb (Stormstrike's place,
+    93091, its fuse 93098 and burst 93092: 80% of weapon damage within 8 yards), Magma Breaker (Lava Lash's place,
+    93093, its hits 93094: 110% of weapon damage in a 10 yard cone); one enemy, Static Strikes (2 discharges at
+    once), Tempo (93096, 5% a stack, up to 5), White-Hot (240% AP over 6 sec, 91405); the resets, Overcharge
+    (Stormbringer 40%), Hot Hand (Magma Surge 20%, the reset Lava Lash 80% more), Thunderhead (96205: 3 resets, then
+    an 85% AP blast within 8 yards, 96206). The abilities it teaches: `TeachStormreaver`. Eye of the Tempest, Echoing
+    Strike (91404), Molten Brand, Cinder Echo (93097), Stormfront (91401, 91402) and Ride the Lightning (91408) are
+    retired (their markers and spells kept, never used; Stormstrike's hits, 32175 and 32176, no longer scripted). The four replacements count as their bases: their hits (93092, 93094,
     93242/93243, 93245; Fulmination 93240 too) carry their bases' Shaman family and take the Hero's modifiers (no spell
     power of their own: spell_bonus_data), and the hit on the main target counts as the base while it lands (`StrikeAs`,
     `LegendaryRunes::CountHitAs`, `CountsAs`, `IsOriginal`), the base's scripts bound to those hits (extended_hit,

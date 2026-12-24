@@ -1685,7 +1685,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_Stormreaver",
       keywords = "shaman enhancement stormstrike lava lash storm thunder nature melee discharge magma surge " ..
           "windfury thunderhead thunderbomb magma breaker reset",
-      slots = { "Stormstrike", "Lava Lash", "Storm" },
+      slots = { "Tempest", "Strike", "Resets" },
       builtFrom = "Stormstrike (and your swings)",
       spentWith = "Lava Lash",
       resource = "Molten Charge, 8 sec; resets",
@@ -1700,58 +1700,43 @@ EmberforgeRunesCatalog = {
           "as Nature damage.",
       loop = "Stormstrike, then Lava Lash the same enemy; your swings keep resetting both.",
       mods = {
+        { name = "Violent Grounding",
+          text = "Each discharge also strikes every other enemy within 8 yards of its target for a quarter of its " ..
+              "damage." },
         { name = "Thunderbomb",
           text = "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 " ..
-              "sec later for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Each " ..
-              "enemy hit counts as hit by Stormstrike, and Stormbringer resets it." },
-        { name = "Static Strikes",
-          text = "Stormstrike unleashes 3 discharges on its target at once, outside the once-a-second limit." },
-        { name = "Eye of the Tempest",
-          text = "Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target." },
-        { name = "Echoing Strike",
-          text = "Stormstrike strikes its target twice more, 1 sec apart, each for 40% of its damage as Nature " ..
-              "damage." },
-        { name = "Overcharge",
-          text = "Stormbringer's chance is 45% instead of 20%." },
+              "sec later for 80% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy " ..
+              "hit counts as hit by Stormstrike, and Stormbringer resets it." },
         { name = "Magma Breaker",
-          text = "Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to every enemy in a " ..
+          text = "Lava Lash becomes Magma Breaker: 110% of your weapon damage as Fire damage to every enemy in a " ..
               "10-yard cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit " ..
               "with Stormstrike in the last 8 sec." },
-        { name = "Molten Brand",
-          text = "Eruption brands every enemy it hits as hit by Stormstrike for 8 sec, so your next Lava Lash on " ..
-              "any of them erupts again." },
-        { name = "White-Hot",
-          text = "Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other " ..
-              "enemy its Eruption hits for a quarter of that. A new burn adds to what is left of the last." },
-        { name = "Hot Hand",
-          text = "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 60% more." },
-        { name = "Cinder Echo",
-          text = "Lava Lash deals your last Stormstrike's damage again as Fire damage to its target, and 40% of " ..
-              "that to each other enemy its Eruption hits." },
-        { name = "Stormfront",
-          text = "Stormstrike and Lava Lash raise a storm around you for 16 sec: every 2 sec it deals 8% of your " ..
-              "attack power as Nature damage to every enemy within 8 yards." },
+        { name = "Static Strikes",
+          text = "Stormstrike unleashes 2 discharges on its target at once, outside the once-a-second limit." },
         { name = "Tempo",
           text = "Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack " ..
-              "of Tempo for 10 sec: 4% more damage each, up to 5 stacks." },
-        { name = "Ride the Lightning",
-          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, your melee attack speed " ..
-              "rises by 40% for 6 sec." },
+              "of Tempo for 10 sec: 5% more damage each, up to 5 stacks." },
+        { name = "White-Hot",
+          text = "Lava Lash burns its target for 240% of your attack power as Fire damage over 6 sec, and each " ..
+              "other enemy its Eruption hits for a quarter of that. A new burn adds to what is left of the last." },
+        { name = "Overcharge",
+          text = "Stormbringer's chance is 40% instead of 20%." },
+        { name = "Hot Hand",
+          text = "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 80% more." },
         { name = "Thunderhead",
-          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. " ..
-              "At 3, your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 60% of your " ..
-              "attack power as Nature damage." },
-        { name = "Violent Grounding",
-          text = "Each discharge also strikes every other enemy within 8 yards of its target for half its " ..
-              "damage." },
+          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. At " ..
+              "3, your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 85% of your attack " ..
+              "power as Nature damage." },
       },
       builds = {
-        { name = "The Bombardier", mods = { "Thunderbomb", "Magma Breaker", "Stormfront" },
-          text = "Throw bombs and sweep cones of fire across the pack under a constant storm." },
-        { name = "The Duelist", mods = { "Eye of the Tempest", "Cinder Echo", "Tempo" },
-          text = "Double-damage Stormstrikes on a lone enemy, echoed by Lava Lash, with stacking damage." },
-        { name = "The Thunderhead", mods = { "Overcharge", "Hot Hand", "Thunderhead" },
-          text = "Reset Stormstrike and Lava Lash as often as possible and turn the resets into thunder blasts." },
+        { name = "The Bombardier", mods = { "Thunderbomb", "White-Hot", "Thunderhead" },
+          text = "Bombs that burst on the pack, a burning Lava Lash on the target, and the resets banked into " ..
+              "thunder." },
+        { name = "The Conductor", mods = { "Violent Grounding", "Static Strikes", "Overcharge" },
+          text = "Stormstrike reset as often as possible, each one a burst of discharges that arcs through the pack." },
+        { name = "The Magma Hand", mods = { "Magma Breaker", "Tempo", "Hot Hand" },
+          text = "Cones of fire across the pack, alternated with Stormstrike for Tempo, and Lava Lash resets that " ..
+              "hit harder." },
       },
     },
     { id = 44,

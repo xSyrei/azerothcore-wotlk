@@ -1675,70 +1675,48 @@ BUILT = {
                 'enemy you Stormstruck can reset Lava Lash (**10%**). **Eruption**: Lava Lash on an enemy you '
                 'Stormstruck hits enemies near it for **55%** of your attack power. **Discharge**: after Stormstrike, '
                 'your melee abilities also strike with a discharge.',
-        'slots': ['Stormstrike', 'Lava Lash', 'Storm'],
-        'asks': ['What Stormstrike does', 'What Lava Lash does', 'What the resets and strikes give you'],
+        'slots': ['Tempest', 'Strike', 'Resets'],
+        'asks': ['What reaches the pack', 'What strikes one enemy harder', 'Which reset you build around'],
         'texts': [
-            'Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 sec '
-            'later for 65% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy hit '
-            'counts as hit by Stormstrike, and Stormbringer resets it.',
-            'Stormstrike unleashes 3 discharges on its target at once, outside the once-a-second limit.',
-            'Stormstrike deals 100% more damage when no other enemy is within 8 yards of its target.',
-            'Stormstrike strikes its target twice more, 1 sec apart, each for 40% of its damage as Nature damage.',
-            "Stormbringer's chance is 45% instead of 20%.",
-            'Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire damage to every enemy in a 10-yard '
+            'Each discharge also strikes every other enemy within 8 yards of its target for a quarter of its damage.',
+            'Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 sec later '
+            'for 80% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy hit counts as '
+            'hit by Stormstrike, and Stormbringer resets it.',
+            'Lava Lash becomes Magma Breaker: 110% of your weapon damage as Fire damage to every enemy in a 10-yard '
             'cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit with '
             'Stormstrike in the last 8 sec.',
-            'Eruption brands every enemy it hits as hit by Stormstrike for 8 sec, so your next Lava Lash on any of '
-            'them erupts again.',
-            'Lava Lash burns its target for 40% of your attack power as Fire damage over 6 sec, and each other enemy '
+            'Stormstrike unleashes 2 discharges on its target at once, outside the once-a-second limit.',
+            'Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack of Tempo '
+            'for 10 sec: 5% more damage each, up to 5 stacks.',
+            'Lava Lash burns its target for 240% of your attack power as Fire damage over 6 sec, and each other enemy '
             'its Eruption hits for a quarter of that. A new burn adds to what is left of the last.',
-            "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 60% more.",
-            "Lava Lash deals your last Stormstrike's damage again as Fire damage to its target, and 40% of that to "
-            'each other enemy its Eruption hits.',
-            'Stormstrike and Lava Lash raise a storm around you for 16 sec: every 2 sec it deals 8% of your attack '
-            'power as Nature damage to every enemy within 8 yards.',
-            'Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack of '
-            'Tempo for 10 sec: 4% more damage each, up to 5 stacks.',
-            'Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, your melee attack speed rises by '
-            '40% for 6 sec.',
-            'Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. At 3, '
-            'your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 60% of your attack power '
-            'as Nature damage.',
-            'Each discharge also strikes every other enemy within 8 yards of its target for half its damage.',
+            "Stormbringer's chance is 40% instead of 20%.",
+            "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 80% more.",
+            'Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. At 3, your '
+            'next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 85% of your attack power as '
+            'Nature damage.',
         ],
         'abilities': [
-            'Replaces',
-            'Static',
-            'Lone',
-            'Echo',
-            '45%',
-            'Breaker',
-            'Brand',
-            'Burn',
-            'Hot Hand',
-            'Echo',
-            'Storm',
-            'Stacks',
-            'Ride',
-            'Thunderhead',
             'Ground',
+            'Replaces',
+            'Breaker',
+            'Static',
+            'Stacks',
+            'Burn',
+            '40%',
+            'Hot Hand',
+            'Thunderhead',
         ],
         'icons': [
-            'M5 5l3 3M16 16l3 3M12 2v4M12 18v4',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
-            'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M11 11h.01',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 4v4l3-2',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 4v4l3-2',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-            'M4 12c3-6 5-6 8 0s5 6 8 0',
-            'M4 12h14M14 7l5 5-5 5',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M3 20h18M12 4v12M8 12l4 4 4-4',
+            'M5 5l3 3M16 16l3 3M12 2v4M12 18v4',
+            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
+            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
+            'M4 12c3-6 5-6 8 0s5 6 8 0',
+            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
+            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
         ],
     },
     44: {

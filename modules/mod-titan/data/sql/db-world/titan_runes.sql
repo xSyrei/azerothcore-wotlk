@@ -665,7 +665,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91346, 0, 0, 0, 0, 'Ursoc''s Champion - Enduring Champion');
 
 -- The Duelist (Sinister Strike readies Opening Shot; the rune teaches Pistol Shot) and the Stormreaver
--- (Stormstrike Stormstrikes its target, its hits counted; Lava Lash erupts; its aura's procs discharge Lightning
+-- (Stormstrike Stormstrikes its target; Lava Lash erupts; its aura's procs discharge Lightning
 -- Shield; Thunderbomb and Magma Breaker, the abilities it teaches). The Stormbound Conduit's: Ball Lightning and
 -- Storm Lance.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinister_strike',
@@ -673,12 +673,11 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinist
     'spell_titan_rune_lava_lash', 'spell_titan_rune_stormreaver', 'spell_titan_rune_stormstrike_hit',
     'spell_titan_rune_thunderbomb', 'spell_titan_rune_magma_breaker', 'spell_titan_rune_ball_lightning',
     'spell_titan_rune_storm_lance');
+-- spell_titan_rune_stormstrike_hit (Eye of the Tempest, retired) stays in the DELETE: its rows go.
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-1752, 'spell_titan_rune_sinister_strike'),
 (91382, 'spell_titan_rune_pistol_shot'),
 (17364, 'spell_titan_rune_stormstrike'),
-(32175, 'spell_titan_rune_stormstrike_hit'),
-(32176, 'spell_titan_rune_stormstrike_hit'),
 (60103, 'spell_titan_rune_lava_lash'),
 (91400, 'spell_titan_rune_stormreaver'),
 (93091, 'spell_titan_rune_thunderbomb'),
