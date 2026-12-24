@@ -37,9 +37,9 @@ import engine
 
 RUNE, NAME, ROLE, PROFILE = 64, 'Soul Reliquary', 'tank', 'dixecups'
 SLOTS = [
-    ['Rending Shear', 'Searing Harvest', 'Death Harvest', 'Rekindled Souls', 'Thorned Harvest'],
-    ['Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Full Reliquary', 'Soul Shroud'],
-    ['Gorge', 'Lingering Feast', 'Volatile Souls', 'Bulwark of Souls', 'Spiked Feast'],
+    ['Volatile Souls', 'Thorned Harvest', 'Death Harvest'],
+    ['Searing Harvest', 'Rending Shear', 'Lingering Feast'],
+    ['Ripened Souls', 'Full Reliquary', 'Spiked Feast'],
 ]
 
 # ---- the tank model (as the tank modules') ----------------------------------------------------------------------
@@ -58,17 +58,18 @@ BARRIER_PER = 0.02
 # options
 REND_SECOND = 0.35                      # Rending Shear: a 35% chance of a second fragment
 SEARING_TARGET = 2                      # Searing Harvest: its middle pulse too, 2 from your target
-DEATH_FRAGMENTS = 2                     # Death Harvest: each enemy dying shortly after Shear or Immolation Aura
+DEATH_FRAGMENTS = 4                     # Death Harvest: each enemy dying shortly after Shear or Immolation Aura
 HARVEST_MOST = 3                        # Rekindled Souls, Thorned Harvest: 1 an enemy, 3 at most
+THORNED_MOST = 4                        # Thorned Harvest: 1 an enemy but the target, 4 at most
 DEEP_MOST = 15                          # Deep Reliquary: holds 15
 RIPENED_MORE, RIPENED_AFTER = 0.30, 4.0 # Ripened Souls: a fragment kept 4 sec heals 30% more
 SOUL_WARD_AT, SOUL_WARD_LESS = 4, 0.05  # Soul Ward: 4 or more held, 5% less damage taken
-FULL_AT, FULL_MORE = 8, 0.35            # Full Reliquary: 8 or more held, fragments heal 35% more, and
+FULL_AT, FULL_MORE = 8, 0.40            # Full Reliquary: 8 or more held, fragments heal 40% more, and
 FULL_GATHER = 1                         # each Shear shatters one more
 SHROUD_PER, SHROUD_EVERY, SHROUD_SEC = 0.03, 60.0, 10.0   # Soul Shroud: all into an absorb, 3% each (x3)
 GORGE_MORE = 0.20                       # Gorge: Soul Cleave's fragments heal 20% more
-LINGER_PER = 0.006                      # Lingering Feast: each fragment Soul Cleave consumes also 0.6% over 6 sec
-VOLATILE_AP, VOLATILE_HEAL = 0.14, 1.1  # Volatile Souls: 14% of AP each, heals 110%; Spirit Bomb on a boss too
+LINGER_PER = 0.012                      # Lingering Feast: each fragment Soul Cleave consumes also 1.2% over 6 sec
+VOLATILE_AP, VOLATILE_HEAL = 0.14, 0.9  # Volatile Souls: 14% of AP each, heals 90%; Spirit Bomb on a boss too
 BULWARK_PER, BULWARK_SOONER = 0.025, 10.0   # Bulwark of Souls: 2.5% each, Soul Barrier 10 sec sooner
 SPIKED_MOST, SPIKED_MORE = 5, 0.20      # Spiked Feast: Demon Spikes takes up to 5, 20% more
 
@@ -118,7 +119,7 @@ class Tank:
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     p = sim.p
     hp, ap = p.max_health, p.attack_power
@@ -243,7 +244,7 @@ def simulate(sim, picks):
         more = SPIKED_MORE if pick(2, 'Spiked Feast') else 0.0
         tank.heal('Soul Fragments (Demon Spikes)', fragment_heal(count, ripe, more, was_full))
         if pick(0, 'Thorned Harvest'):
-            gather(min(n, HARVEST_MOST))
+            gather(min(n - 1, THORNED_MOST))
 
     def soul_barrier(sim):
         st['points'] = 0

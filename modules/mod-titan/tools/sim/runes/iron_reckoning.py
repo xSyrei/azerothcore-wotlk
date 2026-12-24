@@ -34,9 +34,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 54, 'Iron Reckoning', 'tank', 'dixecups'
 # Catalog.lua (Rune of Iron Reckoning), the enum IronModifier (runes.cpp:1321-1329): slot * 5 + choice.
 SLOTS = [
-    ['Crushing Reprisal', 'Wide Reckoning', 'Immovable', 'Aftershock', 'Iron Brand'],
-    ['Retaliation', 'Shaking Ground', 'Stored Force', 'Echoing Slam', 'Rending Impact'],
-    ['Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion', 'Wall of Iron'],
+    ['Last Bastion', 'Commanding Force', 'Wide Reckoning'],
+    ['Shielded Advance', 'Wall of Iron', 'Fortified Bulwark'],
+    ['Immovable', 'Retaliation', 'Echoing Slam'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -127,23 +127,27 @@ IRON_SLAM_SOONER, IRON_REVENGE_SOONER, IRON_DEVASTATE_SOONER = 4.0, 2.0, 1.0    
 IRON_MEND_PCT, IRON_MEND_MOST_PCT = 2.0, 10.0           # :1342
 CRUSHING_REPRISAL, IMMOVABLE_MORE, SHOCKWAVE_RECKONING, CONCUSSIVE_AP = 1.3, 1.25, 0.6, 0.25  # :1351
 RETALIATION, SUNDERING_FORCE, VENGEFUL_REVENGE = 1.4, 1.3, 1.2                          # :1352
-RENDING_IMPACT_SHARE, FORTIFIED_BULWARK, SHIELDED_ADVANCE_PCT = 0.3, 1.2, 3.0           # :1353
+RENDING_IMPACT_SHARE, FORTIFIED_BULWARK, SHIELDED_ADVANCE_PCT = 0.3, 1.25, 3.0           # :1353
 LAST_BASTION_PCT = 5.0                                  # :1354
-WALL_OF_IRON_PCT, WALL_OF_IRON_WALL = 2.0, 5.0          # :1355
+WALL_OF_IRON_PCT, WALL_OF_IRON_WALL = 2.5, 5.0          # :1355
 SHIELDED_ADVANCE_SEC = 4.0                              # :1356
 WALL_OF_IRON_EVERY = 10.0                               # :1357
-WIDE_RECKONING = 1.3                                    # :1358
+WIDE_RECKONING = 1.3
+IMMOVABLE_MEND = 1.25                                   # Immovable: its mend 25% more
+# Retaliation: the mend 10% more a block; Wide Reckoning: Shield Block 2 sec sooner an extra enemy; Echoing Slam:
+# the second slam mends 30% of a release's
+RETALIATION_MEND, WIDE_SOONER, ECHO_MEND = 0.10, 2.0, 0.3
 # ---- the rework ----
 IRON_MEND_PCT, IRON_MEND_MOST_PCT = 3.5, 28.0           # 2% an enemy, 10% at most -> 3.5% an enemy, 28% (8 enemies)
 BLOCK_MEND_PCT = 0.4                                    # a blocked attack in the bulwark mends 0.4% (x3: 1.2%)
 BLOCK_MEND_EVERY = 0.0                                  # no limit: more attackers, more blocks, more mending
 BLOCK, SWING, SHIELD_BLOCK_SEC = 0.25, 2.0, 10.0        # the assumed sheet (see above); Shield Block's 100%, 10 sec
-SHIELDED_ADVANCE_PCT = 1.2                              # Shielded Advance: 3% -> 1.2%
+SHIELDED_ADVANCE_PCT = 1.0                              # Shielded Advance: 1%
 BULWARK_NEW_PCT = 20.0                                  # the bulwark: 15% -> 20% of maximum health (x3: 60%)
 BASTION_PCT, BASTION_MOST = 0.5, 4.0                    # Last Bastion: Revenge in the bulwark mends 0.5% an enemy
 IRON_ABSORBED_SHARE, IRON_AP_CAP = 1.0, 1.5             # the impact: all it absorbed, up to 150% of AP (was half, 50%)
 MEND_FLOOR = 2                                          # the mend counts at least 2 enemies (a lone foe: 7%)
-COMMANDING_LESS, COMMANDING_SEC = 0.04, 6.0             # Commanding Force: those the impact hits deal 4% less, 6 sec
+COMMANDING_LESS, COMMANDING_SEC = 0.10, 6.0             # Commanding Force: those the impact hits deal 10% less, 6 sec
 IRON_SLAM_SOONER, IRON_REVENGE_SOONER, IRON_DEVASTATE_SOONER = 5.0, 3.0, 2.0   # 4/2/1 -> 5/3/2 sec sooner
 # ---- its own kit ----
 BLOCK_SOONER, BLOCK_SOONER_EVERY = 1.0, 2.0             # a block in the bulwark: Shield Block 1 sec sooner, 2 sec apart
@@ -152,7 +156,7 @@ STORED_FORCE_CAP = 2.0                                  # Stored Force: the abso
 AFTERSHOCK_SHARE, AFTERSHOCK_TICKS = 0.15, 4            # Aftershock: 15% of the impact each second for 4 sec
 IRON_BRAND_AP, IRON_BRAND_MORE, IRON_BRAND_SEC = 0.25, 1.1, 6.0
 ECHOING_SLAM_SHARE, ECHOING_SLAM_AP_CAP = 0.5, 0.75
-LAST_BASTION_PCT, LAST_BASTION_BELOW = 2.5 / 3.0, 0.5   # a block below half health: 2.5% (a third, x3)
+LAST_BASTION_PCT, LAST_BASTION_BELOW = 2.0 / 3.0, 0.5   # a block below half health: 2% (a third, x3)
 WALL_OF_IRON_LOW, WALL_OF_IRON_BELOW = 5.0, 0.35        # Wall of Iron: 15% (x3) below 35% health
 
 SHIELD_BLOCK, SHIELD_SLAM, REVENGE = D.rank_at(2565), D.rank_at(23922), D.rank_at(6572)
@@ -163,7 +167,7 @@ LAST_STAND_SEC = 20.0                                   # Last Stand's 12976: 20
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     ap = sim.p.attack_power
     n = sim.target.count
@@ -223,7 +227,11 @@ def simulate(sim, picks):
             rune_strike(sim, 'Rending Impact', first * RENDING_IMPACT_SHARE, 'physical')
             rune_strike(sim, 'Rending Impact', others * RENDING_IMPACT_SHARE, 'physical', targets=n - 1)
         mended = min(IRON_MEND_PCT * max(n, MEND_FLOOR), IRON_MEND_MOST_PCT)       # rework: 2 enemies' worth at least
+        if pick(1, 'Retaliation'):
+            mend *= 1.0 + st['blocks'] * RETALIATION_MEND
         tank.heal('Iron Mending', tank.hp * mended / 100.0 * RUNE_HEALING * mend)
+        if pick(0, 'Wide Reckoning'):
+            sooner(WIDE_SOONER * (n - 1))
         if pick(2, 'Commanding Force'):
             tank.reduce('Commanding Force', COMMANDING_LESS, COMMANDING_SEC)
         if pick(2, 'Wall of Iron') and sim.t - st['mend_at'] >= WALL_OF_IRON_EVERY - 1e-9:
@@ -235,7 +243,7 @@ def simulate(sim, picks):
         """BulwarkEnded: Immovable's impact as the bulwark goes (used up, run out or raised again)."""
         if immovable and not st['released'] and st['until'] > -1e8:
             st['released'] = True
-            impact(st['slam_hit'], IMMOVABLE_MORE)
+            impact(st['slam_hit'], IMMOVABLE_MORE, mend=IMMOVABLE_MEND)
 
     tank.on_gone['Iron Bulwark'] = bulwark_ended
     tank.on_absorb['Iron Bulwark'] = lambda amount: st.__setitem__('absorbed', st['absorbed'] + amount)
@@ -247,6 +255,7 @@ def simulate(sim, picks):
         if 'Iron Bulwark' in tank.shields:      # the last one ends first (its Gone runs)
             del tank.shields['Iron Bulwark']
             bulwark_ended()
+        st['echoed'] = False
         st.update(until=sim.t + IRON_BULWARK_SEC, absorbed=0.0, slam_hit=0.0, released=False, blocks=0.0, slams=0,
                   absorbed_at=0.0)
         share = BULWARK_NEW_PCT
@@ -278,6 +287,10 @@ def simulate(sim, picks):
         if not immovable and not st['released']:
             st['released'] = True
             impact(hit, 1.0)
+        elif pick(1, 'Echoing Slam') and st['released'] and st['slams'] == 2 and not st.get('echoed'):
+            st['echoed'] = True
+            mended = min(IRON_MEND_PCT * max(n, MEND_FLOOR), IRON_MEND_MOST_PCT)
+            tank.heal('Iron Mending (echo)', tank.hp * mended / 100.0 * RUNE_HEALING * ECHO_MEND)
 
     def revenge(sim):
         sim.hit('Revenge', D.effect(REVENGE, 0) + D.coefficient(REVENGE, 'ap') * ap, 'physical', 'melee')

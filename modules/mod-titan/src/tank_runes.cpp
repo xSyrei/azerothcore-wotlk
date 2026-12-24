@@ -47,14 +47,11 @@
 //   it as Shadow (Crimson Strike) and pulses 30% of attack power as Shadow damage to each other link within 20
 //   yards, once every 2 sec. Sanguine Recall (taught; 18 sec, free, off the global cooldown): 30% of attack power to
 //   each link in range and an absorb of 3% of maximum health plus 0.5% for each further link, 5% at most, for 5 sec.
-//   Modifiers: Sovereign Bond (the selected linked enemy in range deals 5% less damage to the Hero), Bloodbound
-//   Court (the rune's strikes on links 25% more), Long Veins (15 sec, 30 yards, Crimson Strike 80%);
-//   Crimson Feast (the leech 9%), Arterial Echo (Blood Strike also leaves 35% of attack power over 4 sec on its
-//   linked victim, a refresh keeping the unpaid damage up to 200% of a fresh one), Shared Weakness (pulsed enemies
-//   deal 8% less magic damage to the Hero for 4 sec); Coagulated Throne (5%, 7% at most), Rapid Recall (14 sec),
-//   Blood for Blood (Recall heals 2% and deals 45%). An original Blood Strike on a link renews it (2 sec apart).
-//   Its Extended Options: Crimson Tithe, Blood Chain, Overflowing Veins, Pulse Ward, Bloodburst, Crimson Bulwark
-//   (their numbers below).
+//   Modifiers, three a slot: Crimson Tithe, Blood Chain, Crimson Bulwark (many enemies); Arterial Echo (Blood
+//   Strike also leaves 35% of attack power over 4 sec on its linked victim, a refresh keeping the unpaid damage up
+//   to 200% of a fresh one), Sovereign Bond (the selected linked enemy in range deals 4% less damage to the Hero),
+//   Crimson Feast (the leech 10%) (one big enemy); Rapid Recall (14 sec), Coagulated Throne (5%, 7% at most),
+//   Bloodburst (how it plays). An original Blood Strike on a link renews it (2 sec apart). Their numbers below.
 // - Primal Worldwarden (47): the Worldheart Totem (taught; 30 min, follows 4 yards behind; 6 sec) gives Worldguard
 //   while a shield is on (8% less damage taken, 200% more threat). An original Earth, Flame or Frost Shock commands
 //   it: Earth an absorb of 3% of maximum health for 4 sec (the larger of the old and new kept), Flame 40% of attack
@@ -63,13 +60,11 @@
 //   Stormstrike repeats the last command (10 sec remembered) at 60% once every 6 sec. Lava Lash while the totem is
 //   out draws a magma line from the Hero to it (20 yards at most) for 4 sec: every second 20% of attack power as Fire
 //   damage to every enemy within 1.5 yards of it. Place Worldheart (taught; 8 sec, off the global cooldown)
-//   anchors the totem at the Hero's target (or the Hero) within 20 yards for 6 sec. Modifiers: Earthen Command (5%,
-//   the echo 3%), Flame Dominion (60%, and a heal of 2% plus 0.5% an enemy burned), Winter Command (the hold from
-//   9%, 45% slow); Deepstone Heart (11%), Wide Communion (12 yards, the hold 1.6% an enemy),
-//   Striding Heart (5 sec, 25% speed for 3 sec after, the held 10% less meanwhile); Resonant Strikes (Lava Lash
-//   echoes too, an echo every 4 sec), Molten Causeway (30%, 2.5 yards each side), Stoneblood Lash (Lava Lash heals
-//   1.5%, once every 4 sec); Rippling Commands, Echoing Totem, Heartstone Ward, Worldguard Surge, Totemic Surge,
-//   Emberline Ward (their numbers below).
+//   anchors the totem at the Hero's target (or the Hero) within 20 yards for 6 sec. Modifiers, three a slot: Winter
+//   Command (the hold from 9%, 45% slow), Wide Communion (12 yards, the hold 1.6% an enemy), Flame Dominion (60%,
+//   and a heal of 2% plus 0.7% an enemy burned) (many enemies); Earthen Command (5%, the echo 3%), Stoneblood Lash
+//   (Lava Lash heals 1.5%, once every 4 sec), Emberline Ward (one big enemy); Rippling Commands, Striding Heart (5
+//   sec, 25% speed for 3 sec after, the held 7% less meanwhile), Echoing Totem (how it plays). Their numbers below.
 // - Black Covenant (48): Summon Voidwalker's buttons become Bind: Voidwalker's (taught; 2 sec cast, 10 sec), which
 //   binds a Voidwalker to the Hero as Covenant Armor until cast again (a Voidwalker out is dismissed into it; any pet
 //   summoned meanwhile ends it): 50% more armor (see ARMOR_SHARE) and 2,500 armor at level 60, 15% more maximum
@@ -81,11 +76,11 @@
 //   16% less). Dark Intercession (taught; 30 sec, free, off the global cooldown): 15% less damage taken for 6 sec,
 //   Covenant Lash meanwhile hitting every other enemy within 6 yards of its victim for 50%. Covenant Lash scars its
 //   victim for 8 sec: it deals the Hero 6% less.
-//   Modifiers: Abyssal Plate (armor past the cap 1.6% a 1,000, 18% at most), Nether Insulation (18% less magic
-//   damage taken), Hungry Covenant (Lash: 1% of base mana back and 0.5% of maximum health healed, once every 2 sec),
-//   Void Shell, Ablative Void; Deep Extraction (Siphon heals 2.25%), Siphoning Ward, Unfettered Drain (no slow, 30
-//   yards, Hollowed 20%), Deepening Drain, Hollow Hunger; Guardian Manifest (22%), Legion's Rebuke (all, 75%),
-//   Frequent Petition (24 sec, and a 2% heal), Void Rebuke, Petitioner's Lash (their numbers below).
+//   Modifiers, three a slot: Abyssal Plate (armor past the cap 1.4% a 1,000, 16% at most), Nether Insulation (22%
+//   less magic damage taken), Void Rebuke (many enemies); Hollow Hunger, Unfettered Drain (no slow, 30 yards,
+//   Hollowed 22%), Guardian Manifest (32%) (one big enemy); Frequent Petition (24 sec, and a 2% heal), Petitioner's
+//   Lash, Hungry Covenant (Lash: 1% of base mana back and 0.5% of maximum health healed, once every 2 sec) (how it
+//   plays). Their numbers below.
 // - The foundation, while any of them is bound: NPC attacks never critically strike the Hero; Red Communion and the
 //   Primal Worldwarden also teach Challenge (a free 30-yard taunt off the global cooldown, 8 sec). The Black
 //   Covenant's Hero gets their taunt from Wildcard.
@@ -108,7 +103,7 @@ namespace
         SPELL_RECALL_STRIKE         = 91483,
         SPELL_SANGUINE_WARD         = 91484,
         SPELL_BLOOD_RECLAMATION     = 91485,
-        SPELL_SHARED_WEAKNESS       = 91486,
+        // 91486 (Shared Weakness): retired with its option.
         SPELL_ARTERIAL_ECHO         = 91487,
         SPELL_CRIMSON_STRIKE        = 91488,
         SPELL_WORLDHEART_TOTEM      = 91500,
@@ -149,89 +144,113 @@ namespace
         SPELL_SHADOW_WARD           = 6229,
 
         SPELL_CRIMSON_TITHE         = 93015,    // Crimson Communion's hit on those it links
-        SPELL_OVERFLOWING_VEINS     = 93016,    // absorbs
-        SPELL_PULSE_WARD            = 93017,
+        // 93016 (Overflowing Veins) and 93017 (Pulse Ward): retired with their options.
         SPELL_EMBERLINE_WARD        = 93040,
-        SPELL_HEARTSTONE_WARD       = 93041,
+        // 93041 (Heartstone Ward): retired with its option.
         // 93042 (Runic Renewal), 93116 (Earthen Pact) and 93117 (Frostbound Siphon): retired
-        SPELL_SIPHONING_WARD        = 91528,
-        SPELL_VOID_SHELL            = 93115,
+        // 91528 (Siphoning Ward), 93115 (Void Shell) and 96210 (Ablative Void's armor): retired with their options
         SPELL_PETITIONERS_LASH      = 93118,
         SPELL_HOLLOWED              = 93119,    // Soul Siphon's victim deals the Hero less
         SPELL_BLOODBURST            = 96207,    // Sanguine Recall's absorb used up
         SPELL_CRIMSON_BULWARK       = 96208,    // Sanguine Recall's victims deal the Hero less
         SPELL_COVENANT_SCAR         = 96209,    // Covenant Lash's victim deals the Hero less
-        SPELL_ABLATIVE_VOID         = 96210,    // armor a stack
     };
 
-    // The modifiers: slot x 3 + choice (Red Communion's and the Primal Worldwarden's Extended Options: x 5, their
-    // first three of each slot the ones they had; runes.cpp's ModifierNeeds names their abilities).
+    // The modifiers: the Extended Options' slot x 5 + choice, laid out three a slot (runes.cpp's Layout; its
+    // ModifierNeeds names their abilities). Red Communion: Crimson Tithe, Blood Chain, Crimson Bulwark (many
+    // enemies); Arterial Echo, Sovereign Bond, Crimson Feast (one big enemy); Rapid Recall, Coagulated Throne,
+    // Bloodburst (how it plays).
     enum CommunionModifier : uint8
     {
-        MOD_SOVEREIGN_BOND, MOD_BLOODBOUND_COURT, MOD_LONG_VEINS, MOD_CRIMSON_TITHE, MOD_BLOOD_CHAIN,
-        MOD_CRIMSON_FEAST, MOD_ARTERIAL_ECHO, MOD_SHARED_WEAKNESS, MOD_OVERFLOWING_VEINS, MOD_PULSE_WARD,
-        MOD_COAGULATED_THRONE, MOD_RAPID_RECALL, MOD_BLOOD_FOR_BLOOD, MOD_BLOODBURST, MOD_CRIMSON_BULWARK,
+        MOD_SOVEREIGN_BOND,
+        MOD_BLOODBOUND_COURT,           // retired
+        MOD_LONG_VEINS,                 // retired
+        MOD_CRIMSON_TITHE, MOD_BLOOD_CHAIN,
+        MOD_CRIMSON_FEAST, MOD_ARTERIAL_ECHO,
+        MOD_SHARED_WEAKNESS,            // retired
+        MOD_OVERFLOWING_VEINS,          // retired
+        MOD_PULSE_WARD,                 // retired
+        MOD_COAGULATED_THRONE, MOD_RAPID_RECALL,
+        MOD_BLOOD_FOR_BLOOD,            // retired
+        MOD_BLOODBURST, MOD_CRIMSON_BULWARK,
     };
 
+    // The Primal Worldwarden: Winter Command, Wide Communion, Flame Dominion (many enemies); Earthen Command,
+    // Stoneblood Lash, Emberline Ward (one big enemy); Rippling Commands, Striding Heart, Echoing Totem (how it plays).
     enum WorldwardenModifier : uint8
     {
         MOD_EARTHEN_COMMAND, MOD_FLAME_DOMINION, MOD_WINTER_COMMAND, MOD_RIPPLING_COMMANDS, MOD_ECHOING_TOTEM,
-        MOD_DEEPSTONE_HEART, MOD_WIDE_COMMUNION, MOD_STRIDING_HEART, MOD_HEARTSTONE_WARD, MOD_WORLDGUARD_SURGE,
-        MOD_RESONANT_STRIKES, MOD_MOLTEN_CAUSEWAY, MOD_STONEBLOOD_LASH, MOD_TOTEMIC_SURGE, MOD_EMBERLINE_WARD,
+        MOD_DEEPSTONE_HEART,            // retired
+        MOD_WIDE_COMMUNION, MOD_STRIDING_HEART,
+        MOD_HEARTSTONE_WARD,            // retired
+        MOD_WORLDGUARD_SURGE,           // retired
+        MOD_RESONANT_STRIKES,           // retired
+        MOD_MOLTEN_CAUSEWAY,            // retired
+        MOD_STONEBLOOD_LASH,
+        MOD_TOTEMIC_SURGE,              // retired
+        MOD_EMBERLINE_WARD,
     };
 
+    // Its three choices a slot (runes.cpp's Layout): Abyssal Plate, Nether Insulation, Void Rebuke; Hollow Hunger,
+    // Unfettered Drain, Guardian Manifest; Frequent Petition, Petitioner's Lash, Hungry Covenant.
     enum CovenantModifier : uint8
     {
-        MOD_ABYSSAL_PLATE, MOD_NETHER_INSULATION, MOD_HUNGRY_COVENANT, MOD_VOID_SHELL, MOD_ABLATIVE_VOID,
-        MOD_DEEP_EXTRACTION, MOD_SIPHONING_WARD, MOD_UNFETTERED_DRAIN, MOD_DEEPENING_DRAIN, MOD_HOLLOW_HUNGER,
-        MOD_GUARDIAN_MANIFEST, MOD_LEGIONS_REBUKE, MOD_FREQUENT_PETITION, MOD_VOID_REBUKE, MOD_PETITIONERS_LASH,
+        MOD_ABYSSAL_PLATE, MOD_NETHER_INSULATION, MOD_HUNGRY_COVENANT,
+        MOD_VOID_SHELL,                 // retired
+        MOD_ABLATIVE_VOID,              // retired
+        MOD_DEEP_EXTRACTION,            // retired
+        MOD_SIPHONING_WARD,             // retired
+        MOD_UNFETTERED_DRAIN,
+        MOD_DEEPENING_DRAIN,            // retired
+        MOD_HOLLOW_HUNGER, MOD_GUARDIAN_MANIFEST,
+        MOD_LEGIONS_REBUKE,             // retired
+        MOD_FREQUENT_PETITION, MOD_VOID_REBUKE, MOD_PETITIONERS_LASH,
     };
 
     // Red Communion's numbers. Blood Boil: Rage and a cooldown instead of its rune.
     constexpr int32 BLOOD_BOIL_RAGE = 20;
     constexpr uint32 BLOOD_BOIL_COOLDOWN_MS = 6000;
-    constexpr uint32 LINKS = 1000, COURT_LINKS = 1000, LINKS_SHOWN = 8;   // no cap (LINKS_SHOWN: the bar)
-    constexpr int32 LINK_MS = 10000, LONG_LINK_MS = 15000;
-    constexpr float LINK_RANGE = 20.0f, LONG_LINK_RANGE = 30.0f;
+    constexpr uint32 LINKS = 1000, LINKS_SHOWN = 8;     // no cap (LINKS_SHOWN: the bar)
+    constexpr int32 LINK_MS = 10000;
+    constexpr float LINK_RANGE = 20.0f;
     constexpr uint32 RECLAIM_EVERY_MS = 2000;       // the pulse's
     // Blood Reclamation, the leech (its rework): 7.5% of all the damage the Hero deals to linked enemies (Crimson
-    // Feast 9%) heals them, gathered and healed once a second through 91485 (rune power triples it); at most 3% of
+    // Feast 10%) heals them, gathered and healed once a second through 91485 (rune power triples it); at most 3% of
     // maximum health a second before rune power, what the cap holds back waiting for the next second (one second's
     // worth at most).
-    constexpr float LEECH_PCT = 7.5f, FEAST_LEECH_PCT = 9.0f, LEECH_MOST_PCT = 3.0f;
+    constexpr float LEECH_PCT = 7.5f, FEAST_LEECH_PCT = 10.0f, LEECH_MOST_PCT = 3.0f;
     constexpr uint32 LEECH_EVERY_MS = 1000;
-    // Blood Strike on a link: Crimson Strike, 55% of attack power as Shadow (Long Veins 80%); the pulse 30%. Bloodbound
-    // Court: the rune's own strikes on links 12% more.
-    constexpr float CRIMSON_STRIKE_AP = 0.55f, LONG_VEINS_STRIKE_AP = 0.8f, COURT_MORE = 1.25f;
-    constexpr float PULSE_AP = 0.3f, RECALL_AP = 0.3f, BLOOD_FOR_BLOOD_AP = 0.45f;
+    // Blood Strike on a link: Crimson Strike, 55% of attack power as Shadow; the pulse 30%.
+    constexpr float CRIMSON_STRIKE_AP = 0.55f;
+    constexpr float PULSE_AP = 0.3f, RECALL_AP = 0.3f;
     constexpr float RECALL_ABSORB = 3.0f, THRONE_ABSORB = 5.0f, RECALL_PER_LINK = 0.5f;
-    constexpr float RECALL_CAP = 5.0f, THRONE_CAP = 7.0f, BLOOD_FOR_BLOOD_HEAL = 2.0f;
+    constexpr float RECALL_CAP = 5.0f, THRONE_CAP = 7.0f;
     constexpr int32 RECALL_MS = 5000, RAPID_RECALL_MS = 4000;  // the cut: 18 to 14 sec
-    constexpr float SOVEREIGN_SHARE = 0.95f, SHARED_WEAKNESS_SHARE = 0.92f;
-    constexpr int32 WEAKNESS_MS = 4000, ARTERIAL_MS = 4000;
+    constexpr float SOVEREIGN_SHARE = 0.96f;
+    constexpr int32 ARTERIAL_MS = 4000;
     constexpr float ARTERIAL_AP = 0.35f, ARTERIAL_CARRY_CAP = 2.0f;
     constexpr int32 ARTERIAL_TICKS = 4;
-    // Blood Strike on a linked enemy renews its link to the full duration, 2 sec apart. Its Extended Options (the
-    // absorbs' percentages a third of the tooltips': rune power triples them): Crimson Tithe (Blood Boil: 25% of
-    // attack power as Shadow to each it links, 3 Rage for each past the first, 12 at most), Blood Chain (a link's
-    // death: its time left to every unlinked enemy within 8 yards), Overflowing Veins (the leech's overhealing an
-    // absorb for 6 sec, 6% at most), Pulse Ward (a pulse: 1% absorb an enemy hit, 4% at most, 4 sec, 6 sec apart),
-    // Bloodburst (Recall's absorb used up: 25% of attack power to each link in range), Crimson Bulwark (Recall's
-    // victims deal the Hero 8% less for 6 sec).
-    constexpr uint32 LINK_RENEW_EVERY_MS = 2000, PULSE_WARD_EVERY_MS = 6000;
-    constexpr int32 TITHE_RAGE = 3, TITHE_RAGE_MOST = 12, OVERFLOW_MS = 6000, PULSE_WARD_MS = 4000;
+    // Blood Strike on a linked enemy renews its link to the full duration, 2 sec apart. Its options (the heals'
+    // percentages a third of the tooltips': rune power triples them): Crimson Tithe (Blood Boil: 15% of attack power
+    // as Shadow to each it links, 3 Rage for each past the first, 12 at most), Blood Chain (a link's death: a heal of
+    // 2% of maximum health, and its time left to every unlinked enemy within 8 yards), Crimson Bulwark (Recall's
+    // victims deal the Hero 10% less for 6 sec); Arterial Echo, Sovereign Bond (4%), Crimson Feast (the leech 10%);
+    // Rapid Recall, Coagulated Throne, Bloodburst (Recall's absorb used up: 50% of attack power to each link in
+    // range).
+    constexpr uint32 LINK_RENEW_EVERY_MS = 2000;
+    constexpr int32 TITHE_RAGE = 3, TITHE_RAGE_MOST = 12;
     constexpr int32 BULWARK_MS = 6000;
-    constexpr float TITHE_AP = 0.25f, BLOOD_CHAIN_RANGE = 8.0f, OVERFLOW_CAP_PCT = 2.0f;
-    constexpr float PULSE_WARD_PCT = 1.0f / 3.0f, PULSE_WARD_CAP_PCT = 4.0f / 3.0f, BLOODBURST_AP = 0.25f;
-    constexpr float BULWARK_SHARE = 0.92f, HEAL_POWER = 3.0f;    // rune_power.cpp's rune heals
+    constexpr float TITHE_AP = 0.15f, BLOOD_CHAIN_RANGE = 8.0f, BLOOD_CHAIN_HEAL_PCT = 2.0f;
+    constexpr float BLOODBURST_AP = 0.5f;
+    constexpr float BULWARK_SHARE = 0.90f;
 
     // Primal Worldwarden's numbers.
     constexpr uint32 TOTEM_MS = 30 * MINUTE * IN_MILLISECONDS;
     constexpr float TOTEM_FOLLOW = 4.0f, TOTEM_LEASH = 30.0f, PLACE_RANGE = 20.0f;
     constexpr int32 ANCHOR_MS = 6000, STRIDING_PLACE_MS = 3000;     // Striding Heart: 8 to 5 sec
-    constexpr float WORLDGUARD_PCT = 8.0f, DEEPSTONE_PCT = 11.0f, WORLDGUARD_THREAT = 200.0f;
+    constexpr float WORLDGUARD_PCT = 8.0f, WORLDGUARD_THREAT = 200.0f;
     constexpr float EARTH_ABSORB = 3.0f, EARTHEN_ABSORB = 5.0f;
-    constexpr float FLAME_AP = 0.4f, DOMINION_AP = 0.6f, DOMINION_HEAL_PCT = 2.0f, DOMINION_PER_ENEMY = 0.5f;
+    constexpr float FLAME_AP = 0.4f, DOMINION_AP = 0.6f, DOMINION_HEAL_PCT = 2.0f, DOMINION_PER_ENEMY = 0.7f;
     constexpr float FROST_SLOW = 35.0f, WINTER_SLOW = 45.0f, FROST_REDUCTION = 6.0f, WINTER_REDUCTION = 9.0f;
     // The Frost hold (its rework): every enemy within 10 yards of the totem for 12 sec, each dealing the Hero 6%
     // less (Winter Command 9%) plus 1% for each enemy held (6% more at most; Wide Communion 1.6%, 9.6% at most),
@@ -242,30 +261,26 @@ namespace
     constexpr uint32 UNCAPPED = 1000;
     constexpr uint32 COMMAND_TARGETS = UNCAPPED, WIDE_TARGETS = UNCAPPED, FROST_TARGETS = UNCAPPED, FROST_SHOWN = 8;
     constexpr int32 COMMAND_MS = 4000, FROST_HOLD_MS = 12000, COMMAND_MEMORY_MS = 10000;
-    // Striding Heart's kite: while its speed is on the Hero, those in their Frost hold deal them 10% less.
-    constexpr float STRIDING_LESS_PCT = 10.0f;
+    // Striding Heart's kite: while its speed is on the Hero, those in their Frost hold deal them 7% less.
+    constexpr float STRIDING_LESS_PCT = 7.0f;
     constexpr float ECHO_SHARE = 0.6f;
-    constexpr uint32 ECHO_EVERY_MS = 6000, RESONANT_EVERY_MS = 4000;
-    constexpr float MAGMA_AP = 0.2f, MOLTEN_AP = 0.3f, MAGMA_HALF_WIDTH = 1.5f, MOLTEN_HALF_WIDTH = 2.5f;
+    constexpr uint32 ECHO_EVERY_MS = 6000;
+    constexpr float MAGMA_AP = 0.2f, MAGMA_HALF_WIDTH = 1.5f;
     constexpr float MAGMA_RANGE = 20.0f, MAGMA_DECAL_STEP = 4.0f;
     constexpr uint32 MAGMA_TARGETS = UNCAPPED, MAGMA_TICKS = 4;
     constexpr float STONEBLOOD_PCT = 1.5f;
     constexpr uint32 STONEBLOOD_EVERY_MS = 4000;
-    // Its Extended Options (the absorbs a third of the tooltips'): Rippling Commands (a command of another Shock
-    // within 6 sec of the last: 25% stronger), Echoing Totem (Place Worldheart: the last command again at half where
-    // it lands, 8 sec apart), Heartstone Ward (within 8 yards of the placed totem with Worldguard: 2% absorb, 4 sec,
-    // 8 sec apart), Worldguard Surge (a hit of more than 10% of maximum health with Worldguard: the next command
-    // within 6 sec 20% stronger, 8 sec apart), Totemic Surge (Stormstrike with the totem within 8 yards: the echo at
-    // 80%), Emberline Ward (a magma tick that hits: 0.5% absorb for 4 sec, what is left added, 2% at most).
-    constexpr uint32 RIPPLING_WINDOW_MS = 6000, ECHOING_TOTEM_EVERY_MS = 8000, HEARTSTONE_EVERY_MS = 8000;
-    constexpr uint32 SURGE_EVERY_MS = 8000, SURGE_WINDOW_MS = 6000;
+    // Its later options (the absorbs a third of the tooltips'): Rippling Commands (a command of another Shock within
+    // 6 sec of the last: 20% stronger), Echoing Totem (Place Worldheart: the last command again at 75% where it
+    // lands, 8 sec apart), Emberline Ward (a magma tick that hits: 0.5% absorb for 4 sec, what is left added, 2% at
+    // most).
+    constexpr uint32 RIPPLING_WINDOW_MS = 6000, ECHOING_TOTEM_EVERY_MS = 8000;
     constexpr int32 PRIMAL_WARD_MS = 4000;
-    constexpr float RIPPLING_MORE = 1.25f, ECHOING_TOTEM_SHARE = 0.5f, HEARTSTONE_PCT = 2.0f, SURGE_MORE = 1.2f;
-    constexpr float SURGE_HIT_PCT = 10.0f, HEARTSTONE_REACH = 8.0f, TOTEMIC_SURGE_SHARE = 0.8f;
-    constexpr float TOTEMIC_SURGE_REACH = 8.0f, EMBERLINE_PCT = 0.5f, EMBERLINE_CAP_PCT = 2.0f;
+    constexpr float RIPPLING_MORE = 1.2f, ECHOING_TOTEM_SHARE = 0.75f;
+    constexpr float EMBERLINE_PCT = 0.5f, EMBERLINE_CAP_PCT = 2.0f;
 
     // Black Covenant's numbers.
-    constexpr int32 PACT_THREAT = 200, INSULATION_PCT = 18;
+    constexpr int32 PACT_THREAT = 200, INSULATION_PCT = 22;
     // Covenant Armor: 50% more armor, of the Hero's armor before any percentage (items, Agility, flat bonuses; not
     // Voidforged Plate's): a flat amount added after every percentage, so it adds to them rather than multiplying.
     constexpr float ARMOR_SHARE = 0.5f;
@@ -274,38 +289,32 @@ namespace
     // share of it below (level / 60).
     constexpr int32 VOIDFORGED_ARMOR = 2500;
     // Armor past the cap: each 1,000 armor beyond what reaches the 75% cap against the attacker's level takes 0.8%
-    // more off the physical damage the bound Hero takes, 10% at most (Abyssal Plate: 1.6%, 18% at most).
-    constexpr float OVERCAP_PER_1000 = 0.8f, OVERCAP_MOST = 10.0f, ABYSSAL_PER_1000 = 1.6f, ABYSSAL_MOST = 18.0f;
+    // more off the physical damage the bound Hero takes, 10% at most (Abyssal Plate: 1.4%, 16% at most).
+    constexpr float OVERCAP_PER_1000 = 0.8f, OVERCAP_MOST = 10.0f, ABYSSAL_PER_1000 = 1.4f, ABYSSAL_MOST = 16.0f;
     // Soul Siphon's victim is Hollowed for 15 sec (each tick renews it): it deals the Hero 16% less (Unfettered
-    // Drain 20%).
-    constexpr float HOLLOW_PCT = 16.0f, UNFETTERED_HOLLOW_PCT = 20.0f;
+    // Drain 22%).
+    constexpr float HOLLOW_PCT = 16.0f, UNFETTERED_HOLLOW_PCT = 22.0f;
     constexpr int32 HOLLOW_MS = 15000;
-    constexpr float LASH_SP = 0.8f, LASH_CLEAVE_RANGE = 6.0f, LASH_CLEAVE = 0.5f, REBUKE_CLEAVE = 0.75f;
-    constexpr uint32 LASH_CLEAVE_TARGETS = UNCAPPED, REBUKE_TARGETS = UNCAPPED;
+    constexpr float LASH_SP = 0.8f, LASH_CLEAVE_RANGE = 6.0f, LASH_CLEAVE = 0.5f;
+    constexpr uint32 LASH_CLEAVE_TARGETS = UNCAPPED;
     constexpr float HUNGRY_MANA_PCT = 1.0f, HUNGRY_HEAL_PCT = 0.5f;
     constexpr uint32 HUNGRY_EVERY_MS = 2000;
-    constexpr float SIPHON_SP = 0.45f, SIPHON_HEAL = 1.25f, DEEP_HEAL = 2.25f;
+    constexpr float SIPHON_SP = 0.45f, SIPHON_HEAL = 1.25f;
     constexpr uint32 VOIDFORGED_LEVEL = 60;     // the pact's full armor at this level
-    constexpr int32 INTERCESSION_PCT = 15, MANIFEST_PCT = 22, INTERCESSION_MS = 6000;
+    constexpr int32 INTERCESSION_PCT = 15, MANIFEST_PCT = 32, INTERCESSION_MS = 6000;
     constexpr int32 PETITION_CUT_MS = 6000;     // 30 to 24 sec
     constexpr float PETITION_HEAL = 2.0f;
     // Covenant Lash scars its victim for 8 sec: it deals the Hero 6% less.
     constexpr float SCAR_SHARE = 0.94f;
     constexpr int32 SCAR_MS = 8000;
-    // Its Extended Options (heals and absorbs a third of the tooltips': rune power triples them): Void Shell (bound,
-    // below 50% health: 5% absorb for 6 sec, 45 sec apart), Ablative Void (bound, a melee hit taken: 50 armor for
-    // 10 sec, up to 10 stacks); Siphoning Ward (a Siphon tick: 1% absorb for 3 sec, what is left added, at most 3%),
-    // Unfettered Drain (full speed, 30 yards, 30% a tick), Deepening Drain (each Siphon second 15% more than the
-    // last, 0.25% more healed), Hollow Hunger (Lash on a Hollowed enemy: the Siphon 3 sec sooner, 0.5% healed, 3 sec
-    // apart); Void Rebuke (in Intercession, a melee hit taken: 15% of spell power lashed back, 2 sec apart an enemy),
+    // Its Extended Options kept (heals and absorbs a third of the tooltips': rune power triples them): Hollow Hunger
+    // (Lash on a Hollowed enemy: the Siphon 3 sec sooner, 0.25% healed, 3 sec apart); Void Rebuke (bound, a melee hit
+    // taken: 15% of spell power lashed back and the attacker scarred as by Covenant Lash, 4 sec apart an enemy),
     // Petitioner's Lash (Lash: Intercession 1 sec sooner, 4 sec apart; in Intercession a 2/3% absorb for 4 sec).
-    constexpr float VOID_SHELL_BELOW_PCT = 50.0f, VOID_SHELL_PCT = 5.0f, SIPHON_WARD_PCT = 1.0f;
-    constexpr float SIPHON_WARD_CAP = 3.0f;
-    constexpr int32 VOID_SHELL_MS = 6000, ABLATIVE_MS = 10000, SIPHON_WARD_MS = 3000;
-    constexpr uint32 VOID_SHELL_EVERY_MS = 45000, ABLATIVE_STACKS = 10, HOLLOW_HUNGER_EVERY_MS = 3000;
-    constexpr uint32 VOID_REBUKE_EVERY_MS = 2000, PETITIONERS_EVERY_MS = 4000;
+    constexpr uint32 HOLLOW_HUNGER_EVERY_MS = 3000;
+    constexpr uint32 VOID_REBUKE_EVERY_MS = 4000, PETITIONERS_EVERY_MS = 4000;
     constexpr float SIPHON_RANGE = 20.0f, SIPHON_LEEWAY = 5.0f;
-    constexpr float DEEPENING_MORE = 1.15f, DEEPENING_HEAL = 0.25f, HOLLOW_HUNGER_HEAL = 0.5f;
+    constexpr float HOLLOW_HUNGER_HEAL = 0.25f;
     constexpr int32 HOLLOW_HUNGER_MS = 3000, PETITIONERS_MS = 1000, PETITIONERS_WARD_MS = 4000;
     constexpr float VOID_REBUKE_SP = 0.15f, PETITIONERS_PCT = 2.0f / 3.0f;
 
@@ -341,9 +350,9 @@ namespace
         uint32 FollowTimer = 0;
         std::unordered_map<ObjectGuid, FrostHold> Frost;     // the enemies' reduced damage to the Hero
         uint32 LastHungry = 0;
-        uint32 LinkRenewAt = 0, PulseWardAt = 0;                    // game ms
-        uint32 EchoingTotemAt = 0, HeartstoneAt = 0, SurgeAt = 0, SurgeUntil = 0;
-        uint32 VoidShellAt = 0, HollowHungerAt = 0, PetitionersAt = 0;
+        uint32 LinkRenewAt = 0;                                     // game ms
+        uint32 EchoingTotemAt = 0;
+        uint32 HollowHungerAt = 0, PetitionersAt = 0;
         std::unordered_map<ObjectGuid, uint32> RebukeAt;           // Void Rebuke, each enemy's last
         uint32 ArmorTimer = 0;
         bool Bound = false;             // Covenant Armor on (its own aura is the truth; this ends it once)
@@ -511,11 +520,6 @@ namespace
 
     // ---- Red Communion ------------------------------------------------------------------------------------------
 
-    float LinkRange(Player* player)
-    {
-        return Communion(player, MOD_LONG_VEINS) ? LONG_LINK_RANGE : LINK_RANGE;
-    }
-
     // The Hero's live links (the dead, gone or expired dropped).
     std::vector<Unit*> LiveLinks(Player* player)
     {
@@ -537,7 +541,7 @@ namespace
     std::vector<Unit*> LinksInRange(Player* player, Unit* except)
     {
         std::vector<Unit*> near;
-        float range = LinkRange(player);
+        float range = LINK_RANGE;
         for (Unit* unit : LiveLinks(player))
             if (unit != except && player->IsWithinDistInMap(unit, range))
                 near.push_back(unit);
@@ -556,8 +560,8 @@ namespace
     void LinkTargets(Player* player, std::list<WorldObject*> const& targets)
     {
         TankState& state = StateOf(player);
-        uint32 cap = Communion(player, MOD_BLOODBOUND_COURT) ? COURT_LINKS : LINKS;
-        int32 ms = Communion(player, MOD_LONG_VEINS) ? LONG_LINK_MS : LINK_MS;
+        uint32 cap = LINKS;
+        int32 ms = LINK_MS;
         ObjectGuid selected = player->GetTarget();
         std::vector<Unit*> order;
         for (WorldObject* object : targets)
@@ -590,7 +594,7 @@ namespace
             if (!known)
                 state.Links.push_back({ unit->GetGUID(), Now() });
         }
-        // Crimson Tithe: 25% of attack power as Shadow to each it links, 3 Rage for each past the first (12 at most).
+        // Crimson Tithe: 15% of attack power as Shadow to each it links, 3 Rage for each past the first (12 at most).
         if (Communion(player, MOD_CRIMSON_TITHE) && !order.empty())
         {
             float tithe = AttackPower(player, SPELL_SCHOOL_MASK_SHADOW) * TITHE_AP;
@@ -603,10 +607,15 @@ namespace
         }
     }
 
-    // Blood Chain: a link fallen, its time left (ms) to every unlinked enemy within 8 yards of the body.
+    // Blood Chain: a link fallen, a heal of 2% of maximum health (before rune power), and its time left (ms) to
+    // every unlinked enemy within 8 yards of the body.
     void BloodChain(Player* player, Unit* fallen, int32 ms)
     {
-        if (!player->HasAura(SPELL_RUNE_RED_COMMUNION) || !Communion(player, MOD_BLOOD_CHAIN) || ms <= 0)
+        if (!player->HasAura(SPELL_RUNE_RED_COMMUNION) || !Communion(player, MOD_BLOOD_CHAIN))
+            return;
+        if (player->IsAlive() && player->IsInCombat())
+            HealPct(player, BLOOD_CHAIN_HEAL_PCT);
+        if (ms <= 0)
             return;
         TankState& state = StateOf(player);
         for (Unit* enemy : EnemiesNear(player, fallen, BLOOD_CHAIN_RANGE))
@@ -618,7 +627,7 @@ namespace
             }
     }
 
-    // Bloodburst: Sanguine Recall's absorb used up, 25% of attack power as Shadow to each link in range.
+    // Bloodburst: Sanguine Recall's absorb used up, 50% of attack power as Shadow to each link in range.
     void Bloodburst(Player* player)
     {
         if (!player->HasAura(SPELL_RUNE_RED_COMMUNION) || !Communion(player, MOD_BLOODBURST))
@@ -628,18 +637,17 @@ namespace
             LinkStrike(player, link, SPELL_BLOODBURST, burst);
     }
 
-    // A rune strike on a link (Bloodbound Court: 12% more).
+    // A rune strike on a link.
     void LinkStrike(Player* player, Unit* link, uint32 spellId, float amount)
     {
-        Strike(player, link, spellId, amount * (Communion(player, MOD_BLOODBOUND_COURT) ? COURT_MORE : 1.0f));
+        Strike(player, link, spellId, amount);
     }
 
     // Arterial Echo on the victim: 35% of attack power over 4 sec, a refresh keeping what is unpaid (up to 200% of a
     // fresh one in all).
     void ArterialEcho(Player* player, Unit* victim)
     {
-        float fresh = AttackPower(player, SPELL_SCHOOL_MASK_SHADOW) * ARTERIAL_AP
-            * (Communion(player, MOD_BLOODBOUND_COURT) ? COURT_MORE : 1.0f);
+        float fresh = AttackPower(player, SPELL_SCHOOL_MASK_SHADOW) * ARTERIAL_AP;
         float unpaid = 0.0f;
         if (AuraEffect* dot = victim->GetAuraEffect(SPELL_ARTERIAL_ECHO, EFFECT_0, player->GetGUID()))
         {
@@ -651,29 +659,19 @@ namespace
     }
 
     // Blood Strike's Crimson Strike on its linked victim, then the pulse (once every 2 sec): 30% of attack power to
-    // each other link in range (Pulse Ward: an absorb for those it hit). The healing is the leech's (Leech).
+    // each other link in range. The healing is the leech's (Leech).
     void Reclaim(Player* player, Unit* victim)
     {
         TankState& state = StateOf(player);
         LinkStrike(player, victim, SPELL_CRIMSON_STRIKE, AttackPower(player, SPELL_SCHOOL_MASK_SHADOW)
-            * (Communion(player, MOD_LONG_VEINS) ? LONG_VEINS_STRIKE_AP : CRIMSON_STRIKE_AP));
+            * CRIMSON_STRIKE_AP);
         if (Now() - state.LastReclaim < RECLAIM_EVERY_MS)
             return;
         state.LastReclaim = Now();
         std::vector<Unit*> others = LinksInRange(player, victim);
         float pulse = AttackPower(player, SPELL_SCHOOL_MASK_SHADOW) * PULSE_AP;
         for (Unit* other : others)
-        {
             LinkStrike(player, other, SPELL_COMMUNION_PULSE, pulse);
-            if (Communion(player, MOD_SHARED_WEAKNESS))
-                Timed(player, other, SPELL_SHARED_WEAKNESS, WEAKNESS_MS);
-        }
-        if (Communion(player, MOD_PULSE_WARD) && !others.empty() && Ready(state.PulseWardAt, PULSE_WARD_EVERY_MS))
-        {
-            state.PulseWardAt = Now();
-            float pct = std::min(PULSE_WARD_CAP_PCT, PULSE_WARD_PCT * float(others.size()));
-            Shield(player, SPELL_PULSE_WARD, PctOfHealth(player, pct), PULSE_WARD_MS, false);
-        }
     }
 
     // An original Blood Strike hit on a linked enemy: Arterial Echo; the link renewed to its full time (2 sec apart);
@@ -688,20 +686,18 @@ namespace
         if (Ready(state.LinkRenewAt, LINK_RENEW_EVERY_MS))
         {
             state.LinkRenewAt = Now();
-            Timed(player, victim, SPELL_CRIMSON_LINK, Communion(player, MOD_LONG_VEINS) ? LONG_LINK_MS : LINK_MS);
+            Timed(player, victim, SPELL_CRIMSON_LINK, LINK_MS);
         }
         Reclaim(player, victim);
     }
 
-    // Sanguine Recall: each link in range struck (Crimson Bulwark: each weakened), the absorb; Blood for Blood's
-    // heal.
+    // Sanguine Recall: each link in range struck (Crimson Bulwark: each weakened), the absorb.
     void SanguineRecall(Player* player)
     {
         std::vector<Unit*> links = LinksInRange(player, nullptr);
         if (links.empty())
             return;
-        bool blood = Communion(player, MOD_BLOOD_FOR_BLOOD);
-        float damage = AttackPower(player, SPELL_SCHOOL_MASK_SHADOW) * (blood ? BLOOD_FOR_BLOOD_AP : RECALL_AP);
+        float damage = AttackPower(player, SPELL_SCHOOL_MASK_SHADOW) * RECALL_AP;
         bool bulwark = Communion(player, MOD_CRIMSON_BULWARK);
         for (Unit* link : links)
         {
@@ -713,8 +709,6 @@ namespace
         float pct = std::min((throne ? THRONE_ABSORB : RECALL_ABSORB) + RECALL_PER_LINK * float(links.size() - 1),
             throne ? THRONE_CAP : RECALL_CAP);
         Shield(player, SPELL_SANGUINE_WARD, PctOfHealth(player, pct), RECALL_MS, false);
-        if (blood)
-            HealPct(player, BLOOD_FOR_BLOOD_HEAL);
         if (Communion(player, MOD_RAPID_RECALL))
             player->ModifySpellCooldown(SPELL_SANGUINE_RECALL, -RAPID_RECALL_MS);
     }
@@ -726,9 +720,8 @@ namespace
             StateOf(player).Leech += float(damage);
     }
 
-    // Blood Reclamation, once a second: 7.5% of what was gathered (Crimson Feast 9%), at most 3% of maximum health
-    // (before rune power); what the cap held back waits, one second's worth at most. Overflowing Veins: what it heals
-    // past maximum health (rune power's healing counted) an absorb for 6 sec, what is left added, 6% at most.
+    // Blood Reclamation, once a second: 7.5% of what was gathered (Crimson Feast 10%), at most 3% of maximum health
+    // (before rune power); what the cap held back waits, one second's worth at most.
     void LeechTick(Player* player, uint32 diff)
     {
         TankState& state = StateOf(player);
@@ -748,19 +741,8 @@ namespace
         state.Leech = std::min(state.Leech - heal / share, most / share);
         if (heal >= 1.0f && player->IsInCombat())
         {
-            float missing = float(player->GetMaxHealth() - player->GetHealth());
             int32 amount = int32(heal);
             player->CastCustomSpell(player, SPELL_BLOOD_RECLAMATION, &amount, nullptr, nullptr, true);
-            float over = heal * HEAL_POWER - missing;
-            if (Communion(player, MOD_OVERFLOWING_VEINS) && over >= 1.0f)
-            {
-                // Before rune power (it triples the absorb as it lands), what is left carried over (as Shield's).
-                int32 ward = int32(over / SHIELD_POWER);
-                if (AuraEffect* left = player->GetAuraEffect(SPELL_OVERFLOWING_VEINS, EFFECT_0, player->GetGUID()))
-                    ward += int32(float(left->GetAmount()) / SHIELD_POWER);
-                Shield(player, SPELL_OVERFLOWING_VEINS, std::min(ward, PctOfHealth(player, OVERFLOW_CAP_PCT)),
-                    OVERFLOW_MS, false);
-            }
         }
     }
 
@@ -826,7 +808,7 @@ namespace
 
     void Command(Player* player, uint8 command, float share, bool echo);
 
-    // Echoing Totem: Place Worldheart, the last command (10 sec remembered) again at half where the totem lands
+    // Echoing Totem: Place Worldheart, the last command (10 sec remembered) again at 75% where the totem lands
     // (8 sec apart).
     void EchoingTotem(Player* player)
     {
@@ -862,20 +844,15 @@ namespace
     }
 
     // A command at the totem: Earth (1), Flame (2) or Frost (3), at share (1 the Shock's own, 0.6 an echo's). A
-    // Shock's own: Worldguard Surge's 20% more, Rippling Commands' 25% (another Shock within 6 sec of the last).
+    // Shock's own: Rippling Commands' 20% more (another Shock within 6 sec of the last).
     void Command(Player* player, uint8 command, float share, bool echo)
     {
         Creature* totem = Totem(player);
         if (!totem)
             return;
-        TankState& surge = StateOf(player);
-        if (!echo && surge.SurgeUntil && Now() < surge.SurgeUntil)
-        {
-            surge.SurgeUntil = 0;
-            share *= SURGE_MORE;                        // Worldguard Surge
-        }
-        if (!echo && Worldwarden(player, MOD_RIPPLING_COMMANDS) && surge.Command && surge.Command != command
-            && Now() - surge.CommandAt <= RIPPLING_WINDOW_MS)
+        TankState& last = StateOf(player);
+        if (!echo && Worldwarden(player, MOD_RIPPLING_COMMANDS) && last.Command && last.Command != command
+            && Now() - last.CommandAt <= RIPPLING_WINDOW_MS)
             share *= RIPPLING_MORE;
         bool wide = Worldwarden(player, MOD_WIDE_COMMUNION);
         float radius = wide ? WIDE_RADIUS : COMMAND_RADIUS;
@@ -899,7 +876,7 @@ namespace
                     enemies.resize(cap);
                 for (Unit* enemy : enemies)
                     Strike(player, enemy, SPELL_FLAME_COMMAND, damage);
-                // Flame Dominion: 2% of maximum health and 0.5% for each enemy burned (its echo 60% of it).
+                // Flame Dominion: 2% of maximum health and 0.7% for each enemy burned (its echo 60% of it).
                 if (dominion && !enemies.empty())
                     HealPct(player, (DOMINION_HEAL_PCT + DOMINION_PER_ENEMY * float(enemies.size())) * share);
                 break;
@@ -940,27 +917,20 @@ namespace
         }
     }
 
-    // The last command again at 60% (stormstrike: Totemic Surge's 80% with the totem within 8 yards).
-    void Echo(Player* player, bool stormstrike)
+    // Stormstrike: the last command again at 60%, once every 6 sec.
+    void Echo(Player* player)
     {
         TankState& state = StateOf(player);
-        uint32 every = Worldwarden(player, MOD_RESONANT_STRIKES) ? RESONANT_EVERY_MS : ECHO_EVERY_MS;
-        if (!state.Command || Now() - state.CommandAt > COMMAND_MEMORY_MS || Now() - state.LastEcho < every)
+        if (!state.Command || Now() - state.CommandAt > COMMAND_MEMORY_MS || Now() - state.LastEcho < ECHO_EVERY_MS)
             return;
         state.LastEcho = Now();
-        Creature* totem = Totem(player);
-        bool surge = stormstrike && totem && Worldwarden(player, MOD_TOTEMIC_SURGE)
-            && player->GetExactDist(totem) <= TOTEMIC_SURGE_REACH;
-        Command(player, state.Command, surge ? TOTEMIC_SURGE_SHARE : ECHO_SHARE, true);
+        Command(player, state.Command, ECHO_SHARE, true);
     }
 
-    // Lava Lash with the totem out: the magma line (replacing the last) and Stoneblood Lash's heal; Resonant
-    // Strikes, the last command's echo too (Stormstrike's alone, 8 sec apart, never needed its 4 sec).
+    // Lava Lash with the totem out: the magma line (replacing the last) and Stoneblood Lash's heal.
     void LavaLash(Player* player)
     {
         TankState& state = StateOf(player);
-        if (Worldwarden(player, MOD_RESONANT_STRIKES))
-            Echo(player, false);
         if (Worldwarden(player, MOD_STONEBLOOD_LASH) && Now() - state.LastStoneblood >= STONEBLOOD_EVERY_MS)
         {
             state.LastStoneblood = Now();
@@ -969,13 +939,12 @@ namespace
         Creature* totem = Totem(player);
         if (!totem || player->GetExactDist(totem) > MAGMA_RANGE)
             return;
-        bool molten = Worldwarden(player, MOD_MOLTEN_CAUSEWAY);
         state.MagmaFrom = player->GetPosition();
         state.MagmaTo = totem->GetPosition();
         state.MagmaTicks = MAGMA_TICKS;
         state.MagmaTimer = 0;
-        state.MagmaShare = molten ? MOLTEN_AP : MAGMA_AP;
-        state.MagmaHalfWidth = molten ? MOLTEN_HALF_WIDTH : MAGMA_HALF_WIDTH;
+        state.MagmaShare = MAGMA_AP;
+        state.MagmaHalfWidth = MAGMA_HALF_WIDTH;
         float length = state.MagmaFrom.GetExactDist2d(state.MagmaTo);
         uint32 steps = std::max<uint32>(1, uint32(length / MAGMA_DECAL_STEP));
         for (uint32 i = 0; i <= steps; ++i)
@@ -1030,7 +999,6 @@ namespace
     }
 
     // Every update: the totem's leash and anchor, Worldguard by the shield, the magma line's ticks.
-    void HeartstoneWard(Player* player, Creature* totem);
     bool Bound(Player* player);
 
     void WorldwardenTick(Player* player, uint32 diff)
@@ -1040,7 +1008,7 @@ namespace
         bool guard = totem && player->GetShield(true) && player->HasAura(SPELL_RUNE_PRIMAL_WORLDWARDEN);
         if (guard)
         {
-            int32 pct = -int32(Worldwarden(player, MOD_DEEPSTONE_HEART) ? DEEPSTONE_PCT : WORLDGUARD_PCT);
+            int32 pct = -int32(WORLDGUARD_PCT);
             AuraEffect* have = player->GetAuraEffect(SPELL_WORLDGUARD, EFFECT_1);
             if (!have || have->GetAmount() != pct)
             {
@@ -1071,8 +1039,6 @@ namespace
                 }
             }
         }
-        if (totem && player->HasAura(SPELL_RUNE_PRIMAL_WORLDWARDEN))
-            HeartstoneWard(player, totem);
         if (state.MagmaTicks)
         {
             state.MagmaTimer += diff;
@@ -1082,30 +1048,6 @@ namespace
                 MagmaTick(player);
             }
         }
-    }
-
-    // Heartstone Ward: within 8 yards of the placed totem with Worldguard, a 2% absorb for 4 sec (8 sec apart).
-    void HeartstoneWard(Player* player, Creature* totem)
-    {
-        TankState& state = StateOf(player);
-        if (!Worldwarden(player, MOD_HEARTSTONE_WARD) || !state.AnchorUntil || !player->HasAura(SPELL_WORLDGUARD)
-            || player->GetExactDist(totem) > HEARTSTONE_REACH || !Ready(state.HeartstoneAt, HEARTSTONE_EVERY_MS))
-            return;
-        state.HeartstoneAt = Now();
-        Shield(player, SPELL_HEARTSTONE_WARD, PctOfHealth(player, HEARTSTONE_PCT), PRIMAL_WARD_MS, false);
-    }
-
-    // Worldguard Surge: a hit of more than 10% of maximum health with Worldguard, the next command within 6 sec 20%
-    // stronger (8 sec apart).
-    void WorldguardSurge(Player* player, uint32 damage)
-    {
-        TankState& state = StateOf(player);
-        if (!player->HasAura(SPELL_RUNE_PRIMAL_WORLDWARDEN) || !Worldwarden(player, MOD_WORLDGUARD_SURGE)
-            || !player->HasAura(SPELL_WORLDGUARD) || float(damage) <= float(player->GetMaxHealth()) * SURGE_HIT_PCT
-            / 100.0f || !Ready(state.SurgeAt, SURGE_EVERY_MS))
-            return;
-        state.SurgeAt = Now();
-        state.SurgeUntil = Now() + SURGE_WINDOW_MS;
     }
 
     // ---- Black Covenant -----------------------------------------------------------------------------------------
@@ -1201,8 +1143,6 @@ namespace
         float ours = float(effect->GetAmount());
         if (AuraEffect const* plate = player->GetAuraEffect(SPELL_COVENANT_PACT, EFFECT_2, player->GetGUID()))
             ours += float(plate->GetAmount());
-        if (AuraEffect const* ablative = player->GetAuraEffect(SPELL_ABLATIVE_VOID, EFFECT_0, player->GetGUID()))
-            ours += float(ablative->GetAmount());       // Ablative Void's stacks: no share of the 50%
         float base = player->GetFlatModifierValue(UNIT_MOD_ARMOR, BASE_VALUE) + player->GetStat(STAT_AGILITY) * 2.0f
             + player->GetFlatModifierValue(UNIT_MOD_ARMOR, TOTAL_VALUE) - ours;
         int32 amount = std::max<int32>(0, int32(base * ARMOR_SHARE / total));
@@ -1278,14 +1218,12 @@ namespace
             Timed(player, victim, SPELL_COVENANT_SCAR, SCAR_MS);
         if (player->HasAura(SPELL_INTERCESSION))
         {
-            bool rebuke = Covenant(player, MOD_LEGIONS_REBUKE);
-            uint32 cap = rebuke ? REBUKE_TARGETS : LASH_CLEAVE_TARGETS;
             std::vector<Unit*> enemies = EnemiesNear(player, victim, LASH_CLEAVE_RANGE);
             enemies.erase(std::remove(enemies.begin(), enemies.end(), victim), enemies.end());
-            if (enemies.size() > cap)
-                enemies.resize(cap);
+            if (enemies.size() > LASH_CLEAVE_TARGETS)
+                enemies.resize(LASH_CLEAVE_TARGETS);
             for (Unit* enemy : enemies)
-                hit(enemy, damage * (rebuke ? REBUKE_CLEAVE : LASH_CLEAVE));
+                hit(enemy, damage * LASH_CLEAVE);
         }
         TankState& state = StateOf(player);
         if (Covenant(player, MOD_HUNGRY_COVENANT) && Now() - state.LastHungry >= HUNGRY_EVERY_MS)
@@ -1315,10 +1253,9 @@ namespace
         }
     }
 
-    // A Soul Siphon tick (its number, from 1) on its victim: damage, and (it dealt damage) the heal; its Extended
-    // Options. Beyond 20 yards (and some leeway) without Unfettered Drain, the channel ends (the spell's own range is
-    // 30 for it).
-    void SiphonTick(Player* player, Unit* victim, uint32 tick)
+    // A Soul Siphon tick on its victim: damage, and (it dealt damage) the heal. Beyond 20 yards (and some leeway)
+    // without Unfettered Drain, the channel ends (the spell's own range is 30 for it).
+    void SiphonTick(Player* player, Unit* victim)
     {
         if (!Covenant(player, MOD_UNFETTERED_DRAIN) && !player->IsWithinDistInMap(victim, SIPHON_RANGE + SIPHON_LEEWAY))
         {
@@ -1327,28 +1264,11 @@ namespace
         }
         if (!victim->IsAlive() || victim->IsImmunedToDamage(SPELL_SCHOOL_MASK_SHADOW))
             return;
-        float damage = SpellPower(player, SPELL_SCHOOL_MASK_SHADOW) * SIPHON_SP;
-        float healPct = Covenant(player, MOD_DEEP_EXTRACTION) ? DEEP_HEAL : SIPHON_HEAL;
-        // Deepening Drain: each second 15% more than the last, and 0.25% more healed than the last.
-        if (Covenant(player, MOD_DEEPENING_DRAIN) && tick > 1)
-        {
-            damage *= std::pow(DEEPENING_MORE, float(tick - 1));
-            healPct += DEEPENING_HEAL * float(tick - 1);
-        }
-        Strike(player, victim, SPELL_SIPHON_STRIKE, damage);
+        Strike(player, victim, SPELL_SIPHON_STRIKE, SpellPower(player, SPELL_SCHOOL_MASK_SHADOW) * SIPHON_SP);
         if (victim->IsAlive())
             Timed(player, victim, SPELL_HOLLOWED, HOLLOW_MS);
-        int32 heal = PctOfHealth(player, healPct);
+        int32 heal = PctOfHealth(player, SIPHON_HEAL);
         player->CastCustomSpell(player, SPELL_SIPHON_HEAL, &heal, nullptr, nullptr, true);
-        if (Covenant(player, MOD_SIPHONING_WARD))
-        {
-            // What is left, carried over before rune power (as Shield's keepLarger), the cap on the fresh amount.
-            int32 ward = PctOfHealth(player, SIPHON_WARD_PCT);
-            if (AuraEffect* left = player->GetAuraEffect(SPELL_SIPHONING_WARD, EFFECT_0, player->GetGUID()))
-                ward += int32(float(left->GetAmount()) / SHIELD_POWER);
-            Shield(player, SPELL_SIPHONING_WARD, std::min(ward, PctOfHealth(player, SIPHON_WARD_CAP)), SIPHON_WARD_MS,
-                false);
-        }
     }
 
     void Intercession(Player* player)
@@ -1362,39 +1282,11 @@ namespace
         }
     }
 
-    // Void Shell: bound, a hit that leaves the Hero below 50% health, a 5% absorb for 6 sec (45 sec apart).
-    void VoidShell(Player* player, uint32 damage)
-    {
-        TankState& state = StateOf(player);
-        if (!player->HasAura(SPELL_RUNE_BLACK_COVENANT) || !Bound(player) || !Covenant(player, MOD_VOID_SHELL)
-            || !player->IsAlive() || damage >= player->GetHealth()
-            || float(player->GetHealth() - damage) >= float(player->GetMaxHealth()) * VOID_SHELL_BELOW_PCT / 100.0f
-            || !Ready(state.VoidShellAt, VOID_SHELL_EVERY_MS))
-            return;
-        state.VoidShellAt = Now();
-        Shield(player, SPELL_VOID_SHELL, PctOfHealth(player, VOID_SHELL_PCT), VOID_SHELL_MS, false);
-    }
-
-    // A melee hit the bound Hero takes: Ablative Void (50 armor for 10 sec, up to 10 stacks); in Intercession, Void
-    // Rebuke (15% of spell power lashed back, with its threat, 2 sec apart an enemy).
+    // A melee hit the bound Hero takes: Void Rebuke (15% of spell power lashed back, with its threat, and the attacker
+    // scarred as by Covenant Lash; 4 sec apart an enemy).
     void CovenantStruck(Player* player, Unit* attacker)
     {
-        if (!player->HasAura(SPELL_RUNE_BLACK_COVENANT) || !Bound(player))
-            return;
-        if (Covenant(player, MOD_ABLATIVE_VOID))
-        {
-            Aura* ablative = player->GetAura(SPELL_ABLATIVE_VOID, player->GetGUID());
-            if (!ablative)
-                ablative = player->AddAura(SPELL_ABLATIVE_VOID, player);
-            else if (ablative->GetStackAmount() < ABLATIVE_STACKS)
-                ablative->ModStackAmount(1);
-            if (ablative)
-            {
-                ablative->SetMaxDuration(ABLATIVE_MS);
-                ablative->SetDuration(ABLATIVE_MS);
-            }
-        }
-        if (!Covenant(player, MOD_VOID_REBUKE) || !player->HasAura(SPELL_INTERCESSION))
+        if (!player->HasAura(SPELL_RUNE_BLACK_COVENANT) || !Bound(player) || !Covenant(player, MOD_VOID_REBUKE))
             return;
         uint32& at = StateOf(player).RebukeAt[attacker->GetGUID()];
         if (!Ready(at, VOID_REBUKE_EVERY_MS))
@@ -1409,8 +1301,11 @@ namespace
             float damage = SpellPower(player, SpellSchoolMask(SPELL_SCHOOL_MASK_SHADOW | SPELL_SCHOOL_MASK_FIRE))
                 * VOID_REBUKE_SP;
             Strike(player, enemy, SPELL_LASH_STRIKE, damage);
-            if (enemy->IsAlive() && enemy->CanHaveThreatList())
+            if (!enemy->IsAlive())
+                return;
+            if (enemy->CanHaveThreatList())
                 enemy->GetThreatMgr().AddThreat(player, damage);
+            Timed(player, enemy, SPELL_COVENANT_SCAR, SCAR_MS);
         }, 0ms);
     }
 
@@ -1433,7 +1328,7 @@ namespace
         return 1.0f - pct / 100.0f;
     }
 
-    // The share of an enemy's damage a Hero with these runes takes: Sovereign Bond, Shared Weakness, Crimson Bulwark,
+    // The share of an enemy's damage a Hero with these runes takes: Sovereign Bond, Crimson Bulwark,
     // the Frost command (Striding Heart's kite), Hollowed, armor past the cap, Covenant Lash's scar.
     float TakenShare(Unit* target, Unit* attacker, SpellSchoolMask school)
     {
@@ -1441,14 +1336,11 @@ namespace
         if (!player || !attacker || attacker == target)
             return 1.0f;
         float share = 1.0f;
-        bool magic = (school & SPELL_SCHOOL_MASK_MAGIC) != 0;
         if (player->HasAura(SPELL_RUNE_RED_COMMUNION))
         {
             if (Communion(player, MOD_SOVEREIGN_BOND) && attacker->GetGUID() == player->GetTarget()
-                && IsLinked(player, attacker) && player->IsWithinDistInMap(attacker, LinkRange(player)))
+                && IsLinked(player, attacker) && player->IsWithinDistInMap(attacker, LINK_RANGE))
                 share *= SOVEREIGN_SHARE;
-            if (magic && attacker->HasAura(SPELL_SHARED_WEAKNESS, player->GetGUID()))
-                share *= SHARED_WEAKNESS_SHARE;
             if (attacker->HasAura(SPELL_CRIMSON_BULWARK, player->GetGUID()))
                 share *= BULWARK_SHARE;
         }
@@ -1714,7 +1606,7 @@ class spell_titan_tank_stormstrike : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (player && LegendaryRunes::IsOriginal(GetSpell()) && player->HasAura(SPELL_RUNE_PRIMAL_WORLDWARDEN))
-            Echo(player, true);
+            Echo(player);
     }
 
     void Register() override
@@ -1800,11 +1692,11 @@ class spell_titan_tank_siphon : public AuraScript
 {
     PrepareAuraScript(spell_titan_tank_siphon);
 
-    void Tick(AuraEffect const* effect)
+    void Tick(AuraEffect const* /*effect*/)
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
         if (player && GetTarget())
-            SiphonTick(player, GetTarget(), effect->GetTickNumber());
+            SiphonTick(player, GetTarget());
     }
 
     void Apply(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
@@ -1911,19 +1803,12 @@ public:
         UNITHOOK_ON_AURA_REMOVE
     }) { }
 
-    // What a Red Communion Hero deals their links (after absorbs: what the enemy really lost) feeds the leech. What
-    // a Hero takes: Worldguard Surge, Void Shell.
+    // What a Red Communion Hero deals their links (after absorbs: what the enemy really lost) feeds the leech.
     void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
         if (player && victim && victim != attacker && damage && player->HasAura(SPELL_RUNE_RED_COMMUNION))
             LeechDamage(player, victim, damage);
-        Player* hero = victim ? victim->ToPlayer() : nullptr;
-        if (hero && attacker && attacker != victim && damage && states.count(hero->GetGUID().GetCounter()))
-        {
-            WorldguardSurge(hero, damage);
-            VoidShell(hero, damage);
-        }
     }
 
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override

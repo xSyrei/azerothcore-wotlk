@@ -235,16 +235,13 @@ namespace
         SPELL_THUNDER_STRIKE            = 90774,    // the releases' strike (it was the echo)
         SPELL_THUNDER_STRIKE_BURST      = 90775,    // Thunder Clap's release about the Hero (its look)
         SPELL_THUNDER_WARD              = 90776,    // the released Thunder (it was Sheltering Reverberation)
-        SPELL_DEAFENING_PEAL            = 90777,    // attack speed 4% slower
-        SPELL_COMMANDING_THUNDER        = 90778,    // Revenge's target deals the Hero 3% less
+        SPELL_DEAFENING_PEAL            = 90777,    // attack speed 9% slower
+        SPELL_COMMANDING_THUNDER        = 90778,    // Revenge's target deals the Hero 10% less
         SPELL_THUNDER_MODIFIER_FIRST    = 93200,    // + slot * 5 + choice (90780-90788 retired)
         SPELL_THUNDERFIELD              = 93215,    // the field laid on the ground (its look)
         // 90772 (the field about the Hero), 93216 (Thunder Burst), 93217 (Stormheart's strike) and 93222 (Tidal
         // Shield's absorb) went with the echo.
-        SPELL_GROUNDING_ECHO            = 93218,    // its tick 93219 (it was Flame Echo)
-        SPELL_GROUNDING_ECHO_TICK       = 93219,
-        SPELL_HEAVY_PEAL                = 93220,    // it was Frost Echo
-        SPELL_HEAVY_PEAL_SLOW           = 93221,
+        // 93218-93221 (Grounding Echo, its tick, Heavy Peal and its slow): retired with their options.
 
         SPELL_RUNE_WELLSPRING           = 90790,
         SPELL_WELLSPRING_HEAL           = 90792,    // the additional jump
@@ -514,16 +511,13 @@ namespace
         SPELL_FEAST_OF_WINTER           = 91889,
         SPELL_URSOC_MODIFIER_FIRST      = 91895,
         SPELL_URSOCS_MARK               = 91910,
-        SPELL_RENDING_MAUL              = 91911,    // its tick 91912
-        SPELL_RENDING_MAUL_TICK         = 91912,
+        // 91911-91912 (Rending Maul and its tick), 91914 (Ursine Quake's shaking), 91915 (Bear's Momentum) and 96202
+        // (Ursine Quake's slow): retired with their options (three choices a slot).
         // 91913 (Earthen Fury, Earth Shock's: the next impact) retired by the own-kit pass.
-        SPELL_URSINE_QUAKE              = 91914,    // Ursine Quake's shaking (Thunderbear's burst before)
-        SPELL_BEARS_MOMENTUM            = 91915,    // the next Maul 20% more
         SPELL_URSOC_MEND                = 91916,
-        SPELL_ROOTED_STANCE             = 91917,    // Rooted Stance: 8% less damage (Shielding Roots' absorb before)
+        SPELL_ROOTED_STANCE             = 91917,    // Rooted Stance: 7% less damage (Shielding Roots' absorb before)
         // 91918 was Ursoc's Challenge's debuff (the mark's cut, UrsocTakenShare, took its place).
         // 91919 (the impact's Nature half, Earth Shock's) retired by the own-kit pass.
-        SPELL_URSINE_QUAKE_SLOW         = 96202,    // Ursine Quake's slow (the own-kit pass)
         SPELL_HIBERNATING_HEART         = 96203,    // Hibernating Heart's heal over time
         // The Extended Options continue at 93000 (91920 on is full): 25 ids a rune, Red Communion 93000 and the
         // Primal Worldwarden 93025 (tank_runes.cpp), the Sanctified Paragon 93050, the Stormreaver 93075.
@@ -691,14 +685,12 @@ namespace
         SPELL_IRON_MODIFIER_FIRST       = 93451,
         SPELL_IRON_BULWARK              = 93466,
         SPELL_IRON_IMPACT               = 93467,
-        SPELL_RENDING_IMPACT            = 93468,    // its tick 93469
-        SPELL_RENDING_IMPACT_TICK       = 93469,
+        // 93468-93469 (Rending Impact and its tick), 96305 (Aftershock's ground) and 96306 (Iron Brand): retired
+        // with their options.
         SPELL_SHIELDED_ADVANCE          = 93470,
         SPELL_SHIELDED_ADVANCE_WARD     = 93471,
         SPELL_IRON_MENDING              = 93472,
-        SPELL_COMMANDING_FORCE          = 93473,    // the impact's enemies deal the Hero 4% less
-        SPELL_IRON_AFTERSHOCK           = 96305,    // the impact's cracked ground, each second
-        SPELL_IRON_BRAND                = 96306,    // the impact's first target: Shield Slam 10% more
+        SPELL_COMMANDING_FORCE          = 93473,    // the impact's enemies deal the Hero 10% less
         // The new runes (93600 on, 30 ids a rune by its number: its aura, its 15 markers, its spells).
         // The Crimson Tempo.
         SPELL_RUNE_CRIMSON_TEMPO        = 93600,
@@ -924,7 +916,7 @@ namespace
         SPELL_OATH                      = 93769,    // on each party member: a share of their damage onto the Hero
         SPELL_UNBROKEN_VOW              = 93770,
         SPELL_HUMBLING_AEGIS            = 93771,    // Humbling Aegis: the enemy deals the Hero less (its amount)
-        SPELL_OATHBOUND                 = 96402,    // Oathbound: the Sworn ally takes 10% less while their ward holds
+        SPELL_OATHBOUND                 = 96402,    // retired with Oathbound; still cleared off the allies
         // The Ashen Pyre (93780 on).
         SPELL_RUNE_ASHEN_PYRE           = 93780,
         SPELL_PYRE_MODIFIER_FIRST       = 93781,
@@ -954,9 +946,9 @@ namespace
         SPELL_FRAGMENT_HEAL             = 93887,
         SPELL_SOUL_BURST                = 93888,
         SPELL_FRAGMENT_BARRIER          = 93889,
-        SPELL_SOUL_SHROUD               = 93890,
+        // 93890 (Soul Shroud's absorb): retired with its option.
         SPELL_LINGERING_FEAST           = 93891,
-        SPELL_SOUL_WARD                 = 93892,
+        SPELL_SOUL_WARD                 = 93892,    // retired with its option; still cleared off the Hero
         // The Thousand Whispers (93900 on).
         SPELL_RUNE_THOUSAND_WHISPERS    = 93900,
         SPELL_WHISPER_MODIFIER_FIRST    = 93901,
@@ -1439,14 +1431,23 @@ namespace
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
 
-    // Echoing Thunder's modifiers (its redesign, the avoidance tank): slot (0 Charge, 1 Release, 2 Resonance) x 5 +
-    // choice.
+    // Echoing Thunder's modifiers (its redesign, the avoidance tank): the Extended Options' slot x 5 + choice, laid
+    // out three a slot (Catalog's Layout): Eye of the Storm, Deafening Peal, Deafening Impact (many enemies); Rumbling
+    // Heart, Storm Reflexes, Commanding Thunder (one big enemy); Resounding Ward, Rolling Front, Revenge of the Storm
+    // (how it plays).
     enum ThunderModifier : uint8
     {
-        MOD_STORM_REFLEXES, MOD_BULWARK_THUNDER, MOD_ROLLING_FRONT, MOD_RUMBLING_HEART, MOD_EYE_OF_THUNDERFIELD,
-        MOD_REVERBERATING_IMPACT, MOD_FOCUSED_PEAL, MOD_DEAFENING_PEAL, MOD_GROUNDING_ECHO, MOD_HEAVY_PEAL,
-        MOD_COMMANDING_THUNDER, MOD_SHELTERING_REVERBERATION, MOD_DEAFENING_IMPACT, MOD_REVENGE_OF_THE_STORM,
-        MOD_RESOUNDING_WARD,
+        MOD_STORM_REFLEXES,
+        MOD_BULWARK_THUNDER,            // retired
+        MOD_ROLLING_FRONT, MOD_RUMBLING_HEART, MOD_EYE_OF_THUNDERFIELD,
+        MOD_REVERBERATING_IMPACT,       // retired
+        MOD_FOCUSED_PEAL,               // retired
+        MOD_DEAFENING_PEAL,
+        MOD_GROUNDING_ECHO,             // retired
+        MOD_HEAVY_PEAL,                 // retired
+        MOD_COMMANDING_THUNDER,
+        MOD_SHELTERING_REVERBERATION,   // retired
+        MOD_DEAFENING_IMPACT, MOD_REVENGE_OF_THE_STORM, MOD_RESOUNDING_WARD,
     };
 
     // Echoing Thunder's tuning: each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one
@@ -1462,26 +1463,19 @@ namespace
     constexpr float STRIKE_AP = 0.5f, STRIKE_SHARE = 0.5f, CLAP_AP = 0.25f, CLAP_SHARE = 0.25f, CLAP_RADIUS = 8.0f;
     constexpr std::size_t CLAP_TARGETS = UNCAPPED;
     constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
-    // Its options: Storm Reflexes (Stormstep 5% each), Bulwark Thunder (a block 22%), Rolling Front (Thunder Clap
-    // charges 2% of maximum health before it releases), Rumbling Heart (an attack that lands, neither dodged,
-    // parried nor blocked: 5% of its blow, 2 sec apart), Eye of the Storm (in their Thunderfield: 30% more);
-    // Reverberating Impact (Thunder Clap's strike 50% of the Thunder, up to 8), Focused Peal (Revenge's ward 15%
-    // larger), Deafening Peal (those a strike hits attack 4% slower for 6 sec), Grounding Echo (an enemy in their
-    // Thunderfield: 40% of the strike as Nature over 6 sec), Heavy Peal (a strike releasing 10% of maximum health or
-    // more: 25% of attack power as Nature, 25% slower for 3 sec); Commanding Thunder (Revenge's strike: twice the
-    // threat, 10% more, its target 3% less to the Hero for 6 sec), Sheltering Reverberation (the ward 15% more),
-    // Deafening Impact (their Thunder Clap's victims deal them 4% less physical damage), Revenge of the Storm
-    // (Revenge's ward 35% larger and 10 Rage, 8 sec apart), Resounding Ward (a Thunder Ward broken: 10% of what it
-    // absorbed back as Thunder, 6 sec apart).
-    constexpr int32 REFLEXES_CHANCE = 500;
-    constexpr float BULWARK_BLOCKED = 0.22f, ROLLING_FRONT_PCT = 2.0f, RUMBLING_SHARE = 0.05f, EYE_MORE = 1.3f;
-    constexpr float REVERBERATING_SHARE = 0.5f, FOCUSED_WARD = 1.15f;
-    constexpr float GROUNDING_ECHO_SHARE = 0.4f, HEAVY_PEAL_AP = 0.25f, HEAVY_PEAL_PCT = 10.0f;
+    // Its options: Eye of the Storm (in their Thunderfield: 22% more), Deafening Peal (those a strike hits attack 9%
+    // slower for 6 sec: 90777's own), Deafening Impact (their Thunder Clap's victims deal them 6% less physical
+    // damage); Rumbling Heart (an attack that lands, neither dodged, parried nor blocked: 4% of its blow, 2 sec
+    // apart), Storm Reflexes (Stormstep 7% each), Commanding Thunder (Revenge's strike: twice the threat, 10% more,
+    // its target 10% less to the Hero for 6 sec); Resounding Ward (a Thunder Ward broken: 9% of what it absorbed back
+    // as Thunder, 6 sec apart), Rolling Front (Thunder Clap charges 2.5% of maximum health before it releases),
+    // Revenge of the Storm (Revenge's ward 70% larger and 10 Rage, 8 sec apart).
+    constexpr int32 REFLEXES_CHANCE = 700;
+    constexpr float ROLLING_FRONT_PCT = 2.5f, RUMBLING_SHARE = 0.04f, EYE_MORE = 1.22f;
     constexpr float COMMANDING_THREAT = 1.0f, COMMANDING_MORE = 1.1f;
-    constexpr float COMMANDING_LESS_PCT = 3.0f, SHELTERING_WARD = 1.15f, DEAFENING_IMPACT_LESS_PCT = 4.0f;
-    constexpr float STORM_REVENGE_WARD = 1.35f, RESOUNDING_WARD_SHARE = 0.1f;
-    constexpr std::size_t REVERBERATING_TARGETS = UNCAPPED;
-    constexpr int32 DEAFENING_PEAL_MS = 6000, GROUNDING_MS = 6000, HEAVY_PEAL_MS = 3000, COMMANDING_MS = 6000;
+    constexpr float COMMANDING_LESS_PCT = 10.0f, DEAFENING_IMPACT_LESS_PCT = 6.0f;
+    constexpr float STORM_REVENGE_WARD = 1.7f, RESOUNDING_WARD_SHARE = 0.09f;
+    constexpr int32 DEAFENING_PEAL_MS = 6000, COMMANDING_MS = 6000;
     constexpr int32 STORM_REVENGE_RAGE = 100;       // Rage in tenths
     constexpr uint32 RUMBLING_EVERY_MS = 2000, STORM_REVENGE_EVERY_MS = 8000, RESOUNDING_EVERY_MS = 6000;
 
@@ -2049,13 +2043,20 @@ namespace
     constexpr uint32 SEED_DRIFT_GRACE_MS = 400;
     constexpr std::size_t SWIFT_SEEDING_SEEKERS = 2, OVERGROWTH_ALLIES = 4;
 
-    // Iron Reckoning's modifiers: slot (0 Impact, 1 Empowerment, 2 Hold) x 5 + choice.
+    // Iron Reckoning's modifiers: the Extended Options' slot x 5 + choice, laid out three a slot (Catalog's Layout):
+    // Last Bastion, Commanding Force, Wide Reckoning (many enemies); Shielded Advance, Wall of Iron, Fortified Bulwark
+    // (one big enemy); Immovable, Retaliation, Echoing Slam (how it plays).
     enum IronModifier : uint8
     {
-        MOD_IRON_CRUSHING_REPRISAL, MOD_IRON_WIDE_RECKONING, MOD_IRON_IMMOVABLE, MOD_IRON_AFTERSHOCK,
-        MOD_IRON_BRAND,
-        MOD_IRON_RETALIATION, MOD_IRON_SHAKING_GROUND, MOD_IRON_STORED_FORCE, MOD_IRON_ECHOING_SLAM,
-        MOD_IRON_RENDING_IMPACT,
+        MOD_IRON_CRUSHING_REPRISAL,     // retired
+        MOD_IRON_WIDE_RECKONING, MOD_IRON_IMMOVABLE,
+        MOD_IRON_AFTERSHOCK,            // retired
+        MOD_IRON_BRAND,                 // retired
+        MOD_IRON_RETALIATION,
+        MOD_IRON_SHAKING_GROUND,        // retired
+        MOD_IRON_STORED_FORCE,          // retired
+        MOD_IRON_ECHOING_SLAM,
+        MOD_IRON_RENDING_IMPACT,        // retired
         MOD_IRON_FORTIFIED_BULWARK, MOD_IRON_SHIELDED_ADVANCE, MOD_IRON_COMMANDING_FORCE, MOD_IRON_LAST_BASTION,
         MOD_IRON_WALL_OF_IRON,
     };
@@ -2076,27 +2077,22 @@ namespace
     constexpr int32 IRON_SLAM_SOONER_MS = 5000, IRON_BLOCK_SOONER_MS = 1000;
     constexpr float IRON_MEND_PCT = 3.5f, IRON_MEND_MOST_PCT = 28.0f, IRON_BLOCK_MEND_PCT = 0.4f;
     constexpr std::size_t IRON_MEND_FLOOR = 2;      // enemies counted at least
-    // Its options: Crushing Reprisal (30% more), Wide Reckoning (30% more to every enemy past the first), Immovable
-    // (released as the bulwark ends instead, 125%), Aftershock (the impact cracks the ground for 4 sec: each second
-    // 15% of it to the enemies within 8 yards of the Hero), Iron Brand (its first target 25% of attack power more,
-    // and their Shield Slam 10% more on it for 6 sec); Retaliation (8% a block, 64% at most), Shaking Ground (each
-    // block a yard more reach, 12 at most), Stored Force (the absorbed part at most 200% of attack power), Echoing
-    // Slam (their second Shield Slam in the bulwark adds half of what it absorbed since the impact, at most 75% of
-    // attack power), Rending Impact (every enemy it hits bleeds 30% of it over 6 sec); Fortified Bulwark (20% more),
-    // Shielded Advance (Shield Slam: 20% faster and 1.2% of maximum health absorbed, 4 sec), Commanding Force (60%
-    // more threat; its enemies deal them 4% less for 6 sec), Last Bastion (below half health, a block mends 2.5%
-    // instead of 1.2%), Wall of Iron (the impact heals them 6% of maximum health, 15% below 35% health, 10 sec apart).
-    // The mending shares are thirds (rune power triples them).
-    constexpr float CRUSHING_REPRISAL = 1.3f, IMMOVABLE_MORE = 1.25f, IRON_BRAND_AP = 0.25f, IRON_BRAND_MORE = 1.1f;
-    constexpr float IRON_AFTERSHOCK_SHARE = 0.15f, IRON_AFTERSHOCK_RANGE = 8.0f;
-    constexpr float RETALIATION_MORE = 0.08f, SHAKING_GROUND_RANGE = 12.0f, STORED_FORCE_CAP = 2.0f;
-    constexpr float ECHOING_SLAM_SHARE = 0.5f, ECHOING_SLAM_AP_CAP = 0.75f;
-    constexpr float RENDING_IMPACT_SHARE = 0.3f, FORTIFIED_BULWARK = 1.2f, SHIELDED_ADVANCE_PCT = 1.2f;
-    constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 4.0f;
-    constexpr float LAST_BASTION_MEND_PCT = 2.5f / 3.0f, LAST_BASTION_BELOW_PCT = 50.0f;
-    constexpr float WALL_OF_IRON_PCT = 2.0f, WALL_OF_IRON_LOW = 5.0f, WALL_OF_IRON_BELOW_PCT = 35.0f;
-    constexpr int32 RENDING_IMPACT_MS = 6000, COMMANDING_FORCE_MS = 6000, IRON_BRAND_MS = 6000;
-    constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000, IRON_AFTERSHOCK_MS = 4000, IRON_AFTERSHOCK_TICK_MS = 1000;
+    // Its options: Last Bastion (below half health, a block mends 2% instead of 1.2%), Commanding Force (60% more
+    // threat; its enemies deal them 10% less for 6 sec), Wide Reckoning (30% more to every enemy past the first, and
+    // each of them 2 sec off Shield Block's cooldown); Shielded Advance (Shield Slam: 20% faster and 3% of maximum
+    // health absorbed, 4 sec), Wall of Iron (the impact heals them 7.5% of maximum health, 15% below 35% health, 10
+    // sec apart), Fortified Bulwark (25% more); Immovable (released as the bulwark ends instead, 125% damage and
+    // mending), Retaliation (8% a block, 64% at most; its mending 10% a block, 80% at most), Echoing Slam (their
+    // second Shield Slam in the bulwark adds half of what it absorbed since the impact, at most 75% of attack power,
+    // and mends them again for 30% of the impact's mending). The mending shares are thirds (rune power triples them).
+    constexpr float IMMOVABLE_MORE = 1.25f, RETALIATION_MORE = 0.08f, RETALIATION_MEND = 0.1f;
+    constexpr float ECHOING_SLAM_SHARE = 0.5f, ECHOING_SLAM_AP_CAP = 0.75f, ECHOING_SLAM_MEND = 0.3f;
+    constexpr float FORTIFIED_BULWARK = 1.25f, SHIELDED_ADVANCE_PCT = 1.0f;
+    constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 10.0f;
+    constexpr float LAST_BASTION_MEND_PCT = 2.0f / 3.0f, LAST_BASTION_BELOW_PCT = 50.0f;
+    constexpr float WALL_OF_IRON_PCT = 2.5f, WALL_OF_IRON_LOW = 5.0f, WALL_OF_IRON_BELOW_PCT = 35.0f;
+    constexpr int32 COMMANDING_FORCE_MS = 6000, WIDE_RECKONING_SOONER_MS = 2000;
+    constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
     constexpr float WIDE_RECKONING = 1.3f;
 
     // The Crimson Tempo's modifiers: slot (0 Rhythm, 1 Crescendo, 2 Cadence) x 5 + choice.
@@ -2519,12 +2515,22 @@ namespace
     constexpr uint8 VAMPIRIC_EDGE_EVERY = 3, DEVOURING_EDGE_EVERY = 2, UNBROKEN_WEAVES = 1;
     constexpr int32 LINGERING_VOID_MS = 6000, TORMENTED_WOUND_MS = 8000, VOID_SHROUD_MS = 10000;
 
-    // The Sworn Aegis's modifiers: slot (0 Burden, 1 Aegis, 2 Vow) x 5 + choice.
+    // The Sworn Aegis's modifiers: the Extended Options' slot x 5 + choice, laid out three a slot (Catalog's Layout):
+    // Many Hands, Humbling Aegis, Returning Burden (many enemies); Martyr's Resolve, Bulwark of Faith, Lasting Aegis
+    // (one big enemy); Heavy Oath, Unbroken Vow, Shared Aegis (how it plays).
     enum SwornModifier : uint8
     {
-        MOD_HEAVY_OATH, MOD_MARTYRS_RESOLVE, MOD_SHIELD_OF_GRACE, MOD_MANY_HANDS, MOD_RETURNING_BURDEN,
-        MOD_LASTING_AEGIS, MOD_BULWARK_OF_FAITH, MOD_SHARED_AEGIS, MOD_RENEWED_AEGIS, MOD_AVENGERS_RETURN,
-        MOD_OATHBOUND, MOD_VOW_OF_SHELTER, MOD_HUMBLING_AEGIS, MOD_SANCTIFIED_OATH, MOD_UNBROKEN_VOW,
+        MOD_HEAVY_OATH, MOD_MARTYRS_RESOLVE,
+        MOD_SHIELD_OF_GRACE,            // retired
+        MOD_MANY_HANDS, MOD_RETURNING_BURDEN,
+        MOD_LASTING_AEGIS, MOD_BULWARK_OF_FAITH, MOD_SHARED_AEGIS,
+        MOD_RENEWED_AEGIS,              // retired
+        MOD_AVENGERS_RETURN,            // retired
+        MOD_OATHBOUND,                  // retired
+        MOD_VOW_OF_SHELTER,             // retired
+        MOD_HUMBLING_AEGIS,
+        MOD_SANCTIFIED_OATH,            // retired
+        MOD_UNBROKEN_VOW,
     };
 
     // The Sworn Aegis's tuning (60_SwornAegis.md). While Holy Shield is on the Hero, the Oath takes 10% of the damage
@@ -2542,26 +2548,19 @@ namespace
     constexpr int32 AEGIS_MS = 15000, HOLY_SHIELD_SOONER_MS = 1000;
     constexpr uint32 OATH_CHECK_MS = 1000;
     constexpr std::size_t RAISE_MOST_ENEMIES = 3;
-    // Its options: Heavy Oath (15%, its Burden 125%), Martyr's Resolve (the target 33%), Shield of Grace (a block 0.5%
-    // of maximum health), Many Hands (every 2 sec each enemy but the target attacking the Hero 0.5%, 2% at most),
-    // Returning Burden (after the release, 2% for each enemy the shield hit, 6% at most); Lasting Aegis (22 sec, 5%
-    // more), Bulwark of Faith (the Hero's 7% larger, the party's half), Shared Aegis (the party's twice), Renewed
-    // Aegis (a block in Holy Shield adds 1% of maximum health, as shown: after rune power, to the Hero's own ward, once
-    // a second), Avenger's Return (all near it, the strike 60% more); Oathbound (the Sworn ally's three times, and 10%
-    // less damage while it holds: SPELL_OATHBOUND), Vow of Shelter (a party member within 30 yards below 35%: the Oath
-    // takes 30% of theirs for 6 sec, Holy Shield or not; once every 30 sec each), Humbling Aegis (the shield's enemies
-    // deal the Hero 8% less for 6 sec, 12% from a Burden of 20% of maximum health or more), Sanctified Oath (the
-    // Oath's damage 35% lower, its Burden whole), Unbroken Vow (the Hero's ward used up: 3% of maximum health healed).
-    constexpr float HEAVY_OATH_PCT = 15.0f, HEAVY_OATH_GATHER = 1.25f, MARTYRS_TARGET = 0.33f, GRACE_PCT = 0.5f;
-    constexpr float MANY_HANDS_PCT = 0.5f, MANY_HANDS_MOST_PCT = 2.0f, RETURNING_PCT = 2.0f, LASTING_MORE = 1.05f;
-    constexpr float BULWARK_SELF = 1.07f, BULWARK_PARTY = 0.5f, SHARED_PARTY = 2.0f, RENEWED_PCT = 1.0f;
-    constexpr float RETURN_STRIKE = 1.6f, OATHBOUND_MORE = 3.0f, VOW_BELOW_PCT = 35.0f, VOW_OATH_PCT = 30.0f;
-    constexpr float SANCTIFIED_LESS = 0.65f, VOW_PCT = 3.0f, HUMBLING_BURDEN_PCT = 20.0f;
-    constexpr float AVENGERS_RETURN_RANGE = 10.0f;
-    constexpr int32 LASTING_MS = 22000, HUMBLING_PCT = 8, HUMBLING_HEAVY_PCT = 12;
-    constexpr uint32 MANY_HANDS_MS = 2000, RENEWED_MS = 1000, VOW_SHELTER_MS = 6000, VOW_EVERY_MS = 30000;
+    // Its options. Many enemies: Many Hands (every 2 sec each enemy but the target attacking the Hero 0.3% of maximum
+    // health, 1.2% at most), Humbling Aegis (the shield's enemies deal the Hero 10% less for 6 sec, 14% from a Burden
+    // of 20% of maximum health or more), Returning Burden (after the release, 4% for each enemy the shield hit, 12% at
+    // most). One big enemy: Martyr's Resolve (the target 40%), Bulwark of Faith (the Hero's 5% larger, the party's
+    // half), Lasting Aegis (22 sec, 5% more). How it plays: Heavy Oath (15%, its Burden 150%), Unbroken Vow (the
+    // Hero's ward used up: 2% of maximum health healed), Shared Aegis (the party's twice, on top of Bulwark's half).
+    constexpr float HEAVY_OATH_PCT = 15.0f, HEAVY_OATH_GATHER = 1.5f, MARTYRS_TARGET = 0.40f;
+    constexpr float MANY_HANDS_PCT = 0.3f, MANY_HANDS_MOST_PCT = 1.2f, RETURNING_PCT = 4.0f, LASTING_MORE = 1.05f;
+    constexpr float BULWARK_SELF = 1.05f, BULWARK_PARTY = 0.5f, SHARED_PARTY = 2.0f;
+    constexpr float VOW_PCT = 2.0f, HUMBLING_BURDEN_PCT = 20.0f;
+    constexpr int32 LASTING_MS = 22000, HUMBLING_PCT = 10, HUMBLING_HEAVY_PCT = 14;
+    constexpr uint32 MANY_HANDS_MS = 2000;
     constexpr uint8 RETURNING_MOST = 3;
-    constexpr std::size_t RETURN_MORE = UNCAPPED;
 
     // The Ashen Pyre's modifiers: slot (0 Kindling, 1 Collapse, 2 Ash) x 5 + choice.
     enum PyreModifier : uint8
@@ -2771,12 +2770,23 @@ namespace
     constexpr uint32 LAST_VIGIL_EVERY_MS = 30000;
     constexpr std::size_t WIDE_NOVA_ALLIES = 7;
 
-    // The Soul Reliquary's modifiers: slot (0 Harvest, 1 Reliquary, 2 Feast) x 5 + choice.
+    // The Soul Reliquary's modifiers: the Extended Options' slot x 5 + choice, laid out three a slot (Catalog's
+    // Layout): Volatile Souls, Thorned Harvest, Death Harvest (many enemies); Searing Harvest, Rending Shear,
+    // Lingering Feast (one big enemy); Ripened Souls, Full Reliquary, Spiked Feast (how it plays).
     enum ReliquaryModifier : uint8
     {
-        MOD_RENDING_SHEAR, MOD_SEARING_HARVEST, MOD_DEATH_HARVEST, MOD_REKINDLED_SOULS, MOD_THORNED_HARVEST,
-        MOD_DEEP_RELIQUARY, MOD_RIPENED_SOULS, MOD_SOUL_WARD, MOD_FULL_RELIQUARY, MOD_SOUL_SHROUD,
-        MOD_GORGE, MOD_LINGERING_FEAST, MOD_VOLATILE_SOULS, MOD_BULWARK_OF_SOULS, MOD_SPIKED_FEAST,
+        MOD_RENDING_SHEAR, MOD_SEARING_HARVEST, MOD_DEATH_HARVEST,
+        MOD_REKINDLED_SOULS,            // retired
+        MOD_THORNED_HARVEST,
+        MOD_DEEP_RELIQUARY,             // retired
+        MOD_RIPENED_SOULS,
+        MOD_SOUL_WARD,                  // retired
+        MOD_FULL_RELIQUARY,
+        MOD_SOUL_SHROUD,                // retired
+        MOD_GORGE,                      // retired
+        MOD_LINGERING_FEAST, MOD_VOLATILE_SOULS,
+        MOD_BULWARK_OF_SOULS,           // retired
+        MOD_SPIKED_FEAST,
     };
 
     // The Soul Reliquary's tuning (64_SoulReliquary.md). Shear shatters a Soul Fragment from its target; Immolation
@@ -2789,24 +2799,19 @@ namespace
     constexpr float FRAGMENT_PCT = 2.0f, SOUL_BURST_AP = 0.08f, BOMB_HEAL_SHARE = 0.5f, BARRIER_PCT = 2.0f;
     constexpr float SPIRIT_BOMB_RANGE = 8.0f;
     constexpr uint32 FRAGMENT_MS = 30000;
-    // Its options: Rending Shear (35% a second), Searing Harvest (the middle pulse: 2 from the target, 1 from each
-    // other), Death Harvest (an enemy dying within 3 sec of Shear or Immolation Aura hitting it 2), Rekindled Souls
-    // (Spirit Bomb exploded: 1 for each enemy it hit, 3 at most), Thorned Harvest (Demon Spikes, after it consumes: 1
-    // for each enemy attacking the Hero, 3 at most); Deep Reliquary (15), Ripened Souls (circled 4 sec or more: 30%
-    // more), Soul Ward (4 or more: 5% less damage taken), Full Reliquary (8 or more held: 35% more, Shear one more),
-    // Soul Shroud (below 30% health every one consumed into an absorb of 3% each, 10 sec; once every 60 sec); Gorge
-    // (Soul Cleave's 20% more), Lingering Feast (each also 0.6% over 6 sec), Volatile Souls (Spirit Bomb 14% of attack
-    // power each, 110% of a fragment's heal), Bulwark of Souls (Soul Barrier 10 sec sooner, 2.5% each), Spiked Feast
-    // (Demon Spikes up to 5, 20% more).
-    constexpr uint8 DEEP_RELIQUARY_MOST = 15, SEARING_FROM_TARGET = 2, SPIKED_FRAGMENTS = 5;
-    constexpr uint8 SOUL_WARD_AT = 4, DEATH_HARVEST_FRAGMENTS = 2, HARVEST_ENEMIES_MOST = 3, FULL_RELIQUARY_AT = 8;
-    constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, FULL_RELIQUARY_MORE = 1.35f;
-    constexpr float SOUL_SHROUD_PCT = 3.0f, SOUL_SHROUD_BELOW_PCT = 30.0f, GORGE_MORE = 1.2f;
-    constexpr float LINGERING_FEAST_PCT = 0.6f, VOLATILE_AP = 0.14f;
-    constexpr float VOLATILE_HEAL_SHARE = 1.1f, BULWARK_OF_SOULS_PCT = 2.5f, SPIKED_MORE = 1.2f;
-    constexpr uint32 RIPENED_MS = 4000, DEATH_HARVEST_MS = 3000, SOUL_SHROUD_EVERY_MS = 60000;
-    constexpr int32 SOUL_SHROUD_MS = 10000, LINGERING_FEAST_MS = 6000;
-    constexpr int32 BULWARK_SOONER_MS = 10000;
+    // Its options: Volatile Souls (Spirit Bomb 14% of attack power each, 90% of a fragment's heal), Thorned Harvest
+    // (Demon Spikes, after it consumes: 1 for each enemy attacking the Hero other than their target, 4 at most), Death
+    // Harvest (an enemy dying within 3 sec of Shear or Immolation Aura hitting it 4); Searing Harvest (the middle
+    // pulse: 2 from the target, 1 from each other), Rending Shear (35% a second), Lingering Feast (each also 1.2% over
+    // 6 sec); Ripened Souls (circled 4 sec or more: 30% more), Full Reliquary (8 or more held: 40% more, Shear one
+    // more), Spiked Feast (Demon Spikes up to 5, 20% more).
+    constexpr uint8 SEARING_FROM_TARGET = 2, SPIKED_FRAGMENTS = 5;
+    constexpr uint8 DEATH_HARVEST_FRAGMENTS = 4, THORNED_ENEMIES_MOST = 4, FULL_RELIQUARY_AT = 8;
+    constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, FULL_RELIQUARY_MORE = 1.4f;
+    constexpr float LINGERING_FEAST_PCT = 1.2f, VOLATILE_AP = 0.14f;
+    constexpr float VOLATILE_HEAL_SHARE = 0.9f, SPIKED_MORE = 1.2f;
+    constexpr uint32 RIPENED_MS = 4000, DEATH_HARVEST_MS = 3000;
+    constexpr int32 LINGERING_FEAST_MS = 6000;
 
     // ---- The Rune of the Infernal Bastion (88; the 86-90 dossiers): its spells (94830 on), its modifiers and
     // tuning ------------------------------------------------------------------------------------------------------
@@ -2817,18 +2822,25 @@ namespace
         SPELL_INFERNAL_EMBERS           = 94846,    // the Hero's: a stack an Ember
         SPELL_INFERNAL_BRAND            = 94847,    // on each branded enemy (Fiery Brand's look); burns each second
         SPELL_INFERNAL_BRAND_BURN       = 94848,    // the brand's second
-        SPELL_SEARING_SKIN              = 94849,
+        // 94849 (Searing Skin's burn): retired with its option.
         SPELL_MOLTEN_BULWARK            = 94850,
         SPELL_CAUTERIZE                 = 94851,
         SPELL_BRAND_LEAP                = 94852,    // a fallen enemy's brand leaping on (cast by the fallen one)
     };
 
-    // The Infernal Bastion's modifiers: slot (0 Kindling, 1 Brand, 2 Bastion) x 5 + choice.
+    // The Infernal Bastion's modifiers: the Extended Options' slot x 5 + choice, laid out three a slot (Catalog's
+    // Layout): Banked Coals, Blazing Bastion, Brand Wall (many enemies); Molten Bulwark, Cauterize, Searing Brand (one
+    // big enemy); Aura Brand, Smoldering Retreat, Stoked Aura (how it plays).
     enum BastionModifier : uint8
     {
-        MOD_BASTION_STOKED_AURA, MOD_BASTION_BANKED_COALS, MOD_BASTION_SEARING_SKIN, MOD_BASTION_FANNED_EMBERS,
-        MOD_BASTION_SMOLDERING_COALS,
-        MOD_BASTION_WIDE_BRAND, MOD_BASTION_SEARING_BRAND, MOD_BASTION_BRAND_OF_RUIN, MOD_BASTION_SPREADING_BRAND,
+        MOD_BASTION_STOKED_AURA, MOD_BASTION_BANKED_COALS,
+        MOD_BASTION_SEARING_SKIN,       // retired
+        MOD_BASTION_FANNED_EMBERS,      // retired
+        MOD_BASTION_SMOLDERING_COALS,   // retired
+        MOD_BASTION_WIDE_BRAND,         // retired
+        MOD_BASTION_SEARING_BRAND,      // reworked: the branded target deals 42% less, its brand 15 sec
+        MOD_BASTION_BRAND_OF_RUIN,      // retired
+        MOD_BASTION_SPREADING_BRAND,    // retired
         MOD_BASTION_AURA_BRAND,
         MOD_BASTION_MOLTEN_BULWARK, MOD_BASTION_CAUTERIZE, MOD_BASTION_SMOLDERING_RETREAT, MOD_BASTION_BRAND_WALL,
         MOD_BASTION_BLAZING_BASTION,
@@ -2848,25 +2860,20 @@ namespace
     constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000;
     constexpr float BASTION_EMBER_LESS = 0.02f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_AP = 0.04f;
     constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f, BASTION_AURA_REACH = 8.0f;
-    // Its options. Kindling: Stoked Aura (Immolation Aura 3 sec longer), Banked Coals (13 Embers), Searing Skin (an
-    // Ember burns the enemy that gave it for 6% of attack power), Fanned Embers (in Immolation Aura a dodge or parry
-    // 2), Smoldering Coals (the Embers 30 sec; Immolation Aura's last burn 1 for each enemy it burns, 3 at most).
-    // Brand: Wide Brand (one more enemy an Ember), Searing Brand (the burns 50% more), Brand of Ruin (branded enemies
-    // take 10% more of the Hero's damage), Spreading Brand (every 3 sec each brand spreads to one unbranded enemy
-    // within 5 yards of its enemy, 3 sec at its Embers), Aura Brand (Immolation Aura's cast brands each enemy within 8
-    // yards for 4 sec at the Embers held, none spent). Bastion: Molten Bulwark (a shield of 2% of maximum health an
-    // Ember spent, 8 sec), Cauterize (a heal of 1.5% an Ember spent), Smoldering Retreat (5 of those spent kept),
-    // Brand Wall (3% less damage taken for each branded enemy within 10 yards, 12% at most), Blazing Bastion (in
-    // Immolation Aura 15 Embers, 2.5% less damage taken each).
-    constexpr uint8 BASTION_BANKED_MOST = 13, BASTION_BLAZING_MOST = 15, BASTION_FANNED_EMBERS = 2;
-    constexpr uint8 BASTION_RETREAT_KEPT = 5;
-    constexpr int32 BASTION_STOKED_MS = 3000;
-    constexpr uint32 BASTION_COALS_EMBER_MS = 30000, BASTION_SPREAD_EVERY_MS = 3000, BASTION_SPREAD_MS = 3000;
-    constexpr uint32 BASTION_AURA_BRAND_MS = 4000;
-    constexpr float BASTION_SEARING_SKIN_AP = 0.06f, BASTION_SEARING_BRAND = 1.5f, BASTION_RUIN_MORE = 1.1f;
-    constexpr float BASTION_BULWARK_PCT = 2.0f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_WALL_PER = 0.03f;
-    constexpr float BASTION_WALL_MOST = 0.12f, BASTION_WALL_REACH = 10.0f, BASTION_BLAZING_LESS = 0.025f;
-    constexpr float BASTION_SPREAD_REACH = 5.0f;
+    // Its options. Many enemies: Banked Coals (14 Embers), Blazing Bastion (in Immolation Aura 15 Embers, 2.25% less
+    // damage taken each), Brand Wall (Fiery Brand's brands 20 sec; 3.5% less damage taken for each branded enemy
+    // within 10 yards, 14% at most). One big enemy: Molten Bulwark (a shield of 1.6% of maximum health an Ember spent,
+    // 8 sec), Cauterize (a heal of 1.5% an Ember spent), Searing Brand (the Hero's selected enemy, branded, deals them
+    // 42% less instead of 30%; Fiery Brand's brand on its target 15 sec). How it plays: Aura Brand (Immolation Aura's
+    // cast brands each enemy within 8 yards for 2 sec at the Embers held, none spent), Smoldering Retreat (7 of those
+    // spent kept), Stoked Aura (Immolation Aura 6 sec longer).
+    constexpr uint8 BASTION_BANKED_MOST = 14, BASTION_BLAZING_MOST = 15;
+    constexpr uint8 BASTION_RETREAT_KEPT = 7;
+    constexpr int32 BASTION_STOKED_MS = 6000;
+    constexpr uint32 BASTION_AURA_BRAND_MS = 2000, BASTION_WALL_BRAND_MS = 20000, BASTION_SEARING_BRAND_MS = 15000;
+    constexpr float BASTION_SEARING_DEALT = 0.58f;
+    constexpr float BASTION_BULWARK_PCT = 1.6f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_WALL_PER = 0.035f;
+    constexpr float BASTION_WALL_MOST = 0.14f, BASTION_WALL_REACH = 10.0f, BASTION_BLAZING_LESS = 0.0225f;
 
     // The Thousand Whispers's modifiers: slot (0 Whispers, 1 Tide, 2 Madness) x 5 + choice.
     enum WhisperModifier : uint8
@@ -4204,11 +4211,22 @@ namespace
     // choice; its picks reset (titan_runes_zz_extended_reset3.sql). Rolling Guard took Long Guard's place; the
     // own-kit pass's Heavy Paws, Ursine Quake, Bark Mantle, Hibernating Heart and Rooted Stance took Stoneguard's,
     // Thunderbear's, Earthshock Roar's, Lifebloom Hide's and Shielding Roots'.
+    // Back to three choices a slot (Catalog's Layout): Rooted Stance, Restoring Force, Packbreaker (many enemies);
+    // Rolling Guard, Earthen Hide, Ursoc's Challenge (one big enemy); Unbroken Champion, Hibernating Heart, Bark
+    // Mantle (how it plays).
     enum UrsocModifier : uint8
     {
-        MOD_CRUSHING_CHAMPION, MOD_PACKBREAKER, MOD_UNBROKEN_CHAMPION, MOD_HEAVY_PAWS, MOD_URSINE_QUAKE,
-        MOD_ROLLING_GUARD, MOD_EARTHEN_HIDE, MOD_URSOCS_CHALLENGE, MOD_RENDING_MAUL, MOD_BARK_MANTLE,
-        MOD_DEFIANT_ROAR, MOD_RESTORING_FORCE, MOD_BEARS_MOMENTUM, MOD_HIBERNATING_HEART, MOD_ROOTED_STANCE,
+        MOD_CRUSHING_CHAMPION,          // retired
+        MOD_PACKBREAKER, MOD_UNBROKEN_CHAMPION,
+        MOD_HEAVY_PAWS,                 // retired
+        MOD_URSINE_QUAKE,               // retired
+        MOD_ROLLING_GUARD, MOD_EARTHEN_HIDE, MOD_URSOCS_CHALLENGE,
+        MOD_RENDING_MAUL,               // retired
+        MOD_BARK_MANTLE,
+        MOD_DEFIANT_ROAR,               // retired
+        MOD_RESTORING_FORCE,
+        MOD_BEARS_MOMENTUM,             // retired
+        MOD_HIBERNATING_HEART, MOD_ROOTED_STANCE,
     };
 
     // Ursoc's Champion's tuning (its rework, sized by maximum health): Barkskin in Bear Form adds Ursoc's Guard (16
@@ -4220,28 +4238,28 @@ namespace
     // 6 sec (it deals the Hero 5% less; Maul on it: 20% of attack power to every other enemy within 8 yards of it, and
     // threat).
     constexpr int32 GUARD_MS = 16000, URSOCS_MARK_MS = 6000;
-    constexpr int32 RENDING_MS = 6000, GUARD_END_MS = 150;
-    constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000;
-    constexpr int32 QUAKE_MS = 4000, QUAKE_SLOW_MS = 1500, MANTLE_MS = 6000, HIBERNATING_MS = 6000;
-    constexpr uint32 QUAKE_TICK_MS = 1000, ROOTED_STILL_MS = 2000;
-    constexpr float GUARD_PCT = 16.0f, EARTHEN_HIDE = 1.2f, RESTORING_CAP_PCT = 3.0f;
-    constexpr float URSOC_AP = 0.75f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f, CRUSHING_CHAMPION = 1.3f;
-    constexpr float UNBROKEN_CHAMPION = 1.25f, QUAKE_AP = 0.1f;
-    constexpr float MARK_AP = 0.2f, MARK_RADIUS = 8.0f, DEFIANT_THREAT = 0.5f, RENDING_SHARE = 0.3f;
-    // Hibernating Heart: 10% of what the guard absorbed, 6% of maximum health at most (rune healing's x3: 30%, 18%).
-    constexpr float RESTORING_SHARE = 0.2f, HIBERNATING_SHARE = 0.1f, HIBERNATING_CAP_PCT = 6.0f;
-    // Heavy Paws: the impact 4% more a swing in the guard, 24% at most.
-    constexpr float HEAVY_PAWS_STEP = 0.04f, HEAVY_PAWS_MOST = 0.24f;
-    constexpr uint8 HEAVY_PAWS_SWINGS = 6;
-    // The guard's top-ups (a swing's 0.5%, 3% a guard; Rolling Guard 1%, 9%) and Bark Mantle's reformed guard (4%),
-    // shares of maximum health before rune power (x3: 1.5%, 9%, 3%, 27%, 12%); the mark's cut (Ursoc's Challenge:
-    // 11%).
-    constexpr float SWING_ADD_PCT = 0.5f, SWING_ADD_MOST_PCT = 3.0f, ROLLING_ADD_PCT = 1.0f;
-    constexpr float ROLLING_ADD_MOST_PCT = 9.0f, MANTLE_PCT = 4.0f, MARK_LESS_PCT = 5.0f, CHALLENGE_PCT = 11.0f;
+    constexpr int32 GUARD_END_MS = 150;
+    constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000, UNBROKEN_SOONER_MS = 5000;
+    constexpr int32 MANTLE_MS = 6000, HIBERNATING_MS = 6000;
+    constexpr uint32 ROOTED_STILL_MS = 2000;
+    // Earthen Hide: the guard 15% more; Restoring Force: 20% of the impact's damage healed (before rune power, which
+    // doubles the damage and triples the heal: 30% shown), 6% of maximum health at most (18%).
+    constexpr float GUARD_PCT = 16.0f, EARTHEN_HIDE = 1.15f, RESTORING_CAP_PCT = 6.0f;
+    constexpr float URSOC_AP = 0.75f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f;
+    constexpr float UNBROKEN_CHAMPION = 1.25f;
+    constexpr float MARK_AP = 0.2f, MARK_RADIUS = 8.0f;
+    // Hibernating Heart: 15% of what the guard absorbed, 8% of maximum health at most (rune healing's x3: 45%, 24%).
+    constexpr float RESTORING_SHARE = 0.2f, HIBERNATING_SHARE = 0.15f, HIBERNATING_CAP_PCT = 8.0f;
+    // The guard's top-ups (a swing's 0.5%, 3% a guard; Rolling Guard 2%, 18%; Packbreaker 3% an enemy struck past the
+    // first) and Bark Mantle's reformed guard (8%), shares of maximum health before rune power (x3: 1.5%, 9%, 6%,
+    // 54%, 9%, 24%); the mark's cut (Ursoc's Challenge: 16%).
+    constexpr float SWING_ADD_PCT = 0.5f, SWING_ADD_MOST_PCT = 3.0f, ROLLING_ADD_PCT = 2.0f;
+    constexpr float ROLLING_ADD_MOST_PCT = 18.0f, MANTLE_PCT = 8.0f, MARK_LESS_PCT = 5.0f, CHALLENGE_PCT = 16.0f;
+    constexpr float PACKBREAKER_GROW_PCT = 3.0f;
     constexpr float GUARD_SHIELD_POWER = 3.0f;      // rune_power.cpp's RUNE_SHIELD_POWER (91341 is a rune shield)
     constexpr float ROOTED_MOVED = 0.5f;            // yards: farther than this from where they stood is moving
     constexpr float URSOC_REACH = 10.0f, URSOC_ARC = float(M_PI) / 3.0f;
-    constexpr std::size_t URSOC_TARGETS = UNCAPPED, PACKBREAKER_TARGETS = UNCAPPED, MARK_TARGETS = UNCAPPED;
+    constexpr std::size_t URSOC_TARGETS = UNCAPPED, MARK_TARGETS = UNCAPPED;
     // Packbreaker: the impact 10% stronger for each enemy it strikes past the first, 50% at most.
     constexpr float PACKBREAKER_PER_ENEMY = 0.1f, PACKBREAKER_MOST = 0.5f;
 
@@ -4500,9 +4518,10 @@ namespace
               SPELL_STORM_MODIFIER_FIRST, MAX_CHOICES },
             // Tanks: avoidance charges Thunder, Revenge and Thunder Clap release it (Thunder Clap also lays the field
             // it holds more in).
-            { RUNE_ECHOING_THUNDER, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_ECHOING_THUNDER, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_THUNDER_CLAP }, { SPELL_REVENGE } }, SPELL_RUNE_ECHOING_THUNDER,
               SPELL_THUNDER_MODIFIER_FIRST, MAX_CHOICES },
+                 { 4, 7, 12,  3, 0, 10,  14, 2, 13 }),
             // Healers: Chain Heal releases the Wellspring Riptide places; Soothing Mist's channel.
             { RUNE_WELLSPRING, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_CHAIN_HEAL }, { SPELL_RIPTIDE } }, SPELL_RUNE_WELLSPRING,
@@ -4571,9 +4590,10 @@ namespace
               { { SPELL_WRATH }, { SPELL_STARFIRE } }, SPELL_RUNE_ASTRAL_CONVERGENCE,
               SPELL_CONVERGENCE_MODIFIER_FIRST, MAX_CHOICES },
             // Tanks: Barkskin in Bear Form raises the guard, Maul releases it (without Maul: the guard's end).
-            { RUNE_URSOCS_CHAMPION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_URSOCS_CHAMPION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_BEAR_FORM, SPELL_DIRE_BEAR_FORM }, { SPELL_BARKSKIN } },
               SPELL_RUNE_URSOCS_CHAMPION, SPELL_URSOC_MODIFIER_FIRST, MAX_CHOICES },
+                 { 14, 11, 1,  5, 6, 7,  2, 13, 9 }),
             // Melee DPS: Sinister Strike readies the pistol (the rune teaches Pistol Shot).
             { RUNE_DUELIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_SINISTER_STRIKE } }, SPELL_RUNE_DUELIST, SPELL_DUELIST_MODIFIER_FIRST, MAX_CHOICES },
@@ -4591,16 +4611,19 @@ namespace
               SPELL_WHITEFANG_MODIFIER_FIRST, MAX_CHOICES },
             // The Tank Collection (src/tank_runes.cpp): Blood Boil links the pack; a Shock commands the totem; the
             // Voidwalker and Searing Pain make the covenant.
-            { RUNE_RED_COMMUNION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_RED_COMMUNION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { TankRunes::SPELL_BLOOD_BOIL } }, TankRunes::SPELL_RUNE_RED_COMMUNION,
               TankRunes::SPELL_COMMUNION_MODIFIER_FIRST, MAX_CHOICES },
-            { RUNE_PRIMAL_WORLDWARDEN, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+                 { 3, 4, 14,  6, 0, 5,  11, 10, 13 }),
+            Laid({ RUNE_PRIMAL_WORLDWARDEN, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { TankRunes::SPELL_EARTH_SHOCK, SPELL_FLAME_SHOCK, SPELL_FROST_SHOCK },
                 { TankRunes::SPELL_STONESKIN_TOTEM } },
               TankRunes::SPELL_RUNE_PRIMAL_WORLDWARDEN, TankRunes::SPELL_WORLDWARDEN_MODIFIER_FIRST, MAX_CHOICES },
-            { RUNE_BLACK_COVENANT, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+                 { 2, 6, 1,  0, 12, 14,  3, 7, 4 }),
+            Laid({ RUNE_BLACK_COVENANT, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_SUMMON_VOIDWALKER }, { TankRunes::SPELL_SEARING_PAIN } },
               TankRunes::SPELL_RUNE_BLACK_COVENANT, TankRunes::SPELL_COVENANT_MODIFIER_FIRST, MAX_CHOICES },
+                 { 0, 1, 13,  9, 7, 10,  12, 14, 2 }),
             // Ranged DPS: Shadow Bolt on the Hero's Corruption opens the Rift.
             { RUNE_HUNGERING_RIFT, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_SHADOW_BOLT }, { SPELL_CORRUPTION } }, SPELL_RUNE_HUNGERING_RIFT, SPELL_RIFT_MODIFIER_FIRST,
@@ -4626,9 +4649,10 @@ namespace
             { RUNE_EVERGROVE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_REJUVENATION } }, SPELL_RUNE_EVERGROVE, SPELL_GROVE_MODIFIER_FIRST, MAX_CHOICES },
             // Tank: Shield Block raises the bulwark, Shield Slam releases it.
-            { RUNE_IRON_RECKONING, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_IRON_RECKONING, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_SHIELD_BLOCK }, { SPELL_SHIELD_SLAM } }, SPELL_RUNE_IRON_RECKONING, SPELL_IRON_MODIFIER_FIRST,
               MAX_CHOICES },
+                 { 13, 12, 1,  11, 14, 10,  2, 5, 8 }),
             // Melee DPS: Mortal Strike or Bloodthirst opens the Tempo, and is its Crescendo.
             { RUNE_CRIMSON_TEMPO, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_MORTAL_STRIKE, SPELL_BLOODTHIRST } }, SPELL_RUNE_CRIMSON_TEMPO, SPELL_TEMPO_MODIFIER_FIRST,
@@ -4657,9 +4681,10 @@ namespace
               { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
               SPELL_DRAGON_MODIFIER_FIRST, MAX_CHOICES },
             // Tank: Holy Shield's Oath builds the Burden, Avenger's Shield sets it loose as wards.
-            { RUNE_SWORN_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_SWORN_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_HOLY_SHIELD }, { SPELL_AVENGERS_SHIELD } }, SPELL_RUNE_SWORN_AEGIS,
               SPELL_SWORN_MODIFIER_FIRST, MAX_CHOICES },
+                 { 3, 12, 4,  1, 6, 5,  0, 14, 7 }),
             // Ranged DPS: Immolate raises the Pyre, Incinerate or Shadow Bolt stokes it, Conflagrate collapses it.
             { RUNE_ASHEN_PYRE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_IMMOLATE }, { SPELL_CONFLAGRATE }, { SPELL_INCINERATE, SPELL_SHADOW_BOLT } },
@@ -4669,13 +4694,15 @@ namespace
               { { SPELL_POWER_WORD_SHIELD }, { SPELL_PENANCE } }, SPELL_RUNE_SILVER_AEGIS,
               SPELL_SILVER_MODIFIER_FIRST, MAX_CHOICES },
             // Tank: Shear and Immolation Aura tear Soul Fragments, Soul Cleave eats them.
-            { RUNE_SOUL_RELIQUARY, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_SOUL_RELIQUARY, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_SHEAR }, { SPELL_SOUL_CLEAVE } }, SPELL_RUNE_SOUL_RELIQUARY, SPELL_RELIQUARY_MODIFIER_FIRST,
               MAX_CHOICES },
+                 { 12, 4, 2,  1, 0, 11,  6, 8, 14 }),
             // Tank: blows taken in Immolation Aura stoke Embers, Fiery Brand hurls them out as brands.
-            { RUNE_INFERNAL_BASTION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+            Laid({ RUNE_INFERNAL_BASTION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_IMMOLATION_AURA }, { SPELL_FIERY_BRAND } }, SPELL_RUNE_INFERNAL_BASTION,
               SPELL_BASTION_MODIFIER_FIRST, MAX_CHOICES },
+                 { 1, 14, 13,  10, 11, 6,  9, 12, 0 }),
             // Ranged DPS: Shadow Word: Pain and Mind Sear gather Whispers, Mind Blast unleashes the Tide.
             { RUNE_THOUSAND_WHISPERS, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_SHADOW_WORD_PAIN }, { SPELL_MIND_BLAST } }, SPELL_RUNE_THOUSAND_WHISPERS,
@@ -4919,12 +4946,6 @@ namespace
                 case MOD_TEMPEST_EXECUTING: return { { SPELL_EXECUTE } };
                 default: return {};
             }
-        if (rune == RUNE_SWORN_AEGIS)
-            switch (modifier)
-            {
-                case MOD_SANCTIFIED_OATH: return { { SPELL_BLESSING_OF_SANCTUARY } };
-                default: return {};
-            }
         if (rune == RUNE_ASHEN_PYRE)
             switch (modifier)
             {
@@ -4937,10 +4958,8 @@ namespace
             switch (modifier)
             {
                 case MOD_SEARING_HARVEST: return { { SPELL_IMMOLATION_AURA } };
-                case MOD_REKINDLED_SOULS: return { { SPELL_SPIRIT_BOMB } };
                 case MOD_THORNED_HARVEST: return { { SPELL_DEMON_SPIKES } };
                 case MOD_VOLATILE_SOULS: return { { SPELL_SPIRIT_BOMB } };
-                case MOD_BULWARK_OF_SOULS: return { { SPELL_SOUL_BARRIER } };
                 case MOD_SPIKED_FEAST: return { { SPELL_DEMON_SPIKES } };
                 default: return {};
             }
@@ -5054,11 +5073,6 @@ namespace
                 case MOD_SUPERCHARGE: return { { SPELL_CHAIN_LIGHTNING } };
                 default: break;
             }
-        if (rune == RUNE_ECHOING_THUNDER)
-            switch (modifier)
-            {
-                default: break;
-            }
         if (rune == RUNE_RISING_TIDE)
             switch (modifier)
             {
@@ -5116,13 +5130,13 @@ namespace
         if (rune == RUNE_RED_COMMUNION)
             switch (modifier)
             {
-                case 6: case 9: return { { SPELL_BLOOD_STRIKE } };         // Arterial Echo, Pulse Ward
+                case 6: return { { SPELL_BLOOD_STRIKE } };                 // Arterial Echo
                 default: return {};
             }
         if (rune == RUNE_BLACK_COVENANT)
             switch (modifier)
             {
-                case 5: case 6: case 7: case 8: case 9:                    // the Siphon's
+                case 7: case 9:                                            // the Siphon's
                     return { { TankRunes::SPELL_DRAIN_LIFE } };
                 default: return {};
             }
@@ -5132,20 +5146,12 @@ namespace
                 case 0: return { { TankRunes::SPELL_EARTH_SHOCK } };       // Earthen Command
                 case 1: return { { SPELL_FLAME_SHOCK } };                  // Flame Dominion
                 case 2: return { { SPELL_FROST_SHOCK } };                  // Winter Command
-                case 10: return { { SPELL_LAVA_LASH } };                   // Resonant Strikes
-                case 11: case 12: case 14: return { { SPELL_LAVA_LASH } }; // Molten Causeway, Stoneblood, Emberline
-                case 13: return { { SPELL_STORMSTRIKE } };                 // Totemic Surge
+                case 12: case 14: return { { SPELL_LAVA_LASH } };          // Stoneblood Lash, Emberline Ward
                 default: return {};
             }
         if (rune == RUNE_SANCTIFIED_PARAGON)
             switch (modifier)
             {
-                default: return {};
-            }
-        if (rune == RUNE_URSOCS_CHAMPION)
-            switch (modifier)
-            {
-                case MOD_BEARS_MOMENTUM: return { { SPELL_MAUL } };
                 default: return {};
             }
         if (rune == RUNE_WHITEFANG)
@@ -5367,10 +5373,9 @@ namespace
         uint32 VerdantSurgeUntil = 0, VerdantSurgeAt = 0, GroveTimer = 0;
         // Iron Reckoning: the bulwark's window and what it holds (game ms); the attacks blocked in it before the
         // impact, its Shield Slams, the last block that cut Shield Block's cooldown; what it had absorbed at the
-        // impact (Echoing Slam); Aftershock's cracked ground (until, its next second, its damage).
+        // impact and what the impact mended (Echoing Slam).
         uint32 IronUntil = 0, IronMendAt = 0, IronBlockSoonerAt = 0;
-        uint32 IronAftershockUntil = 0, IronAftershockNext = 0;
-        float IronAbsorbed = 0.0f, IronSlamHit = 0.0f, IronAbsorbedAtImpact = 0.0f, IronAftershockDamage = 0.0f;
+        float IronAbsorbed = 0.0f, IronSlamHit = 0.0f, IronAbsorbedAtImpact = 0.0f, IronImpactMend = 0.0f;
         ObjectGuid IronSlamTarget;
         uint8 IronBlocks = 0, IronSlams = 0;
         bool IronReleased = false;
@@ -5448,12 +5453,10 @@ namespace
         uint8 KnightTouchTicks = 0, KnightPlagueTicks = 0;
 
         // The Sworn Aegis: the Burden held (health), what each party member sent through the Oath since the last
-        // Avenger's Shield (the Sworn ally), Vow of Shelter's start for each ally (game ms), the Oath's check, Many
-        // Hands' tick, Renewed Aegis' last (game ms).
+        // Avenger's Shield (the Sworn ally), the Oath's check, Many Hands' tick.
         float Burden = 0.0f;
         std::unordered_map<ObjectGuid, float> OathSent;
-        std::unordered_map<ObjectGuid, uint32> ShelterAt;
-        uint32 OathTimer = 0, ManyHandsTimer = 0, RenewedAt = 0;
+        uint32 OathTimer = 0, ManyHandsTimer = 0;
         // The Ashen Pyre: its host, its Cinders, the burn and Rain of Ash (game ms).
         ObjectGuid PyreHost;
         uint8 Cinders = 0;
@@ -5470,16 +5473,15 @@ namespace
         };
         std::map<ObjectGuid, SilverWard> Wards;
         uint32 LastStandAt = 0;
-        // The Soul Reliquary: the fragments' times (oldest first), Soul Shroud's last, Immolation Aura's pulse that
-        // shatters (its kind, its moment: game ms).
+        // The Soul Reliquary: the fragments' times (oldest first), Immolation Aura's pulse that shatters (its kind,
+        // its moment: game ms).
         std::deque<uint32> Fragments;
-        uint32 ShroudAt = 0;
         uint8 PulseKind = 0;
         uint32 PulseAt = 0;
-        // The Infernal Bastion: the Embers and the newest one's moment, Spreading Brand's last spread (game ms); each
-        // branded enemy's brand (the Embers it burns with, its end, its map).
+        // The Infernal Bastion: the Embers and the newest one's moment (game ms); each branded enemy's brand (the
+        // Embers it burns with, its end, its map).
         uint8 Embers = 0;
-        uint32 EmberAt = 0, SpreadAt = 0;
+        uint32 EmberAt = 0;
         struct InfernalBrand
         {
             uint8 Embers = 0;
@@ -5695,7 +5697,6 @@ namespace
         int32 GuardShield = 0;                      // the guard's absorb as raised (0: none up)
         uint8 GuardBlows = 0;                       // Unbroken's blows from this guard
         float GuardAdded = 0.0f;                    // the swings' top-ups of this guard (% of maximum health)
-        uint8 GuardSwings = 0;                      // Heavy Paws: main-hand swings during this guard
         uint32 GuardUntil = 0;                      // when this guard runs out (game ms)
         bool GuardMantled = false;                  // Bark Mantle reformed this guard
         bool GuardReleased = false;                 // this guard's impact came (Maul's: the guard stays)
@@ -6419,8 +6420,8 @@ namespace
         return float(Unit::CalcArmorReducedDamage(attacker, player, swing, nullptr, 0, BASE_ATTACK));
     }
 
-    // An attack the Hero dodged or parried charges 27% of its blow, one they blocked 13% (Bulwark Thunder 22%); an
-    // enemy other than their target's 40% as much; in their Thunderfield (Eye of the Storm) 30% more. A block lets
+    // An attack the Hero dodged or parried charges 27% of its blow, one they blocked 13%; an enemy other than their
+    // target's 40% as much; in their Thunderfield (Eye of the Storm) 22% more. A block lets
     // go of Rumbling Heart's blow (it was blocked).
     // (The charge, given by the caller: ChargeThunder.)
     float ThunderAvoided(Player* player, Unit* attacker, uint32 hitMask, DamageInfo* damage)
@@ -6429,7 +6430,7 @@ namespace
         if (hitMask & (PROC_HIT_DODGE | PROC_HIT_PARRY))
             share = CHARGE_AVOIDED;
         else if (hitMask & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK))
-            share = HasThunderMarker(player, MOD_BULWARK_THUNDER) ? BULWARK_BLOCKED : CHARGE_BLOCKED;
+            share = CHARGE_BLOCKED;
         if (share <= 0.0f || !attacker || attacker == player)
             return 0.0f;
         if (StateOf(player).RumblingBy == attacker->GetGUID())
@@ -6442,7 +6443,7 @@ namespace
     }
 
     // Stormstep: the Hero's dodge and parry chance against their target's attacks while Thunder holds any (hundredths
-    // of a percent; Storm Reflexes 5% each).
+    // of a percent; Storm Reflexes 7% each).
     int32 StormstepChance(Player* player, Unit const* attacker)
     {
         if (StateOf(player).Thunder <= 0.0f || attacker->GetGUID() != player->GetTarget())
@@ -6468,7 +6469,7 @@ namespace
         }, Milliseconds(THUNDERFIELD_MS));
     }
 
-    // All the Thunder released as Thunder Ward (more: Revenge's options; Sheltering Reverberation 15% more), added to
+    // All the Thunder released as Thunder Ward (more: Revenge of the Storm's), added to
     // what is left of the last (already tripled by rune power, as the new one is as it lands), 10 sec. Returns the
     // Thunder released.
     float ReleaseThunder(Player* player, float more)
@@ -6478,7 +6479,7 @@ namespace
         if (thunder <= 0.0f)
             return 0.0f;
         ClearThunder(player);
-        float ward = thunder * more * (HasThunderMarker(player, MOD_SHELTERING_REVERBERATION) ? SHELTERING_WARD : 1.0f);
+        float ward = thunder * more;
         if (AuraEffect* left = player->GetAuraEffect(SPELL_THUNDER_WARD, EFFECT_0, player->GetGUID()))
             ward += float(left->GetAmount()) / THUNDER_SHIELD_POWER;
         Ward(player, player, SPELL_THUNDER_WARD, ward);
@@ -6494,14 +6495,14 @@ namespace
 
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap);
 
-    // Revenge releases the Thunder with the strike on its target (Focused Peal: the ward 15% larger; Revenge of the
-    // Storm 35% larger and 10 Rage, 8 sec apart).
+    // Revenge releases the Thunder with the strike on its target (Revenge of the Storm: the ward 70% larger and 10
+    // Rage, 8 sec apart).
     void ThunderAbility(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
         if (firstRank != SPELL_REVENGE)
             return;
-        float more = HasThunderMarker(player, MOD_FOCUSED_PEAL) ? FOCUSED_WARD : 1.0f;
+        float more = 1.0f;
         if (HasThunderMarker(player, MOD_REVENGE_OF_THE_STORM))
         {
             more *= STORM_REVENGE_WARD;
@@ -6515,7 +6516,7 @@ namespace
     }
 
     // Rumbling Heart: an enemy's attack landing on the Hero (direct damage), kept until the procs have run; a block
-    // lets it go (ThunderAvoided), else 5% of its blow charges Thunder, 2 sec apart.
+    // lets it go (ThunderAvoided), else 4% of its blow charges Thunder, 2 sec apart.
     void ThunderLanded(Player* player, Unit* attacker, uint32 damage)
     {
         if (!HasThunderMarker(player, MOD_RUMBLING_HEART) || !damage || !attacker || attacker == player
@@ -6536,7 +6537,7 @@ namespace
         }, 0ms);
     }
 
-    // Resounding Ward: a Thunder Ward broken (used up) gives back 10% of what it absorbed as Thunder, 6 sec apart.
+    // Resounding Ward: a Thunder Ward broken (used up) gives back 9% of what it absorbed as Thunder, 6 sec apart.
     void ThunderWardBroken(Player* player, float absorbed)
     {
         State& state = StateOf(player);
@@ -6548,18 +6549,14 @@ namespace
     }
 
     // The release's Thunder Strike, Nature damage: Revenge's on its target, 50% of attack power plus 50% of the
-    // Thunder released (Commanding Thunder: twice the threat, 10% more, and the target deals the Hero 3% less for 6
-    // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, up to 5, 25% plus 25%
-    // (Reverberating Impact: 50% of the Thunder, up to 8). Deafening Peal, Grounding Echo and Heavy Peal on those
-    // struck.
+    // Thunder released (Commanding Thunder: twice the threat, 10% more, and the target deals the Hero 10% less for 6
+    // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, 25% plus 25%. Deafening Peal on
+    // those struck.
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap)
     {
-        bool heavy = HasThunderMarker(player, MOD_HEAVY_PEAL)
-            && thunder >= float(player->GetMaxHealth()) * HEAVY_PEAL_PCT / 100.0f;
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
-        bool reverberating = clap && HasThunderMarker(player, MOD_REVERBERATING_IMPACT);
         bool commanding = !clap && HasThunderMarker(player, MOD_COMMANDING_THUNDER);
-        float damage = clap ? ap * CLAP_AP + thunder * (reverberating ? REVERBERATING_SHARE : CLAP_SHARE)
+        float damage = clap ? ap * CLAP_AP + thunder * CLAP_SHARE
             : (ap * STRIKE_AP + thunder * STRIKE_SHARE) * (commanding ? COMMANDING_MORE : 1.0f);
 
         std::vector<Unit*> targets;
@@ -6570,7 +6567,7 @@ namespace
         }
         else
         {
-            std::size_t most = reverberating ? REVERBERATING_TARGETS : CLAP_TARGETS;
+            std::size_t most = CLAP_TARGETS;
             std::vector<Unit*> around = EnemiesAround(player, player, CLAP_RADIUS);
             Unit* selected = player->GetSelectedUnit();
             if (selected && std::find(around.begin(), around.end(), selected) != around.end())
@@ -6596,15 +6593,6 @@ namespace
             }
             if (HasThunderMarker(player, MOD_DEAFENING_PEAL))
                 Lasting(player, enemy, SPELL_DEAFENING_PEAL, DEAFENING_PEAL_MS, nullptr);
-            if (HasThunderMarker(player, MOD_GROUNDING_ECHO) && InThunderfield(player, enemy))
-                AddDot(player, enemy, SPELL_GROUNDING_ECHO, float(points) * GROUNDING_ECHO_SHARE, GROUNDING_MS);
-            if (heavy)
-            {
-                Strike(player, enemy, SPELL_HEAVY_PEAL, player->GetTotalAttackPowerValue(BASE_ATTACK) * HEAVY_PEAL_AP
-                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
-                if (enemy->IsAlive())
-                    Lasting(player, enemy, SPELL_HEAVY_PEAL_SLOW, HEAVY_PEAL_MS, nullptr);
-            }
         }
     }
 
@@ -6618,8 +6606,8 @@ namespace
         LayThunderfield(player);
     }
 
-    // The share of an enemy's damage the Hero takes: Commanding Thunder's 3% less from Revenge's target, Deafening
-    // Impact's 4% less physical from their Thunder Clap's victims.
+    // The share of an enemy's damage the Hero takes: Commanding Thunder's 10% less from Revenge's target, Deafening
+    // Impact's 6% less physical from their Thunder Clap's victims.
     float ThunderTakenShare(Player* player, Unit* attacker, SpellSchoolMask school)
     {
         float share = 1.0f;
@@ -7673,11 +7661,8 @@ namespace
             case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
-            case SPELL_GROUNDING_ECHO: return SPELL_GROUNDING_ECHO_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
-            case SPELL_RENDING_IMPACT: return SPELL_RENDING_IMPACT_TICK;
-            case SPELL_RENDING_MAUL: return SPELL_RENDING_MAUL_TICK;
             case SPELL_CINDER_WOUND: return SPELL_CINDER_WOUND_TICK;
             case SPELL_CINDER_WOUND_SPREAD: return SPELL_CINDER_WOUND_TICK;
             case SPELL_WINTER_WOUND: return SPELL_WINTER_WOUND_TICK;
@@ -10787,7 +10772,7 @@ namespace
         return until && Now() < until;
     }
 
-    // Shield Block: the Iron Bulwark (14 sec, 20% of maximum health; Fortified 20% more), its window begun again.
+    // Shield Block: the Iron Bulwark (14 sec, 20% of maximum health; Fortified 25% more), its window begun again.
     void RaiseBulwark(Player* player)
     {
         player->RemoveAurasDueToSpell(SPELL_IRON_BULWARK, player->GetGUID());   // the last one ends first
@@ -10798,7 +10783,7 @@ namespace
         state.IronSlamTarget.Clear();
         state.IronReleased = false;
         state.IronBlocks = state.IronSlams = 0;
-        state.IronAbsorbedAtImpact = 0.0f;
+        state.IronAbsorbedAtImpact = state.IronImpactMend = 0.0f;
         float amount = float(player->GetMaxHealth()) * IRON_BULWARK_PCT / 100.0f;
         if (HasIronMarker(player, MOD_IRON_FORTIFIED_BULWARK))
             amount *= FORTIFIED_BULWARK;
@@ -10811,30 +10796,26 @@ namespace
     }
 
     // The Iron impact: 20% of Shield Slam's hit (slamHit) plus all the bulwark absorbed (at most 150% of their attack
-    // power; Stored Force 200%), to every enemy around the Hero (8 yards; 10 with 4 attacks blocked before it; Shaking
-    // Ground a yard a block, 12 at most), 5% stronger for each attack blocked before it (40% at most; Retaliation 8%,
-    // 64%). Its mending a share (mend) of 3.5% of maximum health an enemy hit (2 at least, 8 at most).
+    // power), to every enemy around the Hero (8 yards; 10 with 4 attacks blocked before it), 5% stronger for each
+    // attack blocked before it (40% at most; Retaliation 8%, 64%, and its mending 10% a block). Its mending a share
+    // (mend) of 3.5% of maximum health an enemy hit (2 at least, 8 at most).
     void IronImpact(Player* player, Unit* primary, float slamHit, float more, float mend)
     {
         State& state = StateOf(player);
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
-        float cap = HasIronMarker(player, MOD_IRON_STORED_FORCE) ? STORED_FORCE_CAP : IRON_AP_CAP;
-        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE, ap * cap)
+        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE, ap * IRON_AP_CAP)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
         state.IronAbsorbedAtImpact = state.IronAbsorbed;
         uint8 blocks = std::min(state.IronBlocks, IRON_BLOCKS_MOST);
+        bool retaliation = HasIronMarker(player, MOD_IRON_RETALIATION);
         float damage = (slamHit * IRON_SLAM_SHARE + absorbed) * more;
-        damage *= 1.0f + float(blocks) * (HasIronMarker(player, MOD_IRON_RETALIATION) ? RETALIATION_MORE
-            : IRON_BLOCK_MORE);
-        if (HasIronMarker(player, MOD_IRON_CRUSHING_REPRISAL))
-            damage *= CRUSHING_REPRISAL;
+        damage *= 1.0f + float(blocks) * (retaliation ? RETALIATION_MORE : IRON_BLOCK_MORE);
+        if (retaliation)
+            mend *= 1.0f + float(blocks) * RETALIATION_MEND;
         if (damage < 1.0f)
             return;
         float range = blocks >= IRON_BLOCKS_REACH ? IRON_BLOCKED_RANGE : IRON_RANGE;
-        if (HasIronMarker(player, MOD_IRON_SHAKING_GROUND))
-            range = std::max(range, std::min(IRON_RANGE + float(blocks), SHAKING_GROUND_RANGE));
         bool wide = HasIronMarker(player, MOD_IRON_WIDE_RECKONING);
-        bool brand = HasIronMarker(player, MOD_IRON_BRAND);
         std::vector<Unit*> enemies;
         if (primary && primary->IsAlive() && player->IsValidAttackTarget(primary))
             enemies.push_back(primary);
@@ -10846,29 +10827,23 @@ namespace
             float hit = damage;
             if (wide && enemy != enemies.front())
                 hit *= WIDE_RECKONING;
-            if (enemy == enemies.front() && brand)
-                hit += ap * IRON_BRAND_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
             Strike(player, enemy, SPELL_IRON_IMPACT, hit);
-            if (enemy == enemies.front() && brand && enemy->IsAlive())
-                Lasting(player, enemy, SPELL_IRON_BRAND, IRON_BRAND_MS);
-            if (HasIronMarker(player, MOD_IRON_RENDING_IMPACT) && enemy->IsAlive())
-                AddDot(player, enemy, SPELL_RENDING_IMPACT, hit * RENDING_IMPACT_SHARE, RENDING_IMPACT_MS);
             if (HasIronMarker(player, MOD_IRON_COMMANDING_FORCE) && enemy->IsAlive())
             {
                 enemy->AddThreat(player, hit * IRON_COMMANDING_THREAT, SPELL_SCHOOL_MASK_NORMAL);
                 Lasting(player, enemy, SPELL_COMMANDING_FORCE, COMMANDING_FORCE_MS);
             }
         }
-        if (HasIronMarker(player, MOD_IRON_AFTERSHOCK))
-        {
-            state.IronAftershockUntil = Now() + IRON_AFTERSHOCK_MS;
-            state.IronAftershockNext = Now() + IRON_AFTERSHOCK_TICK_MS;
-            state.IronAftershockDamage = damage * IRON_AFTERSHOCK_SHARE;
-        }
+        // Wide Reckoning: each enemy past the first 2 sec off Shield Block's cooldown (the next bulwark sooner).
+        if (wide && enemies.size() > 1)
+            player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -WIDE_RECKONING_SOONER_MS * int32(enemies.size() - 1));
         if (!enemies.empty())                       // the impact mends the Hero: 3.5% of their health an enemy hit
-            Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * mend
+        {
+            state.IronImpactMend = float(player->GetMaxHealth()) * mend
                 * std::min(IRON_MEND_PCT * float(std::max(enemies.size(), IRON_MEND_FLOOR)), IRON_MEND_MOST_PCT)
-                / 100.0f);
+                / 100.0f;
+            Mend(player, player, SPELL_IRON_MENDING, state.IronImpactMend);
+        }
         if (!enemies.empty() && HasIronMarker(player, MOD_IRON_WALL_OF_IRON) && Ready(state.IronMendAt,
             WALL_OF_IRON_EVERY_MS))
         {
@@ -10876,23 +10851,6 @@ namespace
             float pct = player->HealthBelowPct(int32(WALL_OF_IRON_BELOW_PCT)) ? WALL_OF_IRON_LOW : WALL_OF_IRON_PCT;
             Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
         }
-    }
-
-    // Aftershock's cracked ground: each second for 4 sec, 15% of the impact to every enemy within 8 yards of the
-    // Hero.
-    void IronAftershockTick(Player* player)
-    {
-        State& state = StateOf(player);
-        if (Now() >= state.IronAftershockUntil + IRON_AFTERSHOCK_TICK_MS / 2 || !player->IsAlive())
-        {
-            state.IronAftershockUntil = 0;
-            return;
-        }
-        if (Now() < state.IronAftershockNext)
-            return;
-        state.IronAftershockNext += IRON_AFTERSHOCK_TICK_MS;
-        for (Unit* enemy : EnemiesAround(player, player, IRON_AFTERSHOCK_RANGE))
-            Strike(player, enemy, SPELL_IRON_AFTERSHOCK, state.IronAftershockDamage);
     }
 
     // The Hero's warrior abilities with Iron Reckoning (direct, not triggered).
@@ -10919,9 +10877,11 @@ namespace
         }
         if (!InBulwark(player))
             return;
-        // Its hit kept for Immovable's impact; the slams counted for Echoing Slam.
+        // Its hit kept for Immovable's impact; the slams counted for Echoing Slam (the second, after the impact:
+        // mended again for 30% of the impact's mending).
         state.IronSlamHit = hit;
         state.IronSlamTarget = target->GetGUID();
+        bool echo = state.IronReleased && state.IronSlams == 1;
         if (state.IronSlams < 2)
             ++state.IronSlams;
         if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) && !state.IronReleased)
@@ -10929,17 +10889,17 @@ namespace
             state.IronReleased = true;
             IronImpact(player, target, hit, 1.0f, 1.0f);
         }
+        else if (echo && HasIronMarker(player, MOD_IRON_ECHOING_SLAM) && state.IronImpactMend > 0.0f)
+            Mend(player, player, SPELL_IRON_MENDING, state.IronImpactMend * ECHOING_SLAM_MEND);
     }
 
-    // Shield Slam as it lands: Iron Brand's target 10% more; Echoing Slam (the second in the bulwark, after the
-    // impact) half of what the bulwark absorbed since the impact more (at most 75% of attack power).
-    float IronDamage(Player* player, Unit* target, uint32 firstRank, float damage)
+    // Shield Slam as it lands: Echoing Slam (the second in the bulwark, after the impact) half of what the bulwark
+    // absorbed since the impact more (at most 75% of attack power).
+    float IronDamage(Player* player, Unit* /*target*/, uint32 firstRank, float damage)
     {
         if (firstRank != SPELL_SHIELD_SLAM)
             return damage;
         State& state = StateOf(player);
-        if (target->HasAura(SPELL_IRON_BRAND, player->GetGUID()))
-            damage *= IRON_BRAND_MORE;
         if (HasIronMarker(player, MOD_IRON_ECHOING_SLAM) && InBulwark(player) && state.IronReleased
             && state.IronSlams == 1)
             damage += std::min((state.IronAbsorbed - state.IronAbsorbedAtImpact) * ECHOING_SLAM_SHARE,
@@ -10948,7 +10908,8 @@ namespace
         return damage;
     }
 
-    // The bulwark gone: Immovable's impact (125%) at the Shield Slam target held, else the nearest before them.
+    // The bulwark gone: Immovable's impact (125%, its mending too) at the Shield Slam target held, else the nearest
+    // before them.
     void BulwarkEnded(Player* player)
     {
         State& state = StateOf(player);
@@ -10956,11 +10917,11 @@ namespace
             return;
         state.IronReleased = true;
         Unit* primary = state.IronSlamTarget ? ObjectAccessor::GetUnit(*player, state.IronSlamTarget) : nullptr;
-        IronImpact(player, primary, state.IronSlamHit, IMMOVABLE_MORE, 1.0f);
+        IronImpact(player, primary, state.IronSlamHit, IMMOVABLE_MORE, IMMOVABLE_MORE);
     }
 
     // An attack the Hero blocks while the bulwark holds: 0.4% of their maximum health mended, no limit (Last
-    // Bastion: below half health 2.5% / 3); 1 sec off Shield Block's cooldown, once every 2 sec; before the impact,
+    // Bastion: below half health 2% / 3); 1 sec off Shield Block's cooldown, once every 2 sec; before the impact,
     // counted (it grows stronger, and wider).
     void IronBlocked(Player* player)
     {
@@ -10979,7 +10940,7 @@ namespace
             ++state.IronBlocks;
     }
 
-    // The share of an enemy's damage the Hero takes: Commanding Force's 4% less from the impact's enemies.
+    // The share of an enemy's damage the Hero takes: Commanding Force's 10% less from the impact's enemies.
     float IronTakenShare(Player* player, Unit* attacker)
     {
         return attacker->HasAura(SPELL_COMMANDING_FORCE, player->GetGUID())
@@ -11672,19 +11633,14 @@ namespace
         return float(unit->GetMaxHealth()) * pct / 100.0f;
     }
 
-    // A share of an ally's damage moving onto the Hero through the Oath: its moment and how much of it reaches them
-    // (Sanctified Oath), so the Burden does not count it twice and the blow is lowered as it lands.
-    struct OathSplit
-    {
-        uint32 At = 0;
-        float Cut = 1.0f;
-    };
-    std::unordered_map<ObjectGuid, OathSplit> oathSplits;
+    // A share of an ally's damage moving onto the Hero through the Oath: its moment, so the Burden does not count it
+    // twice.
+    std::unordered_map<ObjectGuid, uint32> oathSplits;
 
     bool Splitting(Player* player)
     {
         auto split = oathSplits.find(player->GetGUID());
-        return split != oathSplits.end() && split->second.At == Now();
+        return split != oathSplits.end() && split->second == Now();
     }
 
     // The Burden's buff: a stack each 1% of the Hero's maximum health it holds.
@@ -11704,7 +11660,7 @@ namespace
         ShowBurden(player);
     }
 
-    // Many Hands, every 2 sec: each enemy attacking the Hero other than their target, 0.5% of maximum health (2% at
+    // Many Hands, every 2 sec: each enemy attacking the Hero other than their target, 0.3% of maximum health (1.2% at
     // most a tick).
     void ManyHandsTick(Player* player, uint32 diff)
     {
@@ -11722,26 +11678,8 @@ namespace
         GatherBurden(player, PctOfHealth(player, pct));
     }
 
-    // Vow of Shelter: the party member in its 6 sec (opened when they fell below 35% health, once every 30 sec each).
-    bool Sheltered(Player* player, Player* member)
-    {
-        if (!HasSwornMarker(player, MOD_VOW_OF_SHELTER))
-            return false;
-        State& state = StateOf(player);
-        auto at = state.ShelterAt.find(member->GetGUID());
-        if (at != state.ShelterAt.end() && !Ready(at->second, VOW_SHELTER_MS))
-            return true;
-        if (!member->IsAlive() || member->GetHealthPct() >= VOW_BELOW_PCT
-            || (at != state.ShelterAt.end() && !Ready(at->second, VOW_EVERY_MS)))
-            return false;
-        state.ShelterAt[member->GetGUID()] = Now();
-        Trace(player, "Vow of Shelter");
-        return true;
-    }
-
-    // The Oath on each party member within 30 yards while the Hero's Holy Shield holds (10%, Heavy Oath 15%; Vow of
-    // Shelter's ally 30%, Holy Shield or not), off everyone else; checked every second (the aura lasts 3). Many
-    // Hands' tick.
+    // The Oath on each party member within 30 yards while the Hero's Holy Shield holds (10%, Heavy Oath 15%), off
+    // everyone else; checked every second (the aura lasts 3). Many Hands' tick.
     void OathTick(Player* player, uint32 diff)
     {
         ManyHandsTick(player, diff);
@@ -11754,7 +11692,7 @@ namespace
         if (!group)
             return;
         bool holding = player->IsAlive() && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD);
-        int32 usual = int32(HasSwornMarker(player, MOD_HEAVY_OATH) ? HEAVY_OATH_PCT : OATH_PCT);
+        int32 pct = int32(HasSwornMarker(player, MOD_HEAVY_OATH) ? HEAVY_OATH_PCT : OATH_PCT);
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
@@ -11762,14 +11700,12 @@ namespace
                 continue;
             Aura* oath = member->GetAura(SPELL_OATH, player->GetGUID());
             bool near = player->IsAlive() && member->IsAlive() && member->IsWithinDistInMap(player, OATH_RANGE);
-            bool sheltered = near && Sheltered(player, member);
-            if (!near || (!holding && !sheltered))
+            if (!near || !holding)
             {
                 if (oath)
                     oath->Remove();
                 continue;
             }
-            int32 pct = sheltered ? int32(VOW_OATH_PCT) : usual;
             if (oath)
             {
                 if (AuraEffect* effect = oath->GetEffect(EFFECT_0); effect && effect->GetAmount() != pct)
@@ -11781,32 +11717,22 @@ namespace
         }
     }
 
-    // A block that spent a Holy Shield charge: 1 sec off Avenger's Shield; Renewed Aegis' 1% of maximum health (as
-    // shown, after rune power) to the Hero's own Aegis Ward while it holds, once a second.
+    // A block that spent a Holy Shield charge: 1 sec off Avenger's Shield.
     void SwornBlock(Player* player)
     {
         if (uint32 rank = KnownRank(player, SPELL_AVENGERS_SHIELD); rank && player->GetSpellCooldownDelay(rank))
             player->ModifySpellCooldown(rank, -HOLY_SHIELD_SOONER_MS);
-        State& state = StateOf(player);
-        if (HasSwornMarker(player, MOD_RENEWED_AEGIS) && Ready(state.RenewedAt, RENEWED_MS))
-            if (AuraEffect* ward = player->GetAuraEffect(SPELL_AEGIS_WARD, EFFECT_0, player->GetGUID()))
-            {
-                state.RenewedAt = Now();
-                ward->ChangeAmount(ward->GetAmount() + int32(PctOfHealth(player, RENEWED_PCT)));
-            }
     }
 
-    // What the Hero takes from an enemy: 25% of it from their target (Martyr's Resolve 33%), 3% from the others;
-    // Shield of Grace: a blow Holy Shield blocks, 0.5% of maximum health; a Holy Shield charge spent (shielded: the
-    // block landed with Holy Shield on, SwornBlock). The Oath's share is counted where it splits.
-    void BurdenTaken(Player* player, Unit* attacker, float taken, bool blocked, bool shielded)
+    // What the Hero takes from an enemy: 25% of it from their target (Martyr's Resolve 40%), 3% from the others; a
+    // Holy Shield charge spent (shielded: the block landed with Holy Shield on, SwornBlock). The Oath's share is
+    // counted where it splits.
+    void BurdenTaken(Player* player, Unit* attacker, float taken, bool shielded)
     {
         if (shielded)
             SwornBlock(player);
         if (Splitting(player))
             return;
-        if (blocked && HasSwornMarker(player, MOD_SHIELD_OF_GRACE) && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD))
-            GatherBurden(player, PctOfHealth(player, GRACE_PCT));
         bool target = player->GetTarget() == attacker->GetGUID();
         float share = target ? (HasSwornMarker(player, MOD_MARTYRS_RESOLVE) ? MARTYRS_TARGET : BURDEN_TARGET)
             : BURDEN_OTHERS;
@@ -11814,8 +11740,8 @@ namespace
     }
 
     // A share of a party member's damage moving onto the Hero (the Oath, or their Hand of Sacrifice): all of it
-    // Burden (the Oath's 125% with Heavy Oath); the Oath's reaches them 35% lower with Sanctified Oath, and counts
-    // toward the Sworn ally. An ally out of the Hero's party or reach keeps their damage.
+    // Burden (the Oath's 150% with Heavy Oath); the Oath's counts toward the Sworn ally. An ally out of the Hero's
+    // party or reach keeps their damage.
     void OathSplitting(Player* player, Unit* ally, uint32 spellId, uint32& split)
     {
         bool oath = spellId == SPELL_OATH;
@@ -11831,8 +11757,7 @@ namespace
         if (oath && HasSwornMarker(player, MOD_HEAVY_OATH))
             gathered *= HEAVY_OATH_GATHER;
         GatherBurden(player, gathered);
-        oathSplits[player->GetGUID()] = { Now(),
-            oath && HasSwornMarker(player, MOD_SANCTIFIED_OATH) ? SANCTIFIED_LESS : 1.0f };
+        oathSplits[player->GetGUID()] = Now();
     }
 
     // The Sworn ally: the party member who sent the Hero the most through the Oath since the last Avenger's Shield.
@@ -11849,10 +11774,10 @@ namespace
         return sworn;
     }
 
-    // Avenger's Shield's return: the Hero warded for 50% of the Burden thrown (Bulwark of Faith 7% more), each party
-    // member within 30 yards for 2.5% (Shared Aegis twice, Bulwark of Faith half, the Sworn ally twice, Oathbound
-    // three times and 10% less damage while it holds), 15 sec (Lasting Aegis 22 and 5% more), each added to what is
-    // left of the last. The Burden is spent, the Oath's count starts again.
+    // Avenger's Shield's return: the Hero warded for 50% of the Burden thrown (Bulwark of Faith 5% more), each party
+    // member within 30 yards for 2.5% (Shared Aegis twice, Bulwark of Faith half, the Sworn ally twice), 15 sec
+    // (Lasting Aegis 22 and 5% more), each added to what is left of the last. The Burden is spent, the Oath's count
+    // starts again.
     void AegisReturn(Player* player, float burden)
     {
         State& state = StateOf(player);
@@ -11869,18 +11794,12 @@ namespace
         if (HasSwornMarker(player, MOD_BULWARK_OF_FAITH))
             party *= BULWARK_PARTY;
         ObjectGuid sworn = SwornAlly(player);
-        bool oathbound = HasSwornMarker(player, MOD_OATHBOUND);
         for (Unit* ally : PartyNear(player, player, OATH_RANGE))
         {
             if (ally == player || party < 1.0f)
                 continue;
-            bool isSworn = ally->GetGUID() == sworn;
-            AddWard(player, ally, SPELL_AEGIS_WARD,
-                party * (isSworn ? (oathbound ? OATHBOUND_MORE : SWORN_MORE) : 1.0f), 0.0f, ms);
-            if (isSworn && oathbound)
-                Lasting(player, ally, SPELL_OATHBOUND, ms);
-            else
-                ally->RemoveAurasDueToSpell(SPELL_OATHBOUND, player->GetGUID());
+            AddWard(player, ally, SPELL_AEGIS_WARD, party * (ally->GetGUID() == sworn ? SWORN_MORE : 1.0f), 0.0f, ms);
+            ally->RemoveAurasDueToSpell(SPELL_OATHBOUND, player->GetGUID());
         }
         state.OathSent.clear();
         state.Burden = 0.0f;
@@ -13383,55 +13302,35 @@ namespace
         return Marked(unit, SPELL_RELIQUARY_MODIFIER_FIRST, modifier);
     }
 
-    // The store's buff (a stack a fragment, 30 sec from the newest) and Soul Ward (4 or more).
+    // The store's buff (a stack a fragment, 30 sec from the newest).
     void ShowFragments(Player* player)
     {
         State& state = StateOf(player);
         int32 ms = state.Fragments.empty() ? 0
             : int32(FRAGMENT_MS - std::min(FRAGMENT_MS, Now() - state.Fragments.back()));
         SetHeroStacks(player, player, SPELL_SOUL_FRAGMENTS, uint32(state.Fragments.size()), std::max(1, ms));
-        bool ward = HasReliquaryMarker(player, MOD_SOUL_WARD) && state.Fragments.size() >= SOUL_WARD_AT;
-        if (ward && !player->HasAura(SPELL_SOUL_WARD))
-            player->AddAura(SPELL_SOUL_WARD, player);
-        else if (!ward)
-            player->RemoveAurasDueToSpell(SPELL_SOUL_WARD);
     }
 
-    // Fragments past their 30 sec gone; Soul Shroud: below 30% health every one consumed into an absorb of 3% of
-    // maximum health each (before rune power), 10 sec, once every 60 sec.
+    // Fragments past their 30 sec gone.
     void FragmentTick(Player* player)
     {
         State& state = StateOf(player);
         std::size_t before = state.Fragments.size();
         while (!state.Fragments.empty() && Now() - state.Fragments.front() >= FRAGMENT_MS)
             state.Fragments.pop_front();
-        if (!state.Fragments.empty() && HasReliquaryMarker(player, MOD_SOUL_SHROUD) && player->IsAlive()
-            && player->GetHealthPct() < SOUL_SHROUD_BELOW_PCT && Ready(state.ShroudAt, SOUL_SHROUD_EVERY_MS))
-        {
-            state.ShroudAt = Now();
-            float eaten = float(state.Fragments.size());
-            state.Fragments.clear();
-            Ward(player, player, SPELL_SOUL_SHROUD, PctOfHealth(player, SOUL_SHROUD_PCT * eaten));
-            if (Aura* ward = player->GetAura(SPELL_SOUL_SHROUD, player->GetGUID()))
-            {
-                ward->SetMaxDuration(SOUL_SHROUD_MS);
-                ward->SetDuration(SOUL_SHROUD_MS);
-            }
-        }
         if (state.Fragments.size() != before)
             ShowFragments(player);
     }
 
-    // count Soul Fragments torn, circling the Hero (10 at most, Deep Reliquary 15: past it the oldest is lost).
+    // count Soul Fragments torn, circling the Hero (10 at most: past it the oldest is lost).
     void ShatterSouls(Player* player, uint8 count)
     {
         if (!count || !player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             return;
         State& state = StateOf(player);
-        std::size_t most = HasReliquaryMarker(player, MOD_DEEP_RELIQUARY) ? DEEP_RELIQUARY_MOST : FRAGMENTS_MOST;
         for (uint8 i = 0; i < count; ++i)
             state.Fragments.push_back(Now());
-        while (state.Fragments.size() > most)
+        while (state.Fragments.size() > FRAGMENTS_MOST)
             state.Fragments.pop_front();
         ShowFragments(player);
     }
@@ -13443,7 +13342,7 @@ namespace
     }
 
     // A fragment's heal (percent of maximum health, before rune power): Ripened Souls 30% more after 4 sec circling,
-    // Full Reliquary 35% more (full: as the spender began).
+    // Full Reliquary 40% more (full: as the spender began).
     float FragmentPct(Player* player, uint32 born, bool full)
     {
         float pct = FRAGMENT_PCT;
@@ -13481,8 +13380,6 @@ namespace
             case SPELL_SOUL_CLEAVE:
                 if (uint8 eaten = ConsumeSouls(player, 255, pct))
                 {
-                    if (HasReliquaryMarker(player, MOD_GORGE))
-                        pct *= GORGE_MORE;
                     Mend(player, player, SPELL_FRAGMENT_HEAL, PctOfHealth(player, pct));
                     if (HasReliquaryMarker(player, MOD_LINGERING_FEAST))
                     {
@@ -13499,9 +13396,11 @@ namespace
                     Mend(player, player, SPELL_FRAGMENT_HEAL, PctOfHealth(player, pct * (spiked ? SPIKED_MORE : 1.0f)));
                 if (HasReliquaryMarker(player, MOD_THORNED_HARVEST))
                 {
+                    // Each enemy attacking the Hero other than their target, 4 at most.
                     uint8 thorned = 0;
                     for (Unit* attacker : player->getAttackers())
-                        if (attacker->IsAlive() && thorned < HARVEST_ENEMIES_MOST)
+                        if (attacker->IsAlive() && attacker->GetGUID() != player->GetTarget()
+                            && thorned < THORNED_ENEMIES_MOST)
                             ++thorned;
                     ShatterSouls(player, thorned);
                 }
@@ -13513,28 +13412,16 @@ namespace
                     bool explosive = HasReliquaryMarker(player, MOD_VOLATILE_SOULS);
                     float burst = player->GetTotalAttackPowerValue(BASE_ATTACK) * float(eaten)
                         * (explosive ? VOLATILE_AP : SOUL_BURST_AP);
-                    uint8 struck = 0;
                     for (Unit* enemy : EnemiesAround(player, player, SPIRIT_BOMB_RANGE))
-                    {
                         Strike(player, enemy, SPELL_SOUL_BURST, burst);
-                        ++struck;
-                    }
                     Mend(player, player, SPELL_FRAGMENT_HEAL,
                         PctOfHealth(player, pct * (explosive ? VOLATILE_HEAL_SHARE : BOMB_HEAL_SHARE)));
-                    if (HasReliquaryMarker(player, MOD_REKINDLED_SOULS))
-                        ShatterSouls(player, std::min(struck, HARVEST_ENEMIES_MOST));
                 }
                 break;
             case SPELL_SOUL_BARRIER:
-            {
-                bool bulwark = HasReliquaryMarker(player, MOD_BULWARK_OF_SOULS);
-                if (bulwark)
-                    CutCooldownSoon(player, SPELL_SOUL_BARRIER, BULWARK_SOONER_MS);
                 if (uint8 eaten = ConsumeSouls(player, 255, pct))
-                    Ward(player, player, SPELL_FRAGMENT_BARRIER,
-                        PctOfHealth(player, (bulwark ? BULWARK_OF_SOULS_PCT : BARRIER_PCT) * eaten));
+                    Ward(player, player, SPELL_FRAGMENT_BARRIER, PctOfHealth(player, BARRIER_PCT * eaten));
                 break;
-            }
             default:
                 break;
         }
@@ -13553,7 +13440,7 @@ namespace
         DeathHarvestMarks[target->GetGUID()] = { player->GetGUID(), Now() };
     }
 
-    // An enemy died: if the Hero's Shear or Immolation Aura hit it within 3 sec, 2 fragments.
+    // An enemy died: if the Hero's Shear or Immolation Aura hit it within 3 sec, 4 fragments.
     void DeathHarvest(Unit* unit)
     {
         auto it = DeathHarvestMarks.find(unit->GetGUID());
@@ -13610,36 +13497,30 @@ namespace
         return Marked(unit, SPELL_BASTION_MODIFIER_FIRST, modifier);
     }
 
-    // Blazing Bastion: in Immolation Aura, 15 Embers and 2.5% less damage taken each.
+    // Blazing Bastion: in Immolation Aura, 15 Embers and 2.25% less damage taken each.
     bool BlazingBastion(Player* player)
     {
         return HasBastionMarker(player, MOD_BASTION_BLAZING_BASTION) && player->HasAura(SPELL_IMMOLATION_AURA);
     }
 
-    // The most Embers the Hero holds: 10, Banked Coals 13, Blazing Bastion 15 (the more of the two).
+    // The most Embers the Hero holds: 10, Banked Coals 14, Blazing Bastion 15 (the more of the two).
     uint8 BastionMost(Player* player)
     {
         uint8 most = HasBastionMarker(player, MOD_BASTION_BANKED_COALS) ? BASTION_BANKED_MOST : BASTION_EMBERS_MOST;
         return BlazingBastion(player) ? std::max(most, BASTION_BLAZING_MOST) : most;
     }
 
-    // How long the Embers last after the newest: 20 sec, Smoldering Coals 30.
-    uint32 EmberMs(Player* player)
-    {
-        return HasBastionMarker(player, MOD_BASTION_SMOLDERING_COALS) ? BASTION_COALS_EMBER_MS : BASTION_EMBER_MS;
-    }
-
-    // The Embers' buff: a stack an Ember, fading 20 sec (Smoldering Coals 30) after the newest.
+    // The Embers' buff: a stack an Ember, fading 20 sec after the newest.
     void ShowEmbers(Player* player)
     {
         State& state = StateOf(player);
-        uint32 last = EmberMs(player);
+        uint32 last = BASTION_EMBER_MS;
         int32 ms = state.Embers ? int32(last - std::min(last, Now() - state.EmberAt)) : 0;
         SetHeroStacks(player, player, SPELL_INFERNAL_EMBERS, state.Embers, std::max(1, ms));
     }
 
-    // count Embers stoked (up to the most; all renewed). Searing Skin: each burns the enemy that gave it.
-    void StokeEmbers(Player* player, uint8 count, Unit* from)
+    // count Embers stoked (up to the most; all renewed).
+    void StokeEmbers(Player* player, uint8 count)
     {
         if (!count || !player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
             return;
@@ -13647,9 +13528,6 @@ namespace
         state.Embers = uint8(std::min<uint32>(BastionMost(player), state.Embers + count));
         state.EmberAt = Now();
         ShowEmbers(player);
-        if (from && HasBastionMarker(player, MOD_BASTION_SEARING_SKIN) && Valid(player, from))
-            Strike(player, from, SPELL_SEARING_SKIN, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                * BASTION_SEARING_SKIN_AP * float(count) * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE));
     }
 
     bool Branded(Player* player, Unit* enemy)
@@ -13658,29 +13536,27 @@ namespace
     }
 
     // A melee attack by the attacker on the Hero (its hit mask): in Immolation Aura one Ember, landed, dodged or
-    // parried (Fanned Embers: a dodge or parry 2); without it, one when a branded enemy's lands.
+    // parried; without it, one when a branded enemy's lands.
     uint8 BastionBlow(Player* player, Unit* attacker, uint32 hitMask)
     {
         uint32 landed = PROC_HIT_NORMAL | PROC_HIT_CRITICAL | PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK | PROC_HIT_ABSORB;
         uint32 avoided = PROC_HIT_DODGE | PROC_HIT_PARRY;
         if (player->HasAura(SPELL_IMMOLATION_AURA))
-        {
-            if ((hitMask & avoided) && HasBastionMarker(player, MOD_BASTION_FANNED_EMBERS))
-                return BASTION_FANNED_EMBERS;
             return (hitMask & (landed | avoided)) ? 1 : 0;
-        }
         return (hitMask & landed) && Branded(player, attacker) ? 1 : 0;
     }
 
-    // What the attacker deals the Hero: 2% less an Ember (Blazing Bastion 2.5%), 30% less from a branded enemy; Brand
-    // Wall 3% less for each branded enemy within 10 yards (12% at most).
+    // What the attacker deals the Hero: 2% less an Ember (Blazing Bastion 2.25%), 30% less from a branded enemy
+    // (Searing Brand: 42% from their selected one); Brand Wall 3.5% less for each branded enemy within 10 yards (14%
+    // at most).
     float BastionTakenShare(Player* player, Unit* attacker)
     {
         State& state = StateOf(player);
         float share = 1.0f - float(state.Embers) * (BlazingBastion(player) ? BASTION_BLAZING_LESS
             : BASTION_EMBER_LESS);
         if (Branded(player, attacker))
-            share *= BASTION_BRAND_DEALT;
+            share *= HasBastionMarker(player, MOD_BASTION_SEARING_BRAND) && attacker->GetGUID() == player->GetTarget()
+                ? BASTION_SEARING_DEALT : BASTION_BRAND_DEALT;
         if (HasBastionMarker(player, MOD_BASTION_BRAND_WALL) && !state.Brands.empty())
         {
             float wall = 0.0f;
@@ -13691,13 +13567,6 @@ namespace
             share *= 1.0f - wall;
         }
         return std::max(0.0f, share);
-    }
-
-    // Brand of Ruin: a branded enemy takes 10% more of the Hero's damage.
-    float BastionRuin(Player* player, Unit* target)
-    {
-        return HasBastionMarker(player, MOD_BASTION_BRAND_OF_RUIN) && Branded(player, target) ? BASTION_RUIN_MORE
-            : 1.0f;
     }
 
     // The enemy branded for ms, burning at embers (a brand it wears already: the stronger and the longer kept).
@@ -13720,7 +13589,7 @@ namespace
         Trace(player, Acore::StringFormat("brands {} at {} Embers for {} ms", enemy->GetName(), embers, until - Now()));
     }
 
-    // A brand's second: 4% of attack power an Ember it burns with (Searing Brand 50% more), as Fire.
+    // A brand's second: 4% of attack power an Ember it burns with, as Fire.
     void BrandBurn(Player* player, Unit* enemy)
     {
         auto found = StateOf(player).Brands.find(enemy->GetGUID());
@@ -13728,28 +13597,29 @@ namespace
             return;
         float burn = player->GetTotalAttackPowerValue(BASE_ATTACK) * BASTION_BRAND_AP * float(found->second.Embers)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
-        if (HasBastionMarker(player, MOD_BASTION_SEARING_BRAND))
-            burn *= BASTION_SEARING_BRAND;
         Strike(player, enemy, SPELL_INFERNAL_BRAND_BURN, burn);
     }
 
     // Fiery Brand on its target with Embers held: every one spent, the target and one more enemy within 8 yards for
-    // every 2 (Wide Brand: every one) branded; Molten Bulwark, Cauterize and Smoldering Retreat. None held: nothing.
+    // every 2 branded, 10 sec (Brand Wall 20; Searing Brand its target 15 at least); Molten Bulwark, Cauterize and
+    // Smoldering Retreat. None held: nothing.
     void BastionBrand(Player* player, Unit* target)
     {
         State& state = StateOf(player);
         uint8 spent = state.Embers;
         if (!spent)
             return;
-        uint32 more = HasBastionMarker(player, MOD_BASTION_WIDE_BRAND) ? spent : spent / BASTION_EMBERS_PER_BRAND;
-        BrandEnemy(player, target, spent, BASTION_BRAND_MS);
+        uint32 more = spent / BASTION_EMBERS_PER_BRAND;
+        uint32 ms = HasBastionMarker(player, MOD_BASTION_BRAND_WALL) ? BASTION_WALL_BRAND_MS : BASTION_BRAND_MS;
+        BrandEnemy(player, target, spent, HasBastionMarker(player, MOD_BASTION_SEARING_BRAND)
+            ? std::max(ms, BASTION_SEARING_BRAND_MS) : ms);
         for (Unit* enemy : EnemiesAround(player, target, BASTION_BRAND_REACH))
         {
             if (!more)
                 break;
             if (enemy == target)
                 continue;
-            BrandEnemy(player, enemy, spent, BASTION_BRAND_MS);
+            BrandEnemy(player, enemy, spent, ms);
             --more;
         }
         state.Embers = HasBastionMarker(player, MOD_BASTION_SMOLDERING_RETREAT)
@@ -13784,16 +13654,7 @@ namespace
             if (near < BASTION_AURA_EMBERS_MOST)
                 ++near;
         }
-        StokeEmbers(player, near, nullptr);
-    }
-
-    // Smoldering Coals: Immolation Aura's last burn, an Ember for each enemy it burns (3 at most).
-    void BastionLastBurn(Player* player)
-    {
-        if (!HasBastionMarker(player, MOD_BASTION_SMOLDERING_COALS))
-            return;
-        std::size_t burned = EnemiesAround(player, player, BASTION_AURA_REACH).size();
-        StokeEmbers(player, uint8(std::min<std::size_t>(burned, BASTION_AURA_EMBERS_MOST)), nullptr);
+        StokeEmbers(player, near);
     }
 
     // An ability of the Hero's with the Infernal Bastion hitting an enemy (its spell's id): Fiery Brand.
@@ -13803,38 +13664,16 @@ namespace
             BastionBrand(player, target);
     }
 
-    // Spreading Brand: every 3 sec each of the Hero's brands spreads to one unbranded enemy within 5 yards of its
-    // enemy, 3 sec at the Embers it burns with.
-    void SpreadBrands(Player* player)
-    {
-        State& state = StateOf(player);
-        if (!HasBastionMarker(player, MOD_BASTION_SPREADING_BRAND) || state.Brands.empty()
-            || !Ready(state.SpreadAt, BASTION_SPREAD_EVERY_MS))
-            return;
-        state.SpreadAt = Now();
-        std::vector<std::pair<Unit*, uint8>> sources;
-        for (auto const& [guid, brand] : state.Brands)
-            if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid); enemy && enemy->IsAlive())
-                sources.emplace_back(enemy, brand.Embers);
-        for (auto const& [from, embers] : sources)
-            for (Unit* enemy : EnemiesAround(player, from, BASTION_SPREAD_REACH))
-                if (enemy != from && !Branded(player, enemy) && !state.Brands.count(enemy->GetGUID()))
-                {
-                    BrandEnemy(player, enemy, embers, BASTION_SPREAD_MS);
-                    break;
-                }
-    }
-
-    // The Infernal Bastion's time: the Embers fade 20 sec (Smoldering Coals 30) after the newest (and past the most,
-    // as Immolation Aura ends with Blazing Bastion); a brand that ran out or was taken off is gone, a fallen enemy's
-    // leaps on to the nearest unbranded enemy within 10 yards with the time it had left; Spreading Brand.
+    // The Infernal Bastion's time: the Embers fade 20 sec after the newest (and past the most, as Immolation Aura ends
+    // with Blazing Bastion); a brand that ran out or was taken off is gone, a fallen enemy's leaps on to the nearest
+    // unbranded enemy within 10 yards with the time it had left.
     void BastionTick(Player* player)
     {
         State& state = StateOf(player);
         if (state.Embers)
         {
             uint8 most = player->HasAura(SPELL_RUNE_INFERNAL_BASTION) ? BastionMost(player) : 0;
-            bool faded = Now() - state.EmberAt >= EmberMs(player);
+            bool faded = Now() - state.EmberAt >= BASTION_EMBER_MS;
             if (faded || state.Embers > most)
             {
                 state.Embers = faded ? 0 : most;
@@ -13865,8 +13704,6 @@ namespace
                     corpse->CastSpell(enemy, SPELL_BRAND_LEAP, true);
                     break;
                 }
-        if (player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
-            SpreadBrands(player);
     }
 
     // The Infernal Bastion's state gone (death, a rune or spec change, logout): the Embers, the brands it laid.
@@ -13878,7 +13715,7 @@ namespace
                 enemy->RemoveAurasDueToSpell(SPELL_INFERNAL_BRAND, player->GetGUID());
         state.Brands.clear();
         state.Embers = 0;
-        state.EmberAt = state.SpreadAt = 0;
+        state.EmberAt = 0;
         player->RemoveAurasDueToSpell(SPELL_INFERNAL_EMBERS);
     }
 
@@ -15671,7 +15508,6 @@ namespace
         State& state = StateOf(player);
         state.Burden = 0.0f;
         state.OathSent.clear();
-        state.ShelterAt.clear();
         ClosePyre(player);
         state.AshUntil = 0;
         player->RemoveDynObject(SPELL_RAIN_OF_ASH);
@@ -15779,7 +15615,7 @@ namespace
                 * DungeonScaling::HeroDamageScale(target, player));
         if (player->HasAura(SPELL_RUNE_THORNSTORM) && (first == SPELL_MOONFIRE || first == SPELL_INSECT_SWARM))
             ThornTick(player, target, first);
-        float more = SecondBatchTaken(player, target, spellInfo) * BastionRuin(player, target);
+        float more = SecondBatchTaken(player, target, spellInfo);
         if (more != 1.0f)
             damage = uint32(float(damage) * more);
     }
@@ -15807,7 +15643,6 @@ namespace
             damage += DeathcallerKitBonus(player, spellInfo, false) * DungeonScaling::HeroDamageScale(target, player);
         damage *= SecondBatchTaken(player, target, spellInfo);
         HostHit(player, target, spellInfo, damage);
-        damage *= BastionRuin(player, target);
         if (!spellInfo)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
@@ -18166,8 +18001,8 @@ namespace
         return guard ? guard->GetEffect(EFFECT_0) : nullptr;
     }
 
-    // Hibernating Heart: the guard ended (used up, run out or put away), 30% of all it absorbed healed over 6 sec,
-    // 18% of maximum health at most.
+    // Hibernating Heart: the guard ended (used up, run out or put away), 45% of all it absorbed healed over 6 sec,
+    // 24% of maximum health at most.
     void HibernatingHeart(Player* player, float absorbed)
     {
         if (absorbed < 1.0f || !player->IsAlive() || !HasUrsocMarker(player, MOD_HIBERNATING_HEART))
@@ -18190,7 +18025,6 @@ namespace
         state.GuardShield = 0;
         state.GuardBlows = 0;
         state.GuardAdded = 0.0f;
-        state.GuardSwings = 0;
         state.GuardUntil = 0;
         state.GuardMantled = state.GuardReleased = false;
         state.GuardStillSince = 0;
@@ -18227,7 +18061,7 @@ namespace
         return shield;
     }
 
-    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 16% of maximum health (Earthen Hide 20% more) for 16 sec;
+    // Barkskin in Bear Form: Ursoc's Guard, an absorb of 16% of maximum health (Earthen Hide 15% more) for 16 sec;
     // Barkskin back 30 sec sooner. What the guard absorbed is measured from its amount as raised (rune power's x3 in
     // it, rune_power.cpp).
     void RaiseGuard(Player* player)
@@ -18240,55 +18074,28 @@ namespace
         state.GuardBlows = 0;
     }
 
-    // Ursine Quake: the impact's cone shakes for 4 sec; each second, every enemy in it takes 10% of the Hero's attack
-    // power and is slowed by 30% (a moment past the tick, so it ends soon after they leave).
-    void UrsineQuake(Player* player, Shape const& cone)
-    {
-        ObjectGuid me = player->GetGUID();
-        uint32 map = player->GetMapId();
-        for (uint32 tick = 1; tick * QUAKE_TICK_MS <= uint32(QUAKE_MS); ++tick)
-            player->m_Events.AddEventAtOffset([player, me, map, cone]()
-            {
-                if (!player->IsInWorld() || player->GetGUID() != me || !player->IsAlive() || player->GetMapId() != map)
-                    return;
-                float hit = player->GetTotalAttackPowerValue(BASE_ATTACK) * QUAKE_AP
-                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
-                for (Unit* enemy : EnemiesIn(player, cone, URSOC_TARGETS))
-                {
-                    Strike(player, enemy, SPELL_URSINE_QUAKE, hit);
-                    if (enemy->IsAlive())
-                        Lasting(player, enemy, SPELL_URSINE_QUAKE_SLOW, QUAKE_SLOW_MS);
-                }
-            }, Milliseconds(tick * QUAKE_TICK_MS));
-    }
-
-    // The impact (Maul in the guard; Unbroken Champion: the guard used up or running out, 125%), once a guard: 75%
-    // of attack power and all the guard absorbed (that part at most 40% of maximum health; Crushing Champion 30%
-    // more, Heavy Paws 4% more a swing in the guard, 24% at most) in a 10-yard cone in front (up to 3; Packbreaker
-    // 6). It leaves Ursoc's Mark on each enemy it strikes; Rending Maul's bleed there; Ursine Quake's shaking;
-    // Defiant Roar's threat; Restoring Force; Bear's Momentum. Maul's impact leaves the guard up to absorb on;
-    // Unbroken Champion's ends it.
+    // The impact (Maul in the guard; Unbroken Champion: the guard used up or running out, 125%, and Barkskin 5 sec
+    // sooner), once a guard: 75% of attack power and all the guard absorbed (that part at most 40% of maximum health)
+    // to every enemy in a 10-yard cone in front (Packbreaker: 10% more an enemy past the first, 50% at most, and each
+    // of them 3% of maximum health more in what is left of the guard). It leaves Ursoc's Mark on each enemy it
+    // strikes; Restoring Force. Maul's impact leaves the guard up to absorb on; Unbroken Champion's ends it.
     void Release(Player* player, int32 left, float scale, bool ending)
     {
         State& state = StateOf(player);
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         float absorbed = float(std::max(0, state.GuardShield - std::max(0, left)));
         float most = float(player->GetMaxHealth()) * ABSORBED_MOST_PCT / 100.0f;
-        float blow = (ap * URSOC_AP + std::min(absorbed * ABSORBED_SHARE, most)) * scale;
-        if (HasUrsocMarker(player, MOD_CRUSHING_CHAMPION))
-            blow *= CRUSHING_CHAMPION;
-        if (HasUrsocMarker(player, MOD_HEAVY_PAWS))
-            blow *= 1.0f + std::min(HEAVY_PAWS_MOST, HEAVY_PAWS_STEP * float(state.GuardSwings));
+        float blow = (player->GetTotalAttackPowerValue(BASE_ATTACK) * URSOC_AP
+            + std::min(absorbed * ABSORBED_SHARE, most)) * scale;
         Shape cone;
         cone.Cone = true;
         cone.From = player->GetPosition();
         cone.Facing = player->GetOrientation();
         cone.Radius = URSOC_REACH;
         cone.Arc = URSOC_ARC;
-        std::vector<Unit*> struck = EnemiesIn(player, cone,
-            HasUrsocMarker(player, MOD_PACKBREAKER) ? PACKBREAKER_TARGETS : URSOC_TARGETS);
+        std::vector<Unit*> struck = EnemiesIn(player, cone, URSOC_TARGETS);
         player->CastSpell(player, SPELL_URSOC_BLOW_LOOK, true);
-        if (HasUrsocMarker(player, MOD_PACKBREAKER) && struck.size() > 1)
+        bool packbreaker = HasUrsocMarker(player, MOD_PACKBREAKER) && struck.size() > 1;
+        if (packbreaker)
             blow *= 1.0f + std::min(PACKBREAKER_MOST, PACKBREAKER_PER_ENEMY * float(struck.size() - 1));
         float dealt = 0.0f;
         for (Unit* enemy : struck)
@@ -18298,13 +18105,7 @@ namespace
             if (!enemy->IsAlive())
                 continue;
             Lasting(player, enemy, SPELL_URSOCS_MARK, URSOCS_MARK_MS);
-            if (HasUrsocMarker(player, MOD_DEFIANT_ROAR))
-                enemy->GetThreatMgr().AddThreat(player, blow * DEFIANT_THREAT);
-            if (HasUrsocMarker(player, MOD_RENDING_MAUL))
-                AddDot(player, enemy, SPELL_RENDING_MAUL, blow * RENDING_SHARE, RENDING_MS);
         }
-        if (HasUrsocMarker(player, MOD_URSINE_QUAKE))
-            UrsineQuake(player, cone);
         if (HasUrsocMarker(player, MOD_RESTORING_FORCE))
         {
             float heal = std::min(dealt * RESTORING_SHARE,
@@ -18316,8 +18117,10 @@ namespace
                 player->CastCustomSpell(player, SPELL_URSOC_MEND, &points, nullptr, nullptr, true);
             }
         }
-        if (HasUrsocMarker(player, MOD_BEARS_MOMENTUM))
-            Renew(player, SPELL_BEARS_MOMENTUM);
+        if (packbreaker && !ending && GuardEffect(player))
+            GrowGuard(player, PACKBREAKER_GROW_PCT * float(struck.size() - 1));
+        if (ending && HasUrsocMarker(player, MOD_UNBROKEN_CHAMPION))
+            player->ModifySpellCooldown(SPELL_BARKSKIN, -UNBROKEN_SOONER_MS);
         if (ending)
             EndGuard(player);
         else
@@ -18334,33 +18137,25 @@ namespace
     }
 
     // Maul's hit on an enemy: on Ursoc's Mark (as it struck), 20% of attack power to every other enemy within 8
-    // yards of it, with that much threat; Rending Maul's bleed there renewed to its full 6 sec.
+    // yards of it, with that much threat.
     void UrsocMaulHit(Player* player, Unit* target, bool marked)
     {
-        ObjectGuid me = player->GetGUID();
-        if (marked)
-        {
-            float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
-            std::size_t count = MARK_TARGETS;
-            for (Unit* other : EnemiesAround(player, target, MARK_RADIUS))
-                if (other != target && count)
-                {
-                    Strike(player, other, SPELL_URSOC_BLOW, ap * MARK_AP);
-                    if (other->IsAlive())
-                        other->GetThreatMgr().AddThreat(player, ap * MARK_AP);
-                    --count;
-                }
-        }
-        if (target->IsAlive() && HasUrsocMarker(player, MOD_RENDING_MAUL))
-            if (Aura* bleed = target->GetAura(SPELL_RENDING_MAUL, me))
+        if (!marked)
+            return;
+        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
+        std::size_t count = MARK_TARGETS;
+        for (Unit* other : EnemiesAround(player, target, MARK_RADIUS))
+            if (other != target && count)
             {
-                bleed->SetMaxDuration(std::max(bleed->GetMaxDuration(), RENDING_MS));
-                bleed->SetDuration(RENDING_MS);
+                Strike(player, other, SPELL_URSOC_BLOW, ap * MARK_AP);
+                if (other->IsAlive())
+                    other->GetThreatMgr().AddThreat(player, ap * MARK_AP);
+                --count;
             }
     }
 
     // A main-hand swing in Bear Form, Maul's or not: Barkskin back 3 sec sooner. In the guard: 1.5% of maximum
-    // health more in it (9% a guard at most; Rolling Guard 3%, 27%), and Heavy Paws counts it.
+    // health more in it (9% a guard at most; Rolling Guard 6%, 54%).
     void UrsocSwing(Player* player)
     {
         if (!InBearForm(player))
@@ -18377,11 +18172,9 @@ namespace
             state.GuardAdded += add;
             GrowGuard(player, add);
         }
-        if (state.GuardSwings < HEAVY_PAWS_SWINGS)
-            ++state.GuardSwings;
     }
 
-    // The share of an enemy's damage the Hero takes: Ursoc's Mark's 5% less (Ursoc's Challenge 11%).
+    // The share of an enemy's damage the Hero takes: Ursoc's Mark's 5% less (Ursoc's Challenge 16%).
     float UrsocTakenShare(Player* player, Unit* attacker)
     {
         if (!attacker->HasAura(SPELL_URSOCS_MARK, player->GetGUID()))
@@ -18389,7 +18182,7 @@ namespace
         return 1.0f - (HasUrsocMarker(player, MOD_URSOCS_CHALLENGE) ? CHALLENGE_PCT : MARK_LESS_PCT) / 100.0f;
     }
 
-    // Rooted Stance: in the guard, 2 sec standing still, 8% less damage taken until they move or the guard ends.
+    // Rooted Stance: in the guard, 2 sec standing still, 7% less damage taken until they move or the guard ends.
     void RootedTick(Player* player)
     {
         State& state = StateOf(player);
@@ -18411,7 +18204,7 @@ namespace
     }
 
     // The guard out: it ends with Bear Form. Bark Mantle: the first time it is used up before it runs out, it
-    // reforms at 12% of maximum health for 6 sec. Unbroken Champion: its end (used up or run out) releases the
+    // reforms at 24% of maximum health for 6 sec. Unbroken Champion: its end (used up or run out) releases the
     // impact, 125%; without Maul known, its end releases it too (100%).
     void GuardTick(Player* player)
     {
@@ -18455,7 +18248,7 @@ namespace
         ++state.GatheringGen;
         for (uint32 spell : { SPELL_SWIFT_JUDGMENT, SPELL_WATCHFUL_FLIGHT, SPELL_GUIDING_WINGS,
                               SPELL_GUIDING_WINGS_SPEED, SPELL_STEADY_ORBIT, SPELL_LUNAR_DOMINANCE,
-                              SPELL_BEARS_MOMENTUM, SPELL_ROOTED_STANCE })
+                              SPELL_ROOTED_STANCE })
             player->RemoveAurasDueToSpell(spell);
         for (ObjectGuid guid : state.Marked)
             if (Unit* unit = ObjectAccessor::GetUnit(*player, guid))
@@ -26913,8 +26706,7 @@ namespace LegendaryRunes
                 out.push_back(Worn(player, 1, SPELL_DRAGON_COIL, DRAGON_COILS));
                 break;
             case RUNE_SOUL_RELIQUARY:
-                out.push_back({ 1, float(state.Fragments.size()),
-                    float(HasReliquaryMarker(player, MOD_DEEP_RELIQUARY) ? DEEP_RELIQUARY_MOST : FRAGMENTS_MOST) });
+                out.push_back({ 1, float(state.Fragments.size()), float(FRAGMENTS_MOST) });
                 break;
             case RUNE_INFERNAL_BASTION:
                 // The Embers (their time left), the enemies the Hero's brands burn.
@@ -28168,8 +27960,6 @@ public:
             AnomalyTick(player, diff);
         if (!StateOf(player).GroveSeeds.empty() || !StateOf(player).GroveBlooms.empty())
             GroveWatch(player, diff);
-        if (StateOf(player).IronAftershockUntil)
-            IronAftershockTick(player);
         if (player->HasAura(SPELL_RUNE_UNBROKEN_ONSLAUGHT))
             WakeTick(player, diff);
         if (player->HasAura(SPELL_RUNE_DAWNBOUND_CRUSADER))
@@ -28378,12 +28168,9 @@ public:
             && StateOf(hero).SermonUntil && damage >= victim->GetHealth() && victim->IsAlive()
             && hero->HasAura(SPELL_RUNE_FLAME_SPEAKER))
             AshenLitany(hero, victim);
-        // The Sworn Aegis: the Oath's share reaching its Hero (Sanctified Oath: 35% lower).
+        // The Sworn Aegis: the Oath's share has reached its Hero.
         if (Player* sworn = victim && damage ? victim->ToPlayer() : nullptr; sworn && Splitting(sworn))
-        {
-            damage = uint32(float(damage) * oathSplits[sworn->GetGUID()].Cut);
             oathSplits.erase(sworn->GetGUID());
-        }
         // The Seraphic Form's Guardian Seraph.
         if (victim && damage && victim->IsPlayer())
             GuardianSeraph(victim, damage);
@@ -30845,10 +30632,10 @@ class spell_titan_rune_sworn_aegis : public AuraScript
         // A block with Holy Shield on spends one of its charges (seen here, before the last one's aura is gone).
         bool shielded = blocked && player->GetAuraOfRankedSpell(SPELL_HOLY_SHIELD);
         if (taken > 0.0f || shielded)
-            AfterProcs(player, [guid = attacker->GetGUID(), taken, blocked, shielded](Player* hero)
+            AfterProcs(player, [guid = attacker->GetGUID(), taken, shielded](Player* hero)
             {
                 if (Unit* enemy = ProcUnit(hero, guid))
-                    BurdenTaken(hero, enemy, taken, blocked, shielded);
+                    BurdenTaken(hero, enemy, taken, shielded);
             });
         return false;
     }
@@ -30882,7 +30669,7 @@ class spell_titan_rune_sworn_oath : public AuraScript
     }
 };
 
-// The Aegis Ward (93767): the Hero's own used up, Unbroken Vow's heal; Oathbound's ally's gone, its 10% less with it.
+// The Aegis Ward (93767): the Hero's own used up, Unbroken Vow's heal; an ally's gone, a retired Oathbound with it.
 class spell_titan_rune_aegis_ward : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_aegis_ward);
@@ -30912,9 +30699,8 @@ class spell_titan_rune_aegis_ward : public AuraScript
 };
 
 // Avenger's Shield with the Sworn Aegis: the Burden as it leaves the hand (thrown), 10% of it as Holy damage to each
-// enemy it hits (Avenger's Return: 60% more, and all about its target struck so; Humbling Aegis: they deal the Hero
-// less), the wards as it returns (Returning Burden: 2% of maximum health for each enemy hit, 3 at most, once the
-// Burden is released).
+// enemy it hits (Humbling Aegis: they deal the Hero less), the wards as it returns (Returning Burden: 4% of maximum
+// health for each enemy hit, 3 at most, once the Burden is released).
 class spell_titan_rune_avengers_shield : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_avengers_shield);
@@ -30923,11 +30709,6 @@ class spell_titan_rune_avengers_shield : public SpellScript
     {
         if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_SWORN_AEGIS))
             _burden = StateOf(player).Burden;
-    }
-
-    float StrikeShare(Player* player)
-    {
-        return _burden * AEGIS_STRIKE_SHARE * (HasSwornMarker(player, MOD_AVENGERS_RETURN) ? RETURN_STRIKE : 1.0f);
     }
 
     void Hit()
@@ -30949,7 +30730,7 @@ class spell_titan_rune_avengers_shield : public SpellScript
                 GatherBurden(player, PctOfHealth(player, RETURNING_PCT));
         }
         if (_burden >= 1.0f)
-            Strike(player, target, SPELL_AEGIS_STRIKE, StrikeShare(player));
+            Strike(player, target, SPELL_AEGIS_STRIKE, _burden * AEGIS_STRIKE_SHARE);
     }
 
     void Returned()
@@ -30957,16 +30738,6 @@ class spell_titan_rune_avengers_shield : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !player->HasAura(SPELL_RUNE_SWORN_AEGIS))
             return;
-        if (HasSwornMarker(player, MOD_AVENGERS_RETURN) && _burden >= 1.0f)
-            if (Unit* primary = GetExplTargetUnit(); Valid(player, primary))
-            {
-                std::vector<Unit*> about = EnemiesAround(player, primary, AVENGERS_RETURN_RANGE);
-                std::size_t chained = std::min<std::size_t>(about.size(),
-                    GetSpellInfo()->Effects[EFFECT_0].ChainTarget);
-                for (std::size_t i = chained; i < about.size() && i < chained + RETURN_MORE; ++i)
-                    Strike(player, about[i], SPELL_AEGIS_STRIKE, StrikeShare(player)
-                        + DirectDamage(player, about[i], GetSpellInfo()->Id));
-            }
         AegisReturn(player, _burden);
         _released = true;
         if (_hits)                                  // hits that landed before the release
@@ -31023,8 +30794,7 @@ class spell_titan_rune_soul_reliquary : public SpellScript
     }
 };
 
-// Immolation Aura's pulses (90119): its last shatters (with the first, at its cast), Searing Harvest's middle one;
-// the Infernal Bastion's Smoldering Coals at its last.
+// Immolation Aura's pulses (90119): its last shatters (with the first, at its cast), Searing Harvest's middle one.
 class spell_titan_rune_immolation_pulses : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_immolation_pulses);
@@ -31035,8 +30805,6 @@ class spell_titan_rune_immolation_pulses : public AuraScript
         if (!player)
             return;
         uint32 tick = aurEff->GetTickNumber(), total = std::max<uint32>(1, aurEff->GetTotalTicks());
-        if (tick >= total && player->HasAura(SPELL_RUNE_INFERNAL_BASTION))
-            BastionLastBurn(player);
         if (!player->HasAura(SPELL_RUNE_SOUL_RELIQUARY))
             return;
         State& state = StateOf(player);
@@ -31066,10 +30834,7 @@ class spell_titan_rune_infernal_bastion : public AuraScript
             || player->IsFriendlyTo(attacker))
             return false;
         if (uint8 count = BastionBlow(player, attacker, eventInfo.GetHitMask()))
-            AfterProcs(player, [count, guid = attacker->GetGUID()](Player* hero)
-            {
-                StokeEmbers(hero, count, ProcUnit(hero, guid));
-            });
+            AfterProcs(player, [count](Player* hero) { StokeEmbers(hero, count); });
         return false;                               // stoked after the procs; nothing else to proc
     }
 

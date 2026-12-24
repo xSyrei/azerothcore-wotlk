@@ -122,23 +122,23 @@ STRIKE_AP, STRIKE_SHARE = 0.5, 0.5          # Revenge's release: its target, 50%
 CLAP_AP, CLAP_SHARE, CLAP_TARGETS = 0.25, 0.25, 5   # Thunder Clap's: every enemy it hits, 5 at most, a quarter each
 THUNDERFIELD_SEC = 16.0
 # options
-REFLEX_STORMSTEP = 0.05                     # Storm Reflexes: 5% each
+REFLEX_STORMSTEP = 0.07                     # Storm Reflexes: 7% each
 SHIELDWALL_BLOCK = 0.0                      # Bulwark Thunder: a block charges 22% of the blow
 SHIELDWALL_BLOW = 0.22                      # (22% of the blow)
-ROLLING_FRONT_PCT = 2.0                     # Rolling Front: Thunder Clap charges 2% of maximum health
-RUMBLING_SHARE, RUMBLING_EVERY = 0.05, 2.0         # Rumbling Heart: a landed hit charges 5% of it, 2 sec apart
-EYE_MORE = 1.3                              # Eye of the Storm: in your Thunderfield, 30% more
+ROLLING_FRONT_PCT = 2.5                     # Rolling Front: Thunder Clap charges 2.5% of maximum health
+RUMBLING_SHARE, RUMBLING_EVERY = 0.04, 2.0         # Rumbling Heart: a landed hit charges 4% of it, 2 sec apart
+EYE_MORE = 1.22                             # Eye of the Storm: in your Thunderfield, 22% more
 REVERB_SHARE, REVERB_TARGETS = 0.5, 8       # Reverberating Impact: Thunder Clap's strike 50% of the released, 8
-FOCUSED_MORE = 1.15                         # Focused Peal: Revenge's release 15% more ward
-DEAFENING_LESS, DEAFENING_SEC = 0.04, 6.0   # Deafening Peal: those a Thunder Strike hits attack 4% slower
+FOCUSED_MORE = 1.3                          # Focused Peal (retired)
+DEAFENING_LESS, DEAFENING_SEC = 0.09, 6.0   # Deafening Peal: those a Thunder Strike hits attack 9% slower
 GROUNDING_SHARE = 0.4                       # Grounding Echo: an enemy in the field shocked for 40% of the strike
 HEAVY_PEAL_AP, HEAVY_PEAL_PCT = 0.25, 10.0  # Heavy Peal: a release of 10% of health or more: 25% of AP as Nature
 COMMANDING_MORE = 1.1                       # Commanding Thunder: Revenge's strike twice the threat, 10% more
-COMMANDING_LESS, COMMANDING_SEC = 0.03, 6.0     # ... and the target deals 3% less to the Hero for 6 sec
+COMMANDING_LESS, COMMANDING_SEC = 0.10, 6.0     # ... and the target deals 10% less to the Hero for 6 sec
 SHELTER_MORE = 1.15                         # Sheltering Reverberation: Thunder Ward 15% more
-DEAF_TC_LESS = 0.04                         # Deafening Impact: Thunder Clap's victims deal 4% less physical
-STORM_REVENGE_MORE = 1.35                   # Revenge of the Storm: Revenge's release 25% more, and 10 Rage
-RESOUNDING_SHARE, RESOUNDING_EVERY = 0.1, 6.0   # Resounding Ward: a broken ward gives back 10% of it, 6 sec apart
+DEAF_TC_LESS = 0.06                         # Deafening Impact: Thunder Clap's victims deal 6% less physical
+STORM_REVENGE_MORE = 1.7                    # Revenge of the Storm: Revenge's release 70% more, and 10 Rage
+RESOUNDING_SHARE, RESOUNDING_EVERY = 0.09, 6.0  # Resounding Ward: a broken ward gives back 9% of it, 6 sec apart
 
 THUNDER_CLAP, SHIELD_SLAM, REVENGE = D.rank_at(6343), D.rank_at(23922), D.rank_at(6572)
 DEVASTATE = D.rank_at(20243)
@@ -146,9 +146,9 @@ DEVASTATE = D.rank_at(20243)
 RUNE, NAME, ROLE, PROFILE = 24, 'Echoing Thunder', 'tank', 'dixecups'
 # The redesign's slots (Charge, Release, Resonance): slot * 5 + choice, as the enum ThunderModifier.
 SLOTS = [
-    ['Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Rumbling Heart', 'Eye of the Storm'],
-    ['Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Grounding Echo', 'Heavy Peal'],
-    ['Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact', 'Revenge of the Storm', 'Resounding Ward'],
+    ['Eye of the Storm', 'Deafening Peal', 'Deafening Impact'],
+    ['Rumbling Heart', 'Storm Reflexes', 'Commanding Thunder'],
+    ['Resounding Ward', 'Rolling Front', 'Revenge of the Storm'],
 ]
 
 
@@ -159,7 +159,7 @@ def simulate(sim, picks):
     PARRY = sim.p.parry if sim.p.parry is not None else 0.10
     BLOCK = sim.p.block if sim.p.block is not None else 0.25
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     ap, sp = sim.p.attack_power, sim.p.spell_power
     n = sim.target.count

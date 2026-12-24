@@ -1,23 +1,27 @@
-"""Rune of Ursoc's Champion (41), tank: src/runes.cpp RaiseGuard, Release, MaulRelease, UrsocAbility, GuardTick
-(constants at runes.cpp:1748-1773), spell_titan_rune_barkskin / spell_titan_rune_maul (runes.cpp:13736-13771).
+"""Rune of Ursoc's Champion (41), tank: src/runes.cpp RaiseGuard, Release, MaulRelease, UrsocSwing, GuardTick
+(its constants after the enum UrsocModifier), spell_titan_rune_barkskin / spell_titan_rune_maul /
+spell_titan_rune_ursocs_champion.
 
 The Hero tanks in Bear Form (both runs): Barkskin on cooldown (20% less damage taken for 12 sec, stock), Mangle on
-cooldown, Swipe between, Maul on the swing. With the rune Barkskin raises Ursoc's Guard (30% of maximum health,
-tripled by rune power: 91341; 16 sec) and comes back 30 sec sooner, each Maul in Bear Form 3 sec sooner; Maul in
-the guard releases the impact and ends the guard. A good tank lets the guard soak first: Maul is held in the guard
-until the incoming would use up what is left of it before the next swing, or it ends before then (Unbroken
-Champion: the guard releases as it runs out, so Maul never waits), and Barkskin is not recast over a guard still up.
+cooldown, Swipe between, Maul on the swing. With the rune Barkskin raises Ursoc's Guard (16% of maximum health,
+tripled by rune power: 91341; 16 sec) and comes back 30 sec sooner, each main-hand swing in Bear Form 3 sec sooner.
+Each main-hand swing in the guard (Maul's too) adds 0.5% of maximum health to it (x3), 3% a guard at most (Rolling
+Guard 2%, 18%). Maul in the guard releases the impact once; the guard stays up after it. A good tank lets the guard
+soak first: Maul is held in the guard until the incoming would use up what is left of it before the next swing, or
+it ends before then (Unbroken Champion: the guard releases as it runs out, so Maul never waits), and Barkskin is not
+recast over a guard still up.
 
 Release counts all the guard absorbed: GuardShield (the aura's amount as raised, rune power's x3 in it) less what
-is left.
+is left. It strikes every enemy in its cone (no cap) and leaves Ursoc's Mark on each for 6 sec (5% less damage to
+the Hero; Ursoc's Challenge 16%): with the whole pack in the cone, the mark covers the pack. Maul on a marked enemy
+deals 20% of attack power to every other enemy within 8 yards.
 
-Every option works on the rune's own kit (the own-kit pass: no Earth Shock, Thunder Clap, Earth Shield, Regrowth or
-Rejuvenation). Rending Maul: the impact bleeds for 30% of it over 6 sec. Heavy Paws: 4% more for each main-hand swing
-in the guard (6 at most). Ursine Quake: 10% of attack power a second for 4 sec on the impact's targets. Bark Mantle:
-the first guard used up reforms at 12% of maximum health for 6 sec. Hibernating Heart: when the guard ends, 30% of all
-it absorbed back as healing (18% of maximum health at most). Rooted Stance: the tank stands still, so 8% less damage
-taken from 2 sec into each guard. Defiant Roar is threat, Packbreaker, Crushing Champion and Bear's Momentum damage.
-Ursoc's Challenge: the Mangled (marked) enemy deals 11% less, a fifth of the pack's damage.
+The options: Rooted Stance (the tank stands still: 7% less damage taken from 2 sec into each guard), Restoring
+Force (the impact heals 20% of its damage before rune power, 6% of maximum health at most: x3), Packbreaker (10% more
+an enemy past the first, 50% at most; each adds 3% (x3) to what is left of the guard); Rolling Guard, Earthen Hide
+(15% more guard), Ursoc's Challenge; Unbroken Champion (the guard's end releases it, 125%, Barkskin 5 sec sooner),
+Hibernating Heart (when the guard ends, 15% of all it absorbed back over 6 sec, 8% of maximum health at most: x3),
+Bark Mantle (the first guard used up reforms at 8% (x3) for 6 sec).
 
 Tank model: see red_communion.py (the same block). Ursoc's Champion is a runes.cpp rune: no Tank Foundation.
 
@@ -31,9 +35,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 41, "Ursoc's Champion", 'tank', 'dixecups'
 # Catalog.lua (Rune of Ursoc's Champion), the enum UrsocModifier (runes.cpp:1751-1756).
 SLOTS = [
-    ['Crushing Champion', 'Packbreaker', 'Unbroken Champion', 'Heavy Paws', 'Ursine Quake'],
-    ['Rolling Guard', 'Earthen Hide', "Ursoc's Challenge", 'Rending Maul', 'Bark Mantle'],
-    ['Defiant Roar', 'Restoring Force', "Bear's Momentum", 'Hibernating Heart', 'Rooted Stance'],
+    ['Rooted Stance', 'Restoring Force', 'Packbreaker'],
+    ['Rolling Guard', 'Earthen Hide', "Ursoc's Challenge"],
+    ['Unbroken Champion', 'Hibernating Heart', 'Bark Mantle'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -120,15 +124,16 @@ def rune_strike(sim, source, amount, school, targets=1):
 GUARD_SEC, LONG_GUARD_SEC, SWIPE_GUARD_SEC = 16.0, 2.0, 1.0     # runes.cpp:1764
 CHALLENGE_SEC = 3.0                                     # :1765
 BARKSKIN_SOONER, MAUL_SOONER = 30.0, 3.0                # :1766
-GUARD_PCT, EARTHEN_HIDE, ROOTS_PCT, RESTORING_CAP_PCT = 30.0, 1.2, 3.0, 3.0     # :1767
-GUARD_PCT = 16.0              # rework: 30 -> 28 (the Swipe top-up and the every-swing Barkskin pay it back)
+GUARD_PCT, EARTHEN_HIDE, ROOTS_PCT, RESTORING_CAP_PCT = 30.0, 1.15, 3.0, 6.0    # Earthen Hide 15%, Restoring 6% (x3)
+GUARD_PCT = 16.0              # rework: 16% (x3), the swings' top-up on it
 URSOC_AP, ABSORBED_SHARE, ABSORBED_MOST_AP, CRUSHING_CHAMPION = 0.75, 1.0, 2.5, 1.3  # :1768
 # ---- the rework (rune-rework/41_UrsocsChampion.md) ----
 ABSORBED_MOST_PCT = 40.0      # the impact's absorbed part: at most 40% of maximum health (was 250% of attack power)
-SWIPE_ADD_PCT = 3.0           # Swipe in the guard adds 3% of maximum health to it (x3 as it lands), once
-ROLLING_TIMES = 3             # Rolling Guard: every Swipe adds it, 3 times a guard
-MARK_LESS, MARK_SEC = 0.05, 6.0     # the core: Mangle's mark has its target deal 5% less to the Hero for 6 sec
-CHALLENGE_NEW_LESS = 0.11          # Ursoc's Challenge: the mark's 11% instead
+# The guard's top-up (runes.cpp UrsocSwing): each main-hand swing in the guard, Maul's too, adds 0.5% of maximum
+# health (x3 as it lands), 3% a guard at most; Rolling Guard 2%, 18%.
+SWING_ADD_PCT, SWING_ADD_MOST_PCT, ROLLING_ADD_PCT, ROLLING_ADD_MOST_PCT = 0.5, 3.0, 2.0, 18.0   # Rolling: 2%, 18%
+MARK_LESS, MARK_SEC = 0.05, 6.0     # Release: Ursoc's Mark on every enemy the impact strikes, 5% less for 6 sec
+CHALLENGE_NEW_LESS = 0.16          # Ursoc's Challenge: the mark's 16% instead
 
 UNBROKEN_CHAMPION = 1.25                                # :1769
 MARK_AP, RENDING_SHARE = 0.2, 0.3                       # :1770
@@ -136,12 +141,12 @@ RESTORING_SHARE = 0.2                                   # :1771
 # ---- the own-kit pass ----
 HEAVY_PAWS_STEP, HEAVY_PAWS_SWINGS = 0.04, 6            # Heavy Paws: 4% a swing in the guard, 24% at most
 QUAKE_AP, QUAKE_SEC = 0.1, 4                            # Ursine Quake: 10% of attack power a second, 4 sec
-MANTLE_PCT, MANTLE_SEC = 4.0, 6.0                       # Bark Mantle: 4% (x3 as it lands: 12%) for 6 sec
-HIBERNATING_SHARE, HIBERNATING_CAP_PCT = 0.1, 6.0       # Hibernating Heart: 10% / 6% (x3: 30% / 18%)
-ROOTED_LESS, ROOTED_STILL = 0.08, 2.0                   # Rooted Stance: 8% less from 2 sec standing still
-URSOC_TARGETS, PACKBREAKER_TARGETS, MARK_TARGETS = 5, 8, 4                      # :1773
-URSOC_TARGETS, PACKBREAKER_TARGETS = 3, 6     # rework: the impact up to 3 (Packbreaker 6): a boss tank's damage line
+MANTLE_PCT, MANTLE_SEC = 8.0, 6.0                       # Bark Mantle: 8% (x3 as it lands: 24%) for 6 sec
+HIBERNATING_SHARE, HIBERNATING_CAP_PCT = 0.15, 8.0       # Hibernating Heart: 15% / 8% (x3: 45% / 24%)
+ROOTED_LESS, ROOTED_STILL = 0.07, 2.0                   # Rooted Stance: 7% less from 2 sec standing still
+MARK_TARGETS = 1000                         # runes.cpp URSOC_TARGETS / MARK_TARGETS: UNCAPPED (no cap)
 CHALLENGE_LESS = 0.15                                   # patch_runes.py 91918 (-15% damage done)
+PACK_GROW_PCT, UNBROKEN_SOONER = 3.0, 5.0       # Packbreaker 3% (x3) an enemy past the first; Barkskin 5 sec
 MOMENTUM_MORE = 0.2                                     # patch_runes.py 91915 (Maul +20%)
 FERAL = 1.25 * 1.5                                      # hero_resources.cpp titan_hero_damage_tuning FERAL_SHARE
 
@@ -151,13 +156,13 @@ BARKSKIN_LESS = -D.effect(BARKSKIN, 1) / 100.0          # 20%
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     ap = sim.p.attack_power
     n = sim.target.count
     st = sim.state
-    st.update(guard=0.0, guard_until=-1e9, guard_born=-1e9, swiped=0, marked=False, momentum=False, paws=0,
-              mantled=False, shifting_until=-1e9)
+    st.update(guard=0.0, guard_until=-1e9, guard_born=-1e9, added=0.0, marked_until=-1e9, momentum=False,
+              paws=0, mantled=False, shifting_until=-1e9)
     unbroken = pick(0, 'Unbroken Champion')
     guard_pre = tank.hp * GUARD_PCT / 100.0 * (EARTHEN_HIDE if pick(1, 'Earthen Hide') else 1.0)
 
@@ -170,7 +175,7 @@ def simulate(sim, picks):
             heal = min(absorbed * HIBERNATING_SHARE, tank.hp * HIBERNATING_CAP_PCT / 100.0) * RUNE_HEALING
             for i in range(6):                  # over 6 sec, a second at a time
                 sim.at(i + 1.0, lambda s, h=heal / 6.0: tank.heal('Hibernating Heart', h))
-        st.update(guard=0.0, guard_until=-1e9, swiped=0, released=False, paws=0)
+        st.update(guard=0.0, guard_until=-1e9, added=0.0, released=False, paws=0)
         tank.shields.pop("Ursoc's Guard", None)
 
     def release(scale):
@@ -182,7 +187,9 @@ def simulate(sim, picks):
             blow *= CRUSHING_CHAMPION
         if pick(0, 'Heavy Paws'):
             blow *= 1.0 + HEAVY_PAWS_STEP * min(HEAVY_PAWS_SWINGS, st['paws'])
-        struck = min(n, PACKBREAKER_TARGETS if pick(0, 'Packbreaker') else URSOC_TARGETS)
+        struck = n                              # every enemy in the cone (the pack all in it), no cap
+        if pick(0, 'Packbreaker'):              # 10% more for each enemy past the first, 50% at most
+            blow *= 1.0 + min(0.5, 0.1 * (struck - 1))
         rune_strike(sim, "Ursoc's Impact", blow, 'physical', targets=struck)
         if pick(1, 'Rending Maul'):             # each enemy struck: 30% of the impact over 6 sec
             rune_strike(sim, 'Rending Maul', blow * RENDING_SHARE, 'physical', targets=struck)
@@ -190,15 +197,21 @@ def simulate(sim, picks):
             for i in range(QUAKE_SEC):
                 sim.at(i + 1.0, lambda s, k=struck: rune_strike(s, 'Ursine Quake', ap * QUAKE_AP, 'physical',
                                                                 targets=k))
-        if st['marked']:
-            st['marked'] = False
-            rune_strike(sim, "Ursoc's Impact (mark)", ap * MARK_AP, 'physical', targets=min(n - 1, MARK_TARGETS))
+        # Ursoc's Mark on every enemy it strikes: each deals 5% less (Ursoc's Challenge 14%), a share of the pack's
+        # damage each.
+        less = CHALLENGE_NEW_LESS if pick(1, "Ursoc's Challenge") else MARK_LESS
+        tank.reduce("Ursoc's Mark", less * struck / n, MARK_SEC)
+        st['marked_until'] = sim.t + MARK_SEC
         cap = tank.hp * RESTORING_CAP_PCT / 100.0
         heal = 0.0
         if pick(2, 'Restoring Force'):
             heal += min(blow * struck * RESTORING_SHARE, cap)
         if heal >= 1.0:
             tank.heal("Ursoc's Mend", heal * RUNE_HEALING)
+        if pick(0, 'Packbreaker') and not unbroken and guard_up():
+            grow(PACK_GROW_PCT * (struck - 1))
+        if unbroken:
+            sim.reduce_cooldown('Barkskin', UNBROKEN_SOONER)
         if pick(2, "Bear's Momentum"):
             st['momentum'] = True
         if unbroken:
@@ -252,18 +265,17 @@ def simulate(sim, picks):
 
     def mangle(sim):
         sim.hit('Mangle (Bear)', 1.15 * (sim.weapon() + D.effect(MANGLE, 0)) * FERAL, 'physical', 'melee')
-        if rune and guard_up():
-            st['marked'] = True
-        if rune:                                # rework: the mark, in or out of the guard
-            less = CHALLENGE_NEW_LESS if pick(1, "Ursoc's Challenge") else MARK_LESS
-            tank.reduce("Ursoc's Mark", less / n, MARK_SEC)
 
     def swipe(sim):
         sim.hit('Swipe (Bear)', (D.effect(SWIPE, 0) + 0.07 * ap) * FERAL, 'physical', 'melee', targets=n)
-        times = ROLLING_TIMES if pick(1, 'Rolling Guard') else 1
-        if rune and guard_up() and st['swiped'] < times:
-            st['swiped'] += 1
-            grow(SWIPE_ADD_PCT)
+
+    def top_up():                               # UrsocSwing: every main-hand swing in the guard, Maul's too
+        rolling = pick(1, 'Rolling Guard')
+        add = min(ROLLING_ADD_PCT if rolling else SWING_ADD_PCT,
+                  (ROLLING_ADD_MOST_PCT if rolling else SWING_ADD_MOST_PCT) - st['added'])
+        if add > 0:
+            st['added'] += add
+            grow(add)
 
     def maul_wanted(sim):
         if sim.t < st['shifting_until']:
@@ -283,6 +295,7 @@ def simulate(sim, picks):
             return
         if rune and guard_up():
             st['paws'] += 1                     # Heavy Paws: every main-hand swing in the guard, Maul included
+            top_up()
         if rune and not maul_wanted(sim):       # rework: a swing held from Maul still brings Barkskin sooner
             sim.reduce_cooldown('Barkskin', MAUL_SOONER)
             return
@@ -294,6 +307,8 @@ def simulate(sim, picks):
         sim.hit('Maul', (sim.weapon() * (FERAL * more - 1.0) + D.effect(MAUL, 0) * FERAL * more), 'physical',
                 'melee')
         sim.counts['Maul'] += 1
+        if rune and sim.t < st['marked_until']:     # Maul on the marked: 20% of attack power to every other enemy
+            rune_strike(sim, "Ursoc's Impact (mark)", ap * MARK_AP, 'physical', targets=min(n - 1, MARK_TARGETS))
         if rune:
             if guard_up() and not unbroken and not st.get('released'):
                 release(1.0)

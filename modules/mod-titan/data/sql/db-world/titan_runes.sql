@@ -479,16 +479,14 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_blizzard
 -- The Extended Options' damage over time: Phoenix Burn, Phantom Wound, Corrupted Blade.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91635, 91735, 91739, 91911)
     AND `ScriptName` = 'spell_titan_rune_dot';
+-- 91911 (Rending Maul), 93218 (Grounding Echo) and 93468 (Rending Impact): retired with their options, unbound.
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91635, 'spell_titan_rune_dot'),
-(91911, 'spell_titan_rune_dot'),
 (91735, 'spell_titan_rune_dot'),
 (91739, 'spell_titan_rune_dot'),
-(93218, 'spell_titan_rune_dot'),
 (93318, 'spell_titan_rune_dot'),
 (93349, 'spell_titan_rune_dot'),
-(93351, 'spell_titan_rune_dot'),
-(93468, 'spell_titan_rune_dot');
+(93351, 'spell_titan_rune_dot');
 
 -- Trueshot (v2, in Rapid Fire's place): the volley of loaded arrows. v1's windups (93376, 93377) and its shot's
 -- landing script are retired.
