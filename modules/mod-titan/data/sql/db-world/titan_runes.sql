@@ -1614,9 +1614,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-55090, 'spell_titan_rune_plaguefield'),
 (-47541, 'spell_titan_rune_plaguefield');
 
+-- Shrapnel Bomb's (94108) retired with its option: only DELETEd.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94108, 94138, 94169) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(94108, 'spell_titan_rune_dot'),
 (94138, 'spell_titan_rune_dot'),
 (94169, 'spell_titan_rune_dot');
 

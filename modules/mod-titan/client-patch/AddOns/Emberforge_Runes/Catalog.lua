@@ -4556,7 +4556,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_WildfireTrapper",
       keywords = "hunter survival melee raptor strike mongoose bite trap traps immolation explosive freezing frost " ..
           "snake black arrow explosive shot wildfire bomb bombs satchel fuse tripwire kindling fire",
-      slots = { "Satchel", "Blast", "Chain" },
+      slots = { "Pack", "Target", "Volley" },
       builtFrom = "Your traps and Black Arrow",
       spentWith = "Raptor Strike",
       resource = "Wildfire Bombs, up to 4",
@@ -4568,47 +4568,38 @@ EmberforgeRunesCatalog = {
       loop = "Lay traps and Black Arrow to load Bombs; Raptor Strike throws the whole satchel each time it is " ..
           "ready.",
       mods = {
-        { name = "Packed Powder",
-          text = "Immolation Trap, Explosive Trap and Black Arrow load 3 Bombs instead of 2." },
-        { name = "Black Powder",
-          text = "Bombs deal 50% more to an enemy with your Black Arrow on it." },
-        { name = "Deep Satchel",
-          text = "Your satchel holds up to 6 Bombs instead of 4, and loaded Bombs last 45 sec." },
-        { name = "Live Fuse",
-          text = "Raptor Strike or Mongoose Bite with no Bombs loaded loads 1 Bomb instead. Once every 10 sec." },
-        { name = "Tripwire",
-          text = "When one of your traps goes off on an enemy, it loads 1 Bomb (not Freezing Trap)." },
-        { name = "Shrapnel Bomb",
-          text = "Every enemy a Bomb hits also bleeds for 30% of that damage over 6 sec." },
-        { name = "Heavy Charge",
-          text = "Bombs deal 25% more to the enemy you throw them at." },
         { name = "Wide Blast",
-          text = "Each Bomb also hits every other enemy within 8 yards of its target for 20% of its damage." },
+          text = "Each Bomb also hits every other enemy within 8 yards of its target for 18% of its damage." },
         { name = "Napalm",
-          text = "Each volley sets the ground under its target on fire for 6 sec: every second, every enemy " ..
-              "within 6 yards takes 3.5% of your attack power as Fire damage." },
+          text = "Each volley sets the ground under its target on fire for 6 sec: every second, every enemy within " ..
+              "6 yards takes 4% of your attack power as Fire damage." },
         { name = "Kindling",
-          text = "Bombs deal 20% more to an enemy burning from your Immolation Trap, and each volley lays your " ..
+          text = "Bombs deal 50% more to an enemy burning from your Immolation Trap, and each volley lays your " ..
               "Immolation Trap's burn on its target and every other enemy within 8 yards for 6 sec." },
-        { name = "Chain Reaction",
-          text = "Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow instead of 1 sec." },
-        { name = "Cluster Volley",
-          text = "Each Bomb deals 20% more for every other Bomb in the same volley (60% more in a volley of 4)." },
+        { name = "Heavy Charge",
+          text = "Bombs deal 40% more to the enemy you throw them at." },
+        { name = "Black Powder",
+          text = "Bombs deal 40% more to an enemy with your Black Arrow on it." },
         { name = "Trapper's Ambush",
-          text = "When one of your traps goes off on an enemy, a free Bomb bursts on it for 50% damage (not " ..
+          text = "When one of your traps goes off on an enemy, a free Bomb bursts on it for 40% damage (not " ..
               "Freezing Trap)." },
-        { name = "Powder Keg",
-          text = "A volley of 3 or more Bombs throws 1 extra Bomb." },
-        { name = "Last Rites",
-          text = "Bombs deal 50% more to an enemy below 35% health." },
+        { name = "Tripwire",
+          text = "When one of your traps goes off on an enemy, it loads 1 Bomb (not Freezing Trap), once every 10 " ..
+              "sec." },
+        { name = "Chain Reaction",
+          text = "Every Bomb that bursts takes 2 sec off your traps and Black Arrow instead of 1 sec." },
+        { name = "Cluster Volley",
+          text = "Each Bomb deals 45% more for every other Bomb in the same volley (135% more in a volley of 4)." },
       },
       builds = {
-        { name = "The Demolitionist", mods = { "Deep Satchel", "Heavy Charge", "Cluster Volley" },
-          text = "A deeper satchel makes for bigger volleys, and big volleys hit your target much harder." },
-        { name = "The Trapline", mods = { "Packed Powder", "Napalm", "Trapper's Ambush" },
-          text = "Traps load more Bombs and burst Bombs of their own, while each volley sets the ground on fire." },
-        { name = "The Wildfire", mods = { "Tripwire", "Wide Blast", "Chain Reaction" },
-          text = "Traps going off refill the satchel, Bombs splash nearby enemies, and each burst brings your traps " ..
+        { name = "The Demolitionist", mods = { "Napalm", "Heavy Charge", "Cluster Volley" },
+          text = "Hold Raptor Strike for a full satchel: big volleys hit your target much harder and leave the " ..
+              "ground burning." },
+        { name = "The Trapline", mods = { "Kindling", "Trapper's Ambush", "Tripwire" },
+          text = "Traps going off refill the satchel and burst Bombs of their own, and each volley sets the pack " ..
+              "ablaze." },
+        { name = "The Wildfire", mods = { "Wide Blast", "Black Powder", "Chain Reaction" },
+          text = "Bombs splash nearby enemies, hit hardest on your Black Arrow, and each burst brings your traps " ..
               "back much sooner." },
       },
     },

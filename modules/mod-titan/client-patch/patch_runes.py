@@ -4891,6 +4891,8 @@ ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Shadow_Creepi
 TRAPPER_ICON, TEMPEST_ICON, PLAGUEFIELD_ICON = ('Spell_Fire_SelfDestruct', 'Ability_DemonHunter_GlaiveTempest',
                                                 'Spell_Shadow_PlagueCloud')
 WILD_MODIFIERS = [
+    # The Wildfire Trapper, three a slot since 2026-12-24 (its Catalog Layout): Packed Powder, Deep Satchel, Live
+    # Fuse, Shrapnel Bomb, Powder Keg and Last Rites retired (markers never worn).
     (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'),
                            ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'),
                            ('Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites')]),
@@ -4916,6 +4918,7 @@ WILD_SPELLS += [
     buff(94106, 'Wildfire Bombs', 'INV_Misc_Bomb_05', 'A Wildfire Bomb a stack. Your next Raptor Strike throws them '
          'all.', DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
     melee_strike(94107, 'Wildfire Bomb', 'INV_Misc_Bomb_05', FIRE),
+    # 94108, 94109 (Shrapnel Bomb): retired, kept defined, never cast
     dot(94108, 'Shrapnel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(94109, 'Shrapnel', 'Ability_Gouge', PHYSICAL),
     {**{key: value for key, value in ground(94110, 'Napalm', 'Spell_Fire_Incinerate', None, DURATION_6S).items()

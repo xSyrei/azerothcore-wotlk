@@ -3225,8 +3225,7 @@ namespace
         SPELL_TRAPPER_MODIFIER_FIRST    = 94091,
         SPELL_WILDFIRE_BOMBS            = 94106,    // the Hero's satchel: a stack a Bomb
         SPELL_WILDFIRE_BOMB             = 94107,    // a Bomb's burst (melee-class Fire)
-        SPELL_SHRAPNEL                  = 94108,    // its tick 94109
-        SPELL_SHRAPNEL_TICK             = 94109,
+        // 94108, 94109 (Shrapnel Bomb's bleed, its tick): retired with its option
         SPELL_NAPALM                    = 94110,    // the ground; its strike 94111
         SPELL_NAPALM_STRIKE             = 94111,
         // The Fel Tempest (94120 on).
@@ -3268,15 +3267,21 @@ namespace
 
     constexpr uint32 NPC_FEL_STORM = 913710;    // 913000 + 71 x 10: the Tornado's model, Fel Fire's flames on it
 
-    // The Wildfire Trapper's modifiers: slot (0 Satchel, 1 Blast, 2 Chain) x 5 + choice.
+    // The Wildfire Trapper's modifiers: slot (0 Satchel, 1 Blast, 2 Chain) x 5 + choice (each its marker; laid out in
+    // three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 fast volleys or full
+    // ones).
     enum TrapperModifier : uint8
     {
-        MOD_TRAPPER_PACKED_POWDER, MOD_TRAPPER_BLACK_POWDER, MOD_TRAPPER_DEEP_SATCHEL, MOD_TRAPPER_LIVE_FUSE,
+        MOD_TRAPPER_RETIRED_0,                      // retired: Packed Powder
+        MOD_TRAPPER_BLACK_POWDER,
+        MOD_TRAPPER_RETIRED_2,                      // retired: Deep Satchel
+        MOD_TRAPPER_RETIRED_3,                      // retired: Live Fuse
         MOD_TRAPPER_TRIPWIRE,
-        MOD_TRAPPER_SHRAPNEL, MOD_TRAPPER_HEAVY_CHARGE, MOD_TRAPPER_WIDE_BLAST, MOD_TRAPPER_NAPALM,
-        MOD_TRAPPER_KINDLING,
-        MOD_TRAPPER_CHAIN_REACTION, MOD_TRAPPER_CLUSTER_VOLLEY, MOD_TRAPPER_AMBUSH, MOD_TRAPPER_POWDER_KEG,
-        MOD_TRAPPER_LAST_RITES,
+        MOD_TRAPPER_RETIRED_5,                      // retired: Shrapnel Bomb
+        MOD_TRAPPER_HEAVY_CHARGE, MOD_TRAPPER_WIDE_BLAST, MOD_TRAPPER_NAPALM, MOD_TRAPPER_KINDLING,
+        MOD_TRAPPER_CHAIN_REACTION, MOD_TRAPPER_CLUSTER_VOLLEY, MOD_TRAPPER_AMBUSH,
+        MOD_TRAPPER_RETIRED_13,                     // retired: Powder Keg
+        MOD_TRAPPER_RETIRED_14,                     // retired: Last Rites
     };
 
     // The Wildfire Trapper's tuning (70_WildfireTrapper.md). Laying a trap or firing Black Arrow loads Wildfire
@@ -3287,23 +3292,18 @@ namespace
     constexpr uint8 SATCHEL_MOST = 4, FIRE_TRAP_BOMBS = 2, OTHER_TRAP_BOMBS = 1;
     constexpr float BOMB_AP = 0.64f;
     constexpr int32 TRAPPER_CHAIN_MS = 1000, SATCHEL_MS = 30000;
-    // Its options: Packed Powder (a Fire trap or Black Arrow 3), Black Powder (50% more on their Black Arrow's enemy),
-    // Deep Satchel (6 Bombs, 45 sec), Live Fuse (Raptor Strike or Mongoose Bite with none loaded: 1, once every 10
-    // sec), Tripwire (a trap of theirs going off on an enemy: 1); Shrapnel Bomb (30% of a burst again over 6 sec),
-    // Heavy Charge (25% more to the enemy thrown at), Wide Blast (the others within 8 yards, 20%), Napalm (6 sec of
-    // burning ground where a volley bursts: 3.5% of attack power a second to all within 6 yards), Kindling (20% more
-    // on an enemy burning from their Immolation Trap; a volley lays that burn, 6 sec, on its target and all within 8
-    // yards); Chain Reaction
-    // (2.5 sec a burst), Cluster Volley (20% more a Bomb for every other in its volley), Trapper's Ambush (a trap of
-    // theirs springing: a free Bomb at 50% on the enemy that sprang it), Powder Keg (a volley of 3 or more: one more),
-    // Last Rites (50% more on an enemy below 35% health).
-    constexpr uint8 PACKED_FIRE_BOMBS = 3, KEG_FROM = 3, DEEP_SATCHEL_MOST = 6;
-    constexpr float BLACK_POWDER_MORE = 1.5f, SHRAPNEL_SHARE = 0.3f, HEAVY_CHARGE_MORE = 1.25f, WIDE_BLAST_SHARE = 0.2f;
-    constexpr float WIDE_BLAST_RANGE = 8.0f, NAPALM_AP = 0.035f, NAPALM_RADIUS = 6.0f, TRAP_KINDLING_MORE = 1.2f;
-    constexpr float TRAP_KINDLING_RANGE = 8.0f, CLUSTER_PER_BOMB = 0.2f, AMBUSH_SHARE = 0.5f, LAST_RITES_MORE = 1.5f;
-    constexpr float LAST_RITES_BELOW = 35.0f;
-    constexpr int32 SHRAPNEL_MS = 6000, CHAIN_REACTION_MS = 2500, DEEP_SATCHEL_MS = 45000, TRAP_KINDLING_MS = 6000;
-    constexpr uint32 LIVE_FUSE_MS = 10000, NAPALM_MS = 6000, NAPALM_TICK_MS = 1000;
+    // Its options (three a slot). The pack: Wide Blast (the others within 8 yards, 18%), Napalm (6 sec of burning
+    // ground where a volley bursts: 4% of attack power a second to all within 6 yards), Kindling (50% more on an enemy
+    // burning from their Immolation Trap; a volley lays that burn, 6 sec, on its target and all within 8 yards). One
+    // enemy: Heavy Charge (40% more to the enemy thrown at), Black Powder (40% more on their Black Arrow's enemy),
+    // Trapper's Ambush (a trap of theirs springing: a free Bomb at 40% on the enemy that sprang it). Fast volleys or
+    // full ones: Tripwire (a trap of theirs going off on an enemy: 1, once every 10 sec), Chain Reaction (2 sec a
+    // burst), Cluster Volley (45% more a Bomb for every other in its volley).
+    constexpr float BLACK_POWDER_MORE = 1.4f, HEAVY_CHARGE_MORE = 1.4f, WIDE_BLAST_SHARE = 0.18f;
+    constexpr float WIDE_BLAST_RANGE = 8.0f, NAPALM_AP = 0.04f, NAPALM_RADIUS = 6.0f, TRAP_KINDLING_MORE = 1.5f;
+    constexpr float TRAP_KINDLING_RANGE = 8.0f, CLUSTER_PER_BOMB = 0.45f, AMBUSH_SHARE = 0.4f;
+    constexpr int32 CHAIN_REACTION_MS = 2000, TRAP_KINDLING_MS = 6000;
+    constexpr uint32 TRIPWIRE_EVERY_MS = 10000, NAPALM_MS = 6000, NAPALM_TICK_MS = 1000;
     constexpr std::size_t WIDE_BLAST_OTHERS = UNCAPPED, NAPALM_TARGETS = UNCAPPED, TRAP_KINDLING_OTHERS = UNCAPPED;
     // Immolation Trap's burn, each rank (the spell its trap casts on the enemy that springs it; its ranks 13795,
     // 14302-14305, 27023, 49055, 49056 in the same order).
@@ -4830,11 +4830,14 @@ namespace
               { { SPELL_MOONFIRE, SPELL_INSECT_SWARM }, { SPELL_HURRICANE } }, SPELL_RUNE_THORNSTORM,
               SPELL_THORNSTORM_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: the traps and Black Arrow load Wildfire Bombs, Raptor Strike throws them all.
-            { RUNE_WILDFIRE_TRAPPER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_TRAPPER_RAPTOR_STRIKE, SPELL_TRAPPER_MONGOOSE_BITE },
-                { SPELL_TRAPPER_IMMOLATION_TRAP, SPELL_TRAPPER_EXPLOSIVE_TRAP, SPELL_TRAPPER_FREEZING_TRAP,
-                  SPELL_TRAPPER_FROST_TRAP, SPELL_TRAPPER_SNAKE_TRAP, SPELL_TRAPPER_BLACK_ARROW } },
-              SPELL_RUNE_WILDFIRE_TRAPPER, SPELL_TRAPPER_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_WILDFIRE_TRAPPER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_TRAPPER_RAPTOR_STRIKE, SPELL_TRAPPER_MONGOOSE_BITE },
+                     { SPELL_TRAPPER_IMMOLATION_TRAP, SPELL_TRAPPER_EXPLOSIVE_TRAP, SPELL_TRAPPER_FREEZING_TRAP,
+                       SPELL_TRAPPER_FROST_TRAP, SPELL_TRAPPER_SNAKE_TRAP, SPELL_TRAPPER_BLACK_ARROW } },
+                   SPELL_RUNE_WILDFIRE_TRAPPER, SPELL_TRAPPER_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_TRAPPER_WIDE_BLAST, MOD_TRAPPER_NAPALM, MOD_TRAPPER_KINDLING,
+                   MOD_TRAPPER_HEAVY_CHARGE, MOD_TRAPPER_BLACK_POWDER, MOD_TRAPPER_AMBUSH,
+                   MOD_TRAPPER_TRIPWIRE, MOD_TRAPPER_CHAIN_REACTION, MOD_TRAPPER_CLUSTER_VOLLEY }),
             // Melee DPS: Raptor Strike rakes the pack bleeding and builds Ferocity, Mongoose Bite spends it on Raptors.
             { RUNE_RAPTOR_PACK, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_TRAPPER_RAPTOR_STRIKE }, { SPELL_TRAPPER_MONGOOSE_BITE } }, SPELL_RUNE_RAPTOR_PACK,
@@ -5771,7 +5774,7 @@ namespace
         // The Wildfire Trapper: the Bombs loaded, Clipped Fuse's and Primed Shells' last loads, Napalm's ground
         // (game ms).
         uint8 Bombs = 0;
-        uint32 LiveFuseAt = 0, NapalmUntil = 0, NapalmTimer = 0, NapalmMap = 0;
+        uint32 TripwireAt = 0, NapalmUntil = 0, NapalmTimer = 0, NapalmMap = 0;
         Position NapalmAt;
         // The Raptor Pack: Ferocity held; its Raptors (oldest first), each with the enemy it last raked (Last) or is
         // called at (Next); Blood Scent's last Ferocity (game ms); the enemy last hit by Raptor Strike (Marked Prey).
@@ -7740,7 +7743,6 @@ namespace
             case SPELL_PURGING_FLAMES: return SPELL_PURGING_FLAMES_TICK;
             case SPELL_BITTER_FROST: return SPELL_BITTER_FROST_TICK;
             case SPELL_LINGERING_BARBS: return SPELL_LINGERING_BARBS_TICK;
-            case SPELL_SHRAPNEL: return SPELL_SHRAPNEL_TICK;
             case SPELL_RAPTOR_REND: return SPELL_RAPTOR_REND_TICK;
             case SPELL_SEARING_WINDS: return SPELL_SEARING_WINDS_TICK;
             case SPELL_SEETHING_ERUPTION: return SPELL_SEETHING_ERUPTION_TICK;
@@ -22793,17 +22795,10 @@ namespace
         return Marked(unit, SPELL_TRAPPER_MODIFIER_FIRST, modifier);
     }
 
-    // The satchel holds 4 Bombs (Deep Satchel 6).
-    uint8 SatchelMost(Player* player)
-    {
-        return HasTrapperMarker(player, MOD_TRAPPER_DEEP_SATCHEL) ? DEEP_SATCHEL_MOST : SATCHEL_MOST;
-    }
-
-    // The satchel on the Hero: a stack a Bomb loaded (none: gone), 30 sec from the last load (Deep Satchel 45).
+    // The satchel on the Hero: a stack a Bomb loaded (none: gone), 30 sec from the last load.
     void ShowSatchel(Player* player)
     {
-        SetStacks(player, player, SPELL_WILDFIRE_BOMBS, StateOf(player).Bombs,
-            HasTrapperMarker(player, MOD_TRAPPER_DEEP_SATCHEL) ? DEEP_SATCHEL_MS : SATCHEL_MS);
+        SetStacks(player, player, SPELL_WILDFIRE_BOMBS, StateOf(player).Bombs, SATCHEL_MS);
     }
 
     void TrapperLoad(Player* player, uint8 count)
@@ -22811,7 +22806,7 @@ namespace
         State& state = StateOf(player);
         if (!count)
             return;
-        state.Bombs = std::min<uint8>(SatchelMost(player), state.Bombs + count);
+        state.Bombs = std::min<uint8>(SATCHEL_MOST, state.Bombs + count);
         ShowSatchel(player);
         Trace(player, Acore::StringFormat("Wildfire Bombs loaded: {}", state.Bombs));
     }
@@ -22825,8 +22820,8 @@ namespace
         return false;
     }
 
-    // A Bomb on this enemy: Black Powder's 50% more on their Black Arrow's, Kindling's 20% on their Immolation
-    // Trap's burning, Last Rites' 50% below 35% health.
+    // A Bomb on this enemy: Black Powder's 40% more on their Black Arrow's, Kindling's 50% on their Immolation
+    // Trap's burning.
     float BombOn(Player* player, Unit* enemy, float amount)
     {
         if (HasTrapperMarker(player, MOD_TRAPPER_BLACK_POWDER)
@@ -22834,12 +22829,10 @@ namespace
             amount *= BLACK_POWDER_MORE;
         if (HasTrapperMarker(player, MOD_TRAPPER_KINDLING) && ImmolationBurning(player, enemy))
             amount *= TRAP_KINDLING_MORE;
-        if (HasTrapperMarker(player, MOD_TRAPPER_LAST_RITES) && enemy->GetHealthPct() < LAST_RITES_BELOW)
-            amount *= LAST_RITES_MORE;
         return amount;
     }
 
-    // Every Bomb that bursts: 1 sec off the Hero's traps and Black Arrow (Chain Reaction 2.5), each rank they know.
+    // Every Bomb that bursts: 1 sec off the Hero's traps and Black Arrow (Chain Reaction 2), each rank they know.
     void TrapperChain(Player* player)
     {
         int32 ms = HasTrapperMarker(player, MOD_TRAPPER_CHAIN_REACTION) ? CHAIN_REACTION_MS : TRAPPER_CHAIN_MS;
@@ -22848,9 +22841,8 @@ namespace
             Sooner(player, first, ms);
     }
 
-    // One Bomb bursting on the enemy (share: Trapper's Ambush's 50%; volley: the Bombs thrown with it, Cluster
-    // Volley's): 64% of attack power as Fire, the Hero's Fire bonuses in it; Heavy Charge, Wide Blast, Shrapnel; the
-    // chain.
+    // One Bomb bursting on the enemy (share: Trapper's Ambush's 40%; volley: the Bombs thrown with it, Cluster
+    // Volley's): 64% of attack power as Fire, the Hero's Fire bonuses in it; Heavy Charge, Wide Blast; the chain.
     void TrapperBurst(Player* player, Unit* target, float share, uint8 volley)
     {
         if (!Valid(player, target))
@@ -22858,7 +22850,6 @@ namespace
         float amount = AttackPower(player) * BOMB_AP * share * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
         if (HasTrapperMarker(player, MOD_TRAPPER_CLUSTER_VOLLEY) && volley > 1)
             amount *= 1.0f + CLUSTER_PER_BOMB * float(volley - 1);
-        bool shrapnel = HasTrapperMarker(player, MOD_TRAPPER_SHRAPNEL);
         std::vector<Unit*> others;
         if (HasTrapperMarker(player, MOD_TRAPPER_WIDE_BLAST))
             for (Unit* enemy : EnemiesAround(player, target, WIDE_BLAST_RANGE))
@@ -22867,17 +22858,9 @@ namespace
         float main = BombOn(player, target, amount)
             * (HasTrapperMarker(player, MOD_TRAPPER_HEAVY_CHARGE) ? HEAVY_CHARGE_MORE : 1.0f);
         Strike(player, target, SPELL_WILDFIRE_BOMB, main);
-        if (shrapnel && target->IsAlive())
-            AddDot(player, target, SPELL_SHRAPNEL, main * SHRAPNEL_SHARE, SHRAPNEL_MS);
         for (Unit* enemy : others)
-        {
-            if (!Valid(player, enemy))
-                continue;
-            float splash = BombOn(player, enemy, amount) * WIDE_BLAST_SHARE;
-            Strike(player, enemy, SPELL_WILDFIRE_BOMB, splash);
-            if (shrapnel && enemy->IsAlive())
-                AddDot(player, enemy, SPELL_SHRAPNEL, splash * SHRAPNEL_SHARE, SHRAPNEL_MS);
-        }
+            if (Valid(player, enemy))
+                Strike(player, enemy, SPELL_WILDFIRE_BOMB, BombOn(player, enemy, amount) * WIDE_BLAST_SHARE);
         TrapperChain(player);
     }
 
@@ -22894,25 +22877,16 @@ namespace
         }
     }
 
-    // Raptor Strike or Mongoose Bite landed: every loaded Bomb thrown at its enemy, 0.15 sec apart (Powder Keg: one
-    // more in a volley of 3 or more); Kindling's burns, Napalm's burning ground where it bursts. With none loaded,
-    // Live Fuse loads one (once every 10 sec).
+    // Raptor Strike or Mongoose Bite landed: every loaded Bomb thrown at its enemy, 0.15 sec apart; Kindling's burns,
+    // Napalm's burning ground where it bursts.
     void TrapperVolley(Player* player, Unit* target)
     {
         State& state = StateOf(player);
         uint8 count = state.Bombs;
-        if (!count && HasTrapperMarker(player, MOD_TRAPPER_LIVE_FUSE) && Ready(state.LiveFuseAt, LIVE_FUSE_MS))
-        {
-            state.LiveFuseAt = Now();
-            TrapperLoad(player, 1);
-            return;
-        }
         if (!count || !Valid(player, target))
             return;
         state.Bombs = 0;
         ShowSatchel(player);
-        if (HasTrapperMarker(player, MOD_TRAPPER_POWDER_KEG) && count >= KEG_FROM)
-            ++count;
         Trace(player, Acore::StringFormat("Wildfire volley: {} Bombs", count));
         ObjectGuid guid = player->GetGUID(), on = target->GetGUID();
         for (uint8 i = 0; i < count; ++i)
@@ -22955,8 +22929,7 @@ namespace
             case SPELL_TRAPPER_IMMOLATION_TRAP:
             case SPELL_TRAPPER_EXPLOSIVE_TRAP:
             case SPELL_TRAPPER_BLACK_ARROW:
-                TrapperLoad(player, HasTrapperMarker(player, MOD_TRAPPER_PACKED_POWDER) ? PACKED_FIRE_BOMBS
-                    : FIRE_TRAP_BOMBS);
+                TrapperLoad(player, FIRE_TRAP_BOMBS);
                 break;
             case SPELL_TRAPPER_FREEZING_TRAP:
             case SPELL_TRAPPER_FROST_TRAP:
@@ -22976,12 +22949,16 @@ namespace
             TrapperVolley(player, target);
     }
 
-    // A trap of the Hero's springing on an enemy (its own spell, cast by the trap): Tripwire's Bomb loaded,
-    // Trapper's Ambush's free Bomb (never on Freezing Trap's frozen enemy).
+    // A trap of the Hero's springing on an enemy (its own spell, cast by the trap): Tripwire's Bomb loaded (once every
+    // 10 sec), Trapper's Ambush's free Bomb (never on Freezing Trap's frozen enemy).
     void TrapperSprung(Player* player, Unit* enemy)
     {
-        if (HasTrapperMarker(player, MOD_TRAPPER_TRIPWIRE))
+        State& state = StateOf(player);
+        if (HasTrapperMarker(player, MOD_TRAPPER_TRIPWIRE) && Ready(state.TripwireAt, TRIPWIRE_EVERY_MS))
+        {
+            state.TripwireAt = Now();
             TrapperLoad(player, 1);
+        }
         if (HasTrapperMarker(player, MOD_TRAPPER_AMBUSH) && Valid(player, enemy))
             TrapperBurst(player, enemy, AMBUSH_SHARE, 1);
     }
@@ -25372,7 +25349,7 @@ namespace
     {
         State& state = StateOf(player);
         state.Bombs = 0;
-        state.LiveFuseAt = 0;
+        state.TripwireAt = 0;
         player->RemoveAurasDueToSpell(SPELL_WILDFIRE_BOMBS);
         state.NapalmUntil = 0;
         player->RemoveDynObject(SPELL_NAPALM);
@@ -26605,7 +26582,7 @@ namespace LegendaryRunes
                 out.push_back({ 1, float(state.Cyclones.size()), float(CYCLONES) });
                 break;
             case RUNE_WILDFIRE_TRAPPER:
-                out.push_back(Worn(player, 1, SPELL_WILDFIRE_BOMBS, SatchelMost(player)));
+                out.push_back(Worn(player, 1, SPELL_WILDFIRE_BOMBS, float(SATCHEL_MOST)));
                 break;
             case RUNE_RAPTOR_PACK:
                 out.push_back(Worn(player, 1, SPELL_FEROCITY, FerocityMost(player)));

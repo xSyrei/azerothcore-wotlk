@@ -3436,31 +3436,32 @@ BUILT.update({
                 '**2**, other traps and **Explosive Shot 1**. **Raptor Strike** and **Mongoose Bite** throw them all: '
                 'each bursts for **64%** of your attack power as Fire damage and takes **1 sec** off your traps and '
                 'Black Arrow.',
-        'slots': ['Satchel', 'Blast', 'Chain'],
-        'asks': ['What loads more Bombs', 'What a Bomb does', 'What a volley sets off'],
+        'slots': ['Pack', 'Target', 'Volley'],
+        'asks': ['What the Bombs do to the pack', 'What strikes your target harder', 'Fast volleys or full ones'],
         'texts': [
-            'Immolation Trap, Explosive Trap and Black Arrow load 3 Bombs instead of 2.',
-            'Bombs deal 50% more to an enemy with your Black Arrow on it.',
-            'Serpent Sting loads a Bomb when the enemy did not already have your Serpent Sting.',
-            'Wing Clip loads a Bomb, once every 12 sec.',
-            'Arcane Shot loads a Bomb, once every 12 sec.',
-            'Every enemy a Bomb hits also bleeds for 30% of that damage over 6 sec.',
-            'Bombs deal 25% more to the enemy you throw them at.',
-            'Each Bomb also hits every other enemy within 8 yards of its target for 20% of its damage.',
-            'Each volley sets the ground under its target on fire for 6 sec: every second, every enemy within 6 '
-            'yards takes 3.5% of your attack power as Fire damage.',
-            'Bombs deal 15% more to an enemy with your Serpent Sting on it, and each volley puts your Serpent Sting '
-            'on its target and every other enemy within 8 yards.',
-            'Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow instead of 1 sec.',
-            'Each Bomb deals 20% more for every other Bomb in the same volley (60% more in a volley of 4).',
-            'When one of your traps goes off on an enemy, a free Bomb bursts on it for 50% damage (not Freezing '
-            'Trap).',
-            'A volley of 3 or more Bombs throws 1 extra Bomb.',
-            'Bombs deal 50% more to an enemy below 35% health.',
+            'Each Bomb also hits every other enemy within 8 yards of its target for 18% of its damage.',
+            'Each volley sets the ground under its target on fire for 6 sec: every second, every enemy within 6 yards '
+            'takes 4% of your attack power as Fire damage.',
+            'Bombs deal 50% more to an enemy burning from your Immolation Trap, and each volley lays your Immolation '
+            "Trap's burn on its target and every other enemy within 8 yards for 6 sec.",
+            'Bombs deal 40% more to the enemy you throw them at.',
+            'Bombs deal 40% more to an enemy with your Black Arrow on it.',
+            'When one of your traps goes off on an enemy, a free Bomb bursts on it for 40% damage (not Freezing Trap).',
+            'When one of your traps goes off on an enemy, it loads 1 Bomb (not Freezing Trap), once every 10 sec.',
+            'Every Bomb that bursts takes 2 sec off your traps and Black Arrow instead of 1 sec.',
+            'Each Bomb deals 45% more for every other Bomb in the same volley (135% more in a volley of 4).',
         ],
-        'abilities': ['Fire traps', 'Black Arrow', 'Serpent Sting', 'Wing Clip', 'Arcane Shot', 'Bleed', 'Heavier',
-                      'Splash', 'Explosive Trap', 'Serpent Sting', 'Faster traps', 'Volleys', 'Traps', 'One more',
-                      'Execute'],
+        'abilities': [
+            'Splash',
+            'Explosive Trap',
+            'Serpent Sting',
+            'Heavier',
+            'Black Arrow',
+            'Traps',
+            'Arcane Shot',
+            'Faster traps',
+            'Volleys',
+        ],
         'icons': [],
     },
     90: {
