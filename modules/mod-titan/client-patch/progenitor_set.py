@@ -6,7 +6,13 @@ six colours, from the user's wow.export exports in models/progenitor/.
   writer, moved to the bone they hang from as gltf_to_wowexport.py --pivot does), one per colour, each naming its
   colour's texture outright (type 0, as every other Emberforge item model: a type 2 texture named by the display
   drew black in the client). The hood's face glow and the shoulders' wisps are additive and scroll (retail animates
-  them); the left shoulder takes a mirror of the right's wisp (the export has it on the right only).
+  them); the left shoulder takes a mirror of the right's wisp (the export has it on the right only). Every vertex
+  hangs from the root bone (rigid: retail's mantle spikes are chains of bones its physics swings, which 3.3.5a
+  lacks; on their bones the spikes broke apart at their joints while the character moved).
+- The wisps are retail's two textures, as its material has them: the flame (shoulder_wisp, a glow fading out to
+  every edge) held still on UV set 1, which frames it whole on each sheet, and the flow (shoulder_wisp_flow, a
+  tiling noise) rising through it on UV set 2. Scrolled itself, the flame slid off the sheets' upper ends and
+  wrapped: its bright middle ended in a hard line at their tops.
 - Textures: retail's alpha is a specular mask, not a cut-out; the client's alpha test (about 88%) punched holes
   through a third of the pieces and ate their edges. The opaque textures are made fully solid, the UV islands'
   colours bled over the empty texture about them (bleed).
@@ -40,7 +46,8 @@ HEAD_DIR, SHOULDER_DIR = 'Item\\ObjectComponents\\Head', 'Item\\ObjectComponents
 COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
-WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flame rises, the band drifts)
+WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flow rises, the band drifts)
+WISP_FLOW_FLOOR = 0.35                                  # the flow's darkest, of the flame's brightness (its mean: 2/3)
 GLOW_STRENGTH = 0.9                                     # the hood's face sparks, over the face's glow
 FACE_STRENGTH = 0.6                                     # the face's glow (full: the sparks over it lost in it)
 FACE_STRIP = 0.1                                        # the face's UVs span less of the texture's width than this
@@ -161,13 +168,20 @@ def root_pivot(export):
 
 def convert_item(export_dir, name, folder, textures, out_dir, origin=None, extend=None, scale=None):
     """A static item model (a hood, a shoulder) from wow.export's glTF. textures: per mesh (in the export's order),
-    (texture path, glow?, scroll or None). origin: the export's point that is the model's origin (M2 axes), else its
-    root bone's pivot. extend(export): meshes added first. scale: the attachment's own scale (its helper bone's),
-    taken back out. The model's files (name -> bytes)."""
+    (texture path, glow?, scroll or None), or (layers, glow?, None): a batch of two textures, layers [(texture path,
+    UV set 0 or 1, scroll or None)], UV set 0's first (the client multiplies them). origin: the export's point that
+    is the model's origin (M2 axes), else its root bone's pivot. extend(export): meshes added first. scale: the
+    attachment's own scale (its helper bone's), taken back out. Every vertex hangs from the root bone: nothing of
+    the item moves on its own. The model's files (name -> bytes)."""
     import creature_gltf_to_m2 as c2m
     export = c2m.Export(export_dir)
     if extend:
         extend(export)
+    # Rigid: retail's mantle has its spikes on chains of bones of their own, which its physics swings (they have no
+    # keys); the 3.3.5a client has no physics, and the spikes broke apart at their joints while the character moved.
+    export.bone_ids = np.zeros_like(export.bone_ids)
+    export.weights = np.zeros_like(export.weights)
+    export.weights[:, 0] = 255
     pivot = root_pivot(export) if origin is None else origin
     export.positions = export.positions - pivot
     export.pivots = export.pivots - pivot
@@ -177,16 +191,20 @@ def convert_item(export_dir, name, folder, textures, out_dir, origin=None, exten
         normals = export.normals * scale
         export.normals = normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-6)
     export.animations = {(0, 0): (1000, {})}
-    paths = sorted({t for t, _, _ in textures})
+    layered = [t if isinstance(t, list) else [(t, 0, scroll)] for t, _, scroll in textures]
+    paths = sorted({path for layers in layered for path, _, _ in layers})
     # Wrapped: retail's hood has its UVs at 1-2 and 2-3 (a repeat of the texture); clamped, they sampled the corner,
     # clear, and the alpha test took the whole hood away (only its glow, at 0-1, showed).
     meta = {'textures': [{'fileNameInternal': f't{i}', 'path': p, 'wrap': True} for i, p in enumerate(paths)],
             'materials': [{'flags': 0x4, 'blendingMode': 1}, {'flags': 0x1 | 0x4 | 0x10, 'blendingMode': 4}],
             'textureCombos': list(range(len(paths))),
-            'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': paths.index(t), 'textureCount': 1,
-                                       'materialIndex': int(glow), 'priority': int(glow),
-                                       **({'scroll': scroll} if scroll else {})}
-                                      for i, (t, glow, scroll) in enumerate(textures)]}}
+            'skin': {'textureUnits': [{'skinSectionIndex': i, 'textureComboIndex': paths.index(layers[0][0]),
+                                       'textureCount': 1, 'materialIndex': int(glow), 'priority': int(glow),
+                                       **({'layers': [{'texture': paths.index(path), 'uvSet': uv,
+                                                       **({'scroll': sc} if sc else {})}
+                                                      for path, uv, sc in layers]} if len(layers) > 1
+                                          else {'scroll': layers[0][2]} if layers[0][2] else {})}
+                                      for i, (layers, (_, glow, _)) in enumerate(zip(layered, textures))]}}
     lo, hi = export.positions.min(axis=0), export.positions.max(axis=0)
     meta['collisionBox'] = {'min': [float(v) for v in lo], 'max': [float(v) for v in hi]}
     meta['collisionSphereRadius'] = float(np.linalg.norm(hi - lo) / 2)
@@ -225,6 +243,17 @@ def dimmed(png, strength):
     return Image.fromarray(rgba, 'RGBA')
 
 
+def wisp_flow(png, floor=WISP_FLOW_FLOOR):
+    """The wisps' flow as a mask over their flame (the client multiplies the two): white, its noise in the alpha
+    from floor up (retail's own a dim lilac, its alpha mostly faint: multiplied in, the flame all but went out)."""
+    with Image.open(png) as image:
+        rgba = np.array(image.convert('RGBA'))
+    noise = np.minimum(rgba[..., 3] / 255.0 / np.percentile(rgba[..., 3] / 255.0, 95), 1.0)
+    rgba[..., :3] = 255
+    rgba[..., 3] = np.rint(255 * (floor + (1 - floor) * noise)).astype(np.uint8)
+    return Image.fromarray(rgba, 'RGBA')
+
+
 def encode(png, size=None, opaque=False):
     """opaque: fully solid. Retail's alpha is a specular mask, and the empty texture about the UV islands clear: the
     client's alpha test (about 88%) cut holes through the pieces, and their edges and smaller mip levels away (the
@@ -248,6 +277,7 @@ def client_files(tmp):
     out = []
     glow = f'{HEAD_DIR}\\{HELM_MODEL}_Glow.blp'
     wisp = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_Wisp.blp'
+    flow = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_WispFlow.blp'
     for colour in COLOURS:
         cap = colour.capitalize()
         hood = f'{HEAD_DIR}\\{HELM_MODEL}_{cap}.blp'
@@ -276,9 +306,11 @@ def client_files(tmp):
                                             extend=without_shell, scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
         mantle = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp'
-        # The mantle (Geoset1) and its wisp (Shoulders2; the left's a mirror of the right's). Geoset0 (retail's
-        # "gold" material) is a hidden shell, as the hood's: drawn, it stained the plates black.
-        textures = [(mantle, False, None), (wisp, True, WISP_SCROLL)]
+        # The mantle (Geoset1) and its wisp (Shoulders2; the left's a mirror of the right's): the flame still on UV
+        # set 1 (the whole of it on each sheet, faded out to the sheet's edges), the flow rising through it on UV
+        # set 2. Geoset0 (retail's "gold" material) is a hidden shell, as the hood's: drawn, it stained the plates
+        # black.
+        textures = [(mantle, False, None), ([(wisp, 0, None), (flow, 1, WISP_SCROLL)], True, None)]
         for side, folder in (('L', 'left'), ('R', 'right')):
             name = f'{side}{SHOULDER_MODEL}_{cap}'
 
@@ -308,6 +340,7 @@ def client_files(tmp):
                     out.append((f'{folder}\\{name}_U.blp', encode(component_source(colour, offset))))
     out.append((glow, encode(dimmed(SOURCE / 'textures' / 'hood_glow.png', GLOW_STRENGTH))))
     out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
+    out.append((flow, encode(wisp_flow(SOURCE / 'textures' / 'shoulder_wisp_flow.png'))))
     return out
 
 

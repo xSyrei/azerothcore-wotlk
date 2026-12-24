@@ -755,6 +755,56 @@ function removeNonStaffAvatars() {
     .catch((e) => console.error('avatars:', e.message));
 }
 
+// ---------- News in Discord ----------
+// Every 5 minutes the website's newest posts (its /api/v1/news, the launcher's feed) are read, and each one not yet
+// announced is posted to the Discord channel of DISCORD_NEWS_WEBHOOK (a channel webhook's URL), oldest first. The
+// first check only marks what is already there, so turning it on doesn't repost old news.
+const NEWS_WEBHOOK = process.env.DISCORD_NEWS_WEBHOOK || '';
+const NEWS_COLOR = 0xe0a040;
+
+async function announceNews() {
+  let posts;
+  try {
+    const res = await fetch(`${SITE_URL}/api/v1/news`, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`news feed ${res.status}`);
+    posts = await res.json();
+  } catch (e) {
+    return console.error('news:', e.message);
+  }
+  if (!Array.isArray(posts) || !posts.length) return;
+  const [[{ known }]] = await db.query('SELECT COUNT(*) AS known FROM titan_news_announced');
+  for (const post of [...posts].sort((a, b) => String(a.date).localeCompare(String(b.date)))) {
+    if (typeof post.slug !== 'string' || !post.slug) continue;
+    const [claim] = await db.query('INSERT IGNORE INTO titan_news_announced (slug, announced_at) VALUES (?, ?)',
+      [post.slug.slice(0, 120), now()]);
+    if (!claim.affectedRows || !known) continue;
+    const embed = {
+      title: String(post.title || '').slice(0, 256),
+      url: post.url,
+      description: String(post.excerpt || '').slice(0, 2000),
+      color: NEWS_COLOR,
+      footer: { text: String(post.kind || 'News') },
+    };
+    if (post.cover) embed.image = { url: post.cover };
+    if (/^\d{4}-\d{2}-\d{2}/.test(post.date || '')) embed.timestamp = new Date(post.date).toISOString();
+    try {
+      const res = await fetch(NEWS_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: `New mail from the Forge! Read about it here: ${post.url}`, embeds: [embed],
+          allowed_mentions: { parse: [] } }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new Error(`webhook ${res.status}`);
+      console.log(`news: announced ${post.slug}`);
+    } catch (e) {
+      // Not announced: the next check tries again.
+      await db.query('DELETE FROM titan_news_announced WHERE slug = ?', [post.slug.slice(0, 120)]).catch(() => {});
+      console.error(`news: ${post.slug}:`, e.message);
+    }
+  }
+}
+
 function start() {
   http.createServer(async (req, res) => {
     const origin = req.headers.origin;
@@ -793,6 +843,11 @@ function start() {
     removeNonStaffAvatars();
   }, 3600_000).unref();
   removeNonStaffAvatars();
+  if (NEWS_WEBHOOK) {
+    const check = () => announceNews().catch((e) => console.error('news:', e.message));
+    setInterval(check, 300_000).unref();
+    check();
+  }
 }
 
 if (require.main === module) start();
