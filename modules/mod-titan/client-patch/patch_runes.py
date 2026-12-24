@@ -4342,6 +4342,8 @@ BATCH2_MODIFIERS = [
                             'Wailing Harvest'),
                            ('Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Soul Flood', 'Corrupting Reap'),
                            ('Gathered Souls', 'Soul Echo', 'Wailing Souls', 'Tormented Souls', 'Soul Trance')]),
+    # The Fel Barrage's, three a slot since 2026-12-24 (runes.cpp's Layout): Lingering Glaives, Glaive Legion,
+    # Ricochet Glaives, Searing Gaze, Gaze Glaives and Burning Gaze retired (their markers never worn).
     (94391, FEL_BARRAGE_ICON, [('Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Glaive Storm',
                                 'Splitting Glaive'),
                                ('Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives',
@@ -4391,9 +4393,8 @@ BATCH2_SPELLS += [
     melee_strike(94408, 'Volatile Glaive', FEL_BARRAGE_ICON, SHADOW),
     dot(94409, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW, DURATION_4S, 'Shadow damage every second.'),
     strike(94410, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW),
-    harmful(94411, 'Burning Gaze', 'Ability_DemonHunter_EyeBeam', "Takes 20% more from the Demon Hunter's Fel Glaives.",
-            DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
-    buff(94412, 'Overcharged Afterglow', FEL_BARRAGE_ICON, 'Your Fel Glaives deal 30% more.', DURATION_5S,
+    # 94411 (Burning Gaze's mark): retired with its option (2026-12-24).
+    buff(94412, 'Overcharged Afterglow', FEL_BARRAGE_ICON, 'Your Fel Glaives deal 50% more.', DURATION_6S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94413, 'Overcharge', FEL_BARRAGE_ICON, 'Your Fel Glaives fire four times as fast.', DURATION_3S,
          {1: aura(AURA_DUMMY, 1, 0)}),
@@ -4473,9 +4474,9 @@ for _spell in BATCH2_SPELLS:
     if _id == 94377:                                # the wisp flies from the enemy to the Hero
         _spell['set'] = {**_spell['set'], 'Speed': 20.0}
     # Their looks: Soul Link's on the Fragments, Corruption's on the Tormented and the Fel Glaive, Immolate's flames
-    # on the Searing Bolts and the Blade Burn, the Curse of the Elements' mark on Burning Gaze, Sprint's on Momentum,
+    # on the Searing Bolts and the Blade Burn, Sprint's on Momentum,
     # Chains of Ice's on the Sigil-bound, Arcane Power's glow on Unleashed and Spellsurge.
-    _visual = {94376: 969, 94382: 8629, 94406: 8629, 94409: 46, 94411: 785, 94412: 6, 94384: 2736, 94385: 2736,
+    _visual = {94376: 969, 94382: 8629, 94406: 8629, 94409: 46, 94412: 6, 94384: 2736, 94385: 2736,
                94437: 4370, 94438: 12328, 94445: 2736, 94447: 4370, 94448: 46}.get(_id)
     if _visual:
         _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}

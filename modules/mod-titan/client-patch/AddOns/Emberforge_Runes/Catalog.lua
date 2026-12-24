@@ -4120,7 +4120,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_FelBarrage",
       keywords = "demon hunter havoc chaos strike blade dance eye beam fel barrage fel glaive bolt overcharge " ..
           "storm cleave chaos cleave sweeping strikes blade flurry splitting gaze afterglow shadow artillery aoe",
-      slots = { "Glaives", "Barrage", "Overcharge" },
+      slots = { "Barrage", "Bolts", "Overcharge" },
       builtFrom = "Chaos Strike, Blade Dance",
       spentWith = "Eye Beam",
       resource = "Fel Glaives, up to 4 an enemy",
@@ -4134,49 +4134,37 @@ EmberforgeRunesCatalog = {
       loop = "Chaos Strike and Blade Dance hang Fel Glaives over your enemies; Eye Beam once your target carries " ..
           "three or four.",
       mods = {
-        { name = "Lingering Glaives",
-          text = "Your Fel Glaives stay 10 sec instead of 8: they outlast Blade Dance's cooldown." },
-        { name = "Glaive Legion",
-          text = "Chaos Strike hangs 2 Fel Glaives over its target instead of 1." },
-        { name = "Ricochet Glaives",
-          text = "Chaos Strike's glaive ricochets: it also hangs a Fel Glaive over the nearest other enemy within " ..
-              "8 yards of its target." },
-        { name = "Glaive Storm",
-          text = "An enemy with 4 Fel Glaives over it takes their bolts every 0.75 sec instead of every second." },
         { name = "Splitting Glaive",
           text = "Blade Dance hangs 2 Fel Glaives over each enemy it hits instead of 1." },
         { name = "Fel Bombardment",
-          text = "While 3 or more enemies carry your Fel Glaives, your fel bolts deal 25% more." },
+          text = "While 3 or more enemies carry your Fel Glaives, your fel bolts deal 35% more." },
+        { name = "Volatile Glaives",
+          text = "When an enemy's Fel Glaives run out or it dies, they burst: 20% of your attack power for each " ..
+              "glaive as Shadow damage to every enemy within 8 yards of it." },
+        { name = "Focused Fire",
+          text = "Fel bolts deal 25% more to an enemy with no other enemy within 6 yards of it." },
+        { name = "Glaive Storm",
+          text = "An enemy with 4 Fel Glaives over it takes their bolts every 0.7 sec instead of every second." },
         { name = "Searing Bolts",
           text = "Each fel bolt also burns its enemy for 25% of its damage over 4 sec." },
-        { name = "Focused Fire",
-          text = "Fel bolts deal 30% more to an enemy with no other enemy within 6 yards of it." },
-        { name = "Volatile Glaives",
-          text = "When an enemy's Fel Glaives run out or it dies, they burst: 8% of your attack power for each " ..
-              "glaive as Shadow damage to every enemy within 8 yards of it." },
-        { name = "Searing Gaze",
-          text = "Each tick of Eye Beam (every 0.2 sec) deals an extra 8% of your attack power." },
         { name = "Lasting Overcharge",
           text = "Eye Beam's overcharge lasts 2 sec longer: 4 sec in all." },
         { name = "Chaos Gaze",
           text = "Eye Beam's cooldown is 20 sec instead of 30." },
-        { name = "Gaze Glaives",
-          text = "Eye Beam hangs a Fel Glaive over every enemy it hits." },
         { name = "Overcharged Afterglow",
-          text = "For 5 sec after an overcharge ends, your fel bolts deal 30% more." },
-        { name = "Burning Gaze",
-          text = "Enemies hit by your Eye Beam take 20% more from your fel bolts for 8 sec." },
+          text = "For 6 sec after an overcharge ends, your fel bolts deal 50% more: the window carried past the " ..
+              "channel." },
       },
       builds = {
-        { name = "The Storm of Blades", mods = { "Splitting Glaive", "Fel Bombardment", "Lasting Overcharge" },
-          text = "Each Blade Dance hangs two glaives over the whole pack, every bolt hits harder, and the " ..
+        { name = "The Storm of Blades", mods = { "Splitting Glaive", "Searing Bolts", "Lasting Overcharge" },
+          text = "Each Blade Dance hangs two glaives over the whole pack, every bolt leaves a burn, and the " ..
               "overcharge lasts longer." },
-        { name = "The Siege Engine", mods = { "Glaive Storm", "Volatile Glaives", "Chaos Gaze" },
+        { name = "The Siege Engine", mods = { "Volatile Glaives", "Glaive Storm", "Chaos Gaze" },
           text = "Eye Beam every 20 sec, faster bolts on enemies under four glaives, and every glaive bursting " ..
               "when it ends." },
-        { name = "The Executioner's Eye", mods = { "Glaive Legion", "Focused Fire", "Lasting Overcharge" },
-          text = "Chaos Strike fills your target two glaives at a time; bolts hit harder when it stands alone, and " ..
-              "overcharges last longer." },
+        { name = "The Executioner's Eye", mods = { "Splitting Glaive", "Focused Fire", "Overcharged Afterglow" },
+          text = "Blade Dance fills your target two glaives at a time; bolts hit harder when it stands alone, and " ..
+              "harder still after each overcharge." },
       },
     },
     { id = 81,

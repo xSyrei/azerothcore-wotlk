@@ -1062,8 +1062,8 @@ namespace
         SPELL_VOLATILE_GLAIVE           = 94408,
         SPELL_SEARING_BOLTS             = 94409,    // its tick 94410
         SPELL_SEARING_BOLTS_TICK        = 94410,
-        SPELL_BURNING_GAZE              = 94411,    // the enemy takes more from the Hero's Fel Glaives
-        SPELL_FEL_MOMENTUM              = 94412,    // Overcharged Afterglow: the bolts 30% more
+        // 94411: Burning Gaze's mark, retired with its option.
+        SPELL_FEL_MOMENTUM              = 94412,    // Overcharged Afterglow: the bolts 50% more
         SPELL_FEL_OVERCHARGE            = 94413,    // the Hero's: the overcharge's look while it lasts
         SPELL_FEL_BARRAGE_BALL          = 90123,    // Fel Barrage's falling fel ball (a look)
         // The Spellblade (94420 on).
@@ -2633,12 +2633,20 @@ namespace
     constexpr uint32 SOUL_ECHO_MS = 2000;
     constexpr std::size_t WAILING_TARGETS = UNCAPPED;
 
-    // The Fel Barrage's modifiers: slot (0 Glaives, 1 Barrage, 2 Overcharge) x 5 + choice.
+    // The Fel Barrage's modifiers: the Extended Options' index (slot x 5 + choice, its marker); its Layout lays them
+    // out three a slot (the pack, one enemy, the overcharge).
     enum BarrageModifier : uint8
     {
-        MOD_LINGERING_GLAIVES, MOD_GLAIVE_LEGION, MOD_RICOCHET_GLAIVES, MOD_GLAIVE_STORM, MOD_SPLITTING_GLAIVE,
-        MOD_FEL_BOMBARDMENT, MOD_SEARING_BOLTS, MOD_FOCUSED_FIRE, MOD_VOLATILE_GLAIVES, MOD_SEARING_GAZE,
-        MOD_LASTING_OVERCHARGE, MOD_CHAOS_GAZE, MOD_GAZE_GLAIVES, MOD_OVERCHARGED_AFTERGLOW, MOD_BURNING_GAZE,
+        MOD_LINGERING_GLAIVES,      // retired
+        MOD_GLAIVE_LEGION,          // retired
+        MOD_RICOCHET_GLAIVES,       // retired
+        MOD_GLAIVE_STORM, MOD_SPLITTING_GLAIVE,
+        MOD_FEL_BOMBARDMENT, MOD_SEARING_BOLTS, MOD_FOCUSED_FIRE, MOD_VOLATILE_GLAIVES,
+        MOD_SEARING_GAZE,           // retired
+        MOD_LASTING_OVERCHARGE, MOD_CHAOS_GAZE,
+        MOD_GAZE_GLAIVES,           // retired
+        MOD_OVERCHARGED_AFTERGLOW,
+        MOD_BURNING_GAZE,           // retired
     };
 
     // The Fel Barrage's tuning. Chaos Strike hangs a Fel Glaive over every enemy it hits (Chaos Cleave's hits, and
@@ -2651,21 +2659,19 @@ namespace
     constexpr uint32 FEL_GLAIVE_MS = 8000, FEL_BOLT_MS = 1000, FEL_OVERCHARGED_MS = 250, FEL_BALL_FALL_MS = 400;
     constexpr uint32 EYE_BEAM_MS = 2000, FEL_CLEAVE_MS = 500;
     constexpr float FEL_BOLT_AP = 0.032f;
-    // Its options: Lingering Glaives (10 sec), Glaive Legion (Chaos Strike 2 over its target), Ricochet Glaives
-    // (Chaos Strike's target's glaive also over the nearest other enemy within 8 yards), Glaive Storm (an enemy
-    // under 4: a volley every 0.75 sec), Splitting Glaive (Blade Dance 2 over each); Fel Bombardment (25% more while
-    // 3 or more enemies carry glaives), Searing Bolts (25% more over 4 sec), Focused Fire (30% more on an enemy alone
-    // within 6 yards), Volatile Glaives (an enemy's glaives ending: 8% of attack power each within 8 yards), Searing
-    // Gaze (Eye Beam's ticks 8% of attack power more); Lasting Overcharge (2 sec longer), Chaos Gaze (Eye Beam 20
-    // sec), Gaze Glaives (Eye Beam one over each enemy it hits, once a beam), Overcharged Afterglow (an overcharge
-    // ending: the bolts 30% more for 5 sec), Burning Gaze (Eye Beam's enemies take 20% more from them for 8 sec).
-    constexpr uint8 LEGION_GLAIVES = 2, SPLITTING_GLAIVES = 2, GLAIVE_STORM_AT = 4, BOMBARDMENT_ENEMIES = 3;
-    constexpr uint32 LINGERING_GLAIVE_MS = 10000, GLAIVE_STORM_BOLT_MS = 750, LASTING_OVERCHARGE_MS = 2000;
-    constexpr int32 OVERCHARGED_AFTERGLOW_MS = 5000, SEARING_BOLTS_MS = 4000;
-    constexpr float FEL_RICOCHET_RANGE = 8.0f, FOCUSED_RANGE = 6.0f;
-    constexpr float BOMBARDMENT_MORE = 1.25f, SEARING_BOLTS_SHARE = 0.25f, FOCUSED_FIRE_MORE = 1.3f;
-    constexpr float VOLATILE_GLAIVE_AP = 0.08f, VOLATILE_RANGE = 8.0f, SEARING_GAZE_AP = 0.08f;
-    constexpr float OVERCHARGED_AFTERGLOW_MORE = 1.3f, BURNING_GAZE_MORE = 1.2f;
+    // Its options, three a slot (2026-12-24). The pack: Splitting Glaive (Blade Dance 2 over each), Fel Bombardment
+    // (35% more while 3 or more enemies carry glaives), Volatile Glaives (an enemy's glaives ending: 20% of attack
+    // power each within 8 yards). One enemy: Focused Fire (25% more on an enemy alone within 6 yards), Glaive Storm
+    // (an enemy under 4: a volley every 0.7 sec), Searing Bolts (25% more over 4 sec). The overcharge: Lasting
+    // Overcharge (2 sec longer), Chaos Gaze (Eye Beam 20 sec), Overcharged Afterglow (an overcharge ending: the bolts
+    // 50% more for 6 sec).
+    constexpr uint8 SPLITTING_GLAIVES = 2, GLAIVE_STORM_AT = 4, BOMBARDMENT_ENEMIES = 3;
+    constexpr uint32 GLAIVE_STORM_BOLT_MS = 700, LASTING_OVERCHARGE_MS = 2000;
+    constexpr int32 OVERCHARGED_AFTERGLOW_MS = 6000, SEARING_BOLTS_MS = 4000;
+    constexpr float FOCUSED_RANGE = 6.0f;
+    constexpr float BOMBARDMENT_MORE = 1.35f, SEARING_BOLTS_SHARE = 0.25f, FOCUSED_FIRE_MORE = 1.25f;
+    constexpr float VOLATILE_GLAIVE_AP = 0.2f, VOLATILE_RANGE = 8.0f;
+    constexpr float OVERCHARGED_AFTERGLOW_MORE = 1.5f;
 
     // The Spellblade's modifiers: slot (0 Steel, 1 Spell, 2 Bond) x 5 + choice.
     enum SpellbladeModifier : uint8
@@ -4721,9 +4727,12 @@ namespace
               { { SPELL_DRAIN_SOUL }, { SPELL_CORRUPTION, SPELL_UNSTABLE_AFFLICTION } }, SPELL_RUNE_SOUL_HARVEST,
               SPELL_HARVEST_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Chaos Strike and Blade Dance hang Fel Glaives over the enemies, Eye Beam overcharges them.
-            { RUNE_FEL_BARRAGE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_CHAOS_STRIKE, SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_BARRAGE,
-              SPELL_BARRAGE_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_FEL_BARRAGE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_CHAOS_STRIKE, SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } },
+                   SPELL_RUNE_FEL_BARRAGE, SPELL_BARRAGE_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_SPLITTING_GLAIVE, MOD_FEL_BOMBARDMENT, MOD_VOLATILE_GLAIVES,
+                   MOD_FOCUSED_FIRE, MOD_GLAIVE_STORM, MOD_SEARING_BOLTS,
+                   MOD_LASTING_OVERCHARGE, MOD_CHAOS_GAZE, MOD_OVERCHARGED_AFTERGLOW }),
             // Melee DPS: a bound spell's school on the blade; melee abilities store its casting, spent on it.
             // Any common damaging spell of a magic school (Bind Spell School takes any the Hero knows).
             { RUNE_SPELLBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
@@ -5523,8 +5532,6 @@ namespace
         };
         std::vector<FelGlaive> FelGlaives;
         uint32 FelOverchargeUntil = 0, FelStrikeAt = 0;
-        // The enemies the Eye Beam under way hung a glaive over (Gaze Glaives).
-        std::set<ObjectGuid> GazeGlaived;
         // The Spellblade: the Bound Spell (its first rank) and its school, read from the Hero's settings once; Bind
         // Spell School's window open until (game ms); the cast-time and cost modifiers on the Bound Spell
         // (BladeMods); the stacks they were last made for; the melee ability last counted (its cast, its hits:
@@ -12275,11 +12282,6 @@ namespace
         return Marked(unit, SPELL_BARRAGE_MODIFIER_FIRST, modifier);
     }
 
-    uint32 FelGlaiveMs(Player* player)
-    {
-        return HasBarrageMarker(player, MOD_LINGERING_GLAIVES) ? LINGERING_GLAIVE_MS : FEL_GLAIVE_MS;
-    }
-
     State::FelGlaive* FelGlaivesOn(State& state, ObjectGuid host)
     {
         for (State::FelGlaive& glaive : state.FelGlaives)
@@ -12306,7 +12308,6 @@ namespace
                 unit->RemoveAurasDueToSpell(SPELL_FEL_GLAIVE, player->GetGUID());
         state.FelOverchargeUntil = 0;
         state.FelStrikeAt = 0;
-        state.GazeGlaived.clear();
         for (uint32 spell : { SPELL_FEL_MOMENTUM, SPELL_FEL_OVERCHARGE })
             player->RemoveAurasDueToSpell(spell);
     }
@@ -12324,16 +12325,15 @@ namespace
             glaive = &state.FelGlaives.back();
         }
         glaive->Count = uint8(std::min<uint32>(FEL_GLAIVES_MOST, uint32(glaive->Count) + count));
-        glaive->Until = Now() + FelGlaiveMs(player);
+        glaive->Until = Now() + FEL_GLAIVE_MS;
         ShowFelGlaives(player, host, glaive);
         Trace(player, Acore::StringFormat("{} Fel Glaives over {}", glaive->Count, host->GetName()));
     }
 
-    // A hit of the Hero's that hangs glaives: Chaos Strike over each enemy it hits (Ricochet Glaives: its target's
-    // also over the nearest other enemy; Glaive Legion 2 over its target), Chaos Cleave's hits and Sweeping Strikes' or
-    // Blade Flurry's just after a Chaos Strike as its own; Blade Dance's last strike over each enemy (Splitting
-    // Glaive 2).
-    void FelGlaiveHit(Player* player, Unit* target, uint32 spellId, bool triggered, bool mainTarget)
+    // A hit of the Hero's that hangs glaives: Chaos Strike over each enemy it hits, Chaos Cleave's hits and Sweeping
+    // Strikes' or Blade Flurry's just after a Chaos Strike as its own; Blade Dance's last strike over each enemy
+    // (Splitting Glaive 2).
+    void FelGlaiveHit(Player* player, Unit* target, uint32 spellId, bool triggered)
     {
         State& state = StateOf(player);
         switch (spellId)
@@ -12342,18 +12342,7 @@ namespace
                 if (triggered)
                     return;
                 state.FelStrikeAt = Now();
-                AddFelGlaive(player, target, mainTarget && HasBarrageMarker(player, MOD_GLAIVE_LEGION)
-                    ? LEGION_GLAIVES : 1);
-                if (mainTarget && HasBarrageMarker(player, MOD_RICOCHET_GLAIVES))
-                {
-                    Unit* nearest = nullptr;
-                    for (Unit* enemy : EnemiesAround(player, target, FEL_RICOCHET_RANGE))
-                        if (enemy != target && (!nearest || target->GetExactDist2d(enemy)
-                            < target->GetExactDist2d(nearest)))
-                            nearest = enemy;
-                    if (nearest)
-                        AddFelGlaive(player, nearest);
-                }
+                AddFelGlaive(player, target);
                 break;
             case SPELL_CHAOS_CLEAVE_HIT:
                 AddFelGlaive(player, target);
@@ -12380,7 +12369,7 @@ namespace
         state.FelOverchargeUntil = std::max(state.FelOverchargeUntil, now + ms);
         for (State::FelGlaive& glaive : state.FelGlaives)
         {
-            glaive.Until = std::max(glaive.Until, now + FelGlaiveMs(player));
+            glaive.Until = std::max(glaive.Until, now + FEL_GLAIVE_MS);
             if (Unit* host = ObjectAccessor::GetUnit(*player, glaive.Host))
                 ShowFelGlaives(player, host, &glaive);
         }
@@ -12388,9 +12377,9 @@ namespace
         Trace(player, Acore::StringFormat("Fel Glaives overcharged for {} ms", ms));
     }
 
-    // An enemy's volley: its fel ball falls, then 3.2% of attack power as Shadow a glaive over it (Focused Fire 30%
-    // more if alone, Fel Bombardment 25% more with 3 or more enemies under glaives); Overcharged Afterglow and Burning
-    // Gaze raise it, Searing Bolts burns its enemy.
+    // An enemy's volley: its fel ball falls, then 3.2% of attack power as Shadow a glaive over it (Focused Fire 25%
+    // more if alone, Fel Bombardment 35% more with 3 or more enemies under glaives); Overcharged Afterglow raises it,
+    // Searing Bolts burns its enemy.
     void FelBolt(Player* player, Unit* host, uint8 count, bool bombarded)
     {
         host->CastSpell(host->GetPositionX(), host->GetPositionY(), host->GetPositionZ(), SPELL_FEL_BARRAGE_BALL, true);
@@ -12420,14 +12409,13 @@ namespace
             Unit* unit = ObjectAccessor::GetUnit(*player, victim);
             if (!unit || !unit->IsAlive() || !player->IsValidAttackTarget(unit))
                 return;
-            float amount = unit->HasAura(SPELL_BURNING_GAZE, player->GetGUID()) ? bolt * BURNING_GAZE_MORE : bolt;
-            Strike(player, unit, SPELL_FEL_BOLT, amount);
+            Strike(player, unit, SPELL_FEL_BOLT, bolt);
             if (HasBarrageMarker(player, MOD_SEARING_BOLTS))
-                AddDot(player, unit, SPELL_SEARING_BOLTS, amount * SEARING_BOLTS_SHARE, SEARING_BOLTS_MS);
+                AddDot(player, unit, SPELL_SEARING_BOLTS, bolt * SEARING_BOLTS_SHARE, SEARING_BOLTS_MS);
         }, Milliseconds(FEL_BALL_FALL_MS));
     }
 
-    // The glaives' clock, each enemy's its own: a volley every second (overcharged every 0.25 sec, Glaive Storm's 0.75
+    // The glaives' clock, each enemy's its own: a volley every second (overcharged every 0.25 sec, Glaive Storm's 0.7
     // under 4); glaives run out or go with their enemy (Volatile Glaives' burst either way, about its body). Each
     // glaive's bolt a Rage, 4 a volley at most. An overcharge ending: Overcharged Afterglow.
     void FelGlaiveTick(Player* player, uint32 diff)
@@ -30202,8 +30190,8 @@ class spell_titan_rune_penitent_penance : public AuraScript
 };
 
 // The Fel Barrage: Chaos Strike, Chaos Cleave's hits, Sweeping Strikes' and Blade Flurry's extra attacks and Blade
-// Dance's last strike hang Fel Glaives; Eye Beam overcharges them (Chaos Gaze); Eye Beam's ticks (Searing Gaze's
-// share, Burning Gaze's mark, Gaze Glaives).
+// Dance's last strike hang Fel Glaives; Eye Beam overcharges them (Chaos Gaze). Eye Beam's ticks, still bound, do
+// nothing since their options were retired (2026-12-24).
 class spell_titan_rune_fel_barrage : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_fel_barrage);
@@ -30214,35 +30202,13 @@ class spell_titan_rune_fel_barrage : public SpellScript
         return player && player->HasAura(SPELL_RUNE_FEL_BARRAGE) ? player : nullptr;
     }
 
-    void Damage()
-    {
-        Player* player = Hero();
-        Unit* target = GetHitUnit();
-        if (!player || !target || GetSpellInfo()->Id != SPELL_EYE_BEAM_TICK || GetHitDamage() <= 0
-            || !HasBarrageMarker(player, MOD_SEARING_GAZE))
-            return;
-        SetHitDamage(GetHitDamage() + int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * SEARING_GAZE_AP
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW)));
-    }
-
     void Hit()
     {
         Player* player = Hero();
         Unit* target = GetHitUnit();
-        if (!player || !target || !player->IsValidAttackTarget(target))
+        if (!player || !target || !player->IsValidAttackTarget(target) || GetSpellInfo()->Id == SPELL_EYE_BEAM_TICK)
             return;
-        if (GetSpellInfo()->Id != SPELL_EYE_BEAM_TICK)
-            FelGlaiveHit(player, target, GetSpellInfo()->Id, GetSpell()->IsTriggered(),
-                target == GetExplTargetUnit());
-        else
-        {
-            if (HasBarrageMarker(player, MOD_BURNING_GAZE))
-                if (Aura* gaze = player->AddAura(SPELL_BURNING_GAZE, target))
-                    gaze->RefreshDuration();
-            if (HasBarrageMarker(player, MOD_GAZE_GLAIVES)
-                && StateOf(player).GazeGlaived.insert(target->GetGUID()).second)
-                AddFelGlaive(player, target);
-        }
+        FelGlaiveHit(player, target, GetSpellInfo()->Id, GetSpell()->IsTriggered());
     }
 
     void Cast()
@@ -30253,7 +30219,6 @@ class spell_titan_rune_fel_barrage : public SpellScript
         switch (GetSpellInfo()->Id)
         {
             case SPELL_EYE_BEAM:
-                StateOf(player).GazeGlaived.clear();
                 FelOvercharge(player, EYE_BEAM_MS
                     + (HasBarrageMarker(player, MOD_LASTING_OVERCHARGE) ? LASTING_OVERCHARGE_MS : 0));
                 // Chaos Gaze's 10 sec off Eye Beam is the marker's own cooldown modifier (the client's button too).
@@ -30265,7 +30230,6 @@ class spell_titan_rune_fel_barrage : public SpellScript
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_titan_rune_fel_barrage::Damage);
         AfterHit += SpellHitFn(spell_titan_rune_fel_barrage::Hit);
         AfterCast += SpellCastFn(spell_titan_rune_fel_barrage::Cast);
     }
