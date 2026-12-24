@@ -1534,24 +1534,30 @@ namespace
         SPELL_TIDAL_SURGE_RING          = 94809,    // the surge's ring of water, on the totem (look)
         SPELL_TIDEWELL_COLUMN           = 94810,    // the totem's water column as the Tide rises (look)
         SPELL_BREAKING_WAVE             = 94811,
-        SPELL_TIDE_UNDERTOW             = 94812,
+        // 94812 (Undertow) and 94814 (Spring of Plenty): retired with their options (2026-12-24).
         SPELL_TIDAL_SURGE_MANA          = 94813,    // a surge's mana from a Tide at least 75% full
-        SPELL_SPRING_OF_PLENTY          = 94814,
         SPELL_LINGERING_SWELL           = 96000,    // the surge's heal again over 6 sec
         // The Shaman's (first ranks): what the rune plays into.
         SPELL_HEALING_STREAM_TOTEM      = 5394,
         SPELL_TIDE_TOTEMIC_RECALL       = 36936,
-        SPELL_TIDE_CLEANSING_TOTEM      = 8170,
-        SPELL_TIDE_WATER_SHIELD         = 52127,
     };
     constexpr uint32 NPC_TIDEWELL_TOTEM = 913870;
 
-    // The Rising Tide's modifiers: slot (0 Tide, 1 Surge, 2 Totem) x 5 + choice.
+    // The Rising Tide's modifiers (its Extended Options' indices: their markers), laid out three a slot
+    // (2026-12-24); the retired ones' markers are never reused.
     enum TideModifier : uint8
     {
-        MOD_TIDE_DEEP_WELL, MOD_TIDE_OVERFLOW, MOD_TIDE_WAVE_ANCHOR, MOD_TIDE_SWIFT, MOD_TIDE_LIVING,
-        MOD_TIDE_CRESTING, MOD_TIDE_BREAKING_WAVE, MOD_TIDE_UNDERTOW, MOD_TIDE_LINGERING_SWELL, MOD_TIDE_RECALL,
-        MOD_TIDE_ROOTED, MOD_TIDE_WANDERING, MOD_TIDE_SPRING_TIDE, MOD_TIDE_CLEANSING, MOD_TIDE_PLENTY,
+        MOD_TIDE_DEEP_WELL,
+        MOD_TIDE_OVERFLOW,          // retired
+        MOD_TIDE_WAVE_ANCHOR, MOD_TIDE_SWIFT, MOD_TIDE_LIVING,
+        MOD_TIDE_CRESTING,          // retired
+        MOD_TIDE_BREAKING_WAVE,
+        MOD_TIDE_UNDERTOW,          // retired
+        MOD_TIDE_LINGERING_SWELL, MOD_TIDE_RECALL, MOD_TIDE_ROOTED,
+        MOD_TIDE_WANDERING,         // retired
+        MOD_TIDE_SPRING_TIDE,
+        MOD_TIDE_CLEANSING,         // retired
+        MOD_TIDE_PLENTY,            // retired
     };
 
     // The Rising Tide's tuning (tools/sim/runes/rising_tide.py). Healing Stream Totem becomes the Tidewell Totem
@@ -1565,26 +1571,21 @@ namespace
     // doubled, the most twice that.
     constexpr float TIDE_SHARE = 0.5f, TIDE_WAVE_SHARE = 1.0f, TIDE_MANA_FULL = 0.75f;
     constexpr float TIDE_MOST_POWER = 12.0f, TIDEWELL_RANGE = 30.0f, TIDEWELL_AHEAD = 2.0f, TIDE_MANA_PCT = 2.0f;
-    constexpr float TIDE_DAMAGE_POWER = 2.0f;       // rune_power.cpp's damage power on Undertow
     constexpr uint32 TIDEWELL_MS = 15000;
     constexpr std::size_t TIDE_SURGE_ALLIES = 6;
-    // Its options. Tide: Deep Well (it holds 1800% of spell power), Overflow (overhealing stored at 100% whatever the
-    // heal), Wave Anchor (an ally the Hero heals with Healing Wave counts as near the totem for 10 sec, and their
-    // Healing Waves there store 150%), Swift Tide (a Healing Wave that crits stores three times as much), Living
-    // Tide (the totem's own healing stores 100%). Surge: Cresting Surge (8 allies), Breaking Wave (its overhealing an
-    // absorb, 8 sec), Undertow (30% of what it healed as Nature damage split among the enemies within 10 yards of the
-    // totem), Lingering Swell (the 2 most injured it heals: 40% of it again over 6 sec), Tidal Recall (the surge
-    // Totemic Recall releases heals 20% more and takes 10 sec off the Tidewell's cooldown). Totem: Rooted Spring (20
-    // sec), Wandering Spring (it follows 4 yards behind the Hero), Spring Tide (its last 5 sec every heal stores
-    // twice as much), Cleansing Spring (the surge takes a poison and a disease off every ally it heals), Spring of
-    // Plenty (the Hero regains 1% of their mana for every ally the surge heals).
-    constexpr float DEEP_WELL_POWER = 18.0f, OVERFLOW_TIDE_SHARE = 1.0f, WAVE_ANCHOR_SHARE = 1.5f;
-    constexpr float SWIFT_TIDE_MORE = 3.0f, LIVING_TIDE_SHARE = 1.0f, TIDE_UNDERTOW_SHARE = 0.3f;
-    constexpr float TIDE_UNDERTOW_RADIUS = 10.0f, TIDAL_RECALL_MORE = 1.2f, SPRING_TIDE_MORE = 2.0f;
-    constexpr float TIDEWELL_FOLLOW = 4.0f, PLENTY_PCT = 1.0f, LINGERING_SWELL_SHARE = 0.4f;
-    constexpr uint32 ROOTED_SPRING_MS = 20000, SWIFT_TIDE_MS = 2000, WAVE_ANCHOR_MS = 10000, SPRING_TIDE_MS = 5000;
-    constexpr int32 TIDAL_RECALL_CUT_MS = 10000, LINGERING_SWELL_TICKS = 6;
-    constexpr std::size_t CRESTING_SURGE_ALLIES = 8, LINGERING_SWELL_ALLIES = 2;
+    // Its options, three a slot. Group healing: Living Tide (the totem's own healing stores 133%), Rooted Spring (25
+    // sec), Breaking Wave (half the surge's overhealing an absorb, 8 sec). Single target: Lingering Swell (the 2 most
+    // injured it heals: 15% of it again over 6 sec), Wave Anchor (an ally the Hero heals with Healing Wave counts as
+    // near the totem for 10 sec, and their Healing Waves there store 180%), Swift Tide (a Healing Wave that crits
+    // stores five times as much). How it plays: Spring Tide (its last 5 sec every heal stores twice as much), Tidal
+    // Recall (a surge Totemic Recall releases takes 5 sec off the Tidewell's cooldown), Deep Well (it holds 1800% of
+    // spell power).
+    constexpr float DEEP_WELL_POWER = 18.0f, WAVE_ANCHOR_SHARE = 1.8f, BREAKING_WAVE_SHARE = 0.5f;
+    constexpr float SWIFT_TIDE_MORE = 5.0f, LIVING_TIDE_SHARE = 4.0f / 3.0f, SPRING_TIDE_MORE = 2.0f;
+    constexpr float LINGERING_SWELL_SHARE = 0.15f;
+    constexpr uint32 ROOTED_SPRING_MS = 25000, SWIFT_TIDE_MS = 2000, WAVE_ANCHOR_MS = 10000, SPRING_TIDE_MS = 5000;
+    constexpr int32 TIDAL_RECALL_CUT_MS = 5000, LINGERING_SWELL_TICKS = 6;
+    constexpr std::size_t LINGERING_SWELL_ALLIES = 2;
 
     // The Wandering Mist's modifiers (its Extended Options' indices: their markers), laid out three a slot
     // (2026-12-24); the retired ones' markers are never reused.
@@ -4502,9 +4503,10 @@ namespace
               { { SPELL_CHAIN_HEAL }, { SPELL_RIPTIDE } }, SPELL_RUNE_WELLSPRING,
               SPELL_WELLSPRING_MODIFIER_FIRST, MAX_CHOICES },
             { 10, 12, 9,  5, 7, 6,  1, 13, 8 }),
-            { RUNE_RISING_TIDE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+            Laid({ RUNE_RISING_TIDE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_HEALING_STREAM_TOTEM }, { SPELL_HEALING_WAVE } }, SPELL_RUNE_RISING_TIDE,
               SPELL_TIDE_MODIFIER_FIRST, MAX_CHOICES },
+            { 4, 10, 6,  8, 2, 3,  12, 9, 0 }),
             Laid({ RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_SOOTHING_MIST } }, SPELL_RUNE_WANDERING_MIST, SPELL_MIST_MODIFIER_FIRST,
               MAX_CHOICES },
@@ -5059,8 +5061,6 @@ namespace
             switch (modifier)
             {
                 case MOD_TIDE_RECALL: return { { SPELL_TIDE_TOTEMIC_RECALL } };
-                case MOD_TIDE_CLEANSING: return { { SPELL_TIDE_CLEANSING_TOTEM } };
-                case MOD_TIDE_PLENTY: return { { SPELL_TIDE_WATER_SHIELD } };
                 default: break;
             }
         if (rune == RUNE_WANDERING_MIST)
@@ -6920,21 +6920,10 @@ namespace
         return spellId == SPELL_TIDAL_SURGE || spellId == SPELL_LINGERING_SWELL;
     }
 
-    // A harmful aura of the kind off the ally (Cleansing Spring: a poison, a disease).
-    void CleanseOne(Unit* ally, DispelType type)
-    {
-        for (auto const& [id, application] : ally->GetAppliedAuras())
-            if (!application->IsPositive() && application->GetBase()->GetSpellInfo()->Dispel == uint32(type))
-            {
-                ally->RemoveAura(application, AURA_REMOVE_BY_ENEMY_SPELL);
-                return;
-            }
-    }
-
-    // The Tidal Surge: the Tide split among the 6 most injured allies within 30 yards of the totem (Cresting Surge
-    // 8), the most injured healed most (n:n-1:...:1); from a Tide at least 75% full, 2% of their mana each. Tidal
-    // Recall: Totemic Recall's 20% more, and 10 sec off the Tidewell's cooldown. Lingering Swell: the 2 most injured
-    // healed 40% of it again over 6 sec. Then the totem is gone.
+    // The Tidal Surge: the Tide split among the 6 most injured allies within 30 yards of the totem, the most injured
+    // healed most (n:n-1:...:1); from a Tide at least 75% full, 2% of their mana each. Tidal Recall: Totemic Recall's
+    // takes 5 sec off the Tidewell's cooldown. Breaking Wave: half the overhealing a shield. Lingering Swell: the 2
+    // most injured healed 15% of it again over 6 sec. Then the totem is gone.
     void TidalSurge(Player* player, bool recalled)
     {
         State& state = StateOf(player);
@@ -6942,22 +6931,16 @@ namespace
         float tide = state.Tide;
         bool brimming = tide >= TideMost(player) * TIDE_MANA_FULL;
         if (totem && recalled && HasTideMarker(player, MOD_TIDE_RECALL))
-        {
-            tide *= TIDAL_RECALL_MORE;
             player->ModifySpellCooldown(SPELL_TIDEWELL_TOTEM, -TIDAL_RECALL_CUT_MS);
-        }
         if (totem && tide > 0.0f)
         {
             std::vector<Unit*> allies = InjuredAllies(player, totem, TIDEWELL_RANGE, nullptr);
-            std::size_t most = HasTideMarker(player, MOD_TIDE_CRESTING) ? CRESTING_SURGE_ALLIES : TIDE_SURGE_ALLIES;
-            if (allies.size() > most)
-                allies.resize(most);
+            if (allies.size() > TIDE_SURGE_ALLIES)
+                allies.resize(TIDE_SURGE_ALLIES);
             std::size_t count = allies.size();
             float weights = float(count * (count + 1)) / 2.0f;
             bool breaking = HasTideMarker(player, MOD_TIDE_BREAKING_WAVE);
-            bool cleansing = HasTideMarker(player, MOD_TIDE_CLEANSING);
             bool swell = HasTideMarker(player, MOD_TIDE_LINGERING_SWELL);
-            float landedAll = 0.0f;
             if (count)
                 totem->CastSpell(totem, SPELL_TIDAL_SURGE_RING, true);
             for (std::size_t i = 0; i < count; ++i)
@@ -6969,15 +6952,9 @@ namespace
                 float landed = float(LegendaryRunes::LandedHeal(SPELL_TIDAL_SURGE));
                 if (landed <= 0.0f)
                     landed = give;
-                landedAll += landed;
                 if (breaking && landed > missing)
-                    Ward(player, ally, SPELL_BREAKING_WAVE,
-                        (landed - missing) / LegendaryRunes::ShieldPower(player, SPELL_BREAKING_WAVE));
-                if (cleansing)
-                {
-                    CleanseOne(ally, DISPEL_POISON);
-                    CleanseOne(ally, DISPEL_DISEASE);
-                }
+                    Ward(player, ally, SPELL_BREAKING_WAVE, (landed - missing) * BREAKING_WAVE_SHARE
+                        / LegendaryRunes::ShieldPower(player, SPELL_BREAKING_WAVE));
                 if (brimming && ally->getPowerType() == POWER_MANA)
                     player->EnergizeBySpell(ally, SPELL_TIDAL_SURGE_MANA,
                         uint32(ally->GetMaxPower(POWER_MANA) * TIDE_MANA_PCT / 100.0f), POWER_MANA);
@@ -6985,32 +6962,20 @@ namespace
                     Refresh(player, ally, SPELL_LINGERING_SWELL,
                         int32(TickBeforeHealingDone(player, give * LINGERING_SWELL_SHARE / LINGERING_SWELL_TICKS)));
             }
-            if (count && HasTideMarker(player, MOD_TIDE_PLENTY) && player->GetMaxPower(POWER_MANA))
-                player->EnergizeBySpell(player, SPELL_SPRING_OF_PLENTY,
-                    uint32(player->GetMaxPower(POWER_MANA) * PLENTY_PCT / 100.0f * float(count)), POWER_MANA);
-            if (landedAll > 0.0f && HasTideMarker(player, MOD_TIDE_UNDERTOW))
-            {
-                std::vector<Unit*> enemies = EnemiesAround(player, totem, TIDE_UNDERTOW_RADIUS);
-                for (Unit* enemy : enemies)
-                    Strike(player, enemy, SPELL_TIDE_UNDERTOW,
-                        landedAll * TIDE_UNDERTOW_SHARE / float(enemies.size()) / TIDE_DAMAGE_POWER);
-            }
         }
         ClearTide(player);
     }
 
-    // The Tidewell Totem cast: the last one surges, a new one stands 2 yards ahead of the Hero (Wandering Spring:
-    // 4 yards behind them, following) for 15 sec (Rooted Spring 20), wearing their Healing Stream Totem's aura.
+    // The Tidewell Totem cast: the last one surges, a new one stands 2 yards ahead of the Hero for 15 sec (Rooted
+    // Spring 25), wearing their Healing Stream Totem's aura.
     void PlantTide(Player* player)
     {
         if (Tidewell(player))
             TidalSurge(player, false);
         else
             ClearTide(player);
-        bool wandering = HasTideMarker(player, MOD_TIDE_WANDERING);
         uint32 ms = HasTideMarker(player, MOD_TIDE_ROOTED) ? ROOTED_SPRING_MS : TIDEWELL_MS;
-        Position at = player->GetNearPosition(wandering ? TIDEWELL_FOLLOW : TIDEWELL_AHEAD,
-            wandering ? float(M_PI) : 0.0f);
+        Position at = player->GetNearPosition(TIDEWELL_AHEAD, 0.0f);
         // A second longer than it stands: it surges, then goes, by the Hero's tick.
         TempSummon* totem = player->GetMap()->SummonCreature(NPC_TIDEWELL_TOTEM, at, nullptr, ms + 1000, player,
             SPELL_TIDEWELL_TOTEM);
@@ -7022,12 +6987,6 @@ namespace
         totem->SetLevel(player->GetLevel());
         totem->SetReactState(REACT_PASSIVE);
         totem->SetUnitFlag(UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
-        if (wandering)
-        {
-            totem->SetSpeed(MOVE_RUN, player->GetSpeedRate(MOVE_RUN) * 1.2f);
-            totem->GetMotionMaster()->Clear();
-            totem->GetMotionMaster()->MoveFollow(player, TIDEWELL_FOLLOW, float(M_PI));
-        }
         totem->CastSpell(totem, HealingStreamAura(player), true);
         totem->CastSpell(totem, SPELL_TIDEWELL_COLUMN, true);
         State& state = StateOf(player);
@@ -7045,9 +7004,9 @@ namespace
     }
 
     // A heal of the Hero's (heal: as it lands, overhealing included) on an ally within 30 yards of the Tidewell
-    // stores its share as Tide: 50%, Healing Wave 100% (Swift Tide: a crit three times as much; Wave Anchor: an
-    // anchored ally counts as near, their Healing Waves 150%); stream: the totem's own heal (Living Tide, 100%).
-    // Overflow: the overhealing at 100% at least. Spring Tide: twice as much in the totem's last 5 sec.
+    // stores its share as Tide: 50%, Healing Wave 100% (Swift Tide: a crit five times as much; Wave Anchor: an
+    // anchored ally counts as near, their Healing Waves 180%); stream: the totem's own heal (Living Tide, 133%).
+    // Spring Tide: twice as much in the totem's last 5 sec.
     void TideFill(Player* player, Unit* ally, SpellInfo const* spellInfo, uint32 heal, bool stream = false)
     {
         Creature* totem = Tidewell(player);
@@ -7071,11 +7030,10 @@ namespace
         }
         float room = float(ally->GetMaxHealth() - ally->GetHealth());
         float healed = std::min(float(heal), room), over = float(heal) - healed;
-        // A heal over time's tick stores only what it heals (its overhealing nothing, but with Overflow): a stack of
-        // them ticking on full-health allies filled the Tide on its own, and the surge landed as one huge heal.
+        // A heal over time's tick stores only what it heals (its overhealing nothing): a stack of them ticking on
+        // full-health allies filled the Tide on its own, and the surge landed as one huge heal.
         bool tick = spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) && !spellInfo->HasEffect(SPELL_EFFECT_HEAL);
-        float overShare = HasTideMarker(player, MOD_TIDE_OVERFLOW) ? std::max(share, OVERFLOW_TIDE_SHARE)
-            : tick ? 0.0f : share;
+        float overShare = tick ? 0.0f : share;
         float more = healed * share + over * overShare;
         if (HasTideMarker(player, MOD_TIDE_SPRING_TIDE) && state.TidewellUntil <= Now() + SPRING_TIDE_MS)
             more *= SPRING_TIDE_MORE;
@@ -7084,7 +7042,7 @@ namespace
     }
 
     // The Hero's Healing Wave about to land on an ally (crit: it crits). Wave Anchor: the ally counts as near the
-    // totem for 10 sec; Swift Tide: a crit stores three times as much.
+    // totem for 10 sec; Swift Tide: a crit stores five times as much.
     void TideWave(Player* player, Unit* ally, bool crit)
     {
         State& state = StateOf(player);

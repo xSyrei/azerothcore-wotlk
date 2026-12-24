@@ -5298,9 +5298,11 @@ ICONS += [COILED_ICON, 'Ability_Hunter_Quickshot', 'Ability_Hunter_ChimeraShot2'
 
 # ---- The Rune of the Rising Tide (94790 on; runes.cpp's Rising Tide section) --------------------------------------
 # Its modifier markers (94791 + slot x 5 + choice), the Tidewell Totem in Healing Stream Totem's place (on the totem
-# bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield, Undertow and
+# bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield and
 # looks. Its icon: the user's painting of the rune; the button wears Healing Stream Totem's own.
 TIDE_ICON, TIDEWELL_ICON = 'Ability_Rune_RisingTide', 'INV_Spear_04'
+# Three a slot (runes.cpp's Layout): Overflow, Cresting Surge, Undertow, Wandering Spring, Cleansing Spring and
+# Spring of Plenty are retired.
 TIDE_MODIFIERS = [('Deep Well', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'),
                   ('Cresting Surge', 'Breaking Wave', 'Undertow', 'Lingering Swell', 'Tidal Recall'),
                   ('Rooted Spring', 'Wandering Spring', 'Spring Tide', 'Cleansing Spring', 'Spring of Plenty')]
@@ -5342,9 +5344,8 @@ TIDE_SPELLS += [
     look(94809, 'Tidal Surge', TIDE_ICON, VISUAL_WATER_NOVA),
     look(94810, 'Tidewell', TIDEWELL_ICON, VISUAL_GEYSER),
     absorb(94811, 'Breaking Wave', TIDE_ICON, DURATION_8S),
-    strike(94812, 'Undertow', TIDE_ICON, NATURE),
+    # 94812 (Undertow) and 94814 (Spring of Plenty): retired with their options by the three choices.
     look(94813, 'Tidal Surge', TIDE_ICON, 0),
-    look(94814, 'Spring of Plenty', 'Ability_Shaman_WaterShield', 0),
     periodic_heal(96000, 'Lingering Swell', TIDE_ICON, 'Healing over time.', DURATION_6S),
 ]
 for _spell in TIDE_SPELLS:

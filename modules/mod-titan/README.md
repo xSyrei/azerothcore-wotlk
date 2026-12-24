@@ -955,11 +955,13 @@ utility or a tradeoff) take one pick each, from three.
       replanted or recalled (Totemic Recall, full strength) the Tidal Surge (94808, ring 94809) splits the Tide
       among the 6 most injured allies within 30 yards, the lowest getting most; one from a Tide 75% full or more
       also gives each ally it heals 2% of their mana. The core's multi-cast Calls skip a concealed base totem
-      (`SpellEffects.cpp`). Options (94791-94805): Deep Well, Overflow, Wave Anchor (a Healing Wave target counts as
-      near the totem for 10 sec, its waves 450%), Swift Tide (a Healing Wave crit stores three times), Living Tide
-      (the totem's own heals store 300%); Cresting Surge, Breaking Wave (94811), Undertow (94812), Lingering Swell
-      (the 2 most injured healed 40% again over 6 sec, 96000), Tidal Recall; Rooted Spring, Wandering Spring, Spring
-      Tide (its last 5 sec store double), Cleansing Spring, Spring of Plenty (94814).
+      (`SpellEffects.cpp`). Options (94791-94805), three a slot (2026-12-24): group healing, Living Tide (the
+      totem's own heals store 400%), Rooted Spring (25 sec), Breaking Wave (half the surge's overhealing a shield,
+      94811); single target, Lingering Swell (the 2 most injured healed 15% again over 6 sec, 96000), Wave Anchor (a
+      Healing Wave target counts as near the totem for 10 sec, its waves 540%), Swift Tide (a Healing Wave crit
+      stores five times); how it plays, Spring Tide (its last 5 sec store double), Tidal Recall (a recalled surge 5
+      sec off the cooldown), Deep Well (5400%). Overflow, Cresting Surge, Undertow (94812), Wandering Spring,
+      Cleansing Spring and Spring of Plenty (94814) are retired.
     - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
       Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
       sec, 2% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
