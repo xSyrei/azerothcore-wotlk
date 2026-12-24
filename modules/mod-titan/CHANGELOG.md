@@ -26,6 +26,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   **Red Communion** gains Blood Chain, **Sworn Aegis** Shared Aegis. **Veilblade:** Crimson Tempest's bleed on its
   own target is smaller; Secret Technique's copies carry the area damage.
 - **Every rune is rebalanced** against the others.
+- **Progenitor's Guise:** the mantle's glow animates again (it stood still after the last fix).
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
