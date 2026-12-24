@@ -794,14 +794,15 @@ utility or a tradeoff) take one pick each, from three.
   swing to each enemy in it (up to 6), the first 25% more, 0.6 sec later. Executioner's Cut, Whirling Steel, Raking
   Passage; Overpowering Echo, Bloodletting (30% of the hit a second for 4 sec, a bleed: no armor), Aftershock;
   Relentless, Battlefield Claim, Second Wind (1% health per enemy hit, 90865).
-- **The Rune of the Dawnbound Crusader** (rune 29; Healer or Melee DPS; reworked). Dawn Vow (90891) in Beacon of
-  Light's place; Judgment, Crusader Strike or Holy Shock marks its enemy (93290) and sends a **Dawn Echo** (3 sec
-  apart; Holy Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power)
-  and strikes the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire
-  Dawn's place. Its options use only its own vow, echo and mark: Aegis (each echo shields the vowed ally too, a
-  smaller heal), Sunfire (strike 80%, heal 315%, and a Fire burn of 50% over 6 sec, 96004), Reaffirmation (Dawn Vow
-  again on the vowed ally: the next echo heals one more), Lasting Dawn (an echo's strike adds 2 sec to the mark),
-  Searing Vow (the first trigger on an unmarked enemy echoes past the 3 sec limit, once every 6 sec).
+- **The Rune of the Dawnbound Crusader** (rune 29; Healer; reworked). Dawn Vow (90891) in Beacon of Light's place;
+  Judgment, Crusader Strike or Holy Shock marks its enemy (93290) and sends a **Dawn Echo** (3 sec apart; Holy
+  Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power) and strikes
+  the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`). Three choices a slot (2026-12-24), healer only:
+  group healing, Sunburst (2 more allies, 20% each), Dawnwave, Sacred Ground (20% a second); the Doctrines, Mercy
+  (heal 145%), Aegis (heal 125% and a shield of 30% on the vow), Communion (by turns 160% with the 15% strike, then
+  130% with a 100% strike: the damage it keeps); how it plays, Steadfast (25%), Searing Vow (the first trigger on an
+  unmarked enemy echoes past the 3 sec limit, once every 6 sec), Passing the Torch (a moved vow healed for 40%).
+  Retribution, Sunfire (96004), Dawnfire (93292), Reaffirmation, Shared Pilgrimage and Lasting Dawn are retired.
 - **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay, Mind Blast, Shadow Word: Death; v2 "The
   Congregation Grows", 2026-12-13). Mind Flay raises a **Hollow Acolyte** (creature 910122, `RaiseAcolyte`) for 20 sec,
   6 at most: it follows the Hero and casts Hollow Bolt (90923) at their target every 1.5 sec in combat, 8% of Shadow
