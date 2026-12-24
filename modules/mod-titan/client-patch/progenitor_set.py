@@ -9,10 +9,12 @@ six colours, from the user's wow.export exports in models/progenitor/.
   them); the left shoulder takes a mirror of the right's wisp (the export has it on the right only). Every vertex
   hangs from the root bone (rigid: retail's mantle spikes are chains of bones its physics swings, which 3.3.5a
   lacks; on their bones the spikes broke apart at their joints while the character moved).
-- The wisps are retail's two textures, as its material has them: the flame (shoulder_wisp, a glow fading out to
-  every edge) held still on UV set 1, which frames it whole on each sheet, and the flow (shoulder_wisp_flow, a
-  tiling noise) rising through it on UV set 2. Scrolled itself, the flame slid off the sheets' upper ends and
-  wrapped: its bright middle ended in a hard line at their tops.
+- The wisps are retail's two textures, as its material has them: the flow (shoulder_wisp_flow, a tiling noise)
+  rising on UV set 1, under the flame (shoulder_wisp, a glow fading out to every edge) held still on UV set 2 as a
+  mask, as 3.3.5a's own two-texture batches do (Kil'jaeden's fires: the first layer scrolls, the second, still, a
+  border mask; the client moves no second layer: scrolled there, the flow stood still in game). The flame is
+  painted into UV set 2's space (wisp_mask) as it lay on UV set 1, which frames it whole on each sheet. Scrolled
+  itself, the flame slid off the sheets' upper ends and wrapped: its bright middle ended in a hard line there.
 - Textures: retail's alpha is a specular mask, not a cut-out; the client's alpha test (about 88%) punched holes
   through a third of the pieces and ate their edges. The opaque textures are made fully solid, the UV islands'
   colours bled over the empty texture about them (bleed).
@@ -47,7 +49,7 @@ COLLECTIONS_DIR = 'Item\\ObjectComponents\\Collections'
 HELM_MODEL, SHOULDER_MODEL = 'Helm_Leather_RaidRogueProgenitor_D_01', 'Shoulder_Leather_RaidRogueProgenitor_D_01'
 CAPE_DIR, CAPE_TEXTURE = 'Item\\ObjectComponents\\Cape', 'Cape_Leather_RaidRogueProgenitor_D_01'
 WISP_SCROLL, GLOW_SCROLL = [0.0, 0.6], [0.12, 0.0]       # texture widths a second (the flow rises, the band drifts)
-WISP_FLOW_FLOOR = 0.35                                  # the flow's darkest, of the flame's brightness (its mean: 2/3)
+WISP_FLOW_FLOOR = 0.25                                  # the flow's darkest, of the flame's brightness (its mean: 0.6)
 GLOW_STRENGTH = 0.9                                     # the hood's face sparks, over the face's glow
 FACE_STRENGTH = 0.6                                     # the face's glow (full: the sparks over it lost in it)
 FACE_STRIP = 0.1                                        # the face's UVs span less of the texture's width than this
@@ -169,10 +171,10 @@ def root_pivot(export):
 def convert_item(export_dir, name, folder, textures, out_dir, origin=None, extend=None, scale=None):
     """A static item model (a hood, a shoulder) from wow.export's glTF. textures: per mesh (in the export's order),
     (texture path, glow?, scroll or None), or (layers, glow?, None): a batch of two textures, layers [(texture path,
-    UV set 0 or 1, scroll or None)], UV set 0's first (the client multiplies them). origin: the export's point that
-    is the model's origin (M2 axes), else its root bone's pivot. extend(export): meshes added first. scale: the
-    attachment's own scale (its helper bone's), taken back out. Every vertex hangs from the root bone: nothing of
-    the item moves on its own. The model's files (name -> bytes)."""
+    UV set 0 or 1, scroll or None)], UV set 0's first (the client multiplies them, and scrolls only the first).
+    origin: the export's point that is the model's origin (M2 axes), else its root bone's pivot. extend(export):
+    meshes added first. scale: the attachment's own scale (its helper bone's), taken back out. Every vertex hangs
+    from the root bone: nothing of the item moves on its own. The model's files (name -> bytes)."""
     import creature_gltf_to_m2 as c2m
     export = c2m.Export(export_dir)
     if extend:
@@ -244,13 +246,46 @@ def dimmed(png, strength):
 
 
 def wisp_flow(png, floor=WISP_FLOW_FLOOR):
-    """The wisps' flow as a mask over their flame (the client multiplies the two): white, its noise in the alpha
+    """The wisps' flow, under their flame (the client multiplies the two): white, its noise in the alpha
     from floor up (retail's own a dim lilac, its alpha mostly faint: multiplied in, the flame all but went out)."""
     with Image.open(png) as image:
         rgba = np.array(image.convert('RGBA'))
     noise = np.minimum(rgba[..., 3] / 255.0 / np.percentile(rgba[..., 3] / 255.0, 95), 1.0)
     rgba[..., :3] = 255
     rgba[..., 3] = np.rint(255 * (floor + (1 - floor) * noise)).astype(np.uint8)
+    return Image.fromarray(rgba, 'RGBA')
+
+
+def wisp_mask(export_dir, png, size=256):
+    """The wisps' flame as their still mask on UV set 2: each texel of it the flame where the sheets (the export's
+    last mesh) have it on UV set 1 (the flame's own layout), clear off the sheets."""
+    import creature_gltf_to_m2 as c2m
+    export = c2m.Export(export_dir)
+    with Image.open(png) as image:
+        flame = np.array(image.convert('RGBA')).astype(np.float64)
+    out = np.zeros((size, size, 4))
+    covered = np.zeros((size, size), bool)
+    for tri in export.meshes[-1][1].reshape(-1, 3):
+        dst = export.uv1[tri] * size - 0.5                 # texel centres
+        src = export.uv0[tri]
+        lo = np.maximum(np.floor(dst.min(axis=0)).astype(int), 0)
+        hi = np.minimum(np.ceil(dst.max(axis=0)).astype(int), size - 1)
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1))
+        (x0, y0), (x1, y1), (x2, y2) = dst
+        area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+        if abs(area) < 1e-9:
+            continue
+        w1 = ((gx - x0) * (y2 - y0) - (x2 - x0) * (gy - y0)) / area
+        w2 = ((x1 - x0) * (gy - y0) - (gx - x0) * (y1 - y0)) / area
+        w0 = 1 - w1 - w2
+        inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+        uv = w0[..., None] * src[0] + w1[..., None] * src[1] + w2[..., None] * src[2]
+        px = np.clip(np.rint(uv * flame.shape[1::-1] - 0.5).astype(int), 0, np.array(flame.shape[1::-1]) - 1)
+        out[gy[inside], gx[inside]] = flame[px[..., 1][inside], px[..., 0][inside]]
+        covered[gy[inside], gx[inside]] = True
+    rgba = out.astype(np.uint8)
+    rgba = bleed(rgba, covered)                            # colour about the sheets, still clear
+    rgba[~covered, 3] = 0
     return Image.fromarray(rgba, 'RGBA')
 
 
@@ -306,11 +341,11 @@ def client_files(tmp):
                                             extend=without_shell, scale=scale).items():
                     out.append((f'{HEAD_DIR}\\{f}', data))
         mantle = f'{SHOULDER_DIR}\\{SHOULDER_MODEL}_{cap}.blp'
-        # The mantle (Geoset1) and its wisp (Shoulders2; the left's a mirror of the right's): the flame still on UV
-        # set 1 (the whole of it on each sheet, faded out to the sheet's edges), the flow rising through it on UV
-        # set 2. Geoset0 (retail's "gold" material) is a hidden shell, as the hood's: drawn, it stained the plates
-        # black.
-        textures = [(mantle, False, None), ([(wisp, 0, None), (flow, 1, WISP_SCROLL)], True, None)]
+        # The mantle (Geoset1) and its wisp (Shoulders2; the left's a mirror of the right's): the flow rising on UV
+        # set 1 (the scrolling layer first: the client scrolls no other), under the flame still on UV set 2 (the
+        # whole of it on each sheet, faded out to the sheet's edges). Geoset0 (retail's "gold" material) is a
+        # hidden shell, as the hood's: drawn, it stained the plates black.
+        textures = [(mantle, False, None), ([(flow, 0, WISP_SCROLL), (wisp, 1, None)], True, None)]
         for side, folder in (('L', 'left'), ('R', 'right')):
             name = f'{side}{SHOULDER_MODEL}_{cap}'
 
@@ -339,7 +374,7 @@ def client_files(tmp):
                 else:
                     out.append((f'{folder}\\{name}_U.blp', encode(component_source(colour, offset))))
     out.append((glow, encode(dimmed(SOURCE / 'textures' / 'hood_glow.png', GLOW_STRENGTH))))
-    out.append((wisp, encode(SOURCE / 'textures' / 'shoulder_wisp.png')))
+    out.append((wisp, encode(wisp_mask(SOURCE / 'shoulder' / 'right', SOURCE / 'textures' / 'shoulder_wisp.png'))))
     out.append((flow, encode(wisp_flow(SOURCE / 'textures' / 'shoulder_wisp_flow.png'))))
     return out
 
