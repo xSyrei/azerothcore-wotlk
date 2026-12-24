@@ -1296,6 +1296,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@WILD_IMP, 0, 4449, 0.8, 1, 0),
 (@LEGION_FELGUARD, 0, 14255, 1, 1, 0);
 
+-- (spell_titan_rune_penitent_penance, Penance's channel for the Penitent Flame's Penance options, retired with them:
+-- only DELETEd.)
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_magma_heart',
     'spell_titan_rune_infernal_legion', 'spell_titan_rune_penitent_flame', 'spell_titan_rune_penitent_penance');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -1317,13 +1319,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-14914, 'spell_titan_rune_penitent_flame'),
 (-585, 'spell_titan_rune_penitent_flame'),
 (-8092, 'spell_titan_rune_penitent_flame'),
-(-47666, 'spell_titan_rune_penitent_flame'),
-(-47758, 'spell_titan_rune_penitent_penance');
+(-47666, 'spell_titan_rune_penitent_flame');
 
--- Their damage over time: Burning Legion, Smoldering Penance.
+-- Their damage over time: Smoldering Penance (Burning Legion's, 94232, retired with it: only DELETEd).
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94232, 94260) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(94232, 'spell_titan_rune_dot'),
 (94260, 'spell_titan_rune_dot');
 
 -- Their strikes carry the Hero's power already (runes.cpp): none of their own.

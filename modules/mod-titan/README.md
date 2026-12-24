@@ -1272,11 +1272,16 @@ utility or a tradeoff) take one pick each, from three.
     Violent Implosion, Soul Harvest, Burning Legion (94232, 94233) and Seared Mark (96501) are retired. **Penitent
     Flame** (75; Priest,
     Holy damage; 94240 on): Holy Fire lights the Penitent Flame (94256, a stack a Fervor; `LightFlame`, its burn 94257
-    in `PenitentTick`), Smite adds Fervor, the next Holy Fire absolves it (`Absolve`, 94258); Lashing Penance on
-    Penance's harmful channel (`spell_titan_rune_penitent_penance`); `spell_titan_rune_penitent_flame`. Mind Blast and
-    Shadow Word: Pain no longer give Fervor; Penitent's Litany (a full Penance on the Penitent enemy 2 more) and
-    Consuming Flame (a crit burn adds one) are new. Their crits are read from the spell's
-    target info (`HitCrit`); their icons are Blizzard's until painted.
+    in `PenitentTick`), Smite adds Fervor, the next Holy Fire absolves it (`Absolve`, 94258);
+    `spell_titan_rune_penitent_flame`. Mind Blast and Shadow Word: Pain no longer give Fervor. Three choices a slot
+    since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack, Spreading Penance 50%,
+    Smoldering Penance 55%, Hallowed Embers (new, Searing Brand's marker: 6 sec of embers where the absolved enemy
+    stood, 8% of Holy spell power a second to every enemy within 8 yards; its ground 97100, `EmbersTick`, its strikes
+    the Absolution's); one enemy, Sacred Fire 18%, Wrath of the Light 45%, Martyr's Mark 12%; the rhythm, Deep
+    Penitence 7, Lingering Zeal (3 kept, and a Smite on a full Flame absolves it at 25%), Kindled Censer. Zealous
+    Fire, Penitent's Litany, Consuming Flame, Sacred Kindling, Lashing Penance (Penance's channel script
+    `spell_titan_rune_penitent_penance` gone with it) and Surging Flame (94262) are retired. Their crits are read from
+    the spell's target info (`HitCrit`); their icons are Blizzard's until painted.
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
     blocks 93400, 93425 and 93450, their own icons (icons/spells/Ability_Rune_ScarletBenediction, _Evergrove,

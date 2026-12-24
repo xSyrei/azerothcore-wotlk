@@ -4226,11 +4226,15 @@ SECOND_BATCH_MODIFIERS = [
                           ('Violent Implosion', 'Wide Implosion', 'Soul Harvest', 'Rising Legion',
                            "Felguard's Arrival"),
                           ('Demonic Pact', 'Burning Legion', 'Seared Mark', 'Frenzied Imps', 'Fel Frenzy')]),
+    # The Penitent Flame, three a slot since 2026-12-24 (its Catalog Layout): Hallowed Embers new in Searing Brand's
+    # marker; Zealous Fire, Penitent's Litany, Consuming Flame, Sacred Kindling, Lashing Penance and Surging Flame
+    # retired (markers never worn).
     (94241, PENITENT_ICON, [('Zealous Fire', 'Deep Penitence', "Penitent's Litany", 'Consuming Flame',
                              'Sacred Kindling'),
                             ('Wrath of the Light', 'Spreading Penance', 'Lingering Zeal', 'Kindled Censer',
                              'Lashing Penance'),
-                            ('Searing Brand', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame', "Martyr's Mark")]),
+                            ('Hallowed Embers', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame',
+                             "Martyr's Mark")]),
 ]
 SECOND_BATCH = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                      hidden=True)
@@ -4304,10 +4308,15 @@ SECOND_BATCH += [
     look(94259, 'Absolution', 'Spell_Holy_Absolution', 3643),
     dot(94260, 'Smoldering Penance', 'Spell_Holy_PurifyingPower', HOLY, DURATION_6S, 'Holy damage every second.'),
     strike(94261, 'Smoldering Penance', 'Spell_Holy_PurifyingPower', HOLY),
+    # 94262 (Surging Flame): retired with its option, kept defined, never cast.
     family_mod(94262, 'Surging Flame', 'Spell_Holy_SurgeOfLight', 'Your next Smite is instant.', DURATION_10S,
                PRIEST_FAMILY, SMITE_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
-    harmful(94263, "Martyr's Mark", 'Spell_Holy_SealOfWrath', "Takes 10% more of the priest's Holy damage.",
+    harmful(94263, "Martyr's Mark", 'Spell_Holy_SealOfWrath', "Takes 12% more of the priest's Holy damage.",
             DURATION_10S, aura(AURA_DUMMY, 1, 0), HOLY),
+    # Hallowed Embers' ground (new with the three choices a slot, the hybrid batch's 97100-97149; Consecration's
+    # look): its strikes are the Absolution's (94258).
+    {key: value for key, value in ground(97100, 'Hallowed Embers', 'Spell_Holy_SearingLight', None,
+                                         DURATION_6S).items() if key != 'visual'},
 ]
 for _spell in SECOND_BATCH:
     _id = _spell['id']

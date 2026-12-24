@@ -1021,8 +1021,9 @@ namespace
         SPELL_ABSOLUTION_LOOK           = 94259,    // Holy Nova's ring, cast by the enemy
         SPELL_SMOLDERING_PENANCE        = 94260,    // its tick 94261
         SPELL_SMOLDERING_PENANCE_TICK   = 94261,
-        SPELL_SURGING_FLAME             = 94262,    // the next Smite instant
-        SPELL_MARTYRS_MARK              = 94263,    // the enemy takes 10% more of the Hero's Holy damage
+        // 94262 (Surging Flame): retired with its option (three choices a slot)
+        SPELL_MARTYRS_MARK              = 94263,    // the enemy takes 12% more of the Hero's Holy damage
+        SPELL_HALLOWED_EMBERS           = 97100,    // Hallowed Embers' ground (its look); its strikes the Absolution's
         // The abilities they answer (first ranks).
         SPELL_SMITE                     = 585,
         SPELL_HOLY_FIRE                 = 14914,
@@ -3029,12 +3030,21 @@ namespace
     constexpr uint32 FELGUARD_SWING_MS = 2000, FRENZIED_BOLT_MS = 900;
     constexpr std::size_t FELGUARD_CLEAVE = UNCAPPED;
 
-    // The Penitent Flame's modifiers: slot (0 Fervor, 1 Absolution, 2 Radiance) x 5 + choice.
+    // The Penitent Flame's modifiers: slot (0 Fervor, 1 Absolution, 2 Radiance) x 5 + choice (each its marker; laid
+    // out in three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 the
+    // absolution's rhythm). Hallowed Embers, new then, wears Searing Brand's marker.
     enum PenitentModifier : uint8
     {
-        MOD_PENITENT_ZEALOUS, MOD_PENITENT_DEEP, MOD_PENITENT_LITANY, MOD_PENITENT_CONSUMING, MOD_PENITENT_KINDLING,
-        MOD_PENITENT_WRATH, MOD_PENITENT_SPREADING, MOD_PENITENT_LINGERING, MOD_PENITENT_CENSER, MOD_PENITENT_LASHING,
-        MOD_PENITENT_SEARING, MOD_PENITENT_SMOLDERING, MOD_PENITENT_SACRED, MOD_PENITENT_SURGING, MOD_PENITENT_MARTYR,
+        MOD_PENITENT_RETIRED_0,                     // retired: Zealous Fire
+        MOD_PENITENT_DEEP,
+        MOD_PENITENT_RETIRED_2,                     // retired: Penitent's Litany
+        MOD_PENITENT_RETIRED_3,                     // retired: Consuming Flame
+        MOD_PENITENT_RETIRED_4,                     // retired: Sacred Kindling
+        MOD_PENITENT_WRATH, MOD_PENITENT_SPREADING, MOD_PENITENT_LINGERING, MOD_PENITENT_CENSER,
+        MOD_PENITENT_RETIRED_9,                     // retired: Lashing Penance
+        MOD_PENITENT_EMBERS, MOD_PENITENT_SMOLDERING, MOD_PENITENT_SACRED,
+        MOD_PENITENT_RETIRED_13,                    // retired: Surging Flame
+        MOD_PENITENT_MARTYR,
     };
 
     // The Penitent Flame's tuning (75_PenitentFlame.md). Holy Fire lights the Penitent Flame on its enemy for 12 sec
@@ -3048,19 +3058,19 @@ namespace
     constexpr int32 PENITENT_MS = 12000;
     constexpr uint32 PENITENT_BURN_MS = 1000;
     constexpr std::size_t ABSOLVE_OTHERS = UNCAPPED;
-    // Its options: Zealous Fire (a critical Smite 2), Deep Penitence (8), Penitent's Litany (a Penance channel there
-    // run to its end 2), Consuming Flame (a critical burn 1), Sacred Kindling (Holy Fire's burn there, one every 2
-    // sec); Wrath
-    // of the Light (35% more to it), Spreading Penance (the others 60%), Lingering Zeal (2 kept), Kindled Censer (Holy
-    // Fire 4 sec sooner: its marker's own), Lashing Penance (Penance's end there absolves it at 50%, the Fervor kept);
-    // Searing Brand (50% hotter), Smoldering Penance (35% of the absolution again over 6 sec on each struck), Sacred
-    // Fire (Smite and Holy Fire 20% more there), Surging Flame (a critical Smite there: the next instant), Martyr's
-    // Mark (an absolution's enemy takes 10% more of their Holy damage for 10 sec).
-    constexpr uint8 ZEALOUS_FERVOR = 2, DEEP_FERVOR_MOST = 8, LITANY_FERVOR = 2, LINGERING_FERVOR = 2;
-    constexpr float WRATH_OF_THE_LIGHT = 1.35f, SPREADING_PENANCE = 0.6f, LASHING_PENANCE = 0.5f;
-    constexpr float SEARING_BRAND = 1.5f, SMOLDERING_PENANCE_SHARE = 0.35f, SACRED_FIRE = 1.2f, MARTYRS_MORE = 1.1f;
+    // Its options (three a slot). The pack: Spreading Penance (the others 50%), Smoldering Penance (55% of the
+    // absolution again over 6 sec on each struck), Hallowed Embers (6 sec of embers where its enemy stood: 8% of Holy
+    // spell power a second to every enemy within 8 yards). One enemy: Sacred Fire (Smite and Holy Fire 18% more
+    // there), Wrath of the Light (45% more to it), Martyr's Mark (an absolution's enemy takes 12% more of their Holy
+    // damage for 10 sec). The absolution's rhythm: Deep Penitence (7), Lingering Zeal (3 kept, and a Smite on a full
+    // Flame absolves it at 25%), Kindled Censer (Holy Fire 4 sec sooner: its marker's own).
+    constexpr uint8 DEEP_FERVOR_MOST = 7, LINGERING_FERVOR = 3;
+    constexpr float WRATH_OF_THE_LIGHT = 1.45f, SPREADING_PENANCE = 0.5f, LINGERING_ZEAL = 0.25f;
+    constexpr float SMOLDERING_PENANCE_SHARE = 0.55f, SACRED_FIRE = 1.18f, MARTYRS_MORE = 1.12f;
+    constexpr float HALLOWED_EMBERS_POWER = 0.08f, HALLOWED_EMBERS_RADIUS = 8.0f;
     constexpr int32 SMOLDERING_PENANCE_MS = 6000, MARTYRS_MARK_MS = 10000;
-    constexpr uint32 SACRED_KINDLING_MS = 2000;
+    constexpr uint32 HALLOWED_EMBERS_MS = 6000, HALLOWED_EMBERS_TICK_MS = 1000;
+    constexpr std::size_t HALLOWED_EMBERS_TARGETS = UNCAPPED;
 
     // The Exorcist's modifiers: slot (0 Hallowing, 1 Detonation, 2 Aftermath) x 5 + choice (each its marker; laid
     // out in three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 how the
@@ -4732,9 +4742,12 @@ namespace
                    MOD_LEGION_PACT, MOD_LEGION_RISING, MOD_LEGION_FRENZIED,
                    MOD_LEGION_BROOD_CALL, MOD_LEGION_REACH, MOD_LEGION_FEL_FRENZY }),
             // Ranged DPS: Holy Fire lights the Penitent Flame, Smite fans it, the next Holy Fire absolves it.
-            { RUNE_PENITENT_FLAME, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_HOLY_FIRE }, { SPELL_SMITE } }, SPELL_RUNE_PENITENT_FLAME, SPELL_PENITENT_MODIFIER_FIRST,
-              MAX_CHOICES },
+            Laid({ RUNE_PENITENT_FLAME, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_HOLY_FIRE }, { SPELL_SMITE } }, SPELL_RUNE_PENITENT_FLAME, SPELL_PENITENT_MODIFIER_FIRST,
+                   MAX_CHOICES },
+                 { MOD_PENITENT_SPREADING, MOD_PENITENT_SMOLDERING, MOD_PENITENT_EMBERS,
+                   MOD_PENITENT_SACRED, MOD_PENITENT_WRATH, MOD_PENITENT_MARTYR,
+                   MOD_PENITENT_DEEP, MOD_PENITENT_LINGERING, MOD_PENITENT_CENSER }),
             // Ranged DPS: Corruption and Unstable Affliction harvest Soul Fragments, Drain Soul reaps them.
             { RUNE_SOUL_HARVEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_DRAIN_SOUL }, { SPELL_CORRUPTION, SPELL_UNSTABLE_AFFLICTION } }, SPELL_RUNE_SOUL_HARVEST,
@@ -4983,12 +4996,6 @@ namespace
             {
                 case MOD_MAGMA_CHAIN_REACTION: case MOD_MAGMA_CONDUCTIVE: return { { SPELL_CHAIN_LIGHTNING } };
                 case MOD_MAGMA_FULGURITE: return { { SPELL_LIGHTNING_BOLT } };
-                default: return {};
-            }
-        if (rune == RUNE_PENITENT_FLAME)
-            switch (modifier)
-            {
-                case MOD_PENITENT_LITANY: case MOD_PENITENT_LASHING: return { { SPELL_PENANCE } };
                 default: return {};
             }
         if (rune == RUNE_SOUL_HARVEST)
@@ -5508,10 +5515,12 @@ namespace
         };
         std::vector<LegionDemon> LegionImps, LegionGuards;
         uint32 LegionCalled = 0, LegionBolts = 0, EmpoweredUntil = 0, FelFrenzyAt = 0;
-        // The Penitent Flame: its enemy, its Fervor, the burn's timer, Sacred Kindling's last (game ms).
+        // The Penitent Flame: its enemy, its Fervor, the burn's timer; Hallowed Embers' ground (its middle, map, end:
+        // game ms, its second's timer).
         ObjectGuid PenitentHost;
         uint8 Fervor = 0;
-        uint32 PenitentTimer = 0, KindlingAt = 0;
+        uint32 PenitentTimer = 0, EmbersUntil = 0, EmbersTimer = 0, EmbersMap = 0;
+        Position EmbersAt;
         // The Soul Harvest: the Fragments reaped (Wailing Souls' and Soul Trance's count); those held are the stacks
         // of the Hero's Soul Fragments. Twin Afflictions' last harvest on each enemy (game ms).
         uint32 SoulsReaped = 0;
@@ -14827,7 +14836,7 @@ namespace
         ShowFlame(player, host, true);
     }
 
-    // Fervor on the Penitent enemy (5 at most, Deep Penitence 8); a Smite renews the Flame.
+    // Fervor on the Penitent enemy (5 at most, Deep Penitence 7); a Smite renews the Flame.
     void AddFervor(Player* player, Unit* host, uint8 count, bool renew)
     {
         if (!count || PenitentOf(player) != host)
@@ -14839,9 +14848,10 @@ namespace
         Trace(player, Acore::StringFormat("Fervor {}", state.Fervor));
     }
 
-    // The absolution (Holy Fire's share 1, Lashing Penance's half): 50% of Holy spell power and 40% a Fervor to the
-    // Penitent enemy (Wrath of the Light 35% more), 25% of that to the others within 8 yards (Spreading Penance
-    // 60%); Smoldering Penance's burn on each struck, Martyr's Mark; the Fervor spent unless kept (Lingering Zeal 2).
+    // The absolution (Holy Fire's share 1, Lingering Zeal's Smite 25%): 50% of Holy spell power and 40% a Fervor to
+    // the Penitent enemy (Wrath of the Light 45% more), 25% of that to the others within 8 yards (Spreading Penance
+    // 50%); Smoldering Penance's burn on each struck, Hallowed Embers' ground, Martyr's Mark; the Fervor spent unless
+    // kept (Lingering Zeal 3).
     void Absolve(Player* player, Unit* host, float share, bool keep)
     {
         State& state = StateOf(player);
@@ -14865,6 +14875,14 @@ namespace
                     AddDot(player, enemy, SPELL_SMOLDERING_PENANCE, splash * SMOLDERING_PENANCE_SHARE,
                         SMOLDERING_PENANCE_MS);
             }
+        if (HasPenitentMarker(player, MOD_PENITENT_EMBERS))
+        {
+            state.EmbersAt = host->GetPosition();
+            state.EmbersMap = player->GetMapId();
+            state.EmbersUntil = Now() + HALLOWED_EMBERS_MS;
+            state.EmbersTimer = 0;
+            PlaceDecals(player, SPELL_HALLOWED_EMBERS, { state.EmbersAt });
+        }
         if (HasPenitentMarker(player, MOD_PENITENT_MARTYR) && host->IsAlive())
             Lasting(player, host, SPELL_MARTYRS_MARK, MARTYRS_MARK_MS);
         if (!keep)
@@ -14872,27 +14890,32 @@ namespace
         Trace(player, Acore::StringFormat("Absolution: {} Fervor, {:.0f}", fervor, main));
     }
 
-    bool HitCrit(Spell* spell, Unit* target);
-
-    // A rune's hit on the target, as Strike: whether it struck critically.
-    bool StrikeCrit(Player* player, Unit* target, uint32 spellId, float amount)
+    // Hallowed Embers' ground: every second for 6 sec, 8% of Holy spell power to every enemy within 8 yards of it.
+    void EmbersTick(Player* player, uint32 diff)
     {
-        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
-        if (!info || !target->IsAlive())
-            return false;
-        Spell* spell = new Spell(player, info, TRIGGERED_FULL_MASK);
-        spell->SetSpellValue(SPELLVALUE_BASE_POINT0, std::max<int32>(1, int32(amount)));
-        SpellCastTargets targets;
-        targets.SetUnitTarget(target);
-        // Cast at once (triggered, instant); the spell is freed by its event later, its targets read still.
-        return spell->prepare(&targets) == SPELL_CAST_OK && HitCrit(spell, target);
+        State& state = StateOf(player);
+        if (!state.EmbersUntil)
+            return;
+        if (Now() >= state.EmbersUntil || player->GetMapId() != state.EmbersMap)
+        {
+            state.EmbersUntil = 0;
+            player->RemoveDynObject(SPELL_HALLOWED_EMBERS);
+            return;
+        }
+        if ((state.EmbersTimer += diff) < HALLOWED_EMBERS_TICK_MS)
+            return;
+        state.EmbersTimer -= HALLOWED_EMBERS_TICK_MS;
+        float strike = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_SMITE) * HALLOWED_EMBERS_POWER;
+        for (Unit* enemy : EnemiesIn(player, Circle(state.EmbersAt, HALLOWED_EMBERS_RADIUS), HALLOWED_EMBERS_TARGETS))
+            Strike(player, enemy, SPELL_ABSOLUTION, strike);
     }
 
-    // The Flame's burn every second: 4% of Holy spell power and 4% a Fervor (Searing Brand 50% hotter; Consuming
-    // Flame: a critical burn a Fervor); the Flame gone with its debuff.
+    // The Flame's burn every second: 4% of Holy spell power and 4% a Fervor; Hallowed Embers' seconds; the Flame gone
+    // with its debuff.
     void PenitentTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
+        EmbersTick(player, diff);
         Unit* host = PenitentOf(player);
         if (!host || !player->HasAura(SPELL_RUNE_PENITENT_FLAME))
         {
@@ -14904,16 +14927,13 @@ namespace
         state.PenitentTimer -= PENITENT_BURN_MS;
         float burn = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_SMITE)
             * (PENITENT_BURN + PENITENT_BURN_PER * float(state.Fervor));
-        if (HasPenitentMarker(player, MOD_PENITENT_SEARING))
-            burn *= SEARING_BRAND;
-        if (StrikeCrit(player, host, SPELL_PENITENT_BURN, burn) && HasPenitentMarker(player, MOD_PENITENT_CONSUMING))
-            AddFervor(player, host, 1, false);
+        Strike(player, host, SPELL_PENITENT_BURN, burn);
     }
 
-    // A spell of the Hero's landing with the Penitent Flame (its first rank; crit: a critical hit): Holy Fire absolves
-    // the Penitent enemy and lights the Flame (moves it); on the Penitent enemy Smite a Fervor (Zealous Fire's crit 2;
-    // Surging Flame's crit the next Smite instant), a Penance bolt 1.
-    void PenitentHit(Player* player, Unit* target, uint32 firstRank, bool crit)
+    // A spell of the Hero's landing with the Penitent Flame (its first rank): Holy Fire absolves the Penitent enemy and
+    // lights the Flame (moves it); on the Penitent enemy Smite a Fervor (on a full Flame with Lingering Zeal, an
+    // absolution at 25%), a Penance bolt 1.
+    void PenitentHit(Player* player, Unit* target, uint32 firstRank)
     {
         if (firstRank == SPELL_HOLY_FIRE)
         {
@@ -14936,10 +14956,14 @@ namespace
         switch (firstRank)
         {
             case SPELL_SMITE:
-                AddFervor(player, target, crit && HasPenitentMarker(player, MOD_PENITENT_ZEALOUS) ? ZEALOUS_FERVOR : 1,
-                    true);
-                if (crit && HasPenitentMarker(player, MOD_PENITENT_SURGING))
-                    Renew(player, SPELL_SURGING_FLAME);
+                if (HasPenitentMarker(player, MOD_PENITENT_LINGERING) && StateOf(player).Fervor
+                    >= (HasPenitentMarker(player, MOD_PENITENT_DEEP) ? DEEP_FERVOR_MOST : FERVOR_MOST))
+                {
+                    Absolve(player, target, LINGERING_ZEAL, false);
+                    ShowFlame(player, target, true);
+                }
+                else
+                    AddFervor(player, target, 1, true);
                 break;
             case SPELL_PENANCE_BOLT:
                 AddFervor(player, target, 1, false);
@@ -14949,25 +14973,15 @@ namespace
         }
     }
 
-    // Penance's channel on the Penitent enemy run to its end: Penitent's Litany 2 Fervor, then Lashing Penance
-    // absolves it at half, its Fervor kept.
-    void PenanceEnded(Player* player, Unit* target)
-    {
-        if (!player->HasAura(SPELL_RUNE_PENITENT_FLAME) || PenitentOf(player) != target)
-            return;
-        if (HasPenitentMarker(player, MOD_PENITENT_LITANY))
-            AddFervor(player, target, LITANY_FERVOR, false);
-        if (HasPenitentMarker(player, MOD_PENITENT_LASHING))
-            Absolve(player, target, LASHING_PENANCE, true);
-    }
-
     // The second batch's runes (73-75): their state cleared with the rework's.
     void ClearHeartLegionFlame(Player* player)
     {
         CloseLavaPool(player);
         DismissLegion(player);
         QuenchFlame(player);
-        for (uint32 spell : { SPELL_MAGMA, SPELL_SURGING_MAGMA, SPELL_SURGING_FLAME })
+        StateOf(player).EmbersUntil = 0;
+        player->RemoveDynObject(SPELL_HALLOWED_EMBERS);
+        for (uint32 spell : { SPELL_MAGMA, SPELL_SURGING_MAGMA })
             player->RemoveAurasDueToSpell(spell);
     }
 
@@ -15681,20 +15695,10 @@ namespace
                 && InLavaPool(player, target))
                 damage = uint32(float(damage) * OBSIDIAN_MORE);
         }
-        // The Penitent Flame: Sacred Kindling's Fervor from Holy Fire's burn (once every 2 sec), Sacred Fire's 20% more
-        // Holy Fire there; Martyr's Mark's 10% more Holy.
-        if (player->HasAura(SPELL_RUNE_PENITENT_FLAME) && PenitentOf(player) == target)
-        {
-            State& state = StateOf(player);
-            if (first == SPELL_HOLY_FIRE && HasPenitentMarker(player, MOD_PENITENT_KINDLING)
-                && Ready(state.KindlingAt, SACRED_KINDLING_MS))
-            {
-                state.KindlingAt = Now();
-                AddFervor(player, target, 1, false);
-            }
-            if (first == SPELL_HOLY_FIRE && HasPenitentMarker(player, MOD_PENITENT_SACRED))
-                damage = uint32(float(damage) * SACRED_FIRE);
-        }
+        // The Penitent Flame: Sacred Fire's 18% more Holy Fire there; Martyr's Mark's 12% more Holy.
+        if (first == SPELL_HOLY_FIRE && player->HasAura(SPELL_RUNE_PENITENT_FLAME) && PenitentOf(player) == target
+            && HasPenitentMarker(player, MOD_PENITENT_SACRED))
+            damage = uint32(float(damage) * SACRED_FIRE);
         if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY)
             && target->HasAura(SPELL_MARTYRS_MARK, player->GetGUID()))
             damage = uint32(float(damage) * MARTYRS_MORE);
@@ -15742,8 +15746,8 @@ namespace
         if (!spellInfo)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        // The second batch: Obsidian Pool's 10% more Fire in the Lava Pool; Sacred Fire's Smite and Holy Fire 20%
-        // more on the Penitent enemy, Martyr's Mark's 10% more Holy.
+        // The second batch: Obsidian Pool's 10% more Fire in the Lava Pool; Sacred Fire's Smite and Holy Fire 18%
+        // more on the Penitent enemy, Martyr's Mark's 12% more Holy.
         if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && player->HasAura(SPELL_RUNE_MAGMA_HEART)
             && HasMagmaMarker(player, MOD_MAGMA_OBSIDIAN) && InLavaPool(player, target))
             damage *= OBSIDIAN_MORE;
@@ -29917,32 +29921,12 @@ class spell_titan_rune_penitent_flame : public SpellScript
         Unit* target = GetHitUnit();
         if (!player || !target || !player->HasAura(SPELL_RUNE_PENITENT_FLAME) || !Hostile(player, target))
             return;
-        PenitentHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id, HitCrit(GetSpell(), target));
+        PenitentHit(player, target, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
     void Register() override
     {
         AfterHit += SpellHitFn(spell_titan_rune_penitent_flame::Hit);
-    }
-};
-
-// Penance's harmful channel on an enemy (every rank) run to its end: Penitent's Litany's Fervor, Lashing Penance's
-// absolution (PenanceEnded).
-class spell_titan_rune_penitent_penance : public AuraScript
-{
-    PrepareAuraScript(spell_titan_rune_penitent_penance);
-
-    void Ended(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
-    {
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        if (player && GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
-            PenanceEnded(player, GetTarget());
-    }
-
-    void Register() override
-    {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_penitent_penance::Ended, EFFECT_1,
-            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -32010,7 +31994,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_magma_heart);
     RegisterSpellScript(spell_titan_rune_infernal_legion);
     RegisterSpellScript(spell_titan_rune_penitent_flame);
-    RegisterSpellScript(spell_titan_rune_penitent_penance);
     RegisterSpellScript(spell_titan_rune_thousand_whispers);
     RegisterSpellScript(spell_titan_rune_void_knight);
     RegisterSpellScript(spell_titan_rune_void_knight_spell);
