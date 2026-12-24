@@ -356,7 +356,7 @@ namespace
         SPELL_OVERDRAW                  = 91203,    // Overdraw: Arcane Blast free (health instead)
         SPELL_MIND_COLLAPSE             = 91204,    // Collapse: Mind Unbound's end
         SPELL_MIND_UNBOUND              = 91205,    // Mind Unbound's own: Arcane spells free, Arcane Blast instant
-        SPELL_DEEP_FOCUS                = 91206,    // Deep Focus: Arcane Blast 20% faster
+        SPELL_DEEP_FOCUS                = 91206,    // Deep Focus's, retired with it (2026-12-24): only taken off
         SPELL_MIND_UNBOUND_CAST         = 91207,    // Mind Unbound (in Evocation's place)
         SPELL_SPLITTING_MISSILE         = 91208,
         SPELL_ARCANE_RIPPLE             = 91209,    // Arcane Ripple's strike (Echoing Barrage's, retired)
@@ -3944,13 +3944,21 @@ namespace
     constexpr int32 SPIRIT_BOND_MS = 6000, SPIRIT_BOND_DAMAGE = 10;
     constexpr uint8 SPIRIT_BOND_STACKS = 3;
 
-    // Arcane Mind's modifiers (its third rework's): slot (0 Pressure, 1 Steering, 2 Unbound) x 5 + choice.
+    // Arcane Mind's modifiers (its third rework's): the Extended Options' index (slot x 5 + choice, its marker); its
+    // Layout lays them out three a slot (the pack, one enemy, the build's play).
     enum MindModifier : uint8
     {
-        MOD_STEEP_DESCENT, MOD_BRINK, MOD_OVERDRAW, MOD_LAST_RESERVE, MOD_DEEP_FOCUS,
-        MOD_SPLITTING_MISSILES, MOD_MIND_ARCANE_RIPPLE, MOD_MIND_DOWNWARD_SPIRAL, MOD_MIND_HEAVY_BLAST,
-        MOD_RESTFUL_MISSILES,
-        MOD_LONG_UNBOUND, MOD_PERFECT_ECHO, MOD_UNBIDDEN_MIND, MOD_COLLAPSE, MOD_MIND_RUSH,
+        MOD_STEEP_DESCENT,              // retired
+        MOD_BRINK,                      // retired
+        MOD_OVERDRAW, MOD_LAST_RESERVE,
+        MOD_DEEP_FOCUS,                 // retired
+        MOD_SPLITTING_MISSILES, MOD_MIND_ARCANE_RIPPLE,
+        MOD_MIND_DOWNWARD_SPIRAL,       // retired
+        MOD_MIND_HEAVY_BLAST,
+        MOD_RESTFUL_MISSILES,           // retired
+        MOD_LONG_UNBOUND, MOD_PERFECT_ECHO,
+        MOD_UNBIDDEN_MIND,              // retired
+        MOD_COLLAPSE, MOD_MIND_RUSH,
     };
 
     // Arcane Mind's tuning (its third rework; its own-kit rework): Pressure, the Hero's Arcane damage up to 60% more
@@ -3963,25 +3971,22 @@ namespace
     constexpr float BLAST_BURN_PCT = 4.0f, BLAST_BURN_STEP_PCT = 1.5f;
     constexpr float MISSILE_MANA_PCT = 3.0f, MISSILE_BOTTOM_MORE = 1.3f;
     constexpr int32 UNBOUND_MS = 10000;
-    constexpr uint32 MIND_UNBOUND_COOLDOWN_MS = 60000;
-    // Its options: Steep Descent (all of it at 40%), Brink (10% or less: 20% more on top), Overdraw (10% or less:
-    // Arcane Blast free, 4% of health instead), Last Reserve (falling to 20%: a free 5-missile Arcane Missiles
-    // volley, 20 sec apart), Deep Focus (below 50%: Arcane Blast 20% faster); Splitting Missiles (an enemy within 8
-    // yards for 40%), Arcane Ripple (at 3 stacks or more: Arcane Blast every other enemy within 8 yards for 35%),
-    // Downward Spiral (above the bottom: Arcane Missiles 15% more, 2% of maximum mana burnt a missile), Heavy Blast
-    // (Arcane Blast 2% more burnt a stack, 3.5% in all, and 8% more damage a stack), Restful Missiles (4% a
-    // missile); Long Unbound (15 sec), Perfect Echo (150%), Unbidden Mind (10% or less, off cooldown: it unleashes
-    // itself), Collapse (as it ends, 150% of spell power on the target and within 10 yards), Mind Rush (an Arcane
-    // Missiles channel finished at the bottom: 5 sec off its cooldown).
-    constexpr float STEEP_FULL_AT = 0.4f, BRINK_AT = 0.1f, BRINK_MORE = 0.2f, OVERDRAW_AT = 0.1f;
-    constexpr float OVERDRAW_HEALTH_PCT = 4.0f, LAST_RESERVE_AT = 0.2f, DEEP_FOCUS_AT = 0.5f, UNBIDDEN_AT = 0.1f;
-    constexpr float SPLITTING_SHARE = 0.4f, SPLITTING_RADIUS = 8.0f, ARCANE_RIPPLE_SHARE = 0.35f;
-    constexpr float ARCANE_RIPPLE_RADIUS = 8.0f, SPIRAL_MORE = 1.15f, SPIRAL_BURN_PCT = 2.0f;
-    constexpr float HEAVY_BLAST_STEP_PCT = 2.0f, HEAVY_BLAST_MORE = 0.08f;
-    constexpr float RESTFUL_MANA_PCT = 4.0f, MIND_COLLAPSE_POWER = 1.5f, MIND_COLLAPSE_RADIUS = 10.0f;
-    constexpr float PERFECT_ECHO_SHARE = 1.5f, OVERDRAW_HEALTH_FLOOR = 35.0f;
+    // Its options, three a slot (2026-12-24). The pack: Arcane Ripple (at 3 stacks or more: Arcane Blast every other
+    // enemy within 8 yards for 30%), Collapse (Mind Unbound's splash 100%; as it ends, 150% of spell power on the
+    // target and within 10 yards), Splitting Missiles (every other enemy within 8 yards for 85%). One enemy: Heavy
+    // Blast (Arcane Blast 2% more burnt a stack, 3.5% in all, and 6% more damage a stack), Perfect Echo (150%), Last
+    // Reserve (falling to 20%: a free 10-missile Arcane Missiles volley, 12 sec apart). The play: Overdraw (10% or
+    // less: Arcane Blast free, 8% of health instead, above 40%), Mind Rush (an Arcane Missiles channel begun at the
+    // bottom and run to its end: 4 sec off Mind Unbound's cooldown), Long Unbound (15 sec, its cooldown 80 sec).
+    constexpr float OVERDRAW_AT = 0.1f, OVERDRAW_HEALTH_PCT = 8.0f, LAST_RESERVE_AT = 0.2f;
+    constexpr float SPLITTING_SHARE = 0.85f, SPLITTING_RADIUS = 8.0f, ARCANE_RIPPLE_SHARE = 0.3f;
+    constexpr float ARCANE_RIPPLE_RADIUS = 8.0f, COLLAPSE_SPLASH_SHARE = 1.0f;
+    constexpr float HEAVY_BLAST_STEP_PCT = 2.0f, HEAVY_BLAST_MORE = 0.06f;
+    constexpr float MIND_COLLAPSE_POWER = 1.5f, MIND_COLLAPSE_RADIUS = 10.0f;
+    constexpr float PERFECT_ECHO_SHARE = 1.5f, OVERDRAW_HEALTH_FLOOR = 40.0f;
     constexpr int32 LONG_UNBOUND_MS = 15000;
-    constexpr uint32 LAST_RESERVE_EVERY_MS = 20000, MIND_RUSH_MS = 5000, LAST_RESERVE_MISSILES = 5;
+    constexpr uint32 LONG_UNBOUND_COOLDOWN_MS = 80000;
+    constexpr uint32 LAST_RESERVE_EVERY_MS = 12000, MIND_RUSH_MS = 4000, LAST_RESERVE_MISSILES = 10;
     constexpr uint32 LAST_RESERVE_SPACING_MS = 200;
     constexpr uint8 ARCANE_RIPPLE_STACKS = 3;
     // Its single target: Arcane Blast and Arcane Missiles' missiles 20% more. In Mind Unbound an Arcane Blast also
@@ -4579,9 +4584,12 @@ namespace
               { { SPELL_KILL_COMMAND, SPELL_BESTIAL_WRATH, SPELL_MULTI_SHOT } }, SPELL_RUNE_WILD_HUNT,
               SPELL_HUNT_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Arcane Blast burns the mana for Pressure, Arcane Missiles brings it back.
-            { RUNE_ARCANE_MIND, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_ARCANE_BLAST }, { SPELL_ARCANE_MISSILES } }, SPELL_RUNE_ARCANE_MIND,
-              SPELL_MIND_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_ARCANE_MIND, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_ARCANE_BLAST }, { SPELL_ARCANE_MISSILES } }, SPELL_RUNE_ARCANE_MIND,
+                   SPELL_MIND_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_MIND_ARCANE_RIPPLE, MOD_COLLAPSE, MOD_SPLITTING_MISSILES,
+                   MOD_MIND_HEAVY_BLAST, MOD_PERFECT_ECHO, MOD_LAST_RESERVE,
+                   MOD_OVERDRAW, MOD_MIND_RUSH, MOD_LONG_UNBOUND }),
             // Ranged DPS: Frostbolt's Icicles.
             { RUNE_SPLINTERED_CROWN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FROSTBOLT } }, SPELL_RUNE_SPLINTERED_CROWN, SPELL_CROWN_MODIFIER_FIRST, MAX_CHOICES },
@@ -5673,6 +5681,7 @@ namespace
 
         // Arcane Mind.
         uint32 UnboundUntil = 0;                    // Mind Unbound's end (game ms; 0 none): Collapse
+        bool MissilesFromBottom = false;            // Mind Rush: the Arcane Missiles channel begun at the bottom
         uint32 LastReserveAt = 0;                   // Last Reserve's last (game ms)
         bool MindLow = false;                       // the mana at 20% or less (Last Reserve: falling to it)
 
@@ -15787,18 +15796,14 @@ namespace
             player->EnergizeBySpell(player, spellId, amount, POWER_MANA);
     }
 
-    // Pressure: the Hero's Arcane damage up to 60% more as their mana falls (none at full, all of it at 20% or less;
-    // Steep Descent at 40%); Brink, at 10% or less, 20% more on top; Mind Unbound holds it at 60%.
+    // Pressure: the Hero's Arcane damage up to 60% more as their mana falls (none at full, all of it at 20% or
+    // less); Mind Unbound holds it at 60%.
     float Pressure(Player* player)
     {
         if (player->HasAura(SPELL_MIND_UNBOUND))
             return PRESSURE_MOST;
         float mana = ManaShare(player);
-        float full = HasMindMarker(player, MOD_STEEP_DESCENT) ? STEEP_FULL_AT : PRESSURE_FULL_AT;
-        float pressure = PRESSURE_MOST * std::clamp((1.0f - mana) / (1.0f - full), 0.0f, 1.0f);
-        if (mana <= BRINK_AT && HasMindMarker(player, MOD_BRINK))
-            pressure += BRINK_MORE;
-        return pressure;
+        return PRESSURE_MOST * std::clamp((1.0f - mana) / (1.0f - PRESSURE_FULL_AT), 0.0f, 1.0f);
     }
 
     // Pressure on a hit or a tick of the Hero's Arcane damage (the shares of hits it already raised left out: Mind
@@ -15819,7 +15824,7 @@ namespace
         damage *= (1.0f + Pressure(player)) * (single ? MIND_FOCUS_MORE : 1.0f);
     }
 
-    // An aura of the Hero's on while `on` holds (Overdraw's, Deep Focus's).
+    // An aura of the Hero's on while `on` holds (Overdraw's).
     void MindToggle(Player* player, uint32 spellId, bool on)
     {
         if (on && !player->HasAura(spellId))
@@ -15837,20 +15842,21 @@ namespace
         return Valid(player, target) ? target : nullptr;
     }
 
-    // Mind Unbound: all the Hero's mana back, and 8 sec (Long Unbound 12) of free Arcane spells, instant Arcane
-    // Blasts and Pressure held at 60%. Unbidden Mind's, unasked: its cooldown started as a cast's would.
-    void UnleashMind(Player* player, bool unbidden)
+    // Mind Unbound cast: all the Hero's mana back, and 10 sec of free Arcane spells, instant Arcane Blasts and
+    // Pressure held at 60%; Long Unbound's 15 sec, its cooldown (sent by then: AfterCast) made 80 sec.
+    void UnleashMind(Player* player)
     {
         MindMana(player, SPELL_MIND_UNBOUND_CAST, 100.0f);
         player->RemoveAurasDueToSpell(SPELL_OVERDRAW);
-        int32 ms = HasMindMarker(player, MOD_LONG_UNBOUND) ? LONG_UNBOUND_MS : UNBOUND_MS;
+        bool longer = HasMindMarker(player, MOD_LONG_UNBOUND);
+        int32 ms = longer ? LONG_UNBOUND_MS : UNBOUND_MS;
         Lasting(player, player, SPELL_MIND_UNBOUND, ms);
         StateOf(player).UnboundUntil = Now() + uint32(ms);
-        if (!unbidden)
+        if (!longer)
             return;
-        player->AddSpellCooldown(SPELL_MIND_UNBOUND_CAST, 0, MIND_UNBOUND_COOLDOWN_MS);
+        player->AddSpellCooldown(SPELL_MIND_UNBOUND_CAST, 0, LONG_UNBOUND_COOLDOWN_MS);
         WorldPacket data;
-        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, SPELL_MIND_UNBOUND_CAST, MIND_UNBOUND_COOLDOWN_MS);
+        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, SPELL_MIND_UNBOUND_CAST, LONG_UNBOUND_COOLDOWN_MS);
         player->SendDirectMessage(&data);
     }
 
@@ -15875,7 +15881,7 @@ namespace
         return SPELL_ARCANE_MISSILE;
     }
 
-    // Last Reserve: a free volley of 5 of Arcane Missiles' own missiles at the target, 0.2 sec apart (each a missile
+    // Last Reserve: a free volley of 10 of Arcane Missiles' own missiles at the target, 0.2 sec apart (each a missile
     // as the channel's: the bottom's 30% and its mana back).
     void LastReserveVolley(Player* player, Unit* target)
     {
@@ -15890,8 +15896,8 @@ namespace
             }, Milliseconds(i * LAST_RESERVE_SPACING_MS));
     }
 
-    // Arcane Mind's own: Pressure shown (its stacks the percentage), Overdraw and Deep Focus on while their mana
-    // holds, Last Reserve as the mana falls to 20%, Unbidden Mind at 10%, Collapse as Mind Unbound ends.
+    // Arcane Mind's own: Pressure shown (its stacks the percentage), Overdraw on while its mana holds, Last Reserve
+    // as the mana falls to 20%, Collapse as Mind Unbound ends.
     void MindTick(Player* player)
     {
         State& state = StateOf(player);
@@ -15911,7 +15917,6 @@ namespace
         MindToggle(player, SPELL_OVERDRAW, bound && !unbound && mana <= OVERDRAW_AT
             && player->GetHealthPct() > OVERDRAW_HEALTH_FLOOR + OVERDRAW_HEALTH_PCT
             && HasMindMarker(player, MOD_OVERDRAW));
-        MindToggle(player, SPELL_DEEP_FOCUS, bound && mana < DEEP_FOCUS_AT && HasMindMarker(player, MOD_DEEP_FOCUS));
         if (!bound || !player->IsInCombat())
         {
             state.MindLow = false;
@@ -15926,9 +15931,6 @@ namespace
                 LastReserveVolley(player, target);
             }
         state.MindLow = low;
-        if (mana <= UNBIDDEN_AT && !unbound && HasMindMarker(player, MOD_UNBIDDEN_MIND)
-            && player->HasSpell(SPELL_MIND_UNBOUND_CAST) && !player->HasSpellCooldown(SPELL_MIND_UNBOUND_CAST))
-            UnleashMind(player, true);
     }
 
     // Arcane Mind teaches Mind Unbound in Evocation's place, only to a Hero who knows Evocation (as every replacement
@@ -15994,22 +15996,23 @@ namespace
     }
 
     // A direct Arcane Blast hit in Mind Unbound: its Mind Echo, 100% of it (Perfect Echo 150%), and every other
-    // enemy within 10 yards of its target struck for 50% of it.
+    // enemy within 10 yards of its target struck for 50% of it (Collapse 100%).
     void MindBlast(Player* player, Unit* target, float hit)
     {
         if (!player->HasAura(SPELL_MIND_UNBOUND))
             return;
         float share = HasMindMarker(player, MOD_PERFECT_ECHO) ? PERFECT_ECHO_SHARE : MIND_ECHO_SHARE;
         Strike(player, target, SPELL_MIND_ECHO, hit * share);
+        float splash = HasMindMarker(player, MOD_COLLAPSE) ? COLLAPSE_SPLASH_SHARE : UNBOUND_SPLASH_SHARE;
         for (Unit* enemy : EnemiesAround(player, target, UNBOUND_SPLASH_RADIUS))
             if (enemy != target)
-                Strike(player, enemy, SPELL_MIND_ECHO, hit * UNBOUND_SPLASH_SHARE);
+                Strike(player, enemy, SPELL_MIND_ECHO, hit * splash);
     }
 
-    // The bottom of the Hero's mana: where Pressure is all of it (20% or less; Steep Descent 40%).
-    float MindBottom(Player* player)
+    // The bottom of the Hero's mana: where Pressure is all of it (20% or less).
+    float MindBottom(Player* /*player*/)
     {
-        return HasMindMarker(player, MOD_STEEP_DESCENT) ? STEEP_FULL_AT : PRESSURE_FULL_AT;
+        return PRESSURE_FULL_AT;
     }
 
     // Whether Arcane Missiles' missiles are at the bottom: the mana there, or Mind Unbound.
@@ -16018,42 +16021,44 @@ namespace
         return player->HasAura(SPELL_MIND_UNBOUND) || ManaShare(player) <= MindBottom(player);
     }
 
-    // Arcane Missiles' missiles at the bottom: 30% more; above it, Downward Spiral's 15%.
+    // Arcane Missiles' missiles at the bottom: 30% more.
     float MindMissileMore(Player* player)
     {
-        if (MindAtBottom(player))
-            return MISSILE_BOTTOM_MORE;
-        return HasMindMarker(player, MOD_MIND_DOWNWARD_SPIRAL) ? SPIRAL_MORE : 1.0f;
+        return MindAtBottom(player) ? MISSILE_BOTTOM_MORE : 1.0f;
     }
 
-    // One of Arcane Missiles' own missiles: at the bottom, 3% of maximum mana back (Restful Missiles 4%), never past
-    // the bottom (Pressure kept whole); above it, none (Downward Spiral: 2% of maximum mana burnt). Splitting
-    // Missiles, an enemy within 8 yards of its target struck for 40% of it.
+    // One of Arcane Missiles' own missiles: at the bottom, 3% of maximum mana back, never past the bottom (Pressure
+    // kept whole); above it, none. Splitting Missiles, every other enemy within 8 yards of its target struck for 85%
+    // of it.
     void MindMissile(Player* player, Unit* target, float hit)
     {
         float bottom = MindBottom(player);
         float mana = ManaShare(player);
         if (mana <= bottom)
-            MindMana(player, SPELL_RUNE_ARCANE_MIND, std::min(
-                HasMindMarker(player, MOD_RESTFUL_MISSILES) ? RESTFUL_MANA_PCT : MISSILE_MANA_PCT,
-                (bottom - mana) * 100.0f));
-        else if (!player->HasAura(SPELL_MIND_UNBOUND) && HasMindMarker(player, MOD_MIND_DOWNWARD_SPIRAL))
-            player->ModifyPower(POWER_MANA, -std::min(int32(player->GetPower(POWER_MANA)),
-                int32(float(player->GetMaxPower(POWER_MANA)) * SPIRAL_BURN_PCT / 100.0f)));
+            MindMana(player, SPELL_RUNE_ARCANE_MIND, std::min(MISSILE_MANA_PCT, (bottom - mana) * 100.0f));
         if (!HasMindMarker(player, MOD_SPLITTING_MISSILES) || hit <= 0.0f)
             return;
         for (Unit* enemy : EnemiesAround(player, target, SPLITTING_RADIUS))
             if (enemy != target)
-            {
                 Strike(player, enemy, SPELL_SPLITTING_MISSILE, hit * SPLITTING_SHARE);
-                break;
-            }
     }
 
-    // An Arcane Missiles channel run to its end: Mind Rush, at the bottom, Mind Unbound's cooldown 5 sec shorter.
+    // An Arcane Missiles channel begun: whether at the bottom (Mind Rush's; the missiles' mana back and the Hero's
+    // regeneration lift it off the bottom by the channel's end).
+    void MindMissilesBegun(Player* player)
+    {
+        StateOf(player).MissilesFromBottom = !player->HasAura(SPELL_MIND_UNBOUND)
+            && ManaShare(player) <= MindBottom(player);
+    }
+
+    // An Arcane Missiles channel run to its end: Mind Rush, begun at the bottom, Mind Unbound's cooldown 4 sec
+    // shorter.
     void MindMissilesDone(Player* player)
     {
-        if (HasMindMarker(player, MOD_MIND_RUSH) && ManaShare(player) <= MindBottom(player)
+        State& state = StateOf(player);
+        bool fromBottom = state.MissilesFromBottom;
+        state.MissilesFromBottom = false;
+        if (HasMindMarker(player, MOD_MIND_RUSH) && fromBottom
             && player->GetSpellCooldownDelay(SPELL_MIND_UNBOUND_CAST))
             player->ModifySpellCooldown(SPELL_MIND_UNBOUND_CAST, -int32(MIND_RUSH_MS));
     }
@@ -26741,8 +26746,7 @@ namespace LegendaryRunes
                 out.push_back({ 1, float(state.SpectralBeasts.size()), float(MAX_BEASTS) });
                 break;
             case RUNE_ARCANE_MIND:
-                out.push_back({ 1, std::round(Pressure(player) * 100.0f),
-                    (PRESSURE_MOST + (HasMindMarker(player, MOD_BRINK) ? BRINK_MORE : 0.0f)) * 100.0f });
+                out.push_back({ 1, std::round(Pressure(player) * 100.0f), PRESSURE_MOST * 100.0f });
                 break;
             case RUNE_SPLINTERED_CROWN:
                 out.push_back({ 1, float(state.Splinters), float(CROWN_SPLINTERS) });
@@ -28511,7 +28515,7 @@ class spell_titan_rune_arcane_blast : public SpellScript
 };
 
 // Arcane Missiles' own missile (every rank): Arcane Mind's, 30% more at the bottom of the Hero's mana and its mana
-// back there (above it, Downward Spiral), and Splitting Missiles.
+// back there, and Splitting Missiles.
 class spell_titan_rune_arcane_missile : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_arcane_missile);
@@ -28545,6 +28549,13 @@ class spell_titan_rune_arcane_missiles_channel : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_arcane_missiles_channel);
 
+    void Begun(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_ARCANE_MIND))
+            MindMissilesBegun(player);
+    }
+
     void Done(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
     {
         Player* player = GetTarget()->ToPlayer();
@@ -28558,6 +28569,8 @@ class spell_titan_rune_arcane_missiles_channel : public AuraScript
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_titan_rune_arcane_missiles_channel::Begun, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_arcane_missiles_channel::Done, EFFECT_1,
             SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
     }
@@ -28767,7 +28780,7 @@ class spell_titan_rune_mind_unbound : public SpellScript
     void Cast()
     {
         if (Player* player = GetCaster()->ToPlayer())
-            UnleashMind(player, false);
+            UnleashMind(player);
     }
 
     void Register() override

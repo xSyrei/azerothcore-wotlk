@@ -1156,7 +1156,7 @@ SPELLS += [
           'Your Arcane damage is increased by 1% for each application.', DURATION_INFINITE),
     strike(91202, 'Mind Echo', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
     buff(91203, 'Overdraw', 'Spell_Shadow_ManaBurn',
-         'Arcane Blast burns no mana; each cast costs 4% of your maximum health instead.', DURATION_INFINITE,
+         'Arcane Blast burns no mana; each cast costs 8% of your maximum health instead.', DURATION_INFINITE,
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_BLAST_FLAG}}),
     strike(91204, 'Collapse', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
     shown(91205, 'Mind Unbound', 'Spell_Arcane_MindMastery',
@@ -1166,6 +1166,7 @@ SPELLS += [
                        'Mask': (ARCANE_BLAST_FLAG | ARCANE_MISSILES_FLAG | ARCANE_EXPLOSION_FLAG,
                                 ARCANE_BARRAGE_FLAG1, 0)},
                    2: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
+    # 91206 (Deep Focus): retired with its option (2026-12-24), kept defined.
     buff(91206, 'Deep Focus', 'Spell_Arcane_MindMastery', "Arcane Blast's cast time is reduced by 20%.",
          DURATION_INFINITE,
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
@@ -1266,7 +1267,8 @@ next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 
 # Frozen Field's ground: Frost Trap's ice (its look only).
 next(spell for spell in SPELLS if spell['id'] == 91224)['set']['SpellVisual'] = FROST_TRAP_GROUND
 next(spell for spell in SPELLS if spell['id'] == 91224).pop('visual')
-# Arcane Mind's spell modifiers: a mage spell's (their family's). Pressure shows its percentage (Brink: up to 80).
+# Arcane Mind's spell modifiers: a mage spell's (their family's). Pressure shows its percentage (up to 60; 80 kept
+# from Brink, retired).
 for _spell in SPELLS:
     if _spell['id'] in (91200, 91203, 91205, 91206):
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY}
@@ -2019,6 +2021,8 @@ EXTENDED_MODIFIERS = [
     (91645, HORIZON_ICON, [('Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'),
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
+    # Arcane Mind's, three a slot since 2026-12-24 (runes.cpp's Layout): Steep Descent, Brink, Deep Focus, Downward
+    # Spiral, Restful Missiles and Unbidden Mind retired (their markers never worn).
     (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
                         ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
