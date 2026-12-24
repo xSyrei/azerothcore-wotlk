@@ -908,6 +908,12 @@ utility or a tradeoff) take one pick each, from three.
     fast, every Pyroblast calling the Phoenix; what the Hero deals each enemy in it is kept (`PhoenixDealt`) and as
     it ends (`EndRise`) the Phoenix dives through the enemy hurt most for 60% of it (Phoenix Wake 91248), every other
     enemy struck for its own 60%. Phoenix Strike (91250) and Phoenix Flight (91254) are retired and taken back.
+    Three a slot (2026-12-24, its Catalog entry `Laid`): burst Twin Phoenix (a second bird for half, 0.25 sec later),
+    Phoenix Fury (the Wake 100%), Long Rise (15 sec); sustained Searing Talon 91256 (Pyroblasts 15% more on the
+    target, 8 sec), Blazing Talon 91635-91636 (the dive burns 50% more over 6 sec), Pyromaniac (a Pyroblast gives a
+    charge back); how it plays Ember Heart (13 Kindling), Lingering Heat (half kept), Reborn (a Pyroblast crit 6 sec
+    off Rise). Searing Blast, Firestarter, Fuel the Fire, Heat Wave, Ashes to Ashes and Cinder Storm (91258) are cut;
+    their markers stay retired.
   - **Flame Speaker** (85; Ranged; Flamestrike and Blast Wave, with Dragon's Breath; Fire AoE,
     `tools/sim/runes/flame_speaker.py`): a Flamestrike lays a Word of Flame where it lands
     (`spell_titan_rune_speaker_word`, `LayWord`; 94668's decals, 8 yards, 12 sec, 3 at once, the oldest goes), every
@@ -1104,14 +1110,8 @@ utility or a tradeoff) take one pick each, from three.
     Explosion, Arcane Barrage and Pyroblast through their rune scripts. "Castable while moving" is instant (Mind
     Flow 91685, the next Arcane Blast).
     - Arcane Mind (v3): see its entry above; its options no longer reach other classes' spells.
-    - Phoenix Wake (v4, its picks reset by `titan_runes_zz_extended_reset19.sql`): Searing Blast (4 charges), Ember
-      Heart (15 Kindling), Firestarter (twice the Kindling above 80% health), Lingering Heat (half kept), Fuel the
-      Fire (a Fire Blast crit 3 more); Twin Phoenix (a second bird for half, 0.25 sec later), Searing Talon 91256
-      (Pyroblasts 25% more on the target, 8 sec), Pyromaniac (a Pyroblast gives a charge back), Blazing Talon
-      91635-91636 (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling); Long Rise (18
-      sec), Phoenix Fury (Wake 75%), Reborn (a Pyroblast crit 10 sec off Rise), Ashes to Ashes (`RiseFallen`), Cinder
-      Storm 91258 (60% splash in the window). v3's Nest (91642-91643), Nest Call (91257), Scorched Path (91244-91245)
-      and Healing Ashes are retired.
+    - Phoenix Wake: three a slot since 2026-12-24, see its entry above. v3's Nest (91642-91643), Nest Call
+      (91257), Scorched Path (91244-91245) and Healing Ashes are retired.
     - Astral Horizon (v4, its picks reset by `titan_runes_zz_extended_reset18.sql`): see its entry above.
     - Guiding Light: Greater Heal's ward 91711; 91710 is Lingering Light's glow (once the Renew trail). Earthen Star,
       Moonlit Star, Chain Guidance, Holy Passage, Tidal Farewell and Renewed Farewell (other classes' spells) are gone.

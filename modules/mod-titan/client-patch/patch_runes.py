@@ -1210,15 +1210,15 @@ SPELLS += [
     buff(91251, 'Fire Blast', 'Spell_Fire_Fireball', 'Fire Blast charges ready.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=4),
     buff(91252, 'Kindling', 'Spell_Fire_Burnout', 'Your next Pyroblast deals 10% more damage for each Kindling.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=13),
     {**shown(91253, 'Rise of the Phoenix', PHOENIX_ICON,
              'You are the phoenix: your Fire spells always strike critically, Kindling is full and never spent, '
              'Fire Blast recharges 4 times as fast and every Pyroblast calls the Phoenix.', DURATION_12S,
              key='PhoenixForm', effects={1: aura(AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 100, FIRE)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_12S}},
-    harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 25% more damage from the Hero's Pyroblasts.",
+    harmful(91256, 'Searing Talon', 'Spell_Fire_FlameBolt', "Taking 15% more damage from the Hero's Pyroblasts.",
             DURATION_8S, aura(AURA_DUMMY, 1, 0), FIRE),
-    strike(91258, 'Cinder Storm', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),
+    strike(91258, 'Cinder Storm', 'Spell_Fire_Fireball02', FIRE, VISUAL_FIRE_BLAST),   # retired with its option
     # Astral Horizon (its fourth rework; 91264, the Astral Field, retired).
     buff(91260, 'Rune of Astral Horizon', HORIZON_ICON,
          'Arcane Blast gives an Astral Charge (5 at most), a finished Arcane Missiles 1; they fade after 20 sec. '
@@ -2012,6 +2012,8 @@ EXTENDED_MODIFIERS = [
                                 'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Dawn Chorus', 'Shared Light'),
                                ('Solar Return', 'Lunar Dominance', 'Eventide', 'Solar Scorch', 'Total Eclipse')]),
+    # Phoenix Wake, three a slot (2026-12-24): Searing Blast, Firestarter, Fuel the Fire, Heat Wave, Ashes to Ashes and
+    # Cinder Storm retired (their hidden markers kept, never reused).
     (91620, PHOENIX_ICON, [('Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'),
                            ('Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'),
                            ('Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm')]),

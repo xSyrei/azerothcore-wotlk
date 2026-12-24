@@ -1128,59 +1128,42 @@ EmberforgeRunesArt = {
                     "Pyroblast a Phoenix, then the **Phoenix Wake**: **50%** of what you " ..
                     "dealt.",
             asks = {
-                "How you build Kindling",
-                "What your Pyroblasts do",
-                "How the Rise plays",
+                "How big the window lands",
+                "What every Phoenix leaves behind",
+                "How the fire comes round",
             },
             abilities = {
-                "Charges",
-                "Heart",
-                "Firestarter",
-                "Lingering",
-                "Fuel",
                 "Twin",
-                "Talon",
-                "Pyromaniac",
-                "Burn",
-                "Heat Wave",
-                "Longer",
                 "Fury",
+                "Longer",
+                "Talon",
+                "Burn",
+                "Pyromaniac",
+                "Heart",
+                "Lingering",
                 "Reborn",
-                "Ashes",
-                "Cinders",
             },
             texts = {
-                "Fire Blast holds 4 charges instead of 2.",
-                "You hold up to 15 Kindling instead of 10 (150% more for a full " ..
-                        "Pyroblast).",
-                "Fireball and Fire Blast give twice the Kindling on an enemy above 80% " ..
-                        "health.",
-                "Pyroblast spends only half your Kindling: the rest stays for the next.",
-                "A critical Fire Blast gives 3 Kindling more.",
                 "A second, smaller Phoenix dives a moment after the first, for half its " ..
                         "damage.",
-                "The Phoenix sears its target for 8 sec: your Pyroblasts deal 25% more " ..
-                        "to it.",
-                "Each Pyroblast gives you back a Fire Blast charge.",
-                "The Phoenix's dive sets its target burning for 40% of the dive more " ..
-                        "over 6 sec.",
-                "A critical Pyroblast leaves you 5 Kindling (not in Rise of the " ..
-                        "Phoenix).",
-                "Rise of the Phoenix lasts 18 sec instead of 12.",
-                "The Phoenix Wake deals 75% of the damage you dealt in the window " ..
+                "The Phoenix Wake deals 100% of the damage you dealt in the window " ..
                         "instead of 50%.",
-                "Each critical Pyroblast takes 10 sec off Rise of the Phoenix's " ..
+                "Rise of the Phoenix lasts 15 sec instead of 12.",
+                "The Phoenix sears its target for 8 sec: your Pyroblasts deal 15% more " ..
+                        "to it.",
+                "The Phoenix's dive sets its target burning for 50% of the dive more " ..
+                        "over 6 sec.",
+                "Each Pyroblast gives you back a Fire Blast charge.",
+                "You hold up to 13 Kindling instead of 10 (130% more for a full " ..
+                        "Pyroblast).",
+                "Pyroblast spends only half your Kindling: the rest stays for the next.",
+                "Each critical Pyroblast takes 6 sec off Rise of the Phoenix's " ..
                         "cooldown.",
-                "An enemy that falls in Rise of the Phoenix sends its Wake on to the " ..
-                        "nearest enemy at once, and the window lasts 4 sec longer (3 times at " ..
-                        "most).",
-                "In Rise of the Phoenix, each Pyroblast also strikes every other enemy " ..
-                        "within 8 yards of its target for 60% of its damage.",
             },
             slots = {
-                "Kindling",
-                "Pyroblast",
                 "Rise",
+                "Talon",
+                "Rhythm",
             },
         },
         [37] = {

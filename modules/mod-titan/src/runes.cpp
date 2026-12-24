@@ -388,7 +388,7 @@ namespace
         SPELL_RISE_OF_THE_PHOENIX       = 91255,    // the button, in Combustion's place
         SPELL_SEARING_TALON             = 91256,    // Searing Talon: Pyroblasts 25% more
         // 91257: Nest Call, retired
-        SPELL_CINDER_STORM              = 91258,    // Cinder Storm's splash (v3's Cleaving Pyre)
+        SPELL_CINDER_STORM              = 91258,    // Cinder Storm's splash: retired with it (2026-12-24)
         SPELL_REBIRTH_LOOK              = 91259,
 
         SPELL_RUNE_ASTRAL_HORIZON       = 91260,
@@ -4009,7 +4009,9 @@ namespace
     constexpr int32 SHATTER_BELOW = 35;
     constexpr std::size_t FROZEN_FIELD_TARGETS = UNCAPPED;
 
-    // Phoenix Wake's modifiers (v4): slot (0 Kindling, 1 Pyroblast, 2 Rise) x 5 + choice.
+    // Phoenix Wake's modifiers (v4): the Extended Options' index (slot x 5 + choice, their markers); laid out in three
+    // a slot by its Catalog entry. Retired (2026-12-24): Searing Blast, Firestarter, Fuel the Fire, Heat Wave, Ashes
+    // to Ashes, Cinder Storm.
     enum PhoenixModifier : uint8
     {
         MOD_SEARING_BLAST, MOD_EMBER_HEART, MOD_FIRESTARTER, MOD_LINGERING_HEAT, MOD_FUEL_THE_FIRE,
@@ -4025,30 +4027,24 @@ namespace
     // recharging 4 times as fast, every Pyroblast calling the Phoenix; as it ends, Phoenix Wake: each enemy takes 50%
     // of the damage the Hero dealt it in the window.
     constexpr uint32 SPELL_COMBUSTION = 11129, SPELL_HOT_STREAK = 48108;
-    constexpr uint8 PHOENIX_KINDLING_MOST = 10, EMBER_HEART_MOST = 15, FIREBALL_KINDLING = 2;
-    constexpr uint8 FIREBALL_CRIT_KINDLING = 3, BLAST_KINDLING = 3, FUEL_KINDLING = 3, HEAT_WAVE_KINDLING = 5;
-    constexpr uint8 BLAST_CHARGES = 2, SEARING_BLAST_CHARGES = 4, RISE_RECHARGE_SPEED = 4;
-    constexpr uint32 BLAST_RECHARGE_MS = 8000, RISE_MS = 12000, LONG_RISE_MS = 18000, REBORN_CUT_MS = 10000;
-    constexpr uint32 ASHES_MORE_MS = 4000, ASHES_MOST = 3;
+    constexpr uint8 PHOENIX_KINDLING_MOST = 10, EMBER_HEART_MOST = 13, FIREBALL_KINDLING = 2;
+    constexpr uint8 FIREBALL_CRIT_KINDLING = 3, BLAST_KINDLING = 3;
+    constexpr uint8 BLAST_CHARGES = 2, RISE_RECHARGE_SPEED = 4;
+    constexpr uint32 BLAST_RECHARGE_MS = 8000, RISE_MS = 12000, LONG_RISE_MS = 15000, REBORN_CUT_MS = 6000;
     constexpr uint32 PHOENIX_MAX_MS = 8000, REPATH_MS = 300, TWIN_DELAY_MS = 250;
     constexpr int32 SEARING_TALON_MS = 8000, PHOENIX_BURN_MS = 6000;
     constexpr float KINDLING_MORE = 0.1f, DIVE_SHARE = 1.0f, PHOENIX_TWIN_SHARE = 0.5f, PHOENIX_WAKE_SHARE = 0.5f;
-    constexpr float FURY_WAKE_SHARE = 0.75f, SEARING_TALON_MORE = 1.25f, BLAZING_TALON_SHARE = 0.4f;
-    constexpr float CINDER_STORM_SHARE = 0.6f, CINDER_STORM_RADIUS = 8.0f, FIRESTARTER_ABOVE_PCT = 80.0f;
-    constexpr float ASHES_SEEK = 30.0f;
+    constexpr float FURY_WAKE_SHARE = 1.0f, SEARING_TALON_MORE = 1.15f, BLAZING_TALON_SHARE = 0.5f;
     constexpr float PHOENIX_SPEED = 20.0f, PHOENIX_HEIGHT = 2.0f, STRIKE_REACH = 3.0f, TWIN_SCALE = 0.6f;
     constexpr float PHOENIX_DROP = 8.0f, PHOENIX_BEHIND = 2.0f, PHOENIX_SIDE = 2.0f;
     // Shares of the Hero's own hits (their player power in them) struck as rune damage (its rune power again):
     // taken out first (rune_power.cpp's RUNE_DAMAGE_POWER).
     constexpr float PHOENIX_RUNE_POWER = 2.0f;
-    // Its options. Kindling: Searing Blast (4 charges), Ember Heart (15 Kindling), Firestarter (Fireball and Fire
-    // Blast twice the Kindling on an enemy above 80% health), Lingering Heat (a Pyroblast keeps half), Fuel the Fire
-    // (a Fire Blast crit 3 more). Pyroblast: Twin Phoenix (a second bird for half), Searing Talon (the dive marks the
-    // target: Pyroblasts 25% more for 8 sec), Pyromaniac (a Pyroblast gives a Fire Blast charge back), Blazing Talon
-    // (the dive burns 40% more over 6 sec), Heat Wave (a Pyroblast crit leaves 5 Kindling). Rise: Long Rise (18 sec),
-    // Phoenix Fury (the Wake 75%), Reborn (a Pyroblast crit takes 10 sec off its cooldown), Ashes to Ashes (an enemy
-    // falling in the window: its Wake on the nearest enemy at once, the window 4 sec longer, 3 times), Cinder Storm
-    // (Pyroblasts in the window splash 60% on every enemy within 8 yards).
+    // Its options, three a slot (2026-12-24). Burst: Twin Phoenix (a second bird for half), Phoenix Fury (the Wake
+    // 100%), Long Rise (15 sec). Sustained: Searing Talon (the dive marks the target: Pyroblasts 15% more for 8 sec),
+    // Blazing Talon (the dive burns 50% more over 6 sec), Pyromaniac (a Pyroblast gives a Fire Blast charge back).
+    // How it plays: Ember Heart (13 Kindling), Lingering Heat (a Pyroblast keeps half), Reborn (a Pyroblast crit
+    // takes 6 sec off Rise's cooldown).
 
     // Astral Horizon's modifiers (its fourth rework): slot (0 Charging, 1 Barrage, 2 Arcane Power) x 5 + choice.
     enum HorizonModifier : uint8
@@ -4552,9 +4548,11 @@ namespace
             { RUNE_SPLINTERED_CROWN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FROSTBOLT } }, SPELL_RUNE_SPLINTERED_CROWN, SPELL_CROWN_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Pyroblast leaves the Ember, Fire Blast wakes the phoenix.
-            { RUNE_PHOENIX_WAKE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_PYROBLAST }, { SPELL_FIRE_BLAST } }, SPELL_RUNE_PHOENIX_WAKE,
-              SPELL_PHOENIX_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_PHOENIX_WAKE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                  { { SPELL_PYROBLAST }, { SPELL_FIRE_BLAST } }, SPELL_RUNE_PHOENIX_WAKE,
+                  SPELL_PHOENIX_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_TWIN_PHOENIX, MOD_PHOENIX_FURY, MOD_LONG_RISE,  MOD_SEARING_TALON, MOD_BLAZING_TALON,
+                  MOD_PYROMANIAC,  MOD_EMBER_HEART, MOD_LINGERING_HEAT, MOD_REBORN }),
             // Ranged DPS: Arcane Blast (or Missiles) charges Arcane Barrage.
             { RUNE_ASTRAL_HORIZON, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_ARCANE_BARRAGE }, { SPELL_ARCANE_BLAST, SPELL_ARCANE_MISSILES } }, SPELL_RUNE_ASTRAL_HORIZON,
@@ -5099,9 +5097,6 @@ namespace
             }
         if (rune == RUNE_GUIDING_LIGHT && modifier == MOD_QUICKENED_LIGHT)
             return { { SPELL_GREATER_HEAL } };
-        if (rune == RUNE_PHOENIX_WAKE)
-            return modifier == MOD_FIRESTARTER ? std::vector<std::vector<uint32>>{ { SPELL_FIREBALL } }
-                : std::vector<std::vector<uint32>>{};
         if (rune == RUNE_ASTRAL_HORIZON)
             switch (modifier)
             {
@@ -5644,9 +5639,8 @@ namespace
         float CrownBolt = 0.0f;                                 // the crown's power: Frostbolt's running average
 
         // Phoenix Wake: Kindling, Fire Blast's charges (BlastReady: they were set) and the next one's progress (ms),
-        // Rise of the Phoenix (game ms; RiseGrown: Ashes to Ashes' times), the damage dealt each enemy in it, the
-        // phoenixes in flight.
-        uint8 Kindling = 0, BlastCharges = 0, RiseGrown = 0;
+        // Rise of the Phoenix (game ms), the damage dealt each enemy in it, the phoenixes in flight.
+        uint8 Kindling = 0, BlastCharges = 0;
         bool BlastReady = false;
         uint32 BlastRecharge = 0, RiseUntil = 0, RiseMap = 0;
         std::map<ObjectGuid, float> RiseDealt;
@@ -16545,9 +16539,9 @@ namespace
         return HasPhoenixMarker(player, MOD_EMBER_HEART) ? EMBER_HEART_MOST : PHOENIX_KINDLING_MOST;
     }
 
-    uint8 BlastMost(Player* player)
+    uint8 BlastMost(Player* /*player*/)
     {
-        return HasPhoenixMarker(player, MOD_SEARING_BLAST) ? SEARING_BLAST_CHARGES : BLAST_CHARGES;
+        return BLAST_CHARGES;
     }
 
     bool Risen(Player* player)
@@ -16626,17 +16620,10 @@ namespace
         ShowBlastCharges(player);
     }
 
-    // Firestarter: the enemy above 80% health, twice the Kindling.
-    uint8 Firestarter(Player* player, Unit* target, uint8 count)
-    {
-        return HasPhoenixMarker(player, MOD_FIRESTARTER) && target->GetHealthPct() > FIRESTARTER_ABOVE_PCT
-            ? uint8(count * 2) : count;
-    }
-
     // A Fireball hit: Kindling, 2 (a crit 3).
-    void PhoenixFireball(Player* player, Unit* target, bool crit)
+    void PhoenixFireball(Player* player, bool crit)
     {
-        GainKindling(player, Firestarter(player, target, crit ? FIREBALL_CRIT_KINDLING : FIREBALL_KINDLING));
+        GainKindling(player, crit ? FIREBALL_CRIT_KINDLING : FIREBALL_KINDLING);
     }
 
     // A Fire Blast cast: a charge spent (the button ready again while one is left).
@@ -16650,13 +16637,10 @@ namespace
         Trace(player, Acore::StringFormat("Fire Blast: {} charge(s) left", state.BlastCharges));
     }
 
-    // A Fire Blast hit: 3 Kindling; a crit, Hot Streak (Fuel the Fire: 3 Kindling more).
-    void PhoenixBlastHit(Player* player, Unit* target, bool crit)
+    // A Fire Blast hit: 3 Kindling; a crit, Hot Streak.
+    void PhoenixBlastHit(Player* player, bool crit)
     {
-        uint8 count = BLAST_KINDLING;
-        if (crit && HasPhoenixMarker(player, MOD_FUEL_THE_FIRE))
-            count += FUEL_KINDLING;
-        GainKindling(player, Firestarter(player, target, count));
+        GainKindling(player, BLAST_KINDLING);
         if (crit)
             player->CastSpell(player, SPELL_HOT_STREAK, true);
     }
@@ -16744,32 +16728,24 @@ namespace
     }
 
     // A Pyroblast's direct hit, the Kindling it spent: one at full Kindling (in Rise of the Phoenix, any) calls the
-    // Phoenix; Pyromaniac's charge back, Heat Wave's Kindling, Reborn's cooldown, Cinder Storm's splash.
+    // Phoenix; Pyromaniac's charge back, Reborn's cooldown.
     void PhoenixPyroblast(Player* player, Unit* target, float dealt, bool crit, uint8 spent)
     {
-        bool risen = Risen(player);
-        if (dealt > 0.0f && (risen || spent >= KindlingMost(player)))
+        if (dealt > 0.0f && (Risen(player) || spent >= KindlingMost(player)))
             CallPhoenix(player, target, dealt);
         if (HasPhoenixMarker(player, MOD_PYROMANIAC))
             GainBlast(player);
-        if (crit && HasPhoenixMarker(player, MOD_HEAT_WAVE) && !risen)
-            GainKindling(player, HEAT_WAVE_KINDLING);
         if (crit && HasPhoenixMarker(player, MOD_REBORN) && player->GetSpellCooldownDelay(SPELL_RISE_OF_THE_PHOENIX))
             player->ModifySpellCooldown(SPELL_RISE_OF_THE_PHOENIX, -int32(REBORN_CUT_MS));
-        if (risen && dealt > 0.0f && HasPhoenixMarker(player, MOD_CINDER_STORM))
-            for (Unit* enemy : EnemiesAround(player, target, CINDER_STORM_RADIUS))
-                if (enemy != target)
-                    Strike(player, enemy, SPELL_CINDER_STORM, dealt * CINDER_STORM_SHARE / PHOENIX_RUNE_POWER);
     }
 
-    // Rise of the Phoenix: the form for 12 sec (Long Rise 18), Kindling full.
+    // Rise of the Phoenix: the form for 12 sec (Long Rise 15), Kindling full.
     void RiseOfThePhoenix(Player* player)
     {
         State& state = StateOf(player);
         uint32 ms = HasPhoenixMarker(player, MOD_LONG_RISE) ? LONG_RISE_MS : RISE_MS;
         state.RiseUntil = Now() + ms;
         state.RiseMap = player->GetMapId();
-        state.RiseGrown = 0;
         state.RiseDealt.clear();
         SetHeroStacks(player, player, SPELL_RISE_FORM, 1, int32(ms));
         ShowKindling(player);
@@ -16786,15 +16762,14 @@ namespace
         state.RiseDealt[victim->GetGUID()] += DungeonScaling::Unscaled(victim, player, float(damage));
     }
 
-    // The Wake's hit on an enemy that took dealt: 50% of it (Phoenix Fury 75%).
+    // The Wake's hit on an enemy that took dealt: 50% of it (Phoenix Fury 100%).
     float WakeOf(Player* player, float dealt)
     {
         return dealt * (HasPhoenixMarker(player, MOD_PHOENIX_FURY) ? FURY_WAKE_SHARE : PHOENIX_WAKE_SHARE)
             / PHOENIX_RUNE_POWER;
     }
 
-    // Ashes to Ashes: the fallen enemies' Wakes on the nearest enemy to each at once, the window 4 sec longer (3
-    // times); without it their Wakes are lost.
+    // The fallen enemies' Wakes are lost.
     void RiseFallen(Player* player)
     {
         State& state = StateOf(player);
@@ -16802,29 +16777,9 @@ namespace
         {
             Unit* enemy = ObjectAccessor::GetUnit(*player, it->first);
             if (enemy && enemy->IsAlive() && enemy->IsInMap(player))
-            {
                 ++it;
-                continue;
-            }
-            if (enemy && HasPhoenixMarker(player, MOD_ASHES_TO_ASHES))
-            {
-                std::vector<Unit*> near = EnemiesAround(player, enemy, ASHES_SEEK);
-                if (!near.empty())
-                {
-                    LaunchPhoenix(player, near.front(), WakeOf(player, it->second), true, 0.0f, false);
-                    if (state.RiseGrown < ASHES_MOST)
-                    {
-                        ++state.RiseGrown;
-                        state.RiseUntil += ASHES_MORE_MS;
-                        if (Aura* form = player->GetAura(SPELL_RISE_FORM))
-                        {
-                            form->SetMaxDuration(form->GetDuration() + int32(ASHES_MORE_MS));
-                            form->SetDuration(form->GetDuration() + int32(ASHES_MORE_MS));
-                        }
-                    }
-                }
-            }
-            it = state.RiseDealt.erase(it);
+            else
+                it = state.RiseDealt.erase(it);
         }
     }
 
@@ -28693,7 +28648,7 @@ class spell_titan_rune_fireball_phoenix : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
-            PhoenixFireball(player, target, HitCrit(GetSpell(), target));
+            PhoenixFireball(player, HitCrit(GetSpell(), target));
     }
 
     void Register() override
@@ -28722,7 +28677,7 @@ class spell_titan_rune_fire_blast_phoenix : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && player->HasAura(SPELL_RUNE_PHOENIX_WAKE))
-            PhoenixBlastHit(player, target, HitCrit(GetSpell(), target));
+            PhoenixBlastHit(player, HitCrit(GetSpell(), target));
     }
 
     void Cast()

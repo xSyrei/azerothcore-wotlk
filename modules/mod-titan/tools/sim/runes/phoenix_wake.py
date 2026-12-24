@@ -23,19 +23,19 @@ Streak (at full Kindling, or in Rise); 'hard' also casts Pyroblast at full Kindl
 always); Fireball the filler.
 
 Approximations: expected values (Hot Streak: the crit chance of each Fire Blast added up, an instant Pyroblast per
-whole one; Heat Wave's and Reborn's crits the same way). Firestarter: the enemy above 80% health in the first fifth
-of the fight. Ashes to Ashes: the dummies never fall (nothing). The pack: the Hero strikes its first enemy; the
-others take only Cinder Storm's splash (all of them within 8 yards) and their own Wake.
+whole one; Reborn's crits the same way). The pack: the Hero strikes its first enemy; the others take nothing (the
+Wake is each enemy's own).
 """
 
 import data as D
 from runes._batch_d_caster import RuneDot, best_of, core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 36, 'Phoenix Wake', 'damage', 'healer'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'],
-    ['Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'],
-    ['Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm'],
+    ['Twin Phoenix', 'Phoenix Fury', 'Long Rise'],
+    ['Searing Talon', 'Blazing Talon', 'Pyromaniac'],
+    ['Ember Heart', 'Lingering Heat', 'Reborn'],
 ]
 
 # ---- the core (runes.cpp, the Phoenix tuning constants) -----------------------------------------------------------
@@ -46,10 +46,9 @@ RISE_S, RISE_COOLDOWN = 12.0, 120.0
 PHOENIX_RUNE_POWER = 2.0
 TRAVEL_S = 1.0                                           # the dive from above and behind the Hero
 # ---- the options --------------------------------------------------------------------------------------------------
-SEARING_BLAST_CHARGES, EMBER_HEART_MOST, FIRESTARTER_FIFTH, FUEL_KINDLING = 4, 15, 0.2, 3
-TWIN_SHARE, SEARING_TALON_MORE, SEARING_TALON_S, BLAZING_TALON_SHARE, BURN_S, HEAT_WAVE_KINDLING = \
-    0.5, 1.25, 8.0, 0.4, 6.0, 5
-LONG_RISE_S, FURY_WAKE_SHARE, REBORN_CUT_S, CINDER_STORM_SHARE = 18.0, 0.75, 10.0, 0.6
+EMBER_HEART_MOST = 13
+TWIN_SHARE, SEARING_TALON_MORE, SEARING_TALON_S, BLAZING_TALON_SHARE, BURN_S = 0.5, 1.15, 8.0, 0.5, 6.0
+LONG_RISE_S, FURY_WAKE_SHARE, REBORN_CUT_S = 15.0, 1.0, 6.0
 
 FIREBALL, PYROBLAST, FIRE_BLAST = D.rank_at(133), D.rank_at(11366), D.rank_at(2136)
 
@@ -61,15 +60,16 @@ def simulate(sim, picks):
 
 def play(sim, picks, strategy):
     rune_on = picks is not None
-    pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][p] for i, p in enumerate(picks)} if rune_on else set()
+    pick = (lambda slot, name: name in chosen)          # by name: the slot is the layout's
     n = sim.target.count
     sp = sim.p.spell_power
     crit = sim.p.spell_crit
     st = sim.state
-    most = EMBER_HEART_MOST if pick(0, 'Ember Heart') else KINDLING_MOST
-    charges_most = SEARING_BLAST_CHARGES if pick(0, 'Searing Blast') else BLAST_CHARGES
-    rise_s = LONG_RISE_S if pick(2, 'Long Rise') else RISE_S
-    wake_share = FURY_WAKE_SHARE if pick(2, 'Phoenix Fury') else WAKE_SHARE
+    most = EMBER_HEART_MOST if pick(2, 'Ember Heart') else KINDLING_MOST
+    charges_most = BLAST_CHARGES
+    rise_s = LONG_RISE_S if pick(0, 'Long Rise') else RISE_S
+    wake_share = FURY_WAKE_SHARE if pick(0, 'Phoenix Fury') else WAKE_SHARE
     st.update(kindling=0.0, charges=charges_most, progress=0.0, last=0.0, hot=0.0, rise_until=0.0,
               dealt=[0.0] * n, talon_until=0.0)
     burn = RuneDot(sim, 'Blazing Talon', 'fire', can_crit=False)
@@ -104,9 +104,6 @@ def play(sim, picks, strategy):
         if st['charges'] >= charges_most:
             st['progress'] = 0.0
 
-    def firestarter(count):
-        return count * 2 if pick(0, 'Firestarter') and sim.t < sim.duration * FIRESTARTER_FIFTH else count
-
     def crit_now():
         return 1.0 if risen() else crit
 
@@ -128,20 +125,20 @@ def play(sim, picks, strategy):
                 burn.add('A', dive * share * BLAZING_TALON_SHARE, BURN_S)
 
         sim.at(TRAVEL_S, impact, 1.0)
-        if pick(1, 'Twin Phoenix'):
+        if pick(0, 'Twin Phoenix'):
             sim.at(TRAVEL_S + 0.25, impact, TWIN_SHARE)
 
     # ---- the Hero's spells ---------------------------------------------------------------------------------------
     def fireball(sim):
         core(sim, 'Fireball', power(sim, D.effect(FIREBALL, 0), D.coefficient(FIREBALL)), 'fire')
         if rune_on:
-            gain(firestarter(FIREBALL_KINDLING + crit_now() * (FIREBALL_CRIT_KINDLING - FIREBALL_KINDLING)))
+            gain(FIREBALL_KINDLING + crit_now() * (FIREBALL_CRIT_KINDLING - FIREBALL_KINDLING))
 
     def fire_blast(sim):
         core(sim, 'Fire Blast', power(sim, D.effect(FIRE_BLAST, 0), D.coefficient(FIRE_BLAST)), 'fire')
         if not rune_on:
             return
-        gain(firestarter(BLAST_KINDLING + (crit_now() * FUEL_KINDLING if pick(0, 'Fuel the Fire') else 0.0)))
+        gain(BLAST_KINDLING)
         st['hot'] += crit_now() * sim.spell_land()
 
     def pyroblast(sim, instant, spent):
@@ -162,20 +159,15 @@ def play(sim, picks, strategy):
         if pick(1, 'Pyromaniac'):
             recharge()
             st['charges'] = min(charges_most, st['charges'] + 1)
-        if pick(1, 'Heat Wave') and not up:
-            gain(crit * HEAT_WAVE_KINDLING)
         if pick(2, 'Reborn'):
             sim.reduce_cooldown('Rise of the Phoenix', crit_now() * REBORN_CUT_S)
-        if up and pick(2, 'Cinder Storm') and n > 1:
-            rune(sim, 'Cinder Storm', dealt * CINDER_STORM_SHARE / PHOENIX_RUNE_POWER, 'fire', targets=n - 1,
-                 can_crit=False)
 
     def spend():
         """SpendKindling: all of it (Lingering Heat keeps half); in Rise, full and none spent."""
         if risen():
             return float(most)
         spent = st['kindling']
-        st['kindling'] = spent / 2.0 if pick(0, 'Lingering Heat') else 0.0
+        st['kindling'] = spent / 2.0 if pick(2, 'Lingering Heat') else 0.0
         return spent
 
     # ---- Rise of the Phoenix ---------------------------------------------------------------------------------------

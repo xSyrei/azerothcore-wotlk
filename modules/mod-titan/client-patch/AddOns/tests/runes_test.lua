@@ -250,7 +250,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
 -- builds naming real options.
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
-    [36] = { "Searing Blast", "Twin Phoenix", "Long Rise" },
+    [36] = { "Twin Phoenix", "Searing Talon", "Ember Heart" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
     [38] = { "Steady Light", "Rising Star", "Final Benediction" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
@@ -298,10 +298,13 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [77] = { "Hungering Dead", "Long Ricochet", "Bitter Frost" },
     [78] = { "Moonthorn", "Raging Storm", "Festering Thorns" },
     [33] = { "Alpha Predator", "Fixed Prey", "Final Pounce" } }) do
+    -- 9 once laid out in three a slot (2026-12-24): firsts are then each new slot's first.
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
-    check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]
-        and rune.mods[6].name == firsts[2] and rune.mods[11].name == firsts[3],
-        rune.name .. ": its 15 Extended Options, by slot")
+    local count = #rune.mods
+    local per = count / 3
+    check((count == 15 or count == 9) and #entry.texts == count and #entry.abilities == count
+        and rune.mods[1].name == firsts[1] and rune.mods[per + 1].name == firsts[2]
+        and rune.mods[2 * per + 1].name == firsts[3], rune.name .. ": its options, by slot")
     for _, build in ipairs(rune.builds) do
         for _, mod in ipairs(build.mods) do
             local found = false
