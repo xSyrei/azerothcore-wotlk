@@ -2721,12 +2721,20 @@ namespace
     constexpr int32 WARDING_MS = 10000;
     constexpr std::size_t SPELLCLEAVE_OTHERS = UNCAPPED;
 
-    // The Silver Aegis's modifiers: slot (0 Ward, 1 Vigil, 2 Penance) x 5 + choice.
+    // The Silver Aegis's modifiers (its Extended Options' indices: their markers), laid out three a slot
+    // (2026-12-24); the retired ones' markers are never reused.
     enum SilverModifier : uint8
     {
-        MOD_TEMPERED_WARD, MOD_HALLOWED_WARD, MOD_LAYERED_WARD, MOD_SHARED_WARD, MOD_PASSING_WARD,
-        MOD_STEADFAST_VIGIL, MOD_DEEP_VIGIL, MOD_ECHOING_VIGIL, MOD_PENITENT_VIGIL, MOD_LAST_VIGIL,
-        MOD_RADIANT_PENANCE, MOD_SWIFT_PENANCE, MOD_MENDING_PENANCE, MOD_HEART_OF_THE_NOVA, MOD_WIDE_NOVA,
+        MOD_TEMPERED_WARD, MOD_HALLOWED_WARD,
+        MOD_LAYERED_WARD,           // retired
+        MOD_SHARED_WARD,            // retired
+        MOD_PASSING_WARD, MOD_STEADFAST_VIGIL,
+        MOD_DEEP_VIGIL,             // retired
+        MOD_ECHOING_VIGIL,          // retired
+        MOD_PENITENT_VIGIL,
+        MOD_LAST_VIGIL,             // retired
+        MOD_RADIANT_PENANCE, MOD_SWIFT_PENANCE, MOD_MENDING_PENANCE, MOD_HEART_OF_THE_NOVA,
+        MOD_WIDE_NOVA,              // retired
     };
 
     // The Silver Aegis's tuning (62_SilverAegis.md). Power Word: Shield also lays a Silver Ward of 120% of the Hero's
@@ -2743,21 +2751,17 @@ namespace
     constexpr uint32 LAST_STAND_EVERY_MS = 60000;
     constexpr uint8 VIGIL_MOST = 10;
     constexpr std::size_t NOVA_ALLIES = 5;
-    // Its options: Tempered Ward (40% more), Hallowed Ward (a Ward breaking heals its ally for 30% of its size),
-    // Layered Ward (Power Word: Shield on a Warded ally 50% stronger), Shared Ward (Power Word: Shield also 30% on the
-    // most injured ally within 15 yards of its target), Passing Ward (a Ward breaking: 40% on the nearest ally within
-    // 15 yards without one; not from the Nova's, and not passed on again); Steadfast Vigil (a Vigil at half too), Deep
-    // Vigil (the Nova's Wards 4% stronger a Vigil), Echoing Vigil (the Nova's Wards half a Vigil each), Penitent Vigil
-    // (each Penance bolt on an ally a Vigil, before the Nova), Last Vigil (the Power Word: Shield that fills them every
-    // 30 sec, below 50%); Radiant Penance (30% stronger), Swift Penance (8 sec), Mending Penance (the Nova heals 25% of
-    // its Ward), Heart of the Nova (the Penance target's 100% a Vigil, 400% at most), Wide Nova (the 6 allies nearest).
-    constexpr float TEMPERED_WARD = 1.4f, HALLOWED_SHARE = 0.3f, LAYERED_WARD = 1.5f;
-    constexpr float SHARED_WARD = 0.3f * RUNE_THIRD, PASSING_WARD = 0.4f * RUNE_THIRD, DEEP_VIGIL_PER = 0.04f;
-    constexpr float ECHOING_VIGIL = 0.5f, RADIANT_PENANCE = 1.3f, MENDING_PENANCE_SHARE = 0.25f;
-    constexpr float HEART_OF_THE_NOVA = 2.0f, SILVER_REACH = 15.0f, LAST_VIGIL_BELOW_PCT = 50.0f;
+    // Its options, three a slot. Group healing: Radiant Penance (the Nova 35% stronger), Passing Ward (a Ward
+    // breaking: 30% on the nearest ally within 15 yards without one; not from the Nova's, and not passed on again),
+    // Mending Penance (the Nova heals 70% of its Ward). Single target: Tempered Ward (15% more), Heart of the Nova (the
+    // Penance target's 125% a Vigil, 800% at most: its own cap), Hallowed Ward (a Ward breaking heals its ally for 45%
+    // of its size). How it plays: Steadfast Vigil (a Vigil at half too), Swift Penance (8 sec, and each bolt's Ward
+    // 100%), Penitent Vigil (each Penance bolt on an ally a Vigil, before the Nova).
+    constexpr float TEMPERED_WARD = 1.15f, HALLOWED_SHARE = 0.45f;
+    constexpr float PASSING_WARD = 0.3f * RUNE_THIRD, RADIANT_PENANCE = 1.35f, MENDING_PENANCE_SHARE = 0.7f;
+    constexpr float HEART_OF_THE_NOVA = 2.5f, HEART_MOST = 8.0f * RUNE_THIRD, SILVER_REACH = 15.0f;
+    constexpr float SWIFT_PENANCE_BOLT = 1.0f * RUNE_THIRD;
     constexpr int32 SWIFT_PENANCE_SOONER_MS = 4000;
-    constexpr uint32 LAST_VIGIL_EVERY_MS = 30000;
-    constexpr std::size_t WIDE_NOVA_ALLIES = 7;
 
     // The Soul Reliquary's modifiers: slot (0 Harvest, 1 Reliquary, 2 Feast) x 5 + choice.
     enum ReliquaryModifier : uint8
@@ -4665,9 +4669,10 @@ namespace
               { { SPELL_IMMOLATE }, { SPELL_CONFLAGRATE }, { SPELL_INCINERATE, SPELL_SHADOW_BOLT } },
               SPELL_RUNE_ASHEN_PYRE, SPELL_PYRE_MODIFIER_FIRST, MAX_CHOICES },
             // Healer: breaking shields give Vigils, Penance spends them as a Silver Nova.
-            { RUNE_SILVER_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+            Laid({ RUNE_SILVER_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_POWER_WORD_SHIELD }, { SPELL_PENANCE } }, SPELL_RUNE_SILVER_AEGIS,
               SPELL_SILVER_MODIFIER_FIRST, MAX_CHOICES },
+            { 10, 4, 12,  0, 13, 1,  5, 11, 8 }),
             // Tank: Shear and Immolation Aura tear Soul Fragments, Soul Cleave eats them.
             { RUNE_SOUL_RELIQUARY, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_SHEAR }, { SPELL_SOUL_CLEAVE } }, SPELL_RUNE_SOUL_RELIQUARY, SPELL_RELIQUARY_MODIFIER_FIRST,
@@ -12933,11 +12938,13 @@ namespace
         return vigils;
     }
 
-    // A Silver Ward of fresh (before rune power; Tempered Ward 40% more) on the ally, added to what is left of the
-    // last, 400% of spell power at most or fresh itself if more (a Nova spending many Vigils keeps all it lays: the
-    // cap only stops small Wards piling up), 15 sec; worth: the Vigils it gives as it breaks (the Nova's none, Echoing
-    // Vigil half: the most of what it holds); nova: a Nova's, passed: Passing Ward's (neither passes on).
-    void LaySilverWard(Player* player, Unit* ally, float fresh, float worth, bool nova = false, bool passed = false)
+    // A Silver Ward of fresh (before rune power; Tempered Ward 15% more) on the ally, added to what is left of the
+    // last, cap (400% of spell power; Heart of the Nova's own 800%) at most or fresh itself if more (a Nova spending
+    // many Vigils keeps all it lays: the cap only stops small Wards piling up), 15 sec; worth: the Vigils it gives as
+    // it breaks (the Nova's none: the most of what it holds); nova: a Nova's, passed: Passing Ward's (neither passes
+    // on).
+    void LaySilverWard(Player* player, Unit* ally, float fresh, float worth, bool nova = false, bool passed = false,
+        float cap = WARD_MOST)
     {
         if (fresh <= 0.0f || !player->HasAura(SPELL_RUNE_SILVER_AEGIS))
             return;
@@ -12949,55 +12956,51 @@ namespace
         ward.Worth = held ? std::max(ward.Worth, worth) : worth;
         ward.Nova = held ? ward.Nova && nova : nova;
         ward.Passed = held ? ward.Passed && passed : passed;
-        float most = std::max(SilverPower(player) * WARD_MOST, fresh);
+        float most = std::max(SilverPower(player) * cap, fresh);
         AddWard(player, ally, SPELL_SILVER_WARD, fresh, most, SILVER_WARD_MS);
         AuraEffect* laid = ally->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID());
         ward.Size = laid ? float(laid->GetAmount()) : 0.0f;
         ward.HalfGiven = false;
     }
 
-    // A Silver Nova's Ward on each ally: 50% of spell power a Vigil spent (Radiant Penance 30% more, Deep Vigil 4%
-    // more a Vigil).
+    // A Silver Nova's Ward on each ally: 50% of spell power a Vigil spent (Radiant Penance 35% more).
     float NovaWard(Player* player, float vigils)
     {
         float each = SilverPower(player) * NOVA_PER_VIGIL * vigils;
         if (HasSilverMarker(player, MOD_RADIANT_PENANCE))
             each *= RADIANT_PENANCE;
-        if (HasSilverMarker(player, MOD_DEEP_VIGIL))
-            each *= 1.0f + DEEP_VIGIL_PER * vigils;
         return each;
     }
 
-    // A Nova's Ward on one ally (Mending Penance: healed for 25% of it too).
-    void NovaOn(Player* player, Unit* ally, float each)
+    // A Nova's Ward on one ally, cap its most (Mending Penance: healed for 70% of it too).
+    void NovaOn(Player* player, Unit* ally, float each, float cap = WARD_MOST)
     {
-        LaySilverWard(player, ally, each, HasSilverMarker(player, MOD_ECHOING_VIGIL) ? ECHOING_VIGIL : 0.0f, true);
+        LaySilverWard(player, ally, each, 0.0f, true, false, cap);
         if (HasSilverMarker(player, MOD_MENDING_PENANCE))
             Mend(player, ally, SPELL_MENDING_PENANCE, each * MENDING_PENANCE_SHARE);
     }
 
-    // Penance's last bolt landed: every Vigil spent in a Silver Nova on its target and the 4 allies nearest it (Wide
-    // Nova 6; Heart of the Nova: its target's twice, 400% of spell power at most).
+    // Penance's last bolt landed: every Vigil spent in a Silver Nova on its target and the 4 allies nearest it (Heart
+    // of the Nova: its target's 2.5 times, 800% of spell power at most, its own cap).
     void SilverNova(Player* player, Unit* target)
     {
         float vigils = SpendVigils(player);
         if (vigils <= 0.0f)
             return;
         float each = NovaWard(player, vigils);
-        float own = HasSilverMarker(player, MOD_HEART_OF_THE_NOVA)
-            ? std::min(each * HEART_OF_THE_NOVA, SilverPower(player) * WARD_MOST) : each;
-        std::size_t most = HasSilverMarker(player, MOD_WIDE_NOVA) ? WIDE_NOVA_ALLIES : NOVA_ALLIES;
+        bool heart = HasSilverMarker(player, MOD_HEART_OF_THE_NOVA);
+        float own = heart ? std::min(each * HEART_OF_THE_NOVA, SilverPower(player) * HEART_MOST) : each;
         target->CastSpell(target, SPELL_SILVER_NOVA_LOOK, true);
-        NovaOn(player, target, own);
+        NovaOn(player, target, own, heart ? HEART_MOST : WARD_MOST);
         std::size_t warded = 1;
         for (Unit* ally : PartyNear(player, target, NOVA_RANGE))
-            if (ally != target && warded++ < most)
+            if (ally != target && warded++ < NOVA_ALLIES)
                 NovaOn(player, ally, each);
         Trace(player, Acore::StringFormat("Silver Nova: {:.1f} Vigils, {:.0f} each", vigils, each));
     }
 
     // Passing Ward: a Silver Ward broken on the ally (not a Nova's, not one passed on) goes to the nearest ally within
-    // 15 yards of them without one, 40% of spell power.
+    // 15 yards of them without one, 30% of spell power.
     void PassWard(Player* player, Unit* from)
     {
         for (Unit* ally : PartyNear(player, from, SILVER_REACH))
@@ -13009,7 +13012,7 @@ namespace
     }
 
     // One of the Hero's shields on the ally absorbing (left: what it holds after): breaking, a Vigil (Hallowed Ward:
-    // its ally healed for 30% of a Silver Ward's size; Passing Ward); Steadfast Vigil, a Vigil at half too.
+    // its ally healed for 45% of a Silver Ward's size; Passing Ward); Steadfast Vigil, a Vigil at half too.
     void ShieldAbsorbed(Player* player, Unit* ally, uint32 spellId, int32 left, float size, bool& halfGiven)
     {
         float worth = 1.0f;
@@ -13041,21 +13044,9 @@ namespace
             PassWard(player, ally);
     }
 
-    // Shared Ward: the most injured ally within 15 yards of Power Word: Shield's target (not it) a 30% Ward.
-    void ShareWard(Player* player, Unit* target)
-    {
-        Unit* hurt = nullptr;
-        for (Unit* ally : PartyNear(player, target, SILVER_REACH))
-            if (ally != target && ally->GetHealthPct() < 100.0f
-                && (!hurt || ally->GetHealthPct() < hurt->GetHealthPct()))
-                hurt = ally;
-        if (hurt)
-            LaySilverWard(player, hurt, SilverPower(player) * SHARED_WARD, 1.0f);
-    }
-
-    // A heal or shield of the Hero's landing with the Silver Aegis (its first rank): Power Word: Shield's Ward (Layered
-    // Ward 50% more on a Warded ally; below 35% health once every 60 sec, Last Vigil below 50% once every 30, the
-    // Vigils filled and 300% more; Shared Ward), Penance on a Warded ally (the Ward 15 sec longer).
+    // A heal or shield of the Hero's landing with the Silver Aegis (its first rank): Power Word: Shield's Ward (below
+    // 35% health once every 60 sec, the Vigils filled and 300% more), Penance on a Warded ally (the Ward 15 sec
+    // longer).
     void SilverHit(Player* player, Unit* target, uint32 firstRank)
     {
         State& state = StateOf(player);
@@ -13065,20 +13056,13 @@ namespace
             case SPELL_POWER_WORD_SHIELD:
             {
                 float fresh = power * WARD_PWS;
-                if (HasSilverMarker(player, MOD_LAYERED_WARD)
-                    && target->GetAuraEffect(SPELL_SILVER_WARD, EFFECT_0, player->GetGUID()))
-                    fresh *= LAYERED_WARD;
-                bool last = HasSilverMarker(player, MOD_LAST_VIGIL);
-                if (target->GetHealthPct() < (last ? LAST_VIGIL_BELOW_PCT : LAST_STAND_BELOW_PCT)
-                    && Ready(state.LastStandAt, last ? LAST_VIGIL_EVERY_MS : LAST_STAND_EVERY_MS))
+                if (target->GetHealthPct() < LAST_STAND_BELOW_PCT && Ready(state.LastStandAt, LAST_STAND_EVERY_MS))
                 {
                     state.LastStandAt = Now();
                     GainVigils(player, float(VIGIL_MOST));
                     fresh += power * WARD_LAST_STAND;
                 }
                 LaySilverWard(player, target, fresh, 1.0f);
-                if (HasSilverMarker(player, MOD_SHARED_WARD))
-                    ShareWard(player, target);
                 break;
             }
             case SPELL_PENANCE:
@@ -13090,11 +13074,12 @@ namespace
         }
     }
 
-    // A bolt of the Hero's Penance on the ally (a tick of its channel): a 20% Ward giving no Vigils; Penitent Vigil's
-    // Vigil.
+    // A bolt of the Hero's Penance on the ally (a tick of its channel): a 20% Ward giving no Vigils (Swift Penance
+    // 100%); Penitent Vigil's Vigil.
     void SilverBolt(Player* player, Unit* ally)
     {
-        LaySilverWard(player, ally, SilverPower(player) * WARD_BOLT, 0.0f);
+        LaySilverWard(player, ally, SilverPower(player)
+            * (HasSilverMarker(player, MOD_SWIFT_PENANCE) ? SWIFT_PENANCE_BOLT : WARD_BOLT), 0.0f);
         if (HasSilverMarker(player, MOD_PENITENT_VIGIL))
             GainVigils(player, 1.0f);
     }

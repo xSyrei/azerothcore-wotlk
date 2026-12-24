@@ -3473,6 +3473,8 @@ EXTENDED_MODIFIERS_REWORK = [
     (93781, PYRE_ICON, [('Dry Tinder', 'Deep Pyre', 'Fanned Flames', 'Smoldering Brand', 'Roaring Pyre'),
                         ('Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'),
                         ('Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand')]),
+    # Three a slot (runes.cpp's Layout): Layered Ward, Shared Ward, Deep Vigil, Echoing Vigil, Last Vigil and Wide
+    # Nova are retired.
     (93811, SILVER_ICON, [('Tempered Ward', 'Hallowed Ward', 'Layered Ward', 'Shared Ward', 'Passing Ward'),
                           ('Steadfast Vigil', 'Deep Vigil', 'Echoing Vigil', 'Penitent Vigil', 'Last Vigil'),
                           ('Radiant Penance', 'Swift Penance', 'Mending Penance', 'Heart of the Nova',

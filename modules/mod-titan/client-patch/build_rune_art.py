@@ -2604,46 +2604,37 @@ BUILT.update({
                 'of your shields that breaks gives a **Vigil** (up to **10**). **Penance** on an ally spends them in '
                 'a **Silver Nova**: that ally and the **4** allies nearest it each gain a Ward of **50%** of your '
                 'spell power per Vigil.',
-        'slots': ['Ward', 'Vigil', 'Penance'],
-        'asks': ['What gives Silver Wards', 'How you gain Vigils', 'What Penance and your Vigils do'],
+        'slots': ['Nova', 'Ward', 'Vigil'],
+        'asks': [
+            'What the Silver Nova does for the group',
+            'What a Silver Ward does for its ally',
+            'How you build and spend Vigils',
+        ],
         'texts': [
-            'Every Silver Ward you give absorbs 40% more (still 400% of your spell power at most).',
-            'A Silver Ward that breaks heals its ally for 30% of what it held.',
-            'Power Word: Shield on an ally who still has a Silver Ward gives a Ward 50% stronger.',
-            'Power Word: Shield also gives a Silver Ward of 30% of your spell power to the most injured ally within '
-            '15 yards of its target.',
-            'When one of your Silver Wards breaks, the nearest ally within 15 yards without a Ward gains one of 40% '
+            "The Silver Nova's Wards are 35% stronger.",
+            'When one of your Silver Wards breaks, the nearest ally within 15 yards without a Ward gains one of 30% '
             "of your spell power (not from the Nova's Wards, and this Ward does not pass on).",
+            'The Silver Nova also heals each ally it shields for 70% of the Ward it gives.',
+            'Every Silver Ward you give absorbs 15% more (still 400% of your spell power at most).',
+            'The Silver Nova gives its Penance target a Ward of 125% of your spell power for each Vigil instead of '
+            '50%, and that Ward can hold up to 800%.',
+            'A Silver Ward that breaks heals its ally for 45% of what it held.',
             'Your Power Word: Shields and Silver Wards also give a Vigil once they have absorbed half their amount '
             "(not the Nova's Wards).",
-            "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% at 10).",
-            "The Silver Nova's Wards give half a Vigil each when they break.",
+            "Penance's cooldown is 4 sec shorter (8 sec instead of 12), and each of its bolts on an ally gives a "
+            'Silver Ward of 100% of your spell power instead of 20%.',
             'Each bolt of your Penance on an ally gives you a Vigil before the Nova spends them.',
-            'The Power Word: Shield that fills your Vigils works once every 30 sec instead of 60, and on allies below '
-            '50% health instead of 35%.',
-            "The Silver Nova's Wards are 30% stronger.",
-            "Penance's cooldown is 4 sec shorter (8 sec instead of 12).",
-            'The Silver Nova also heals each ally it shields for 25% of the Ward it gives.',
-            'The Silver Nova gives its Penance target a Ward of 100% of your spell power for each Vigil instead of 50% '
-            '(400% at most).',
-            'The Silver Nova reaches the 6 allies nearest its target instead of 4.',
         ],
         'abilities': [
             'Stronger',
-            'Heal',
-            'Layer',
-            'Share',
             'Pass',
-            'Half',
-            'Stronger',
-            'Echo',
-            'Penance',
-            'Last Stand',
-            'Stronger',
-            'Faster',
             'Heal',
+            'Stronger',
             'Heart',
-            'Wide',
+            'Heal',
+            'Half',
+            'Faster',
+            'Penance',
         ],
         'icons': [],
     },

@@ -11,7 +11,7 @@ The design:
 - Power Word: Shield also lays a Silver Ward on its ally: a second shield of WARD_PWS of spell power for WARD_SEC (a
   new Ward adds to what is left of the old, up to WARD_CAP of spell power on one ally).
 - Each of the Hero's shields that breaks (absorbs its last point: Power Word: Shield or a Silver Ward) gives a Vigil
-  (VIGIL_MOST); the Silver Nova's own Wards give none (Echoing Vigil: half each).
+  (VIGIL_MOST); the Silver Nova's own Wards give none.
 - Penance spends every Vigil as its last bolt lands: its target and the 4 allies nearest it each gain a Silver Ward
   of NOVA_PER of spell power per Vigil (the Silver Nova).
 - Interactions: each Penance bolt on an ally lays a Silver Ward of WARD_BOLT (giving no Vigils); once every
@@ -31,8 +31,12 @@ cooldown on the tank, Prayer of Mending (rank 1, level 68: reachable at 48; 5 ju
 cooldown, Power Word: Shield (942 + 80.68%, 4 sec cooldown, Weakened Soul 15 sec on its ally) on every ally it may,
 the tank first, Renew (194 + 37.6% a tick, 5 ticks of 3 sec) kept on the tank and two others, Flash Heal (902 +
 80.57%, 1.5 sec) the filler on the most injured; Pain Suppression on the tank on cooldown (3 min). The options' spells
-all ride on Power Word: Shield, Penance and the Silver Ward itself. Wide Nova reaches no one more in the model's
-5-man group (the core's Nova already wards all 5).
+all ride on Power Word: Shield, Penance and the Silver Ward itself.
+
+Three choices a slot (2026-12-24): group healing (Radiant Penance, Passing Ward, Mending Penance), single target
+(Tempered Ward, Heart of the Nova: its own cap, Hallowed Ward) and how it plays (Steadfast Vigil, Swift Penance:
+8 sec and its bolts' Wards bigger, Penitent Vigil). Layered Ward, Shared Ward, Deep Vigil, Echoing Vigil, Last Vigil
+and Wide Nova are cut.
 """
 
 import os
@@ -40,10 +44,11 @@ import os
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 62, 'The Silver Aegis', 'heal', 'healer'
+# Three choices a slot (2026-12-24): 1 group healing, 2 single-target healing, 3 how the build plays.
 SLOTS = [
-    ['Tempered Ward', 'Hallowed Ward', 'Layered Ward', 'Shared Ward', 'Passing Ward'],
-    ['Steadfast Vigil', 'Deep Vigil', 'Echoing Vigil', 'Penitent Vigil', 'Last Vigil'],
-    ['Radiant Penance', 'Swift Penance', 'Mending Penance', 'Heart of the Nova', 'Wide Nova'],
+    ['Radiant Penance', 'Passing Ward', 'Mending Penance'],
+    ['Tempered Ward', 'Heart of the Nova', 'Hallowed Ward'],
+    ['Steadfast Vigil', 'Swift Penance', 'Penitent Vigil'],
 ]
 
 _e = lambda k, v: float(os.environ.get(k, v))
@@ -55,22 +60,18 @@ NOVA_PER = _e('SA_NOVA', '0.5')          # per Vigil, on each of 5 allies
 NOVA_ALLIES = 5
 WARD_BOLT = _e('SA_BOLT', '0.2')          # each Penance bolt on an ally (no Vigils)
 LAST_STAND_WARD, LAST_STAND_BELOW, LAST_STAND_EVERY = 3.0, 0.35, 60.0
-# ---- slot 1: Ward ---------------------------------------------------------------------------------------------
-TEMPERED = _e('SA_TEMPERED', '1.4')
-HALLOWED_HEAL = _e('SA_HALLOWED', '0.3')  # a Silver Ward that breaks heals its ally for 30% of its size
-LAYERED = _e('SA_LAYERED', '1.5')         # Power Word: Shield on a Warded ally
-SHARED_WARD = _e('SA_SHARED', '0.3')      # the most injured ally near its target
-PASSING_WARD = _e('SA_PASSING', '0.4')    # a broken Ward passes to an ally without one
-# ---- slot 2: Vigil --------------------------------------------------------------------------------------------
-DEEP_PER = _e('SA_DEEP', '0.04')          # Deep Vigil: the Nova's Wards 4% stronger for each Vigil it spends
-ECHOING_VIGIL = _e('SA_ECHOING', '0.5')   # Echoing Vigil: the Nova's Wards give half a Vigil each as they break
-LAST_VIGIL_BELOW, LAST_VIGIL_EVERY = 0.5, 30.0
-# ---- slot 3: Penance ------------------------------------------------------------------------------------------
-RADIANT = _e('SA_RADIANT', '1.3')
-SWIFT_CD = 8.0
-MENDING_PENANCE = _e('SA_MPEN', '0.25')    # each ally the nova wards is healed for 40% of its Ward
-HEART = _e('SA_HEART', '2.0')             # the Penance target's Nova Ward twice (400% at most)
-WIDE_NOVA_ALLIES = 7
+# ---- slot 1: group healing ------------------------------------------------------------------------------------
+RADIANT = _e('SA_RADIANT', '1.35')
+PASSING_WARD = _e('SA_PASSING', '0.3')    # a broken Ward passes to an ally without one
+MENDING_PENANCE = _e('SA_MPEN', '0.7')    # each ally the nova wards is healed for 70% of its Ward
+# ---- slot 2: single-target healing ----------------------------------------------------------------------------
+TEMPERED = _e('SA_TEMPERED', '1.15')
+HEART = _e('SA_HEART', '2.5')             # the Penance target's Nova Ward 2.5 times,
+HEART_CAP = _e('SA_HEART_CAP', '8.0')     # up to 800% of spell power (its own cap)
+HALLOWED_HEAL = _e('SA_HALLOWED', '0.45')  # a Silver Ward that breaks heals its ally for 45% of its size
+# ---- slot 3: how it plays -------------------------------------------------------------------------------------
+SWIFT_CD = _e('SA_SWIFT_CD', '8.0')
+SWIFT_BOLT = _e('SA_SWIFT_BOLT', '1.0')   # Swift Penance: each bolt's Ward 100% instead of 20%
 
 # ---- the group ------------------------------------------------------------------------------------------------
 DTPS = _e('TITAN_SIM_DTPS', '8000')
@@ -126,7 +127,7 @@ def simulate(sim, picks):
     def warded(a):
         return any(s['ward'] and s['until'] > sim.t + 1e-9 for s in shields[a])
 
-    def shield(a, source, amount, seconds, ward=False, worth=1.0, passes=True):
+    def shield(a, source, amount, seconds, ward=False, worth=1.0, passes=True, cap=None):
         if amount <= 0:
             return
         st['placed'] += amount
@@ -134,7 +135,8 @@ def simulate(sim, picks):
             amount *= TEMPERED if has('Tempered Ward') else 1.0
             old = next((s for s in shields[a] if s['ward'] and s['until'] > sim.t + 1e-9), None)
             if old:
-                room = max(0.0, max(WARD_CAP * power, amount) - old['left'])     # a big Ward keeps all it lays
+                most = (cap if cap is not None else WARD_CAP) * power
+                room = max(0.0, max(most, amount) - old['left'])     # a big Ward keeps all it lays
                 old['left'] += min(room, amount)
                 old['until'] = sim.t + seconds
                 old['half'] = old['left'] * 0.5
@@ -145,9 +147,9 @@ def simulate(sim, picks):
                            'half': amount * 0.5, 'half_given': False, 'size': amount,
                            'worth': worth, 'passes': passes})
 
-    def ward(a, amount, source='Silver Ward', worth=1.0, passes=True):
+    def ward(a, amount, source='Silver Ward', worth=1.0, passes=True, cap=None):
         if rune:
-            shield(a, source, amount, ward_sec, ward=True, worth=worth, passes=passes)
+            shield(a, source, amount, ward_sec, ward=True, worth=worth, passes=passes, cap=cap)
 
     def drain(s):
         broke = []
@@ -194,15 +196,12 @@ def simulate(sim, picks):
         if n <= 0:
             return
         each = power * NOVA_PER * n * (RADIANT if has('Radiant Penance') else 1.0)
-        if has('Deep Vigil'):
-            each *= 1.0 + DEEP_PER * n
-        own = min(each * HEART, power * WARD_CAP) if has('Heart of the Nova') else each
+        heart = has('Heart of the Nova')
+        own = min(each * HEART, power * HEART_CAP) if heart else each
         order = [target] + [a for a in range(ALLIES) if a != target]
-        most = WIDE_NOVA_ALLIES if has('Wide Nova') else NOVA_ALLIES
-        worth = ECHOING_VIGIL if has('Echoing Vigil') else 0.0
-        for i, a in enumerate(order[:most]):
+        for i, a in enumerate(order[:NOVA_ALLIES]):
             amount = own if i == 0 else each
-            ward(a, amount, 'Silver Nova', worth=worth, passes=False)
+            ward(a, amount, 'Silver Nova', worth=0.0, passes=False, cap=HEART_CAP if heart and i == 0 else None)
             if has('Mending Penance'):
                 heal('Mending Penance', amount * MENDING_PENANCE, a, core=False)
 
@@ -213,25 +212,20 @@ def simulate(sim, picks):
     def pws(a):
         def fn(s):
             weakened[a] = s.t + 15.0
-            fresh = power * WARD_PWS * (LAYERED if has('Layered Ward') and warded(a) else 1.0)
+            fresh = power * WARD_PWS
             shield(a, 'Power Word: Shield', (D.effect(PWS, 0) + PWS_COEF * hp) * done, D.duration(PWS))
-            below, every = (LAST_VIGIL_BELOW, LAST_VIGIL_EVERY) if has('Last Vigil') \
-                else (LAST_STAND_BELOW, LAST_STAND_EVERY)
-            if rune and 1.0 - deficit[a] / ALLY_HEALTH < below and s.t - st['last_stand'] >= every:
+            if rune and 1.0 - deficit[a] / ALLY_HEALTH < LAST_STAND_BELOW \
+                    and s.t - st['last_stand'] >= LAST_STAND_EVERY:
                 st['last_stand'] = s.t
                 st['vigil'] = vigil_most
                 fresh += power * LAST_STAND_WARD
             ward(a, fresh)
-            if has('Shared Ward'):
-                hurt = max((b for b in range(ALLIES) if b != a), key=lambda b: deficit[b])
-                if deficit[hurt] > 0:
-                    ward(hurt, power * SHARED_WARD, 'Shared Ward')
         return fn
 
     def penance_bolt(a, last):
         def fn(s):
             heal('Penance', D.effect(PENANCE_HEAL, 0) + D.coefficient(PENANCE_HEAL) * hp, a)
-            ward(a, power * WARD_BOLT, worth=0.0)
+            ward(a, power * (SWIFT_BOLT if has('Swift Penance') else WARD_BOLT), worth=0.0)
             if has('Penitent Vigil'):
                 gain_vigil()
             if rune and last:

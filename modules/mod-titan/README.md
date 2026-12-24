@@ -1252,8 +1252,12 @@ utility or a tradeoff) take one pick each, from three.
       Fervor, Storm Verdict and Hammer's Sentence (in place of the seal, Consecration and Avenging Wrath options);
       the Sworn Aegis's Many Hands, Returning Burden, Renewed Aegis, Oathbound (96402), Vow of Shelter and Humbling
       Aegis (93771; 93772 removed); the Ashen Pyre's Fanned Flames and Roaring Pyre (for the Searing Pain and Doom
-      options); the Silver Aegis's Layered, Shared and Passing Ward, Penitent Vigil, Last Vigil, Heart of the Nova and
-      Wide Nova; the Rising Dragon's Dragon's Spirit (96400, its serpent 96401; for the Storm, Earth, and Fire link);
+      options); the Silver Aegis's Passing Ward, Penitent Vigil and Heart of the Nova, in three choices a slot
+      (2026-12-24): group healing, Radiant Penance (35%), Passing Ward (30%), Mending Penance (70%); single target,
+      Tempered Ward (15%), Heart of the Nova (125% a Vigil, its own 800% cap), Hallowed Ward (45%); how it plays,
+      Steadfast Vigil, Swift Penance (8 sec, its bolts' Wards 100%), Penitent Vigil (Layered Ward, Shared Ward, Deep
+      Vigil, Echoing Vigil, Last Vigil and Wide Nova retired); the Rising Dragon's Dragon's Spirit (96400, its
+      serpent 96401; for the Storm, Earth, and Fire link);
       the Soul Reliquary's Death Harvest, Rekindled Souls, Thorned Harvest, Full Reliquary and Soul Shroud (93890; for
       the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain and Deep Flay (for the Vampiric Touch
       and Devouring Plague options); the Seraphic Form's Afterglow (96403), Ascending Light (96407-96408), Guardian's
