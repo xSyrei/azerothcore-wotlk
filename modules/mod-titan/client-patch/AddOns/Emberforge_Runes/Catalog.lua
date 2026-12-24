@@ -387,53 +387,39 @@ EmberforgeRunesCatalog = {
           "channel. A Wandering Mist that lands on an ally with your Enveloping Mist heals 15% more.",
       loop = "Channel Soothing Mist on whoever needs it most and weave heals into it; the mist finds the next ally.",
       mods = {
-        { name = "Flowing Currents",
-          text = "Wandering Mist reaches 30 yards instead of 20, and each one also heals the next most injured ally " ..
-              "for 20% of its healing." },
+        { name = "Rippling Mist",
+          text = "Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for 125% " ..
+              "of it." },
         { name = "Drifting Mist",
           text = "Each Wandering Mist heals the 2 most injured allies instead of 1, for 60% as much each (108% of " ..
               "your heal)." },
-        { name = "Gathering Mists",
-          text = "Wandering Mist heals allies below half health for 60% more." },
-        { name = "Clinging Mist",
-          text = "A Wandering Mist on an ally with your Enveloping Mist makes that Enveloping Mist last 2 sec " ..
-              "longer (up to 6 sec more per Enveloping Mist), once every 3 sec." },
-        { name = "Rippling Mist",
-          text = "Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for " ..
-              "150% of it." },
-        { name = "Comforting Veil",
-          text = "Enveloping Mist cast on your Soothing Mist target also wraps the most injured ally within 20 " ..
-              "yards of them in a Lesser Enveloping Mist that heals 90% as much over 6 sec. One at a time." },
+        { name = "Jade Shelter",
+          text = "Every Wandering Mist also shields its ally for 25% of its healing for 4 sec." },
         { name = "Vivacious Flow",
           text = "Vivify cast on your Soothing Mist target while you channel heals 15% more." },
         { name = "Peaceful Focus",
-          text = "Soothing Mist heals 60% more on an ally who has your Enveloping Mist." },
+          text = "Soothing Mist heals 75% more on an ally who has your Enveloping Mist." },
+        { name = "Earthen Cocoon",
+          text = "A Wandering Mist on an ally below half health also shields them for 80% of its healing for 4 sec." },
         { name = "Surging Thread",
-          text = "Vivify cast on your Soothing Mist target makes its Wandering Mist heal twice as much, once every " ..
-              "6 sec." },
+          text = "Vivify cast on your Soothing Mist target makes its Wandering Mist heal 50% more, once every 8 " ..
+              "sec." },
         { name = "Deepening Channel",
-          text = "Every fourth second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as " ..
+          text = "Every third second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as " ..
               "much." },
-        { name = "Lingering Mist",
-          text = "Each Wandering Mist also heals its ally for 15% of it again over 4 sec." },
         { name = "Rolling Mist",
           text = "Starting Soothing Mist on a new ally within 1 sec of ending it on the last one leaves that last " ..
-              "ally 4 more seconds of healing at three times Soothing Mist's rate, once every 12 sec." },
-        { name = "Jade Shelter",
-          text = "Every Wandering Mist also shields its ally for 15% of its healing for 4 sec." },
-        { name = "Enveloped Breath",
-          text = "A Wandering Mist on an ally with your Enveloping Mist heals 60% more instead of 15%." },
-        { name = "Earthen Cocoon",
-          text = "A Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec." },
+              "ally 8 more seconds of healing at three times Soothing Mist's rate, once every 8 sec." },
       },
       builds = {
-        { name = "The Mistwalker", mods = { "Flowing Currents", "Vivacious Flow", "Rolling Mist" },
-          text = "Your mist reaches farther and jumps to extra allies, and switching targets leaves healing behind." },
-        { name = "The Jade Wall", mods = { "Gathering Mists", "Peaceful Focus", "Jade Shelter" },
-          text = "Pour extra healing into allies in danger and shield everyone the mist touches." },
-        { name = "The Gentle Rain", mods = { "Drifting Mist", "Comforting Veil", "Lingering Mist" },
-          text = "Each mist heals two allies, and lesser Enveloping Mists and healing over time spread across the " ..
-              "group." },
+        { name = "The Mistwalker", mods = { "Rippling Mist", "Vivacious Flow", "Rolling Mist" },
+          text = "Hop between allies: every switch leaves healing behind, and every fifth mist ripples on to one " ..
+              "more." },
+        { name = "The Jade Wall", mods = { "Jade Shelter", "Earthen Cocoon", "Deepening Channel" },
+          text = "Stay on one ally: the deepening mist shields everyone it touches, allies in danger most of all." },
+        { name = "The Gentle Rain", mods = { "Drifting Mist", "Peaceful Focus", "Surging Thread" },
+          text = "Weave Vivify into the channel: each mist heals two allies while Soothing Mist pours into your " ..
+              "Enveloping Mist's ally." },
       },
     },
     { id = 86,

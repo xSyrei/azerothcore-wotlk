@@ -764,10 +764,14 @@ utility or a tradeoff) take one pick each, from three.
   Soothing Mist target while they channel it (its ticks, Vivify and Enveloping Mist woven into it, anything) spills
   over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from
   titan_runes_unit's heal hook; `MistHeal` its follow-ups), 15% more on an ally with the Hero's Enveloping Mist (once
-  Renew). No other class's heal is woven in any more: Clinging Mist (2 sec onto that Enveloping Mist, 6 at most),
-  Rippling Mist (every fifth Mist also heals one near it, 93140), Surging Thread (a Vivify doubles its Mist, once
-  every 6 sec), Deepening Channel (every fourth second on the same ally doubles its Mist), Enveloped Breath (60% more
-  on an Enveloping Mist instead of 15%); Lingering Mist is 93143.
+  Renew). No other class's heal is woven in any more. Three choices a slot (2026-12-24): group healing, Rippling Mist
+  (every fifth Mist also heals one near it for 125%, 93140), Drifting Mist (2 allies, 60% each), Jade Shelter (25% of
+  every Mist as a shield, 90814); single target, Vivacious Flow (a woven Vivify 15% more), Peaceful Focus (Soothing
+  Mist 75% more on an Enveloping Mist), Earthen Cocoon (a Mist below half health shields for 80%, 93142); how it
+  plays, Surging Thread (a woven Vivify's Mist 50% more, once every 8 sec), Deepening Channel (every third second on
+  the same ally doubles its Mist), Rolling Mist (a quick switch leaves 8 sec of ticks on the last ally, 90813, once
+  every 8 sec). Flowing Currents, Gathering Mists, Clinging Mist, Comforting Veil, Lingering Mist and Enveloped Breath
+  are retired (90812 and 93143 with them).
 - **The caster's opener** (`OpenerTick`, `TakeOpener`; `State::Primed`, one `OpenerFlag` bit a rune). After 3 sec out
   of combat and alive, every opener is readied; one not spent in the first 15 sec of combat is lost. Each is spent by
   its rune's first trigger in the pull: Penitent Flame, Holy Fire lights at full Fervor and absolves at once (the

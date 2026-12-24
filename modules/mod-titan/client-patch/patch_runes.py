@@ -57,8 +57,8 @@ The Rune of the Wandering Mist (the "Rune of the Wandering Mist" concept doc), 9
 
 - 90810 the rune; 90811 Wandering Mist: a ribbon of jade mist's heal (its amount set by the script), Vivify's
   splash look;
-- 90812 lesser Enveloping Mist (Comforting Veil): healing every sec for 6 sec, Enveloping Mist's look;
-- 90813 Rolling Mist: healing every sec for 4 sec;
+- 90812 lesser Enveloping Mist (Comforting Veil), retired;
+- 90813 Rolling Mist: healing every sec for 8 sec;
 - 90814 Jade Shelter: an absorb, 4 sec;
 - 90820-90828 its first nine markers, retired (its Extended Options' block: 93125-93139, hidden).
 
@@ -567,9 +567,9 @@ SPELLS += [
                         'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}},
         'clear': [2, 3],
     },
-    periodic_heal(90812, 'Enveloping Mist', 'Spell_Monk_EnvelopingMist', 'A lesser Enveloping Mist.', DURATION_6S,
-                  'EnvelopingMist'),
-    periodic_heal(90813, 'Rolling Mist', 'Ability_Monk_SoothingMists', 'A rolling mist.', DURATION_4S),
+    # 90812 (Comforting Veil's lesser Enveloping Mist): retired with its option by the three choices.
+    # Rolling Mist: 8 sec (SpellDuration 31) since the three choices.
+    periodic_heal(90813, 'Rolling Mist', 'Ability_Monk_SoothingMists', 'A rolling mist.', 31),
     absorb(90814, 'Jade Shelter', 'Ability_Monk_SoothingMists', DURATION_4S),
 ]
 # The Wellspring's and the Wandering Mist's markers: the Extended Options' blocks (93175, 93125, below); 90800-90808
@@ -2072,6 +2072,8 @@ EXTENDED_MODIFIERS = [
                              'Hollow Hunger'),
                             ('Guardian Manifest', "Legion's Rebuke", 'Frequent Petition', 'Void Rebuke',
                              "Petitioner's Lash")]),
+    # Three a slot (runes.cpp's Layout): Flowing Currents, Gathering Mists, Clinging Mist, Comforting Veil, Lingering
+    # Mist and Enveloped Breath are retired.
     (93125, MIST_ICON, [('Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Clinging Mist', 'Rippling Mist'),
                         ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Surging Thread',
                          'Deepening Channel'),
@@ -2344,7 +2346,7 @@ SPELLS += [
     heal(93140, 'Rippling Mist', 'Spell_Nature_HealingWaveGreater', 'The mist ripples outward.'),
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
-    periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
+    # 93143 (Lingering Mist): retired with its option by the three choices.
     # The Wild Hunt (93165: Frostfang's strike, retired by its own-kit rework).
     buff(93166, 'Spirit Bond', HUNT_ICON, 'Damage dealt increased by 10% for each stack.', DURATION_6S,
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 10, ALL_SCHOOLS)}, stacks=3),
@@ -3764,7 +3766,7 @@ for _spell in SPELLS:
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {
     6: (91183, 91307, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
-    32: (90794, 90813, 93143),  # Rejuvenation: Nature heals over time
+    32: (90794, 90813),  # Rejuvenation: Nature heals over time
     280: (91287, 91710),  # Renew: Holy heals over time
     68: (90736, 90777, 91184),  # Earthbind: slows
     128: (90895, 91176),  # Holy Shock: Holy hits

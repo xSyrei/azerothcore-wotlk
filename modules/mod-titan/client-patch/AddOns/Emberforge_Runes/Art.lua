@@ -395,58 +395,39 @@ EmberforgeRunesArt = {
                     "the channel.",
             asks = {
                 "Where the mist goes",
-                "What you weave into the channel",
-                "What the mist leaves behind",
+                "How the channel heals its ally",
+                "How you weave, stay or hop",
             },
             abilities = {
-                "30 yards",
-                "2 allies",
-                "Below half",
-                "Clinging",
                 "Every fifth",
-                "Enveloping Mist",
+                "2 allies",
+                "Shield",
                 "Vivify",
                 "Enveloping Mist",
-                "Surging Vivify",
-                "Every 4 sec",
-                "Over time",
-                "Rolling",
-                "Shield",
-                "Enveloped",
                 "Below half",
+                "Surging Vivify",
+                "Every 3 sec",
+                "Rolling",
             },
             texts = {
-                "Wandering Mist reaches 30 yards instead of 20, and each one also heals " ..
-                        "the next most injured ally for 20% of its healing.",
+                "Every fifth Wandering Mist also heals the most injured ally within 8 " ..
+                        "yards of its target for 125% of it.",
                 "Each Wandering Mist heals the 2 most injured allies instead of 1, for " ..
                         "60% as much each (108% of your heal).",
-                "Wandering Mist heals allies below half health for 60% more.",
-                "A Wandering Mist on an ally with your Enveloping Mist makes that " ..
-                        "Enveloping Mist last 2 sec longer (up to 6 sec more per Enveloping " ..
-                        "Mist), once every 3 sec.",
-                "Every fifth Wandering Mist also heals the most injured ally within 8 " ..
-                        "yards of its target for 150% of it.",
-                "Enveloping Mist cast on your Soothing Mist target also wraps the most " ..
-                        "injured ally within 20 yards of them in a Lesser Enveloping Mist that " ..
-                        "heals 90% as much over 6 sec. One at a time.",
+                "Every Wandering Mist also shields its ally for 25% of its healing for " ..
+                        "4 sec.",
                 "Vivify cast on your Soothing Mist target while you channel heals 15% " ..
                         "more.",
-                "Soothing Mist heals 60% more on an ally who has your Enveloping Mist.",
-                "Vivify cast on your Soothing Mist target makes its Wandering Mist heal " ..
-                        "twice as much, once every 6 sec.",
-                "Every fourth second you keep Soothing Mist on the same ally, its " ..
-                        "Wandering Mist heals twice as much.",
-                "Each Wandering Mist also heals its ally for 15% of it again over 4 " ..
-                        "sec.",
-                "Starting Soothing Mist on a new ally within 1 sec of ending it on the " ..
-                        "last one leaves that last ally 4 more seconds of healing at three " ..
-                        "times Soothing Mist's rate, once every 12 sec.",
-                "Every Wandering Mist also shields its ally for 15% of its healing for " ..
-                        "4 sec.",
-                "A Wandering Mist on an ally with your Enveloping Mist heals 60% more " ..
-                        "instead of 15%.",
+                "Soothing Mist heals 75% more on an ally who has your Enveloping Mist.",
                 "A Wandering Mist on an ally below half health also shields them for " ..
-                        "60% of its healing for 4 sec.",
+                        "80% of its healing for 4 sec.",
+                "Vivify cast on your Soothing Mist target makes its Wandering Mist heal " ..
+                        "50% more, once every 8 sec.",
+                "Every third second you keep Soothing Mist on the same ally, its " ..
+                        "Wandering Mist heals twice as much.",
+                "Starting Soothing Mist on a new ally within 1 sec of ending it on the " ..
+                        "last one leaves that last ally 8 more seconds of healing at three " ..
+                        "times Soothing Mist's rate, once every 8 sec.",
             },
             slots = {
                 "Mistflow",

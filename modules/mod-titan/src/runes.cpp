@@ -258,13 +258,12 @@ namespace
         SPELL_EBB_AND_FLOW              = 93194,    // the next Chain Heal 50% faster (it was Jade Current's heal)
         SPELL_RUNE_WANDERING_MIST       = 90810,
         SPELL_WANDERING_MIST            = 90811,
-        SPELL_LESSER_ENVELOPING_MIST    = 90812,
+        // 90812 (Comforting Veil's lesser Enveloping Mist) and 93143 (Lingering Mist): retired with their options.
         SPELL_ROLLING_MIST              = 90813,
         SPELL_JADE_SHELTER              = 90814,
         SPELL_MIST_MODIFIER_FIRST       = 93125,    // + slot * 5 + choice (90820-90828 retired)
         SPELL_RIPPLING_MIST             = 93140,    // it was Tidal Mist's heal
         SPELL_EARTHEN_COCOON            = 93142,
-        SPELL_LINGERING_MIST            = 93143,    // the rework's: 15% of a Wandering Mist again over 4 sec
 
         // 90830-90859: the Threefold Grave's (removed), but for two other runes' damage over time ticks
         // (spell_titan_rune_dot).
@@ -1588,40 +1587,41 @@ namespace
     constexpr int32 TIDAL_RECALL_CUT_MS = 10000, LINGERING_SWELL_TICKS = 6;
     constexpr std::size_t CRESTING_SURGE_ALLIES = 8, LINGERING_SWELL_ALLIES = 2;
 
-    // The Wandering Mist's modifiers: slot (0 Mistflow, 1 Technique, 2 Approach) x 5 + choice (its Extended Options:
-    // Jade Shelter moved to the third slot, Lingering Mist and Deep Breath gone; the rework: Lingering Mist back in
-    // Effortless Breathing's place).
+    // The Wandering Mist's modifiers (its Extended Options' indices: their markers), laid out three a slot
+    // (2026-12-24); the retired ones' markers are never reused.
     enum MistModifier : uint8
     {
-        MOD_FLOWING_CURRENTS, MOD_DRIFTING_MIST, MOD_GATHERING_MISTS, MOD_CLINGING_MIST, MOD_RIPPLING_MIST,
-        MOD_COMFORTING_VEIL, MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_SURGING_THREAD, MOD_DEEPENING_CHANNEL,
-        MOD_LINGERING_MIST, MOD_ROLLING_MIST, MOD_JADE_SHELTER, MOD_ENVELOPED_BREATH, MOD_EARTHEN_COCOON,
+        MOD_FLOWING_CURRENTS,       // retired
+        MOD_DRIFTING_MIST,
+        MOD_GATHERING_MISTS,        // retired
+        MOD_CLINGING_MIST,          // retired
+        MOD_RIPPLING_MIST,
+        MOD_COMFORTING_VEIL,        // retired
+        MOD_VIVACIOUS_FLOW, MOD_PEACEFUL_FOCUS, MOD_SURGING_THREAD, MOD_DEEPENING_CHANNEL,
+        MOD_LINGERING_MIST,         // retired
+        MOD_ROLLING_MIST, MOD_JADE_SHELTER,
+        MOD_ENVELOPED_BREATH,       // retired
+        MOD_EARTHEN_COCOON,
     };
 
     // The Wandering Mist's tuning (the rework): every heal of the Hero's on their Soothing Mist target while they
     // channel it (the mist's ticks, Vivify and Enveloping Mist woven into it, anything) spills over: a Wandering Mist
     // heals the most injured other ally within 20 yards of the target for 60% of it (rune power triples it).
-    constexpr float WANDER_SHARE = 0.6f, DRIFTING_SHARE = 0.6f, WANDER_RANGE = 20.0f, FLOWING_RANGE = 30.0f;
-    constexpr float FLOWING_JUMP = 0.2f, JADE_SHELTER_SHARE = 0.15f, VEIL_SHARE = 0.3f, VIVACIOUS_MORE = 1.15f;
-    constexpr float SECONDARY_RANGE = 20.0f, PEACEFUL_PCT = 60.0f, MIST_LINGERING_SHARE = 0.15f;
-    constexpr int32 ROLLING_TICKS = 4, MIST_LINGERING_TICKS = 4;
-    // Its interaction and Extended Options: a Mist on the Hero's Enveloping Mist target 15% more; Flowing Currents
-    // (30 yards, and each Mist jumps on to one more injured ally for 20% of it), Drifting Mist (2 allies, 60% each),
-    // Gathering Mists (below half health: 60% more), Clinging Mist (their Enveloping Mist 2 sec longer, 6 sec an
-    // application, 3 sec apart), Rippling Mist (every fifth Mist: 150% of it to the most injured ally within 8 yards
-    // of its target); Comforting Veil (woven Enveloping Mist: a lesser one on the most injured ally nearby, 30%),
-    // Vivacious Flow (woven Vivify 15% more), Peaceful Focus (Soothing Mist 60% more on their Enveloping Mist's
-    // target), Surging Thread (Vivify on the channel target: its Mist twice as much, 6 sec apart), Deepening Channel
-    // (every fourth second of one channel: that tick's Mist twice as much); Lingering Mist (15% of each Mist again
-    // over 4 sec), Rolling Mist (a switch leaves four ticks over 4 sec on the last target, 12 sec apart), Jade
-    // Shelter (15% of every Mist as a 4 sec absorb), Enveloped Breath (a Mist on their Enveloping Mist target 60%
-    // more instead), Earthen Cocoon (a Mist on an ally below half health: 60% as an absorb, 4 sec).
-    constexpr float MIST_ENVELOPED = 1.15f, BREATH_ENVELOPED = 1.6f, GATHERING_MISTS = 1.6f;
-    constexpr float GATHERING_BELOW_PCT = 50.0f, RIPPLING_SHARE = 1.5f, RIPPLING_RANGE = 8.0f;
-    constexpr float SURGING_THREAD_MORE = 2.0f, DEEPENING_MORE = 2.0f;
-    constexpr float EARTHEN_COCOON_SHARE = 0.6f, COCOON_BELOW_PCT = 50.0f;
-    constexpr int32 CLINGING_MS = 2000, CLINGING_MOST_MS = 6000, ROLLING_SWITCH_MS = 1000, DEEPENING_EVERY_MS = 4000;
-    constexpr uint32 CLINGING_EVERY_MS = 3000, SURGING_THREAD_EVERY_MS = 6000, ROLLING_EVERY_MS = 12000;
+    constexpr float WANDER_SHARE = 0.6f, DRIFTING_SHARE = 0.6f, WANDER_RANGE = 20.0f;
+    constexpr float JADE_SHELTER_SHARE = 0.25f, VIVACIOUS_MORE = 1.15f, PEACEFUL_PCT = 75.0f;
+    // Its interaction and options, three a slot: a Mist on the Hero's Enveloping Mist target 15% more. Group
+    // healing: Rippling Mist (every fifth Mist: 125% of it to the most injured ally within 8 yards of its target),
+    // Drifting Mist (2 allies, 60% each), Jade Shelter (25% of every Mist as a 4 sec absorb). Single target:
+    // Vivacious Flow (woven Vivify 15% more), Peaceful Focus (Soothing Mist 75% more on their Enveloping Mist's
+    // target), Earthen Cocoon (a Mist on an ally below half health: 80% as an absorb, 4 sec). How it plays: Surging
+    // Thread (Vivify on the channel target: its Mist 50% more, 8 sec apart), Deepening Channel (every third second of
+    // one channel: that tick's Mist twice as much), Rolling Mist (a switch leaves 8 sec of ticks on the last target,
+    // Rolling Mist's own duration, 8 sec apart).
+    constexpr float MIST_ENVELOPED = 1.15f, RIPPLING_SHARE = 1.25f, RIPPLING_RANGE = 8.0f;
+    constexpr float SURGING_THREAD_MORE = 1.5f, DEEPENING_MORE = 2.0f;
+    constexpr float EARTHEN_COCOON_SHARE = 0.8f, COCOON_BELOW_PCT = 50.0f;
+    constexpr int32 ROLLING_SWITCH_MS = 1000, DEEPENING_EVERY_MS = 3000;
+    constexpr uint32 SURGING_THREAD_EVERY_MS = 8000, ROLLING_EVERY_MS = 8000;
     constexpr uint8 RIPPLING_EVERY = 5;
 
     // The Crane's Teachings' spells (client-patch/patch_runes.py).
@@ -4510,9 +4510,10 @@ namespace
             { RUNE_RISING_TIDE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_HEALING_STREAM_TOTEM }, { SPELL_HEALING_WAVE } }, SPELL_RUNE_RISING_TIDE,
               SPELL_TIDE_MODIFIER_FIRST, MAX_CHOICES },
-            { RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+            Laid({ RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_SOOTHING_MIST } }, SPELL_RUNE_WANDERING_MIST, SPELL_MIST_MODIFIER_FIRST,
               MAX_CHOICES },
+            { 4, 1, 12,  6, 7, 14,  8, 9, 11 }),
             // Healer: Tiger Palm teaches, Blackout Kick turns the Teachings into kicks that send healing gusts,
             // Rising Sun Kick swells every mist laid.
             { RUNE_CRANES_TEACHINGS, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
@@ -5255,7 +5256,6 @@ namespace
         int32 MistTickAmount = 0;                   // Soothing Mist's last tick (Rolling Mist)
         bool MistDeepTick = false;                  // Deepening Channel: this tick's Mist twice as much
         uint8 MistRipples = 0;                      // Rippling Mist: Wandering Mists toward the fifth
-        ObjectGuid LesserTarget;                    // the lesser Enveloping Mist's (Comforting Veil)
         // The Crane's Teachings: a spin of this Spinning Crane Kick channel has given its Teaching; the allies the
         // Hero's Essence Font touched, and when (game ms; Font Gust).
         bool CraneSpun = false;
@@ -5278,7 +5278,7 @@ namespace
         uint8 TideColumns = 0;
         ObjectGuid MistLast;                        // the last channel's target
         uint32 MistGoneAt = 0;                      // game ms
-        uint32 ClingingMistAt = 0, SurgingThreadAt = 0, RollingAt = 0;
+        uint32 SurgingThreadAt = 0, RollingAt = 0;
 
         // Unbroken Onslaught: the wake, a line From..To or a crescent at From facing Facing.
         bool Wake = false, WakeCrescent = false;
@@ -7145,32 +7145,14 @@ namespace
         return ObjectAccessor::GetUnit(*player, player->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT));
     }
 
-    // The most injured ally within 20 yards of the channel target, not the target.
-    Unit* SecondaryAlly(Player* player, Unit* channelTarget)
-    {
-        std::vector<Unit*> allies = InjuredAllies(player, channelTarget, SECONDARY_RANGE, channelTarget);
-        return allies.empty() ? nullptr : allies.front();
-    }
-
-    // One Wandering Mist's heal on the ally, and what follows it: Clinging Mist, Rippling Mist, Lingering Mist, Jade
-    // Shelter, Earthen Cocoon.
+    // One Wandering Mist's heal on the ally, and what follows it: Rippling Mist, Jade Shelter, Earthen Cocoon.
     void MistHeal(Player* player, Unit* ally, float raw)
     {
         State& state = StateOf(player);
-        ObjectGuid me = player->GetGUID();
         int32 amount = std::max<int32>(1, int32(raw));
         int32 effective = Effective(ally, amount);
         bool low = ally->GetHealthPct() < COCOON_BELOW_PCT;
         player->CastCustomSpell(ally, SPELL_WANDERING_MIST, &amount, nullptr, nullptr, true);
-        if (HasMistMarker(player, MOD_CLINGING_MIST) && Ready(state.ClingingMistAt, CLINGING_EVERY_MS))
-            if (Aura* mist = ally->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, me))
-            {
-                state.ClingingMistAt = Now();
-                ExtendAura(mist, CLINGING_MS, CLINGING_MOST_MS);
-            }
-        if (HasMistMarker(player, MOD_LINGERING_MIST))
-            Refresh(player, ally, SPELL_LINGERING_MIST, std::max<int32>(1,
-                int32(TickBeforeHealingDone(player, raw * MIST_LINGERING_SHARE / MIST_LINGERING_TICKS))));
         if (effective <= 0)
             return;
         if (HasMistMarker(player, MOD_RIPPLING_MIST) && ++state.MistRipples >= RIPPLING_EVERY)
@@ -7192,16 +7174,14 @@ namespace
     // The Wandering Mist's own heals, and Vivify's splash (they never spill).
     bool MistOwnHeal(uint32 spellId)
     {
-        return spellId == SPELL_WANDERING_MIST || spellId == SPELL_LESSER_ENVELOPING_MIST
-            || spellId == SPELL_ROLLING_MIST || spellId == SPELL_RIPPLING_MIST || spellId == SPELL_LINGERING_MIST
+        return spellId == SPELL_WANDERING_MIST || spellId == SPELL_ROLLING_MIST || spellId == SPELL_RIPPLING_MIST
             || spellId == SPELL_VIVIFY_SPLASH;
     }
 
     // A heal of the Hero's on their Soothing Mist target while they channel it (heal: as it landed, before
     // overhealing) spills over: a Wandering Mist of 60% of it to the most injured other ally within 20 yards of the
-    // target (Flowing Currents: 30, and on to one more for 20%; Drifting Mist: 2 allies, 60% each); 15% more on the
-    // Hero's Enveloping Mist target (Enveloped Breath: 60%), 60% more below half health (Gathering Mists); Surging
-    // Thread's Vivify (6 sec apart) and Deepening Channel's every fourth second twice as much.
+    // target (Drifting Mist: 2 allies, 60% each); 15% more on the Hero's Enveloping Mist target; Surging Thread's
+    // Vivify 50% more (8 sec apart), Deepening Channel's every third second twice as much.
     void Wander(Player* player, Unit* channelTarget, uint32 firstRank, float heal)
     {
         State& state = StateOf(player);
@@ -7213,9 +7193,7 @@ namespace
         }
         if (firstRank == SPELL_SOOTHING_MIST && std::exchange(state.MistDeepTick, false))
             heal *= DEEPENING_MORE;
-        bool flowing = HasMistMarker(player, MOD_FLOWING_CURRENTS);
-        std::vector<Unit*> allies = InjuredAllies(player, channelTarget, flowing ? FLOWING_RANGE : WANDER_RANGE,
-            channelTarget);
+        std::vector<Unit*> allies = InjuredAllies(player, channelTarget, WANDER_RANGE, channelTarget);
         bool drifting = HasMistMarker(player, MOD_DRIFTING_MIST);
         std::size_t reach = drifting ? 2 : 1;
         for (std::size_t i = 0; i < allies.size() && i < reach; ++i)
@@ -7223,12 +7201,8 @@ namespace
             Unit* ally = allies[i];
             float amount = heal * WANDER_SHARE * (drifting ? DRIFTING_SHARE : 1.0f);
             if (ally->GetAuraOfRankedSpell(SPELL_ENVELOPING_MIST, player->GetGUID()))
-                amount *= HasMistMarker(player, MOD_ENVELOPED_BREATH) ? BREATH_ENVELOPED : MIST_ENVELOPED;
-            if (HasMistMarker(player, MOD_GATHERING_MISTS) && ally->GetHealthPct() < GATHERING_BELOW_PCT)
-                amount *= GATHERING_MISTS;
+                amount *= MIST_ENVELOPED;
             MistHeal(player, ally, amount);
-            if (flowing && allies.size() > reach + i)
-                MistHeal(player, allies[reach + i], amount * FLOWING_JUMP);
         }
     }
 
@@ -27314,8 +27288,9 @@ class spell_titan_rune_totemic_recall : public SpellScript
 };
 
 // Soothing Mist's ticks with the Wandering Mist (their spill is the heal hook's: titan_runes_unit). Deepening
-// Channel: the tick on each fourth second of one channel spills twice as much. Rolling Mist: a channel begun on
-// another ally within a second of the last one's end leaves four ticks over 4 sec on the last target (12 sec apart).
+// Channel: the tick on each third second of one channel spills twice as much. Rolling Mist: a channel begun on
+// another ally within a second of the last one's end leaves a tick a second for 8 sec on the last target (8 sec
+// apart).
 class spell_titan_rune_soothing_mist : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_soothing_mist);
@@ -27348,7 +27323,7 @@ class spell_titan_rune_soothing_mist : public AuraScript
         if (!last || !last->IsAlive() || !last->IsInMap(player))
             return;
         state.RollingAt = Now();
-        Refresh(player, last, SPELL_ROLLING_MIST, std::max<int32>(1, state.MistTickAmount * ROLLING_TICKS / 4));
+        Refresh(player, last, SPELL_ROLLING_MIST, std::max<int32>(1, state.MistTickAmount));
     }
 
     void Gone(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -27374,9 +27349,8 @@ class spell_titan_rune_soothing_mist : public AuraScript
 };
 
 // Enveloping Mist and Vivify with the Wandering Mist: on the Soothing Mist target, cast at once (their mana and
-// cooldowns as ever) without breaking the channel (their heals spill: the heal hook); then Comforting Veil
-// (Enveloping Mist: a lesser one on the most injured ally near the target, 30% of it). Vivacious Flow: Vivify woven
-// so heals 15% more.
+// cooldowns as ever) without breaking the channel (their heals spill: the heal hook). Vivacious Flow: Vivify woven so
+// heals 15% more.
 class spell_titan_rune_mist_technique : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_mist_technique);
@@ -27393,36 +27367,10 @@ class spell_titan_rune_mist_technique : public SpellScript
         return SPELL_FAILED_DONT_REPORT;
     }
 
-    void Share()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_WANDERING_MIST) || MistChannelTarget(player) != target)
-            return;
-        Unit* ally = SecondaryAlly(player, target);
-        if (!ally)
-            return;
-        State& state = StateOf(player);
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_ENVELOPING_MIST && HasMistMarker(player, MOD_COMFORTING_VEIL))
-        {
-            AuraEffect const* mist = RankedEffect(target, SPELL_ENVELOPING_MIST, player->GetGUID());
-            if (!mist)
-                return;
-            if (state.LesserTarget && state.LesserTarget != ally->GetGUID())
-                if (Unit* last = ObjectAccessor::GetUnit(*player, state.LesserTarget))
-                    last->RemoveAurasDueToSpell(SPELL_LESSER_ENVELOPING_MIST, player->GetGUID());
-            state.LesserTarget = ally->GetGUID();
-            Refresh(player, ally, SPELL_LESSER_ENVELOPING_MIST,
-                std::max<int32>(1, int32(mist->GetAmount() * VEIL_SHARE)));
-        }
-    }
-
     void Register() override
     {
         OnCheckCast += SpellCheckCastFn(spell_titan_rune_mist_technique::Weave);
         OnHit += SpellHitFn(spell_titan_rune_mist_technique::Cast);
-        AfterHit += SpellHitFn(spell_titan_rune_mist_technique::Share);
     }
 
     // Vivacious Flow: Vivify woven into the channel heals 15% more.
@@ -28267,7 +28215,7 @@ public:
         CoiledDotTick(attacker, target, damage, spellInfo);     // the Coiled Serpent's Venom from ticks
     }
 
-    // Peaceful Focus (the Wandering Mist): Soothing Mist 60% stronger on a target wearing the Hero's Enveloping Mist.
+    // Peaceful Focus (the Wandering Mist): Soothing Mist 75% stronger on a target wearing the Hero's Enveloping Mist.
     // The Evergrove's Heartwood and Wild Bloom on the ticks of their Rejuvenation and Wild Growth. Every heal of the
     // Hero's on their Wellspring's bearer fills it (what it heals, no overhealing).
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
