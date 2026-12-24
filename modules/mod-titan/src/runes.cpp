@@ -306,7 +306,7 @@ namespace
         SPELL_HOLLOW_BOLT               = 90923,    // an acolyte's bolt
         SPELL_HOLLOW_SERMON             = 90924,    // an acolyte's Mind Blast (Accusation's scream)
         SPELL_LAST_RITES                = 90925,    // an acolyte's detonation
-        SPELL_MARTYRDOM                 = 90926,    // Martyrdom's heal
+        // 90926 (Martyrdom's heal) retired with its option (2026-12-24).
         // 90940-90948: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_SHATTERED_SUN        = 90950,
@@ -3772,13 +3772,21 @@ namespace
     constexpr uint32 FESTERING_EVERY_MS = 5000;
     constexpr int32 SEETHING_MS = 6000;
 
-    // The Hollow Congregation's modifiers (its second rework, the Congregation Grows): slot (0 Congregation, 1
-    // Sermon, 2 Rites) x 5 + choice (their picks reset: titan_runes_zz_extended_reset.sql).
+    // The Hollow Congregation's modifiers (its second rework, the Congregation Grows): the Extended Options' index
+    // (slot x 5 + choice, its marker); its Layout lays them out three a slot (the pack, one enemy, the build's play).
     enum HollowModifier : uint8
     {
-        MOD_SWELLING_CHOIR, MOD_ZEALOTS, MOD_FERVOR, MOD_TWIN_SHADOWS, MOD_HAUNTED_GROUND,
-        MOD_UNISON, MOD_DISSONANCE, MOD_ACCUSATION, MOD_LITANY, MOD_PROCESSION,
-        MOD_LAST_WORD, MOD_MARTYRDOM, MOD_RISING_AGAIN, MOD_UNHOLY_DETONATION, MOD_VOID_COMMUNION,
+        MOD_SWELLING_CHOIR, MOD_ZEALOTS,
+        MOD_FERVOR,                     // retired
+        MOD_TWIN_SHADOWS,
+        MOD_HAUNTED_GROUND,             // retired
+        MOD_UNISON,                     // retired
+        MOD_DISSONANCE,                 // retired
+        MOD_ACCUSATION, MOD_LITANY,
+        MOD_PROCESSION,                 // retired
+        MOD_LAST_WORD,
+        MOD_MARTYRDOM,                  // retired
+        MOD_RISING_AGAIN, MOD_UNHOLY_DETONATION, MOD_VOID_COMMUNION,
     };
 
     // The Hollow Congregation's tuning. Each Mind Flay raises a Hollow Acolyte, a hollowed shadow of the Hero, for 20
@@ -3792,21 +3800,17 @@ namespace
     constexpr float ACOLYTE_BOLT_POWER = 0.08f, ACOLYTE_DOT_STEP = 0.10f, ACOLYTE_SERMON_POWER = 0.27f;
     constexpr float RITES_POWER = 0.55f, RITES_SPLASH = 0.5f, RITES_RANGE = 8.0f, HOLLOW_RANGE = 40.0f;
     constexpr std::size_t ACOLYTE_DOTS_MOST = 3;
-    // Its options: Swelling Choir (8 acolytes), Zealots (a bolt every sec, 15 sec acolytes), Fervor (each acolyte's
-    // bolts 4% more for each other acolyte), Twin Shadows (Mind Flay raises 2, their bolts 15% less), Haunted Ground
-    // (they stay where raised, 10 yards farther, 20% more); Unison (the Sermon at once, 25% more), Dissonance (each
-    // acolyte's Sermon at a different enemy with a damage over time of the Hero's, the target first), Accusation (the
-    // Sermon a scream along a line through its enemy, 80% to every enemy on it), Litany (the bolts 30% more for 6 sec
-    // after a Sermon), Procession (0.5 sec off Mind Blast an acolyte, 3 at most); Last Word (an acolyte fading at its
-    // time detonates for half), Martyrdom (Last Rites heals the Hero 5% of their health an acolyte), Rising Again (the
-    // 2 newest are spared), Unholy Detonation (12 yards, the splash whole), Void Communion (Last Rites readies Mind
-    // Blast, and the next Mind Flay raises 3).
-    constexpr std::size_t SWELLING_ACOLYTES = 8, RISING_KEPT = 2, COMMUNION_RAISED = 3;
-    constexpr uint32 ZEALOT_MS = 15000, ZEALOT_BOLT_MS = 1000, LITANY_MS = 6000;
-    constexpr int32 PROCESSION_PER_MS = 500, PROCESSION_MOST_MS = 3000;
-    constexpr float FERVOR_STEP = 0.04f, TWIN_SHADOWS = 0.85f, HAUNTED = 1.2f, HAUNTED_RANGE = 10.0f;
-    constexpr float UNISON_MORE = 1.25f, ACCUSATION_SHARE = 0.8f, SCREAM_WIDTH = 2.0f, LITANY_MORE = 1.3f;
-    constexpr float LAST_WORD_SHARE = 0.5f, MARTYRDOM_HEALTH = 0.05f, DETONATION_RANGE = 12.0f;
+    // Its options, three a slot (2026-12-24). The pack: Unholy Detonation (12 yards, the splash 75%), Twin Shadows
+    // (Mind Flay raises 2, their bolts 10% less), Accusation (the Sermon a scream along a line through its enemy, 130%
+    // to every enemy on it). One enemy: Rising Again (the 3 newest are spared), Zealots (a bolt every sec, 13 sec
+    // acolytes), Litany (the bolts 80% more for 6 sec after a Sermon). The play: Swelling Choir (7 acolytes), Void
+    // Communion (Last Rites readies Mind Blast, and the next Mind Flay raises 3), Last Word (14 sec acolytes the Sermon
+    // does not renew; one fading at its time detonates for 130% of Last Rites).
+    constexpr std::size_t SWELLING_ACOLYTES = 7, RISING_KEPT = 3, COMMUNION_RAISED = 3;
+    constexpr uint32 ZEALOT_MS = 13000, ZEALOT_BOLT_MS = 1000, LITANY_MS = 6000, LAST_WORD_MS = 14000;
+    constexpr float TWIN_SHADOWS = 0.9f, UNHOLY_SPLASH = 0.75f;
+    constexpr float ACCUSATION_SHARE = 1.3f, SCREAM_WIDTH = 2.0f, LITANY_MORE = 1.8f;
+    constexpr float LAST_WORD_SHARE = 1.3f, DETONATION_RANGE = 12.0f;
 
     // The Shattered Sun's modifiers (its third rework): slot (0 Dawn, 1 Dusk, 2 Eclipse) x 5 + choice.
     enum SunModifier : uint8
@@ -4556,9 +4560,12 @@ namespace
                 { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } },
               SPELL_RUNE_DAWNBOUND_CRUSADER, SPELL_DAWN_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Mind Flay leaves the echoes, Mind Blast commands them.
-            { RUNE_HOLLOW_CONGREGATION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_MIND_FLAY }, { SPELL_MIND_BLAST } }, SPELL_RUNE_HOLLOW_CONGREGATION,
-              SPELL_HOLLOW_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_HOLLOW_CONGREGATION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_MIND_FLAY }, { SPELL_MIND_BLAST } }, SPELL_RUNE_HOLLOW_CONGREGATION,
+                   SPELL_HOLLOW_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_UNHOLY_DETONATION, MOD_TWIN_SHADOWS, MOD_ACCUSATION,
+                   MOD_RISING_AGAIN, MOD_ZEALOTS, MOD_LITANY,
+                   MOD_SWELLING_CHOIR, MOD_VOID_COMMUNION, MOD_LAST_WORD }),
             // Ranged DPS: a fire spell embeds and collapses, a frost spell fractures.
             { RUNE_SHATTERED_SUN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FIREBALL }, { SPELL_FROSTBOLT } }, SPELL_RUNE_SHATTERED_SUN,
@@ -5203,7 +5210,7 @@ namespace
         if (rune == RUNE_HOLLOW_CONGREGATION)
             switch (modifier)
             {
-                case MOD_RISING_AGAIN: case MOD_MARTYRDOM: case MOD_UNHOLY_DETONATION: case MOD_VOID_COMMUNION:
+                case MOD_RISING_AGAIN: case MOD_UNHOLY_DETONATION: case MOD_VOID_COMMUNION:
                     return { { SPELL_SHADOW_WORD_DEATH } };
                 default: return {};
             }
@@ -8303,9 +8310,11 @@ namespace
         return HasHollowMarker(player, MOD_SWELLING_CHOIR) ? SWELLING_ACOLYTES : MAX_ACOLYTES;
     }
 
+    // An acolyte's time: 20 sec (Zealots 13, Last Word 14; both, the shorter).
     uint32 AcolyteMs(Player* player)
     {
-        return HasHollowMarker(player, MOD_ZEALOTS) ? ZEALOT_MS : ACOLYTE_MS;
+        uint32 ms = HasHollowMarker(player, MOD_ZEALOTS) ? ZEALOT_MS : ACOLYTE_MS;
+        return HasHollowMarker(player, MOD_LAST_WORD) ? std::min(ms, LAST_WORD_MS) : ms;
     }
 
     // An acolyte's strike, struck as the Hero's own (their spell crit chance; the acolyte only where it comes from).
@@ -8326,37 +8335,33 @@ namespace
     }
 
     // A Hollow Bolt of an acolyte's at the enemy: a share of the Hero's Shadow spell power, 10% more for each of
-    // their damage over time effects there; Fervor, Twin Shadows, Haunted Ground, Litany.
+    // their damage over time effects there; Twin Shadows, Litany.
     int32 AcolyteBolt(Player* hero, Unit* enemy)
     {
         float amount = RunePower(hero, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * ACOLYTE_BOLT_POWER
             * (1.0f + ACOLYTE_DOT_STEP * float(HollowDotsOn(hero, enemy)));
-        if (HasHollowMarker(hero, MOD_FERVOR))
-            amount *= 1.0f + FERVOR_STEP * float(std::max<std::size_t>(1, StateOf(hero).HollowEchoes.size()) - 1);
         if (HasHollowMarker(hero, MOD_TWIN_SHADOWS))
             amount *= TWIN_SHADOWS;
-        if (HasHollowMarker(hero, MOD_HAUNTED_GROUND))
-            amount *= HAUNTED;
         if (Now() < StateOf(hero).LitanyUntil)
             amount *= LITANY_MORE;
         return std::max<int32>(1, int32(amount));
     }
 
     // An acolyte's detonation on the enemy (Last Rites, Last Word: share of it): the whole there, half (Unholy
-    // Detonation: the whole, 12 yards) to every other enemy within 8 yards.
+    // Detonation: 75%, 12 yards) to every other enemy within 8 yards.
     void AcolyteDetonate(Player* player, Creature* acolyte, Unit* target, float share)
     {
         float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * RITES_POWER * share;
         bool unholy = HasHollowMarker(player, MOD_UNHOLY_DETONATION);
         ObjectGuid me = player->GetGUID();
         EchoStrike(acolyte, me, target, SPELL_LAST_RITES, std::max<int32>(1, int32(amount)));
-        int32 splash = std::max<int32>(1, int32(amount * (unholy ? 1.0f : RITES_SPLASH)));
+        int32 splash = std::max<int32>(1, int32(amount * (unholy ? UNHOLY_SPLASH : RITES_SPLASH)));
         for (Unit* other : EnemiesAround(player, target, unholy ? DETONATION_RANGE : RITES_RANGE))
             if (other != target)
                 EchoStrike(acolyte, me, other, SPELL_LAST_RITES, splash);
     }
 
-    // A Hollow Acolyte raised beside the Hero for 20 sec (Zealots 15); one past the most takes the oldest's place.
+    // A Hollow Acolyte raised beside the Hero for 20 sec (AcolyteMs); one past the most takes the oldest's place.
     void RaiseAcolyte(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -8393,38 +8398,25 @@ namespace
             RaiseAcolyte(player, target);
     }
 
-    // Mind Blast's Sermon: every acolyte casts its own Mind Blast at the target (Dissonance: each at another enemy
-    // with a damage over time of the Hero's, the target first; Accusation: a scream along the line through it), one
-    // after another (Unison: together, 25% more); their time starts over. Litany, Procession.
+    // Mind Blast's Sermon: every acolyte casts its own Mind Blast at the target (Accusation: a scream along the line
+    // through it), one after another; their time starts over (Last Word's: not). Litany.
     void HollowSermon(Player* player, Unit* target)
     {
         std::vector<Creature*> acolytes = LiveEchoes(player);
         if (acolytes.empty())
             return;
         State& state = StateOf(player);
-        std::vector<Unit*> victims;
-        if (HasHollowMarker(player, MOD_DISSONANCE))
-        {
-            auto pained = [player](Unit* enemy) { return HollowDotsOn(player, enemy) > 0; };
-            if (pained(target))
-                victims.push_back(target);
-            for (Unit* enemy : EnemiesAround(player, player, HOLLOW_RANGE))
-                if (enemy != target && pained(enemy))
-                    victims.push_back(enemy);
-        }
-        bool unison = HasHollowMarker(player, MOD_UNISON), accusation = HasHollowMarker(player, MOD_ACCUSATION);
-        float sermon = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * ACOLYTE_SERMON_POWER
-            * (unison ? UNISON_MORE : 1.0f);
+        bool accusation = HasHollowMarker(player, MOD_ACCUSATION), renew = !HasHollowMarker(player, MOD_LAST_WORD);
+        float sermon = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * ACOLYTE_SERMON_POWER;
         int32 blast = std::max<int32>(1, int32(sermon));
         int32 scream = std::max<int32>(1, int32(sermon * ACCUSATION_SHARE));
         ObjectGuid owner = player->GetGUID();
         uint32 until = Now() + AcolyteMs(player);
+        ObjectGuid victimGuid = target->GetGUID();
         for (std::size_t i = 0; i < acolytes.size(); ++i)
         {
             Creature* acolyte = acolytes[i];
-            Unit* victim = i < victims.size() ? victims[i] : target;
-            ObjectGuid victimGuid = victim->GetGUID();
-            if (acolyte->IsAIEnabled)
+            if (renew && acolyte->IsAIEnabled)
                 acolyte->AI()->SetData(0, until);
             acolyte->m_Events.AddEventAtOffset([acolyte, owner, victimGuid, blast, scream, accusation]()
             {
@@ -8444,18 +8436,15 @@ namespace
                 line.HalfWidth = SCREAM_WIDTH;
                 for (Unit* enemy : EnemiesIn(hero, line, UNCAPPED))
                     EchoStrike(acolyte, owner, enemy, SPELL_HOLLOW_SERMON, scream);
-            }, Milliseconds(unison ? 0 : 150 * i));
+            }, Milliseconds(150 * i));
         }
         if (HasHollowMarker(player, MOD_LITANY))
             state.LitanyUntil = Now() + LITANY_MS;
-        if (HasHollowMarker(player, MOD_PROCESSION))
-            CutCooldownSoon(player, SPELL_MIND_BLAST, std::min<int32>(PROCESSION_MOST_MS,
-                PROCESSION_PER_MS * int32(acolytes.size())));
         Trace(player, Acore::StringFormat("Sermon: {} acolytes", acolytes.size()));
     }
 
-    // Shadow Word: Death's Last Rites: every acolyte sacrificed (Rising Again: the 2 newest spared), each detonating
-    // on the target. Martyrdom, Void Communion.
+    // Shadow Word: Death's Last Rites: every acolyte sacrificed (Rising Again: the 3 newest spared), each detonating
+    // on the target. Void Communion.
     void HollowRites(Player* player, Unit* target)
     {
         std::vector<Creature*> acolytes = LiveEchoes(player);
@@ -8471,12 +8460,6 @@ namespace
                 summon->UnSummon();
         }
         state.HollowEchoes.erase(state.HollowEchoes.begin(), state.HollowEchoes.begin() + sacrificed);
-        if (HasHollowMarker(player, MOD_MARTYRDOM))
-        {
-            int32 heal = std::max<int32>(1, int32(float(player->GetMaxHealth()) * MARTYRDOM_HEALTH
-                * float(sacrificed)));
-            player->CastCustomSpell(player, SPELL_MARTYRDOM, &heal, nullptr, nullptr, true);
-        }
         if (HasHollowMarker(player, MOD_VOID_COMMUNION))
         {
             for (uint32 id = SPELL_MIND_BLAST; id; id = sSpellMgr->GetNextSpellInChain(id))
@@ -27798,10 +27781,9 @@ struct npc_titan_rune_phantom_assassin : public ScriptedAI
     void UpdateAI(uint32 /*diff*/) override { }
 };
 
-// A Hollow Acolyte (910122): the Hero's look, hollowed, following them (Haunted Ground: where it was raised). Every
-// 1.5 sec (Zealots 1) a Hollow Bolt at the Hero's target (else the one it was raised for, else the nearest), 40
-// yards (Haunted Ground 50). It fades at its time (the Sermon puts it off: SetData); Last Word, a detonation as it
-// does. Its strikes are the Hero's (their spell crit chance).
+// A Hollow Acolyte (910122): the Hero's look, hollowed, following them. Every 1.5 sec (Zealots 1) a Hollow Bolt at
+// the Hero's target (else the one it was raised for, else the nearest), 40 yards. It fades at its time (the Sermon
+// puts it off: SetData); Last Word, a detonation as it does. Its strikes are the Hero's (their spell crit chance).
 struct npc_titan_rune_hollow_echo : public ScriptedAI
 {
     npc_titan_rune_hollow_echo(Creature* creature) : ScriptedAI(creature) { }
@@ -27815,8 +27797,7 @@ struct npc_titan_rune_hollow_echo : public ScriptedAI
         owner->CastSpell(me, SPELL_CLONE_ME, true);
         me->AddAura(SPELL_HOLLOW_ECHO, me);
         me->SetReactState(REACT_PASSIVE);
-        if (!HasHollowMarker(owner, MOD_HAUNTED_GROUND))
-            me->GetMotionMaster()->MoveFollow(owner, 2.5f, frand(1.0f, 5.3f));
+        me->GetMotionMaster()->MoveFollow(owner, 2.5f, frand(1.0f, 5.3f));
         uint32 every = HasHollowMarker(owner, MOD_ZEALOTS) ? ZEALOT_BOLT_MS : ACOLYTE_BOLT_MS;
         scheduler.Schedule(Milliseconds(urand(300, every)), [this, every](TaskContext bolt)
         {
@@ -27867,7 +27848,7 @@ private:
     {
         if (!hero)
             return nullptr;
-        float range = HOLLOW_RANGE + (HasHollowMarker(hero, MOD_HAUNTED_GROUND) ? HAUNTED_RANGE : 0.0f);
+        float range = HOLLOW_RANGE;
         auto fits = [&](Unit* unit)
         {
             return Valid(hero, unit) && me->IsWithinDistInMap(unit, range) && me->IsWithinLOSInMap(unit);

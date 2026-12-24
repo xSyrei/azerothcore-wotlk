@@ -757,6 +757,7 @@ SPELLS += [
      'copy': SHADOW_BOLT},
     strike(90924, 'Sermon', 'Spell_Shadow_UnholyFrenzy', SHADOW, VISUAL_MIND_BLAST),
     strike(90925, 'Last Rites', 'Spell_Shadow_DemonicFortitude', SHADOW, VISUAL_MIND_BLAST),
+    # 90926 (Martyrdom's heal): retired with its option (2026-12-24), kept defined.
     {**heal(90926, 'Martyrdom', 'Spell_Shadow_SiphonMana', 'Your sacrificed acolytes mend you.'),
      'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
 
@@ -2119,6 +2120,8 @@ EXTENDED_MODIFIERS = [
     (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'),
                           ('Ember Rush', 'Smoldering Rake', 'Firestorm Pounce', 'Searing Rend', 'Wildfire Swipe'),
                           ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Cauterize', 'Burning Rake')]),
+    # The Hollow Congregation's, three a slot since 2026-12-24 (runes.cpp's Layout): Fervor, Haunted Ground, Unison,
+    # Dissonance, Procession and Martyrdom retired (their markers never worn).
     (91770, HOLLOW_ICON, [('Swelling Choir', 'Zealots', 'Fervor', 'Twin Shadows', 'Haunted Ground'),
                           ('Unison', 'Dissonance', 'Accusation', 'Litany', 'Procession'),
                           ('Last Word', 'Martyrdom', 'Rising Again', 'Unholy Detonation', 'Void Communion')]),

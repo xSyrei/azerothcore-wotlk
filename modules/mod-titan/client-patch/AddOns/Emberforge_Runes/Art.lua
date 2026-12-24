@@ -689,63 +689,45 @@ EmberforgeRunesArt = {
                     "over. **Shadow Word: Death** performs **Last Rites**: every acolyte " ..
                     "detonates on the target.",
             asks = {
-                "How your acolytes stand",
-                "How they answer Mind Blast",
-                "What Last Rites does",
+                "What the acolytes do to the pack",
+                "What they do to your target",
+                "How the congregation plays",
             },
             abilities = {
-                "Eight",
-                "Faster",
-                "Fervor",
-                "Two",
-                "Haunt",
-                "Unison",
-                "Spread",
-                "Scream",
-                "Litany",
-                "Quicker",
-                "Last Word",
-                "Heal",
-                "Spare two",
                 "Wider",
+                "Two",
+                "Scream",
+                "Spare three",
+                "Faster",
+                "Litany",
+                "Seven",
                 "Communion",
+                "Last Word",
             },
             texts = {
-                "Up to 8 acolytes stand at once instead of 6.",
-                "Your acolytes cast Hollow Bolt every 1 sec instead of 1.5, but last 15 " ..
-                        "sec instead of 20.",
-                "Each acolyte's Hollow Bolt deals 4% more damage for each other acolyte " ..
-                        "standing.",
+                "Last Rites deals 75% of its damage to every other enemy within 12 " ..
+                        "yards instead of half within 8.",
                 "Mind Flay raises 2 acolytes instead of 1, but their Hollow Bolts deal " ..
-                        "15% less damage.",
-                "Your acolytes stay where they were raised instead of following you, " ..
-                        "reach enemies 10 yards farther, and their Hollow Bolts deal 20% more " ..
-                        "damage.",
-                "Your acolytes cast their Sermon all at once, and it deals 25% more " ..
-                        "damage.",
-                "Each acolyte casts its Sermon at a different enemy carrying one of " ..
-                        "your damage over time effects, your target first. Acolytes left over " ..
-                        "cast at your target.",
+                        "10% less damage.",
                 "Instead of Mind Blast, each acolyte screams in a line through your " ..
-                        "target, hitting every enemy along it for 80% of the Sermon's damage.",
-                "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 30% more " ..
+                        "target, hitting every enemy along it for 130% of the Sermon's damage.",
+                "Last Rites spares your 3 newest acolytes.",
+                "Your acolytes cast Hollow Bolt every 1 sec instead of 1.5, but last 13 " ..
+                        "sec instead of 20.",
+                "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 80% more " ..
                         "damage.",
-                "Each acolyte in a Sermon takes 0.5 sec off Mind Blast's cooldown, up " ..
-                        "to 3 sec.",
-                "An acolyte whose time runs out detonates on its enemy for half of Last " ..
-                        "Rites' damage.",
-                "Last Rites heals you for 5% of your maximum health for each acolyte " ..
-                        "sacrificed.",
-                "Last Rites spares your 2 newest acolytes.",
-                "Last Rites deals its full damage to every other enemy within 12 yards " ..
-                        "instead of half within 8.",
+                "Up to 7 acolytes stand at once instead of 6: slower to fill, bigger " ..
+                        "Last Rites.",
                 "Last Rites finishes Mind Blast's cooldown, and your next Mind Flay " ..
                         "raises 3 acolytes.",
+                "Your acolytes last 14 sec, and the Sermon no longer renews them; one " ..
+                        "whose time runs out detonates on its enemy for 130% of Last Rites' " ..
+                        "damage. Let them lapse in a steady rhythm.",
             },
             slots = {
-                "Congregation",
-                "Sermon",
                 "Rites",
+                "Choir",
+                "Congregation",
             },
         },
         [31] = {
