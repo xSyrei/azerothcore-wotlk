@@ -77,8 +77,8 @@ The five after them (their own concept docs), each with its markers 20 on from i
 - Runes of Enhancement: 91170, the source of the Uncommons' spell modifiers (family 99); the Epics' and Rares'
   strikes 91171-91177, heal 91178, Grasping Mind 91179, Phoenix 91180, Quick Recovery 91181, Alpha 91182, Hunter's
   Leap 91183, Earthen Grip 91184;
-- the Wild Hunt, 91130: the Spectral Beast's look 91131, Spectral Bite 91132, Ghostfang 91133 and its tick 91134,
-  Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
+- the Wild Hunt, 91130: the Spectral Beast's look 91131, Spectral Bite 91132 (Ghostfang 91133 and its tick 91134,
+  retired), Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
 - five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Pressure 91201, Mind
   Echo 91202, Overdraw 91203, Collapse 91204, Mind Unbound 91205 and its action 91207, Deep Focus 91206, Splitting
   Missiles 91208, Arcane Ripple 91209),
@@ -811,13 +811,12 @@ SPELLS += [
              effects={1: aura(AURA_MOD_THREAT, -100, ALL_SCHOOLS)}),
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE, 'SpellVisual': VISUAL_GHOST}},
     strike(91132, 'Spectral Bite', 'Ability_Hunter_KillCommand', PHYSICAL),
-    dot(91133, 'Ghostfang', 'Ability_Druid_Rake', PHYSICAL, DURATION_4S, 'Bleeding every second.'),
-    strike(91134, 'Ghostfang', 'Ability_Druid_Rake', PHYSICAL),
+    # 91133-91134 (Ghostfang's bleed and its tick): retired with it (three choices a slot).
     strike(91136, 'Final Pounce', 'Ability_Hunter_KillCommand', PHYSICAL, VISUAL_KILL_COMMAND),
 ]
 next(spell for spell in SPELLS if spell['id'] == 90981)['set']['AttributesEx2'] = SPELL_ATTR2_CANT_CRIT
 # The bleeds' ticks: armor never reduces them (Unit::IsDamageReducedByArmor).
-for _bleed in (90984, 91134):
+for _bleed in (90984,):
     next(spell for spell in SPELLS if spell['id'] == _bleed)['effects'][1]['Mechanic'] = 15
 
 LEGEND_MODIFIERS = [
@@ -2077,6 +2076,9 @@ EXTENDED_MODIFIERS = [
                          'Deepening Channel'),
                         ('Lingering Mist', 'Rolling Mist', 'Jade Shelter', 'Enveloped Breath',
                          'Earthen Cocoon')]),
+    # The Wild Hunt's and the Hungering Rift's 15 markers keep their places; three a slot, each plays nine of them
+    # (runes.cpp's Laid). Retired with their options: Pack Ravager, Ghostfang, Pack Leader, Pack Tactics, Fixed Prey,
+    # Spirit Bond; Brood Maw, Rending Maw, Starving Maw, Fourth Mouth, Corrupt Anchor, Last Gasp.
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'),
                         ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond')]),
@@ -2124,12 +2126,12 @@ SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1
                 hidden=True)
            for first, icon, modifiers in EXTENDED_MODIFIERS
            for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
-# The Wild Hunt's Scattering Volley (93157): its marker also lets Multi-Shot (the Hunter's, its family flag) hit every
-# enemy in reach (20 more: no cap in practice).
+# The Wild Hunt's Scattering Volley (93157): its marker also lets Multi-Shot (the Hunter's, its family flag) hit one
+# more enemy (4).
 SPELLMOD_JUMP_TARGETS, MULTI_SHOT_FLAG = 17, 0x1000
 _volley = next(spell for spell in SPELLS if spell['id'] == 93157)
 _volley['effects'] = {**_volley['effects'],
-                      2: {**aura(AURA_ADD_FLAT_MODIFIER, 20, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
+                      2: {**aura(AURA_ADD_FLAT_MODIFIER, 1, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
     # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, now Starfall Shards').
@@ -2343,10 +2345,8 @@ SPELLS += [
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
     periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
-    # The Wild Hunt (93165: Frostfang's strike, retired by its own-kit rework).
-    buff(93166, 'Spirit Bond', HUNT_ICON, 'Damage dealt increased by 10% for each stack.', DURATION_6S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 10, ALL_SCHOOLS)}, stacks=3),
-    heal(93167, 'Spirit Bond', HUNT_ICON, 'A fading spectral beast melts into your pet.'),
+    # The Wild Hunt (93165: Frostfang's strike, retired by its own-kit rework; 93166-93167, Spirit Bond's buff and
+    # heal, retired with it: three choices a slot).
     # The Wellspring.
     {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater',
              "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
@@ -2427,8 +2427,7 @@ SPELLS += [
     strike(93317, 'Rift Lash', RIFT_ICON, SHADOW),
     dot(93318, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(93319, 'Lingering Torment', 'Spell_Shadow_ShadowWordPain', SHADOW),
-    strike(93320, 'Last Gasp', 'Spell_Shadow_AbominationExplosion', SHADOW),
-    strike(93321, 'Rending Maw', RIFT_ICON, SHADOW),
+    # 93320-93321 (Last Gasp's eruption, Rending Maw's strike): retired with them (three choices a slot).
     strike(93322, "Glutton's Echo", 'Spell_Shadow_ShadowWordPain', SHADOW),
     # 93323: Siphon Conduit's heal, retired by the rework.
     strike(93324, 'Collapsing Rift', RIFT_ICON, SHADOW),
@@ -3491,6 +3490,9 @@ EXTENDED_MODIFIERS_REWORK = [
                              ('Deep Reliquary', 'Ripened Souls', 'Soul Ward', 'Full Reliquary',
                               'Soul Shroud'),
                              ('Gorge', 'Lingering Feast', 'Volatile Souls', 'Bulwark of Souls', 'Spiked Feast')]),
+    # The Thousand Whispers' 15 markers keep their places; three a slot, it plays nine of them (runes.cpp's Laid).
+    # Retired with their options: Echoing Pain, Searing Whispers, Crashing Tide, Rising Tide, Wide Tide, Lingering
+    # Madness.
     (93901, WHISPERS_ICON, [('Restless Whispers', 'Echoing Pain', 'Deep Flay', 'Searing Whispers',
                              'Insidious Whispers'),
                             ('Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'),
@@ -3602,14 +3604,13 @@ SPELLS += [
             DURATION_20S, aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93917, 'Psychic Tide', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     look(93918, 'Psychic Tide', 'Spell_Shadow_PsychicScream', 247),
-    dot(93919, 'Lingering Madness', 'Spell_Shadow_UnholyFrenzy', SHADOW, DURATION_6S, 'Shadow damage every second.'),
-    strike(93920, 'Lingering Madness', 'Spell_Shadow_UnholyFrenzy', SHADOW),
+    # 93919-93920 (Lingering Madness and its tick): retired with it (three choices a slot).
     missile(93921, 'Shadowy Apparition', 'Spell_Shadow_Dispersion', SHADOW, 64, 20.0),
     strike(93922, 'Echoing Madness', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     harmful(93923, 'Undertow', 'Spell_Shadow_ShadowWordPain', 'Takes 10% more Shadow damage from its priest.',
             DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
     strike(93924, 'Psychic Shatter', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
-    strike(93925, 'Mind Sear', 'Spell_Shadow_MindShear', SHADOW, 12121),
+    # 93925 (Searing Whispers' half tick): retired with it.
     strike(93926, 'Final Whisper', 'Spell_Shadow_DemonicFortitude', SHADOW, VISUAL_MIND_BLAST),
     harmful(93927, 'Broken Mind', 'Spell_Shadow_PsychicScream', 'Its mind cannot Break again yet.', DURATION_6S,
             aura(AURA_DUMMY, 1, 0), SHADOW),
@@ -3683,7 +3684,7 @@ for _spell in SPELLS:
 for _visual, _ids in ((46, (93796,)), (10379, (93801,)), (10895, (93826,)), (11956, (93767,)),
                       (784, (93827,)), (3077, (93770, 93829, 93830, 93887, 93948, 93950, 93955)),
                       (12114, (93949, 93951, 93952, 93956)), (7880, (93957,)), (8253, (93947,)),
-                      (3582, (93916,)), (8629, (93919,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805)),
+                      (3582, (93916,)), (785, (93923, 93771)), (2736, (93803, 93804, 93805)),
                       (17046, (93886,)), (343, (93889, 93890, 93892)), (32, (93891,)), (299, (93769,)),
                       (5620, (93766,))):
     for _spell in SPELLS:
@@ -3769,7 +3770,7 @@ BORROWED_VISUALS = {
     68: (90736, 90777, 91184),  # Earthbind: slows
     128: (90895, 91176),  # Holy Shock: Holy hits
     143: (91173, 91248),  # Fire Blast: Fire hits
-    250: (90862, 90983, 91133, 91384, 91911),  # Rupture: bleeds
+    250: (90862, 90983, 91384, 91911),  # Rupture: bleeds
     556: (90866,),  # Hamstring: a physical slow
     785: (90986, 91179, 91480, 91486, 91487),  # Curse of the Elements: shadowy marks
     1263: (91302, 91325),  # Moonfire: Arcane damage over time
@@ -3805,7 +3806,7 @@ BORROWED_VISUALS.update({
     11151: (93354,),
     3759: (93344,),  # Frost Trap: the Northern Field
 })
-for _visual, _ids in ((3057, (93317, 93320, 93321, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
+for _visual, _ids in ((3057, (93317, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
                       (12328, (93346, 93351)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
                       (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
@@ -4085,6 +4086,8 @@ FEL_WEAVE_SPELL_FLAGS = (0x1, 0x40110, 0)
 MIND_FLAY_HIT_FLAGS = (0x800000, 0, 0)  # Mind Flay's damage (58381): the talents raising Mind Flay
 SHADOW_WORD_DEATH = 32379
 RANGE_MELEE = 2                          # SpellRange: combat range
+# The Spirit Triad's 15 markers keep their places; three a slot, it plays nine of them (runes.cpp's Laid). Retired
+# with their options: Lasting Spirits, Spirit Tether, Dragon's Summons, Burning Spirit, Resounding Echo, Triad Renewal.
 SECOND_BATCH_MODIFIERS = [
     (94451, TRIAD_ICON, [('Lasting Spirits', 'Spirit Tether', 'Earthen Fists', "Dragon's Summons", "Crane's Call"),
                          ('Fierce Spirits', 'Burning Spirit', 'Resounding Echo', 'Raging Storm', 'Earthen Resonance'),
@@ -4115,11 +4118,9 @@ SECOND_BATCH_SPELLS += [
     strike(94471, 'Earth Spirit', 'Spell_Nature_EarthShock', NATURE, VISUAL_EARTH_SHOCK),
     melee_strike(94472, 'Triad', 'Spell_Nature_ElementalPrecision_2', NATURE, VISUAL_THUNDER_HIT),
     look(94473, 'Triad', TRIAD_ICON, VISUAL_THUNDER_BURST),
-    dot(94474, 'Burning Spirit', 'Spell_Fire_FlameShock', FIRE, DURATION_6S, 'Fire damage every second.'),
-    strike(94475, 'Burning Spirit', 'Spell_Fire_FlameShock', FIRE),
-    buff(94476, 'Triad Harmony', TRIAD_ICON, "Your spirits' echoes deal 50% more.", DURATION_8S,
-         {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(96500, 'Triad Renewal', TRIAD_ICON, 'Your next Spinning Crane Kick deals 50% more.', DURATION_10S,
+    # 94474-94475 (Burning Spirit and its tick), 96500 (Triad Renewal): retired with their options (three choices a
+    # slot).
+    buff(94476, 'Triad Harmony', TRIAD_ICON, "Your spirits' echoes deal 120% more.", DURATION_8S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Void Knight.
     buff(94480, 'Rune of the Void Knight', KNIGHT_ICON,
@@ -4176,8 +4177,7 @@ for _spell in SECOND_BATCH_SPELLS:
     if _id != 94507:
         _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 for _visual, _ids in ((VISUAL_FIRE_SHIELD, (94466,)), (VISUAL_LIGHTNING_SHIELD, (94467,)),
-                      (VISUAL_EARTH_SHIELD, (94468,)), (VISUAL_FLAME_SHOCK, (94474,)),
-                      (VISUAL_SHADOW_WORD_PAIN, (94503, 94506))):
+                      (VISUAL_EARTH_SHIELD, (94468,)), (VISUAL_SHADOW_WORD_PAIN, (94503, 94506))):
     for _spell in SECOND_BATCH_SPELLS:
         if _spell['id'] in _ids:
             _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
@@ -4209,6 +4209,8 @@ MAGMA_ICON, LEGION_ICON, PENITENT_ICON = 'Spell_Fire_Volcano', 'Spell_Shadow_Sum
 CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS, LAVA_BURST_FLAGS = (0x2, 0, 0), (0x1, 0, 0), (0, 0x1000, 0)
 SOUL_FIRE_FLAGS, SMITE_FLAGS, HOLY_FIRE_FLAGS = (0, 0x80, 0), (0x80, 0, 0), (0x100000, 0, 0)
 FIRE_AND_SHADOW = FIRE | SHADOW
+# The Magma Heart's 15 markers keep their places; three a slot, it plays nine of them (runes.cpp's Laid). Retired with
+# their options: Overcharge, Chain Reaction, Kindled Heart, Surging Magma, Shocking Pool, Heartfire Pool.
 SECOND_BATCH_MODIFIERS = [
     (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'),
                          ('Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
@@ -4228,9 +4230,9 @@ SECOND_BATCH = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINIT
                 for first, icon, modifiers in SECOND_BATCH_MODIFIERS
                 for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
 # The markers that carry what they do to the class's own spells (their family: the client honours it too): Flowing
-# Lava (Lava Burst's cooldown 3 sec shorter), Kindled Censer (Holy Fire's 4 sec shorter).
+# Lava (Lava Burst's cooldown 5 sec shorter), Kindled Censer (Holy Fire's 4 sec shorter).
 for _spell in SECOND_BATCH:
-    _change = {94190: (SHAMAN_FAMILY, LAVA_BURST_FLAGS, -3000),
+    _change = {94190: (SHAMAN_FAMILY, LAVA_BURST_FLAGS, -5000),
                94249: (PRIEST_FAMILY, HOLY_FIRE_FLAGS, -4000)}.get(_spell['id'])
     if _change:
         _family, _flags, _value = _change
@@ -4251,14 +4253,11 @@ SECOND_BATCH += [
      if key != 'visual'},
     strike(94200, 'Lava Pool', 'Spell_Shaman_LavaFlow', FIRE),
     strike(94201, 'Aftershock', 'Spell_Nature_Earthquake', FIRE, 3445),
-    family_mod(94202, 'Surging Magma', 'Spell_Fire_LavaSpawn',
-               'Your next 2 Chain Lightnings or Lightning Bolts are instant.', DURATION_15S, SHAMAN_FAMILY,
-               tuple(a | b for a, b in zip(CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS)), AURA_ADD_PCT_MODIFIER,
-               SPELLMOD_CASTING_TIME, -100),
+    # 94202 (Surging Magma's instant casts): retired with it (three choices a slot).
     family_mod(94203, 'Conductive Pool', 'Spell_Nature_ChainLightning',
                'Chain Lightning jumps to every enemy in its reach while your Lava Pool burns.', DURATION_8S,
                SHAMAN_FAMILY, CHAIN_LIGHTNING_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_JUMP_TARGETS, 20),
-    harmful(94204, 'Obsidian Pool', 'Spell_Shaman_LavaFlow', "Takes 10% more of the shaman's Fire damage.",
+    harmful(94204, 'Obsidian Pool', 'Spell_Shaman_LavaFlow', "Takes 15% more of the shaman's Fire damage.",
             DURATION_2S, aura(AURA_DUMMY, 1, 0), FIRE),
     # The Infernal Legion.
     buff(94210, 'Rune of the Infernal Legion', LEGION_ICON,
@@ -4302,8 +4301,6 @@ for _spell in SECOND_BATCH:
     _id = _spell['id']
     if _id in (94180, 94210, 94240):                # the runes' own auras: hidden as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
-    if _id == 94202:                                # Surging Magma: 2 casts
-        _spell['set'] = {**_spell['set'], 'ProcCharges': 2}
     if _id in (94203, 94226):                       # held as long as the server says, never spent by a cast
         _spell['set'] = {**_spell['set'], 'ProcCharges': 0}
     if _id == 94226:                                # Soul Fire's cast: the Warlock's family
@@ -4314,9 +4311,9 @@ for _spell in SECOND_BATCH:
         _spell['set'] = {**_spell['set'], 'StackAmount': 8}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}    # they land wherever their target stands
 # Their looks: Blizzard's (Elemental Mastery's fire on the Hero holding Magma, Flamestrike's burning ground, a surge
-# on the instant casts; Demonic Empowerment's glow on the legion's buffs; Holy Fire's flames on the Penitent Flame;
+# on Conductive Pool and Surging Flame; Demonic Empowerment's glow on the legion's buffs; Holy Fire's flames on the Penitent Flame;
 # the marks' glow on the pool's and the Martyr's marks).
-for _visual, _ids in ((290, (94196,)), (10383, (94199,)), (2736, (94202, 94203, 94262)),
+for _visual, _ids in ((290, (94196,)), (10383, (94199,)), (2736, (94203, 94262)),
                       (13422, (94226, 94231, 94234)), (3400, (94256, 94260)), (785, (94204, 94263, 96501))):
     for _spell in SECOND_BATCH:
         if _spell['id'] in _ids:
@@ -4688,13 +4685,17 @@ def flying(spell_id, name, icon, school, visual):
     return spell
 
 
+# The Deathcaller's and the Thornstorm's 15 markers keep their places; three a slot, each plays nine of them
+# (runes.cpp's Laid). Wraith Hoard took Hungering Dead's marker (94301). Retired with their options: Plague Wraiths,
+# Frozen Wraiths, Rebound, Reaper's Coil, Bitter Frost, Necrotic Mark; Overgrowth, Cyclone of Thorns, Festering
+# Thorns, Lunar Thorns, Bursting Bramble, Nature's Fury.
 SECOND_BATCH_MODIFIERS = [
     (94271, EXORCIST_ICON, [('Deep Sanctity', 'Searing Exorcism', 'Divine Fervor', 'Crowded Hallow',
                              'Sacred Soil'),
                             ("Exorcist's Wrath", 'Lingering Sanctity', 'Hastened Judgement', 'Wrath Unleashed',
                              'Judged'),
                             ('Purging Flames', 'Sanctified Wrath', 'Censure', 'Hallowed Echo', 'Zealous Exorcism')]),
-    (94301, DEATHCALLER_ICON, [('Hungering Dead', 'Plague Wraiths', 'Restless Dead', "Death's Chorus",
+    (94301, DEATHCALLER_ICON, [('Wraith Hoard', 'Plague Wraiths', 'Restless Dead', "Death's Chorus",
                                 'Frozen Wraiths'),
                                ('Long Ricochet', 'Rebound', "Reaper's Coil", 'Festering Coil', 'Rotting Ricochet'),
                                ('Bitter Frost', 'Soul Harvest', 'Wraith Bomb', 'Necrotic Mark',
@@ -4748,24 +4749,20 @@ SECOND_BATCH += [
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94316, 'Frost Wraith', 'Spell_DeathKnight_FrostFever',
          'A Frost Wraith waits at your side. Your next Death Coil hurls it.', DURATION_INFINITE,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),        # 5 at most, Wraith Hoard 7
     buff(94317, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague',
          'A Shadow Wraith waits at your side. Your next Death Coil hurls it.', DURATION_INFINITE,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+         {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
     flying(94318, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 13),
     flying(94319, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 10755),
     flying(94320, 'Frost Wraith', 'Spell_DeathKnight_FrostFever', FROST, 11152),
     flying(94321, 'Shadow Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, VISUAL_MIND_BLAST),
-    dot(94322, 'Bitter Frost', 'Spell_Frost_ChillingBlast', FROST, DURATION_6S, 'Frost damage every second.'),
-    strike(94323, 'Bitter Frost', 'Spell_Frost_ChillingBlast', FROST),
-    flying(94324, 'Plague Wraith', 'Spell_DeathKnight_BloodPlague', SHADOW, 11452),
+    # 94322-94324 (Bitter Frost and its tick, Plague Wraiths' burst): retired with their options.
     flying(94325, 'Wraith Strike', 'Spell_Shadow_Haunting', SHADOW, 10755),
     flying(94326, 'Wraith Bomb', 'Spell_Shadow_CorpseExplode', SHADOW, 11452),
-    harmful(94327, 'Necrotic Mark', 'Spell_Shadow_DeathScream',
-            'Takes 10% more Frost and Shadow damage from its deathcaller.', DURATION_8S, aura(AURA_DUMMY, 1, 0),
-            SHADOW),
-    buff(94328, 'Soul Harvest', 'Spell_Shadow_SoulLeech_3', 'Frost and Shadow damage increased by 2% a stack.',
-         DURATION_10S, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FROST | SHADOW)}, stacks=5),
+    # 94327 (Necrotic Mark): retired with it.
+    buff(94328, 'Soul Harvest', 'Spell_Shadow_SoulLeech_3', 'Frost and Shadow damage increased by 4% a stack.',
+         DURATION_10S, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, FROST | SHADOW)}, stacks=5),
     # Scourge Strike's disease: Blood Plague's copy (a disease the Death Knight's strikes and Blood Boil count), its
     # tick the script's; no family (nothing of Blood Plague's reaches it), no caster modifiers (in its tick already).
     {'id': 94329, 'copy': BLOOD_PLAGUE, 'name': 'Rotting Plague', 'icon': 'Spell_Shadow_CreepingPlague',
@@ -4781,18 +4778,14 @@ SECOND_BATCH += [
     harmful(94346, 'Thorn', 'Spell_Nature_Thorns', 'Thorns grow here; Hurricane tears them out.', DURATION_20S,
             aura(AURA_DUMMY, 1, 0), NATURE),
     strike(94347, 'Thornstorm', 'Spell_Nature_Thorns', NATURE, 201),
-    strike(94348, 'Cyclone of Thorns', 'Spell_Nature_Cyclone', NATURE, 9491),
+    # 94348 (Cyclone of Thorns), 94351-94353 (Bursting Bramble, Festering Thorns, Nature's Fury): retired with their
+    # options.
     dot(94349, 'Lingering Barbs', 'Spell_Nature_NatureTouchDecay', NATURE, DURATION_6S, 'Nature damage every second.'),
     strike(94350, 'Lingering Barbs', 'Spell_Nature_NatureTouchDecay', NATURE),
-    strike(94351, 'Bursting Bramble', 'Spell_Nature_StrangleVines', NATURE, 9491),
-    harmful(94352, 'Festering Thorns', 'Spell_Nature_InsectSwarm', 'Takes 10% more Nature damage from its druid.',
-            DURATION_8S, aura(AURA_DUMMY, 1, 0), NATURE),
-    buff(94353, "Nature's Fury", 'Spell_Nature_StarFall', 'Nature damage increased by 1% a stack.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 1, NATURE)}, stacks=10),
 ]
 # Their looks (Blizzard's: Exorcism's impact and Holy Nova's ring, Holy Fire's burn, the Judgement's mark; Icy Veins'
 # frost and Bone Shield's circling bones on the Wraiths, Frostbolt's and Death Coil's flight, Icy Touch's and Mind
-# Blast's impacts, Unstable Affliction's mark; Thorns' brambles, Hurricane's gusts, a bleed, Insect Swarm's swarm),
+# Blast's impacts; Thorns' brambles, a bleed),
 # their families (the rune aura's and Wrath Unleashed's modifiers the Paladin's, the Wraiths' the Death Knight's),
 # Thorns' stacks.
 for _spell in SECOND_BATCH:
@@ -4808,19 +4801,19 @@ for _spell in SECOND_BATCH:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PALADIN_FAMILY}
     if _id == 94346:                                # a stack a Thorn
         _spell['set'] = {**_spell['set'], 'StackAmount': 5}
-    _visual = {94316: 10148, 94317: 11539, 94291: 3400, 94322: 11152, 94349: 250, 94346: 201, 94294: 2736,
-               94328: 2736, 94353: 2736, 94295: 5651, 94327: 8141, 94352: 7333}.get(_id)
+    _visual = {94316: 10148, 94317: 11539, 94291: 3400, 94349: 250, 94346: 201, 94294: 2736,
+               94328: 2736, 94295: 5651}.get(_id)
     if _visual:
         _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += SECOND_BATCH
 # The Wraiths' coils: Death Coil's own missile and impact (spells/DK_DeathCoil, Blizzard's), half again as large, in
 # the Wraith's colors (recolored: icy blue, deep violet), on the hurled Wraiths, their ricochets and rebounds; the
-# violet one on the Wraiths' area strikes too (Plague Wraiths' burst, Wraith Bomb, the waiting Wraiths' strikes):
+# violet one on the Wraiths' area strikes too (Wraith Bomb, the waiting Wraiths' strikes):
 # a skull flies to every enemy they reach.
 DEATH_COIL_VISUAL = 10755
 WRAITH_COILS = {'Frost': ((0.45, 0.8, 1.0), 8901, 17044, 15994, (94318, 94320)),
-                'Shadow': ((0.62, 0.25, 1.0), 8903, 17045, 15995, (94319, 94321, 94324, 94325, 94326))}
+                'Shadow': ((0.62, 0.25, 1.0), 8903, 17045, 15995, (94319, 94321, 94325, 94326))}
 # The Soul Fragments' souls (visual 17046): Lightning Shield's circling orbs (Blizzard's, spells/DH_SoulFragments) in
 # a pale spectral violet.
 EFFECTS['SoulFragmentsOrbs'] = {'model': 'DH_SoulFragmentsOrbs', 'effect': 8905, 'shape': 'recolor', 'textures': (),
