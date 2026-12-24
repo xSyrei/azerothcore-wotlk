@@ -204,60 +204,44 @@ EmberforgeRunesArt = {
                     "Strike** of Nature damage. Thunder Clap also lays a **Thunderfield** " ..
                     "for 16 sec.",
             asks = {
-                "What charges your Thunder",
-                "What its release does to enemies",
-                "How Thunder protects you",
+                "What Thunder does to a pack",
+                "What holds one big enemy",
+                "Which release you lead with",
             },
             abilities = {
-                "Dodge, parry",
-                "Block",
+                "Thunderfield",
+                "Slow",
                 "Thunder Clap",
                 "Hits taken",
-                "Thunderfield",
-                "Thunder Clap",
-                "Revenge",
-                "Slow",
-                "Thunderfield",
-                "Big release",
-                "Revenge",
-                "Ward",
-                "Thunder Clap",
+                "Dodge, parry",
                 "Revenge",
                 "Ward breaks",
+                "Thunder Clap",
+                "Revenge",
             },
             texts = {
-                "Stormstep makes you dodge and parry your target's attacks 5% more " ..
-                        "often each instead of 3%.",
-                "A blocked attack adds 22% of the blow to your Thunder instead of 13%.",
-                "Thunder Clap first adds 2% of your maximum health to your Thunder, " ..
-                        "then releases it.",
-                "Each attack you fail to dodge, parry or block adds 5% of the blow to " ..
-                        "your Thunder, once every 2 sec.",
                 "While you stand in your Thunderfield, attacks you dodge, parry or " ..
-                        "block add 30% more Thunder.",
-                "Thunder Clap's Thunder Strike deals 50% of the Thunder released " ..
-                        "instead of 25%.",
-                "Revenge's Thunder Ward is 15% larger.",
-                "Enemies hit by a Thunder Strike attack 4% slower for 6 sec.",
-                "A Thunder Strike on an enemy standing in your Thunderfield also shocks " ..
-                        "it for 40% of the strike's damage as Nature over 6 sec.",
-                "A Thunder Strike that releases Thunder worth 10% of your maximum " ..
-                        "health or more also deals 25% of your attack power as Nature damage " ..
-                        "and slows its target's movement by 25% for 3 sec.",
-                "Revenge's Thunder Strike deals 10% more and causes twice the threat, " ..
-                        "and its target deals you 3% less damage for 6 sec.",
-                "Every Thunder Ward, from Revenge or Thunder Clap, absorbs 15% more.",
-                "Enemies with your Thunder Clap's slow on them deal you 4% less " ..
+                        "block add 22% more Thunder.",
+                "Enemies hit by a Thunder Strike attack 9% slower for 6 sec.",
+                "Enemies with your Thunder Clap's slow on them deal you 6% less " ..
                         "physical damage.",
-                "Revenge's Thunder Ward is 35% larger. Revenge also gives you 10 Rage, " ..
+                "Each attack you fail to dodge, parry or block adds 4% of the blow to " ..
+                        "your Thunder, once every 2 sec.",
+                "Stormstep makes you dodge and parry your target's attacks 7% more " ..
+                        "often each instead of 3%.",
+                "Revenge's Thunder Strike deals 10% more and causes twice the threat, " ..
+                        "and its target deals you 10% less damage for 6 sec.",
+                "When a Thunder Ward breaks, you gain Thunder equal to 9% of the damage " ..
+                        "it absorbed, once every 6 sec.",
+                "Thunder Clap first adds 2.5% of your maximum health to your Thunder, " ..
+                        "then releases it.",
+                "Revenge's Thunder Ward is 70% larger. Revenge also gives you 10 Rage, " ..
                         "once every 8 sec.",
-                "When a Thunder Ward breaks, you gain Thunder equal to 10% of the " ..
-                        "damage it absorbed, once every 6 sec.",
             },
             slots = {
-                "Charge",
+                "Pack",
+                "Stormstep",
                 "Release",
-                "Resonance",
             },
         },
         [25] = {
@@ -1492,60 +1476,45 @@ EmberforgeRunesArt = {
                     "**impact**: **75%** of your attack power plus everything the guard has " ..
                     "absorbed, on **every** enemy in front of you. The guard stays up.",
             asks = {
-                "What the impact does",
-                "How the guard grows and protects",
-                "What the impact gives back",
+                "What the impact does to a pack",
+                "How the guard holds one big enemy",
+                "How the guard ends",
             },
             abilities = {
-                "Crush",
+                "Rooted",
+                "Force",
                 "Pack",
-                "Maul",
-                "Paws",
-                "Quake",
                 "Rolling",
                 "Hide",
                 "Challenge",
-                "Rend",
-                "Mantle",
-                "Roar",
-                "Force",
                 "Maul",
                 "Hibernate",
-                "Rooted",
+                "Mantle",
             },
             texts = {
-                "The impact deals 30% more damage.",
-                "The impact deals 10% more for each enemy it strikes past the first " ..
-                        "(50% more at most).",
-                "Maul no longer releases the impact. It comes on its own when the guard " ..
-                        "is used up or runs out, deals 25% more, and counts everything the " ..
-                        "guard absorbed.",
-                "Each main-hand swing during the guard (Maul included) makes the impact " ..
-                        "deal 4% more, up to 24%.",
-                "The impact leaves the ground shaking in its cone for 4 sec: each " ..
-                        "second, enemies there take 10% of your attack power and are slowed by " ..
-                        "30%.",
-                "Main-hand swings during the guard add 3% of your maximum health to it " ..
-                        "instead of 1.5%, up to 27% per guard.",
-                "The guard absorbs 20% more when raised: 57.6% of your maximum health.",
-                "An enemy with Ursoc's Mark deals you 11% less damage instead of 5%.",
-                "The impact makes each enemy it hits bleed for 30% of the impact's " ..
-                        "damage over 6 sec. Maul on a bleeding enemy refreshes its bleed.",
-                "The first time a guard is used up before it runs out, it reforms at " ..
-                        "12% of your maximum health for 6 sec.",
-                "The impact causes 50% more threat.",
-                "The impact heals you for 30% of the damage the impact deals, up to 9% " ..
-                        "of your maximum health.",
-                "After the impact, your next Maul within 6 sec deals 20% more damage.",
-                "When the guard ends, you heal for 30% of everything it absorbed over 6 " ..
-                        "sec, up to 18% of your maximum health.",
-                "While the guard is up, standing still for 2 sec makes you take 8% less " ..
+                "While the guard is up, standing still for 2 sec makes you take 7% less " ..
                         "damage until you move or the guard ends.",
+                "The impact heals you for 30% of the damage it deals, up to 18% of your " ..
+                        "maximum health.",
+                "The impact deals 10% more for each enemy it strikes past the first " ..
+                        "(50% more at most), and adds 9% of your maximum health to the guard " ..
+                        "for each of them.",
+                "Main-hand swings during the guard add 6% of your maximum health to it " ..
+                        "instead of 1.5%, up to 54% per guard.",
+                "The guard absorbs 15% more when raised: 55.2% of your maximum health.",
+                "An enemy with Ursoc's Mark deals you 16% less damage instead of 5%.",
+                "Maul no longer releases the impact. It comes on its own when the guard " ..
+                        "is used up or runs out, deals 25% more, counts everything the guard " ..
+                        "absorbed, and brings Barkskin back 5 sec sooner.",
+                "When the guard ends, you heal for 45% of everything it absorbed over 6 " ..
+                        "sec, up to 24% of your maximum health.",
+                "The first time a guard is used up before it runs out, it reforms at " ..
+                        "24% of your maximum health for 6 sec.",
             },
             slots = {
-                "Impact",
+                "Pack",
                 "Guard",
-                "Resolve",
+                "Guard's End",
             },
         },
         [42] = {
@@ -1856,62 +1825,45 @@ EmberforgeRunesArt = {
                     "Pulse** to the other links. **Death Strike** becomes **Sanguine " ..
                     "Recall**: Shadow damage to every link and an absorb.",
             asks = {
-                "How your links hold",
-                "What your strikes on links add",
-                "What Sanguine Recall gives",
+                "What your links do across a pack",
+                "What holds one linked enemy",
+                "How you use Sanguine Recall",
             },
             abilities = {
-                "Bond",
-                "Court",
-                "Veins",
                 "Tithe",
                 "Chain",
-                "Feast",
-                "Echo",
-                "Weakness",
-                "Overflow",
-                "Pulse",
-                "Throne",
-                "Rapid",
-                "Blood",
-                "Burst",
                 "Bulwark",
+                "Echo",
+                "Bond",
+                "Feast",
+                "Rapid",
+                "Throne",
+                "Burst",
             },
             texts = {
-                "Your selected enemy deals you 5% less damage while it is linked and " ..
-                        "within 20 yards of you.",
-                "The rune's own damage to linked enemies is 25% higher.",
-                "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and " ..
-                        "Crimson Strike deals 80% of your attack power instead of 55%.",
-                "Crimson Communion deals 25% of your attack power as Shadow damage to " ..
+                "Crimson Communion deals 15% of your attack power as Shadow damage to " ..
                         "every enemy it links, and each enemy past the first gives you 3 Rage " ..
                         "(12 at most).",
-                "When a linked enemy dies, its link jumps, with the time it had left, " ..
-                        "to every unlinked enemy within 8 yards of it.",
-                "Blood Reclamation heals you for 27% of the damage instead of 22.5%.",
+                "When a linked enemy dies, you heal for 6% of your maximum health, and " ..
+                        "its link jumps, with the time it had left, to every unlinked enemy " ..
+                        "within 8 yards of it.",
+                "Sanguine Recall also makes each linked enemy it hits deal you 10% less " ..
+                        "damage for 6 sec.",
                 "Blood Strike on a linked enemy also deals 35% of your attack power as " ..
                         "Shadow damage to it over 4 sec. A new one adds what the last had left, " ..
                         "up to twice a fresh one.",
-                "Enemies hit by your Communion Pulse deal you 8% less magic damage for " ..
-                        "4 sec.",
-                "Blood Reclamation healing past your maximum health becomes an absorb " ..
-                        "for 6 sec, up to 6% of your maximum health.",
-                "When Blood Strike sends a Communion Pulse, you get an absorb of 1% of " ..
-                        "your maximum health for each enemy it hits (4% at most) for 4 sec, " ..
-                        "once every 6 sec.",
+                "Your selected enemy deals you 4% less damage while it is linked and " ..
+                        "within 20 yards of you.",
+                "Blood Reclamation heals you for 30% of the damage instead of 22.5%.",
+                "Sanguine Recall's cooldown is 14 sec instead of 18.",
                 "Sanguine Recall's absorb starts at 15% of your maximum health instead " ..
                         "of 9%, up to 21% instead of 15%.",
-                "Sanguine Recall's cooldown is 14 sec instead of 18.",
-                "Sanguine Recall deals 45% of your attack power to each link instead of " ..
-                        "30%, and heals you for 6% of your maximum health.",
-                "When Sanguine Recall's absorb is used up, it bursts for 25% of your " ..
+                "When Sanguine Recall's absorb is used up, it bursts for 50% of your " ..
                         "attack power as Shadow damage to every linked enemy within 20 yards.",
-                "Sanguine Recall also makes each linked enemy it hits deal you 8% less " ..
-                        "damage for 6 sec.",
             },
             slots = {
-                "Communion",
-                "Reclamation",
+                "Pack",
+                "Bond",
                 "Recall",
             },
         },
@@ -1930,68 +1882,48 @@ EmberforgeRunesArt = {
                     "repeats the last command at **60%**; **Lava Lash** lays a magma line " ..
                     "to it.",
             asks = {
-                "Which command grows stronger",
-                "What the totem gives you",
-                "What your strikes add",
+                "What your commands do to a pack",
+                "What keeps you standing against one enemy",
+                "How you give your commands",
             },
             abilities = {
-                "Earth",
-                "Flame",
                 "Winter",
-                "Ripple",
-                "Echo",
-                "Deepstone",
                 "Wide",
-                "Striding",
-                "Heartstone",
-                "Surge",
-                "Resonant",
-                "Molten",
+                "Flame",
+                "Earth",
                 "Stone",
-                "Totemic",
                 "Emberline",
+                "Ripple",
+                "Striding",
+                "Echo",
             },
             texts = {
-                "Earth Shock's absorb is 15% of your maximum health instead of 9% (9% " ..
-                        "from a repeat).",
-                "Flame Shock's command deals 60% of your attack power instead of 40% " ..
-                        "and heals you for 6% of your maximum health plus 1.5% for each enemy " ..
-                        "it hits. A repeat gives 60% of that.",
                 "The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% " ..
                         "for each enemy held) and slows them by 45% instead of 35%. A repeat " ..
                         "gives 60% of that.",
-                "A command of a different Shock than your last one, given within 6 sec " ..
-                        "of it, is 25% stronger.",
-                "Place Worldheart repeats your last command (if given within 10 sec) at " ..
-                        "half strength where the totem lands, once every 8 sec.",
-                "Worldguard reduces damage taken by 11% instead of 8%. It still needs a " ..
-                        "shield equipped.",
                 "Your commands reach 12 yards from the totem, and the Frost hold grows " ..
                         "by 1.6% for each enemy held instead of 1% (9.6% at most).",
-                "Place Worldheart's cooldown is 5 sec instead of 8, and placing the " ..
-                        "totem makes you move 25% faster for 3 sec; meanwhile enemies in your " ..
-                        "Frost hold deal you 10% less.",
-                "Standing within 8 yards of your placed Worldheart while Worldguard is " ..
-                        "up gives you an absorb of 6% of your maximum health for 4 sec, once " ..
-                        "every 8 sec.",
-                "Taking a hit worth more than 10% of your maximum health while " ..
-                        "Worldguard is up makes your next Shock's command within 6 sec 20% " ..
-                        "stronger, once every 8 sec.",
-                "Lava Lash also repeats your last command at 60% strength, and repeats " ..
-                        "from Stormstrike and Lava Lash can come once every 4 sec instead of 6.",
-                "Magma Lash's line deals 30% of your attack power each second instead " ..
-                        "of 20% and is 5 yards wide instead of 3.",
+                "Flame Shock's command deals 60% of your attack power instead of 40% " ..
+                        "and heals you for 6% of your maximum health plus 2.1% for each enemy " ..
+                        "it hits. A repeat gives 60% of that.",
+                "Earth Shock's absorb is 15% of your maximum health instead of 9% (9% " ..
+                        "from a repeat).",
                 "Lava Lash heals you for 4.5% of your maximum health, once every 4 sec.",
-                "Stormstrike with the totem within 8 yards of you repeats your last " ..
-                        "command at 80% strength instead of 60%.",
                 "Each second your magma line hits at least one enemy, you get an absorb " ..
                         "of 1.5% of your maximum health for 4 sec, added to what is left, up to " ..
                         "6%.",
+                "A command of a different Shock than your last one, given within 6 sec " ..
+                        "of it, is 20% stronger.",
+                "Place Worldheart's cooldown is 5 sec instead of 8, and placing the " ..
+                        "totem makes you move 25% faster for 3 sec; meanwhile enemies in your " ..
+                        "Frost hold deal you 7% less.",
+                "Place Worldheart repeats your last command (if given within 10 sec) at " ..
+                        "75% strength where the totem lands, once every 8 sec.",
             },
             slots = {
-                "Shockcraft",
+                "Pack",
                 "Worldheart",
-                "Enhancement",
+                "Commands",
             },
         },
         [48] = {
@@ -2009,64 +1941,46 @@ EmberforgeRunesArt = {
                     "target deals you **16%** less), **Shadow Ward** becomes **Dark " ..
                     "Intercession**.",
             asks = {
-                "What the armor gives",
-                "What Soul Siphon draws",
-                "What Dark Intercession gives",
+                "What the armor does against a pack",
+                "What holds one big enemy",
+                "What your Lash and Intercession trade",
             },
             abilities = {
                 "Abyssal",
                 "Nether",
-                "Hunger",
-                "Shell",
-                "Ablative",
-                "Deep",
-                "Ward",
-                "Unfettered",
-                "Deepening",
-                "Hollow",
-                "Manifest",
-                "Legion",
-                "Petition",
                 "Rebuke",
+                "Hollow",
+                "Unfettered",
+                "Manifest",
+                "Petition",
                 "Petitioner",
+                "Hunger",
             },
             texts = {
-                "Armor past the cap counts for more: 1.6% less physical damage for each " ..
-                        "1,000 instead of 0.8% (18% at most instead of 10%).",
-                "While bound, you take 18% less magic damage.",
-                "Covenant Lash gives you back 1% of your base mana and heals you for " ..
-                        "1.5% of your maximum health, once every 2 sec.",
-                "While bound, falling below 50% health gives you an absorb of 15% of " ..
-                        "your maximum health for 6 sec, once every 45 sec.",
-                "While bound, each melee hit you take adds 50 armor for 10 sec, up to " ..
-                        "10 times, feeding armor past the cap.",
-                "Soul Siphon heals you for 6.75% of your maximum health each second " ..
-                        "instead of 3.75%.",
-                "Each second of Soul Siphon also gives you an absorb of 3% of your " ..
-                        "maximum health for 3 sec, added to what is left of it, up to 9%.",
-                "Soul Siphon no longer slows you and reaches 30 yards instead of 20, " ..
-                        "and its target deals you 20% less instead of 16%.",
-                "Each second of Soul Siphon deals 15% more than the last and heals " ..
-                        "0.75% more of your maximum health than the last.",
+                "Armor past the cap counts for more: 1.4% less physical damage for each " ..
+                        "1,000 instead of 0.8% (16% at most instead of 10%).",
+                "While bound, you take 22% less magic damage.",
+                "While bound, each enemy that hits you in melee is lashed for 15% of " ..
+                        "your spell power as Shadowflame damage, with extra threat, and scarred " ..
+                        "as by Covenant Lash, once every 4 sec per enemy.",
                 "Covenant Lash on a Hollowed enemy takes 3 sec off Soul Siphon's " ..
-                        "cooldown and heals you for 1.5% of your maximum health, once every 3 " ..
+                        "cooldown and heals you for 0.75% of your maximum health, once every 3 " ..
                         "sec.",
-                "Dark Intercession reduces damage taken by 22% instead of 15%.",
-                "During Dark Intercession, Covenant Lash hits the other enemies within " ..
-                        "6 yards for 75% of its damage instead of 50%.",
+                "Soul Siphon no longer slows you and reaches 30 yards instead of 20, " ..
+                        "and its target deals you 22% less instead of 16%.",
+                "Dark Intercession reduces damage taken by 32% instead of 15%.",
                 "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you " ..
                         "for 6% of your maximum health.",
-                "During Dark Intercession, each enemy that hits you in melee is lashed " ..
-                        "for 15% of your spell power as Shadowflame damage, with extra threat, " ..
-                        "once every 2 sec per enemy.",
                 "Covenant Lash takes 1 sec off Dark Intercession's cooldown, once every " ..
                         "4 sec. During Dark Intercession it gives you an absorb of 2% of your " ..
                         "maximum health for 4 sec instead.",
+                "Covenant Lash gives you back 1% of your base mana and heals you for " ..
+                        "1.5% of your maximum health, once every 2 sec.",
             },
             slots = {
-                "Covenant Armor",
-                "Siphon",
-                "Intercession",
+                "Pack",
+                "Duel",
+                "Rhythm",
             },
         },
         [49] = {
@@ -2521,59 +2435,48 @@ EmberforgeRunesArt = {
                     "enemy within **8 yards**, healing you **10.5%** of your maximum health " ..
                     "for each enemy hit.",
             asks = {
-                "How the impact strikes",
-                "What makes the impact stronger",
-                "What the bulwark gives you",
+                "What the impact does to a pack",
+                "How the bulwark holds one big enemy",
+                "When and how the impact lands",
             },
             abilities = {
-                "Stronger",
-                "Eight",
-                "Shield Slam",
-                "Shockwave",
-                "Concussion Blow",
-                "Revenge",
-                "Thunder Clap",
-                "Devastate",
-                "Devastate",
-                "Rend",
-                "Stronger",
-                "Shield Slam",
+                "Below 50%",
                 "Threat",
-                "Last Stand",
-                "Shield Wall",
+                "Wide",
+                "Shield Slam",
+                "Heal",
+                "Stronger",
+                "Bulwark ends",
+                "Blocks",
+                "Second Slam",
             },
             texts = {
-                "The Iron impact deals 30% more damage.",
-                "The Iron impact deals 30% more damage to every enemy it hits other " ..
-                        "than its first target.",
-                "The Iron impact is released when the bulwark ends (time runs out or " ..
-                        "its shield breaks) instead of on Shield Slam, for 25% more. Shield " ..
-                        "Slam in the bulwark still adds 20% of its damage.",
-                "Shockwave in the bulwark releases the Iron impact once more, at 60% of " ..
-                        "its damage and 25% of its healing (once per bulwark).",
-                "Concussion Blow in the bulwark makes the Iron impact also deal 25% of " ..
-                        "your attack power to its first target.",
-                "Revenge makes the Iron impact 40% stronger instead of 20%.",
-                "After Thunder Clap, the Iron impact reaches 12 yards instead of 10.",
-                "Devastate makes the Iron impact 30% stronger instead of 15%.",
-                "Devastate in the bulwark also makes your next Revenge deal 20% more " ..
-                        "damage.",
-                "Enemies the Iron impact hits that carry your Rend also bleed for 30% " ..
-                        "of the impact's damage over 6 sec.",
-                "The Iron Bulwark absorbs 20% more (up to 72% of your maximum health).",
-                "Shield Slam gives you 20% movement speed and a shield that absorbs " ..
-                        "3.6% of your maximum health, both for 4 sec.",
+                "While you are below 50% health, each attack you block in the bulwark " ..
+                        "heals you for 2% of your maximum health instead of 1.2%.",
                 "The Iron impact causes 60% more threat, and the enemies it hits deal " ..
-                        "you 4% less damage for 6 sec.",
-                "Revenge in the bulwark heals you for 1.5% of your maximum health for " ..
-                        "each enemy within 8 yards of you (12% at most).",
-                "The Iron impact also heals you for 6% of your maximum health (15% " ..
-                        "while Shield Wall is on you), once every 10 sec.",
+                        "you 10% less damage for 6 sec.",
+                "The Iron impact deals 30% more damage to every enemy it hits other " ..
+                        "than its first target, and each of them takes 2 sec off Shield Block's " ..
+                        "cooldown.",
+                "Shield Slam gives you 20% movement speed and a shield that absorbs 3% " ..
+                        "of your maximum health, both for 4 sec.",
+                "The Iron impact also heals you for 7.5% of your maximum health (15% " ..
+                        "while you are below 35% health), once every 10 sec.",
+                "The Iron Bulwark absorbs 25% more (up to 75% of your maximum health).",
+                "The Iron impact is released when the bulwark ends (time runs out or " ..
+                        "its shield breaks) instead of on Shield Slam, for 25% more damage and " ..
+                        "healing. Shield Slam in the bulwark still adds 20% of its damage.",
+                "Each attack you block before the impact makes it 8% stronger instead " ..
+                        "of 5% (up to 64%), and its healing 10% stronger (up to 80%).",
+                "Your second Shield Slam in the same bulwark adds half of what the " ..
+                        "bulwark has absorbed since the impact (at most 75% of your attack " ..
+                        "power) to its damage, and heals you again for 30% of the impact's " ..
+                        "healing.",
             },
             slots = {
+                "Pack",
+                "Bulwark",
                 "Impact",
-                "Empowerment",
-                "Hold",
             },
         },
         [55] = {
@@ -3008,61 +2911,43 @@ EmberforgeRunesArt = {
                     "you worth **150%** of the Burden and on each party member worth " ..
                     "**7.5%**.",
             asks = {
-                "How the Burden fills",
-                "What the Aegis Wards do",
-                "How you protect your party",
+                "What a crowd adds to the Burden",
+                "How the Aegis holds one big enemy",
+                "Who the Oath protects",
             },
             abilities = {
-                "Party",
-                "Your target",
-                "Holy Shield",
                 "Many enemies",
-                "Avenger's Shield",
-                "Longer",
-                "Your ward",
-                "Party",
-                "Blocks",
-                "Two more",
-                "Sworn ally",
-                "Shelter",
                 "Humbled",
-                "Blessing of Sanctuary",
+                "Avenger's Shield",
+                "Your target",
+                "Your ward",
+                "Longer",
+                "Oath",
                 "Heal",
+                "Party",
             },
             texts = {
-                "The Oath moves 15% of your party's damage onto you instead of 10%, and " ..
-                        "that damage fills the Burden with 125% of its amount.",
-                "The Burden gathers 33% of what your target deals you instead of 25%.",
-                "Each attack you block while Holy Shield is up adds 0.5% of your " ..
-                        "maximum health to the Burden.",
                 "Every 2 sec, each enemy other than your target that is attacking you " ..
-                        "adds 0.5% of your maximum health to the Burden (2% per tick at most).",
-                "After Avenger's Shield releases the Burden, it starts again with 2% of " ..
-                        "your maximum health for each enemy the shield hit (6% at most).",
-                "Aegis Wards last 22 sec instead of 15 and absorb 5% more.",
-                "Your own Aegis Ward is 7% larger; your party's are half as large.",
-                "Your party's Aegis Wards are twice as large (15% of the Burden each).",
-                "Each attack you block while Holy Shield is up adds 1% of your maximum " ..
-                        "health to your own Aegis Ward while it holds, at most once every 1 " ..
-                        "sec.",
-                "Avenger's Shield also hits every other enemy near its target, and its " ..
-                        "Burden damage is 60% higher.",
-                "Your Sworn ally's Aegis Ward is three times as large instead of twice, " ..
-                        "and while it holds they take 10% less damage.",
-                "When a party member within 30 yards drops below 35% health, the Oath " ..
-                        "moves 30% of their damage onto you for 6 sec, even without Holy " ..
-                        "Shield. Once every 30 sec for each ally.",
-                "Enemies Avenger's Shield hits deal you 8% less damage for 6 sec, 12% " ..
+                        "adds 0.3% of your maximum health to the Burden (1.2% per tick at " ..
+                        "most).",
+                "Enemies Avenger's Shield hits deal you 10% less damage for 6 sec, 14% " ..
                         "if it released a Burden worth 20% of your maximum health or more.",
-                "Damage the Oath moves onto you is 35% lower; the Burden still gathers " ..
-                        "the full amount.",
-                "When your own Aegis Ward is used up, you are healed for 9% of your " ..
+                "After Avenger's Shield releases the Burden, it starts again with 4% of " ..
+                        "your maximum health for each enemy the shield hit (12% at most).",
+                "The Burden gathers 40% of what your target deals you instead of 25%.",
+                "Your own Aegis Ward is 5% larger; your party's are half as large.",
+                "Aegis Wards last 22 sec instead of 15 and absorb 5% more.",
+                "The Oath moves 15% of your party's damage onto you instead of 10%, and " ..
+                        "that damage fills the Burden with 150% of its amount.",
+                "When your own Aegis Ward is used up, you are healed for 6% of your " ..
                         "maximum health.",
+                "Your party's Aegis Wards are twice as large (15% of the Burden each; " ..
+                        "7.5% with Bulwark of Faith).",
             },
             slots = {
-                "Burden",
+                "Pack",
                 "Aegis",
-                "Vow",
+                "Oath",
             },
         },
         [61] = {
@@ -3217,60 +3102,44 @@ EmberforgeRunesArt = {
                     "Fire damage around you, and **Soul Barrier** into a shield of **6%** " ..
                     "each.",
             asks = {
-                "What shatters more fragments",
-                "How your fragments are kept",
-                "What consuming them does",
+                "What a pack gives your fragments",
+                "What one big enemy gives",
+                "How you hold and spend them",
             },
             abilities = {
-                "Shear",
-                "Immolation Aura",
-                "Death",
                 "Spirit Bomb",
                 "Demon Spikes",
-                "Fifteen",
-                "Ripened",
-                "Less damage",
-                "Full",
-                "Shroud",
-                "Stronger",
+                "Death",
+                "Immolation Aura",
+                "Shear",
                 "Over time",
-                "Spirit Bomb",
-                "Soul Barrier",
+                "Ripened",
+                "Full",
                 "Demon Spikes",
             },
             texts = {
-                "Each Shear has a 35% chance to shatter a second fragment.",
+                "Spirit Bomb's fragments deal 14% of your attack power each instead of " ..
+                        "8%, and heal you for 90% of a fragment's normal heal instead of half.",
+                "Raising Demon Spikes shatters a fragment from each enemy attacking you " ..
+                        "other than your target (4 at most) after it consumes its own.",
+                "An enemy that dies within 3 sec of your Shear or Immolation Aura " ..
+                        "hitting it shatters 4 fragments.",
                 "Immolation Aura's middle burn shatters fragments too: 2 from your " ..
                         "current target and 1 from each other enemy it burns.",
-                "An enemy that dies within 3 sec of your Shear or Immolation Aura " ..
-                        "hitting it shatters 2 fragments.",
-                "After Spirit Bomb explodes, each enemy it hit shatters a fragment (3 " ..
-                        "at most).",
-                "Raising Demon Spikes shatters a fragment from each enemy attacking you " ..
-                        "(3 at most) after it consumes its own.",
-                "Up to 15 fragments circle you instead of 10.",
+                "Each Shear has a 35% chance to shatter a second fragment.",
+                "Each fragment Soul Cleave consumes also heals you for 3.6% of your " ..
+                        "maximum health over 6 sec.",
                 "A fragment that has circled you for 4 sec or more heals 30% more when " ..
                         "consumed.",
-                "While 4 or more fragments circle you, you take 5% less damage.",
-                "While 8 or more fragments circle you, fragments heal 35% more and each " ..
+                "While 8 or more fragments circle you, fragments heal 40% more and each " ..
                         "Shear shatters one more.",
-                "When you drop below 30% health, every fragment you hold is consumed " ..
-                        "into an absorb shield of 9% of your maximum health each, lasting 10 " ..
-                        "sec. Once every 60 sec.",
-                "Fragments consumed by Soul Cleave heal 20% more.",
-                "Each fragment Soul Cleave consumes also heals you for 1.8% of your " ..
-                        "maximum health over 6 sec.",
-                "Spirit Bomb's fragments deal 14% of your attack power each instead of " ..
-                        "8%, and heal you for 110% of a fragment's normal heal instead of half.",
-                "Soul Barrier's cooldown is 10 sec shorter, and each fragment adds 7.5% " ..
-                        "of your maximum health to its shield instead of 6%.",
                 "Demon Spikes consumes up to 5 fragments instead of 3, and they heal " ..
                         "20% more.",
             },
             slots = {
+                "Pack",
                 "Harvest",
                 "Reliquary",
-                "Feast",
             },
         },
         [88] = {
@@ -3288,57 +3157,43 @@ EmberforgeRunesArt = {
                     "**4%** of your attack power as Fire each second per Ember, **10 sec**. " ..
                     "A brand leaps from the dead.",
             asks = {
-                "How you gain Embers",
-                "What your brands do",
-                "What spending Embers gives you",
+                "What a pack's Embers and brands give",
+                "What Fiery Brand gives against one big enemy",
+                "How you keep the Embers burning",
             },
             abilities = {
-                "Immolation Aura",
+                "Fourteen",
                 "Fifteen",
-                "Searing",
-                "Fanned",
-                "Coals",
-                "Wider",
-                "Hotter",
-                "Ruin",
-                "Spread",
-                "Aura",
+                "Wall",
                 "Shield",
                 "Heal",
+                "Target",
+                "Aura",
                 "Kept",
-                "Wall",
-                "Blazing",
+                "Immolation Aura",
             },
             texts = {
-                "Immolation Aura lasts 3 sec longer.",
-                "You hold up to 13 Embers instead of 10.",
-                "Each Ember you gain burns the enemy that gave it for 6% of your attack " ..
-                        "power as Fire damage.",
-                "While Immolation Aura burns, each attack you dodge or parry adds 2 " ..
-                        "Embers instead of 1.",
-                "Your Embers last 30 sec instead of 20, and Immolation Aura's last burn " ..
-                        "adds an Ember for each enemy it burns (3 at most).",
-                "Fiery Brand brands one more enemy for every Ember instead of every 2.",
-                "Your brands burn 50% harder.",
-                "Branded enemies take 10% more damage from you.",
-                "Every 3 sec, each of your brands spreads to one unbranded enemy within " ..
-                        "5 yards of its enemy, for 3 sec at the Embers it was spent with.",
-                "Casting Immolation Aura brands every enemy within 8 yards for 4 sec at " ..
-                        "your current Embers, without spending them.",
-                "Fiery Brand also shields you for 6% of your maximum health for each " ..
+                "You hold up to 14 Embers instead of 10.",
+                "While Immolation Aura burns, Embers stack up to 15 and each makes you " ..
+                        "take 2.25% less damage.",
+                "Your brands last 20 sec instead of 10, and you take 3.5% less damage " ..
+                        "for each branded enemy within 10 yards of you (14% at most).",
+                "Fiery Brand also shields you for 4.8% of your maximum health for each " ..
                         "Ember it spends, for 8 sec.",
                 "Fiery Brand also heals you for 4.5% of your maximum health for each " ..
                         "Ember it spends.",
-                "Fiery Brand keeps 5 of the Embers it spends.",
-                "You take 3% less damage for each branded enemy within 10 yards of you " ..
-                        "(12% at most).",
-                "While Immolation Aura burns, Embers stack up to 15 and each makes you " ..
-                        "take 2.5% less damage.",
+                "While your selected target is branded, it deals you 42% less damage " ..
+                        "instead of 30%, and Fiery Brand's brand on its target lasts at least " ..
+                        "15 sec.",
+                "Casting Immolation Aura brands every enemy within 8 yards for 2 sec at " ..
+                        "your current Embers, without spending them.",
+                "Fiery Brand keeps 7 of the Embers it spends.",
+                "Immolation Aura lasts 6 sec longer.",
             },
             slots = {
-                "Kindling",
+                "Pack",
                 "Brand",
-                "Bastion",
+                "Furnace",
             },
         },
         [65] = {

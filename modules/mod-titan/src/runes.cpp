@@ -4232,11 +4232,11 @@ namespace
     // Ursoc's Champion's tuning (its rework, sized by maximum health): Barkskin in Bear Form adds Ursoc's Guard (16
     // sec, an absorb of 16% of maximum health) and comes back 30 sec sooner; each main-hand swing in Bear Form, Maul
     // or not, takes 3 sec more off it. Maul in the guard releases the impact, once a guard: 75% of attack power plus
-    // all the guard absorbed (that part at most 40% of maximum health) in a 10-yard cone in front (up to 3); the guard
-    // stays up after it. Each main-hand swing in the guard (Maul's too) adds 0.5% of maximum health to it (3% a guard
-    // at most; rune power's x3 makes them 1.5% and 9%); the impact leaves Ursoc's Mark on every enemy it strikes for
-    // 6 sec (it deals the Hero 5% less; Maul on it: 20% of attack power to every other enemy within 8 yards of it, and
-    // threat).
+    // all the guard absorbed (that part at most 40% of maximum health) to every enemy in a 10-yard cone in front; the
+    // guard stays up after it. Each main-hand swing in the guard (Maul's too) adds 0.5% of maximum health to it (3% a
+    // guard at most; rune power's x3 makes them 1.5% and 9%); the impact leaves Ursoc's Mark on every enemy it strikes
+    // for 6 sec (it deals the Hero 5% less; Maul on it: 20% of attack power to every other enemy within 8 yards of it,
+    // and threat).
     constexpr int32 GUARD_MS = 16000, URSOCS_MARK_MS = 6000;
     constexpr int32 GUARD_END_MS = 150;
     constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000, UNBROKEN_SOONER_MS = 5000;
