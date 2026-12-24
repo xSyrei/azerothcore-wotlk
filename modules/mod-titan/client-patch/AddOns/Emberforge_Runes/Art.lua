@@ -1765,62 +1765,46 @@ EmberforgeRunesArt = {
                     "stronger; each shatter turns your next **Claw** into **Frostfang " ..
                     "Strike**.",
             asks = {
-                "What makes the shatter hit harder",
-                "What else feeds the hunt",
-                "What the shatter gives you",
+                "What the shatter does to the pack",
+                "What strikes your prey harder",
+                "How long the Frozen Prey ripens",
             },
             abilities = {
-                "Fang",
-                "Execute",
                 "Claws",
-                "Brittle",
+                "Burst",
+                "Pack",
                 "Echo",
                 "Rake",
-                "Cold Blood",
+                "Execute",
                 "Stalking",
-                "Pack",
-                "Rime",
-                "Burst",
-                "Recovery",
-                "Shred",
-                "Feast",
                 "Pursuit",
+                "Brittle",
             },
             texts = {
-                "The shatter deals 15% more damage.",
-                "The shatter deals 45% more to an enemy below 35% health.",
-                "The shatter also hits every other enemy within 8 yards of its target " ..
-                        "for 40% of its damage.",
-                "A shatter uses up your Frost Fever on its enemy and deals all the " ..
-                        "damage it had left at once, plus 30%.",
-                "3 sec after a shatter, a second shatter hits the same enemy for 30% of " ..
-                        "the first.",
-                "Frozen Wound deals 100% more damage: 50% of your attack power over 6 " ..
-                        "sec.",
-                "Shred on your Frozen Wound also deals 20% of your attack power as " ..
-                        "Frost damage, once every 3 sec.",
-                "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays " ..
-                        "on its enemy adds 5% to its shatter (up to 20%).",
+                "The shatter also hits every other enemy within 8 yards of its target for " ..
+                        "12% of its damage.",
+                "A shatter also readies your next Swipe (whichever of Claw or Swipe comes " ..
+                        "first): it becomes Glacial Burst, 40% of your attack power as Frost " ..
+                        "damage to every enemy within 8 yards, each slowed by 50% for 4 sec. It " ..
+                        "does not shatter Frozen Prey.",
                 "When a shatter uses up Frozen Prey, the nearest other enemy within 8 " ..
-                        "yards gets Frozen Prey for 8 sec, once every 12 sec.",
-                "A shatter spreads your Frost Fever, with the time it has left, to " ..
-                        "every enemy within 8 yards that lacks it.",
-                "A shatter also readies your next Swipe (whichever of Claw or Swipe " ..
-                        "comes first): it becomes Glacial Burst, 100% of your attack power as " ..
-                        "Frost damage to every enemy within 8 yards, each slowed by 50% for 4 " ..
-                        "sec. It does not shatter Frozen Prey.",
-                "Shattering Frozen Prey gives you 8 Energy, once every 9 sec.",
-                "Shattering slows the enemy by 30% for 3 sec, and your next Shred " ..
-                        "within 10 sec deals 30% more damage.",
-                "Shattering heals you for 30% of the shatter's damage, up to 6% of your " ..
-                        "maximum health, once every 10 sec.",
+                        "yards gets Frozen Prey for 8 sec, once every 6 sec.",
+                "3 sec after a shatter, a second shatter hits the same enemy for 25% of " ..
+                        "the first.",
+                "Frozen Wound deals 160% more damage: 65% of your attack power over 6 " ..
+                        "sec.",
+                "The shatter deals 70% more to an enemy below 35% health.",
+                "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on " ..
+                        "its enemy adds 5% to its shatter (up to 20%).",
                 "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or " ..
                         "Mangle within 6 sec costs 5 less Energy.",
+                "A shatter uses up your Frost Fever on its enemy and deals all the damage " ..
+                        "it had left at once, plus 50%.",
             },
             slots = {
-                "Shatter",
-                "Hunt",
-                "Instinct",
+                "Pack",
+                "Prey",
+                "Ripen",
             },
         },
         [46] = {

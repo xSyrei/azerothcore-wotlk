@@ -509,9 +509,9 @@ namespace
         SPELL_WHITEFANG_MODIFIER_FIRST  = 91870,
         SPELL_BRITTLE_BONES             = 91885,    // the Frost Fever's rest at once
         SPELL_WINTERS_ECHO              = 91886,    // the second shatter
-        SPELL_LINGERING_FROST           = 91887,    // the next Shred 15% more
+        SPELL_LINGERING_FROST           = 91887,    // retired with its option (still cleared where worn)
         SPELL_COLD_PURSUIT              = 91888,    // the next Shred or Mangle 5 Energy cheaper
-        SPELL_FEAST_OF_WINTER           = 91889,
+        // 91889 (Feast of Winter's heal): retired with its option
         SPELL_URSOC_MODIFIER_FIRST      = 91895,
         SPELL_URSOCS_MARK               = 91910,
         SPELL_RENDING_MAUL              = 91911,    // its tick 91912
@@ -593,7 +593,7 @@ namespace
         SPELL_WINTER_WOUND              = 91444,    // its tick 91445
         SPELL_WINTER_WOUND_TICK         = 91445,
         SPELL_PURSUING_CHILL            = 91446,    // Cold Pursuit's speed
-        SPELL_SNOWBLIND_SLOW            = 91447,
+        // 91447 (Lingering Frost's slow): retired with its option
         SPELL_SNOWBLIND                 = 91448,    // dodge
         SPELL_FROZEN_TRAIL              = 91449,    // the patch's look
         SPELL_RUNE_WHITEFANG            = 91450,
@@ -4406,12 +4406,21 @@ namespace
     constexpr std::size_t WILDFIRE_CLAWS_TARGETS = UNCAPPED, FIRESTORM_TARGETS = UNCAPPED;
 
     // Whitefang's modifiers (its Extended Options, a redesign): slot (0 Shatter, 1 Hunt, 2 Instinct) x 5 + choice;
-    // its picks reset (titan_runes_zz_extended_reset3.sql).
+    // its picks reset (titan_runes_zz_extended_reset3.sql). Laid out in three choices a slot since 2026-12-24 (the
+    // Catalog's Layout: 1 the pack, 2 one enemy, 3 how long the Frozen Prey ripens).
     enum WhitefangModifier : uint8
     {
-        MOD_PREDATORS_FANG, MOD_KILLING_FROST, MOD_GLACIAL_CLAWS, MOD_FANG_BRITTLE_BONES, MOD_WINTERS_ECHO,
-        MOD_FROZEN_WOUND, MOD_FANG_COLD_BLOOD, MOD_STALKING_CHILL, MOD_PACK_PREY, MOD_RIME_TRAIL,
-        MOD_GLACIAL_BURST, MOD_WINTERS_RECOVERY, MOD_LINGERING_FROST, MOD_FEAST_OF_WINTER, MOD_COLD_PURSUIT,
+        MOD_FANG_RETIRED_0,                         // retired: Predator's Fang
+        MOD_KILLING_FROST, MOD_GLACIAL_CLAWS, MOD_FANG_BRITTLE_BONES, MOD_WINTERS_ECHO,
+        MOD_FROZEN_WOUND,
+        MOD_FANG_RETIRED_6,                         // retired: Cold Blood
+        MOD_STALKING_CHILL, MOD_PACK_PREY,
+        MOD_FANG_RETIRED_9,                         // retired: Rime Trail
+        MOD_GLACIAL_BURST,
+        MOD_FANG_RETIRED_11,                        // retired: Winter's Recovery
+        MOD_FANG_RETIRED_12,                        // retired: Lingering Frost
+        MOD_FANG_RETIRED_13,                        // retired: Feast of Winter
+        MOD_COLD_PURSUIT,
     };
 
     // Whitefang's tuning: the Hero's own Icy Touch (its Frost rune), in Cat Form or not, lays Frozen Prey for 16 sec;
@@ -4419,33 +4428,32 @@ namespace
     // single-target rune's one big hit). Its interactions: a shatter from Mangle leaves Frozen Wound (25% of attack
     // power over 6 sec); Shred on Frozen Wound deals its next tick at once; a second Icy Touch on Frozen Prey, the
     // shatter 15% more and the mark 2 sec longer (once a mark); each shatter readies the next Claw (Frostfang Strike).
-    // Options: Predator's Fang 15% more, Killing Frost 45% more under 35% health, Glacial Claws 40% to up to 3 more;
-    // Brittle Bones (the Frost Fever's rest, 30% more), Winter's Echo (30% again 3 sec on), Cold Blood (Shred on the
-    // wound 20% of attack power, 3 sec apart), Stalking Chill (24 sec; 5% a full 4 sec on, up to 20%), Pack Prey (the
-    // next enemy within 8 yards marked 8 sec, 12 sec apart), Rime Trail (Frost Fever to all within 8 yards), Feast of
-    // Winter (30% of the shatter as healing, 6% of maximum health at most, 10 sec apart: a third here, rune heals
-    // x3), Cold Pursuit (Icy Touch: 30% faster 4 sec, the next Shred or Mangle 5 Energy cheaper).
+    // Options (three a slot). The pack: Glacial Claws (12% to every other enemy within 8 yards), Glacial Burst (the
+    // chilled Swipe, 40% of attack power), Pack Prey (the next enemy within 8 yards marked 8 sec, 6 sec apart). One
+    // enemy: Winter's Echo (25% again 3 sec on), Frozen Wound (160% more), Killing Frost (70% more under 35% health).
+    // How long the Frozen Prey ripens: Stalking Chill (24 sec; 5% a full 4 sec on, up to 20%), Cold Pursuit (Icy
+    // Touch: 30% faster 4 sec, the next Shred or Mangle 5 Energy cheaper), Brittle Bones (the Frost Fever's rest,
+    // 50% more).
     constexpr int32 PREY_MS = 16000, WINTER_WOUND_MS = 6000, SECOND_TOUCH_PREY_MS = 2000;
-    constexpr int32 LINGERING_MS = 3000, FANG_REFUND = 8, STALKING_PREY_MS = 24000, PACK_PREY_MS = 8000;
+    constexpr int32 STALKING_PREY_MS = 24000, PACK_PREY_MS = 8000;
     constexpr int32 COLD_PURSUIT_MS = 4000, COLD_PURSUIT_DISCOUNT_MS = 6000;
-    constexpr uint32 RECOVERY_EVERY_MS = 9000, FEAST_EVERY_MS = 10000, COLD_BLOOD_EVERY_MS = 3000;
-    constexpr uint32 PACK_PREY_EVERY_MS = 12000, WINTERS_ECHO_MS = 3000, STALKING_STEP_MS = 4000;
-    constexpr float SHATTER_AP = 2.0f, WHITEFANG_BONUS = 1.15f, ICEFANG_SHARE = 0.4f;
-    constexpr float KILLING_FROST = 1.45f, KILLING_FROST_BELOW_PCT = 35.0f;
-    constexpr float SECOND_TOUCH_CHILL = 1.15f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 2.0f;
-    constexpr float FANG_COLD_BLOOD_AP = 0.2f, PACK_FROST_RADIUS = 8.0f, BRITTLE_BONES = 1.3f, WINTERS_ECHO = 0.3f;
-    constexpr float STALKING_STEP = 0.05f, STALKING_MOST = 0.2f, FEAST_SHARE = 0.1f, FEAST_CAP_PCT = 2.0f;
+    constexpr uint32 PACK_PREY_EVERY_MS = 6000, WINTERS_ECHO_MS = 3000, STALKING_STEP_MS = 4000;
+    constexpr float SHATTER_AP = 2.0f, ICEFANG_SHARE = 0.12f;
+    constexpr float KILLING_FROST = 1.7f, KILLING_FROST_BELOW_PCT = 35.0f;
+    constexpr float SECOND_TOUCH_CHILL = 1.15f, FROZEN_WOUND_AP = 0.25f, FROZEN_WOUND_MORE = 2.6f;
+    constexpr float PACK_FROST_RADIUS = 8.0f, BRITTLE_BONES = 1.5f, WINTERS_ECHO = 0.25f;
+    constexpr float STALKING_STEP = 0.05f, STALKING_MOST = 0.2f;
     constexpr std::size_t GLACIAL_CLAWS_TARGETS = UNCAPPED;
 
     // The empowered strikes (both runes): igniting a Cinder Wound or a shatter empowers the next Claw or Swipe within
     // 10 sec (the shatter's Swipe only with Glacial Burst). Claw: a second enemy within 5 yards takes
     // its hit again (Fire or Frost), and both bleed (60% of attack power over 6 sec: a bleed Fire Blast ignites) or
     // are frostbitten (100% over 6 sec, 30% slower). Swipe: Fiery Explosion, 55% of attack power to every enemy
-    // within 8 yards, each left with a whole Cinder Wound; Glacial Burst, 100% of attack power, each slowed 50% for 4
+    // within 8 yards, each left with a whole Cinder Wound; Glacial Burst, 40% of attack power, each slowed 50% for 4
     // sec (no shatter).
     constexpr int32 EMPOWER_MS = 10000, CLAW_DOT_MS = 6000, FROSTBITE_SLOW_MS = 6000, GLACIAL_SLOW_MS = 4000;
     constexpr float CLAW_SECOND_SHARE = 1.0f, BLAZING_BLEED_AP = 0.6f, FROSTBITE_AP = 1.0f;
-    constexpr float FIERY_EXPLOSION_AP = 0.55f, GLACIAL_BURST_AP = 1.0f, FIERY_WOUND_SHARE = 1.0f;
+    constexpr float FIERY_EXPLOSION_AP = 0.55f, GLACIAL_BURST_AP = 0.4f, FIERY_WOUND_SHARE = 1.0f;
     constexpr float CLAW_SECOND_RADIUS = 5.0f, NOVA_RADIUS = 8.0f;
     constexpr std::size_t NOVA_TARGETS = UNCAPPED;
 
@@ -4624,9 +4632,12 @@ namespace
               { { SPELL_CAT_FORM }, { SPELL_FIRE_BLAST }, { SPELL_RAKE, SPELL_RIP } }, SPELL_RUNE_EMBERS_WRATH,
               SPELL_EMBERS_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Icy Touch in Cat Form marks the prey, Shred or Mangle shatters it (the rune teaches it).
-            { RUNE_WHITEFANG, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_CAT_FORM }, { SPELL_ICY_TOUCH }, { SPELL_SHRED, SPELL_MANGLE_CAT } }, SPELL_RUNE_WHITEFANG,
-              SPELL_WHITEFANG_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_WHITEFANG, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_CAT_FORM }, { SPELL_ICY_TOUCH }, { SPELL_SHRED, SPELL_MANGLE_CAT } },
+                   SPELL_RUNE_WHITEFANG, SPELL_WHITEFANG_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_GLACIAL_CLAWS, MOD_GLACIAL_BURST, MOD_PACK_PREY,
+                   MOD_WINTERS_ECHO, MOD_FROZEN_WOUND, MOD_KILLING_FROST,
+                   MOD_STALKING_CHILL, MOD_COLD_PURSUIT, MOD_FANG_BRITTLE_BONES }),
             // The Tank Collection (src/tank_runes.cpp): Blood Boil links the pack; a Shock commands the totem; the
             // Voidwalker and Searing Pain make the covenant.
             { RUNE_RED_COMMUNION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
@@ -5196,7 +5207,6 @@ namespace
             {
                 case MOD_GLACIAL_BURST: return { { SPELL_SWIPE_CAT } };
                 case MOD_FROZEN_WOUND: return { { SPELL_MANGLE_CAT } };
-                case MOD_FANG_COLD_BLOOD: case MOD_LINGERING_FROST: return { { SPELL_SHRED } };
                 default: return {};
             }
         if (rune == RUNE_EMBERS_WRATH)
@@ -5754,7 +5764,7 @@ namespace
 
         // Whitefang: the primary mark (on whom, since when); Pursuing Chill's discount waiting; Cold Blood's victim.
         ObjectGuid PreyOn, ColdBloodOn;
-        uint32 PreyAt = 0, RecoveryAt = 0, FeastAt = 0, ColdBloodAt = 0, PackPreyAt = 0;
+        uint32 PreyAt = 0, PackPreyAt = 0;
         bool PursuitDiscount = false;
         bool PreyChilled = false, PreyChillUsed = false;    // a second Icy Touch's empowering of the mark (once a mark)
 
@@ -19614,7 +19624,7 @@ namespace
         LayPrey(player, target);
     }
 
-    // Brittle Bones: the Hero's Frost Fever on the target used up, all it had left at once, 30% more.
+    // Brittle Bones: the Hero's Frost Fever on the target used up, all it had left at once, 50% more.
     void BrittleBones(Player* player, Unit* target)
     {
         Aura* fever = target->GetAura(SPELL_FROST_FEVER, player->GetGUID());
@@ -19628,27 +19638,11 @@ namespace
             Strike(player, target, SPELL_BRITTLE_BONES, left);
     }
 
-    // Rime Trail: the Hero's Frost Fever on the target onto every enemy within 8 yards without one, for its time left.
-    void RimeTrail(Player* player, Unit* target)
-    {
-        Aura* fever = target->GetAura(SPELL_FROST_FEVER, player->GetGUID());
-        if (!fever)
-            return;
-        int32 left = fever->GetDuration();
-        for (Unit* enemy : EnemiesAround(player, target, PACK_FROST_RADIUS))
-            if (enemy != target && !enemy->HasAura(SPELL_FROST_FEVER, player->GetGUID()))
-                if (Aura* spread = player->AddAura(SPELL_FROST_FEVER, enemy))
-                {
-                    spread->SetMaxDuration(left);
-                    spread->SetDuration(left);
-                }
-    }
-
-    // A direct Shred or Mangle on a marked victim shatters the mark: 200% of attack power as Frost damage (Predator's
-    // Fang 15% more; Killing Frost 45% more under 35% health; the second Icy Touch's 15%; Stalking Chill 5% a full 4
-    // sec on, up to 20%); Glacial Claws, 40% to up to 3 within 8 yards. From Mangle, Frozen Wound: 25% of attack power
-    // over 6 sec (Frozen Wound twice that). It readies the next Claw (and, with Glacial Burst, Swipe). Brittle Bones,
-    // Rime Trail, Winter's Echo, Pack Prey; Winter's Recovery, Lingering Frost, Feast of Winter.
+    // A direct Shred or Mangle on a marked victim shatters the mark: 200% of attack power as Frost damage (Killing
+    // Frost 70% more under 35% health; the second Icy Touch's 15%; Stalking Chill 5% a full 4 sec on, up to 20%);
+    // Glacial Claws, 12% to every other enemy within 8 yards. From Mangle, Frozen Wound: 25% of attack power over
+    // 6 sec (the Frozen Wound option 160% more). It readies the next Claw (and, with Glacial Burst, Swipe). Brittle
+    // Bones, Winter's Echo, Pack Prey.
     void Shatter(Player* player, Unit* target, bool mangle)
     {
         State& state = StateOf(player);
@@ -19658,8 +19652,6 @@ namespace
         target->RemoveAurasDueToSpell(SPELL_FROZEN_PREY, me);
         float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
         float damage = ap * SHATTER_AP;
-        if (HasWhitefangMarker(player, MOD_PREDATORS_FANG))
-            damage *= WHITEFANG_BONUS;
         if (HasWhitefangMarker(player, MOD_KILLING_FROST) && target->HealthBelowPct(int32(KILLING_FROST_BELOW_PCT)))
             damage *= KILLING_FROST;
         if (state.PreyChilled)
@@ -19681,8 +19673,6 @@ namespace
                     --count;
                 }
         }
-        if (HasWhitefangMarker(player, MOD_RIME_TRAIL))
-            RimeTrail(player, target);
         if (HasWhitefangMarker(player, MOD_FANG_BRITTLE_BONES) && target->IsAlive())
             BrittleBones(player, target);
         if (mangle && target->IsAlive())
@@ -19709,42 +19699,14 @@ namespace
                     LayPrey(player, enemy, PACK_PREY_MS);
                     break;
                 }
-        if (HasWhitefangMarker(player, MOD_WINTERS_RECOVERY) && Ready(state.RecoveryAt, RECOVERY_EVERY_MS))
-        {
-            state.RecoveryAt = Now();
-            player->ModifyPower(POWER_ENERGY, FANG_REFUND);
-        }
-        if (HasWhitefangMarker(player, MOD_LINGERING_FROST))
-        {
-            if (target->IsAlive())
-                Lasting(player, target, SPELL_SNOWBLIND_SLOW, LINGERING_MS);
-            Renew(player, SPELL_LINGERING_FROST);
-        }
-        if (HasWhitefangMarker(player, MOD_FEAST_OF_WINTER) && Ready(state.FeastAt, FEAST_EVERY_MS)
-            && player->IsAlive())
-        {
-            state.FeastAt = Now();
-            int32 heal = std::max(1, int32(std::min(damage * FEAST_SHARE,
-                float(player->GetMaxHealth()) * FEAST_CAP_PCT / 100.0f)));
-            Report(player, SPELL_FEAST_OF_WINTER, 'H', heal);
-            player->CastCustomSpell(player, SPELL_FEAST_OF_WINTER, &heal, nullptr, nullptr, true);
-        }
     }
 
-    // Shred on the Hero's Frozen Wound: its next tick at once (no tick added); Cold Blood, 20% of attack power as
-    // Frost (3 sec apart).
+    // Shred on the Hero's Frozen Wound: its next tick at once (no tick added).
     void FangShred(Player* player, Unit* target)
     {
         Aura* wound = target->GetAura(SPELL_WINTER_WOUND, player->GetGUID());
         if (!wound)
             return;
-        State& state = StateOf(player);
-        if (HasWhitefangMarker(player, MOD_FANG_COLD_BLOOD) && Ready(state.ColdBloodAt, COLD_BLOOD_EVERY_MS))
-        {
-            state.ColdBloodAt = Now();
-            Strike(player, target, SPELL_FANG_SHATTER, player->GetTotalAttackPowerValue(BASE_ATTACK)
-                * FANG_COLD_BLOOD_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FROST));
-        }
         if (target->IsAlive())
             CinderTickNow(player, target, wound);
     }

@@ -24,10 +24,10 @@ or, with Glacial Burst, Swipe, the better of the two (each run both ways).
 
 Approximations: hits and procs are expected values; combo points and Energy deterministic. Pack: 5 enemies close
 together (every 5 or 8 yard reach finds them). Pack Prey's new mark is shattered by the Hero's next Shred or Mangle
-as if on the main target. Rime Trail: the main target's Frost Fever ticks on the others for the time it had left.
+as if on the main target.
 The rune's Frost does not crit less than the Hero's spells (22%). Feral talents, Tiger's Fury, Savage Roar not
 modelled; mana not modelled.
-Options that do nothing here: Feast of Winter (a heal), Cold Pursuit's speed (its Energy discount is modelled).
+Options that do nothing here: Cold Pursuit's speed (its Energy discount is modelled).
 """
 
 import dataclasses
@@ -38,9 +38,9 @@ from profiles import MELEE_HYBRID as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 45, 'Whitefang', 'damage', 'dixecups'
 SLOTS = [
-    ["Predator's Fang", 'Killing Frost', 'Glacial Claws', 'Brittle Bones', "Winter's Echo"],
-    ['Frozen Wound', 'Cold Blood', 'Stalking Chill', 'Pack Prey', 'Rime Trail'],
-    ['Glacial Burst', "Winter's Recovery", 'Lingering Frost', 'Feast of Winter', 'Cold Pursuit'],
+    ['Glacial Claws', 'Glacial Burst', 'Pack Prey'],
+    ["Winter's Echo", 'Frozen Wound', 'Killing Frost'],
+    ['Stalking Chill', 'Cold Pursuit', 'Brittle Bones'],
 ]
 
 _AP_PART = DIXECUPS.attack_power / 14.0
@@ -53,20 +53,18 @@ RUNE_REGEN = 10.0               # a Death Knight rune's 10 sec (two Frost runes)
 
 # runes.cpp:1898-1905, 1912-1915
 PREY_SECONDS, WINTER_WOUND_SECONDS, STALKING_PREY_SECONDS = 16.0, 6.0, 24.0
-FANG_REFUND, RECOVERY_EVERY = 8, 9.0      # rework: 10 Energy, 6 sec
-SHATTER_AP, WHITEFANG_BONUS, ICEFANG_SHARE = 2.0, 1.15, 0.4
-KILLING_FROST_BELOW, KILLING_FROST = 0.35, 1.45    # rework: Killing Frost
-FROZEN_WOUND_AP, FROZEN_WOUND_MORE, FANG_COLD_BLOOD_AP, COLD_BLOOD_EVERY = 0.25, 2.0, 0.2, 3.0
+SHATTER_AP, ICEFANG_SHARE = 2.0, 0.12                # Glacial Claws: 12% to every other enemy within 8 yards
+KILLING_FROST_BELOW, KILLING_FROST = 0.35, 1.7       # Killing Frost: 70% more below 35%
+FROZEN_WOUND_AP, FROZEN_WOUND_MORE = 0.25, 2.6       # Frozen Wound: 160% more
 GLACIAL_CLAWS_TARGETS = 1000
 EMPOWER_SECONDS, CLAW_DOT_SECONDS = 10.0, 6.0
-CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, NOVA_TARGETS = 1.0, 1.0, 1.0, 8     # rework: Glacial Burst 0.75, no shatter
+CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, NOVA_TARGETS = 1.0, 1.0, 0.4, 8     # Glacial Burst 40%, no shatter
 CHILL_LAST = 5.0                # the rotation: the chilled strike once its chill has under 5 sec left
-LINGERING_MORE, LINGERING_SECONDS = 1.3, 10.0       # 91887: the next Shred 30% more (10 sec)
 SECOND_TOUCH_CHILL, SECOND_TOUCH_PREY = 1.15, 2.0   # the core: a second Icy Touch on the mark
-# ---- the own-kit pass ----
-BRITTLE_BONES, WINTERS_ECHO, WINTERS_ECHO_SECONDS = 1.3, 0.3, 3.0
+# ---- the options, three a slot (2026-12-24): 1 the pack, 2 one enemy, 3 how long the Frozen Prey ripens ----
+BRITTLE_BONES, WINTERS_ECHO, WINTERS_ECHO_SECONDS = 1.5, 0.25, 3.0
 STALKING_STEP, STALKING_STEP_SECONDS, STALKING_MOST = 0.05, 4.0, 0.2
-PACK_PREY_SECONDS, PACK_PREY_EVERY = 8.0, 12.0
+PACK_PREY_SECONDS, PACK_PREY_EVERY = 8.0, 6.0
 COLD_PURSUIT, COLD_PURSUIT_SECONDS = 5, 6.0         # 91888: the next Shred or Mangle 5 less Energy (6 sec)
 
 MANGLE, SHRED, RAKE, RIP, BITE, CLAW, SWIPE = (D.rank_at(33876), D.rank_at(5221), D.rank_at(1822), D.rank_at(1079),
@@ -131,11 +129,12 @@ def play(sim, picks, chilled_swipe, mangle_shatter=False, chill_last=0.0):
     sim.p = CAT
     p = sim.p
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[slot][choice] for slot, choice in enumerate(picks)} if rune else set()
+    pick = (lambda name: name in chosen)
     st = sim.state
-    st.update(cp=0, mangle_until=-1.0, prey_until=-1.0, prey_at=-1.0, frostbitten_until=-1.0, lingering_until=-1.0,
-              recovery_at=-99.0, runes=[0.0, 0.0], chilled=False, chill_used=False, pursuit_until=-1.0,
-              ff_until=-1.0, cold_blood_at=-99.0, pack_prey_at=-99.0)
+    st.update(cp=0, mangle_until=-1.0, prey_until=-1.0, prey_at=-1.0, frostbitten_until=-1.0,
+              runes=[0.0, 0.0], chilled=False, chill_used=False, pursuit_until=-1.0, ff_until=-1.0,
+              pack_prey_at=-99.0)
     sim.resource('energy', 100, 100, 10)
     pack = sim.target.count > 1
     others = sim.target.count - 1
@@ -171,39 +170,30 @@ def play(sim, picks, chilled_swipe, mangle_shatter=False, chill_last=0.0):
 
     def shatter(sim, mangled):
         damage = ap * SHATTER_AP
-        if pick(0, "Predator's Fang"):
-            damage *= WHITEFANG_BONUS
-        if pick(0, 'Killing Frost') and sim.t >= sim.duration * (1.0 - KILLING_FROST_BELOW):
+        if pick('Killing Frost') and sim.t >= sim.duration * (1.0 - KILLING_FROST_BELOW):
             damage *= KILLING_FROST
         if st['chilled']:
             damage *= SECOND_TOUCH_CHILL
         st['chilled'] = False
-        if pick(1, 'Stalking Chill') and st['prey_at'] >= 0:
+        if pick('Stalking Chill') and st['prey_at'] >= 0:
             steps = int((sim.t - st['prey_at']) / STALKING_STEP_SECONDS + 1e-6)
             damage *= 1.0 + min(STALKING_MOST, STALKING_STEP * steps)
         dealt = sim.hit('Shatter', damage, 'frost', 'spell', rune=True)
-        if pick(0, 'Glacial Claws') and others:
+        if pick('Glacial Claws') and others:
             sim.hit('Shatter', damage * ICEFANG_SHARE, 'frost', 'spell', targets=min(GLACIAL_CLAWS_TARGETS, others),
                     rune=True)
-        if pick(0, "Winter's Echo"):
+        if pick("Winter's Echo"):
             sim.at(WINTERS_ECHO_SECONDS, lambda s: s.hit("Winter's Echo", damage * WINTERS_ECHO, 'frost', 'spell',
                                                          rune=True))
-        if pick(1, 'Rime Trail') and others and st['ff_until'] > sim.t:
-            sim.hit('Frost Fever (Rime Trail)', ff_left(), 'frost', 'dot', targets=others)
-        if pick(0, 'Brittle Bones') and st['ff_until'] > sim.t:
+        if pick('Brittle Bones') and st['ff_until'] > sim.t:
             sim.hit('Brittle Bones', ff_left() * BRITTLE_BONES, 'frost', 'spell', rune=True)
             st['ff_until'] = -1.0
             ff_gen[0] += 1                                  # used up: its ticks stop
         if mangled:                                         # a shatter from Mangle leaves the wound
-            winter.add(ap * FROZEN_WOUND_AP * (FROZEN_WOUND_MORE if pick(1, 'Frozen Wound') else 1.0),
+            winter.add(ap * FROZEN_WOUND_AP * (FROZEN_WOUND_MORE if pick('Frozen Wound') else 1.0),
                        WINTER_WOUND_SECONDS)
         st['frostbitten_until'] = sim.t + EMPOWER_SECONDS   # the chilled Claw (Glacial Burst: or Swipe)
-        if pick(2, "Winter's Recovery") and sim.t - st['recovery_at'] >= RECOVERY_EVERY:
-            st['recovery_at'] = sim.t
-            sim.gain('energy', FANG_REFUND)
-        if pick(2, 'Lingering Frost'):
-            st['lingering_until'] = sim.t + LINGERING_SECONDS
-        if pick(1, 'Pack Prey') and others and sim.t - st['pack_prey_at'] >= PACK_PREY_EVERY:
+        if pick('Pack Prey') and others and sim.t - st['pack_prey_at'] >= PACK_PREY_EVERY:
             st['pack_prey_at'] = sim.t
             st['prey_until'], st['prey_at'], st['chill_used'] = sim.t + PACK_PREY_SECONDS, sim.t, False
         return dealt
@@ -222,16 +212,9 @@ def play(sim, picks, chilled_swipe, mangle_shatter=False, chill_last=0.0):
         struck(sim, True)
 
     def shred(sim):
-        more = 1.0
-        if st['lingering_until'] > sim.t:
-            st['lingering_until'] = -1.0
-            more = LINGERING_MORE
-        feral('Shred', (sim.weapon() + D.effect(SHRED, 0)) * D.effect(SHRED, 2) / 100.0 * more)
+        feral('Shred', (sim.weapon() + D.effect(SHRED, 0)) * D.effect(SHRED, 2) / 100.0)
         cp()
         if rune and winter.up():                            # Shred on the Frozen Wound: its next second at once
-            if pick(1, 'Cold Blood') and sim.t - st['cold_blood_at'] >= COLD_BLOOD_EVERY:
-                st['cold_blood_at'] = sim.t
-                sim.hit('Cold Blood', ap * FANG_COLD_BLOOD_AP, 'frost', 'spell', rune=True)
             winter.now()
         struck(sim, False)
 
@@ -286,14 +269,14 @@ def play(sim, picks, chilled_swipe, mangle_shatter=False, chill_last=0.0):
             sim.at(3.0 * k, lambda s: ff_gen[0] == gen and s.hit('Frost Fever', tick, 'frost', 'dot'))
         if not rune:
             return
-        if pick(2, 'Cold Pursuit'):
+        if pick('Cold Pursuit'):
             st['pursuit_until'] = sim.t + COLD_PURSUIT_SECONDS
         if st['prey_until'] > sim.t:                        # a second Icy Touch on the mark, once a mark
             if not st['chill_used']:
                 st['chill_used'] = st['chilled'] = True
                 st['prey_until'] += SECOND_TOUCH_PREY
             return
-        st['prey_until'] = sim.t + (STALKING_PREY_SECONDS if pick(1, 'Stalking Chill') else PREY_SECONDS)
+        st['prey_until'] = sim.t + (STALKING_PREY_SECONDS if pick('Stalking Chill') else PREY_SECONDS)
         st['prey_at'] = sim.t
         st['chilled'] = st['chill_used'] = False
 

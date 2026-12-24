@@ -1833,7 +1833,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_Whitefang",
       keywords = "druid feral cat form icy touch shred mangle frost frozen prey shatter death knight energy claw " ..
           "frostfang glacial burst frozen wound frost fever swipe heal",
-      slots = { "Shatter", "Hunt", "Instinct" },
+      slots = { "Pack", "Prey", "Ripen" },
       builtFrom = "Icy Touch, in Cat Form too",
       spentWith = "Shred or Mangle",
       resource = "Frozen Prey, 16 sec",
@@ -1863,54 +1863,39 @@ EmberforgeRunesCatalog = {
             "damage, and leaves Frozen Wound.",
       },
       mods = {
-        { name = "Predator's Fang",
-          text = "The shatter deals 15% more damage." },
-        { name = "Killing Frost",
-          text = "The shatter deals 45% more to an enemy below 35% health." },
         { name = "Glacial Claws",
-          text = "The shatter also hits every other enemy within 8 yards of its target for 40% of its damage." },
-        { name = "Brittle Bones",
-          text = "A shatter uses up your Frost Fever on its enemy and deals all the damage it had left at once, " ..
-              "plus 30%." },
+          text = "The shatter also hits every other enemy within 8 yards of its target for 12% of its damage." },
+        { name = "Glacial Burst",
+          text = "A shatter also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes " ..
+              "Glacial Burst, 40% of your attack power as Frost damage to every enemy within 8 yards, each slowed " ..
+              "by 50% for 4 sec. It does not shatter Frozen Prey." },
+        { name = "Pack Prey",
+          text = "When a shatter uses up Frozen Prey, the nearest other enemy within 8 yards gets Frozen Prey for 8 " ..
+              "sec, once every 6 sec." },
         { name = "Winter's Echo",
-          text = "3 sec after a shatter, a second shatter hits the same enemy for 30% of the first." },
+          text = "3 sec after a shatter, a second shatter hits the same enemy for 25% of the first." },
         { name = "Frozen Wound",
-          text = "Frozen Wound deals 100% more damage: 50% of your attack power over 6 sec." },
-        { name = "Cold Blood",
-          text = "Shred on your Frozen Wound also deals 20% of your attack power as Frost damage, once every 3 " ..
-              "sec." },
+          text = "Frozen Wound deals 160% more damage: 65% of your attack power over 6 sec." },
+        { name = "Killing Frost",
+          text = "The shatter deals 70% more to an enemy below 35% health." },
         { name = "Stalking Chill",
           text = "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on its enemy adds 5% to its " ..
               "shatter (up to 20%)." },
-        { name = "Pack Prey",
-          text = "When a shatter uses up Frozen Prey, the nearest other enemy within 8 yards gets Frozen Prey for " ..
-              "8 sec, once every 12 sec." },
-        { name = "Rime Trail",
-          text = "A shatter spreads your Frost Fever, with the time it has left, to every enemy within 8 yards " ..
-              "that lacks it." },
-        { name = "Glacial Burst",
-          text = "A shatter also readies your next Swipe (whichever of Claw or Swipe comes first): it becomes " ..
-              "Glacial Burst, 100% of your attack power as Frost damage to every enemy within 8 yards, each " ..
-              "slowed by 50% for 4 sec. It does not shatter Frozen Prey." },
-        { name = "Winter's Recovery",
-          text = "Shattering Frozen Prey gives you 8 Energy, once every 9 sec." },
-        { name = "Lingering Frost",
-          text = "Shattering slows the enemy by 30% for 3 sec, and your next Shred within 10 sec deals 30% more " ..
-              "damage." },
-        { name = "Feast of Winter",
-          text = "Shattering heals you for 30% of the shatter's damage, up to 6% of your maximum health, once " ..
-              "every 10 sec." },
         { name = "Cold Pursuit",
-          text = "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or Mangle within 6 sec costs " ..
-              "5 less Energy." },
+          text = "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or Mangle within 6 sec costs 5 " ..
+              "less Energy." },
+        { name = "Brittle Bones",
+          text = "A shatter uses up your Frost Fever on its enemy and deals all the damage it had left at once, " ..
+              "plus 50%." },
       },
       builds = {
-        { name = "The Fang", mods = { "Predator's Fang", "Frozen Wound", "Winter's Recovery" },
-          text = "One enemy: a bigger shatter, a deadlier Frozen Wound, and Energy back." },
-        { name = "The Pack", mods = { "Glacial Claws", "Pack Prey", "Glacial Burst" },
-          text = "Each shatter hits the enemies around your target and marks the next, and Swipe freezes the pack." },
-        { name = "The Stalker", mods = { "Brittle Bones", "Stalking Chill", "Feast of Winter" },
-          text = "Let the Frozen Prey ripen, then shatter it with your Frost Fever for a big heal." },
+        { name = "The Fang", mods = { "Glacial Claws", "Killing Frost", "Cold Pursuit" },
+          text = "Icy Touch and shatter fast and cheap, the pack caught in each shatter, and the prey finished hard." },
+        { name = "The Pack", mods = { "Glacial Burst", "Winter's Echo", "Brittle Bones" },
+          text = "Each shatter bursts your Frost Fever and echoes, and readies a Swipe that freezes the pack." },
+        { name = "The Stalker", mods = { "Pack Prey", "Frozen Wound", "Stalking Chill" },
+          text = "Let the Frozen Prey ripen, Mangle it into a deep Frozen Wound, and mark the next enemy as it " ..
+              "shatters." },
       },
     },
     { id = 46,

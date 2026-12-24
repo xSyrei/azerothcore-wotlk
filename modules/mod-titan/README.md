@@ -1437,8 +1437,11 @@ utility or a tradeoff) take one pick each, from three.
     91463, Frostbitten 91468, 10 sec); Flame Shock and Frost Shock no longer take part and stay barred in Cat Form
     (`CatFormGate`, `spell_titan_rune_cat_shock`): Blazing Strike (91464, a second enemy; Blazing Bleed 91465, 100% AP
     over 6 sec, counts as the Hero's bleed for the ignition) or Fiery Explosion (91467, 75% AP to 8 within 8 yards, half
-    a Cinder Wound each); Frostfang Strike (91469; Frostbite 91470 and its slow 91472) or Glacial Burst (91473, 75% AP,
-    a 50% slow, every Frozen Prey shattered).
+    a Cinder Wound each); Frostfang Strike (91469; Frostbite 91470 and its slow 91472) or Glacial Burst (91473, 40% AP,
+    a 50% slow, no shatter; Whitefang's option, three a slot since 2026-12-24: the pack Glacial Claws 12%, Glacial
+    Burst, Pack Prey every 6 sec; one enemy Winter's Echo 25%, Frozen Wound 160% more, Killing Frost 70%; the ripening
+    Stalking Chill, Cold Pursuit, Brittle Bones 50%; Predator's Fang, Cold Blood, Rime Trail, Winter's Recovery,
+    Lingering Frost and Feast of Winter retired).
   - Looks: a Hero in Cat Form with Ember's Wrath shows the Flame Cat (display 90207), with Whitefang the Ice Cat
     (90208), both from the Archdruid of the Flame model (`client-patch/models/flamecat`, the Ice Cat on the blue
     textures in `ice/`). `spell_titan_rune_cat_form` (768) sets it once the form has, and a rune change in Cat Form

@@ -1681,6 +1681,7 @@ SPELLS += [
     {**buff(91446, 'Cold Pursuit', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 30%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
+    # 91447 (Lingering Frost's slow): retired, kept defined, never cast
     harmful(91447, 'Snowblind', 'Spell_Frost_FrostNova', 'Movement slowed by 30%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
     {**buff(91448, 'Snowblind', 'Spell_Frost_FrostNova', 'Dodge chance increased by 15%.', DURATION_3S,
@@ -2042,6 +2043,8 @@ EXTENDED_MODIFIERS = [
                            ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Coup de Gr\u00e2ce',
                             'Fourth Blast'),
                            ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
+    # Whitefang, three a slot since 2026-12-24 (its Catalog Layout): Predator's Fang, Cold Blood, Rime Trail, Winter's
+    # Recovery, Lingering Frost and Feast of Winter retired (markers never worn).
     (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Brittle Bones',
                               "Winter's Echo"),
                              ('Frozen Wound', 'Cold Blood', 'Stalking Chill', 'Pack Prey', 'Rime Trail'),
@@ -2274,6 +2277,7 @@ SPELLS += [
     # Whitefang.
     strike(91885, 'Brittle Bones', 'Spell_DeathKnight_FrostFever', FROST, VISUAL_ICE_LANCE),
     strike(91886, "Winter's Echo", 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
+    # 91887 (Lingering Frost), 91889 (Feast of Winter's heal): retired, kept defined, never cast
     family_mod(91887, 'Lingering Frost', 'Spell_Frost_ArcticWinds', 'Your next Shred deals 30% more damage.',
                DURATION_10S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 30),
     family_mod(91888, 'Cold Pursuit', 'Spell_Frost_ChillingBlast', 'Your next Shred or Mangle costs 5 less Energy.',
