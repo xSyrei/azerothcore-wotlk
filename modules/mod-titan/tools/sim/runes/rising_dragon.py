@@ -31,15 +31,20 @@ the rune), Fists of Fury, Whirling Dragon Punch, Blackout Kick on cooldown; Spin
 Palm with 50 Energy; with the rune, a strike that would repeat the last one waits for another when one comes within
 a global cooldown. Approximations: the pack stands in front (Fists of Fury reaches all 5) and within 8 yards;
 execute: below 35% for the last 35% of the fight. Talents not modelled.
+
+The options, three a slot (2026-12-24; a single-target rune): Burst (Dragon's Spirit, Serpent's Wake, Dragon's
+Breath), Sustained (Coiling Dragon: on every enemy within 8 yards of the target; Dragon Scales: 7% a Coil; Inner
+Peace: Energy and 3 combo points), How it plays (Unbroken Flow: repeats add a Coil too; Tiger Flow; Fists of the
+Dragon). Cut: Blackout Combo, Crane Flow, Greater Dragon, Twin Dragons, Blackout Strike, Dragon Combo, Ancient Dragon.
 """
 
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 63, 'Rising Dragon', 'damage', 'striker'
-SLOTS = [
-    ['Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'],
-    ['Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"],
-    ["Dragon's Spirit", 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon'],
+SLOTS = [                                       # three choices (2026-12-24): burst, sustained, how it plays
+    ["Dragon's Spirit", "Serpent's Wake", "Dragon's Breath"],
+    ['Coiling Dragon', 'Dragon Scales', 'Inner Peace'],
+    ['Unbroken Flow', 'Tiger Flow', 'Fists of the Dragon'],
 ]
 
 TIGER_PALM, BLACKOUT_KICK, RSK = D.rank_at(90320), D.rank_at(90321), D.rank_at(90322)
@@ -54,26 +59,18 @@ EXECUTE = 0.35
 COILS, COIL_SECONDS, COIL_MORE = 5, 15.0, 0.02
 DRAGON_AP = 0.75
 HOLD = 1.5
-# Slot 1: Flow.
-TIGER_COILS = 2                               # Tiger Palm's Coils
-BLACKOUT_COILS = 2                            # Blackout Kick right after Tiger Palm
-FISTS_COILS = 1                               # each Fists of Fury strike adds one (4 a channel)
-CRANE_PER_POINT_PAST = 2                      # Spinning Crane Kick: a Coil a combo point past 2 (3 at 5)
-UNBROKEN_MORE = 0.03                          # Unbroken Flow: repeats add Coils too, each Coil 3% instead of 2%
-UNBROKEN_REPEATS = True
-# Slot 2: Dragon.
-GREATER_MORE = 1.35
-TWIN_SHARE, TWIN_DELAY = 0.35, 1.0
-COILING_SHARE, COILING_TICKS = 0.40, 6        # of the dragon as dealt, over 6 sec
-BREATH_SHARE = 0.25                           # every enemy within 8 yards of the target, the target too
-WAKE_MORE = 0.5                               # Serpent's Wake: Whirling Dragon Punch ready, its next one 50% more
-# Slot 3: Spirit.
+# Burst.
 SPIRIT_SECONDS, SPIRIT_MORE = 8.0, 1.10       # Dragon's Spirit: the Windwalker strikes 10% more for 8 sec
-SERPENT_AP = 0.15                             # and a jade serpent (Nature, a rune strike) for each one that lands
-PEACE_ENERGY = 40
-BLACKOUT_STRIKE_MORE, BLACKOUT_STRIKES = 1.0, 2
-DRAGON_COMBO_POINTS = 3
-ANCIENT_MORE = 1.6
+SERPENT_AP = 0.075                            # and a jade serpent (Nature, a rune strike) for each one that lands
+WAKE_MORE = 1.75                              # Serpent's Wake: Whirling Dragon Punch ready, its next one 175% more
+BREATH_SHARE = 0.5                            # every enemy within 8 yards of the target, the target too
+# Sustained.
+COILING_SHARE, COILING_TICKS = 0.15, 6        # of the dragon as dealt, over 6 sec, on every enemy about its target
+SCALES_MORE = 0.07                            # Dragon Scales: each Coil 7% instead of 2%
+PEACE_ENERGY, PEACE_POINTS = 50, 3            # Inner Peace
+# How it plays.
+TIGER_COILS = 2                               # Tiger Palm's Coils
+FISTS_COILS = 1                               # each Fists of Fury strike adds one (4 a channel)
 
 
 def simulate(sim, picks):
@@ -82,9 +79,9 @@ def simulate(sim, picks):
     p, n = sim.p, sim.target.count
     ap = p.attack_power
     st = sim.state
-    st.update(coils=0, coils_until=-1.0, last=None, cp=0, sef_until=-1.0, bok_more=0, wake=False, spirit_until=-1.0)
+    st.update(coils=0, coils_until=-1.0, last=None, cp=0, sef_until=-1.0, wake=False, spirit_until=-1.0)
     sim.resource('energy', 100, 100, 10)
-    coil_more = UNBROKEN_MORE if pick(0, 'Unbroken Flow') else COIL_MORE
+    coil_more = SCALES_MORE if pick(1, 'Dragon Scales') else COIL_MORE
 
     def coils():
         return st['coils'] if st['coils_until'] > sim.t + 1e-9 else 0
@@ -98,7 +95,7 @@ def simulate(sim, picks):
         """A Windwalker strike used: a Coil if it is not the one before it (Unbroken Flow: always)."""
         if not rune:
             return
-        if name != st['last'] or (pick(0, 'Unbroken Flow') and UNBROKEN_REPEATS):
+        if name != st['last'] or pick(2, 'Unbroken Flow'):
             add_coils(k)
         st['last'] = name
 
@@ -123,50 +120,34 @@ def simulate(sim, picks):
     # ---- the dragon -------------------------------------------------------------------------------------------
     def dragon(sim):
         amount = ap * DRAGON_AP
-        if pick(1, 'Greater Dragon'):
-            amount *= GREATER_MORE
-        if pick(2, 'Ancient Dragon') and sim.t >= sim.duration * (1 - EXECUTE):
-            amount *= ANCIENT_MORE
         dealt = strike('Rising Dragon', amount, school='nature', rune_hit=True)
-        if pick(1, "Dragon's Breath"):
+        if pick(0, "Dragon's Breath"):
             strike("Dragon's Breath", amount * BREATH_SHARE, targets=n, school='nature', rune_hit=True)
-        if pick(1, 'Twin Dragons'):
-            sim.at(TWIN_DELAY, lambda s: strike('Rising Dragon (twin)', amount * TWIN_SHARE, school='nature',
-                                                rune_hit=True))
         if pick(1, 'Coiling Dragon'):
-            per = dealt * COILING_SHARE / COILING_TICKS
+            per = dealt * COILING_SHARE / COILING_TICKS * n             # on every enemy about the target
             for i in range(1, COILING_TICKS + 1):
                 sim.at(float(i), lambda s, a=per: s.damage.__setitem__('Coiling Dragon',
                                                                        s.damage['Coiling Dragon'] + a))
-        if pick(1, "Serpent's Wake"):
+        if pick(0, "Serpent's Wake"):
             sim.cooldowns['Whirling Dragon Punch'] = sim.t
             st['wake'] = True
-        if pick(2, "Dragon's Spirit"):
+        if pick(0, "Dragon's Spirit"):
             st['spirit_until'] = sim.t + SPIRIT_SECONDS
-        if pick(2, 'Inner Peace'):
+        if pick(1, 'Inner Peace'):
             sim.gain('energy', PEACE_ENERGY)
-        if pick(2, 'Blackout Strike'):
-            st['bok_more'] = BLACKOUT_STRIKES
-            sim.cooldowns['Blackout Kick'] = sim.t
-        if pick(2, 'Dragon Combo'):
-            st['cp'] = min(5, st['cp'] + DRAGON_COMBO_POINTS)
+            st['cp'] = min(5, st['cp'] + PEACE_POINTS)
 
     # ---- the kit ------------------------------------------------------------------------------------------------
     def tiger_palm(sim):
         strike('Tiger Palm', sim.normalized() + D.effect(TIGER_PALM, 0))
         st['cp'] = min(5, st['cp'] + 2)
-        struck('Tiger Palm', TIGER_COILS if pick(0, 'Tiger Flow') else 1)
+        struck('Tiger Palm', TIGER_COILS if pick(2, 'Tiger Flow') else 1)
 
     def blackout_kick(sim):
-        more = 1.0
-        if st['bok_more']:
-            st['bok_more'] -= 1
-            more += BLACKOUT_STRIKE_MORE
-        strike('Blackout Kick', (D.effect(BLACKOUT_KICK, 0) + ap * D.coefficient(BLACKOUT_KICK, 'ap')) * more)
+        strike('Blackout Kick', D.effect(BLACKOUT_KICK, 0) + ap * D.coefficient(BLACKOUT_KICK, 'ap'))
         for name in ('Rising Sun Kick', 'Fists of Fury'):
             sim.reduce_cooldown(name, BOK_CUT)
-        k = BLACKOUT_COILS if pick(0, 'Blackout Combo') and st['last'] == 'Tiger Palm' else 1
-        struck('Blackout Kick', k)
+        struck('Blackout Kick')
 
     def rising_sun_kick(sim):
         full = rune and coils() >= COILS
@@ -181,7 +162,7 @@ def simulate(sim, picks):
     def fists(sim):
         def tick(s):
             strike('Fists of Fury', D.effect(FOF_STRIKE, 0) + ap * D.coefficient(FOF_STRIKE, 'ap'), targets=n)
-            if pick(0, 'Fists of the Dragon'):
+            if pick(2, 'Fists of the Dragon'):
                 add_coils(FISTS_COILS)
         sim.channel('Fists of Fury', D.duration(FOF), 4, tick, cooldown=D.cooldown(FOF))
         struck('Fists of Fury')
@@ -192,8 +173,7 @@ def simulate(sim, picks):
         amount = (D.effect(SCK_STRIKE, 0) + ap * D.coefficient(SCK_STRIKE, 'ap')) * points / 5.0
         sim.channel('Spinning Crane Kick', D.duration(SCK), 3, lambda s: strike('Spinning Crane Kick', amount,
                                                                                targets=n))
-        k = 1 + (max(0, points - CRANE_PER_POINT_PAST) if pick(0, 'Crane Flow') else 0)
-        struck('Spinning Crane Kick', k)
+        struck('Spinning Crane Kick')
 
     def whirling(sim):
         more = 1.0
@@ -211,7 +191,7 @@ def simulate(sim, picks):
     # ---- the rotation ------------------------------------------------------------------------------------------
     def ok(name):
         """With the rune: not the last strike again (unless Unbroken Flow)."""
-        return not rune or pick(0, 'Unbroken Flow') or st['last'] != name
+        return not rune or pick(2, 'Unbroken Flow') or st['last'] != name
 
     def rotation(sim):
         if sim.ready('Storm, Earth, and Fire'):

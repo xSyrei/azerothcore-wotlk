@@ -765,12 +765,12 @@ namespace
         // The Rising Dragon.
         SPELL_RUNE_RISING_DRAGON        = 93840,
         SPELL_DRAGON_MODIFIER_FIRST     = 93841,
-        SPELL_DRAGON_COIL               = 93856,    // the Windwalker strikes 2% more a stack
+        SPELL_DRAGON_COIL               = 93856,    // the Windwalker strikes 2% more a stack (Dragon Scales 7%)
         SPELL_RISING_DRAGON             = 93857,
-        SPELL_COILING_DRAGON            = 93858,    // its tick 93862
+        SPELL_COILING_DRAGON            = 93858,    // on each enemy about the dragon's target; its tick 93862
         SPELL_DRAGONS_BREATH            = 93859,
-        SPELL_BLACKOUT_STRIKE           = 93860,    // the next 2 Blackout Kicks 100% more
-        SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 50% more
+        SPELL_BLACKOUT_STRIKE           = 93860,    // retired with Blackout Strike (three choices)
+        SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 175% more
         SPELL_COILING_DRAGON_TICK       = 93862,
         SPELL_DRAGONS_SPIRIT            = 96400,    // Dragon's Spirit: the Windwalker strikes 10% more, 8 sec
         SPELL_JADE_SERPENT              = 96401,    // its serpent on each Windwalker strike that lands
@@ -2421,36 +2421,43 @@ namespace
     constexpr int32 CRUSADER_VERDICT_MS = 10000;
     constexpr uint32 ECHOING_VERDICT_MS = 1500;
 
-    // The Rising Dragon's modifiers: slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice.
+    // The Rising Dragon's modifiers: their Extended Options' index, slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice,
+    // the marker's. Laid out in three choices (2026-12-24, Catalog), a single-target rune: Burst (Dragon's Spirit,
+    // Serpent's Wake, Dragon's Breath), Sustained (Coiling Dragon, Dragon Scales: Blackout Combo's place and marker,
+    // Inner Peace), How it plays (Unbroken Flow, Tiger Flow, Fists of the Dragon).
     enum DragonModifier : uint8
     {
-        MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_BLACKOUT_COMBO, MOD_DRAGON_FISTS, MOD_DRAGON_CRANE_FLOW, MOD_DRAGON_UNBROKEN,
-        MOD_DRAGON_GREATER, MOD_DRAGON_TWIN, MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE,
-        MOD_DRAGON_SPIRIT, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
+        MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_SCALES, MOD_DRAGON_FISTS,
+        MOD_DRAGON_CRANE_FLOW,          // retired (three choices)
+        MOD_DRAGON_UNBROKEN,
+        MOD_DRAGON_GREATER,             // retired
+        MOD_DRAGON_TWIN,                // retired
+        MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE, MOD_DRAGON_SPIRIT, MOD_DRAGON_INNER_PEACE,
+        MOD_DRAGON_BLACKOUT_STRIKE,     // retired
+        MOD_DRAGON_COMBO,               // retired: Inner Peace gives its combo points
+        MOD_DRAGON_ANCIENT,             // retired
     };
 
     // The Rising Dragon's tuning: each Windwalker strike unlike the last adds a Dragon Coil (5 at most, 15 sec,
     // renewed), 2% more Windwalker damage each (Coil's spell modifier). Rising Sun Kick at 5 is Rising Dragon: the
     // Coils spent, a jade dragon bursts from its target for 75% of attack power as Nature, a melee strike (it crits).
     constexpr uint8 DRAGON_COILS = 5;
-    constexpr int32 DRAGON_COIL_MS = 15000, COIL_PCT = 2, UNBROKEN_COIL_PCT = 3;
+    constexpr int32 DRAGON_COIL_MS = 15000, COIL_PCT = 2;
     constexpr float DRAGON_AP = 0.75f;
-    // Its options: Tiger Flow (Tiger Palm 2), Blackout Combo (Blackout Kick after Tiger Palm 2), Fists of the Dragon (a
-    // Coil a Fists of Fury strike), Crane Flow (Spinning Crane Kick a Coil a point past 2), Unbroken Flow (repeats too,
-    // 3% a Coil); Greater Dragon (35% more), Twin Dragons (35% again 1 sec later), Coiling Dragon (40% over 6 sec),
-    // Dragon's Breath (25% to every enemy within 8 yards of the target, itself too), Serpent's Wake (Whirling Dragon
-    // Punch ready, its next 50% more); Dragon's Spirit (8 sec: the Windwalker strikes 10% more, its buff's spell
-    // modifier, and each that lands a jade serpent for 15% of attack power as Nature), Inner Peace (40 Energy),
-    // Blackout Strike (Blackout Kick ready, its next 2 100% more), Dragon Combo (3 combo points), Ancient Dragon (60%
-    // more below 35%).
-    constexpr uint8 TIGER_FLOW_COILS = 2, BLACKOUT_COMBO_COILS = 2, CRANE_FLOW_PAST = 2, BLACKOUT_STRIKES = 2;
-    constexpr int8 DRAGON_COMBO_POINTS = 3;
-    constexpr float GREATER_DRAGON = 1.35f, TWIN_DRAGON_SHARE = 0.35f, COILING_SHARE = 0.4f, BREATH_SHARE = 0.25f;
-    constexpr float BREATH_RANGE = 8.0f, SERPENTS_WAKE = 1.5f, BLACKOUT_STRIKE_MORE = 2.0f, ANCIENT_DRAGON = 1.6f;
-    constexpr float ANCIENT_BELOW_PCT = 35.0f;
-    constexpr int32 COILING_MS = 6000, DRAGONS_SPIRIT_MS = 8000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
-    constexpr float JADE_SERPENT_AP = 0.15f;
-    constexpr uint32 TWIN_DRAGON_MS = 1000, SERPENT_SPIN_MS = 1500;
+    // Its options (three choices). Burst: Dragon's Spirit (8 sec: the Windwalker strikes 10% more, its buff's spell
+    // modifier, and each that lands a jade serpent for 7.5% of attack power as Nature), Serpent's Wake (Whirling Dragon
+    // Punch ready, its next 175% more), Dragon's Breath (50% to every enemy within 8 yards of the target, itself too).
+    // Sustained: Coiling Dragon (15% again over 6 sec on every enemy within 8 yards of the target, itself too), Dragon
+    // Scales (7% a Coil instead of 2%), Inner Peace (50 Energy and 3 combo points). How it plays: Unbroken Flow
+    // (repeats add a Coil too), Tiger Flow (Tiger Palm 2), Fists of the Dragon (a Coil a Fists of Fury strike). Cut:
+    // Blackout Combo, Crane Flow, Greater Dragon, Twin Dragons, Blackout Strike, Dragon Combo, Ancient Dragon.
+    constexpr uint8 TIGER_FLOW_COILS = 2;
+    constexpr int8 INNER_PEACE_POINTS = 3;
+    constexpr float COILING_SHARE = 0.15f, BREATH_SHARE = 0.5f, BREATH_RANGE = 8.0f, SERPENTS_WAKE = 2.75f;
+    constexpr int32 DRAGON_SCALES_PCT = 7;
+    constexpr int32 COILING_MS = 6000, DRAGONS_SPIRIT_MS = 8000, INNER_PEACE_ENERGY = 50, SERPENT_MS = 10000;
+    constexpr float JADE_SERPENT_AP = 0.075f;
+    constexpr uint32 SERPENT_SPIN_MS = 1500;
 
     // The Spirit Triad's modifiers: slot (0 Call, 1 Echo, 2 Triad) x 5 + choice.
     enum TriadModifier : uint8
@@ -4676,9 +4683,12 @@ namespace
                 { SPELL_CRUSADER_STRIKE, SPELL_DIVINE_STORM, SPELL_EXORCISM, SPELL_HAMMER_OF_WRATH } },
               SPELL_RUNE_FINAL_VERDICT, SPELL_VERDICT_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: every new Windwalker strike coils the dragon, Rising Sun Kick sets it loose.
-            { RUNE_RISING_DRAGON, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
-              SPELL_DRAGON_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_RISING_DRAGON, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                     { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
+                     SPELL_DRAGON_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_DRAGON_SPIRIT, MOD_DRAGON_SERPENTS_WAKE, MOD_DRAGON_BREATH,
+                   MOD_DRAGON_COILING, MOD_DRAGON_SCALES, MOD_DRAGON_INNER_PEACE,
+                   MOD_DRAGON_UNBROKEN, MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_FISTS }),
             // Tank: Holy Shield's Oath builds the Burden, Avenger's Shield sets it loose as wards.
             { RUNE_SWORN_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_HOLY_SHIELD }, { SPELL_AVENGERS_SHIELD } }, SPELL_RUNE_SWORN_AEGIS,
@@ -4924,11 +4934,9 @@ namespace
         if (rune == RUNE_RISING_DRAGON)
             switch (modifier)
             {
-                case MOD_DRAGON_TIGER_FLOW: case MOD_DRAGON_INNER_PEACE: return { { SPELL_TIGER_PALM } };
-                case MOD_DRAGON_BLACKOUT_COMBO: return { { SPELL_BLACKOUT_KICK }, { SPELL_TIGER_PALM } };
-                case MOD_DRAGON_BLACKOUT_STRIKE: return { { SPELL_BLACKOUT_KICK } };
+                case MOD_DRAGON_TIGER_FLOW: return { { SPELL_TIGER_PALM } };
+                case MOD_DRAGON_INNER_PEACE: return { { SPELL_TIGER_PALM, SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_FISTS: return { { SPELL_FISTS_OF_FURY } };
-                case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
                 default: return {};
             }
@@ -22188,29 +22196,20 @@ namespace
             return;
         uint8 coils = std::min<uint8>(DRAGON_COILS, DragonCoils(player) + count);
         SetStacks(player, player, SPELL_DRAGON_COIL, coils, DRAGON_COIL_MS,
-            HasDragonMarker(player, MOD_DRAGON_UNBROKEN) ? UNBROKEN_COIL_PCT : COIL_PCT);
+            HasDragonMarker(player, MOD_DRAGON_SCALES) ? DRAGON_SCALES_PCT : COIL_PCT);
         Trace(player, Acore::StringFormat("Dragon Coils: {}", coils));
     }
 
-    // A Windwalker strike cast (points: Spinning Crane Kick's combo points): a Coil if unlike the last (Unbroken
-    // Flow: always), Tiger Flow's, Blackout Combo's and Crane Flow's more.
-    void DragonStrike(Player* player, uint32 first, uint8 points)
+    // A Windwalker strike cast: a Coil if unlike the last (Unbroken Flow: always), Tiger Flow's 2.
+    void DragonStrike(Player* player, uint32 first)
     {
         State& state = StateOf(player);
         uint32 last = state.DragonLast;
         state.DragonLast = first;
         if (first == last && !HasDragonMarker(player, MOD_DRAGON_UNBROKEN))
             return;
-        uint8 coils = 1;
-        if (first == SPELL_TIGER_PALM && HasDragonMarker(player, MOD_DRAGON_TIGER_FLOW))
-            coils = TIGER_FLOW_COILS;
-        else if (first == SPELL_BLACKOUT_KICK && last == SPELL_TIGER_PALM
-            && HasDragonMarker(player, MOD_DRAGON_BLACKOUT_COMBO))
-            coils = BLACKOUT_COMBO_COILS;
-        else if (first == SPELL_SPINNING_CRANE_KICK && HasDragonMarker(player, MOD_DRAGON_CRANE_FLOW)
-            && points > CRANE_FLOW_PAST)
-            coils += points - CRANE_FLOW_PAST;
-        AddCoils(player, coils);
+        AddCoils(player, first == SPELL_TIGER_PALM && HasDragonMarker(player, MOD_DRAGON_TIGER_FLOW)
+            ? TIGER_FLOW_COILS : 1);
     }
 
     // Rising Sun Kick at 5 Coils landed: Rising Dragon. The Coils spent; the dragon (75% of attack power as Nature, a
@@ -22220,28 +22219,14 @@ namespace
         player->RemoveAurasDueToSpell(SPELL_DRAGON_COIL);
         StateOf(player).DragonLast = SPELL_RISING_SUN_KICK;
         float amount = AttackPower(player) * DRAGON_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
-        if (HasDragonMarker(player, MOD_DRAGON_GREATER))
-            amount *= GREATER_DRAGON;
-        if (HasDragonMarker(player, MOD_DRAGON_ANCIENT) && target->GetHealthPct() < ANCIENT_BELOW_PCT)
-            amount *= ANCIENT_DRAGON;
         Strike(player, target, SPELL_RISING_DRAGON, amount);
         if (HasDragonMarker(player, MOD_DRAGON_BREATH))
             for (Unit* enemy : EnemiesAround(player, target, BREATH_RANGE))
                 Strike(player, enemy, SPELL_DRAGONS_BREATH, amount * BREATH_SHARE);
-        if (HasDragonMarker(player, MOD_DRAGON_TWIN))
-        {
-            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
-            float twin = amount * TWIN_DRAGON_SHARE;
-            player->m_Events.AddEventAtOffset([player, guid, victim, twin]()
-            {
-                if (!player->IsInWorld() || player->GetGUID() != guid)
-                    return;
-                if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); Valid(player, enemy))
-                    Strike(player, enemy, SPELL_RISING_DRAGON, twin);
-            }, Milliseconds(TWIN_DRAGON_MS));
-        }
-        if (HasDragonMarker(player, MOD_DRAGON_COILING) && target->IsAlive())
-            AddDot(player, target, SPELL_COILING_DRAGON, amount * COILING_SHARE, COILING_MS);
+        if (HasDragonMarker(player, MOD_DRAGON_COILING))
+            for (Unit* enemy : EnemiesAround(player, target, BREATH_RANGE))
+                if (enemy->IsAlive())
+                    AddDot(player, enemy, SPELL_COILING_DRAGON, amount * COILING_SHARE, COILING_MS);
         if (HasDragonMarker(player, MOD_DRAGON_SERPENTS_WAKE))
         {
             Sooner(player, SPELL_WHIRLING_DRAGON_PUNCH, 0);
@@ -22250,27 +22235,16 @@ namespace
         if (HasDragonMarker(player, MOD_DRAGON_SPIRIT))
             Lasting(player, player, SPELL_DRAGONS_SPIRIT, DRAGONS_SPIRIT_MS);
         if (HasDragonMarker(player, MOD_DRAGON_INNER_PEACE))
-            player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
-        if (HasDragonMarker(player, MOD_DRAGON_BLACKOUT_STRIKE))
         {
-            Sooner(player, SPELL_BLACKOUT_KICK, 0);
-            SetStacks(player, player, SPELL_BLACKOUT_STRIKE, BLACKOUT_STRIKES, SERPENT_MS);
+            player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
+            player->AddComboPoints(target, INNER_PEACE_POINTS);
         }
-        if (HasDragonMarker(player, MOD_DRAGON_COMBO))
-            player->AddComboPoints(target, DRAGON_COMBO_POINTS);
         Trace(player, "Rising Dragon");
     }
 
-    // Blackout Strike (the next 2 Blackout Kicks 100% more) and Serpent's Wake (the next Whirling Dragon Punch 50%
-    // more) on those strikes' damage.
-    float DragonDamage(Player* player, uint32 spellId, uint32 first, bool original)
+    // Serpent's Wake (the next Whirling Dragon Punch 175% more) on its strikes' damage.
+    float DragonDamage(Player* player, uint32 spellId)
     {
-        if (first == SPELL_BLACKOUT_KICK && original)
-            if (uint8 strikes = StacksOf(player, player, SPELL_BLACKOUT_STRIKE))
-            {
-                SetStacks(player, player, SPELL_BLACKOUT_STRIKE, strikes - 1);
-                return BLACKOUT_STRIKE_MORE;
-            }
         uint32 until = StateOf(player).SerpentUntil;
         if (spellId == SPELL_WHIRLING_DRAGON_STRIKE && until && Now() < until)
             return SERPENTS_WAKE;
@@ -22714,7 +22688,7 @@ namespace
         {
             if (first == SPELL_RISING_SUN_KICK && original && !cast.Spent && DragonCoils(player) >= DRAGON_COILS)
                 cast.Dragon = true;
-            more *= DragonDamage(player, info->Id, first, original);
+            more *= DragonDamage(player, info->Id);
         }
         // Earthen Resonance: the AoE strikes 4% more for each spirit at the Monk's side.
         if (IsTriadStrike(info->Id) && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
@@ -22934,15 +22908,9 @@ namespace
             if (original && !cast.Spent)
                 switch (first)
                 {
-                    case SPELL_SPINNING_CRANE_KICK:
-                    {
-                        AuraEffect const* points = player->GetAuraEffect(SPELL_SPINNING_CRANE_KICK, EFFECT_0);
-                        DragonStrike(player, first, points ? uint8(std::clamp<int32>(points->GetAmount(), 1, 5)) : 1);
-                        break;
-                    }
-                    case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK: case SPELL_RISING_SUN_KICK:
-                    case SPELL_FISTS_OF_FURY: case SPELL_WHIRLING_DRAGON_PUNCH:
-                        DragonStrike(player, first, 0);
+                    case SPELL_SPINNING_CRANE_KICK: case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK:
+                    case SPELL_RISING_SUN_KICK: case SPELL_FISTS_OF_FURY: case SPELL_WHIRLING_DRAGON_PUNCH:
+                        DragonStrike(player, first);
                         break;
                     default:
                         break;

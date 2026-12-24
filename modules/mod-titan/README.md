@@ -1239,6 +1239,13 @@ utility or a tradeoff) take one pick each, from three.
     Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1)
     and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
+    - The Rising Dragon in three choices (2026-12-24; single target; slots Dragon, Coils, Flow; markers 93841-93855
+      by their Extended Options' index; `rising_dragon.py`): Dragon's Spirit (serpent 7.5% of attack power),
+      Serpent's Wake (175% more), Dragon's Breath (50%); Coiling Dragon (93858/93862, 15% over 6 sec on every enemy
+      within 8 yards of the target), Dragon Scales (new, Blackout Combo's marker: 7% a Coil instead of 2%), Inner
+      Peace (50 Energy and 3 combo points); Unbroken Flow (repeats add a Coil, no more 3% a Coil), Tiger Flow, Fists
+      of the Dragon. Cut: Blackout Combo, Crane Flow, Greater Dragon, Twin Dragons, Blackout Strike (93860), Dragon
+      Combo (into Inner Peace), Ancient Dragon.
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
       Thunder (a second Crescendo at 40%) and Accelerando (a Crescendo 1.5 sec off both strikes); the Festering
       Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)

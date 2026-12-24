@@ -3869,7 +3869,9 @@ STRIKER_MODIFIERS = [
                             'Crusader Verdict'),
                            ('Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
                             "Hammer's Sentence")]),
-    (93841, DRAGON_ICON, [('Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
+    # The Rising Dragon laid out in three choices (2026-12-24): Crane Flow, Greater Dragon, Twin Dragons, Blackout
+    # Strike (93860 with it), Dragon Combo and Ancient Dragon retired; Dragon Scales takes Blackout Combo's marker.
+    (93841, DRAGON_ICON, [('Tiger Flow', 'Dragon Scales', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
                           ('Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"),
                           ("Dragon's Spirit", 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon')]),
 ]
@@ -3999,7 +4001,7 @@ STRIKER_SPELLS += [
          'Each Windwalker strike that differs from your last adds a Dragon Coil (up to 5). At 5, Rising Sun Kick '
          'becomes Rising Dragon: a jade dragon bursts from its target for Nature damage.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**buff(93856, 'Dragon Coil', 'Spell_Nature_LightningShield', 'Windwalker strikes deal 2% more damage a Coil.',
+    {**buff(93856, 'Dragon Coil', 'Spell_Nature_LightningShield', 'Windwalker strikes deal more damage a Coil.',
             DURATION_15S, {1: {**aura(AURA_ADD_PCT_MODIFIER, 2, SPELLMOD_DAMAGE), 'Mask': WINDWALKER_FLAGS}},
             stacks=5)},
     melee_strike(93857, 'Rising Dragon', DRAGON_ICON, NATURE, VISUAL_THUNDER_HIT),
@@ -4008,7 +4010,7 @@ STRIKER_SPELLS += [
     buff(93860, 'Blackout Strike', 'Ability_Monk_RoundhouseKick', 'Your next Blackout Kick deals 100% more a stack.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     buff(93861, "Serpent's Wake", 'Ability_Monk_HurricaneStrike',
-         'Your next Whirling Dragon Punch deals 50% more.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Your next Whirling Dragon Punch deals 175% more.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93862, 'Coiling Dragon', DRAGON_ICON, NATURE),
     {**buff(96400, "Dragon's Spirit", DRAGON_ICON,
             'Windwalker strikes deal 10% more damage, and each one that lands looses a jade serpent at its target.',

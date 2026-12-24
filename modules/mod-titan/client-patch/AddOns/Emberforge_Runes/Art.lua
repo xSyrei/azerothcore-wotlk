@@ -2925,58 +2925,42 @@ EmberforgeRunesArt = {
                     "jade dragon bursts from its target for **75%** of your attack power as " ..
                     "Nature damage.",
             asks = {
+                "What the dragon brings",
+                "What the Coils give",
                 "How you gain Coils",
-                "What makes the dragon stronger",
-                "What the dragon gives you",
             },
             abilities = {
-                "Tiger Palm",
-                "Blackout Kick",
-                "Fists of Fury",
-                "Spinning Crane Kick",
-                "Repeats",
-                "Stronger",
-                "Two",
-                "Coil",
-                "Breath",
-                "Whirling Dragon Punch",
                 "Jade serpents",
-                "Energy",
-                "Blackout Kick",
-                "Combo points",
-                "Below 35%",
+                "Whirling Dragon Punch",
+                "Breath",
+                "Coil",
+                "Scales",
+                "Energy and points",
+                "Repeats",
+                "Tiger Palm",
+                "Fists of Fury",
             },
             texts = {
+                "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, " ..
+                        "and each one that lands looses a jade serpent at its target for 7.5% of " ..
+                        "your attack power as Nature damage.",
+                "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next " ..
+                        "Whirling Dragon Punch within 10 sec deals 175% more.",
+                "The dragon also breathes on every enemy within 8 yards of its target, " ..
+                        "the target included, for 50% of its damage.",
+                "The dragon wraps around its target and every enemy within 8 yards of it, " ..
+                        "dealing 15% of its damage again over 6 sec to each.",
+                "Each Coil makes your Windwalker strikes deal 7% more instead of 2%.",
+                "Rising Dragon restores 50 Energy and gives you 3 combo points.",
+                "Repeating a strike adds a Coil too. You don't have to vary your strikes.",
                 "Tiger Palm adds 2 Coils instead of 1.",
-                "Blackout Kick right after Tiger Palm adds 2 Coils instead of 1.",
                 "Each hit of Fists of Fury also adds a Coil (4 per channel), even when " ..
                         "Fists of Fury repeats your last strike.",
-                "Spinning Crane Kick adds 1 more Coil for each combo point it spends " ..
-                        "beyond 2 (3 more at 5).",
-                "Repeating a strike adds a Coil too, and each Coil gives 3% instead of " ..
-                        "2%.",
-                "The dragon deals 35% more.",
-                "A second dragon strikes the same enemy 1 sec later for 35% of the " ..
-                        "first's damage.",
-                "The dragon wraps around its target, dealing 40% of its damage again " ..
-                        "over 6 sec.",
-                "The dragon also breathes on every enemy within 8 yards of its target, " ..
-                        "the target included, for 25% of its damage.",
-                "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next " ..
-                        "Whirling Dragon Punch within 10 sec deals 50% more.",
-                "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, " ..
-                        "and each one that lands looses a jade serpent at its target for 15% of " ..
-                        "your attack power as Nature damage.",
-                "Rising Dragon restores 40 Energy.",
-                "Rising Dragon finishes Blackout Kick's cooldown, and your next 2 " ..
-                        "Blackout Kicks within 10 sec deal 100% more.",
-                "Rising Dragon gives you 3 combo points.",
-                "The dragon deals 60% more to an enemy below 35% health.",
             },
             slots = {
-                "Flow",
                 "Dragon",
-                "Spirit",
+                "Coils",
+                "Flow",
             },
         },
         [60] = {
