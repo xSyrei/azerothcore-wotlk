@@ -10,12 +10,11 @@ breaks over its target and up to 4 other enemies within 8 yards (the dossier's: 
 others only).
 
 The Hero (level 60, Arms): Mortal Strike, Whirlwind, Slam, Overpower, Execute, Heroic Strike, Cleave, Rend, Hamstring;
-Victory Rush only when its option is picked (its own damage counted). Its own kit: Sweeping Rhythm no longer needs
-Sweeping Strikes (30% of a swing a Beat); Rolling Thunder (a second Wave 1 sec on at 40%) and Accelerando (a
-Crescendo takes 1.5 sec off Mortal Strike, and the next within 6 sec adds a Beat) took Bladestorm Finale's and Enraged
-Cadence's places. Rage from the Hero's swings (Unit::RewardRage: the level 60 conversion, 3.5 a hit and 7 a crit at
-weapon speed); a Heroic Strike or Cleave swing gives none (its damage is a spell's). Abilities on the 1.5 sec global
-cooldown, not hasted (SPELL_ATTR0_IS_ABILITY); Slam's 1.5 sec cast is (cast speed) and resets the swing.
+Victory Rush only when its option is picked (its own damage counted). Rolling Thunder (a second Wave 1 sec on at 50%)
+took Bladestorm Finale's place. Rage from the Hero's swings (Unit::RewardRage: the level 60 conversion, 3.5 a hit
+and 7 a crit at weapon speed); a Heroic Strike or Cleave swing gives none (its damage is a spell's). Abilities on the
+1.5 sec global cooldown, not hasted (SPELL_ATTR0_IS_ABILITY); Slam's 1.5 sec cast is (cast speed) and resets the
+swing.
 
 Kit numbers (Spell.dbc at 60, AC's scripts): Mortal Strike 21553 normalized weapon + 160, 30 Rage, 6 sec;
 Whirlwind 1680 normalized weapon on up to 4, 25 Rage, 10 sec; Slam 11605 weapon + 87, 15 Rage; Overpower 7384
@@ -33,7 +32,11 @@ target turning to face them gives one dodge every OVERPOWER_EVERY sec (6.5% of a
 facing). Execute: health falls evenly over the fight (below 20% for its last 20%). Victory Rush is usable only
 through Victorious Cadence (no kills in a boss fight; the pack's deaths are not modelled). Rotation: each run tried
 two ways (Mortal Strike on cooldown; or held for the Crescendo while Tempo has more than a global cooldown left), the
-better kept. Second Wind is a heal (no damage).
+better kept.
+
+Steadying (2026-12-24): one run is chaotic (Mortal Strike's cooldown against the Tempo and the dodges: one option's
+number swung 5-15 points as another changed). Each run is now the average of PHASES runs, the target's dodges and the
+Hero's first swing shifted through a dodge's period, each with the better of the two rotations.
 """
 
 import os
@@ -45,48 +48,42 @@ from engine import Sim
 DOSSIER = bool(os.environ.get('TITAN_SIM_DOSSIER'))
 
 RUNE, NAME, ROLE, PROFILE = 55, 'Crimson Tempo', 'damage', 'striker'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Quickened Tempo', 'Forgiving Rhythm', 'Fifth Beat', 'Rending Beat', 'Sweeping Rhythm'],
-    ['Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo", 'Rolling Thunder',
-     'Overpowering Crescendo'],
-    ['Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence'],
+    ['Thundering Crescendo', 'Rolling Thunder', "Executioner's Crescendo"],
+    ['Quickened Tempo', 'Overpowering Crescendo', 'Victorious Cadence'],
+    ['Rending Beat', 'Lingering Tempo', 'Forgiving Rhythm'],
 ]
 
 # ---- the rune's numbers (the doc) ----------------------------------------------------------------------------------
 TEMPO_S = 8.0                   # DOSSIER
 BEATS, BEAT_PHYSICAL = 4, 0.05  # TUNED (the dossier: 4%)
 CRESCENDO_MORE = 1.50           # TUNED (the dossier: 40%)
-WAVE_TARGETS = 1000                # DOSSIER: up to 4 other enemies within 8 yards
 WAVE_AP = 0.57                  # TUNED: a Beat spent, of attack power, to its target too (the dossier: 60% of the
                                 # Crescendo's hit, on the others only)
 OVERPOWER_BEATS = 2             # DOSSIER: the first Overpower in each Tempo
 WHIRLWIND_EXTEND = 2.0          # DOSSIER: once per Tempo
 EXECUTE_WAVE = 0.50             # DOSSIER: at full Beats, the Beats stay
-# Slot 1
-QUICKENED_TEMPO_S = 10.0        # DOSSIER
-FIFTH_BEAT_MORE = 1.90          # TUNED (the dossier: 55%)
-REND_TICK_MORE = 0.20           # DOSSIER (Rending Beat: Rend counts as two Beats)
-SWEEP_BEAT_WEAPON = 0.3         # own kit (Sweeping Rhythm, no Sweeping Strikes; the dossier: 15%)
-# Slot 2
-THUNDER_TARGETS = 1000             # DOSSIER
-THUNDER_MORE = 1.50             # uncapped AoE: the option is now 50% more to the others
-BLOODIED_SHARE, BLOODIED_S = 0.60, 6.0  # TUNED (the dossier: 30%)
-EXECUTIONER_MORE, EXECUTIONER_S = 0.80, 5.0     # TUNED (the dossier: 20%, in Execute range only)
-ROLLING_WAVE, ROLLING_S = 0.4, 1.0                # Rolling Thunder: a second Wave 1 sec on, at 40%
-OVERPOWERING_S = 5.0            # DOSSIER
-# Slot 3
-TRANCE_RAGE = 20                # TUNED (the dossier: 15)
-SECOND_WIND_PCT = 3.0           # DOSSIER
-ACCELERANDO_SOONER, ACCELERANDO_S = 1.5, 6.0     # Accelerando
+# Slot 1 (burst)
+THUNDER_MORE = 1.7              # Thundering Crescendo: the Wave 70% more to the others
+ROLLING_WAVE, ROLLING_S = 0.5, 1.0                # Rolling Thunder: a second Wave 1 sec on, at 50%
+EXECUTIONER_MORE, EXECUTIONER_S = 0.50, 5.0       # Executioner's Crescendo: free, any health, 50% more
+EXECUTIONER_WAVE_BEATS = 1                        # and a Wave of 1 Beat
+# Slot 2 (sustained)
+QUICKENED_TEMPO_S = 12.0
+OVERPOWERING_S = 5.0            # the engine's reactive timer (REACTIVE_TIMER_START, 5 sec)
 VICTORIOUS_S, VICTORIOUS_BEATS = 10.0, 1        # TUNED (the dossier: two Beats)
-FORGIVING_BEATS = 1             # TUNED: a repeat adds a Beat (the dossier: only no longer loses one)
-LINGERING_BEATS, LINGERING_EVERY = 1, 15.0      # TUNED: a Crescendo leaves one Beat, once every 15 sec (the
+# Slot 3 (how it plays)
+REND_TICK_MORE = 0.20           # DOSSIER (Rending Beat: Rend counts as two Beats)
+LINGERING_BEATS, LINGERING_EVERY = 1, 20.0      # TUNED: a Crescendo leaves one Beat, once every 20 sec (the
                                                 # dossier: half an unspent Tempo's)
+FORGIVING_BEATS = 1             # TUNED: a repeat adds a Beat (the dossier: only no longer loses one)
 DOSSIER_WAVE_SHARE = 0.60       # the dossier's Wave: 60% of the Crescendo's hit, on up to 4 others only
 if DOSSIER:
-    BEAT_PHYSICAL, CRESCENDO_MORE, FIFTH_BEAT_MORE, SWEEP_BEAT_WEAPON = 0.04, 0.40, 0.55, 0.15
-    THUNDER_MORE, BLOODIED_SHARE, EXECUTIONER_MORE, TRANCE_RAGE = 1.0, 0.30, 0.20, 15
+    BEAT_PHYSICAL, CRESCENDO_MORE = 0.04, 0.40
+    THUNDER_MORE, EXECUTIONER_MORE = 1.0, 0.20
     VICTORIOUS_BEATS, FORGIVING_BEATS = 2, 0
+PHASES = 12                     # the runs averaged
 
 # ---- the kit -----------------------------------------------------------------------------------------------------
 MS, WW, SLAM, OP, EXECUTE = D.rank_at(12294), D.rank_at(1680), D.rank_at(1464), D.rank_at(7384), D.rank_at(5308)
@@ -107,18 +104,18 @@ BEAT_ABILITIES = ('Overpower', 'Slam', 'Whirlwind', 'Execute', 'Heroic Strike', 
                   'Victory Rush')
 
 
-def _play(sim, picks, hold):
+def _play(sim, picks, hold, phase=0.0):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][j] for i, j in enumerate(picks)} if rune else set()
+    pick = (lambda slot, name: name in chosen)
     p, n = sim.p, sim.target.count
     ap = p.attack_power
     st = sim.state
     st.update(tempo=-1.0, beats=0, last=None, op_used=False, ww_ext=False, carry=0, op_until=-1.0,
-              queued=None, swing_at=0.0, rend_until=-1.0, exec_until=-1.0, accel_until=-1.0,
-              vr_until=-1.0, linger_at=-99.0, bleed_tick=0.0, bleed_until=-1.0, gen=0)
+              queued=None, swing_at=0.0, rend_until=-1.0, exec_until=-1.0, vr_until=-1.0, linger_at=-99.0, gen=0)
     sim.resource('rage', 0, 100, 0)
-    most = (5 if pick(0, 'Fifth Beat') else BEATS)
-    tempo_s = QUICKENED_TEMPO_S if pick(0, 'Quickened Tempo') else TEMPO_S
+    most = BEATS
+    tempo_s = QUICKENED_TEMPO_S if pick(1, 'Quickened Tempo') else TEMPO_S
 
     def in_tempo():
         return rune and sim.t < st['tempo']
@@ -156,7 +153,7 @@ def _play(sim, picks, hold):
     def beat(name):
         if not in_tempo():
             return
-        if name == st['last'] and not pick(0, 'Forgiving Rhythm'):
+        if name == st['last'] and not pick(2, 'Forgiving Rhythm'):
             st['beats'] = max(0, st['beats'] - 1)
         elif name == st['last']:
             st['beats'] = min(most, st['beats'] + FORGIVING_BEATS)
@@ -165,14 +162,11 @@ def _play(sim, picks, hold):
             if name == 'Overpower' and not st['op_used']:
                 st['op_used'] = True
                 gain = OVERPOWER_BEATS
-            if name == 'Rend' and pick(0, 'Rending Beat'):
+            if name == 'Rend' and pick(2, 'Rending Beat'):
                 gain = 2
-            if name == 'Victory Rush' and pick(2, 'Victorious Cadence'):
+            if name == 'Victory Rush' and pick(1, 'Victorious Cadence'):
                 gain = VICTORIOUS_BEATS
             st['beats'] = min(most, st['beats'] + gain)
-            if pick(0, 'Sweeping Rhythm') and n > 1:
-                for _ in range(gain):
-                    deal('Sweeping Rhythm', sim.weapon() * SWEEP_BEAT_WEAPON, rune_spell=True)
         st['last'] = name
         if name == 'Whirlwind' and not st['ww_ext']:
             st['ww_ext'] = True
@@ -188,74 +182,45 @@ def _play(sim, picks, hold):
         amount = beats * WAVE_AP * ap * (physical_mult() if mult is None else mult) * share
         if DOSSIER:
             amount = hit * DOSSIER_WAVE_SHARE * share
-        others = min(n - 1, THUNDER_TARGETS if pick(1, 'Thundering Crescendo') else WAVE_TARGETS)
+        others = n - 1
         if not DOSSIER:
             sim.hit('Crescendo Wave', amount, 'physical', 'spell', rune=True, landed=1.0, crit=0.0)
         if others > 0:
-            more = THUNDER_MORE if pick(1, 'Thundering Crescendo') else 1.0
+            more = THUNDER_MORE if pick(0, 'Thundering Crescendo') else 1.0
             sim.hit('Crescendo Wave', amount * more, 'physical', 'spell', targets=others, rune=True, landed=1.0,
                     crit=0.0)
 
     def crescendo_paid(hit):
         """The Crescendo has struck (hit: its amount before armor, Beats and its 40% in it)."""
         wave(st['beats'], 1.0, hit=hit)
-        if pick(1, 'Rolling Thunder'):
+        if pick(0, 'Rolling Thunder'):
             sim.at(ROLLING_S, lambda s, b=st['beats'], m=physical_mult(): wave(b, ROLLING_WAVE, m))
-        accel = accelerando()
-        if pick(1, 'Bloodied Crescendo'):
-            bleed(hit * BLOODIED_SHARE)
-        if pick(1, "Executioner's Crescendo"):
+        if pick(0, "Executioner's Crescendo"):
             st['exec_until'] = sim.t + EXECUTIONER_S
         if pick(1, 'Overpowering Crescendo'):
             st['op_until'] = max(st['op_until'], sim.t + OVERPOWERING_S)
-        if pick(2, 'Battle Trance'):
-            sim.gain('rage', TRANCE_RAGE)
-        if pick(2, 'Victorious Cadence'):
+        if pick(1, 'Victorious Cadence'):
             st['vr_until'] = sim.t + VICTORIOUS_S
-        st['beats'] = accel
+        st['beats'] = 0
         if pick(2, 'Lingering Tempo') and not DOSSIER and sim.t - st['linger_at'] >= LINGERING_EVERY - 1e-9:
             st['linger_at'] = sim.t
             st['beats'] = min(most, st['beats'] + LINGERING_BEATS)
         st['last'] = None
         st['op_used'] = st['ww_ext'] = False
         st['tempo'] = sim.t + tempo_s
-        if pick(2, 'Accelerando'):
-            sim.reduce_cooldown('Mortal Strike', ACCELERANDO_SOONER)
-            st['accel_until'] = sim.t + ACCELERANDO_S
-
-    def accelerando():
-        """Accelerando: the Mortal Strike within 6 sec of a Crescendo adds a Beat (spent here)."""
-        armed = pick(2, 'Accelerando') and sim.t < st['accel_until']
-        st['accel_until'] = -1.0
-        return 1 if armed else 0
-
-    def bleed(total):
-        """Bloodied Crescendo: a rune bleed (AddDot: what is left kept, at most twice a fresh one)."""
-        left = st['bleed_tick'] * max(0, round(st['bleed_until'] - sim.t)) if sim.t < st['bleed_until'] else 0.0
-        st['bleed_tick'] = min(left + total, 2 * total) / BLOODIED_S
-        st['bleed_until'] = sim.t + BLOODIED_S
-
-    def bleed_tick(sim):
-        if sim.t <= st['bleed_until'] + 1e-6 and st['bleed_tick']:
-            sim.hit('Bloodied Crescendo', st['bleed_tick'], 'bleed', 'dot', rune=True)
-    if pick(1, 'Bloodied Crescendo'):
-        sim.every(1.0, bleed_tick)
 
     # ---- the kit's abilities --------------------------------------------------------------------------------------
     def mortal_strike(sim):
         amount = sim.normalized() + D.effect(MS, 1)
         cresc = full()
         if cresc:
-            more = FIFTH_BEAT_MORE if pick(0, 'Fifth Beat') else CRESCENDO_MORE
-            amount *= 1.0 + more
+            amount *= 1.0 + CRESCENDO_MORE
             amount_with_beats = amount * physical_mult()
         deal('Mortal Strike (Crescendo)' if cresc else 'Mortal Strike', amount)
         if cresc:
             crescendo_paid(amount_with_beats)
         elif rune:
-            accel = accelerando()
             open_tempo()
-            st['beats'] = min(most, st['beats'] + accel)
 
     def whirlwind(sim):
         deal('Whirlwind', sim.normalized(), targets=min(n, 4))
@@ -279,6 +244,8 @@ def _play(sim, picks, hold):
             st['exec_until'] = -1.0
         was_full = full()
         deal('Execute', amount)
+        if free and not DOSSIER:
+            wave(EXECUTIONER_WAVE_BEATS, 1.0, hit=amount * physical_mult())
         if was_full:
             wave(st['beats'], EXECUTE_WAVE, hit=amount * physical_mult())
         beat('Execute')
@@ -290,7 +257,7 @@ def _play(sim, picks, hold):
 
         def land(sim):
             if abs(st['rend_until'] - until) < 1e-6:
-                more = 1.0 + (REND_TICK_MORE if pick(0, 'Rending Beat') and in_tempo() else 0.0)
+                more = 1.0 + (REND_TICK_MORE if pick(2, 'Rending Beat') and in_tempo() else 0.0)
                 deal('Rend', tick * more, 'dot', school='bleed')
         for i in range(1, REND_TICKS + 1):
             sim.at(REND_PERIOD * i, land)
@@ -337,11 +304,15 @@ def _play(sim, picks, hold):
         sim.at(st['swing_at'] - sim.t, swing, gen)
 
     st['casting'] = False
-    sim.at(0.0, swing, 0)
+    sim.at(phase * p.weapon[2], swing, 0)
 
     def dodge(sim):
         st['op_until'] = max(st['op_until'], sim.t + OVERPOWER_WINDOW)
-    sim.every(OVERPOWER_EVERY, dodge)
+
+    def first_dodge(sim):
+        dodge(sim)
+        sim.every(OVERPOWER_EVERY, dodge)
+    sim.at(phase * OVERPOWER_EVERY, first_dodge)
 
     # ---- the rotation -----------------------------------------------------------------------------------------
     def act(name, fn, cooldown=0.0, cast=0.0):
@@ -387,7 +358,7 @@ def _play(sim, picks, hold):
 
     def rotation(sim):
         queue_swing()
-        if pick(2, 'Victorious Cadence') and sim.t < st['vr_until']:
+        if pick(1, 'Victorious Cadence') and sim.t < st['vr_until']:
             return lambda: act('Victory Rush', victory_rush)
         ms_ready = ready('Mortal Strike')
         if ms_ready and (not hold or not rune or full() or st['tempo'] - sim.t < GCD + 0.1):
@@ -406,16 +377,16 @@ def _play(sim, picks, hold):
         if sim.t >= st['rend_until'] - 0.5 and can('Rend') and (not rune or st['last'] != 'Rend') \
                 and not execute_phase():
             return lambda: act('Rend', rend)
-        if execute_phase() and can('Execute') and (not rune or st['last'] != 'Execute' or pick(0, 'Forgiving Rhythm')):
+        if execute_phase() and can('Execute') and (not rune or st['last'] != 'Execute' or pick(2, 'Forgiving Rhythm')):
             def ex():
                 extra = min(EXECUTE_EXTRA_MOST, sim.resources['rage'][0] - COST['Execute'])
                 act('Execute', lambda s: execute(s, max(0.0, extra)))
                 sim.spend('rage', max(0.0, extra))
             return ex
-        if can('Slam') and (not rune or st['last'] != 'Slam' or pick(0, 'Forgiving Rhythm')) \
+        if can('Slam') and (not rune or st['last'] != 'Slam' or pick(2, 'Forgiving Rhythm')) \
                 and sim.has('rage', COST['Slam'] + (0 if not rune else 10)):
             return lambda: act('Slam', slam, cast=D.cast_time(SLAM))
-        if rune and in_tempo() and not full() and (st['last'] != 'Hamstring' or pick(0, 'Forgiving Rhythm')) \
+        if rune and in_tempo() and not full() and (st['last'] != 'Hamstring' or pick(2, 'Forgiving Rhythm')) \
                 and can('Hamstring'):
             return lambda: act('Hamstring', hamstring)
         return None
@@ -423,14 +394,30 @@ def _play(sim, picks, hold):
     sim.run(rotation)
 
 
+def trial(sim):
+    """A fresh Sim as the one given, with its balancing plan."""
+    fresh = Sim(sim.p, sim.target, sim.duration)
+    for name in ('kit_sources', 'rune_scale', 'kit_bonus', 'amplify'):
+        if hasattr(sim, name):
+            setattr(fresh, name, getattr(sim, name))
+    return fresh
+
 
 def simulate(sim, picks):
-    if picks is None:
-        return _play(sim, None, False)
-    best, value = False, -1.0
-    for hold in (False, True):
-        trial = Sim(sim.p, sim.target, sim.duration)
-        _play(trial, picks, hold)
-        if sum(trial.damage.values()) > value + 1e-6:
-            best, value = hold, sum(trial.damage.values())
-    _play(sim, picks, best)
+    """The average of PHASES runs (see Steadying), each with its better rotation."""
+    runs = []
+    for i in range(PHASES):
+        phase = i / PHASES
+        best = None
+        for hold in ((False,) if picks is None else (False, True)):
+            run = trial(sim)
+            _play(run, picks, hold, phase)
+            if best is None or sum(run.damage.values()) > sum(best.damage.values()) + 1e-6:
+                best = run
+        runs.append(best)
+    for run in runs:
+        for book in ('damage', 'healing', 'absorbs', 'reductions', 'effective'):
+            for source, value in getattr(run, book).items():
+                getattr(sim, book)[source] += value / PHASES
+        for name, count in run.counts.items():
+            sim.counts[name] += count / PHASES

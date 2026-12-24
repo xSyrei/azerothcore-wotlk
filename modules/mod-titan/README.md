@@ -1237,7 +1237,7 @@ utility or a tradeoff) take one pick each, from three.
     and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
-      Thunder (a second Crescendo at 40%) and Accelerando (a Crescendo 1.5 sec off both strikes); the Festering
+      Thunder (a second Crescendo at 50%; Accelerando cut with its three a slot, 2026-12-24); the Festering
       Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)
       and Restless Legion (Army of the Dead's cooldown 4 min, 3 / 2 min with Night of the Dead rank 1 / 2, in Ghoul
       Brute's place); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet

@@ -2468,59 +2468,43 @@ EmberforgeRunesArt = {
                     "damage, and a **Crescendo Wave** hits every enemy for **57%** of your " ..
                     "attack power per Beat.",
             asks = {
+                "What the Crescendo unleashes",
+                "What keeps you going between Crescendos",
                 "How you gain Beats",
-                "What the Crescendo does",
-                "What you get between Crescendos",
             },
             abilities = {
-                "Longer",
-                "Forgiving",
-                "Five",
-                "Rend",
-                "Sweeping Strikes",
                 "Eight",
-                "Bleed",
-                "Execute",
                 "Bladestorm",
+                "Execute",
+                "Longer",
                 "Overpower",
-                "Rage",
-                "Heal",
-                "One left",
-                "Death Wish",
                 "Victory Rush",
+                "Rend",
+                "One left",
+                "Forgiving",
             },
             texts = {
-                "The Tempo lasts 10 sec instead of 8.",
-                "Using the same ability twice in a row adds a Beat instead of losing " ..
-                        "one.",
-                "You hold up to 5 Beats, and the Crescendo needs all 5. It deals 190% " ..
-                        "more instead of 150%, and its Wave deals 285% of your attack power.",
-                "Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage " ..
-                        "while a Tempo is open.",
-                "While Sweeping Strikes is on you, each Beat you gain also strikes " ..
-                        "another enemy within 8 yards of your target for 40% of your weapon " ..
-                        "damage.",
-                "The Crescendo Wave deals 50% more to the other enemies it hits.",
-                "The Crescendo also makes its target bleed for 60% of its damage over 6 " ..
-                        "sec.",
+                "The Crescendo Wave deals 70% more to the other enemies it hits.",
+                "1 sec after a Crescendo, a second Crescendo Wave rolls out from its " ..
+                        "target at 50% strength.",
                 "After a Crescendo, your next Execute within 5 sec can be used at any " ..
-                        "health, costs no Rage and deals 80% more.",
-                "Bladestorm at full Beats spends them: while it spins, each spin deals " ..
-                        "25% more and sends out a Crescendo Wave at 40% strength.",
+                        "health, costs no Rage, deals 50% more and releases a Crescendo Wave of " ..
+                        "1 Beat.",
+                "The Tempo lasts 12 sec instead of 8.",
                 "A Crescendo lets you use Overpower for 5 sec, as if your target had " ..
                         "dodged.",
-                "A Crescendo gives you 20 Rage.",
-                "A Crescendo heals you for 3% of your maximum health.",
-                "The new Tempo after a Crescendo starts with 1 Beat, once every 15 sec.",
-                "While Death Wish is on you, each Beat gives 6% instead of 5%. Each " ..
-                        "Crescendo takes 15 sec off Death Wish's cooldown.",
                 "A Crescendo lets you use Victory Rush for 10 sec. Victory Rush adds a " ..
                         "Beat like your other abilities.",
+                "Rend adds 2 Beats instead of 1, and your Rend deals 20% more damage " ..
+                        "while a Tempo is open.",
+                "The new Tempo after a Crescendo starts with 1 Beat, once every 20 sec.",
+                "Using the same ability twice in a row adds a Beat instead of losing " ..
+                        "one.",
             },
             slots = {
-                "Rhythm",
                 "Crescendo",
                 "Cadence",
+                "Rhythm",
             },
         },
         [56] = {

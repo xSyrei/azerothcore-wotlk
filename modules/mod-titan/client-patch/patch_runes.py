@@ -3858,6 +3858,8 @@ TEMPO_ICON, HOST_ICON, GLAIVE_ICON = ('Ability_Rune_CrimsonTempo', 'Ability_Rune
 CONDEMNED_ICON, VERDICT_ICON, DRAGON_ICON = ('Ability_Rune_Condemned', 'Ability_Rune_FinalVerdict',
                                              'Ability_Rune_RisingDragon')
 STRIKER_MODIFIERS = [
+    # The Crimson Tempo, three a slot (2026-12-24): Fifth Beat, Sweeping Rhythm, Bloodied Crescendo, Battle Trance,
+    # Second Wind and Accelerando retired (their hidden markers kept, never reused).
     (93601, TEMPO_ICON, [('Quickened Tempo', 'Forgiving Rhythm', 'Fifth Beat', 'Rending Beat', 'Sweeping Rhythm'),
                          ('Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo",
                           'Rolling Thunder', 'Overpowering Crescendo'),
@@ -3915,13 +3917,15 @@ STRIKER_SPELLS += [
             DURATION_10S, aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, PHYSICAL), 5),
     look(93617, 'Lost Beat', TEMPO_ICON, 0),
     strike(93618, 'Crescendo Wave', TEMPO_ICON, PHYSICAL, VISUAL_SHOCKWAVE, modifiers=True),
+    # 93619-93622: Bloodied Crescendo's, Sweeping Rhythm's and Second Wind's, retired with them (2026-12-24).
     dot(93619, 'Bloodied Crescendo', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(93620, 'Bloodied Crescendo', 'Ability_Gouge', PHYSICAL),
     strike(93621, 'Sweeping Rhythm', 'Ability_Rogue_SliceDice', PHYSICAL),
     heal(93622, 'Second Wind', 'Ability_Warrior_SecondWind', 'The Crescendo mends you.'),
     look(93623, 'Crescendo', TEMPO_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
     buff(93624, "Executioner's Crescendo", 'Inv_Sword_48',
-         'Your next Execute can be used at any health, costs no Rage and deals 80% more.', DURATION_5S,
+         'Your next Execute can be used at any health, costs no Rage, deals 50% more and releases a Crescendo Wave '
+         'of 1 Beat.', DURATION_5S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     # The Festering Host.
     buff(93630, 'Rune of the Festering Host', HOST_ICON,
