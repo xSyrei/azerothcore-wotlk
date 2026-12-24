@@ -1003,10 +1003,11 @@ utility or a tradeoff) take one pick each, from three.
     18% base mana): a Searing Lance (95491, 110%, counts as Holy Shock) on a lone enemy, a Sunburst (95492, look
     95493) on it and every enemy within 8 yards among others (50% of the Lance, 5% less an enemy past the second,
     25% at least), both on a Seared one; 4% more a Guidance held. Power is the higher of Holy spell power and half
-    attack power. Options (markers 95471-95485): Boundless Guidance (15, 30% an Echo Guidance), Crusader's Calling,
-    Judged by Light, Guided Fervor, Patient Light; Twin Echo, Blade Tempest, Mending Echo (95497), Exposing Light
-    (95498), Searing Echo; Piercing Lance, Wide Sunburst, Scorched Ground (95499/95500), Consuming Light, Echoing
-    Sear.
+    attack power. A hybrid rune (three choices, 2026-12-24; slots Pack, Target, Guidance; markers 95471-95485 by
+    their Extended Options' index): Twin Echo (60%), Searing Echo, Scorched Ground (95499/95500, 4% of the Lance a
+    second); Exposing Light (95498, 20%), Piercing Lance (40%), Consuming Light (up to 5 Guidance, 42% each);
+    Boundless Guidance (15, 35% an Echo Guidance), Crusader's Calling, Patient Light. Cut: Judged by Light, Guided
+    Fervor, Blade Tempest, Mending Echo (95497), Wide Sunburst, Echoing Sear.
   - **Veilblade** (92; Melee, Rogue; Blade Flurry and Vanish; 2026-12-22; `veilblade.py`, plan
     `.agents/plans/veilblade`): Blade Flurry becomes Secret Technique (95526, 2 min, 15 sec): generators that hit give
     5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 50% of their

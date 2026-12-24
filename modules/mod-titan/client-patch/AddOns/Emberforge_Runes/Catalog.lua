@@ -2996,12 +2996,12 @@ EmberforgeRunesCatalog = {
     },
     { id = 91,
       name = "Rune of the Radiant Blade",
-      role = "Melee DPS (Paladin, Retribution)",
+      role = "Melee DPS (Paladin, Retribution: hybrid)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_RadiantBlade",
       keywords = "paladin retribution holy light divine guidance divine storm crusader strike judgement holy shock " ..
           "light sear searing lance sunburst radiant blade echo sword seared sky aoe",
-      slots = { "Guidance", "Echo", "Sear" },
+      slots = { "Pack", "Target", "Guidance" },
       builtFrom = "Crusader Strike and Judgements (2 each), your other melee abilities (1)",
       spentWith = "Divine Storm (the Radiant Echo)",
       resource = "Divine Guidance, up to 10",
@@ -3020,51 +3020,38 @@ EmberforgeRunesCatalog = {
       loop = "Crusader Strike and Judgement build Guidance (from 5, each Crusader Strike calls a Blade); Divine " ..
           "Storm spends it on the Echo. Light Sear on cooldown, on a Seared target when you can.",
       mods = {
-        { name = "Boundless Guidance",
-          text = "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 30% to the Echo instead " ..
-              "of 15%." },
-        { name = "Crusader's Calling",
-          text = "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5." },
-        { name = "Judged by Light",
-          text = "Judgements give 5 Guidance instead of 2." },
-        { name = "Guided Fervor",
-          text = "Every second melee swing that lands gives a Guidance, and each Guidance you hold gives you 2% " ..
-              "attack speed." },
-        { name = "Patient Light",
-          text = "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again " ..
-              "from 2." },
         { name = "Twin Echo",
-          text = "0.5 sec after the Echo, a second Echo sweeps out for 50% of its damage." },
-        { name = "Blade Tempest",
-          text = "An Echo that spent 7 or more Guidance also calls a Radiant Blade down on each of the 3 nearest " ..
-              "enemies it struck." },
-        { name = "Mending Echo",
-          text = "The Echo heals you and each ally within 8 yards for 5% of all the damage it dealt." },
-        { name = "Exposing Light",
-          text = "Enemies the Echo strikes take 15% more damage from the Echo, Light Sear, the Blades and Scorched " ..
-              "Ground for 6 sec." },
+          text = "0.5 sec after the Echo, a second Echo sweeps out for 60% of its damage." },
         { name = "Searing Echo",
           text = "The Echo Sears every enemy it strikes, and Light Sear also sends a Searing Lance for 50% at " ..
               "every other Seared enemy within 8 yards of its target, spending their marks." },
-        { name = "Piercing Lance",
-          text = "The Searing Lance deals 40% more." },
-        { name = "Wide Sunburst",
-          text = "The Sunburst reaches 12 yards and deals 30% more." },
         { name = "Scorched Ground",
           text = "Light Sear leaves the ground burning for 6 sec: each second it deals 4% of the Lance's damage to " ..
               "every enemy within 8 yards." },
+        { name = "Exposing Light",
+          text = "Enemies the Echo strikes take 20% more damage from the Echo, Light Sear, the Blades and Scorched " ..
+              "Ground for 6 sec." },
+        { name = "Piercing Lance",
+          text = "The Searing Lance deals 40% more." },
         { name = "Consuming Light",
-          text = "Light Sear spends up to 5 Guidance for 45% more damage each, instead of 4% for each held." },
-        { name = "Echoing Sear",
-          text = "The Echo finishes Light Sear's cooldown, and your next Light Sear deals 25% more." },
+          text = "Light Sear spends up to 5 Guidance for 42% more damage each, instead of 4% for each held." },
+        { name = "Boundless Guidance",
+          text = "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 35% to the Echo instead " ..
+              "of 15%. Hoard longer for bigger Echoes." },
+        { name = "Crusader's Calling",
+          text = "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5. " ..
+              "Blades come sooner." },
+        { name = "Patient Light",
+          text = "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again " ..
+              "from 2." },
       },
       builds = {
-        { name = "The Storm of Light", mods = { "Boundless Guidance", "Twin Echo", "Scorched Ground" },
-          text = "Hoard 15 Guidance for a huge Echo that sweeps twice, and burn the pack with Light Sear." },
-        { name = "The Lance", mods = { "Patient Light", "Exposing Light", "Consuming Light" },
-          text = "Keep Guidance after every storm, expose your target, and pour Guidance into Light Sear." },
-        { name = "The Sword Rain", mods = { "Crusader's Calling", "Blade Tempest", "Piercing Lance" },
-          text = "Blades fall from 4 Guidance, a big Echo rains three more, and the Lance strikes deep." },
+        { name = "The Storm of Light", mods = { "Twin Echo", "Exposing Light", "Boundless Guidance" },
+          text = "Hoard 15 Guidance for a huge Echo that sweeps twice, and expose all it strikes." },
+        { name = "The Lance", mods = { "Scorched Ground", "Consuming Light", "Patient Light" },
+          text = "Keep Guidance after every storm and pour it into Light Sear, burning the ground under it." },
+        { name = "The Sword Rain", mods = { "Searing Echo", "Piercing Lance", "Crusader's Calling" },
+          text = "Blades fall from 4 Guidance, and the Echo Sears the pack for Lances that strike deep." },
       },
     },
     { id = 92,

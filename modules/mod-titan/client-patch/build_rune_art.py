@@ -3715,32 +3715,35 @@ BUILT.update({
                 '**8 yards**. From **5** Guidance, Crusader Strike calls a **Radiant Blade** (**70%** of power). '
                 '**Holy Shock** becomes **Light Sear**: a **Searing Lance** (**110%**) on a lone enemy, a '
                 '**Sunburst** among many, both on a Seared one.',
-        'slots': ['Guidance', 'Echo', 'Sear'],
-        'asks': ['How you gather Guidance', 'What the Echo does', 'How Light Sear burns'],
+        'slots': ['Pack', 'Target', 'Guidance'],
+        'asks': ['What the pack takes', 'What your target takes', 'How you gather Guidance'],
         'texts': [
-            'You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 30% to the Echo instead of 15%.',
-            'Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5.',
-            'Judgements give 5 Guidance instead of 2.',
-            'Every second melee swing that lands gives a Guidance, and each Guidance you hold gives you 2% attack '
-            'speed.',
-            'Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again from 2.',
-            '0.5 sec after the Echo, a second Echo sweeps out for 50% of its damage.',
-            'An Echo that spent 7 or more Guidance also calls a Radiant Blade down on each of the 3 nearest enemies '
-            'it struck.',
-            'The Echo heals you and each ally within 8 yards for 5% of all the damage it dealt.',
-            'Enemies the Echo strikes take 15% more damage from the Echo, Light Sear, the Blades and Scorched Ground '
-            'for 6 sec.',
+            '0.5 sec after the Echo, a second Echo sweeps out for 60% of its damage.',
             'The Echo Sears every enemy it strikes, and Light Sear also sends a Searing Lance for 50% at every other '
             'Seared enemy within 8 yards of its target, spending their marks.',
-            'The Searing Lance deals 40% more.',
-            'The Sunburst reaches 12 yards and deals 30% more.',
             "Light Sear leaves the ground burning for 6 sec: each second it deals 4% of the Lance's damage to every "
             'enemy within 8 yards.',
-            'Light Sear spends up to 5 Guidance for 45% more damage each, instead of 4% for each held.',
-            "The Echo finishes Light Sear's cooldown, and your next Light Sear deals 25% more.",
+            'Enemies the Echo strikes take 20% more damage from the Echo, Light Sear, the Blades and Scorched Ground '
+            'for 6 sec.',
+            'The Searing Lance deals 40% more.',
+            'Light Sear spends up to 5 Guidance for 42% more damage each, instead of 4% for each held.',
+            'You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 35% to the Echo instead of 15%. '
+            'Hoard longer for bigger Echoes.',
+            'Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5. Blades come '
+            'sooner.',
+            'Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again from 2.',
         ],
-        'abilities': ['Boundless', 'Calling', 'Judged', 'Fervor', 'Patient', 'Twin Echo', 'Tempest', 'Mending',
-                      'Exposing', 'Searing Echo', 'Piercing', 'Wide', 'Scorched', 'Consuming', 'Echoing'],
+        'abilities': [
+            'Twin Echo',
+            'Searing Echo',
+            'Scorched',
+            'Exposing',
+            'Piercing',
+            'Consuming',
+            'Boundless',
+            'Calling',
+            'Patient',
+        ],
         'icons': [],
     },
 })

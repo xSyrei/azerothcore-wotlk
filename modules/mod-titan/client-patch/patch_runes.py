@@ -5370,6 +5370,8 @@ ICONS += ['Spell_Holy_GreaterHeal', 'Spell_Nature_HealingWaveLesser', 'Ability_M
 # Blade (its fall a look; the strike on its own enemy and the splash on those about it), the Seared mark, Mending Echo's
 # heal, Exposing Light's mark and Scorched Ground. Each strike is a melee blow of the script's amount.
 RADIANT_ICON = 'Ability_Rune_RadiantBlade'
+# Laid out in three choices (2026-12-24): Judged by Light, Guided Fervor, Blade Tempest, Mending Echo (95497 with
+# it), Wide Sunburst and Echoing Sear retired (their markers never worn again).
 RADIANT_MODIFIERS = [('Boundless Guidance', "Crusader's Calling", 'Judged by Light', 'Guided Fervor', 'Patient Light'),
                      ('Twin Echo', 'Blade Tempest', 'Mending Echo', 'Exposing Light', 'Searing Echo'),
                      ('Piercing Lance', 'Wide Sunburst', 'Scorched Ground', 'Consuming Light', 'Echoing Sear')]
@@ -5420,7 +5422,7 @@ RADIANT_SPELLS += [
     {**heal(95497, 'Mending Echo', 'Spell_Holy_LightsGrace', 'The Radiant Echo mends you.'),
      'set': {**HEAL_SET, 'SchoolMask': HOLY, 'AttributesEx2': 0, 'SpellVisual': VISUAL_HOLY_SHOCK_HEAL}},
     harmful(95498, 'Exposing Light', 'Ability_Paladin_TouchedbyLight',
-            "Taking 15% more damage from the Paladin's Radiant Blade.", DURATION_6S, aura(AURA_DUMMY, 1, 0), HOLY),
+            "Taking 20% more damage from the Paladin's Radiant Blade.", DURATION_6S, aura(AURA_DUMMY, 1, 0), HOLY),
     ground(95499, 'Scorched Ground', 'Spell_Holy_InnerFire', 'ScorchedGround', DURATION_6S),
     melee_strike(95500, 'Scorched Ground', 'Spell_Holy_InnerFire', HOLY),
     melee_strike(95501, 'Radiant Blade', RADIANT_ICON, HOLY),
