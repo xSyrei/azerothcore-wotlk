@@ -38,7 +38,7 @@ T.CATALOG = {
     [39] = { { name = "Owls", color = { 0.7, 0.8, 1 } } },
     [40] = { { name = "Marked", color = { 0.95, 0.85, 0.5 } } },
     [41] = { { name = "Ursoc's Guard", color = { 0.75, 0.52, 0.3 }, kind = "pct" } },
-    [42] = { { name = "Opening Shot", color = { 0.85, 0.75, 0.4 } }, { name = "Dead Aim", color = BLOOD } },
+    [42] = { { name = "Rounds", color = FIRE } },
     [43] = { { name = "Tempo", color = { 0.4, 0.7, 1 } } },
     [44] = { { name = "Cinder Wound", color = FIRE, kind = "time" } },
     [45] = { { name = "Frozen Prey", color = FROST, kind = "time" } },

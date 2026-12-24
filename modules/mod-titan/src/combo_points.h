@@ -35,9 +35,9 @@ namespace ComboPoints
     // A finisher spent points on target: maybe award them again.
     void Refund(Unit* unit, Unit* target, uint8 points);
     // A finisher spent points: the talents on any finisher, whichever class's. Relentless Strikes (Energy back, its
-    // chance a point) where the core's own does not reach it (Crimson Tempest, the Monk's and Demon Hunter's), and
-    // Energy Burst (Energy back on spending 5). Not the
-    // refund (Refund).
+    // chance a point) where the core's own does not reach it (Crimson Tempest, the Monk's and Demon Hunter's),
+    // Energy Burst (Energy back on spending 5), and the Duelist's Rounds in the Chamber (runes.cpp). Not the refund
+    // (Refund).
     void Spent(Unit* unit, uint8 points, SpellInfo const* finisher);
 }
 

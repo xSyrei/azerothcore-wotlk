@@ -1144,11 +1144,7 @@ utility or a tradeoff) take one pick each, from three.
     each. Our cores' numbers stay where above the document's (the Icicle's 30% of the Frostbolt, Pistol Shot's 60%,
     Cinder Wound's 150% AP + 100% SP); the Duelist takes its cadence (every third Slash) and 10 Energy.
     - Crown: since reworked again (Splinters and the Crown Volley, above).
-    - Duelist: Loaded Steel 91835 after a Pistol Shot (`SabreBonus` spends it), Dead Aim 91844 (Broadside with
-      Opening Shot ready), Loaded Powder 91836 (loaded by Broadside, no longer by Fire Blast) and its Powder Blast
-      91837. Its options use only its own three: Ricochet (a Pistol Shot crit for 60% to another enemy, 91838), Coup
-      de Grâce (91839), Fourth Blast (a 5-point Broadside), Riposte Draw (a dodge or parry frees the next Pistol
-      Shot, which heals, 91842); no Icy Touch or other classes' shots.
+    - Duelist: since reworked (2026-12-24, its own entry below).
     - Ember's: Searing Wound 91860 (was Searing Shred), Rip's extension, Fire Blast's wound copy (`SpreadCinder`);
       Burning Claws is Blazing Strike. Phoenix Scar (91863) in the dot script's removal. No Flame Shock, Pyroblast or
       Icy Touch: Kindled Claws, Flashpoint, Smoldering Rake, Searing Rend and Cauterize (91864) play on the wound,
@@ -1350,8 +1346,8 @@ utility or a tradeoff) take one pick each, from three.
     `STAND_INS` list, with its hits on one target): the rune tiers' modifiers, bonuses and effects (rune_tiers.cpp,
     rune_effects.cpp `First`, `CutCooldown`) treat it as the base; its client spells carry the base's family where
     the base's talents should raise it (Trueshot and its shot 93382 Aimed Shot's, raw power the core raises;
-    Reversion's heal Renew's). Sabre Slash
-    for Sinister Strike, Pistol Shot for Arcane Shot, Broadside for Rapid Fire;
+    Reversion's heal Renew's). Pistol Shot
+    for Arcane Shot, Broadside for Rapid Fire;
     Sanguine Recall for Death Strike, the Worldheart Totem for Stoneskin Totem (also the Worldwarden's need), Place
     Worldheart for Totemic Recall, Dark Intercession for Shadow Ward, Challenge for a taunt (Taunt, Growl, Dark
     Command, Righteous Defense), Bind: Voidwalker for Summon Voidwalker (forgotten: unbound, and it fails without
@@ -1380,15 +1376,28 @@ utility or a tradeoff) take one pick each, from three.
     health), and the guard stays. The impact leaves Ursoc's Mark (91910, 6 sec; once Mangle's) on every enemy it
     strikes: 5% less to the Hero (`UrsocTakenShare`, the `titan_runes_taken` hooks), and Maul on a marked enemy hits
     every enemy within 8 yards of it for 20% AP.
-  - **Duelist** (42; Melee; Sinister Strike): the rune teaches Sabre Slash (91370, Sinister Strike rank 1's copy;
-    the server adds the known rank's bonus; Sinister Strike's buttons become it, and back when unbound), Pistol Shot
-    (91382; it needs Opening Shot, 91381, every third Sabre Slash hit): 110% AP (91383) and a combo point; and
-    Broadside (91371, a finishing move, 12 sec): 3 blasts (91372) of 45% AP plus 7% per combo point. All three in the
-    Rogue tab (patch_runes.SPELL_CLASSES).
-    Its slots: Sabre, Pistol, Cannon-Fire. Broadside loads the powder (91836: the next Pistol Shot explodes for 35%
-    AP within 8 yards) and, with Opening Shot ready, Dead Aim (91844: the next Pistol Shot 10% more a point); other
-    finishing moves no longer feed it (`titan_runes_duelist_finisher` and Rapid Shots 91386 are gone). Footwork's
-    Advance, Disengaging Shot and Press the Advantage (91387-91389) are retired.
+  - **Duelist** (42; Melee; Arcane Shot and Rapid Fire; reworked 2026-12-24, three choices a slot): it feeds on any
+    rune's combo points and finishers. The rune teaches Pistol Shot (91382, Arcane Shot's place: 40 Energy, no
+    cooldown, 20 yards; 110% AP as Physical, 91383, and a combo point) and Broadside (91371, Rapid Fire's place: no
+    Energy, 30 sec, needs a Round: its `CasterAuraSpell`). Every combo point the Hero gains, whatever gave it
+    (`DuelistTick` watches the count every update; none past 5), has a 15% chance to fire Pistol Shot on its own
+    (`FirePistol`, automatic: free, the same shot, not as Arcane Shot for Trueshot); that shot's point fires none.
+    Every finisher, any class's or rune's (`ComboPoints::Spent` calls `LegendaryRunes::FinisherSpent`, as
+    Relentless Strikes and Energy Burst), loads a Round in the Chamber a point spent (`LoadRounds`, 15 at most;
+    97050, a stack each, also the rune tracker's one value). They stay until fired; 30 sec out of combat they leave.
+    Broadside fires them all (`FireBroadside`): a cannonball (91372) every 0.2 sec, 40% AP as Fire on a random enemy
+    within 10 yards of the Hero or the one targeted (alone: all on it). Sabre Slash (91370) is gone: taken back from
+    those who have it, Sinister Strike's buttons with it (`TeachDuelist`); Opening Shot and the old options' spells
+    (91381, 91399, 91835, 91836, 91839, 91841-91844) are retired.
+    Its slots: Volley (AoE): Grapeshot (each cannonball 55% to every other enemy within 4 yards, 91838), Scattershot
+    (Pistol Shot's cone, 40% to the others), Powder Keg (the volley's last cannonball bursts for 3 cannonballs within
+    8 yards, 91837, its look 91373). Aim (single target): Heavy Caliber (Pistol Shot 25% more), Between the Eyes (a
+    cannonball on the enemy the one before it struck 10% more a cannonball in a row, 100% at most), Coup de Grâce
+    (Pistol Shot and cannonballs below 35% health 50% more). Chamber (how it plays): Quick Draw (the shot's chance
+    25%, the chamber 8), Deep Magazine (the chamber 25, cannonballs 30% more, Broadside 45 sec), Hair Trigger (a
+    5-point finisher loads 3 more, the Rounds gone 20 sec after the last loaded). Markers: the Extended Options'
+    (91820 on; Grapeshot, Powder Keg, Deep Magazine and Hair Trigger in Gunslinger's, Flame Pistol's, Loaded
+    Powder's and Cut and Run's places), laid out three a slot (`Laid`). Simulated in `tools/sim/runes/duelist.py`.
   - **Stormreaver** (43; Melee; Stormstrike, Lava Lash, Lightning Shield; redesigned): Stormbringer (a melee swing's 20%
     chance, `ModifyMeleeDamage`, to reset Stormstrike, the next free: 93095); Molten Charge (Stormstrike makes the next
     Lava Lash 40% more, 93090); Magma Surge (a swing on an enemy Stormstruck in the last 8 sec: a 10% chance to reset

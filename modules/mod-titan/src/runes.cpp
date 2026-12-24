@@ -491,16 +491,12 @@ namespace
         SPELL_ASTRAL_STAR_FIRST         = 94940,    // + i: Astral Charge's Stars circling the Hero (7), hidden
         SPELL_ASTRAL_POWER              = 94947,    // Arcane Power, taught by Astral Horizon to a Hero without it
         SPELL_DUELIST_MODIFIER_FIRST    = 91820,
-        SPELL_LOADED_STEEL              = 91835,    // the next Sabre Slash 15% more and a second enemy
-        SPELL_LOADED_POWDER             = 91836,    // the next Pistol Shot explodes
-        SPELL_POWDER_BLAST              = 91837,
-        SPELL_RICOCHET_SHOT             = 91838,    // Ricochet's hit (Storm Pistol's before the own-kit pass)
-        SPELL_COUP_DE_GRACE             = 91839,    // the next Sabre Slash 15% more (Marked Shot's before)
-        // 91840 (Frozen Powder's strike) retired by the own-kit pass.
-        SPELL_CUT_AND_RUN               = 91841,
-        SPELL_RIPOSTE_DRAW              = 91842,    // Riposte Draw's heal (Healing Powder's before)
-        SPELL_ARCANE_POWDER             = 91843,    // the next Pistol Shot 25% more
-        SPELL_DEAD_AIM                  = 91844,    // Broadside's: the next Pistol Shot more (a stack a 5%)
+        // 91835, 91836, 91839, 91841-91844 (Loaded Steel, Loaded Powder, Coup de Grace's slash, Cut and Run, Riposte
+        // Draw, Arcane Powder, Dead Aim) retired by the Duelist's rework; 91840 (Frozen Powder's strike) by the
+        // own-kit pass.
+        SPELL_POWDER_KEG                = 91837,    // Powder Keg's burst (the powder's blast before the rework)
+        SPELL_GRAPESHOT                 = 91838,    // Grapeshot's hits (Ricochet's before the rework)
+        SPELL_ROUNDS_IN_THE_CHAMBER     = 97050,    // the Duelist's Rounds, a stack each
         SPELL_EMBERS_MODIFIER_FIRST     = 91845,
         SPELL_SEARING_RAKE              = 91860,    // Rake or Rip on the Cinder Wound
         // 91861 and 91862: Frozen Embers and Phoenix Claws, retired
@@ -552,17 +548,17 @@ namespace
 
         // The Duelist (91370 on: its taught abilities first) and the Stormreaver (91400 on); their markers 10 on
         // from each rune.
-        SPELL_SABRE_SLASH               = 91370,    // Sinister Strike while the Duelist is bound
-        SPELL_BROADSIDE                 = 91371,    // the finisher it teaches
-        SPELL_BROADSIDE_BLAST           = 91372,
-        SPELL_BROADSIDE_LOOK            = 91373,    // the last blast's great explosion, on its target
+        SPELL_SABRE_SLASH               = 91370,    // retired with the rework: taken back from those who have it
+        SPELL_BROADSIDE                 = 91371,    // in Rapid Fire's place: fires the Rounds
+        SPELL_BROADSIDE_BLAST           = 91372,    // a cannonball
+        SPELL_BROADSIDE_LOOK            = 91373,    // Powder Keg's burst, where the last cannonball lands
         SPELL_RUNE_DUELIST              = 91380,
-        SPELL_OPENING_SHOT              = 91381,    // Pistol Shot ready (8 sec)
-        SPELL_PISTOL_SHOT            = 91382,    // the action the rune teaches
-        SPELL_PISTOL_DAMAGE          = 91383,
+        // 91381: Opening Shot, retired with the rework
+        SPELL_PISTOL_SHOT               = 91382,    // in Arcane Shot's place
+        SPELL_PISTOL_DAMAGE             = 91383,    // its shot (the automatic one's too)
         // 91386: Rapid Shots, retired (91387-91389 too)
         // 91390-91398: its first 9 markers, retired (the Extended Options' block, below)
-        SPELL_SABRE_STRIKE              = 91399,    // Sweeping Steel's and Press the Advantage's hits
+        // 91399: Sabre Slash's strike, retired with the rework
         SPELL_RUNE_STORMREAVER          = 91400,
         SPELL_STORMFRONT                = 91401,
         SPELL_STORMFRONT_PULSE          = 91402,
@@ -4245,48 +4241,56 @@ namespace
     // Packbreaker: the impact 10% stronger for each enemy it strikes past the first, 50% at most.
     constexpr float PACKBREAKER_PER_ENEMY = 0.1f, PACKBREAKER_MOST = 0.5f;
 
-    // The Duelist's modifiers (its Extended Options, a redesign): slot (0 Pistol, 1 Powder, 2 Footwork) x 5 + choice;
-    // its picks reset (titan_runes_zz_extended_reset2.sql). The own-kit pass's Ricochet, Coup de Grace, Fourth Blast
-    // and Riposte Draw took Storm Pistol's, Marked Shot's, Frozen Powder's and Healing Powder's places.
+    // The Duelist's modifiers (the Extended Options' indices, its markers): three a slot since its rework
+    // (2026-12-24, its Layout in the Catalog: 0 AoE, 1 single target, 2 how the build plays). Grapeshot took
+    // Gunslinger's index, Hair Trigger Cut and Run's; Powder Keg is Flame Pistol's reworked, Deep Magazine Loaded
+    // Powder's; Between the Eyes and Quick Draw reworked in place. Its picks reset
+    // (titan_runes_zz_three_choices_duelist.sql).
     enum DuelistModifier : uint8
     {
-        MOD_HEAVY_CALIBER, MOD_GUNSLINGER, MOD_SCATTERSHOT, MOD_FLAME_PISTOL, MOD_DUELIST_RICOCHET,
-        MOD_POWDER_AND_STEEL, MOD_BETWEEN_THE_EYES, MOD_LOADED_POWDER, MOD_COUP_DE_GRACE, MOD_FOURTH_BLAST,
-        MOD_QUICK_DRAW, MOD_CUT_AND_RUN, MOD_EFFICIENT_DUELIST, MOD_RIPOSTE_DRAW, MOD_ARCANE_POWDER,
+        MOD_HEAVY_CALIBER, MOD_GRAPESHOT, MOD_SCATTERSHOT, MOD_POWDER_KEG,
+        MOD_DUELIST_RICOCHET,                       // retired
+        MOD_POWDER_AND_STEEL,                       // retired
+        MOD_BETWEEN_THE_EYES, MOD_DEEP_MAGAZINE, MOD_COUP_DE_GRACE,
+        MOD_FOURTH_BLAST,                           // retired
+        MOD_QUICK_DRAW, MOD_HAIR_TRIGGER,
+        MOD_EFFICIENT_DUELIST, MOD_RIPOSTE_DRAW, MOD_ARCANE_POWDER,     // retired
     };
 
-    // The Duelist's tuning: every third direct Sabre Slash hit readies Opening Shot (8 sec, one held; Quick Draw:
-    // every second); Pistol Shot spends it (10 Energy, 6 sec cooldown, 20 yards): 110% of attack power and a combo
-    // point (the Extended Options' cadence and cost; our 110% over its 45%). Its interactions: after a Pistol
-    // Shot, the next Sabre Slash within 6 sec 15% more and one more enemy within 5 yards for 40% (Loaded Steel);
-    // Broadside with Opening Shot ready, the next Pistol Shot 10% more a combo point (50% at most); Broadside loads
-    // powder: the next Pistol Shot within 8 sec explodes for 35% of attack power as Fire on every enemy within 8
-    // yards of its target.
-    constexpr uint8 OPENING_EVERY = 3, QUICK_DRAW_EVERY = 2;
-    constexpr int32 OPENING_MS = 8000, PISTOL_COST = 10, COUP_DE_GRACE_MS = 6000, RIPOSTE_MS = 6000;
-    constexpr uint32 EFFICIENT_EVERY_MS = 6000, RIPOSTE_EVERY_MS = 10000;
-    constexpr float PISTOL_AP = 1.1f, HEAVY_CALIBER = 1.4f, GUNSLINGER_SHARE = 0.65f, SCATTER_SHARE = 0.5f;
-    constexpr float LOADED_STEEL = 1.15f, POWDER_AND_STEEL = 1.3f, LOADED_STEEL_SPLASH = 0.4f;
-    constexpr float DEAD_AIM_STEP = 0.1f, DEAD_AIM_MOST = 0.5f, EYES_STEP = 0.15f, EYES_MOST = 0.75f;
-    constexpr float POWDER_AP = 0.35f, FLAME_PISTOL = 1.6f;
-    // Loaded Powder: Broadside loads 2 explosions instead of 1, waiting 16 sec instead of 8.
-    constexpr uint8 LOADED_POWDER_LOADS = 2;
-    constexpr int32 LOADED_POWDER_MS = 16000;
-    // Ricochet: 60% of a Pistol Shot that crits (the Hero's melee crit chance; the shot itself cannot) to one other
-    // enemy within 10 yards. Coup de Grace: below 35% health, the shot 40% more and the next Sabre Slash 15% more.
-    // Riposte Draw: 4% of maximum health (1.33% before rune healing's x3).
-    constexpr float DUELIST_RICOCHET_SHARE = 0.6f, RICOCHET_RADIUS = 10.0f, COUP_DE_GRACE_PCT = 35.0f;
-    constexpr float COUP_DE_GRACE_SHOT = 1.4f, COUP_DE_GRACE_SLASH = 1.15f, RIPOSTE_HEAL_PCT = 4.0f / 3.0f;
-    constexpr float ARCANE_POWDER = 1.25f;
-    constexpr float SWEEPING_RADIUS = 5.0f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
-    constexpr float POWDER_RADIUS = 8.0f;
-    constexpr std::size_t SCATTER_TARGETS = UNCAPPED, POWDER_TARGETS = UNCAPPED;
-    // Broadside (35 Energy, 12 sec, a finishing move): 3 pistol blasts 0.25 sec apart, each 45% of attack power
-    // plus 7% a combo point to its target and all others within 8 yards (its tooltip shows each point's); Fourth
-    // Blast: a fourth with 5 combo points.
-    constexpr uint32 BROADSIDE_BLASTS = 3, BROADSIDE_SPACING_MS = 250, FOURTH_BLAST_POINTS = 5;
-    constexpr float BROADSIDE_AP = 0.45f, BROADSIDE_AP_PER_POINT = 0.07f, BROADSIDE_RADIUS = 8.0f;
-    constexpr std::size_t BROADSIDE_TARGETS = UNCAPPED;
+    // The Duelist's tuning (its rework, Syrei 2026-12-24): Pistol Shot (Arcane Shot's place: 40 Energy, no
+    // cooldown, 20 yards) deals 110% of attack power as Physical and gives a combo point. Every combo point the Hero
+    // gains (any ability, any rune's) has a 15% chance to fire it on its own, free and the same shot; that shot's
+    // own combo point fires none. Every finisher, any rune's (combo_points.cpp's Spent), loads a Round in the
+    // Chamber for each combo point it spends, 15 at most; they stay until fired (out of combat, 30 sec). Broadside
+    // (Rapid Fire's place: no Energy, 30 sec, at least a Round) fires them all: a cannonball every 0.2 sec, each 40%
+    // of attack power as Fire on a random enemy within 10 yards of the Hero (its target among them, wherever it
+    // stands; alone, all of them on it).
+    constexpr int32 AUTO_PISTOL_PCT = 15;
+    constexpr float PISTOL_AP = 1.1f, PISTOL_RANGE = 20.0f;
+    constexpr uint8 ROUNDS_MOST = 15;
+    constexpr uint32 ROUNDS_IDLE_MS = 30000, CANNONBALL_SPACING_MS = 200;
+    constexpr float CANNONBALL_AP = 0.4f, CANNONBALL_REACH = 10.0f;
+    // Grapeshot: each cannonball also hits every other enemy within 4 yards of its target for 55% of it.
+    // Scattershot: Pistol Shot in a cone as far as 10 yards past its target, every other enemy in it 40%. Powder Keg:
+    // a volley's last cannonball bursts for 3 cannonballs on every enemy within 8 yards of where it lands (the
+    // draft's 35% and half, balanced in tools/sim/runes/duelist.py).
+    constexpr float GRAPESHOT_SHARE = 0.55f, GRAPESHOT_RADIUS = 4.0f;
+    constexpr float SCATTER_SHARE = 0.4f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
+    constexpr float POWDER_KEG_BALLS = 3.0f, POWDER_KEG_RADIUS = 8.0f;
+    constexpr std::size_t SCATTER_TARGETS = UNCAPPED, GRAPESHOT_TARGETS = UNCAPPED, POWDER_KEG_TARGETS = UNCAPPED;
+    // Heavy Caliber: Pistol Shot 25% more. Between the Eyes: a cannonball on the enemy the one before it struck 10%
+    // more for each in a row, 100% at most. Coup de Grace: Pistol Shot and the cannonballs on an enemy below 35%
+    // health 50% more (the draft's 40%, 5% to 50% and 30%, balanced).
+    constexpr float HEAVY_CALIBER = 1.25f, EYES_STEP = 0.1f, EYES_MOST = 1.0f, DUELIST_COUP = 1.5f;
+    constexpr int32 DUELIST_COUP_PCT = 35;
+    // Quick Draw: the shot's chance 25%, the chamber 8 Rounds. Deep Magazine: the chamber 25, the cannonballs 30%
+    // more, Broadside's cooldown 45 sec (15 more): the chamber rarely fills at 15 within 30 sec, so its size alone
+    // gave nothing. Hair Trigger: a finisher spent with 5 combo points loads 3 more, and the Rounds leave 20 sec
+    // after the last was loaded. (The draft's chamber of 10, no cannonball bonus and 2 more, balanced.)
+    constexpr int32 QUICK_DRAW_PCT = 25, DEEP_MAGAZINE_MORE_MS = 15000;
+    constexpr uint8 QUICK_DRAW_ROUNDS = 8, DEEP_MAGAZINE_ROUNDS = 25, HAIR_TRIGGER_POINTS = 5, HAIR_TRIGGER_MORE = 3;
+    constexpr float DEEP_MAGAZINE_BALL = 1.3f;
+    constexpr uint32 HAIR_TRIGGER_MS = 20000;
 
     // The Stormreaver's modifiers (its redesign): slot (0 Stormstrike, 1 Lava Lash, 2 the Storm) x 5 + choice; its
     // picks reset (titan_runes_zz_extended_reset7.sql).
@@ -4574,9 +4578,14 @@ namespace
             { RUNE_URSOCS_CHAMPION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_BEAR_FORM, SPELL_DIRE_BEAR_FORM }, { SPELL_BARKSKIN } },
               SPELL_RUNE_URSOCS_CHAMPION, SPELL_URSOC_MODIFIER_FIRST, MAX_CHOICES },
-            // Melee DPS: Sinister Strike readies the pistol (the rune teaches Pistol Shot).
-            { RUNE_DUELIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_SINISTER_STRIKE } }, SPELL_RUNE_DUELIST, SPELL_DUELIST_MODIFIER_FIRST, MAX_CHOICES },
+            // Melee DPS: any combo point may fire Pistol Shot (Arcane Shot's place), any finisher loads Broadside
+            // (Rapid Fire's). Three a slot: AoE, single target, how the build plays.
+            Laid({ RUNE_DUELIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_ARCANE_SHOT }, { SPELL_RAPID_FIRE } }, SPELL_RUNE_DUELIST, SPELL_DUELIST_MODIFIER_FIRST,
+                   MAX_CHOICES },
+                 { MOD_GRAPESHOT, MOD_SCATTERSHOT, MOD_POWDER_KEG,
+                   MOD_HEAVY_CALIBER, MOD_BETWEEN_THE_EYES, MOD_COUP_DE_GRACE,
+                   MOD_QUICK_DRAW, MOD_DEEP_MAGAZINE, MOD_HAIR_TRIGGER }),
             // Melee DPS: Stormstrike raises the storm and charges the Hero, Lava Lash erupts through it.
             { RUNE_STORMREAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_STORMSTRIKE }, { SPELL_LAVA_LASH } }, SPELL_RUNE_STORMREAVER,
@@ -5163,12 +5172,6 @@ namespace
                 case MOD_BURNING_RAKE: case MOD_SMOLDERING_RAKE: return { { SPELL_RAKE } };
                 default: return {};
             }
-        if (rune == RUNE_DUELIST)
-            switch (modifier)
-            {
-                case MOD_ARCANE_POWDER: return { { SPELL_ARCANE_SHOT } };
-                default: return {};
-            }
         if (rune == RUNE_SPLINTERED_CROWN)
             return { { SPELL_ICE_LANCE } };
         if (rune == RUNE_HOLLOW_CONGREGATION)
@@ -5623,9 +5626,6 @@ namespace
         // The Spectral Blade.
         uint32 BloodPriceAt = 0;                    // Blood Price's last (game ms)
         uint8 BladeCombo = 0;                       // the combo points last seen (the mark at 5, Cutthroat Tempo)
-        bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
-        uint32 EfficientAt = 0, RiposteAt = 0, RiposteUntil = 0;    // game ms (Riposte Draw: given, its window)
-        bool RiposteGuard = false;                  // Riposte Draw: the Hero's dodge/parry state as last seen
         std::map<ObjectGuid, uint32> SearingRakeAt; // Ember's Wrath (game ms)
         uint32 FlameSpreadAt = 0, WildfireSwipeAt = 0, AshenRenewalAt = 0;
         uint32 CrownRestTimer = 0;                  // the Splintered Crown: the rest refill
@@ -5702,8 +5702,10 @@ namespace
         uint32 GuardStillSince = 0;                 // Rooted Stance: standing still since (game ms; 0 moving)
         Position GuardStillAt;
 
-        // The Duelist: direct Sinister Strike hits toward Opening Shot.
-        uint8 SabreHits = 0;
+        // The Duelist: its Rounds in the Chamber; the combo points last seen (a gain may fire Pistol Shot); the last
+        // Round's loading and the start of the Hero's time out of combat with Rounds (game ms, 0: in combat).
+        uint8 Rounds = 0, DuelistCombo = 0;
+        uint32 RoundsAt = 0, RoundsIdleSince = 0;
 
         // The Stormreaver: the Stormfront's pulse timer; the last discharge; each enemy's last Stormstrike (game ms);
         // the last Stormstrike's damage; Tempo's last ability (1 Stormstrike, 2 Lava Lash); Hot Hand's reset;
@@ -18490,84 +18492,42 @@ namespace
         }
     }
 
-    // A Sabre Slash's hit on its target, before it lands: Loaded Steel's 15% more (Powder and Steel 30%), Coup de
-    // Grace's 15% (both spent; Loaded Steel's second enemy after it lands).
-    float SabreBonus(Player* player, Unit* /*target*/)
+    // The chamber: 15 Rounds (Quick Draw 8, Deep Magazine 25).
+    uint8 RoundsMost(Player* player)
     {
-        float bonus = 1.0f;
-        State& state = StateOf(player);
-        state.SabreSteel = player->HasAura(SPELL_LOADED_STEEL);
-        if (state.SabreSteel)
-        {
-            player->RemoveAurasDueToSpell(SPELL_LOADED_STEEL);
-            bonus *= HasDuelistMarker(player, MOD_POWDER_AND_STEEL) ? POWDER_AND_STEEL : LOADED_STEEL;
-        }
-        if (player->HasAura(SPELL_COUP_DE_GRACE))
-        {
-            player->RemoveAurasDueToSpell(SPELL_COUP_DE_GRACE);
-            bonus *= COUP_DE_GRACE_SLASH;
-        }
-        return bonus;
+        if (HasDuelistMarker(player, MOD_DEEP_MAGAZINE))
+            return DEEP_MAGAZINE_ROUNDS;
+        return HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_ROUNDS : ROUNDS_MOST;
     }
 
-    // A Sabre Slash that hit (damage, its target's, after its armor): every third (Quick Draw: second) readies
-    // Opening Shot; Loaded Steel's, one more enemy within 5 yards for 40% (armor not taken again: 91399 ignores it,
-    // hero_resources.cpp).
-    void SabreSlash(Player* player, Unit* target, float damage)
+    // The Hero's Rounds at count, shown as Rounds in the Chamber's stacks (with Hair Trigger, its 20 sec from now;
+    // without, lasting).
+    void SetRounds(Player* player, uint8 count)
     {
-        State& state = StateOf(player);
-        if (++state.SabreHits >= (HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_EVERY : OPENING_EVERY))
-        {
-            state.SabreHits = 0;
-            RenewFor(player, SPELL_OPENING_SHOT, OPENING_MS);
-            Trace(player, "Opening Shot ready");
-        }
-        if (state.SabreSteel)
-        {
-            state.SabreSteel = false;
-            for (Unit* enemy : EnemiesAround(player, target, SWEEPING_RADIUS))
-                if (enemy != target)
-                {
-                    Strike(player, enemy, SPELL_SABRE_STRIKE, damage * LOADED_STEEL_SPLASH);
-                    break;
-                }
-        }
+        StateOf(player).Rounds = count;
+        SetHeroStacks(player, player, SPELL_ROUNDS_IN_THE_CHAMBER, count,
+            HasDuelistMarker(player, MOD_HAIR_TRIGGER) ? int32(HAIR_TRIGGER_MS) : -1);
     }
 
-    // Broadside, as it fires: it loads powder, the next Pistol Shot within 8 sec explodes (the option Loaded Powder:
-    // the next 2 within 16 sec, the buff's stacks); with Opening Shot ready, the next Pistol Shot 10% more a combo
-    // point spent, 50% at most (Between the Eyes 15%, 75%; Dead Aim's stacks of 5%). Opening Shot stays.
-    void DuelistBroadside(Player* player, uint8 points)
+    // A finisher spent points (any finisher, any rune's: combo_points.cpp's Spent): a Round loaded for each (Hair
+    // Trigger: 3 more for 5), up to the chamber's.
+    void LoadRounds(Player* player, uint8 points)
     {
-        if (HasDuelistMarker(player, MOD_LOADED_POWDER))
-            SetHeroStacks(player, player, SPELL_LOADED_POWDER, LOADED_POWDER_LOADS, LOADED_POWDER_MS);
-        else
-            Renew(player, SPELL_LOADED_POWDER);
-        if (!player->HasAura(SPELL_OPENING_SHOT) || !points)
+        if (!points || !player->HasAura(SPELL_RUNE_DUELIST))
             return;
-        bool eyes = HasDuelistMarker(player, MOD_BETWEEN_THE_EYES);
-        float bonus = std::min(eyes ? EYES_MOST : DEAD_AIM_MOST, (eyes ? EYES_STEP : DEAD_AIM_STEP) * float(points));
-        RenewFor(player, SPELL_DEAD_AIM, OPENING_MS);
-        if (Aura* aim = player->GetAura(SPELL_DEAD_AIM))
-            aim->SetStackAmount(uint8(std::max(1, int32(bonus * 20.0f + 0.5f))));
+        State& state = StateOf(player);
+        uint32 loaded = points + (HasDuelistMarker(player, MOD_HAIR_TRIGGER) && points >= HAIR_TRIGGER_POINTS
+            ? HAIR_TRIGGER_MORE : 0);
+        SetRounds(player, uint8(std::min<uint32>(state.Rounds + loaded, RoundsMost(player))));
+        state.RoundsAt = Now();
+        state.RoundsIdleSince = 0;
+        Trace(player, Acore::StringFormat("Rounds in the Chamber: {}", state.Rounds));
     }
 
-    // Riposte Draw: the Hero's dodge or parry (the core's defense state lighting up; a block lights it too) readies
-    // Pistol Shot without Opening Shot for 6 sec (Opening Shot given for that long, a longer one kept), and that
-    // shot heals; once every 10 sec.
-    void DuelistTick(Player* player)
+    // Coup de Grace on this enemy: below 35% health.
+    bool DuelistCoup(Player* player, Unit* enemy)
     {
-        State& state = StateOf(player);
-        bool guard = player->HasAuraState(AURA_STATE_DEFENSE);
-        bool fresh = guard && !state.RiposteGuard;
-        state.RiposteGuard = guard;
-        if (!fresh || !HasDuelistMarker(player, MOD_RIPOSTE_DRAW) || !Ready(state.RiposteAt, RIPOSTE_EVERY_MS))
-            return;
-        state.RiposteAt = Now();
-        state.RiposteUntil = Now() + uint32(RIPOSTE_MS);
-        Aura* opening = player->GetAura(SPELL_OPENING_SHOT);
-        if (!opening || opening->GetDuration() < RIPOSTE_MS)
-            RenewFor(player, SPELL_OPENING_SHOT, RIPOSTE_MS);
+        return HasDuelistMarker(player, MOD_COUP_DE_GRACE) && enemy->HealthBelowPct(DUELIST_COUP_PCT);
     }
 
     // Pistol Shot, Arcane Shot's place, answering the other rune as Arcane Shot would (once a shot): Trueshot's Aim.
@@ -18577,55 +18537,23 @@ namespace
             TrueshotAimShot(player, SPELL_ARCANE_SHOT, false);
     }
 
-    // Pistol Shot on its target: 110% of attack power (Heavy Caliber 40% more; Dead Aim, Arcane Powder; Coup de
-    // Grace 40% more below 35% health) and a combo point; Gunslinger, twice at 65%; Scattershot, a 10-yard cone, up
-    // to 3 more for half; Ricochet. Then Loaded Steel, the powder's explosion, Coup de Grace's next Sabre Slash, Cut
-    // and Run, Efficient Duelist, Riposte Draw's heal, Arcane Powder (the next Pistol Shot within 12 sec 25% more).
-    void FirePistol(Player* player, Unit* target)
+    // Pistol Shot on its target, cast or fired on its own (automatic: the same shot, not as Arcane Shot): 110% of
+    // attack power (Heavy Caliber 25% more, Coup de Grace 50% more) and a combo point; Scattershot's cone.
+    void FirePistol(Player* player, Unit* target, bool automatic)
     {
-        State& state = StateOf(player);
-        player->RemoveAurasDueToSpell(SPELL_OPENING_SHOT);
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
-        float shot = ap * PISTOL_AP * (HasDuelistMarker(player, MOD_HEAVY_CALIBER) ? HEAVY_CALIBER : 1.0f);
-        bool coup = HasDuelistMarker(player, MOD_COUP_DE_GRACE) && target->HealthBelowPct(int32(COUP_DE_GRACE_PCT));
-        if (coup)
-            shot *= COUP_DE_GRACE_SHOT;
-        if (Aura* aim = player->GetAura(SPELL_DEAD_AIM))
-        {
-            shot *= 1.0f + 0.05f * float(aim->GetStackAmount());
-            player->RemoveAurasDueToSpell(SPELL_DEAD_AIM);
-        }
-        if (player->HasAura(SPELL_ARCANE_POWDER))
-        {
-            player->RemoveAurasDueToSpell(SPELL_ARCANE_POWDER);
-            shot *= ARCANE_POWDER;
-        }
-        if (player->HasAura(SPELL_RUNE_TRUESHOT))       // Arcane Shot's place: Exposed Target, Follow-Up Shot
+        if (!Valid(player, target))
+            return;
+        float shot = player->GetTotalAttackPowerValue(BASE_ATTACK) * PISTOL_AP
+            * (HasDuelistMarker(player, MOD_HEAVY_CALIBER) ? HEAVY_CALIBER : 1.0f);
+        if (DuelistCoup(player, target))
+            shot *= DUELIST_COUP;
+        if (!automatic && player->HasAura(SPELL_RUNE_TRUESHOT))     // Arcane Shot's place: Exposed Target, Follow-Up
             shot = TrueshotDamage(player, target, SPELL_ARCANE_SHOT, shot, false);
-        if (HasDuelistMarker(player, MOD_GUNSLINGER))
-        {
-            Strike(player, target, SPELL_PISTOL_DAMAGE, shot * GUNSLINGER_SHARE);
-            ObjectGuid guid = target->GetGUID();
-            float second = shot * GUNSLINGER_SHARE;
-            player->m_Events.AddEventAtOffset([player, guid, second]()
-            {
-                Unit* at = ObjectAccessor::GetUnit(*player, guid);
-                if (player->IsInWorld() && Valid(player, at))
-                    Strike(player, at, SPELL_PISTOL_DAMAGE, second);
-            }, 250ms);
-        }
-        else
-            Strike(player, target, SPELL_PISTOL_DAMAGE, shot);
-        Trace(player, Acore::StringFormat("Pistol Shot for {}", int32(shot)));
-        if (HasDuelistMarker(player, MOD_DUELIST_RICOCHET)
-            && roll_chance_f(player->GetFloatValue(PLAYER_CRIT_PERCENTAGE)))
-            for (Unit* enemy : EnemiesAround(player, target, RICOCHET_RADIUS))
-                if (enemy != target)
-                {
-                    Strike(player, enemy, SPELL_RICOCHET_SHOT, shot * DUELIST_RICOCHET_SHARE);
-                    break;
-                }
-        DuelistAsArcaneShot(player, target);
+        Strike(player, target, SPELL_PISTOL_DAMAGE, shot);
+        Trace(player, Acore::StringFormat("{} for {}", automatic ? "Pistol Shot (on its own)" : "Pistol Shot",
+            int32(shot)));
+        if (!automatic)
+            DuelistAsArcaneShot(player, target);
         if (HasDuelistMarker(player, MOD_SCATTERSHOT))
         {
             Shape cone;
@@ -18634,95 +18562,116 @@ namespace
             cone.Facing = player->GetAbsoluteAngle(target);
             cone.Radius = SCATTER_REACH + player->GetExactDist2d(target);
             cone.Arc = SCATTER_ARC;
-            std::size_t count = SCATTER_TARGETS;
-            for (Unit* enemy : EnemiesIn(player, cone, SCATTER_TARGETS + 1))
-                if (enemy != target && count)
-                {
+            for (Unit* enemy : EnemiesIn(player, cone, SCATTER_TARGETS))
+                if (enemy != target)
                     Strike(player, enemy, SPELL_PISTOL_DAMAGE, shot * SCATTER_SHARE);
-                    --count;
-                }
         }
-        if (Knows(player, SPELL_SINISTER_STRIKE) || player->HasSpell(SPELL_SABRE_SLASH))
-            Renew(player, SPELL_LOADED_STEEL);
-        if (Aura* powder = player->GetAura(SPELL_LOADED_POWDER))
-        {
-            if (powder->GetStackAmount() > 1)
-                powder->SetStackAmount(powder->GetStackAmount() - 1);
-            else
-                powder->Remove();
-            bool flame = HasDuelistMarker(player, MOD_FLAME_PISTOL);
-            float blast = ap * POWDER_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE) * (flame ? FLAME_PISTOL : 1.0f);
-            for (Unit* enemy : EnemiesIn(player, Circle(target->GetPosition(), POWDER_RADIUS),
-                POWDER_TARGETS))
-                Strike(player, enemy, SPELL_POWDER_BLAST, blast);
-        }
-        if (coup)
-            RenewFor(player, SPELL_COUP_DE_GRACE, COUP_DE_GRACE_MS);
-        if (HasDuelistMarker(player, MOD_CUT_AND_RUN))
-            Renew(player, SPELL_CUT_AND_RUN);
-        if (HasDuelistMarker(player, MOD_EFFICIENT_DUELIST) && Ready(state.EfficientAt, EFFICIENT_EVERY_MS))
-        {
-            state.EfficientAt = Now();
-            player->ModifyPower(POWER_ENERGY, PISTOL_COST);
-        }
-        if (state.RiposteUntil && Now() < state.RiposteUntil && HasDuelistMarker(player, MOD_RIPOSTE_DRAW))
-        {
-            int32 heal = std::max<int32>(1, int32(float(player->GetMaxHealth()) * RIPOSTE_HEAL_PCT / 100.0f));
-            Report(player, SPELL_RIPOSTE_DRAW, 'H', heal);
-            player->CastCustomSpell(player, SPELL_RIPOSTE_DRAW, &heal, nullptr, nullptr, true);
-        }
-        state.RiposteUntil = 0;
-        if (HasDuelistMarker(player, MOD_ARCANE_POWDER))
-            Renew(player, SPELL_ARCANE_POWDER);
         if (target->IsAlive())
             player->AddComboPoints(target, 1);
     }
 
-    // The highest rank of Sinister Strike the Hero knows: Sabre Slash's (rank 1's copy) bonus on top of its own.
-    int32 SabreRankBonus(Player* player)
+    // The automatic shot's enemy: the combo points', else the Hero's victim or target, within 20 yards and in sight.
+    Unit* PistolTarget(Player* player)
     {
-        SpellInfo const* first = sSpellMgr->GetSpellInfo(SPELL_SINISTER_STRIKE);
-        if (!first)
-            return 0;
-        int32 base = first->Effects[EFFECT_0].CalcValue(player);
-        for (SpellInfo const* rank = first->GetLastRankSpell(); rank; rank = rank->GetPrevRankSpell())
-            if (player->HasSpell(rank->Id))
-                return std::max(0, rank->Effects[EFFECT_0].CalcValue(player) - base);
-        return 0;
+        for (Unit* unit : { player->GetComboTarget(), player->GetVictim(), player->GetSelectedUnit() })
+            if (Valid(player, unit) && player->IsWithinDistInMap(unit, PISTOL_RANGE) && player->IsWithinLOSInMap(unit))
+                return unit;
+        return nullptr;
     }
 
-    // Broadside: 3 blasts at its target (45% of attack power plus 7% a combo point, to it and all within 8 yards
-    // each; Fourth Blast: 4 with 5 combo points), the last a great explosion.
-    void FireBroadside(Player* player, Unit* target, uint8 points)
+    // Every update while the rune is bound: the combo points the Hero gained since the last (whatever gave them; none
+    // past 5) each a 15% chance (Quick Draw 25%) to fire Pistol Shot on its own, the shots' own points firing none;
+    // the Rounds gone 30 sec out of combat, or (Hair Trigger) 20 sec after the last was loaded.
+    void DuelistTick(Player* player)
     {
-        float blast = player->GetTotalAttackPowerValue(BASE_ATTACK) * (BROADSIDE_AP + BROADSIDE_AP_PER_POINT * points)
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
-        uint32 blasts = BROADSIDE_BLASTS
-            + (HasDuelistMarker(player, MOD_FOURTH_BLAST) && points >= FOURTH_BLAST_POINTS ? 1 : 0);
-        Trace(player, Acore::StringFormat("Broadside: {} combo points, {} a blast", points, int32(blast)));
-        ObjectGuid guid = target->GetGUID();
-        for (uint32 i = 0; i < blasts; ++i)
-            player->m_Events.AddEventAtOffset([player, guid, blast, i, blasts]()
+        State& state = StateOf(player);
+        if (state.Rounds)
+        {
+            if (player->IsInCombat())
+                state.RoundsIdleSince = 0;
+            else if (!state.RoundsIdleSince)
+                state.RoundsIdleSince = Now();
+            bool idle = state.RoundsIdleSince && Ready(state.RoundsIdleSince, ROUNDS_IDLE_MS);
+            bool stale = HasDuelistMarker(player, MOD_HAIR_TRIGGER) && Ready(state.RoundsAt, HAIR_TRIGGER_MS);
+            if (idle || stale || !player->HasAura(SPELL_ROUNDS_IN_THE_CHAMBER))
             {
-                Unit* at = ObjectAccessor::GetUnit(*player, guid);
-                if (!player->IsInWorld() || !player->IsAlive() || !at || !at->IsInMap(player))
-                    return;
-                std::vector<Unit*> struck;
-                if (Valid(player, at))
-                    struck.push_back(at);
-                for (Unit* enemy : EnemiesAround(player, at, BROADSIDE_RADIUS))
-                    if (enemy != at && struck.size() < BROADSIDE_TARGETS)
-                        struck.push_back(enemy);
-                for (Unit* enemy : struck)
-                    Strike(player, enemy, SPELL_BROADSIDE_BLAST, blast);
-                if (i + 1 == blasts)
-                    at->CastSpell(at, SPELL_BROADSIDE_LOOK, true);
-            }, Milliseconds(i * BROADSIDE_SPACING_MS));
+                SetRounds(player, 0);
+                state.RoundsIdleSince = 0;
+            }
+        }
+        uint8 points = player->GetComboPoints();
+        uint8 gained = points > state.DuelistCombo ? points - state.DuelistCombo : 0;
+        state.DuelistCombo = points;
+        int32 chance = HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_PCT : AUTO_PISTOL_PCT;
+        uint8 shots = 0;
+        for (uint8 i = 0; i < gained; ++i)
+            if (roll_chance_i(chance))
+                ++shots;
+        if (!shots)
+            return;
+        if (Unit* target = PistolTarget(player))
+            for (; shots; --shots)
+                FirePistol(player, target, true);
+        state.DuelistCombo = player->GetComboPoints();
     }
 
-    // The Duelist teaches Sabre Slash, Pistol Shot and Broadside while it is bound, each in place of an ability the
-    // Hero knows (Sinister Strike, Arcane Shot, Rapid Fire: their buttons become the rune's); unbound, they go and
-    // the buttons are the Hero's own again.
+    // Broadside: every Round loaded fired, a cannonball every 0.2 sec, each 40% of attack power as Fire on a random
+    // enemy within 10 yards of the Hero, its target among them wherever it stands (Deep Magazine's 30% more; Coup de
+    // Grace's 50% below 35% health; Between the Eyes' 10% for each in a row on one enemy, 100% at most); Grapeshot's
+    // 55% on every other enemy within 4 yards of each; Powder Keg's burst of the last: 3 cannonballs on every enemy
+    // within 8 yards.
+    void FireBroadside(Player* player, Unit* target)
+    {
+        uint8 rounds = StateOf(player).Rounds;
+        SetRounds(player, 0);
+        if (!rounds)
+            return;
+        float ball = player->GetTotalAttackPowerValue(BASE_ATTACK) * CANNONBALL_AP
+            * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE)
+            * (HasDuelistMarker(player, MOD_DEEP_MAGAZINE) ? DEEP_MAGAZINE_BALL : 1.0f);
+        bool eyes = HasDuelistMarker(player, MOD_BETWEEN_THE_EYES);
+        bool grapeshot = HasDuelistMarker(player, MOD_GRAPESHOT);
+        bool keg = HasDuelistMarker(player, MOD_POWDER_KEG);
+        Trace(player, Acore::StringFormat("Broadside: {} Rounds, {} a cannonball", rounds, int32(ball)));
+        // The volley's last enemy struck and how many in a row on it (Between the Eyes), shared by its cannonballs.
+        auto row = std::make_shared<std::pair<ObjectGuid, uint8>>();
+        ObjectGuid aim = target->GetGUID();
+        for (uint8 i = 0; i < rounds; ++i)
+            player->m_Events.AddEventAtOffset([player, aim, ball, eyes, grapeshot, keg, row, last = i + 1 == rounds]()
+            {
+                if (!player->IsInWorld() || !player->IsAlive())
+                    return;
+                std::vector<Unit*> enemies = EnemiesAround(player, player, CANNONBALL_REACH);
+                Unit* aimed = ObjectAccessor::GetUnit(*player, aim);
+                if (Valid(player, aimed) && std::find(enemies.begin(), enemies.end(), aimed) == enemies.end())
+                    enemies.push_back(aimed);
+                if (enemies.empty())
+                    return;
+                Unit* struck = enemies[urand(0, uint32(enemies.size() - 1))];
+                float amount = ball;
+                if (eyes)
+                {
+                    row->second = row->first == struck->GetGUID() ? row->second + 1 : 0;
+                    amount *= 1.0f + std::min(EYES_MOST, EYES_STEP * float(row->second));
+                }
+                row->first = struck->GetGUID();
+                if (DuelistCoup(player, struck))
+                    amount *= DUELIST_COUP;
+                Position at = struck->GetPosition();
+                Strike(player, struck, SPELL_BROADSIDE_BLAST, amount);
+                if (grapeshot)
+                    for (Unit* enemy : EnemiesIn(player, Circle(at, GRAPESHOT_RADIUS), GRAPESHOT_TARGETS))
+                        if (enemy != struck)
+                            Strike(player, enemy, SPELL_GRAPESHOT, amount * GRAPESHOT_SHARE);
+                if (keg && last)
+                {
+                    for (Unit* enemy : EnemiesIn(player, Circle(at, POWDER_KEG_RADIUS), POWDER_KEG_TARGETS))
+                        Strike(player, enemy, SPELL_POWDER_KEG, ball * POWDER_KEG_BALLS);
+                    struck->CastSpell(struck, SPELL_BROADSIDE_LOOK, true);
+                }
+            }, Milliseconds(i * CANNONBALL_SPACING_MS));
+    }
+
     // The Dawnbound Crusader teaches Dawn Vow in Beacon of Light's place; unbound, the vow is let go.
     void TeachDawn(Player* player, bool bound)
     {
@@ -18751,9 +18700,13 @@ namespace
         SyncBlade(player, true);
     }
 
+    // The Duelist teaches Pistol Shot and Broadside while it is bound, each in place of an ability the Hero knows
+    // (Arcane Shot, Rapid Fire: their buttons become the rune's); unbound, they go and the buttons are the Hero's own
+    // again. Sabre Slash (Sinister Strike's place before the rework) is taken back, Sinister Strike's buttons with it.
     void TeachDuelist(Player* player, bool bound)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_SABRE_SLASH, { SPELL_SINISTER_STRIKE }, bound);
+        if (player->HasSpell(SPELL_SABRE_SLASH))
+            LegendaryRunes::ReplaceAbility(player, SPELL_SABRE_SLASH, { SPELL_SINISTER_STRIKE }, false);
         LegendaryRunes::ReplaceAbility(player, SPELL_PISTOL_SHOT, { SPELL_ARCANE_SHOT }, bound);
         LegendaryRunes::ReplaceAbility(player, SPELL_BROADSIDE, { SPELL_RAPID_FIRE }, bound);
     }
@@ -20037,7 +19990,8 @@ namespace
     void ClearDuelists(Player* player)
     {
         State& state = StateOf(player);
-        state.SabreHits = 0;
+        state.Rounds = state.DuelistCombo = 0;
+        state.RoundsAt = state.RoundsIdleSince = 0;
         state.StormfrontTimer = 0;
         state.Stormstruck.clear();
         state.LastStormstrike = 0.0f;
@@ -20052,8 +20006,7 @@ namespace
         state.PursuitDiscount = false;
         player->RemoveAurasDueToSpell(SPELL_KINDLED);
         player->RemoveAurasDueToSpell(SPELL_FROSTBITTEN);
-        for (uint32 spell : { SPELL_OPENING_SHOT, SPELL_LOADED_STEEL, SPELL_LOADED_POWDER, SPELL_COUP_DE_GRACE,
-                              SPELL_ARCANE_POWDER, SPELL_DEAD_AIM, SPELL_CUT_AND_RUN, SPELL_STORMFRONT,
+        for (uint32 spell : { SPELL_ROUNDS_IN_THE_CHAMBER, SPELL_STORMFRONT,
                               SPELL_MOLTEN_CHARGE, SPELL_STORMBRINGER, SPELL_TEMPO,
                               SPELL_RIDE_THE_LIGHTNING, SPELL_STORM_CHARGED, SPELL_THUNDERHEAD,
                               SPELL_FLAMEBOUND, SPELL_FLAMEBOUND_DISCOUNT, SPELL_BURNING_RAKE,
@@ -26386,6 +26339,12 @@ namespace LegendaryRunes
         uint32 countingSpell = 0, countingAs = 0;
     }
 
+    void FinisherSpent(Unit* unit, uint8 points)
+    {
+        if (Player* player = unit ? unit->ToPlayer() : nullptr)
+            LoadRounds(player, points);
+    }
+
     std::vector<std::string> Diagnose(Player* player)
     {
         std::vector<std::string> lines;
@@ -26540,11 +26499,10 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 38> STAND_INS = { {
+    constexpr std::array<StandIn, 37> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_RAPID_FIRE, true }, { SPELL_LIGHT_SEAR, SPELL_HOLY_SHOCK, true }, { SPELL_TRUESHOT_V1, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
-        { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true },
-        { SPELL_SABRE_SLASH, SPELL_SINISTER_STRIKE, true }, { SPELL_BROADSIDE, SPELL_RAPID_FIRE, true },
+        { SPELL_PISTOL_SHOT, SPELL_ARCANE_SHOT, true }, { SPELL_BROADSIDE, SPELL_RAPID_FIRE, true },
         { SPELL_BALL_LIGHTNING, SPELL_LIGHTNING_BOLT, true }, { SPELL_STORM_LANCE, TankRunes::SPELL_EARTH_SHOCK, true },
         { SPELL_THUNDERBOMB, SPELL_STORMSTRIKE, true }, { SPELL_MAGMA_BREAKER, SPELL_LAVA_LASH, true },
         { SPELL_VERDANT_EMBRACE, SPELL_BINDING_HEAL, true }, { SPELL_VERDANT_EMBRACE, SPELL_DIVINE_FAVOR, true },
@@ -26826,13 +26784,10 @@ namespace LegendaryRunes
                 break;
             }
             case RUNE_DUELIST:
-            {
-                // Full while Opening Shot is ready (the count starts over the moment it readies).
-                float most = float(HasDuelistMarker(player, MOD_QUICK_DRAW) ? QUICK_DRAW_EVERY : OPENING_EVERY);
-                out.push_back({ 1, player->HasAura(SPELL_OPENING_SHOT) ? most : float(state.SabreHits), most });
-                out.push_back(Worn(player, 2, SPELL_DEAD_AIM, 10));
+                // The Rounds in the Chamber, against the chamber (Hair Trigger: the time until they leave).
+                out.push_back({ 1, float(state.Rounds), float(RoundsMost(player)),
+                    state.Rounds ? SecondsLeft(player->GetAura(SPELL_ROUNDS_IN_THE_CHAMBER)) : 0.0f });
                 break;
-            }
             case RUNE_STORMREAVER:
                 // Tempo builds only with the Tempo option: no tracker without it.
                 if (HasStormreaverMarker(player, MOD_TEMPO))
@@ -31230,71 +31185,10 @@ class spell_titan_rune_iron_reckoning : public AuraScript
     }
 };
 
-// Sabre Slash (the Duelist's Sinister Strike: its known rank's bonus) and Sinister Strike (every rank) with the
-// Duelist: the rune's bonuses as it lands, then the rune's part.
-class spell_titan_rune_sinister_strike : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_sinister_strike);
-
-    void Bonus()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || GetHitDamage() <= 0)
-            return;
-        int32 damage = GetHitDamage();
-        if (GetSpellInfo()->Id == SPELL_SABRE_SLASH)
-            damage += SabreRankBonus(player);
-        if (player->HasAura(SPELL_RUNE_DUELIST))
-            damage = int32(damage * SabreBonus(player, target));
-        SetHitDamage(damage);
-    }
-
-    void Hit()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && GetHitDamage() > 0 && player->HasAura(SPELL_RUNE_DUELIST))
-            SabreSlash(player, target, HitDamage(this));
-    }
-
-    void Register() override
-    {
-        OnHit += SpellHitFn(spell_titan_rune_sinister_strike::Bonus);
-        AfterHit += SpellHitFn(spell_titan_rune_sinister_strike::Hit);
-    }
-};
-
-// Pistol Shot (the Duelist's action): the shot.
+// Pistol Shot (the Duelist's, in Arcane Shot's place): the shot.
 class spell_titan_rune_pistol_shot : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_pistol_shot);
-
-    SpellCastResult Ready()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        return player && player->HasAura(SPELL_RUNE_DUELIST) && player->HasAura(SPELL_OPENING_SHOT)
-            ? SPELL_CAST_OK : SPELL_FAILED_CASTER_AURASTATE;
-    }
-
-    void Fire(SpellEffIndex /*effIndex*/)
-    {
-        Player* player = GetCaster()->ToPlayer();
-        if (Unit* target = GetHitUnit(); player && target)
-            FirePistol(player, target);
-    }
-
-    void Register() override
-    {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_pistol_shot::Ready);
-        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_pistol_shot::Fire, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
-// Broadside (the Duelist's finishing move): the blasts, by the combo points it spends.
-class spell_titan_rune_broadside : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_broadside);
 
     SpellCastResult Bound()
     {
@@ -31305,18 +31199,49 @@ class spell_titan_rune_broadside : public SpellScript
     void Fire(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target)
-            return;
-        uint8 points = player->GetComboPoints(target);
-        DuelistBroadside(player, points);
-        if (points)
-            FireBroadside(player, target, points);
+        if (Unit* target = GetHitUnit(); player && target)
+            FirePistol(player, target, false);
     }
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_titan_rune_broadside::Bound);
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_pistol_shot::Bound);
+        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_pistol_shot::Fire, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Broadside (the Duelist's, in Rapid Fire's place): its Rounds fired (none loaded: refused). Deep Magazine: its
+// cooldown 15 sec longer (added once the cast has started it).
+class spell_titan_rune_broadside : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_broadside);
+
+    SpellCastResult Loaded()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(SPELL_RUNE_DUELIST))
+            return SPELL_FAILED_DONT_REPORT;
+        return StateOf(player).Rounds ? SPELL_CAST_OK : SPELL_FAILED_CASTER_AURASTATE;
+    }
+
+    void Fire(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target)
+            return;
+        FireBroadside(player, target);
+        if (HasDuelistMarker(player, MOD_DEEP_MAGAZINE))
+            player->m_Events.AddEventAtOffset([player]()
+            {
+                if (player->IsInWorld())
+                    player->ModifySpellCooldown(SPELL_BROADSIDE, DEEP_MAGAZINE_MORE_MS);
+            }, 1ms);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_titan_rune_broadside::Loaded);
         OnEffectHitTarget += SpellEffectFn(spell_titan_rune_broadside::Fire, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
@@ -32356,7 +32281,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_iron_reckoning);
     new titan_runes_taken();
     new titan_runes_thunder_unit();
-    RegisterSpellScript(spell_titan_rune_sinister_strike);
     RegisterSpellScript(spell_titan_rune_pistol_shot);
     RegisterSpellScript(spell_titan_rune_broadside);
     RegisterSpellScript(spell_titan_rune_stormstrike);

@@ -17,6 +17,7 @@
 
 #include "combo_points.h"
 #include "Player.h"
+#include "runes.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -75,6 +76,8 @@ void ComboPoints::Spent(Unit* unit, uint8 points, SpellInfo const* finisher)
     if (points >= ENERGY_BURST_POINTS)
         if (int32 energy = TalentValue(unit, TALENT_ENERGY_BURST))
             unit->EnergizeBySpell(unit, TALENT_ENERGY_BURST[0], energy, POWER_ENERGY);
+    // The Duelist's Rounds in the Chamber.
+    LegendaryRunes::FinisherSpent(unit, points);
 }
 
 // The game's own finishers (Eviscerate, Ferocious Bite, Slice and Dice...): it takes their combo points after the

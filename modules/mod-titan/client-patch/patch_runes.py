@@ -1557,33 +1557,28 @@ VISUALS.update({
 VISUAL_GUNSHOT, VISUAL_SINISTER_STRIKE, VISUAL_THUNDERSTORM, VISUAL_LIGHTNING_BOLT = 8113, 253, 11302, 173
 RANGE_20, GCD_CATEGORY = 3, 133
 PISTOL_ICON = 'Ability_Rogue_PistolShot'
+# The Duelist's rework (2026-12-24): Pistol Shot is always ready (40 Energy, no cooldown); Broadside is no longer a
+# finishing move: free, 30 sec, it needs a Round in the Chamber (97050, which every finisher loads) and fires them.
 PISTOL_SHOT = action(91382, 'Pistol Shot', PISTOL_ICON,
                    'Fire a conjured pistol at an enemy within 20 yards: 110% of your attack power as Physical damage '
-                   'and 1 combo point. Needs Opening Shot (every third Sabre Slash).', 6000,
-                   target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
-PISTOL_SHOT['set'] = {**PISTOL_SHOT['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 10,
-                    'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000, 'CasterAuraSpell': 91381}
+                   'and 1 combo point.', 0, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
+PISTOL_SHOT['set'] = {**PISTOL_SHOT['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 40,
+                    'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 PISTOL_SHOT['tooltip'] = PISTOL_SHOT['description']
 PISTOL_SHOT['unset'] = {'Attributes': 0x10000}      # Evasion's "not while shapeshifted": usable in stealth or a form
 BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
-                   'Finishing move: three pistol blasts explode on an enemy within 20 yards, each dealing Fire damage '
-                   '(45% of your attack power, plus 7% per combo point) to it and every other enemy within 8 '
-                   'yards. It loads powder: your next Pistol Shot within 8 sec explodes. A blast deals:\r\n'
-                   '   1 point  : ${$AP*52/100} damage\r\n'
-                   '   2 points: ${$AP*59/100} damage\r\n'
-                   '   3 points: ${$AP*66/100} damage\r\n'
-                   '   4 points: ${$AP*73/100} damage\r\n'
-                   '   5 points: ${$AP*80/100} damage',
-                   12000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
-BROADSIDE['set'] = {**BROADSIDE['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 35,
-                    'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
-                    'AttributesEx': SPELL_ATTR1_FINISHING_MOVE_DAMAGE}
+                   'Fire every Round in the Chamber: a cannonball every 0.2 sec, each dealing 40% of your attack power '
+                   '(${$AP*40/100}) as Fire damage to a random enemy within 10 yards of you, or to your target. Your '
+                   'finishing moves load a Round for each combo point they spend, up to 15.',
+                   30000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
+BROADSIDE['set'] = {**BROADSIDE['set'], 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
+                    'CasterAuraSpell': 97050}
 BROADSIDE['tooltip'] = BROADSIDE['description']
 BROADSIDE['unset'] = {'Attributes': 0x10000}
 VISUAL_EXPLOSIVE_SHOT, VISUAL_SAPPER_CHARGE, SINISTER_STRIKE = 11828, 2899, 1752
 SPELLS += [
-    # The Duelist: Sabre Slash (Sinister Strike's first rank, its own look; the server adds the known rank's bonus;
-    # 30 Energy as Sinister Strike's, hero_resources.cpp), Broadside and its blasts.
+    # The Duelist: Sabre Slash (Sinister Strike's first rank, its own look; retired with the rework, kept so the
+    # server can take it back from those who have it), Broadside and its cannonballs.
     {'id': 91370, 'copy': SINISTER_STRIKE, 'name': 'Sabre Slash', 'icon': 'Ability_Rogue_SabreSlash',
      'description': 'A sabre slash: your Sinister Strike\'s damage and 1 combo point. Every third hit readies '
                     'Opening Shot.',
@@ -1591,16 +1586,13 @@ SPELLS += [
     BROADSIDE,
     {**strike(91372, 'Broadside', 'INV_Weapon_Rifle_01', FIRE, VISUAL_EXPLOSIVE_SHOT), 'visual': 'BroadsideBlast',
      'set': {**strike(91372, '', '', FIRE, VISUAL_EXPLOSIVE_SHOT)['set'], 'Speed': 30.0}},
-    look(91373, 'Broadside', 'INV_Weapon_Rifle_01', VISUAL_SAPPER_CHARGE),
-    # The Duelist.
+    look(91373, 'Powder Keg', 'INV_Weapon_Rifle_01', VISUAL_SAPPER_CHARGE),
+    # The Duelist (91381, Opening Shot, retired with the rework).
     buff(91380, 'Rune of the Duelist', DUELIST_ICON,
-         'Sinister Strike becomes Sabre Slash, Arcane Shot becomes Pistol Shot and Rapid Fire becomes Broadside. '
-         'Every third Sabre Slash that hits readies Opening Shot, which lets you fire Pistol Shot: 110% of your '
-         'attack power and a combo point. Broadside spends combo points on three exploding blasts.',
+         'Arcane Shot becomes Pistol Shot and Rapid Fire becomes Broadside. Every combo point you gain has a 15% '
+         'chance to fire Pistol Shot on its own. Your finishing moves load Rounds in the Chamber, and Broadside fires '
+         'them as cannonballs.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**buff(91381, 'Opening Shot', PISTOL_ICON, 'Pistol Shot is ready.', DURATION_8S,
-            {1: aura(AURA_DUMMY, 1, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_8S}},
     PISTOL_SHOT,
     {**strike(91383, 'Pistol Shot', PISTOL_ICON, PHYSICAL, VISUAL_GUNSHOT)},
     dot(91384, 'Serrated Edge', 'Ability_Rogue_Rupture', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
@@ -1609,7 +1601,7 @@ SPELLS += [
     {**buff(91386, 'Rapid Shots', PISTOL_ICON, 'Your next Pistol Shot grants 50 Energy instead of costing it.',
             DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_10S}},
-    {**strike(91399, 'Sabre Slash', 'Ability_Rogue_SabreSlash', PHYSICAL), 'visual': 'SabreSlashHit'},
+    # 91399 (Sabre Slash's strike) retired with the Duelist's rework.
     # The Stormreaver.
     buff(91400, 'Rune of the Stormreaver', STORMREAVER_ICON,
          'Your swings can reset Stormstrike, and your swings on an enemy you Stormstruck can reset Lava Lash. '
@@ -2036,10 +2028,13 @@ EXTENDED_MODIFIERS = [
     (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
-    (91820, DUELIST_ICON, [('Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Ricochet'),
-                           ('Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Coup de Gr\u00e2ce',
+    # The Duelist's rework: Grapeshot, Powder Keg, Deep Magazine and Hair Trigger took Gunslinger's, Flame Pistol's,
+    # Loaded Powder's and Cut and Run's markers; Ricochet, Powder and Steel, Fourth Blast, Efficient Duelist, Riposte
+    # Draw and Arcane Powder are retired (runes.cpp's Layout no longer reaches them).
+    (91820, DUELIST_ICON, [('Heavy Caliber', 'Grapeshot', 'Scattershot', 'Powder Keg', 'Ricochet'),
+                           ('Powder and Steel', 'Between the Eyes', 'Deep Magazine', 'Coup de Gr\u00e2ce',
                             'Fourth Blast'),
-                           ('Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
+                           ('Quick Draw', 'Hair Trigger', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
     (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Brittle Bones',
                               "Winter's Echo"),
                              ('Frozen Wound', 'Cold Blood', 'Stalking Chill', 'Pack Prey', 'Rime Trail'),
@@ -2241,25 +2236,15 @@ SPELLS += [
          stacks=5),
     harmful(96101, 'Shatter', 'Spell_Frost_FrostNova', 'Frozen in place.', DURATION_2S, aura(AURA_MOD_ROOT, 0, 0),
             FROST),
-    # The Duelist.
-    buff(91835, 'Loaded Steel', 'Ability_Rogue_SabreSlash',
-         'Your next Sabre Slash deals 15% more and strikes one more enemy.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(91836, 'Loaded Powder', 'Spell_Fire_Fireball', 'Your next Pistol Shot explodes (a stack each).', DURATION_8S,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
-    strike(91837, 'Powder Blast', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
-    # 91838, 91839, 91842: Storm Pistol's, Marked Shot's and Healing Powder's until the own-kit pass; 91840 (Frozen
-    # Powder's strike) retired by it.
-    strike(91838, 'Ricochet', PISTOL_ICON, PHYSICAL, VISUAL_GUNSHOT),
-    buff(91839, 'Coup de Gr\u00e2ce', 'Ability_Hunter_SniperShot', 'Your next Sabre Slash deals 15% more damage.',
-         DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**buff(91841, 'Cut and Run', 'Ability_Rogue_Sprint', 'Movement speed increased by 25%.', DURATION_4S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 25, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
-    heal(91842, 'Riposte Draw', PISTOL_ICON, 'The riposte mends you.'),
-    buff(91843, 'Arcane Powder', 'Spell_Arcane_StarFire', 'Your next Pistol Shot deals 25% more damage.',
-         DURATION_12S, {1: aura(AURA_DUMMY, 1, 0)}),
-    buff(91844, 'Dead Aim', PISTOL_ICON, 'Your next Pistol Shot deals 5% more damage a stack.', DURATION_8S,
-         {1: aura(AURA_DUMMY, 1, 0)}, stacks=15),
+    # The Duelist: Powder Keg's burst (the powder's blast before the rework) and Grapeshot's hits (Ricochet's
+    # before; Storm Pistol's until the own-kit pass); the Rounds in the Chamber (97050, a stack each: 25 with Deep
+    # Magazine). 91835, 91836, 91839 and 91841-91844 (Loaded Steel, Loaded Powder, Coup de Grace's slash, Cut and
+    # Run, Riposte Draw, Arcane Powder, Dead Aim) retired with the rework; 91840 (Frozen Powder's strike) by the
+    # own-kit pass.
+    strike(91837, 'Powder Keg', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
+    strike(91838, 'Grapeshot', 'INV_Weapon_Rifle_01', FIRE, VISUAL_EXPLOSIVE_SHOT),
+    buff(97050, 'Rounds in the Chamber', 'INV_Weapon_Rifle_01',
+         'Broadside fires a cannonball for each Round.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=25),
     # Ember's Wrath.
     strike(91860, 'Searing Wound', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
     # 91861 and 91862: Frozen Embers and Phoenix Claws, retired.

@@ -664,7 +664,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91342, 0, 0, 0, 0, 'Ursoc''s Champion - Ursoc''s Blow'),
 (91346, 0, 0, 0, 0, 'Ursoc''s Champion - Enduring Champion');
 
--- The Duelist (Sinister Strike readies Opening Shot; the rune teaches Pistol Shot) and the Stormreaver
+-- The Duelist (the rune teaches Pistol Shot; Sinister Strike's script went with its rework) and the Stormreaver
 -- (Stormstrike Stormstrikes its target, its hits counted; Lava Lash erupts; its aura's procs discharge Lightning
 -- Shield; Thunderbomb and Magma Breaker, the abilities it teaches). The Stormbound Conduit's: Ball Lightning and
 -- Storm Lance.
@@ -674,7 +674,6 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinist
     'spell_titan_rune_thunderbomb', 'spell_titan_rune_magma_breaker', 'spell_titan_rune_ball_lightning',
     'spell_titan_rune_storm_lance');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(-1752, 'spell_titan_rune_sinister_strike'),
 (91382, 'spell_titan_rune_pistol_shot'),
 (17364, 'spell_titan_rune_stormstrike'),
 (32175, 'spell_titan_rune_stormstrike_hit'),
@@ -704,22 +703,23 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (91383, 91385, 91399, 91402, 914
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (91383, 0, 0, 0, 0, 'Duelist - Pistol Shot'),
 (91385, 0, 0, 0, 0, 'Duelist - Serrated Edge tick'),
-(91399, 0, 0, 0, 0, 'Duelist - Sabre Slash'),
 (91402, 0, 0, 0, 0, 'Stormreaver - Stormfront pulse'),
 (91403, 0, 0, 0, 0, 'Stormreaver - Thunderlash'),
 (91404, 0, 0, 0, 0, 'Stormreaver - Thunderlash arc'),
 (91406, 0, 0, 0, 0, 'Stormreaver - White-Hot Conductor tick'),
 (91407, 0, 0, 0, 0, 'Stormreaver - Lightning Shield discharge');
 
--- The Duelist's Sabre Slash (its Sinister Strike) and Broadside (its finishing move).
+-- The Duelist's Broadside (its Rounds fired; Sabre Slash's script, 91370, went with the rework) and its
+-- cannonballs, Grapeshot's hits and Powder Keg's burst: shares of the Hero's attack power, no bonuses of their own.
 DELETE FROM `spell_script_names` WHERE `spell_id` = 91370 AND `ScriptName` = 'spell_titan_rune_sinister_strike';
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_broadside';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(91370, 'spell_titan_rune_sinister_strike'),
 (91371, 'spell_titan_rune_broadside');
-DELETE FROM `spell_bonus_data` WHERE `entry` = 91372;
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (91372, 91837, 91838);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(91372, 0, 0, 0, 0, 'Duelist - Broadside blast');
+(91372, 0, 0, 0, 0, 'Duelist - Broadside cannonball'),
+(91837, 0, 0, 0, 0, 'Duelist - Powder Keg'),
+(91838, 0, 0, 0, 0, 'Duelist - Grapeshot');
 
 -- The Duelist's Footwork modifiers (Advance, Disengaging Shot, Press the Advantage) gave way to Cannon-Fire;
 -- 91386 is Rapid Shots now, 91387-91389 retired.

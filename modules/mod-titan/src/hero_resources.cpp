@@ -504,12 +504,9 @@ public:
     // Rush, Energy twice as fast, made that rune a must for every Energy build: it is gone).
     static constexpr std::array<std::pair<uint32, int32>, 3> VITALITY = { { { 31122, 20 }, { 31123, 40 },
         { 61329, 60 } } };
-    // The Duelist's Sabre Slash (Sinister Strike's copy, in its place while the rune is bound) costs the same 30.
-    static constexpr uint32 SABRE_SLASH = 91370;
-    // Hits dealt as a share of a hit that armor already reduced (the Duelist's Loaded Steel strike, the Raptor Pack's
-    // Raptor Strike rake): armor doesn't reduce them again. (Trueshot's pierce, 93379, is a share of its shot before
-    // armor: armor reduces it.)
-    static constexpr std::array<uint32, 2> MITIGATED_SHARES = { 91399, 94929 };
+    // Hits dealt as a share of a hit that armor already reduced (the Raptor Pack's Raptor Strike rake): armor doesn't
+    // reduce them again. (Trueshot's pierce, 93379, is a share of its shot before armor: armor reduces it.)
+    static constexpr std::array<uint32, 1> MITIGATED_SHARES = { 94929 };
     // The runes' bleeds' ticks (Ember's Wrath's Blazing Bleed, the Wild Hunt's Ghostfang, the Spectral Blade's Open
     // Wound, the Raptor Pack's Raptor Rend): bleeds like Rake's and Rip's, armor never reduces them. Each is the
     // direct damage spell the script deals every second, which armor reduces whatever its mechanic
@@ -674,12 +671,10 @@ public:
                 spellInfo->DurationEntry = thirtyMinutes;
 
         // Thunder Clap (every rank) costs 10 Rage, not 20; Sinister Strike 30 Energy, not 45; the Hearthstone cools
-        // down in 5 minutes, not 30. The client patch does the same (patch_spells.py, hero_tuning; Sabre Slash's in
-        // patch_runes.py).
+        // down in 5 minutes, not 30. The client patch does the same (patch_spells.py, hero_tuning).
         if (std::find(THUNDER_CLAP.begin(), THUNDER_CLAP.end(), spellInfo->Id) != THUNDER_CLAP.end())
             spellInfo->ManaCost = THUNDER_CLAP_RAGE;
-        if (std::find(SINISTER_STRIKE.begin(), SINISTER_STRIKE.end(), spellInfo->Id) != SINISTER_STRIKE.end()
-            || spellInfo->Id == SABRE_SLASH)
+        if (std::find(SINISTER_STRIKE.begin(), SINISTER_STRIKE.end(), spellInfo->Id) != SINISTER_STRIKE.end())
             spellInfo->ManaCost = SINISTER_STRIKE_ENERGY;
         if (std::find(MITIGATED_SHARES.begin(), MITIGATED_SHARES.end(), spellInfo->Id) != MITIGATED_SHARES.end()
             || std::find(BLEED_TICKS.begin(), BLEED_TICKS.end(), spellInfo->Id) != BLEED_TICKS.end())

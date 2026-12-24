@@ -1,72 +1,86 @@
-"""Rune of the Duelist (42), rogue (Combat), after its light touch (Pistol Shot 110%, Broadside 45% + 7% a point
-on a 12 sec cooldown, Arcane Powder 12 sec; marked "rework" below): src/runes.cpp SabreBonus (9727), SabreSlash
-(9748), FirePistol (9781), DuelistEviscerate (9882), SabreRankBonus (9893), FireBroadside (9908), TeachDuelist
-(9945); scripts spell_titan_rune_sinister_strike (13804), the Pistol Shot and Broadside scripts after it,
-titan_runes_duelist_finisher (14030); constants runes.cpp:1791-1808.
+"""Rune of the Duelist (42), rogue (Combat), after its rework (Syrei, 2026-12-24): src/runes.cpp's Duelist section
+(RoundsMost, SetRounds, LoadRounds, DuelistCoup, FirePistol, PistolTarget, DuelistTick, FireBroadside, TeachDuelist),
+the scripts spell_titan_rune_pistol_shot and spell_titan_rune_broadside, LegendaryRunes::FinisherSpent (from
+combo_points.cpp's ComboPoints::Spent); its constants after enum DuelistModifier in runes.cpp. Pistol Shot (Arcane
+Shot's place) is always ready: 40 Energy, no cooldown (client-patch/patch_runes.py PISTOL_SHOT), 110% of attack power
+and a combo point. Every combo point gained has a 15% chance (Quick Draw 25%) to fire it again on its own (its own
+point firing none). Every finisher loads a Round in the Chamber a point spent (15 at most; Quick Draw 8, Deep
+Magazine 25; Hair Trigger 3 more for 5 points). Broadside (Rapid Fire's place; no Energy, 30 sec, Deep Magazine 45:
+patch_runes.py BROADSIDE, runes.cpp DEEP_MAGAZINE_MORE_MS) fires them: a cannonball every 0.2 sec, 40% of attack
+power as Fire on a random enemy within 10 yards (Deep Magazine's 30% more). Neither spell's numbers are read from
+Spell.dbc here (the patched one predates the rework).
+
+The Hero here spends about a finisher every 18 sec (Energy alone, no Rogue talents), so 30 sec of cooldown never fills
+15 Rounds: the chamber's size alone is worth nothing, and Deep Magazine's cannonballs deal 30% more to pay for its
+cooldown (the draft's "fewer, bigger broadsides" made literal).
 
 The Hero (level 60) keeps Dixecups' two-hander (Sinister Strike takes any weapon; 3.3 normalized). Arcane Shot (and
-Pistol Shot in its place) wants a ranged weapon: a 2.8 sec one is assumed in the slot (its damage unused; ranged attack
-power = attack power, 1028). Fire Blast is the Hero's in both runs (the kit's; the powder is Broadside's now).
+Pistol Shot in its place) wants a ranged weapon: one is assumed in the slot (its damage unused). Fire Blast is the
+Hero's in both runs.
 Baseline: Sinister Strike (30 Energy for a Hero) to 5 points; Slice and Dice at 5 points when it has under 2 sec left,
-else Eviscerate; Arcane Shot and Fire Blast on cooldown. With the rune: Sabre Slash (30 Energy, as Sinister Strike:
-hero_resources.cpp:357, SABRE_SLASH), Pistol Shot whenever Opening Shot is ready (Eviscerate first at 5 points, for
-Dead Aim: Broadside with Opening Shot ready), Broadside at 5 points when ready (before Slice and Dice and
-Eviscerate; it loads the powder), Fire Blast on cooldown.
+else Eviscerate; Arcane Shot and Fire Blast on cooldown. With the rune: Pistol Shot is the generator (the rune's own,
+in Arcane Shot's place; Sinister Strike is not used with it), the same finishers at 5 points, Broadside when ready
+and loaded (with Between the Eyes held until the chamber would overflow, its streaks longer), Fire Blast on cooldown.
 
-Approximations: hits and procs are expected values, combo points and Energy deterministic. Pack: 5 enemies close
-together: Loaded Steel's splash finds one, Broadside all 5, the powder 3 (5), Scattershot's 45-degree cone 2 of the 4
-others. Loaded Steel's splash (91399, Physical) takes 40% of the Sabre Slash as dealt (after armor) and ignores
-armor (hero_resources.cpp:360, MITIGATED_SHARES). The rune's Physical spells (Pistol Shot, the splash) cannot crit:
-a player's spell crit chance for the Physical school is 0 (Player::UpdateSpellCritChance); Ricochet rolls the melee
-crit chance instead (its expected share here). Coup de Grâce: the enemies fall evenly over the fight, so below 35%
-health is its last 35%. Rogue talents and poisons not modelled; mana not modelled.
-Arcane Powder: each Pistol Shot makes the next within 12 sec 25% more (FirePistol: spent as the shot is fired, renewed
-after it).
-In a pack the rogue holds 5 combo points for Broadside when it is less than 4 sec away.
-Options that do nothing here: Cut and Run (speed), Riposte Draw (a dodge or parry: no attacks taken here).
+Approximations: hits and procs are expected values, combo points and Energy deterministic; the automatic shots come
+from a running 15% (Quick Draw 25%) share of the points gained (one fired each time it passes a whole shot). A combo
+point past 5 is no gain (DuelistTick sees none). Pack: 5 enemies close together, all within 10 yards of the Hero:
+each cannonball strikes any of the 5 alike; Grapeshot finds 3 others within 4 yards of it, Scattershot's 45-degree
+cone 2 of the 4 others, Powder Keg's 8 yards all 5. Between the Eyes: the expected bonus of each cannonball, its
+streak on one enemy (in a pack, the same one again 1 time in 5). The rune's spells (Pistol Shot 91383, the
+cannonball 91372, Grapeshot 91838, Powder Keg 91837) cannot crit (SPELL_ATTR2_CANT_CRIT). Coup de Grace: the enemies
+fall evenly over the fight, so below 35% health is its last 35%. Rogue talents and poisons not modelled; mana not
+modelled.
 """
 
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 42, 'Duelist', 'damage', 'dixecups'
 SLOTS = [
-    ['Heavy Caliber', 'Gunslinger', 'Scattershot', 'Flame Pistol', 'Ricochet'],
-    ['Powder and Steel', 'Between the Eyes', 'Loaded Powder', 'Coup de Grâce', 'Fourth Blast'],
-    ['Quick Draw', 'Cut and Run', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder'],
+    ['Grapeshot', 'Scattershot', 'Powder Keg'],
+    ['Heavy Caliber', 'Between the Eyes', 'Coup de Grâce'],
+    ['Quick Draw', 'Deep Magazine', 'Hair Trigger'],
 ]
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
-ROGUE_SHARE = 1.3               # hero_resources.cpp:570 (Sabre Slash 91370 is a Rogue spell too)
+ROGUE_SHARE = 1.3               # hero_resources.cpp (Sinister Strike, Eviscerate: a Rogue ability's share)
 TWO_HAND_NORMALIZED = 3.3
 
-# runes.cpp:1791-1808
-OPENING_EVERY, QUICK_DRAW_EVERY, OPENING_SECONDS, PISTOL_COST = 3, 2, 8.0, 10
-EFFICIENT_EVERY = 6.0
-PISTOL_AP, HEAVY_CALIBER, GUNSLINGER_SHARE, SCATTER_SHARE = 1.1, 1.4, 0.65, 0.5     # rework: 0.6 -> 1.1
-LOADED_STEEL, POWDER_AND_STEEL, LOADED_STEEL_SPLASH = 1.15, 1.3, 0.4
-EVISCERATE_STEP, EVISCERATE_MOST, EYES_STEP, EYES_MOST = 0.1, 0.5, 0.15, 0.75
-POWDER_AP, FLAME_PISTOL = 0.35, 1.6                 # the own-kit pass: Broadside loads it (Fire Blast before)
-LOADED_POWDER_LOADS, LOADED_POWDER_SECONDS = 2, 16.0   # Loaded Powder: Broadside loads 2, for 16 sec
-RICOCHET_SHARE = 0.6                                # a Pistol Shot that crits (melee crit chance), one other enemy
-COUP_PCT, COUP_SHOT, COUP_SLASH = 0.35, 1.4, 1.15   # Coup de Grâce: below 35% health; the next Sabre Slash 15% more
-FOURTH_BLAST = 4                                    # Fourth Blast: Broadside spent with 5 points fires 4
-ARCANE_POWDER, ARCANE_POWDER_SECONDS = 1.25, 12.0   # runes.cpp:1801; 91843 lasts 12 sec (patch_runes.py)
-POWDER_TARGETS, FLAME_PISTOL_TARGETS = 1000, 1000
-SCATTER_IN_CONE = 2             # of the 4 others (approximation)
-BROADSIDE_BLASTS, BROADSIDE_AP, BROADSIDE_AP_PER_POINT, BROADSIDE_TARGETS = 3, 0.45, 0.07, 8   # rework: 0.3, 0.05
-BROADSIDE_COOLDOWN = 12.0       # 91371's (patch_runes.py); rework: 20
-POOL_FOR_BROADSIDE = 4.0        # the rotation holds 5 points for Broadside this close (a pack)
-BUFF_SECONDS = 6.0              # Loaded Steel 91835, Coup de Grâce 91839; Loaded Powder 91836 and Dead Aim 91844: 8
+# runes.cpp, the Duelist's tuning (after enum DuelistModifier)
+AUTO_PISTOL, QUICK_DRAW_CHANCE = 0.15, 0.25                     # AUTO_PISTOL_PCT, QUICK_DRAW_PCT
+PISTOL_AP, HEAVY_CALIBER = 1.1, 1.25                            # PISTOL_AP, HEAVY_CALIBER
+ROUNDS_MOST, QUICK_DRAW_ROUNDS, DEEP_MAGAZINE_ROUNDS = 15, 8, 25
+CANNONBALL_AP, CANNONBALL_SPACING = 0.4, 0.2                    # CANNONBALL_AP, CANNONBALL_SPACING_MS
+BROADSIDE_COOLDOWN, DEEP_MAGAZINE_MORE = 30.0, 15.0             # patch_runes.py BROADSIDE; DEEP_MAGAZINE_MORE_MS
+DEEP_MAGAZINE_BALL = 1.3                                        # DEEP_MAGAZINE_BALL: its cannonballs more
+GRAPESHOT_SHARE, GRAPESHOT_NEAR = 0.55, 3                       # GRAPESHOT_SHARE (4 yards: 3 of the 4 others)
+SCATTER_SHARE, SCATTER_IN_CONE = 0.4, 2                         # SCATTER_SHARE (the cone: 2 of the 4 others)
+POWDER_KEG_BALLS = 3.0                                          # POWDER_KEG_BALLS (8 yards: all 5)
+EYES_STEP, EYES_MOST = 0.1, 1.0                                 # EYES_STEP, EYES_MOST
+COUP_PCT, COUP = 0.35, 1.5                                      # DUELIST_COUP_PCT, DUELIST_COUP
+HAIR_TRIGGER_POINTS, HAIR_TRIGGER_MORE, HAIR_TRIGGER_SECONDS = 5, 3, 20.0
+PISTOL_COST = 40                                                # patch_runes.py PISTOL_SHOT
 
 SS, EVIS, SND, ARCANE, FIRE_BLAST = (D.rank_at(1752), D.rank_at(2098), D.rank_at(5171), D.rank_at(3044),
                                      D.rank_at(2136))
-PISTOL, BROADSIDE = 91382, 91371
-ENERGY = {'ss': 30, 'sabre': 30, 'evis': D.row(EVIS)[D.F['ManaCost']],        # hero_resources.cpp:355-357
-          'snd': D.row(SND)[D.F['ManaCost']], 'pistol': D.row(PISTOL)[D.F['ManaCost']],
-          'broadside': D.row(BROADSIDE)[D.F['ManaCost']]}
+ENERGY = {'ss': 30, 'evis': D.row(EVIS)[D.F['ManaCost']], 'snd': D.row(SND)[D.F['ManaCost']],
+          'pistol': PISTOL_COST}
 SND_HASTE = D.effect(SND, 1) / 100.0
 EVIS_PER_POINT = D._float(D.row(EVIS)[D.E['ComboPoints']])
 EVIS_AP = 0.07                  # SpellEffects.cpp:570
+
+
+def eyes_bonus(index, enemies):
+    """Between the Eyes' expected bonus on a volley's cannonball (0-based index): its streak on one enemy, each
+    cannonball on any of the enemies alike."""
+    if enemies <= 1:
+        return min(EYES_MOST, EYES_STEP * index)
+    same = 1.0 / enemies
+    total = 0.0
+    for streak in range(index + 1):
+        chance = same ** streak * ((1.0 - same) if streak < index else 1.0)
+        total += chance * min(EYES_MOST, EYES_STEP * streak)
+    return total
 
 
 def simulate(sim, picks):
@@ -74,10 +88,15 @@ def simulate(sim, picks):
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
-    st.update(cp=0, snd_until=-1.0, hits=0, opening_until=-1.0, steel_until=-1.0, marked_until=-1.0,
-              aim_until=-1.0, aim=0.0, powder_until=-1.0, efficient_at=-99.0, arcane_until=-1.0)
+    st.update(cp=0, snd_until=-1.0, rounds=0, rounds_at=-99.0, proc=0.0)
     sim.resource('energy', 100, 100, 10)
-    others = sim.target.count - 1
+    enemies = sim.target.count
+    others = enemies - 1
+    most = (DEEP_MAGAZINE_ROUNDS if pick(2, 'Deep Magazine')
+            else QUICK_DRAW_ROUNDS if pick(2, 'Quick Draw') else ROUNDS_MOST)
+    chance = QUICK_DRAW_CHANCE if pick(2, 'Quick Draw') else AUTO_PISTOL
+    cooldown = BROADSIDE_COOLDOWN + (DEEP_MAGAZINE_MORE if pick(2, 'Deep Magazine') else 0.0)
+    hair = pick(2, 'Hair Trigger')
 
     def swing(sim, hand):
         sim.hit('Auto attack', sim.weapon() * PLAYER_POWER, 'physical', 'auto')
@@ -95,101 +114,91 @@ def simulate(sim, picks):
             sim.use(name, gcd=gcd)
         return go
 
+    def coup(sim):
+        return pick(1, 'Coup de Grâce') and sim.t >= sim.duration * (1.0 - COUP_PCT)
+
+    def expire(sim):
+        if hair and st['rounds'] and sim.t - st['rounds_at'] >= HAIR_TRIGGER_SECONDS:
+            st['rounds'] = 0
+
     # ---- builders ------------------------------------------------------------------------------------------------
+    def gain(points):
+        """Combo points gained (none past 5): how many."""
+        before = st['cp']
+        st['cp'] = min(5, st['cp'] + points)
+        return st['cp'] - before
+
     def sinister(sim):
         sim.hit('Sinister Strike', (sim.normalized('main', TWO_HAND_NORMALIZED) + D.effect(SS, 0)) * ROGUE_SHARE
                 * PLAYER_POWER, 'physical', 'melee')
-        st['cp'] = min(5, st['cp'] + 1)
+        gain(1)
 
-    def sabre(sim):
-        # Sabre Slash: rank 1's +3 and the known rank's bonus (SabreRankBonus): Sinister Strike's damage.
-        more = 1.0
-        steel = st['steel_until'] > sim.t
-        if steel:
-            st['steel_until'] = -1.0
-            more *= POWDER_AND_STEEL if pick(1, 'Powder and Steel') else LOADED_STEEL
-        if st['marked_until'] > sim.t:
-            st['marked_until'] = -1.0
-            more *= COUP_SLASH
-        dealt = sim.hit('Sabre Slash', (sim.normalized('main', TWO_HAND_NORMALIZED) + D.effect(SS, 0)) * more
-                        * ROGUE_SHARE * PLAYER_POWER, 'physical', 'melee')
-        st['cp'] = min(5, st['cp'] + 1)
-        st['hits'] += 1
-        if st['hits'] >= (QUICK_DRAW_EVERY if pick(2, 'Quick Draw') else OPENING_EVERY):
-            st['hits'] = 0
-            st['opening_until'] = sim.t + OPENING_SECONDS
-        if steel and others:
-            # A share of the hit as dealt, armor in it: 91399 ignores armor (the engine's taken back out).
-            sim.hit('Sabre Slash (Loaded Steel)', dealt * LOADED_STEEL_SPLASH / sim.armor_factor(), 'physical',
-                    'spell', rune=True, crit=0.0)
-
-    # ---- the pistol ----------------------------------------------------------------------------------------------
-    def pistol(sim):
-        st['opening_until'] = -1.0
-        shot = p.attack_power * PISTOL_AP * (HEAVY_CALIBER if pick(0, 'Heavy Caliber') else 1.0)
-        if st['aim_until'] > sim.t:
-            shot *= 1.0 + st['aim']
-        st['aim_until'] = -1.0
-        if st['arcane_until'] > sim.t:
-            shot *= ARCANE_POWDER
-        st['arcane_until'] = -1.0
-        coup = pick(1, 'Coup de Grâce') and sim.t >= sim.duration * (1.0 - COUP_PCT)
-        if coup:
-            shot *= COUP_SHOT
-        if pick(0, 'Gunslinger'):
-            sim.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True, crit=0.0)
-            sim.at(0.25, lambda s: s.hit('Pistol Shot', shot * GUNSLINGER_SHARE, 'physical', 'spell', rune=True,
-                                         crit=0.0))
-        else:
-            sim.hit('Pistol Shot', shot, 'physical', 'spell', rune=True, crit=0.0)
-        if pick(0, 'Ricochet') and others:
-            sim.hit('Pistol Shot (Ricochet)', shot * RICOCHET_SHARE * p.melee_crit, 'physical', 'spell', rune=True,
-                    crit=0.0)
-        if pick(0, 'Scattershot'):
-            sim.hit('Pistol Shot (Scattershot)', shot * SCATTER_SHARE, 'physical', 'spell',
+    def shot(sim):
+        """FirePistol: the shot on its target, Scattershot's cone, its combo point (gained or not)."""
+        amount = p.attack_power * PISTOL_AP * (HEAVY_CALIBER if pick(1, 'Heavy Caliber') else 1.0)
+        if coup(sim):
+            amount *= COUP
+        sim.hit('Pistol Shot', amount, 'physical', 'spell', rune=True, crit=0.0)
+        if pick(0, 'Scattershot') and others:
+            sim.hit('Pistol Shot (Scattershot)', amount * SCATTER_SHARE, 'physical', 'spell',
                     targets=min(SCATTER_IN_CONE, others), rune=True, crit=0.0)
-        st['steel_until'] = sim.t + BUFF_SECONDS
-        if st['powder_until'] > sim.t and st.get('powder_loads', 1) > 0:
-            st['powder_loads'] = st.get('powder_loads', 1) - 1
-            if st['powder_loads'] <= 0:
-                st['powder_until'] = -1.0
-            flame = pick(0, 'Flame Pistol')
-            blast = p.attack_power * POWDER_AP * (FLAME_PISTOL if flame else 1.0)
-            sim.hit('Powder Blast', blast, 'fire', 'spell', rune=True,
-                    targets=FLAME_PISTOL_TARGETS if flame else POWDER_TARGETS)
-        if coup:
-            st['marked_until'] = sim.t + BUFF_SECONDS
-        if pick(2, 'Efficient Duelist') and sim.t - st['efficient_at'] >= EFFICIENT_EVERY:
-            st['efficient_at'] = sim.t
-            sim.gain('energy', PISTOL_COST)
-        if pick(2, 'Arcane Powder'):
-            st['arcane_until'] = sim.t + ARCANE_POWDER_SECONDS
-        st['cp'] = min(5, st['cp'] + 1)
+        return gain(1)
 
-    # ---- finishers -----------------------------------------------------------------------------------------------
+    def pistol(sim):
+        # DuelistTick: each point gained a chance to fire on its own; those shots' points fire none.
+        st['proc'] += chance * shot(sim)
+        while st['proc'] >= 1.0:
+            st['proc'] -= 1.0
+            shot(sim)
+
+    # ---- finishers: each loads the chamber (LoadRounds) --------------------------------------------------------------
+    def load(sim, cp):
+        if not rune or not cp:
+            return
+        expire(sim)
+        more = HAIR_TRIGGER_MORE if hair and cp >= HAIR_TRIGGER_POINTS else 0
+        st['rounds'] = min(most, st['rounds'] + cp + more)
+        st['rounds_at'] = sim.t
+
     def eviscerate(sim):
         cp, st['cp'] = st['cp'], 0
         sim.hit('Eviscerate', (D.effect(EVIS, 0) + EVIS_PER_POINT * cp + EVIS_AP * p.attack_power * cp)
                 * ROGUE_SHARE * PLAYER_POWER, 'physical', 'melee')
+        load(sim, cp)
 
     def slice_and_dice(sim):
         cp, st['cp'] = st['cp'], 0
         st['snd_until'] = sim.t + 6.0 + 15.0 * cp / 5.0                # SpellDuration 185: 6 to 21 sec
+        load(sim, cp)
 
+    # ---- Broadside ------------------------------------------------------------------------------------------------
     def broadside(sim):
-        cp, st['cp'] = st['cp'], 0
-        if st['opening_until'] > sim.t:                                  # Dead Aim: with Opening Shot ready
-            eyes = pick(1, 'Between the Eyes')
-            st['aim'] = min(EYES_MOST if eyes else EVISCERATE_MOST, (EYES_STEP if eyes else EVISCERATE_STEP) * cp)
-            st['aim_until'] = sim.t + 8.0
-        loaded = pick(1, 'Loaded Powder')                               # the powder: Broadside loads it
-        st['powder_until'] = sim.t + (LOADED_POWDER_SECONDS if loaded else 8.0)
-        st['powder_loads'] = LOADED_POWDER_LOADS if loaded else 1
-        blast = p.attack_power * (BROADSIDE_AP + BROADSIDE_AP_PER_POINT * cp)
-        blasts = FOURTH_BLAST if pick(1, 'Fourth Blast') and cp >= 5 else BROADSIDE_BLASTS
-        for i in range(blasts):
-            sim.at(0.25 * i, lambda s: s.hit('Broadside', blast, 'fire', 'spell', rune=True,
-                                             targets=BROADSIDE_TARGETS))
+        rounds, st['rounds'] = st['rounds'], 0
+        ball = p.attack_power * CANNONBALL_AP * (DEEP_MAGAZINE_BALL if pick(2, 'Deep Magazine') else 1.0)
+        for i in range(rounds):
+            def fire(s, i=i, last=i + 1 == rounds):
+                amount = ball * (1.0 + (eyes_bonus(i, enemies) if pick(1, 'Between the Eyes') else 0.0))
+                if coup(s):
+                    amount *= COUP
+                s.hit('Broadside', amount, 'fire', 'spell', rune=True, crit=0.0)
+                if pick(0, 'Grapeshot') and others:
+                    s.hit('Grapeshot', amount * GRAPESHOT_SHARE, 'fire', 'spell', targets=min(GRAPESHOT_NEAR, others),
+                          rune=True, crit=0.0)
+                if pick(0, 'Powder Keg') and last:
+                    s.hit('Powder Keg', ball * POWDER_KEG_BALLS, 'fire', 'spell', targets=enemies, rune=True,
+                          crit=0.0)
+            sim.at(CANNONBALL_SPACING * i, fire)
+
+    def broadside_now(sim):
+        """Broadside when ready and loaded: at once, except Between the Eyes waits for a full chamber (the next 5-point
+        finisher would overflow it), the Rounds about to leave (Hair Trigger) or the fight about to end."""
+        expire(sim)
+        if not st['rounds'] or not sim.ready('Broadside'):
+            return False
+        if not pick(1, 'Between the Eyes'):
+            return True
+        return (st['rounds'] + 5 > most or sim.t > sim.duration - 5.0
+                or (hair and sim.t - st['rounds_at'] > HAIR_TRIGGER_SECONDS - 2.0))
 
     # ---- spells --------------------------------------------------------------------------------------------------
     def fire_blast(sim):
@@ -200,6 +209,11 @@ def simulate(sim, picks):
         sim.hit('Arcane Shot', (D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * p.attack_power) * PLAYER_POWER,
                 'arcane', 'ranged')
 
+    def finisher(t):
+        if st['snd_until'] <= t + 2.0:
+            return strike(ENERGY['snd'], 'Slice and Dice', slice_and_dice)
+        return strike(ENERGY['evis'], 'Eviscerate', eviscerate)
+
     def rotation(sim):
         t = sim.t
         if sim.ready('Fire Blast'):
@@ -208,28 +222,12 @@ def simulate(sim, picks):
             if sim.ready('Arcane Shot'):
                 return lambda: sim.use('Arcane Shot', arcane_shot, cooldown=D.cooldown(ARCANE))
             if st['cp'] >= 5:
-                if st['snd_until'] <= t + 2.0:
-                    return strike(ENERGY['snd'], 'Slice and Dice', slice_and_dice)
-                return strike(ENERGY['evis'], 'Eviscerate', eviscerate)
+                return finisher(t)
             return strike(ENERGY['ss'], 'Sinister Strike', sinister)
-        opening = st['opening_until'] > t
-        if opening and sim.ready('Pistol Shot'):
-            if st['cp'] >= 5:
-                if sim.ready('Broadside'):
-                    return strike(ENERGY['broadside'], 'Broadside',
-                                  lambda s: (broadside(s), s.start_cooldown('Broadside', BROADSIDE_COOLDOWN)))
-                return strike(ENERGY['evis'], 'Eviscerate', eviscerate)
-            return strike(ENERGY['pistol'], 'Pistol Shot',
-                          lambda s: (pistol(s), s.start_cooldown('Pistol Shot', D.cooldown(PISTOL))))
+        if broadside_now(sim):
+            return lambda: sim.use('Broadside', broadside, cooldown=cooldown, gcd=1.0)
         if st['cp'] >= 5:
-            if sim.ready('Broadside'):
-                return strike(ENERGY['broadside'], 'Broadside',
-                              lambda s: (broadside(s), s.start_cooldown('Broadside', BROADSIDE_COOLDOWN)))
-            if sim.cooldown_left('Broadside') < POOL_FOR_BROADSIDE and sim.target.count > 1:
-                return None                                         # rework's rotation: pool for Broadside
-            if st['snd_until'] <= t + 2.0:
-                return strike(ENERGY['snd'], 'Slice and Dice', slice_and_dice)
-            return strike(ENERGY['evis'], 'Eviscerate', eviscerate)
-        return strike(ENERGY['sabre'], 'Sabre Slash', sabre)
+            return finisher(t)
+        return strike(ENERGY['pistol'], 'Pistol Shot', pistol)
 
     sim.run(rotation)

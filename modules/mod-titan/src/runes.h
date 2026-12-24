@@ -93,6 +93,9 @@ namespace LegendaryRunes
     uint32 StandsFor(uint32 spellId);
     // The rune's replacement the Hero is taught for a base (first rank), else 0.
     uint32 TaughtFor(Player* player, uint32 firstRank);
+    // A finisher spent points (any finisher, whichever class's or rune's: combo_points.cpp's Spent): the Duelist
+    // loads a Round in the Chamber for each.
+    void FinisherSpent(Unit* unit, uint8 points);
 }
 
 #endif

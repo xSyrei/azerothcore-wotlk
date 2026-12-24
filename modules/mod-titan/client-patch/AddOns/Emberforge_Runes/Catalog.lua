@@ -1613,69 +1613,53 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Rogue, Combat)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Duelist",
-      keywords = "rogue combat sinister strike sabre slash pistol shot broadside gun explosion combo point energy " ..
-          "rapid fire arcane shot powder ricochet execute riposte dodge parry",
-      slots = { "Pistol", "Powder", "Footwork" },
-      builtFrom = "Sabre Slash (Sinister Strike)",
-      spentWith = "Pistol Shot (Arcane Shot) and Broadside (Rapid Fire)",
-      resource = "Opening Shot, one held",
-      core = "While this rune is bound, Sinister Strike becomes Sabre Slash (same damage and combo point), Arcane " ..
-          "Shot becomes Pistol Shot and Rapid Fire becomes Broadside; you get each only if you know the ability it " ..
-          "replaces. Every third Sabre Slash that hits readies Opening Shot for 8 sec (you can hold only one). " ..
-          "Pistol Shot needs Opening Shot: 10 Energy, 6 sec cooldown, an enemy within 20 yards, 110% of your attack " ..
-          "power as Physical damage and 1 combo point. After a Pistol Shot, your next Sabre Slash within 6 sec " ..
-          "deals 15% more and also hits one other enemy within 5 yards for 40% of its damage. Broadside is a " ..
-          "finishing move (35 Energy, 12 sec cooldown): three blasts, each dealing 45% of your attack power plus 7% " ..
-          "per combo point as Fire damage to its target and every other enemy within 8 yards. Broadside while " ..
-          "Opening Shot is ready makes your next Pistol Shot deal 10% more per combo point spent (up to 50%). " ..
-          "Broadside loads powder: your next Pistol Shot within 8 sec explodes for 35% of your attack power as Fire " ..
-          "damage on every enemy within 8 yards of its target.",
-      loop = "Sabre Slash until Opening Shot is ready, Broadside to load the powder, then Pistol Shot.",
+      keywords = "rogue combat pistol shot broadside cannon cannonball gun combo point finisher finishing move " ..
+          "energy rapid fire arcane shot rounds chamber grapeshot powder keg execute",
+      slots = { "Volley", "Aim", "Chamber" },
+      builtFrom = "Pistol Shot (Arcane Shot), and every combo point you gain",
+      spentWith = "Broadside (Rapid Fire), loaded by your finishing moves",
+      resource = "Rounds in the Chamber, up to 15",
+      core = "While this rune is bound, Arcane Shot becomes Pistol Shot and Rapid Fire becomes Broadside; you get " ..
+          "each only if you know the ability it replaces. Pistol Shot: 40 Energy, no cooldown, an enemy within 20 " ..
+          "yards, 110% of your attack power as Physical damage and 1 combo point. Every combo point you gain, from " ..
+          "anything, has a 15% chance to fire a Pistol Shot on its own: free, the same shot, and its combo point " ..
+          "can't fire another. Every finishing move you spend, any rune's, loads a Round in the Chamber for each " ..
+          "combo point it spends, up to 15. They stay until fired; out of combat they leave after 30 sec. " ..
+          "Broadside (no Energy, 30 sec cooldown, needs a Round) fires them all: a cannonball every 0.2 sec, each " ..
+          "dealing 40% of your attack power as Fire damage to a random enemy within 10 yards of you, or to your " ..
+          "target. Alone, your target takes them all.",
+      loop = "Pistol Shot to 5 combo points, a finishing move to load the chamber, Broadside when it is ready.",
       mods = {
-        { name = "Heavy Caliber",
-          text = "Pistol Shot deals 40% more damage." },
-        { name = "Gunslinger",
-          text = "Pistol Shot fires twice, 0.25 sec apart, each for 65% of its damage; it still grants only 1 combo " ..
-              "point." },
+        { name = "Grapeshot",
+          text = "Each cannonball also hits every other enemy within 4 yards of its target for 55% of its damage." },
         { name = "Scattershot",
           text = "Pistol Shot spreads in a cone: every other enemy in front of you, as far as 10 yards past its " ..
-              "target, take half its damage." },
-        { name = "Flame Pistol",
-          text = "The powder explosion Broadside loads deals 60% more." },
-        { name = "Ricochet",
-          text = "A Pistol Shot that crits ricochets to one other enemy within 10 yards for 60% of its damage." },
-        { name = "Powder and Steel",
-          text = "The Sabre Slash after a Pistol Shot deals 30% more instead of 15%." },
+              "target, takes 40% of its damage." },
+        { name = "Powder Keg",
+          text = "The last cannonball of a Broadside explodes for 3 cannonballs' damage on every enemy within 8 " ..
+              "yards of where it lands." },
+        { name = "Heavy Caliber",
+          text = "Pistol Shot deals 25% more damage." },
         { name = "Between the Eyes",
-          text = "Broadside while Opening Shot is ready makes your next Pistol Shot deal 15% more per combo point " ..
-              "instead of 10% (up to 75%)." },
-        { name = "Loaded Powder",
-          text = "Broadside loads 2 powder explosions instead of 1, and they wait 16 sec instead of 8: each of your " ..
-              "next 2 Pistol Shots explodes." },
+          text = "Each cannonball that hits the same enemy as the one before it deals 10% more for each in a row, " ..
+              "up to 100% more." },
         { name = "Coup de Grâce",
-          text = "Pistol Shot on an enemy below 35% health deals 40% more and makes your next Sabre Slash within 6 " ..
-              "sec deal 15% more." },
-        { name = "Fourth Blast",
-          text = "Broadside spent with 5 combo points fires a fourth blast." },
+          text = "Pistol Shot and cannonballs on an enemy below 35% health deal 50% more." },
         { name = "Quick Draw",
-          text = "Every second Sabre Slash that hits readies Opening Shot, instead of every third." },
-        { name = "Cut and Run",
-          text = "Pistol Shot makes you move 25% faster for 4 sec." },
-        { name = "Efficient Duelist",
-          text = "Pistol Shot gives back its 10 Energy, once every 6 sec." },
-        { name = "Riposte Draw",
-          text = "After you dodge or parry, your next Pistol Shot within 6 sec needs no Opening Shot and heals you " ..
-              "for 4% of your maximum health. Once every 10 sec." },
-        { name = "Arcane Powder",
-          text = "Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more damage." },
+          text = "Pistol Shot fires on its own 25% of the time instead of 15%, but the chamber holds 8 Rounds." },
+        { name = "Deep Magazine",
+          text = "The chamber holds 25 Rounds and the cannonballs deal 30% more, but Broadside's cooldown is 45 sec." },
+        { name = "Hair Trigger",
+          text = "A finishing move spent with 5 combo points loads 3 extra Rounds, but the Rounds leave the chamber " ..
+              "20 sec after the last one was loaded." },
       },
       builds = {
-        { name = "The Gunslinger", mods = { "Gunslinger", "Powder and Steel", "Quick Draw" },
-          text = "Ready Pistol Shot every other Sabre Slash, fire it twice, and follow with a stronger slash." },
-        { name = "The Executioner", mods = { "Heavy Caliber", "Between the Eyes", "Efficient Duelist" },
-          text = "Broadside to load one huge Pistol Shot, and get its Energy back." },
-        { name = "The Scatterer", mods = { "Scattershot", "Loaded Powder", "Cut and Run" },
-          text = "Pistol Shots that spray the pack and explode after a Broadside, then speed you away." },
+        { name = "The Gunslinger", mods = { "Scattershot", "Heavy Caliber", "Quick Draw" },
+          text = "More pistol: shots that fire on their own and spray the pack, and smaller broadsides." },
+        { name = "The Cannoneer", mods = { "Powder Keg", "Between the Eyes", "Deep Magazine" },
+          text = "Fewer, bigger broadsides: a long volley that piles onto one enemy and ends in an explosion." },
+        { name = "The Boarding Party", mods = { "Grapeshot", "Coup de Grâce", "Hair Trigger" },
+          text = "Fire often: every full finisher loads extra Rounds, and grapeshot tears through the pack." },
       },
     },
     { id = 43,

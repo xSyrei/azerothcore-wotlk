@@ -1556,64 +1556,50 @@ EmberforgeRunesArt = {
             hue = { 1, 0.89, 0.494 },
             inner = { 0.98, 0.949, 0.886 },
             built = true,
-            core = "**Sinister Strike** becomes **Sabre Slash**, **Arcane Shot** becomes " ..
-                    "**Pistol Shot** and **Rapid Fire** becomes **Broadside**. Every " ..
-                    "**third** Sabre Slash readies **Opening Shot**, which lets you fire " ..
-                    "Pistol Shot: **110%** of your attack power and a combo point. " ..
-                    "**Broadside** spends combo points on **three** exploding blasts.",
+            core = "**Arcane Shot** becomes **Pistol Shot** and **Rapid Fire** becomes " ..
+                    "**Broadside**. Every combo point you gain has a **15%** chance to fire " ..
+                    "Pistol Shot on its own. Every finishing move loads **Rounds in the " ..
+                    "Chamber** (up to **15**), and **Broadside** fires them as cannonballs " ..
+                    "at the enemies around you.",
             asks = {
-                "How Pistol Shot fires",
-                "What boosts your shots and slashes",
-                "What Pistol Shot gives you",
+                "What spreads your shots and cannonballs",
+                "What hits one enemy harder",
+                "How the chamber fills",
             },
             abilities = {
-                "Caliber",
-                "Gunslinger",
+                "Grapeshot",
                 "Scatter",
-                "Flame",
-                "Ricochet",
-                "Steel",
+                "Keg",
+                "Caliber",
                 "Eyes",
-                "Loaded",
                 "Coup",
-                "Fourth",
                 "Draw",
-                "Run",
-                "Efficient",
-                "Riposte",
-                "Arcane Shot",
+                "Magazine",
+                "Trigger",
             },
             texts = {
-                "Pistol Shot deals 40% more damage.",
-                "Pistol Shot fires twice, 0.25 sec apart, each for 65% of its damage; " ..
-                        "it still grants only 1 combo point.",
+                "Each cannonball also hits every other enemy within 4 yards of its " ..
+                        "target for 55% of its damage.",
                 "Pistol Shot spreads in a cone: every other enemy in front of you, as " ..
-                        "far as 10 yards past its target, take half its damage.",
-                "The powder explosion Broadside loads deals 60% more.",
-                "A Pistol Shot that crits ricochets to one other enemy within 10 yards " ..
-                        "for 60% of its damage.",
-                "The Sabre Slash after a Pistol Shot deals 30% more instead of 15%.",
-                "Broadside while Opening Shot is ready makes your next Pistol Shot deal " ..
-                        "15% more per combo point instead of 10% (up to 75%).",
-                "Broadside loads 2 powder explosions instead of 1, and they wait 16 sec " ..
-                        "instead of 8: each of your next 2 Pistol Shots explodes.",
-                "Pistol Shot on an enemy below 35% health deals 40% more and makes your " ..
-                        "next Sabre Slash within 6 sec deal 15% more.",
-                "Broadside spent with 5 combo points fires a fourth blast.",
-                "Every second Sabre Slash that hits readies Opening Shot, instead of " ..
-                        "every third.",
-                "Pistol Shot makes you move 25% faster for 4 sec.",
-                "Pistol Shot gives back its 10 Energy, once every 6 sec.",
-                "After you dodge or parry, your next Pistol Shot within 6 sec needs no " ..
-                        "Opening Shot and heals you for 4% of your maximum health. Once every " ..
-                        "10 sec.",
-                "Pistol Shot makes your next Pistol Shot within 12 sec deal 25% more " ..
-                        "damage.",
+                        "far as 10 yards past its target, takes 40% of its damage.",
+                "The last cannonball of a Broadside explodes for 3 cannonballs' damage " ..
+                        "on every enemy within 8 yards of where it lands.",
+                "Pistol Shot deals 25% more damage.",
+                "Each cannonball that hits the same enemy as the one before it deals " ..
+                        "10% more for each in a row, up to 100% more.",
+                "Pistol Shot and cannonballs on an enemy below 35% health deal 50% " ..
+                        "more.",
+                "Pistol Shot fires on its own 25% of the time instead of 15%, but the " ..
+                        "chamber holds 8 Rounds.",
+                "The chamber holds 25 Rounds and the cannonballs deal 30% more, but " ..
+                        "Broadside's cooldown is 45 sec.",
+                "A finishing move spent with 5 combo points loads 3 extra Rounds, but " ..
+                        "the Rounds leave the chamber 20 sec after the last one was loaded.",
             },
             slots = {
-                "Pistol",
-                "Powder",
-                "Footwork",
+                "Volley",
+                "Aim",
+                "Chamber",
             },
         },
         [43] = {

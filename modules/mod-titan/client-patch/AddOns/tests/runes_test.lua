@@ -258,7 +258,6 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [32] = { "Executioner", "Fatal Opening", "Death Follows" },
     [39] = { "Moonpiercer", "Swift Judgment", "Lunar Wound" },
     [35] = { "Shard Volley", "Glacial Spear", "Avalanche" },
-    [42] = { "Heavy Caliber", "Powder and Steel", "Quick Draw" },
     [44] = { "Cinderclaw", "Ember Rush", "Ashen Renewal" },
     [41] = { "Crushing Champion", "Rolling Guard", "Defiant Roar" },
     [45] = { "Predator's Fang", "Frozen Wound", "Glacial Burst" },
@@ -310,6 +309,22 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
             end
             check(found, rune.name .. ": build " .. build.name .. " names a real modifier (" .. mod .. ")")
         end
+    end
+end
+-- The Duelist, back to three a slot (its rework): 9 options and words for each, slot by slot, and its builds naming
+-- real options.
+local duelist, duelistArt = ById(42), EmberforgeRunesArt.runes[42]
+check(#duelist.mods == 9 and #duelistArt.texts == 9 and #duelistArt.abilities == 9 and #duelistArt.asks == 3
+    and duelist.mods[1].name == "Grapeshot" and duelist.mods[4].name == "Heavy Caliber"
+    and duelist.mods[7].name == "Quick Draw" and duelist.mods[9].name == "Hair Trigger",
+    "Rune of the Duelist: its 9 options, three a slot")
+for _, build in ipairs(duelist.builds) do
+    for _, mod in ipairs(build.mods) do
+        local found = false
+        for _, option in ipairs(duelist.mods) do
+            found = found or option.name == mod
+        end
+        check(found, "Rune of the Duelist: build " .. build.name .. " names a real modifier (" .. mod .. ")")
     end
 end
 local paragon = EmberforgeRunesArt.runes[22]
