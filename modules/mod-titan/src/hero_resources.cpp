@@ -510,12 +510,12 @@ public:
     // Raptor Strike rake): armor doesn't reduce them again. (Trueshot's pierce, 93379, is a share of its shot before
     // armor: armor reduces it.)
     static constexpr std::array<uint32, 2> MITIGATED_SHARES = { 91399, 94929 };
-    // The runes' bleeds' ticks (Ember's Wrath's Blazing Bleed, the Wild Hunt's Ghostfang, the Spectral Blade's Open
-    // Wound, the Raptor Pack's Raptor Rend): bleeds like Rake's and Rip's, armor never reduces them. Each is the
-    // direct damage spell the script deals every second, which armor reduces whatever its mechanic
+    // The runes' bleeds' ticks (Ember's Wrath's Blazing Bleed, the Spectral Blade's Open Wound, the Raptor Pack's
+    // Raptor Rend; the Wild Hunt's Ghostfang, 91134, retired): bleeds like Rake's and Rip's, armor never reduces them.
+    // Each is the direct damage spell the script deals every second, which armor reduces whatever its mechanic
     // (Unit::IsDamageReducedByArmor checks the bleed only for an aura's own tick), so it ignores armor.
     static constexpr uint32 BLAZING_BLEED_TICK = 91466;
-    static constexpr std::array<uint32, 4> BLEED_TICKS = { BLAZING_BLEED_TICK, 91134, 90984, 94928 };
+    static constexpr std::array<uint32, 3> BLEED_TICKS = { BLAZING_BLEED_TICK, 90984, 94928 };
     static constexpr uint32 HEARTHSTONE = 8690;
     static constexpr uint32 BLINK = 1953;
     static constexpr uint32 BLINK_COOLDOWN_MS = 15 * IN_MILLISECONDS;
@@ -684,8 +684,8 @@ public:
         if (std::find(MITIGATED_SHARES.begin(), MITIGATED_SHARES.end(), spellInfo->Id) != MITIGATED_SHARES.end()
             || std::find(BLEED_TICKS.begin(), BLEED_TICKS.end(), spellInfo->Id) != BLEED_TICKS.end())
             spellInfo->AttributesCu |= SPELL_ATTR0_CU_IGNORE_ARMOR;
-        // Blazing Bleed's tick is a bleed (shown so, and raised by what raises bleeds: Mangle, Trauma), as Ghostfang's
-        // and Open Wound's are; patch_runes.py's copy has it too.
+        // Blazing Bleed's tick is a bleed (shown so, and raised by what raises bleeds: Mangle, Trauma), as Open
+        // Wound's is; patch_runes.py's copy has it too.
         if (spellInfo->Id == BLAZING_BLEED_TICK)
             spellInfo->_GetEffect(EFFECT_0).Mechanic = MECHANIC_BLEED;
         if (spellInfo->Id == HEARTHSTONE)

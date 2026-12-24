@@ -78,7 +78,8 @@ The five after them (their own concept docs), each with its markers 20 on from i
   strikes 91171-91177, heal 91178, Grasping Mind 91179, Phoenix 91180, Quick Recovery 91181, Alpha 91182, Hunter's
   Leap 91183, Earthen Grip 91184;
 - the Wild Hunt, 91130: the Spectral Beast's look 91131, Spectral Bite 91132 (Ghostfang 91133 and its tick 91134,
-  retired), Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now 93150-93164);
+  retired), Final Pounce 91136 (91135, Parting Howl's aura on the pet, retired); markers 91150-91158 retired (now
+  93150-93164);
 - five from their own dossiers, each one's markers 10 on from its first: Arcane Mind 91200 (Pressure 91201, Mind
   Echo 91202, Overdraw 91203, Collapse 91204, Mind Unbound 91205 and its action 91207, Deep Focus 91206, Splitting
   Missiles 91208, Arcane Ripple 91209),
@@ -4311,7 +4312,8 @@ for _spell in SECOND_BATCH:
         _spell['set'] = {**_spell['set'], 'StackAmount': 8}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}    # they land wherever their target stands
 # Their looks: Blizzard's (Elemental Mastery's fire on the Hero holding Magma, Flamestrike's burning ground, a surge
-# on Conductive Pool and Surging Flame; Demonic Empowerment's glow on the legion's buffs; Holy Fire's flames on the Penitent Flame;
+# on Conductive Pool and Surging Flame; Demonic Empowerment's glow on the legion's buffs; Holy Fire's flames on the
+# Penitent Flame;
 # the marks' glow on the pool's and the Martyr's marks).
 for _visual, _ids in ((290, (94196,)), (10383, (94199,)), (2736, (94203, 94262)),
                       (13422, (94226, 94231, 94234)), (3400, (94256, 94260)), (785, (94204, 94263, 96501))):
