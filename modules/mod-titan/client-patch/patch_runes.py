@@ -3483,6 +3483,8 @@ EXTENDED_MODIFIERS_REWORK = [
                          ('Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Renewed Aegis', "Avenger's Return"),
                          ('Oathbound', 'Vow of Shelter', 'Humbling Aegis', 'Sanctified Oath',
                           'Unbroken Vow')]),
+    # The Ashen Pyre, three a slot since 2026-12-24 (its Catalog Layout): Dry Tinder, Fanned Flames, Smoldering
+    # Brand, Updraft, Soul Ash and Ashen Brand retired (markers never worn).
     (93781, PYRE_ICON, [('Dry Tinder', 'Deep Pyre', 'Fanned Flames', 'Smoldering Brand', 'Roaring Pyre'),
                         ('Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'),
                         ('Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand')]),
@@ -3561,7 +3563,8 @@ SPELLS += [
                                             DURATION_6S).items() if key != 'visual'}},
     strike(93802, 'Rain of Ash', 'Spell_Shadow_RainOfFire', FIRE),
     {**buff(93803, 'Kindled Soul', 'Spell_Fire_Fireball02', 'Fire damage increased.', DURATION_10S,
-            {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, FIRE)})},
+            {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, FIRE)})},
+    # 93804 (Updraft) and 93805 (Soul Ash): retired with their options, kept defined, never cast.
     family_mod(93804, 'Updraft', 'Spell_Fire_Incinerate', 'Your next 3 Incinerates or Shadow Bolts cast 30% faster.',
                DURATION_15S, WARLOCK_FAMILY, (0x1, 0x40, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -30),
     family_mod(93805, 'Soul Ash', 'Spell_Fire_Fireball02', 'Your next Soul Fire casts faster.', DURATION_10S,
@@ -3665,12 +3668,12 @@ for _spell in SPELLS:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': DRUID_FAMILY}
     if _id == 96407:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY}
-    # The runes' procs: the Sworn Aegis what its Hero takes, the Ashen Pyre the Hero's harmful spells (Dry Tinder's
-    # crits), the Seraphic Form the Hero's heals and their ticks (its crits).
-    _procs = {93750: PROC_TAKEN_HITS, 93780: PROC_DONE_MAGIC_SPELL_NEGATIVE, 93930: PROC_DONE_HEALS}.get(_id)
+    # The runes' procs: the Sworn Aegis what its Hero takes, the Seraphic Form the Hero's heals and their ticks (its
+    # crits). (The Ashen Pyre's, Dry Tinder's crits, retired with it.)
+    _procs = {93750: PROC_TAKEN_HITS, 93930: PROC_DONE_HEALS}.get(_id)
     if _procs:
         _spell['set'] = {**_spell['set'], 'ProcFlags': _procs, 'ProcChance': 101}
-    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 8), a Whisper (Restless 15)
+    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 7), a Whisper (Restless 15)
         _spell['set'] = {**_spell['set'], 'StackAmount': 8 if _id == 93796 else 15}
     if _id == 93891:                                # Lingering Feast: 3 ticks over 6 sec
         _spell['effects'][1]['Amplitude'] = 2000

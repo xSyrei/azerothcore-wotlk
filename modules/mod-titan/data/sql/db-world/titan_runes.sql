@@ -1063,11 +1063,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- The rune rework's new runes (runes.cpp): the Sworn Aegis (its aura reads what the Hero takes; the Oath and Hand of
 -- Sacrifice split onto them; Avenger's Shield and the Paladin's other abilities; the Aegis Ward's Unbroken Vow), the
--- Ashen Pyre (the Warlock's Fire spells; its aura Dry Tinder's crits), the Silver Aegis and the Seraphic Form (the
--- Priest's and Druid's heals and shields; Power Word: Shield and the Silver Ward breaking; Penance's channel; the
--- form's crits, Seraphic Flare, its look, Ancestral Awakening giving way), the Soul Reliquary (the Demon Hunter's
--- spells, Immolation Aura's pulses) and the Thousand Whispers (Mind Blast, Shadow Word: Death, Mind Sear's and
--- Mind Flay's ticks); every rank.
+-- Ashen Pyre (the Warlock's Fire spells; its aura's crit script, Dry Tinder's, retired: only DELETEd), the Silver Aegis
+-- and the Seraphic Form (the Priest's and Druid's heals and shields; Power Word: Shield and the Silver Ward breaking;
+-- Penance's channel; the form's crits, Seraphic Flare, its look, Ancestral Awakening giving way), the Soul Reliquary
+-- (the Demon Hunter's spells, Immolation Aura's pulses) and the Thousand Whispers (Mind Blast, Shadow Word: Death, Mind
+-- Sear's and Mind Flay's ticks); every rank.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_ashen_pyre',
     'spell_titan_rune_ashen_pyre_crit', 'spell_titan_rune_thousand_whispers',
     'spell_titan_rune_holy_hit', 'spell_titan_rune_shield_break', 'spell_titan_rune_penance_channel',
@@ -1084,7 +1084,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-6353, 'spell_titan_rune_ashen_pyre'),
 (-17877, 'spell_titan_rune_ashen_pyre'),
 (-17962, 'spell_titan_rune_ashen_pyre'),
-(93780, 'spell_titan_rune_ashen_pyre_crit'),
 (-8092, 'spell_titan_rune_thousand_whispers'),
 (-32379, 'spell_titan_rune_thousand_whispers'),
 (49821, 'spell_titan_rune_thousand_whispers'),
@@ -1135,14 +1134,13 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93919, 'spell_titan_rune_dot');
 
 -- Their auras' procs: the Sworn Aegis's what its Hero takes (swings, melee, ranged and harmful spells, ticks; hit,
--- crit, blocked or absorbed), the Ashen Pyre's harmful spells that crit, the Seraphic Form's heals and ticks that
--- crit.
+-- crit, blocked or absorbed), the Seraphic Form's heals and ticks that crit (the Ashen Pyre's, Dry Tinder's, retired:
+-- only DELETEd).
 DELETE FROM `spell_proc` WHERE `SpellId` IN (93750, 93780, 93930);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (93750, 0, 0, 0, 0, 0, 656040, 1, 2, 1091, 0, 0, 0, 100, 0, 0),
-(93780, 0, 0, 0, 0, 0, 65536, 1, 2, 2, 0, 0, 0, 100, 0, 0),
 (93930, 0, 0, 0, 0, 0, 278528, 2, 2, 2, 0, 0, 0, 100, 0, 0);
 
 -- Their strikes, heals and shields carry the Hero's power already (runes.cpp): none of their own.

@@ -28,8 +28,8 @@ of the Immolate's whole periodic damage at once and 40% over 6 sec, SpellEffects
 42226.
 
 Approximations:
-- Expected values; Fire bolts fly 1 sec (25 yards); the rune's strikes land at once. Fanned Flames adds its 20% of a
-  Cinder a burn (Cinders kept as an expected, fractional count).
+- Expected values; Fire bolts fly 1 sec (25 yards); the rune's strikes land at once.
+- Laid out in three choices a slot (2026-12-24): 1 the pack, 2 one enemy, 3 the collapse's rhythm.
 - Pack: 5 enemies within 8 yards of each other; the Pyre stays on enemy 0.
 - Rune power: the Pyre's burn, the collapse, its splash, Smoldering Ash and Rain of Ash are rune strikes (x2, crit,
   always land); the Hero's own spells x1.3 (engine).
@@ -40,9 +40,9 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 61, 'The Ashen Pyre', 'damage', 'healer'
 SLOTS = [
-    ['Dry Tinder', 'Deep Pyre', 'Fanned Flames', 'Smoldering Brand', 'Roaring Pyre'],
-    ['Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'],
-    ['Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand'],
+    ['Wildfire', 'Rain of Ash', 'Smoldering Ash'],
+    ['Cataclysm', 'Kindled Soul', 'Roaring Pyre'],
+    ['Deep Pyre', 'Rekindle', 'Chaos Collapse'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -51,24 +51,18 @@ BURN_EVERY, BURN_POWER = 2.0, 0.05             # a second Pyre tick: 5% of spell
 COLLAPSE_BASE, COLLAPSE_PER = 0.50, 0.40       # the collapse: 50% + 40% of spell power per Cinder
 SPLASH, SPLASH_TARGETS = 0.30, 4               # to up to 4 others within 8 yards
 CHAOS_CINDERS, SOUL_FIRE_CINDERS = 2, 3
-# ---- slot 1: Kindling -----------------------------------------------------------------------------------------
-DRY_TINDER_CRIT = 2                            # a critical Incinerate or Shadow Bolt adds 2
-DEEP_PYRE_MOST, DEEP_PYRE_BURN = 8, 1.0        # 8 Cinders
-FANNED_CHANCE = 0.20                           # Fanned Flames: each burn a 20% chance of a Cinder
-BRAND_TICK_CINDER = 1                          # Smoldering Brand: Immolate's ticks on the Pyre add a Cinder
-ROARING_AT, ROARING_BURN = 4, 2.0              # Roaring Pyre: the burn twice as hard at 4 Cinders or more
-# ---- slot 2: Collapse -----------------------------------------------------------------------------------------
-CATACLYSM = 1.35                               # the Pyre's enemy
-WILDFIRE_SPLASH = 0.60
-UPDRAFT_CASTS, UPDRAFT_FASTER = 3, 0.30        # next 3 Incinerate / Shadow Bolt 30% faster
-CHAOS_COLLAPSE = 0.6                           # Chaos Bolt collapses at 60%, the Cinders kept
-REKINDLE_KEPT = 2
-# ---- slot 3: Ash ----------------------------------------------------------------------------------------------
-SMOLDER_SHARE, SMOLDER_SEC = 0.45, 6.0         # of the collapse again over 6 sec, every enemy it struck
-SOUL_ASH_PER, SOUL_ASH_SEC = 1.2, 10.0       # each Cinder a collapse spends: 1.2 sec off the next Soul Fire's cast
+# ---- slot 1: the pack -----------------------------------------------------------------------------------------
+WILDFIRE_SPLASH = 0.65
 RAIN_SEC, RAIN_POWER, RAIN_TARGETS = 6.0, 0.10, 5          # a second, every enemy within 8 yards
-KINDLED_PER, KINDLED_MOST, KINDLED_SEC = 0.05, 0.25, 10.0   # Fire damage 5% a Cinder spent, 25% at most
-ASHEN_BRAND_MORE = 1.40                        # Ashen Brand: Conflagrate's own hit and Immolate on the Pyre 40% more
+SMOLDER_SHARE, SMOLDER_SEC = 0.70, 6.0         # of the collapse again over 6 sec, every enemy it struck
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------
+CATACLYSM = 1.35                               # the Pyre's enemy
+KINDLED_PER, KINDLED_MOST, KINDLED_SEC = 0.04, 0.2, 10.0    # Fire damage 4% a Cinder spent, 20% at most
+ROARING_AT, ROARING_BURN = 3, 2.5              # Roaring Pyre: the burn 150% more at 3 Cinders or more
+# ---- slot 3: the collapse's rhythm ----------------------------------------------------------------------------
+DEEP_PYRE_MOST = 7                             # 7 Cinders
+REKINDLE_KEPT = 3
+CHAOS_COLLAPSE = 0.45                          # Chaos Bolt collapses at 45%, the Cinders kept
 
 DISTANCE, BOLT_SPEED = 25.0, 25.0
 IMMOLATE, INCINERATE, CONFLAGRATE = D.rank_at(348), D.rank_at(29722), D.rank_at(17962)
@@ -107,7 +101,7 @@ def play(sim, picks, policy):
     sp = sim.p.spell_power
     enemies = list(range(sim.target.count))
     dots = {}
-    st = {'cinders': 0, 'updraft': 0, 'soul_ash': -1.0, 'kindled': 0.0, 'kindled_until': -1.0}
+    st = {'cinders': 0, 'kindled': 0.0, 'kindled_until': -1.0}
     most = DEEP_PYRE_MOST if has('Deep Pyre') else CINDERS_MOST
     travel = DISTANCE / BOLT_SPEED
 
@@ -160,8 +154,6 @@ def play(sim, picks, policy):
             if has('Roaring Pyre') and st['cinders'] >= ROARING_AT - 1e-6:
                 power *= ROARING_BURN
             strike('Pyre (burn)', sp * power, [0])
-            if has('Fanned Flames'):
-                add_cinders(FANNED_CHANCE)
         s.at(BURN_EVERY, burn)
 
     def collapse(share=1.0, keep=False):
@@ -184,26 +176,15 @@ def play(sim, picks, policy):
         if has('Kindled Soul') and c:
             st['kindled'] = min(KINDLED_MOST, KINDLED_PER * c)
             st['kindled_until'] = sim.t + KINDLED_SEC
-        if has('Soul Ash') and c and not keep:
-            st['soul_ash'] = sim.t + SOUL_ASH_SEC
-            st['soul_ash_cut'] = min(D.cast_time(SOUL_FIRE), SOUL_ASH_PER * c)
-        if has('Updraft'):
-            st['updraft'] = UPDRAFT_CASTS
         if not keep:
             st['cinders'] = min(st['cinders'], REKINDLE_KEPT) if has('Rekindle') else 0
 
     # ---- the Hero's spells --------------------------------------------------------------------------------------
     def immolate_lands(e):
         def fn(s):
-            more = ASHEN_BRAND_MORE if (has('Ashen Brand') and e == 0) else 1.0
-            spell_hit('Immolate', (D.effect(IMMOLATE, 1) + coef(IMMOLATE) * sp) * more)
-            tick = (D.effect(IMMOLATE, 0) + coef(IMMOLATE, 'dot') * sp) * more
-            on_tick = None
-            if e == 0 and has('Smoldering Brand'):
-                on_tick = lambda s2: add_cinders(BRAND_TICK_CINDER)
-            dot_apply('Immolate', e, tick, 3.0, D.duration(IMMOLATE), 'fire', on_tick=on_tick)
-            if not (rune and e == 0):
-                pass
+            spell_hit('Immolate', D.effect(IMMOLATE, 1) + coef(IMMOLATE) * sp)
+            tick = D.effect(IMMOLATE, 0) + coef(IMMOLATE, 'dot') * sp
+            dot_apply('Immolate', e, tick, 3.0, D.duration(IMMOLATE), 'fire')
         return fn
 
     def bolt_lands(name, base, c, cinders=1):
@@ -213,11 +194,7 @@ def play(sim, picks, policy):
                 amount *= 1.25
             spell_hit(name, amount)
             if pyre_up():
-                crit = sim.p.spell_crit
-                if has('Dry Tinder') and name in ('Incinerate', 'Shadow Bolt'):
-                    add_cinders(cinders + (DRY_TINDER_CRIT - cinders) * crit)   # expected: fractional Cinders
-                else:
-                    add_cinders(cinders)
+                add_cinders(cinders)
         return fn
 
     def conflagrate(s):
@@ -225,10 +202,9 @@ def play(sim, picks, policy):
         if not d or not dot_active('Immolate', 0):
             return
         total = d['tick'] * 5
-        more = ASHEN_BRAND_MORE if has('Ashen Brand') else 1.0
-        spell_hit('Conflagrate', total * 0.6 * more)
+        spell_hit('Conflagrate', total * 0.6)
         for i in (2.0, 4.0, 6.0):
-            sim.at(i, lambda s2, a=total * 0.4 / 3 * more: sim.hit('Conflagrate (over time)', a, 'fire', 'dot'))
+            sim.at(i, lambda s2, a=total * 0.4 / 3: sim.hit('Conflagrate (over time)', a, 'fire', 'dot'))
         if rune:
             collapse()
         else:
@@ -255,28 +231,18 @@ def play(sim, picks, policy):
         sim.at(BURN_EVERY, burn)
 
     # ---- the rotation -----------------------------------------------------------------------------------------------
-    def cast(seconds):
-        if st['updraft'] > 0:
-            return seconds * (1.0 - UPDRAFT_FASTER)
-        return seconds
-
     def rotation(sim):
         imm_cast = sim.hasted(D.cast_time(IMMOLATE))
         if dot_left('Immolate', 0) < imm_cast + travel:
             return lambda: sim.use('Immolate', lambda s: s.at(0.0, immolate_lands(0)), cast=D.cast_time(IMMOLATE))
-        # With the rune: Conflagrate once the Pyre is nearly full (CONFLAG_AT; Deep Pyre's 8: 6); Chaos Collapse's
-        # Chaos Bolt once 3 Cinders are in.
-        conflag_at = 6 if has('Deep Pyre') else 4
+        # With the rune: Conflagrate once the Pyre is nearly full (4; Deep Pyre's 7: 6, Rekindle's: 5); Chaos
+        # Collapse's Chaos Bolt once 3 Cinders are in.
+        conflag_at = 6 if has('Deep Pyre') else 5 if has('Rekindle') else 4
         if sim.ready('Conflagrate') and dot_active('Immolate', 0) and (not rune or st['cinders'] >= conflag_at - 1e-6):
             return lambda: sim.use('Conflagrate', conflagrate, cooldown=D.cooldown(CONFLAGRATE))
         if sim.ready('Chaos Bolt') and (not has('Chaos Collapse') or st['cinders'] >= 3 - 1e-6):
             return lambda: sim.use('Chaos Bolt', lambda s: s.at(travel, chaos_bolt),
                                    cast=D.cast_time(CHAOS_BOLT), cooldown=D.cooldown(CHAOS_BOLT))
-        if has('Soul Ash') and st['soul_ash'] > sim.t + 1e-9 \
-                and D.cast_time(SOUL_FIRE) - st['soul_ash_cut'] <= 2.5 + 1e-6:
-            st['soul_ash'] = -1.0
-            left = D.cast_time(SOUL_FIRE) - st['soul_ash_cut']
-            return lambda: sim.use('Soul Fire', lambda s: s.at(travel, soul_fire), cast=left)
         if policy['spread']:
             for e in enemies[1:]:
                 if dot_left('Immolate', e) < imm_cast:
@@ -284,9 +250,7 @@ def play(sim, picks, policy):
                                                cast=D.cast_time(IMMOLATE))
         if policy['rain']:
             return lambda: sim.channel('Rain of Fire', 8.0, 4, rain_tick)
-        t = cast(D.cast_time(INCINERATE))
-        if st['updraft'] > 0:
-            st['updraft'] -= 1
+        t = D.cast_time(INCINERATE)
         return lambda: sim.use('Incinerate', lambda s: s.at(travel, bolt_lands('Incinerate', D.effect(INCINERATE, 0),
                                                                                  coef(INCINERATE))), cast=t)
 

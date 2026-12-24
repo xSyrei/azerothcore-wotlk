@@ -1220,7 +1220,11 @@ utility or a tradeoff) take one pick each, from three.
     Strike, Divine Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by Judgement), **Sworn
     Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that Avenger's Shield turns
     into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells), **Ashen Pyre** (61; Warlock;
-    Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62;
+    Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it; three choices a slot
+    since 2026-12-24, picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`: the pack, Wildfire 65%, Rain of
+    Ash, Smoldering Ash 70%; one enemy, Cataclysm 35%, Kindled Soul 4% a Cinder to 20%, Roaring Pyre 150% more at 3;
+    the rhythm, Deep Pyre 7, Rekindle 3, Chaos Collapse 45%; Dry Tinder and its aura's crit script, Fanned Flames,
+    Smoldering Brand, Updraft 93804, Soul Ash 93805 and Ashen Brand retired), **Silver Aegis** (62;
     Priest healer; broken shields give Vigils, Penance spends them as a group shield; Penance's bolts lay Wards, and
     once a minute Power Word: Shield on an ally below 35% fills the Vigils), **Rising Dragon** (63; Monk; different
     strikes coil a jade dragon that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments
@@ -1403,8 +1407,9 @@ utility or a tradeoff) take one pick each, from three.
     (Stormbringer 40%), Hot Hand (Magma Surge 20%, the reset Lava Lash 80% more), Thunderhead (96205: 3 resets, then
     an 85% AP blast within 8 yards, 96206). The abilities it teaches: `TeachStormreaver`. Eye of the Tempest, Echoing
     Strike (91404), Molten Brand, Cinder Echo (93097), Stormfront (91401, 91402) and Ride the Lightning (91408) are
-    retired (their markers and spells kept, never used; Stormstrike's hits, 32175 and 32176, no longer scripted). The four replacements count as their bases: their hits (93092, 93094,
-    93242/93243, 93245; Fulmination 93240 too) carry their bases' Shaman family and take the Hero's modifiers (no spell
+    retired (their markers and spells kept, never used; Stormstrike's hits, 32175 and 32176, no longer scripted).
+    The four replacements count as their bases: their hits (93092, 93094, 93242/93243, 93245; Fulmination 93240 too)
+    carry their bases' Shaman family and take the Hero's modifiers (no spell
     power of their own: spell_bonus_data), and the hit on the main target counts as the base while it lands (`StrikeAs`,
     `LegendaryRunes::CountHitAs`, `CountsAs`, `IsOriginal`), the base's scripts bound to those hits (extended_hit,
     tier_hit, the Primal Worldwarden's). Thunderbomb: Stormstrike's mark (17364's aura) on what it hits; its missile and

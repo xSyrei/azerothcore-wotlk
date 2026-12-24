@@ -931,8 +931,7 @@ namespace
         SPELL_RAIN_OF_ASH               = 93801,    // the ground; its strike 93802
         SPELL_RAIN_OF_ASH_STRIKE        = 93802,
         SPELL_KINDLED_SOUL              = 93803,
-        SPELL_UPDRAFT                   = 93804,    // the next 3 Incinerates or Shadow Bolts 30% faster
-        SPELL_SOUL_ASH                  = 93805,    // the next Soul Fire faster (its amount the server's)
+        // 93804 (Updraft) and 93805 (Soul Ash): retired with their options (three choices a slot)
         SPELL_PYRE_COLLAPSE_LOOK        = 93806,    // Hellfire's burst ring at the enemy's feet
         // The Silver Aegis (93810 on).
         SPELL_RUNE_SILVER_AEGIS         = 93810,
@@ -2563,11 +2562,20 @@ namespace
     constexpr std::size_t RETURN_MORE = UNCAPPED;
 
     // The Ashen Pyre's modifiers: slot (0 Kindling, 1 Collapse, 2 Ash) x 5 + choice.
+    // (Its Extended Options' index, slot x 5 + choice, each its marker; laid out in three choices a slot since
+    // 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 the collapse's rhythm.)
     enum PyreModifier : uint8
     {
-        MOD_DRY_TINDER, MOD_DEEP_PYRE, MOD_FANNED_FLAMES, MOD_SMOLDERING_BRAND, MOD_ROARING_PYRE,
-        MOD_CATACLYSM, MOD_WILDFIRE, MOD_UPDRAFT, MOD_CHAOS_COLLAPSE, MOD_REKINDLE,
-        MOD_SMOLDERING_ASH, MOD_SOUL_ASH, MOD_RAIN_OF_ASH, MOD_KINDLED_SOUL, MOD_ASHEN_BRAND,
+        MOD_PYRE_RETIRED_0,                         // retired: Dry Tinder
+        MOD_DEEP_PYRE,
+        MOD_PYRE_RETIRED_2,                         // retired: Fanned Flames
+        MOD_PYRE_RETIRED_3,                         // retired: Smoldering Brand
+        MOD_ROARING_PYRE, MOD_CATACLYSM, MOD_WILDFIRE,
+        MOD_PYRE_RETIRED_7,                         // retired: Updraft
+        MOD_CHAOS_COLLAPSE, MOD_REKINDLE, MOD_SMOLDERING_ASH,
+        MOD_PYRE_RETIRED_11,                        // retired: Soul Ash
+        MOD_RAIN_OF_ASH, MOD_KINDLED_SOUL,
+        MOD_PYRE_RETIRED_14,                        // retired: Ashen Brand
     };
 
     // The Ashen Pyre's tuning (61_AshenPyre.md). Immolate raises the Pyre on its enemy while it lasts (one: Immolate
@@ -2580,20 +2588,15 @@ namespace
     constexpr float COLLAPSE_RANGE = 8.0f, SHADOWBURN_COLLAPSE = 0.7f;
     constexpr uint32 PYRE_BURN_MS = 2000;
     constexpr std::size_t COLLAPSE_OTHERS = UNCAPPED;
-    // Its options: Dry Tinder (a critical Incinerate or Shadow Bolt 2), Deep Pyre (8), Fanned Flames (each burn a
-    // 20% chance of 1), Smoldering Brand (an Immolate tick 1), Roaring Pyre (4 Cinders or more: the burn twice as
-    // hard);
-    // Cataclysm (35% more to the Pyre's enemy), Wildfire (the others 60%), Updraft (the next 3 Incinerates or Shadow
-    // Bolts 30% faster), Chaos Collapse (Chaos Bolt collapses it at 60%, the Cinders kept, and adds 1), Rekindle (2
-    // kept); Smoldering Ash (45% of the collapse again over 6 sec on each enemy struck), Soul Ash (1.2 sec off the next
-    // Soul Fire within 10 sec a Cinder spent), Rain of Ash (6 sec at the Pyre: 10% of spell power a second to up to 5
-    // within 8 yards), Kindled Soul (5% more Fire damage a Cinder spent for 10 sec, 25% at most), Ashen Brand
-    // (Conflagrate and their Immolate 40% more on the Pyre's enemy).
-    constexpr uint8 DEEP_PYRE_MOST = 8, TINDER_CINDERS = 2, REKINDLE_KEPT = 2, ROARING_CINDERS = 4;
-    constexpr int32 FANNED_FLAMES_PCT = 20;
-    constexpr float ROARING_PYRE = 2.0f, CATACLYSM_MORE = 1.35f, WILDFIRE_SPLASH = 0.6f, CHAOS_COLLAPSE = 0.6f;
-    constexpr float SMOLDERING_SHARE = 0.45f, SOUL_ASH_MS_PER_CINDER = 1200.0f, RAIN_OF_ASH_POWER = 0.1f;
-    constexpr float RAIN_OF_ASH_RADIUS = 8.0f, KINDLED_PER_CINDER = 5.0f, KINDLED_MOST = 25.0f, ASHEN_BRAND = 1.4f;
+    // Its options (three a slot). The pack: Wildfire (the others 65%), Rain of Ash (6 sec at the Pyre: 10% of spell
+    // power a second to every enemy within 8 yards), Smoldering Ash (70% of the collapse again over 6 sec on each
+    // enemy struck). One enemy: Cataclysm (35% more to the Pyre's enemy), Kindled Soul (4% more Fire damage a Cinder
+    // spent for 10 sec, 20% at most), Roaring Pyre (3 Cinders or more: the burn 150% more). The collapse's rhythm:
+    // Deep Pyre (7), Rekindle (3 kept), Chaos Collapse (Chaos Bolt collapses it at 45%, the Cinders kept, and adds 1).
+    constexpr uint8 DEEP_PYRE_MOST = 7, REKINDLE_KEPT = 3, ROARING_CINDERS = 3;
+    constexpr float ROARING_PYRE = 2.5f, CATACLYSM_MORE = 1.35f, WILDFIRE_SPLASH = 0.65f, CHAOS_COLLAPSE = 0.45f;
+    constexpr float SMOLDERING_SHARE = 0.7f, RAIN_OF_ASH_POWER = 0.1f;
+    constexpr float RAIN_OF_ASH_RADIUS = 8.0f, KINDLED_PER_CINDER = 4.0f, KINDLED_MOST = 20.0f;
     constexpr int32 SMOLDERING_MS = 6000;
     constexpr uint32 RAIN_OF_ASH_MS = 6000, RAIN_OF_ASH_TICK_MS = 1000;
     constexpr std::size_t RAIN_OF_ASH_TARGETS = UNCAPPED;
@@ -4665,9 +4668,12 @@ namespace
               { { SPELL_HOLY_SHIELD }, { SPELL_AVENGERS_SHIELD } }, SPELL_RUNE_SWORN_AEGIS,
               SPELL_SWORN_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Immolate raises the Pyre, Incinerate or Shadow Bolt stokes it, Conflagrate collapses it.
-            { RUNE_ASHEN_PYRE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_IMMOLATE }, { SPELL_CONFLAGRATE }, { SPELL_INCINERATE, SPELL_SHADOW_BOLT } },
-              SPELL_RUNE_ASHEN_PYRE, SPELL_PYRE_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_ASHEN_PYRE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_IMMOLATE }, { SPELL_CONFLAGRATE }, { SPELL_INCINERATE, SPELL_SHADOW_BOLT } },
+                   SPELL_RUNE_ASHEN_PYRE, SPELL_PYRE_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_WILDFIRE, MOD_RAIN_OF_ASH, MOD_SMOLDERING_ASH,
+                   MOD_CATACLYSM, MOD_KINDLED_SOUL, MOD_ROARING_PYRE,
+                   MOD_DEEP_PYRE, MOD_REKINDLE, MOD_CHAOS_COLLAPSE }),
             // Healer: breaking shields give Vigils, Penance spends them as a Silver Nova.
             { RUNE_SILVER_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_POWER_WORD_SHIELD }, { SPELL_PENANCE } }, SPELL_RUNE_SILVER_AEGIS,
@@ -4930,7 +4936,6 @@ namespace
             switch (modifier)
             {
                 case MOD_CHAOS_COLLAPSE: return { { SPELL_CHAOS_BOLT } };
-                case MOD_SOUL_ASH: return { { SPELL_SOUL_FIRE } };
                 case MOD_RAIN_OF_ASH: return { { SPELL_RAIN_OF_FIRE } };
                 default: return {};
             }
@@ -11947,8 +11952,8 @@ namespace
     }
 
     // The collapse: 50% of the Hero's Fire spell power and 40% a Cinder (share of it: Shadowburn's 70%, Chaos
-    // Collapse's 60%) to the Pyre's enemy (Cataclysm 35% more), 30% of that (Wildfire 60%) to the others within
-    // 8 yards, and what the Ash options leave; the Cinders spent unless kept (Chaos Collapse; Rekindle keeps 2).
+    // Collapse's 45%) to the Pyre's enemy (Cataclysm 35% more), 30% of that (Wildfire 65%) to the others within
+    // 8 yards, and what the Ash options leave; the Cinders spent unless kept (Chaos Collapse; Rekindle keeps 3).
     void CollapsePyre(Player* player, Unit* host, float share, bool keep)
     {
         State& state = StateOf(player);
@@ -11986,22 +11991,13 @@ namespace
             player->RemoveAurasDueToSpell(SPELL_KINDLED_SOUL);
             player->CastCustomSpell(player, SPELL_KINDLED_SOUL, &pct, nullptr, nullptr, true);
         }
-        if (HasPyreMarker(player, MOD_SOUL_ASH) && cinders && !keep)
-        {
-            int32 cut = -int32(SOUL_ASH_MS_PER_CINDER * float(cinders));
-            player->RemoveAurasDueToSpell(SPELL_SOUL_ASH);
-            player->CastCustomSpell(player, SPELL_SOUL_ASH, &cut, nullptr, nullptr, true);
-        }
-        if (HasPyreMarker(player, MOD_UPDRAFT))
-            Renew(player, SPELL_UPDRAFT);
         if (!keep)
             state.Cinders = HasPyreMarker(player, MOD_REKINDLE) ? std::min(cinders, REKINDLE_KEPT) : 0;
         ShowPyre(player, host);
     }
 
-    // The Pyre's burn every 2 sec (5% of spell power a Cinder; Roaring Pyre twice at 4 or more; Fanned Flames a 20%
-    // chance of a Cinder after it) and
-    // Rain of Ash's second strikes; the Pyre gone with its Immolate.
+    // The Pyre's burn every 2 sec (5% of spell power a Cinder; Roaring Pyre 150% more at 3 or more) and Rain of Ash's
+    // second strikes; the Pyre gone with its Immolate.
     void PyreTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -12038,9 +12034,6 @@ namespace
         if (HasPyreMarker(player, MOD_ROARING_PYRE) && state.Cinders >= ROARING_CINDERS)
             burn *= ROARING_PYRE;
         Strike(player, host, SPELL_PYRE_BURN, burn);
-        if (HasPyreMarker(player, MOD_FANNED_FLAMES) && host->IsAlive()
-            && roll_chance_i(FANNED_FLAMES_PCT))
-            AddCinders(player, host, 1);
     }
 
     // A spell of the Hero's landing with the Ashen Pyre (its first rank). The Pyre's enemy fallen to it (its
@@ -15668,7 +15661,7 @@ namespace
         state.Fragments.clear();
         ClearBastion(player);
         state.Radiance = 0.0f;
-        for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_UPDRAFT, SPELL_SOUL_ASH, SPELL_VIGIL,
+        for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_VIGIL,
                               SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_RADIANCE })
             player->RemoveAurasDueToSpell(spell);
         // The second batch's: the Exorcist's ground and Sanctity, the Deathcaller's Wraiths, the Thornstorm's storm.
@@ -15693,21 +15686,14 @@ namespace
     void HostDiseaseTick(Player* player, Unit* target, uint32 first);
     void HostHit(Player* player, Unit* target, SpellInfo const* spellInfo, float& damage);
 
-    // The rework's runes in the Hero's hooks (UnitScript, below): a tick of their damage over time (Smoldering Brand,
-    // Ashen Brand, the Whispers' ticks, Undertow, Consecrated Burden).
+    // The rework's runes in the Hero's hooks (UnitScript, below): a tick of their damage over time (the Whispers'
+    // ticks, Undertow, Consecrated Burden).
     void ReworkedTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
         if (!player || !target || !damage || !spellInfo || !player->IsValidAttackTarget(target))
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        if (player->HasAura(SPELL_RUNE_ASHEN_PYRE) && PyreOf(player) == target)
-        {
-            if (first == SPELL_IMMOLATE && HasPyreMarker(player, MOD_SMOLDERING_BRAND))
-                AddCinders(player, target, 1);
-            if ((first == SPELL_IMMOLATE || first == SPELL_CONFLAGRATE) && HasPyreMarker(player, MOD_ASHEN_BRAND))
-                damage = uint32(float(damage) * ASHEN_BRAND);
-        }
         if (player->HasAura(SPELL_RUNE_SOUL_HARVEST))
             HarvestTick(player, target, first);
         if (player->HasAura(SPELL_RUNE_FESTERING_HOST))
@@ -15773,8 +15759,7 @@ namespace
     }
 
     // A direct hit (spell, or a swing: spellInfo null) of a player's: the Whispers' and Undertow's more Shadow (Deep
-    // Flay's 15% more Mind Flay), Ashen Brand's 40% more Immolate and Conflagrate on the Pyre; on a Hero, Humbling
-    // Aegis' 8% or 12% less.
+    // Flay's 15% more Mind Flay); on a Hero, Humbling Aegis' 8% or 12% less.
     void ReworkedHit(Unit* target, Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         if (!target || !attacker || damage <= 0.0f)
@@ -29871,8 +29856,7 @@ Player* ReworkedHero(SpellScript* script)
 }
 
 // The Ashen Pyre: Immolate, Incinerate, Shadow Bolt, Chaos Bolt, Soul Fire, Shadowburn and Conflagrate on the
-// Pyre. Conflagrate keeps the Pyre's Immolate (put back with its time left after the hit consumed it); Ashen
-// Brand's 40% more on Immolate's and Conflagrate's hits there.
+// Pyre. Conflagrate keeps the Pyre's Immolate (put back with its time left after the hit consumed it).
 class spell_titan_rune_ashen_pyre : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_ashen_pyre);
@@ -29891,18 +29875,6 @@ class spell_titan_rune_ashen_pyre : public SpellScript
         }
     }
 
-    void Damage()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (!player || !target || GetHitDamage() <= 0 || !player->HasAura(SPELL_RUNE_ASHEN_PYRE)
-            || !HasPyreMarker(player, MOD_ASHEN_BRAND) || (first != SPELL_IMMOLATE && first != SPELL_CONFLAGRATE))
-            return;
-        if (first == SPELL_IMMOLATE || PyreOf(player) == target || _immolate)
-            SetHitDamage(int32(float(GetHitDamage()) * ASHEN_BRAND));
-    }
-
     void Hit()
     {
         Player* player = GetCaster()->ToPlayer();
@@ -29918,41 +29890,11 @@ class spell_titan_rune_ashen_pyre : public SpellScript
     void Register() override
     {
         BeforeHit += BeforeSpellHitFn(spell_titan_rune_ashen_pyre::Before);
-        OnHit += SpellHitFn(spell_titan_rune_ashen_pyre::Damage);
         AfterHit += SpellHitFn(spell_titan_rune_ashen_pyre::Hit);
     }
 
     uint32 _immolate = 0;
     int32 _left = 0;
-};
-
-// The Ashen Pyre's aura (93780): a critical Incinerate or Shadow Bolt on the Pyre adds a second Cinder (Dry Tinder).
-class spell_titan_rune_ashen_pyre_crit : public AuraScript
-{
-    PrepareAuraScript(spell_titan_rune_ashen_pyre_crit);
-
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        Player* player = GetTarget()->ToPlayer();
-        SpellInfo const* spell = eventInfo.GetSpellInfo();
-        Unit* target = eventInfo.GetActionTarget();
-        if (!player || !spell || !target || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
-            || !HasPyreMarker(player, MOD_DRY_TINDER))
-            return false;
-        uint32 first = spell->GetFirstRankSpell()->Id;
-        if (first == SPELL_INCINERATE || first == SPELL_SHADOW_BOLT)
-            AfterProcs(player, [guid = target->GetGUID()](Player* hero)
-            {
-                if (Unit* enemy = ProcUnit(hero, guid))
-                    AddCinders(hero, enemy, TINDER_CINDERS - 1);
-            });
-        return false;
-    }
-
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_titan_rune_ashen_pyre_crit::CheckProc);
-    }
 };
 
 // The Magma Heart: Chain Lightning, Lightning Bolt and Lava Burst landing (MagmaHit).
@@ -32110,7 +32052,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_venomweaver);
     RegisterSpellScript(spell_titan_rune_assassins_edge);
     RegisterSpellScript(spell_titan_rune_ashen_pyre);
-    RegisterSpellScript(spell_titan_rune_ashen_pyre_crit);
     RegisterSpellScript(spell_titan_rune_magma_heart);
     RegisterSpellScript(spell_titan_rune_infernal_legion);
     RegisterSpellScript(spell_titan_rune_penitent_flame);
