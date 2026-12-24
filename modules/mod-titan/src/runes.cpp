@@ -4459,9 +4459,30 @@ namespace
         uint8 Roles;
         std::vector<std::vector<uint32>> Requires;
         uint32 Aura;                // worn while it is the active spec's rune
-        uint32 MarkerFirst;         // its modifiers' markers: + slot * Choices + choice
+        uint32 MarkerFirst;         // its modifiers' markers: + slot * Choices + choice (+ Layout's, with one)
         uint8 Choices = CHOICES;    // a slot's choices: 3, or 5 once the rune has its Extended Options
+        // Back to three choices (2026-12-24): the Extended Options' index (slot * 5 + choice, its MOD_ enum and
+        // marker) each of the 9 new places (slot * 3 + choice) holds. A rune with one shows 3 a slot, its kept
+        // options' code unchanged; one without stays at Choices.
+        std::array<uint8, SLOTS * CHOICES> Layout{};
+        bool Laid = false;
     };
+
+    // A rune laid out in three choices: its Layout, three a slot.
+    RuneDef Laid(RuneDef rune, std::array<uint8, SLOTS * CHOICES> layout)
+    {
+        rune.Choices = CHOICES;
+        rune.Layout = layout;
+        rune.Laid = true;
+        return rune;
+    }
+
+    // The modifier (its MOD_ enum: slot * Choices + choice, the Extended Options' with a Layout) a pick (0-based)
+    // stands for.
+    uint8 ModifierAt(RuneDef const& rune, uint8 slot, uint8 choice)
+    {
+        return rune.Laid ? rune.Layout[slot * CHOICES + choice] : uint8(slot * rune.Choices + choice);
+    }
 
     std::vector<RuneDef> const& Catalog()
     {
@@ -4793,7 +4814,7 @@ namespace
     std::vector<std::vector<uint32>> ModifierNeeds(uint8 rune, uint8 slot, uint8 choice)
     {
         RuneDef const* def = FindRune(rune);
-        uint8 modifier = slot * (def ? def->Choices : CHOICES) + choice;
+        uint8 modifier = def ? ModifierAt(*def, slot, choice) : uint8(slot * CHOICES + choice);
         if (rune == RUNE_HUNGERING_RIFT)
             switch (modifier)
             {
@@ -25706,7 +25727,7 @@ namespace
         for (RuneDef const& rune : Catalog())
         {
             auras.push_back(rune.Aura);
-            for (uint32 i = 0; i < uint32(SLOTS * rune.Choices); ++i)
+            for (uint32 i = 0; i < uint32(SLOTS * (rune.Laid ? MAX_CHOICES : rune.Choices)); ++i)
                 auras.push_back(rune.MarkerFirst + i);
         }
         return auras;
@@ -25747,7 +25768,7 @@ namespace
             for (uint8 slot = 0; slot < SLOTS; ++slot)
                 if (uint8 pick = choice.Mods[slot];
                     pick && pick <= rune->Choices && ModifierAwake(player, *rune, slot, pick))
-                    player->AddAura(rune->MarkerFirst + slot * rune->Choices + pick - 1, player);
+                    player->AddAura(rune->MarkerFirst + ModifierAt(*rune, slot, pick - 1), player);
         }
         if (!any)
             ClearCombat(player);
@@ -26139,7 +26160,7 @@ namespace
                 uint8 pick = choice.Mods[slot];
                 if (!pick || pick > rune->Choices)
                     continue;
-                bool worn = player->HasAura(rune->MarkerFirst + slot * rune->Choices + pick - 1);
+                bool worn = player->HasAura(rune->MarkerFirst + ModifierAt(*rune, slot, pick - 1));
                 if (worn != ModifierAwake(player, *rune, slot, pick))
                 {
                     Apply(player);
