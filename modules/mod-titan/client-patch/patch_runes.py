@@ -4338,6 +4338,8 @@ UNSTABLE_AFFLICTION_FLAGS = (0, 0x100, 0)           # the Warlock's Unstable Aff
 SPELLMOD_DOT = 22
 MAGE_SPELLS = (0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)  # every Mage spell
 BATCH2_MODIFIERS = [
+    # The Soul Harvest's, three a slot since 2026-12-24 (runes.cpp's Layout): Twin Afflictions, Soul Siphon, Unstable
+    # Harvest, Wailing Harvest, Gathered Souls and Tormented Souls retired (their markers never worn).
     (94361, HARVEST_ICON, [('Bountiful Harvest', 'Twin Afflictions', 'Soul Siphon', 'Unstable Harvest',
                             'Wailing Harvest'),
                            ('Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Soul Flood', 'Corrupting Reap'),
@@ -4373,15 +4375,17 @@ BATCH2_SPELLS += [
     strike(94379, 'Soul Echo', HARVEST_ICON, SHADOW, 3057),
     strike(94380, 'Wailing Souls', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     look(94381, 'Wailing Souls', 'Spell_Shadow_PsychicScream', 4801),
+    # 94382-94384 (Tormented Souls' burn and tick, Gathered Souls): retired with their options (2026-12-24), kept
+    # defined (the server only takes Gathered Souls off; the burn's dot binding stays).
     dot(94382, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW, DURATION_6S,
         'Shadow damage every second.'),
     strike(94383, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW),
     buff(94384, 'Gathered Souls', 'Spell_Shadow_Haunting', 'Shadow damage increased.', DURATION_12S,
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 1, SHADOW)}),
     buff(94385, 'Soul Trance', 'Spell_Shadow_Twilight',
-         'Your next Unstable Affliction is instant and its ticks deal 30% more.', DURATION_15S,
+         'Your next Unstable Affliction is instant and its ticks deal 250% more.', DURATION_15S,
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': UNSTABLE_AFFLICTION_FLAGS},
-          2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DOT), 'Mask': UNSTABLE_AFFLICTION_FLAGS}}),
+          2: {**aura(AURA_ADD_PCT_MODIFIER, 250, SPELLMOD_DOT), 'Mask': UNSTABLE_AFFLICTION_FLAGS}}),
     # The Fel Barrage.
     buff(94390, 'Rune of the Fel Barrage', FEL_BARRAGE_ICON,
          'Chaos Strike and Blade Dance hang Fel Glaives over every enemy they hit (up to 4 over each), each dropping a '

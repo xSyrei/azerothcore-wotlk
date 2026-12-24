@@ -1044,10 +1044,9 @@ namespace
         SPELL_SOUL_ECHO                 = 94379,
         SPELL_WAILING_SOULS             = 94380,
         SPELL_WAILING_SOULS_LOOK        = 94381,
-        SPELL_TORMENTED_SOULS           = 94382,    // its tick 94383
-        SPELL_TORMENTED_SOULS_TICK      = 94383,
-        SPELL_GATHERED_SOULS            = 94384,    // Shadow damage done (its amount the server's)
-        SPELL_SOUL_TRANCE               = 94385,    // the next Unstable Affliction instant, its ticks 30% stronger
+        // 94382-94383: Tormented Souls' burn and its tick, retired with its option (2026-12-24).
+        SPELL_GATHERED_SOULS            = 94384,    // retired with its option: only taken off
+        SPELL_SOUL_TRANCE               = 94385,    // the next Unstable Affliction instant, its ticks 250% stronger
         // The Fel Barrage (94390 on).
         SPELL_RUNE_FEL_BARRAGE          = 94390,
         SPELL_BARRAGE_MODIFIER_FIRST    = 94391,
@@ -2599,12 +2598,20 @@ namespace
     constexpr uint32 RAIN_OF_ASH_MS = 6000, RAIN_OF_ASH_TICK_MS = 1000;
     constexpr std::size_t RAIN_OF_ASH_TARGETS = UNCAPPED;
 
-    // The Soul Harvest's modifiers: slot (0 Harvest, 1 Reaping, 2 Soulbound) x 5 + choice.
+    // The Soul Harvest's modifiers: the Extended Options' index (slot x 5 + choice, its marker); its Layout lays them
+    // out three a slot (the pack, one enemy, the harvest's play).
     enum HarvestModifier : uint8
     {
-        MOD_BOUNTIFUL_HARVEST, MOD_TWIN_AFFLICTIONS, MOD_SOUL_SIPHON, MOD_UNSTABLE_HARVEST, MOD_WAILING_HARVEST,
+        MOD_BOUNTIFUL_HARVEST,
+        MOD_TWIN_AFFLICTIONS,       // retired
+        MOD_SOUL_SIPHON,            // retired
+        MOD_UNSTABLE_HARVEST,       // retired
+        MOD_WAILING_HARVEST,        // retired
         MOD_RAVENOUS_REAPING, MOD_SOUL_REND, MOD_FINAL_HARVEST, MOD_SOUL_FLOOD, MOD_CORRUPTING_REAP,
-        MOD_GATHERED_SOULS, MOD_SOUL_ECHO, MOD_WAILING_SOULS, MOD_TORMENTED_SOULS, MOD_SOUL_TRANCE,
+        MOD_GATHERED_SOULS,         // retired
+        MOD_SOUL_ECHO, MOD_WAILING_SOULS,
+        MOD_TORMENTED_SOULS,        // retired
+        MOD_SOUL_TRANCE,
     };
 
     // The Soul Harvest's tuning (79_SoulHarvest.md). Every tick of the Hero's Corruption or Unstable Affliction on
@@ -2613,23 +2620,17 @@ namespace
     constexpr uint8 SOULS_MOST = 10, DRAIN_REAP = 4;
     constexpr float SOUL_REAP_POWER = 0.31f, SOUL_REAP_SPLASH = 0.15f, SOUL_REAP_RANGE = 8.0f;
     constexpr std::size_t SOUL_REAP_OTHERS = UNCAPPED;
-    // Its options: Bountiful Harvest (Corruption's ticks 2), Twin Afflictions (a tick on an enemy with both 1 more,
-    // once every 3 sec an enemy), Soul Siphon (Drain Soul's ticks harvest 1 after they reap), Unstable Harvest
-    // (Unstable Affliction's ticks 2), Wailing Harvest (their critical ticks 3); Ravenous Reaping (30% more), Soul
-    // Rend (the others 45%), Final Harvest (twice below 35% health), Soul Flood (holding 10: the next Drain Soul tick
-    // reaps them all, 30% more each), Corrupting Reap (Corruption or Unstable Affliction cast on an enemy reaps 2);
-    // Gathered Souls (1% more Shadow damage a Fragment reaped for 12 sec, 10% at most), Soul Echo (again 2 sec on at
-    // 35%), Wailing Souls (every 5th reaped: 30% of spell power to all within 10 yards), Tormented Souls (30% more
-    // over 6 sec), Soul Trance (every 4 reaped: the next Unstable Affliction within 15 sec instant, its ticks 30%
-    // stronger; its spell modifiers, the client's and the server's).
-    constexpr uint8 BOUNTIFUL_HARVEST = 2, SOUL_SIPHON = 1, UNSTABLE_HARVEST = 2, WAILING_HARVEST = 3;
+    // Its options, three a slot (2026-12-24). The pack: Soul Rend (the others 55%), Corrupting Reap (Corruption or
+    // Unstable Affliction cast on an enemy reaps 2), Wailing Souls (every 5th reaped: 110% of spell power to all
+    // within 10 yards). One enemy: Final Harvest (twice below 35% health), Ravenous Reaping (35% more), Soul Echo
+    // (again 2 sec on at 65%). The harvest's play: Bountiful Harvest (Corruption's ticks 2), Soul Flood (Drain Soul
+    // reaps only once 10 are held: all of them, 50% more each), Soul Trance (every 4 reaped: the next Unstable
+    // Affliction within 15 sec instant, its ticks 250% stronger; its spell modifiers, the client's and the server's).
+    constexpr uint8 BOUNTIFUL_HARVEST = 2;
     constexpr uint8 CORRUPTING_REAP = 2, WAILING_EVERY = 5, TRANCE_EVERY = 4;
-    constexpr uint32 TWIN_AFFLICTIONS_MS = 3000;
-    constexpr float RAVENOUS_MORE = 1.3f, SOUL_REND_SPLASH = 0.45f, FINAL_HARVEST_BELOW = 35.0f;
-    constexpr float FINAL_HARVEST_MORE = 2.0f, SOUL_FLOOD_MORE = 1.3f, GATHERED_PER_SOUL = 1.0f;
-    constexpr float GATHERED_MOST = 10.0f, SOUL_ECHO_SHARE = 0.35f, WAILING_POWER = 0.3f, WAILING_RANGE = 10.0f;
-    constexpr float TORMENTED_SHARE = 0.3f;
-    constexpr int32 TORMENTED_MS = 6000;
+    constexpr float RAVENOUS_MORE = 1.35f, SOUL_REND_SPLASH = 0.55f, FINAL_HARVEST_BELOW = 35.0f;
+    constexpr float FINAL_HARVEST_MORE = 2.0f, SOUL_FLOOD_MORE = 1.5f;
+    constexpr float SOUL_ECHO_SHARE = 0.65f, WAILING_POWER = 1.1f, WAILING_RANGE = 10.0f;
     constexpr uint32 SOUL_ECHO_MS = 2000;
     constexpr std::size_t WAILING_TARGETS = UNCAPPED;
 
@@ -4723,9 +4724,12 @@ namespace
               { { SPELL_HOLY_FIRE }, { SPELL_SMITE } }, SPELL_RUNE_PENITENT_FLAME, SPELL_PENITENT_MODIFIER_FIRST,
               MAX_CHOICES },
             // Ranged DPS: Corruption and Unstable Affliction harvest Soul Fragments, Drain Soul reaps them.
-            { RUNE_SOUL_HARVEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_DRAIN_SOUL }, { SPELL_CORRUPTION, SPELL_UNSTABLE_AFFLICTION } }, SPELL_RUNE_SOUL_HARVEST,
-              SPELL_HARVEST_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_SOUL_HARVEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_DRAIN_SOUL }, { SPELL_CORRUPTION, SPELL_UNSTABLE_AFFLICTION } }, SPELL_RUNE_SOUL_HARVEST,
+                   SPELL_HARVEST_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_SOUL_REND, MOD_CORRUPTING_REAP, MOD_WAILING_SOULS,
+                   MOD_FINAL_HARVEST, MOD_RAVENOUS_REAPING, MOD_SOUL_ECHO,
+                   MOD_BOUNTIFUL_HARVEST, MOD_SOUL_FLOOD, MOD_SOUL_TRANCE }),
             // Melee DPS: Chaos Strike and Blade Dance hang Fel Glaives over the enemies, Eye Beam overcharges them.
             Laid({ RUNE_FEL_BARRAGE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                    { { SPELL_CHAOS_STRIKE, SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } },
@@ -4990,8 +4994,7 @@ namespace
         if (rune == RUNE_SOUL_HARVEST)
             switch (modifier)
             {
-                case MOD_TWIN_AFFLICTIONS: case MOD_UNSTABLE_HARVEST: case MOD_SOUL_TRANCE:
-                    return { { SPELL_UNSTABLE_AFFLICTION } };
+                case MOD_SOUL_TRANCE: return { { SPELL_UNSTABLE_AFFLICTION } };
                 default: return {};
             }
         if (rune == RUNE_EXORCIST)
@@ -5521,7 +5524,6 @@ namespace
         // The Soul Harvest: the Fragments reaped (Wailing Souls' and Soul Trance's count); those held are the stacks
         // of the Hero's Soul Fragments. Twin Afflictions' last harvest on each enemy (game ms).
         uint32 SoulsReaped = 0;
-        std::unordered_map<ObjectGuid, uint32> TwinHarvestAt;
         // The Fel Barrage: the Fel Glaives over each enemy (their count, their end in game ms, their volley's
         // clock), the overcharge's end, the last Chaos Strike (game ms: the cleaves just after it are its own).
         struct FelGlaive
@@ -7702,7 +7704,6 @@ namespace
             case SPELL_LINGERING_VOID: return SPELL_LINGERING_VOID_TICK;
             case SPELL_BURNING_LEGION: return SPELL_BURNING_LEGION_TICK;
             case SPELL_SMOLDERING_PENANCE: return SPELL_SMOLDERING_PENANCE_TICK;
-            case SPELL_TORMENTED_SOULS: return SPELL_TORMENTED_SOULS_TICK;
             case SPELL_SEARING_BOLTS: return SPELL_SEARING_BOLTS_TICK;
             case SPELL_BLADE_BURN: return SPELL_BLADE_BURN_TICK;
             case SPELL_BLEEDING_STEEL: return SPELL_BLEEDING_STEEL_TICK;
@@ -12119,7 +12120,6 @@ namespace
     void ClearSoulHarvest(Player* player)
     {
         StateOf(player).SoulsReaped = 0;
-        StateOf(player).TwinHarvestAt.clear();
         for (uint32 spell : { SPELL_HARVESTED_SOULS, SPELL_GATHERED_SOULS, SPELL_SOUL_TRANCE })
             player->RemoveAurasDueToSpell(spell);
     }
@@ -12136,8 +12136,9 @@ namespace
         Trace(player, Acore::StringFormat("Soul Harvest: {} Fragment(s), {} held", now - held, now));
     }
 
-    // Up to most Fragments reaped into the target (more: Soul Flood's 30%): a Soul Reap each, 31% of the Hero's
-    // Shadow spell power, 15% of it (Soul Rend 45%) to the others within 8 yards; then the Soulbound options.
+    // Up to most Fragments reaped into the target (more: Soul Flood's 50%): a Soul Reap each, 31% of the Hero's
+    // Shadow spell power, 15% of it (Soul Rend 55%) to the others within 8 yards; then Soul Echo, Wailing Souls and
+    // Soul Trance.
     void ReapSouls(Player* player, Unit* target, uint8 most, float more = 1.0f)
     {
         uint8 held = HeldSouls(player);
@@ -12160,8 +12161,6 @@ namespace
             if (enemy != target && others++ < SOUL_REAP_OTHERS)
                 Strike(player, enemy, SPELL_SOUL_REAP, splash);
         Trace(player, Acore::StringFormat("Soul Reap: {} Fragment(s), {:.0f}", reaped, amount));
-        if (HasHarvestMarker(player, MOD_TORMENTED_SOULS) && target->IsAlive())
-            AddDot(player, target, SPELL_TORMENTED_SOULS, amount * TORMENTED_SHARE, TORMENTED_MS);
         if (HasHarvestMarker(player, MOD_SOUL_ECHO) && target->IsAlive())
         {
             ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
@@ -12174,14 +12173,6 @@ namespace
                 if (unit && unit->IsAlive() && player->IsValidAttackTarget(unit))
                     Strike(player, unit, SPELL_SOUL_ECHO, echo);
             }, Milliseconds(SOUL_ECHO_MS));
-        }
-        if (HasHarvestMarker(player, MOD_GATHERED_SOULS))
-        {
-            AuraEffect* gathered = player->GetAuraEffect(SPELL_GATHERED_SOULS, EFFECT_0);
-            float had = gathered ? float(gathered->GetAmount()) : 0.0f;
-            int32 pct = int32(std::min(GATHERED_MOST, had + GATHERED_PER_SOUL * float(reaped)));
-            player->RemoveAurasDueToSpell(SPELL_GATHERED_SOULS);
-            player->CastCustomSpell(player, SPELL_GATHERED_SOULS, &pct, nullptr, nullptr, true);
         }
         State& state = StateOf(player);
         uint32 before = state.SoulsReaped;
@@ -12201,9 +12192,8 @@ namespace
     }
 
     // A tick of the Hero's damage over time with the Soul Harvest (its first rank): Corruption and Unstable
-    // Affliction harvest (Twin Afflictions and Wailing Harvest with their options), Drain Soul reaps (Soul Flood, Soul
-    // Siphon). Done just after the tick (not inside the enemy's aura update). The tick's own crit is rolled after this
-    // hook: Wailing Harvest rolls the aura's crit chance itself.
+    // Affliction harvest (Bountiful Harvest: Corruption 2), Drain Soul reaps (Soul Flood: only at 10, all of them).
+    // Done just after the tick (not inside the enemy's aura update).
     void HarvestTick(Player* player, Unit* target, uint32 firstRank)
     {
         uint8 harvest = 0;
@@ -12212,26 +12202,9 @@ namespace
         {
             case SPELL_CORRUPTION:
             case SPELL_UNSTABLE_AFFLICTION:
-            {
-                bool corruption = firstRank == SPELL_CORRUPTION;
-                harvest = corruption ? (HasHarvestMarker(player, MOD_BOUNTIFUL_HARVEST) ? BOUNTIFUL_HARVEST : 1)
-                    : (HasHarvestMarker(player, MOD_UNSTABLE_HARVEST) ? UNSTABLE_HARVEST : 1);
-                if (HasHarvestMarker(player, MOD_WAILING_HARVEST))
-                    if (AuraEffect* dot = RankedEffect(target, firstRank, player->GetGUID());
-                        dot && roll_chance_f(dot->GetCritChance()))
-                        harvest = std::max(harvest, WAILING_HARVEST);
-                uint32 other = corruption ? SPELL_UNSTABLE_AFFLICTION : SPELL_CORRUPTION;
-                if (HasHarvestMarker(player, MOD_TWIN_AFFLICTIONS) && RankedEffect(target, other, player->GetGUID()))
-                {
-                    uint32& at = StateOf(player).TwinHarvestAt[target->GetGUID()];
-                    if (!at || Now() - at >= TWIN_AFFLICTIONS_MS)
-                    {
-                        at = Now();
-                        ++harvest;
-                    }
-                }
+                harvest = firstRank == SPELL_CORRUPTION && HasHarvestMarker(player, MOD_BOUNTIFUL_HARVEST)
+                    ? BOUNTIFUL_HARVEST : 1;
                 break;
-            }
             case SPELL_DRAIN_SOUL:
                 reap = true;
                 break;
@@ -12252,15 +12225,12 @@ namespace
                 HarvestSouls(player, unit, harvest);
             if (!reap)
                 return;
-            if (Hostile(player, unit))     // a tick that killed it: reaped about it still
-            {
-                if (HasHarvestMarker(player, MOD_SOUL_FLOOD) && HeldSouls(player) >= SOULS_MOST)
-                    ReapSouls(player, unit, SOULS_MOST, SOUL_FLOOD_MORE);
-                else
-                    ReapSouls(player, unit, DRAIN_REAP);
-            }
-            if (HasHarvestMarker(player, MOD_SOUL_SIPHON))
-                HarvestSouls(player, unit, SOUL_SIPHON);
+            if (!Hostile(player, unit))     // a tick that killed it: reaped about it still
+                return;
+            if (!HasHarvestMarker(player, MOD_SOUL_FLOOD))
+                ReapSouls(player, unit, DRAIN_REAP);
+            else if (HeldSouls(player) >= SOULS_MOST)   // Soul Flood banks them: all 10 at once
+                ReapSouls(player, unit, SOULS_MOST, SOUL_FLOOD_MORE);
         }, 1ms);
     }
 
