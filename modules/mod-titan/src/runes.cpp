@@ -4343,8 +4343,8 @@ namespace
     // a volley's last cannonball bursts for 3 cannonballs on every enemy within 8 yards of where it lands (the
     // draft's 35% and half, balanced in tools/sim/runes/duelist.py).
     constexpr float GRAPESHOT_SHARE = 0.55f, GRAPESHOT_RADIUS = 4.0f;
-    constexpr float SCATTER_SHARE = 0.4f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
-    constexpr float POWDER_KEG_BALLS = 3.0f, POWDER_KEG_RADIUS = 8.0f;
+    constexpr float SCATTER_SHARE = 0.5f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
+    constexpr float POWDER_KEG_BALLS = 2.2f, POWDER_KEG_RADIUS = 8.0f;
     constexpr std::size_t SCATTER_TARGETS = UNCAPPED, GRAPESHOT_TARGETS = UNCAPPED, POWDER_KEG_TARGETS = UNCAPPED;
     // Heavy Caliber: Pistol Shot 25% more. Between the Eyes: a cannonball on the enemy the one before it struck 10%
     // more for each in a row, 100% at most. Coup de Grace: Pistol Shot and the cannonballs on an enemy below 35%
@@ -4356,7 +4356,7 @@ namespace
     // gave nothing. Hair Trigger: a finisher spent with 5 combo points loads 3 more, and the Rounds leave 20 sec
     // after the last was loaded. (The draft's chamber of 10, no cannonball bonus and 2 more, balanced.)
     constexpr int32 QUICK_DRAW_PCT = 25, DEEP_MAGAZINE_MORE_MS = 15000;
-    constexpr uint8 QUICK_DRAW_ROUNDS = 8, DEEP_MAGAZINE_ROUNDS = 25, HAIR_TRIGGER_POINTS = 5, HAIR_TRIGGER_MORE = 3;
+    constexpr uint8 QUICK_DRAW_ROUNDS = 8, DEEP_MAGAZINE_ROUNDS = 25, HAIR_TRIGGER_POINTS = 5, HAIR_TRIGGER_MORE = 1;
     constexpr float DEEP_MAGAZINE_BALL = 1.3f;
     constexpr uint32 HAIR_TRIGGER_MS = 20000;
 

@@ -5,12 +5,12 @@ combo_points.cpp's ComboPoints::Spent); its constants after enum DuelistModifier
 Shot's place) is always ready: 40 Energy, no cooldown (client-patch/patch_runes.py PISTOL_SHOT), 110% of attack power
 and a combo point. Every combo point gained has a 15% chance (Quick Draw 25%) to fire it again on its own (its own
 point firing none). Every finisher loads a Round in the Chamber a point spent (15 at most; Quick Draw 8, Deep
-Magazine 25; Hair Trigger 3 more for 5 points). Broadside (Rapid Fire's place; no Energy, 30 sec, Deep Magazine 45:
+Magazine 25; Hair Trigger 1 more for 5 points). Broadside (Rapid Fire's place; no Energy, 10 sec, Deep Magazine 25:
 patch_runes.py BROADSIDE, runes.cpp DEEP_MAGAZINE_MORE_MS) fires them: a cannonball every 0.2 sec, 40% of attack
 power as Fire on a random enemy within 10 yards (Deep Magazine's 30% more). Neither spell's numbers are read from
 Spell.dbc here (the patched one predates the rework).
 
-The Hero here spends about a finisher every 18 sec (Energy alone, no Rogue talents), so 30 sec of cooldown never fills
+The Hero here spends about a finisher every 18 sec (Energy alone, no Rogue talents), so even 25 sec of cooldown rarely fills
 15 Rounds: the chamber's size alone is worth nothing, and Deep Magazine's cannonballs deal 30% more to pay for its
 cooldown (the draft's "fewer, bigger broadsides" made literal).
 
@@ -51,14 +51,14 @@ AUTO_PISTOL, QUICK_DRAW_CHANCE = 0.15, 0.25                     # AUTO_PISTOL_PC
 PISTOL_AP, HEAVY_CALIBER = 1.1, 1.25                            # PISTOL_AP, HEAVY_CALIBER
 ROUNDS_MOST, QUICK_DRAW_ROUNDS, DEEP_MAGAZINE_ROUNDS = 15, 8, 25
 CANNONBALL_AP, CANNONBALL_SPACING = 0.4, 0.2                    # CANNONBALL_AP, CANNONBALL_SPACING_MS
-BROADSIDE_COOLDOWN, DEEP_MAGAZINE_MORE = 30.0, 15.0             # patch_runes.py BROADSIDE; DEEP_MAGAZINE_MORE_MS
+BROADSIDE_COOLDOWN, DEEP_MAGAZINE_MORE = 10.0, 15.0             # patch_runes.py BROADSIDE; DEEP_MAGAZINE_MORE_MS
 DEEP_MAGAZINE_BALL = 1.3                                        # DEEP_MAGAZINE_BALL: its cannonballs more
 GRAPESHOT_SHARE, GRAPESHOT_NEAR = 0.55, 3                       # GRAPESHOT_SHARE (4 yards: 3 of the 4 others)
-SCATTER_SHARE, SCATTER_IN_CONE = 0.4, 2                         # SCATTER_SHARE (the cone: 2 of the 4 others)
-POWDER_KEG_BALLS = 3.0                                          # POWDER_KEG_BALLS (8 yards: all 5)
+SCATTER_SHARE, SCATTER_IN_CONE = 0.5, 2                         # SCATTER_SHARE (the cone: 2 of the 4 others)
+POWDER_KEG_BALLS = 2.2                                          # POWDER_KEG_BALLS (8 yards: all 5)
 EYES_STEP, EYES_MOST = 0.1, 1.0                                 # EYES_STEP, EYES_MOST
 COUP_PCT, COUP = 0.35, 1.5                                      # DUELIST_COUP_PCT, DUELIST_COUP
-HAIR_TRIGGER_POINTS, HAIR_TRIGGER_MORE, HAIR_TRIGGER_SECONDS = 5, 3, 20.0
+HAIR_TRIGGER_POINTS, HAIR_TRIGGER_MORE, HAIR_TRIGGER_SECONDS = 5, 1, 20.0
 PISTOL_COST = 40                                                # patch_runes.py PISTOL_SHOT
 
 SS, EVIS, SND, ARCANE, FIRE_BLAST = (D.rank_at(1752), D.rank_at(2098), D.rank_at(5171), D.rank_at(3044),

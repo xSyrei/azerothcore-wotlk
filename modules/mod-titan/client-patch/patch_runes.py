@@ -1574,7 +1574,7 @@ BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
                    'Fire every Round in the Chamber: a cannonball every 0.2 sec, each dealing 40% of your attack power '
                    '(${$AP*40/100}) as Fire damage to a random enemy within 10 yards of you, or to your target. Your '
                    'finishing moves load a Round for each combo point they spend, up to 15.',
-                   30000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
+                   10000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
 BROADSIDE['set'] = {**BROADSIDE['set'], 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
                     'CasterAuraSpell': 97050}
 BROADSIDE['tooltip'] = BROADSIDE['description']

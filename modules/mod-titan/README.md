@@ -1499,7 +1499,7 @@ utility or a tradeoff) take one pick each, from three.
   - **Duelist** (42; Melee; Arcane Shot and Rapid Fire; reworked 2026-12-24, three choices a slot): it feeds on any
     rune's combo points and finishers. The rune teaches Pistol Shot (91382, Arcane Shot's place: 40 Energy, no
     cooldown, 20 yards; 110% AP as Physical, 91383, and a combo point) and Broadside (91371, Rapid Fire's place: no
-    Energy, 30 sec, needs a Round: its `CasterAuraSpell`). Every combo point the Hero gains, whatever gave it
+    Energy, 10 sec, needs a Round: its `CasterAuraSpell`). Every combo point the Hero gains, whatever gave it
     (`DuelistTick` watches the count every update; none past 5), has a 15% chance to fire Pistol Shot on its own
     (`FirePistol`, automatic: free, the same shot, not as Arcane Shot for Trueshot); that shot's point fires none.
     Every finisher, any class's or rune's (`ComboPoints::Spent` calls `LegendaryRunes::FinisherSpent`, as
@@ -1510,12 +1510,12 @@ utility or a tradeoff) take one pick each, from three.
     those who have it, Sinister Strike's buttons with it (`TeachDuelist`); Opening Shot and the old options' spells
     (91381, 91399, 91835, 91836, 91839, 91841-91844) are retired.
     Its slots: Volley (AoE): Grapeshot (each cannonball 55% to every other enemy within 4 yards, 91838), Scattershot
-    (Pistol Shot's cone, 40% to the others), Powder Keg (the volley's last cannonball bursts for 3 cannonballs within
+    (Pistol Shot's cone, 50% to the others), Powder Keg (the volley's last cannonball bursts for 2.2 cannonballs within
     8 yards, 91837, its look 91373). Aim (single target): Heavy Caliber (Pistol Shot 25% more), Between the Eyes (a
     cannonball on the enemy the one before it struck 10% more a cannonball in a row, 100% at most), Coup de Grâce
     (Pistol Shot and cannonballs below 35% health 50% more). Chamber (how it plays): Quick Draw (the shot's chance
-    25%, the chamber 8), Deep Magazine (the chamber 25, cannonballs 30% more, Broadside 45 sec), Hair Trigger (a
-    5-point finisher loads 3 more, the Rounds gone 20 sec after the last loaded). Markers: the Extended Options'
+    25%, the chamber 8), Deep Magazine (the chamber 25, cannonballs 30% more, Broadside 25 sec), Hair Trigger (a
+    5-point finisher loads 1 more, the Rounds gone 20 sec after the last loaded). Markers: the Extended Options'
     (91820 on; Grapeshot, Powder Keg, Deep Magazine and Hair Trigger in Gunslinger's, Flame Pistol's, Loaded
     Powder's and Cut and Run's places), laid out three a slot (`Laid`). Simulated in `tools/sim/runes/duelist.py`.
   - **Stormreaver** (43; Melee; Stormstrike, Lava Lash, Lightning Shield; redesigned): Stormbringer (a melee swing's 20%
