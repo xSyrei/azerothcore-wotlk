@@ -2188,53 +2188,40 @@ BUILT.update({
                 'most). Your next **Holy Light**, **Flash of Light**, **Flash Heal** or **Greater Heal** releases '
                 'them all: each Echoed ally healed for **45%** of it. Each release gives a **Benediction**; at **5**, '
                 'the next heal sets off a **Crimson Burst** on up to 5 allies.',
-        'slots': ['Echo', 'Bloom', 'Benediction'],
-        'asks': ['How you place Echoes', 'What your released Echoes do', 'What your 5th Benediction does'],
+        'slots': ['Burst', 'Echo', 'Rhythm'],
+        'asks': [
+            'What the Crimson Burst does for the group',
+            'What a released Echo does for its ally',
+            'How fast you Echo and release',
+        ],
         'texts': [
-            'Binding Heal or Divine Favor becomes Verdant Embrace (12 sec cooldown): leap to an ally, heal them for '
-            '350% of your spell power, and place an Echo on them.',
-            'Released Echoes heal for 60% of the releasing heal instead of 45%.',
-            'Renew (or Reversion) also plants a Bloom on its ally for as long as it lasts. Your next Holy Light, '
-            'Flash of Light, Flash Heal or Greater Heal on that ally opens it: the most injured other ally within 10 '
-            'yards is healed for 100% of your spell power.',
-            "Holy Shock also places an Echo on your Beacon of Light's ally.",
-            'Each ally your Prayer of Mending lands on gets an Echo.',
-            'Renew becomes Reversion: it heals an ally for 25% of your spell power every 2 sec for 12 sec, twice as '
-            'often while they are below half health. It places an Echo, as Renew does.',
-            'When you release your Echoes, one of them heals but stays in place to be released again, once every 8 '
-            'sec.',
-            "An Echo on your Beacon of Light's ally heals for 90% of the releasing heal instead of 45%.",
-            'Each released Echo also heals its ally for another 20% of its heal over 4 sec.',
-            'Circle of Healing places an Echo on up to 2 of the allies it heals.',
-            'Prayer of Healing becomes Dream Breath: a 2 sec cast that heals up to 5 other allies in a 15 yard cone '
-            'in front of you for 80% of your spell power, plus 30% of that over 6 sec. With 5 Benediction it uses '
-            'them up, heals 4.5 times as much, and places an Echo on everyone it heals.',
-            'Greater Heal or Holy Light becomes Spiritbloom: a 2.5 sec cast that heals an ally for 200% of your spell '
-            'power and the 3 most injured allies within 15 yards for half that. It counts as the heal it replaces. '
-            'With 5 Benediction, the 3 others get the full heal and the Crimson Burst still goes off.',
+            'The Crimson Burst heals up to 8 allies instead of 5, and places an Echo on up to 2 of the allies it '
+            'heals.',
+            'The Crimson Burst heals 90% more and removes one harmful magic effect or disease from each ally it '
+            'heals.',
             'Reaching 5 Benediction sends a bubble drifting 20 yards ahead of you over 6 sec: each ally it touches '
             'gets an absorb of 20% of your spell power, and the first one gets an Echo.',
+            'When you release your Echoes, one of them heals but stays in place to be released again, once every 6 '
+            'sec.',
+            'A released Echo on an ally below 35% health heals for 175% of the releasing heal instead of 45%.',
+            'Releasing an Echo on an ally with your Renew renews it.',
+            'Holy Shock on an ally heals them for another 400% of your spell power and also places an Echo on the '
+            'most injured ally within 10 yards of them, once every 8 sec.',
+            'The first Echo you release each time drifts on: it places new Echoes on the 2 most injured allies within '
+            '10 yards of it who have none, once every 7 sec.',
             'Reaching 5 Benediction makes your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal within '
             '10 sec instant.',
-            'The Crimson Burst heals 25% more and removes one harmful magic effect or disease from each ally it '
-            'heals.',
         ],
         'abilities': [
-            'Replaces',
-            '60%',
-            'Bloom',
-            'Holy Shock',
-            'Prayer of Mending',
-            'Replaces',
-            'Kept',
-            'Beacon',
-            'Heal over time',
-            'Circle of Healing',
-            'Replaces',
-            'Replaces',
-            'Bubble',
-            'Instant',
+            '8 allies',
             'Cleanse',
+            'Bubble',
+            'Kept',
+            '175%',
+            'Renew',
+            '400%',
+            '2 Echoes',
+            'Instant',
         ],
         'icons': [],
     },

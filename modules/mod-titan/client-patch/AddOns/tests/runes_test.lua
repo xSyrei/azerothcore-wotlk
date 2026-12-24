@@ -275,7 +275,7 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [49] = { "Devouring Maw", "Lingering Rift", "Lingering Torment" },
     [50] = { "Glacial Edge", "Sharpened Wind", "Shattering Sentence" },
     [51] = { "Steady Hand", "Perfect Shot", "Deadeye" },
-    [52] = { "Echoing Shock", "Reversion", "Crimson Tide" },
+    [52] = { "Crimson Tide", "Echo Chamber", "Echoing Shock" },
     [53] = { "Overgrowth", "Deep Roots", "Fourfold Grove" },
     [54] = { "Crushing Reprisal", "Retaliation", "Fortified Bulwark" },
     [26] = { "Rippling Mist", "Vivacious Flow", "Surging Thread" },
@@ -377,7 +377,7 @@ debug.browser.scripts.OnMouseWheel(debug.browser, -100)
 check(browse.offset == 67, "it stops at the end")
 local search = debug.search
 for query, expected in pairs({ ["warlock glaive"] = "21", ["soothing heal"] = "25,26", ["rogue"] = "32,42,92,67,68",
-    ["kill command"] = "33,90", ["prayer of mending"] = "38,52", ["icicle"] = "35" }) do
+    ["kill command"] = "33,90", ["prayer of mending"] = "38", ["icicle"] = "35" }) do
     search.text = query
     search.scripts.OnTextChanged(search)
     check(listed() == expected, "the search finds '" .. query .. "'")

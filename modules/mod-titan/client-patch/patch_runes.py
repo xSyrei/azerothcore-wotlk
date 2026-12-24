@@ -1998,6 +1998,8 @@ AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
                                        'Ability_Rune_IronReckoning')
 EXTENDED_MODIFIERS = [
+    # Three a slot (runes.cpp's Layout): Resonant Echo, Scarlet Bloom, Shielded Echo, Reversion, Lingering Light and
+    # Spiritbloom are retired.
     (93401, SCARLET_ICON, [('Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'),
                            ('Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'),
                            ('Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
@@ -3288,10 +3290,10 @@ for _i, _length in enumerate(FIREPIT_LINES):
         EFFECTS[f'FirepitLineTimer{_ms}_{_length}'] = line_effect(
             f'FP_LineTimer{_ms}_{_length}', 8380 + _w * 33 + _i,
             line_layers(_length, 'timer', blend=2, tint=_timer, grow=(_ms, True)))
-# Scarlet Benediction's abilities in their bases' places (Verdant Embrace: Binding Heal or Divine Favor; Reversion:
-# Renew; Dream Breath: Prayer of Healing; Spiritbloom: Greater Heal or Holy Light), each its base's copy and cost, its
-# effect a dummy the script does (runes.cpp). Spiritbloom's heal twice over: as the Priest's Greater Heal and as the
-# Paladin's Holy Light (their family: the Hero's talents raise it), no spell power of its own (spell_bonus_data).
+# Scarlet Benediction's abilities once in their bases' places (Verdant Embrace: Binding Heal or Divine Favor;
+# Reversion: Renew; Dream Breath: Prayer of Healing; Spiritbloom: Greater Heal or Holy Light), each its base's copy and
+# cost: all retired (Reversion and Spiritbloom by the three choices), kept for the server to take them back.
+# Spiritbloom's heals (93397, 93422) are retired with it.
 PRIEST_FAMILY, PALADIN_FAMILY = 6, 10
 BINDING_HEAL_SPELL, RENEW_SPELL, PRAYER_OF_HEALING_SPELL, GREATER_HEAL_SPELL = 32546, 139, 596, 2060
 CAST_2S, CAST_2_5S = 5, 19
@@ -3318,11 +3320,6 @@ for _id, _copy, _name, _icon, _text, _set, _target in (
                                    'RealPointsPerLevel': 0.0, 'TargetA': _target, 'TargetB': 0}},
                    'clear': [2, 3]})
     SPELL_CLASSES[_id] = 'PRIEST'
-for _id, _family, _flags in ((93397, PRIEST_FAMILY, 0x1000), (93422, PALADIN_FAMILY, 0x80000000)):
-    _bloom = heal(_id, 'Spiritbloom', 'Ability_Evoker_Spiritbloom', '')
-    _bloom['set'] = {**_bloom['set'], 'SpellFamilyName': _family, 'SpellFamilyFlags0': _flags,
-                     'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'AttributesEx3': 0}
-    SPELLS.append({**_bloom, 'visual': 'SpiritbloomHeal'})
 ICONS += ['Ability_Evoker_VerdantEmbrace', 'Ability_Evoker_Reversion', 'Ability_Evoker_DreamBreath',
           'Ability_Evoker_Spiritbloom', 'Ability_Evoker_TemporalAnomaly', 'Spell_Holy_Restoration']
 # Their looks (the Evoker's, above): Verdant Embrace's green life on the hands and blooming on the embraced; Reversion's
@@ -3369,13 +3366,11 @@ SPELLS += [
          'Light, Flash Heal or Greater Heal releases every Echo, healing each Echoed ally for 45% of it. Each release '
          'gives a Benediction; at 5, your next of those heals sets off a Crimson '
          'Burst.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**shown(93416, 'Scarlet Bloom', SCARLET_ICON,
-             'Your next direct heal here opens the Bloom, healing the most injured ally nearby.', DURATION_15S),
-     'set': {**SHOWN, 'DurationIndex': DURATION_15S}},
+    # 93416 (Scarlet Bloom), 93419 (Lingering Light), 93399 (Scarlet Bloom's heal), 96302 (Shielded Echo), 93392 and
+    # 93423 (Reversion's heal over time): retired with their options by the three choices.
     heal(93417, 'Scarlet Echo', SCARLET_ICON, 'The Echo heals again.'),
     {**absorb(93418, 'Temporal Anomaly', 'Ability_Evoker_TemporalAnomaly', DURATION_8S),
      'visual': 'TemporalAnomalyShield'},
-    periodic_heal(93419, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_6S),
     {**shown(93386, 'Scarlet Echo', SCARLET_ICON,
              "Your caster's next Holy Light, Flash of Light, Flash Heal or Greater Heal heals you again.",
              DURATION_15S), 'visual': 'ScarletEchoState'},
@@ -3384,20 +3379,13 @@ SPELLS += [
          DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     heal(93388, 'Crimson Burst', 'Spell_Holy_Restoration', 'The Benediction released.'),
     heal(96301, 'Echoing Shock', SCARLET_ICON, 'The Holy Shock echoes.'),
-    absorb(96302, 'Shielded Echo', SCARLET_ICON, DURATION_8S),
     {**heal(93390, 'Verdant Embrace', 'Ability_Evoker_VerdantEmbrace', ''), 'visual': 'VerdantEmbraceHeal'},
-    {**periodic_heal(93392, 'Reversion', 'Ability_Evoker_Reversion',
-                     'Healing every 2 sec, twice below half health.', DURATION_15S, 'ReversionHot'),
-     'effects': {1: {'Effect': 6, 'Aura': AURA_PERIODIC_HEAL, 'Amplitude': 2000, 'BasePoints': 0, 'DieSides': 1,
-                     'RealPointsPerLevel': 0.0, 'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}}},
     {**heal(93394, 'Dream Breath', 'Ability_Evoker_DreamBreath', ''), 'visual': 'DreamBreathHeal'},
     periodic_heal(93395, 'Dream Breath', 'Ability_Evoker_DreamBreath', 'Healing every second.', DURATION_6S,
                   'DreamBreathHot'),
-    heal(93399, 'Scarlet Bloom', SCARLET_ICON, 'The Bloom opens.'),
     {**look(93420, 'Temporal Anomaly', 'Ability_Evoker_TemporalAnomaly', 0), 'visual': 'TemporalAnomalyForm',
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE, 'RangeIndex': RANGE_VISION},
      'effects': {1: aura(AURA_DUMMY, 1, 0)}},
-    heal(93423, 'Reversion', 'Ability_Evoker_Reversion', ''),
     # Stasis: Holy Light, Flash of Light, Flash Heal and Greater Heal instant, 2 casts (the server keeps the two in
     # step).
     {**family_mod(93398, 'Stasis', 'Ability_Evoker_TemporalAnomaly',
@@ -3412,7 +3400,7 @@ SPELLS += [
 # for them raise them (Spiritual Healing, Improved Renew, Divine Providence...), with the Hero's healing bonuses as
 # the core applies them (the script's amounts are raw spell power).
 for _spell in SPELLS:
-    _flags = {93390: (0, 0x4, 0), 93392: (0x40, 0, 0x400), 93394: (0x200, 0, 0), 93395: (0x200, 0, 0)}.get(_spell['id'])
+    _flags = {93390: (0, 0x4, 0), 93394: (0x200, 0, 0), 93395: (0x200, 0, 0)}.get(_spell['id'])
     if _flags:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY, 'SpellFamilyFlags0': _flags[0],
                          'SpellFamilyFlags1': _flags[1], 'SpellFamilyFlags2': _flags[2], 'AttributesEx3': 0}
@@ -3811,7 +3799,7 @@ BORROWED_VISUALS.update({
 for _visual, _ids in ((3057, (93317, 93320, 93321, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
                       (12328, (93346, 93351)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
-                      (3077, (93417, 93445, 93472)), (11956, (93418, 93466, 93471)), (280, (93416, 93419)),
+                      (3077, (93417, 93445, 93472)), (11956, (93418, 93466, 93471)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):
     BORROWED_VISUALS[_visual] = tuple(BORROWED_VISUALS.get(_visual, ())) + _ids
 for _spell in SPELLS:

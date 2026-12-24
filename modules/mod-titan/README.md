@@ -1284,22 +1284,22 @@ utility or a tradeoff) take one pick each, from three.
     _IronReckoning, and large/). Scarlet Benediction's redesign (The Firepit Ignites; the Preservation Evoker's Echo):
     the Echo 93386 (`AddEcho`, `TakeEcho`; the Hero's 4 in their state, oldest first), Benediction 93387
     (`GainBenediction`, `SpendBenediction`) and the Crimson Burst 93388 (`ScarletDirectHeal`, from `ScarletHit` in the
-    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches Reversion
-    93391 and Spiritbloom 93396 with their options (`TeachScarlet`, `spell_titan_rune_scarlet_ability`; Verdant
-    Embrace 93389 and Dream Breath 93393 are taken back since the own-kit rework); Spiritbloom's heal is 93397 (as
-    Greater Heal) or 93422 (as Holy Light), counted as its base (`MendAs`). Temporal Anomaly's bubble is 910157
+    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches nothing
+    since the three choices: `TeachScarlet` takes back Verdant Embrace 93389 and Dream Breath 93393 (the own-kit
+    rework), Reversion 93391 and Spiritbloom 93396 (their scripts and heals, 93392, 93423, 93397, 93422, are
+    retired). Temporal Anomaly's bubble is 910157
     (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and 93421 (one family each, kept in step by `SpendStasis`). Its
     looks are the Evoker's (spells/EVO_*, icons/spells/Ability_Evoker_*), recolored the rune's reds (patch_runes
     `SCARLET_CRIMSON`, `SCARLET_RED`, `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its shares are a third of
     what the game shows (`RUNE_THIRD`: rune healing x3). A direct heal's amount is the one cast (`_castHeal`, taken in
     the extended hit's OnHit): by AfterHit the core keeps only what it healed, nothing on a full ally, which spent no
-    Echo and built no Benediction. Scarlet Bloom is in the Echo slot and Echo Chamber in the Bloom slot, so Scarlet
-    Bloom goes with Reversion (the picks that were either cleared once by `titan_runes_zz_extended_reset9.sql`). Holy
-    Shock on an enemy places an Echo on the most injured ally within 15 yards. Its options play on its own Echo and
-    Benediction: Echoing Shock (Holy Shock on an ally heals 100% more and echoes one near, once every 12 sec; 96301),
-    Shielded Echo (a Power Word: Shield Echo released leaves a 30% absorb, 96302), Renewing Echo (a released Echo renews
-    Renew or Reversion), Vow of the Wounded (90% below 35%), Drifting Petals (the first release drifts to a new ally),
-    Crimson Tide (the Burst reaches 8 and echoes each); Verdant Embrace and Dream Breath are no longer its options. The
+    Echo and built no Benediction. Holy Shock on an enemy places an Echo on the most injured ally within 15 yards.
+    Its options, three a slot (2026-12-24): group healing, Crimson Tide (the Burst reaches 8 and Echoes 2 of them),
+    Crimson Absolution (the Burst 90% more and a cleanse), Temporal Anomaly; single target, Echo Chamber (one Echo
+    stays, once every 6 sec), Vow of the Wounded (175% below 35%), Renewing Echo (a released Echo renews Renew); how it
+    plays, Echoing Shock (Holy Shock on an ally 400% of spell power more and echoes one near, once every 8 sec; 96301),
+    Drifting Petals (the first release drifts on to 2 new allies, once every 7 sec), Stasis. Resonant Echo, Scarlet
+    Bloom, Shielded Echo (96302), Reversion, Lingering Light (93419) and Spiritbloom are retired. The
     Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, half again as much as the
     Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks taken
     in the extended hit's BeforeHit; it no longer seeks the injured: it grows where it is cast); Swiftmend

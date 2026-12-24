@@ -2439,9 +2439,8 @@ EmberforgeRunesCatalog = {
       roles = { "HEALER" },
       icon = "Ability_Rune_ScarletBenediction",
       keywords = "priest paladin holy healer evoker preservation echo renew power word shield holy shock flash " ..
-          "heal greater heal holy light flash of light reversion spiritbloom temporal anomaly stasis crimson " ..
-          "tide scarlet",
-      slots = { "Echo", "Bloom", "Benediction" },
+          "heal greater heal holy light flash of light temporal anomaly stasis crimson tide scarlet",
+      slots = { "Burst", "Echo", "Rhythm" },
       builtFrom = "Holy Shock, Power Word: Shield or Renew (an Echo)",
       spentWith = "Holy Light, Flash of Light, Flash Heal or Greater Heal",
       resource = "Up to 4 Echoes; Benediction, up to 5",
@@ -2455,58 +2454,41 @@ EmberforgeRunesCatalog = {
       loop = "Echo up to 4 allies with your instants, then one big heal releases them; at 5 Benediction, a Crimson " ..
           "Burst.",
       mods = {
-        { name = "Echoing Shock",
-          text = "Holy Shock on an ally heals them for another 100% of your spell power and also places an Echo on " ..
-              "the most injured ally within 10 yards of them, once every 12 sec." },
-        { name = "Resonant Echo",
-          text = "Released Echoes heal for 60% of the releasing heal instead of 45%." },
-        { name = "Scarlet Bloom",
-          text = "Renew (or Reversion) also plants a Bloom on its ally for as long as it lasts. Your next Holy " ..
-              "Light, Flash of Light, Flash Heal or Greater Heal on that ally opens it: the most injured other ally " ..
-              "within 10 yards is healed for 100% of your spell power." },
-        { name = "Shielded Echo",
-          text = "When an Echo placed by Power Word: Shield is released, its ally also gets an absorb of 30% of " ..
-              "the releasing heal for 8 sec." },
-        { name = "Renewing Echo",
-          text = "Releasing an Echo on an ally with your Renew (or Reversion) renews it." },
-        { name = "Reversion",
-          text = "Renew becomes Reversion: it heals an ally for 25% of your spell power every 2 sec for 12 sec, " ..
-              "twice as often while they are below half health. It places an Echo, as Renew does." },
-        { name = "Echo Chamber",
-          text = "When you release your Echoes, one of them heals but stays in place to be released again, once " ..
-              "every 8 sec." },
-        { name = "Vow of the Wounded",
-          text = "A released Echo on an ally below 35% health heals for 90% of the releasing heal instead of 45%." },
-        { name = "Lingering Light",
-          text = "Each released Echo also heals its ally for another 20% of its heal over 4 sec." },
-        { name = "Drifting Petals",
-          text = "The first Echo you release each time drifts on: it places a new Echo on the most injured ally " ..
-              "within 10 yards of it who has none, once every 10 sec." },
         { name = "Crimson Tide",
-          text = "The Crimson Burst heals up to 8 allies instead of 5, and places an Echo on each ally it heals." },
-        { name = "Spiritbloom",
-          text = "Greater Heal or Holy Light becomes Spiritbloom: a 2.5 sec cast that heals an ally for 200% of " ..
-              "your spell power and the 3 most injured allies within 15 yards for half that. It counts as the heal " ..
-              "it replaces. With 5 Benediction, the 3 others get the full heal and the Crimson Burst still goes " ..
-              "off." },
+          text = "The Crimson Burst heals up to 8 allies instead of 5, and places an Echo on up to 2 of the allies " ..
+              "it heals." },
+        { name = "Crimson Absolution",
+          text = "The Crimson Burst heals 90% more and removes one harmful magic effect or disease from each ally " ..
+              "it heals." },
         { name = "Temporal Anomaly",
           text = "Reaching 5 Benediction sends a bubble drifting 20 yards ahead of you over 6 sec: each ally it " ..
               "touches gets an absorb of 20% of your spell power, and the first one gets an Echo." },
+        { name = "Echo Chamber",
+          text = "When you release your Echoes, one of them heals but stays in place to be released again, once " ..
+              "every 6 sec." },
+        { name = "Vow of the Wounded",
+          text = "A released Echo on an ally below 35% health heals for 175% of the releasing heal instead of 45%." },
+        { name = "Renewing Echo",
+          text = "Releasing an Echo on an ally with your Renew renews it." },
+        { name = "Echoing Shock",
+          text = "Holy Shock on an ally heals them for another 400% of your spell power and also places an Echo on " ..
+              "the most injured ally within 10 yards of them, once every 8 sec." },
+        { name = "Drifting Petals",
+          text = "The first Echo you release each time drifts on: it places new Echoes on the 2 most injured allies " ..
+              "within 10 yards of it who have none, once every 7 sec." },
         { name = "Stasis",
           text = "Reaching 5 Benediction makes your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal " ..
               "within 10 sec instant." },
-        { name = "Crimson Absolution",
-          text = "The Crimson Burst heals 25% more and removes one harmful magic effect or disease from each ally " ..
-              "it heals." },
       },
       builds = {
-        { name = "Holy Paladin", mods = { "Echoing Shock", "Vow of the Wounded", "Spiritbloom" },
-          text = "Holy Shock Echoes two allies at once, and the big heal saves the lowest at 90%." },
-        { name = "Holy Priest", mods = { "Shielded Echo", "Reversion", "Crimson Tide" },
-          text = "Shields leave absorbs behind as they release, and a Crimson Burst at 5 Benediction Echoes " ..
-              "everyone it heals." },
-        { name = "Preservation", mods = { "Scarlet Bloom", "Reversion", "Temporal Anomaly" },
-          text = "Reversion plants Blooms that heal a second ally, and a bubble shields the group at 5 Benediction." },
+        { name = "Holy Paladin", mods = { "Crimson Absolution", "Vow of the Wounded", "Echoing Shock" },
+          text = "Holy Shock Echoes two allies at once, the big heal saves the lowest at 175%, and the Burst " ..
+              "cleanses." },
+        { name = "Holy Priest", mods = { "Crimson Tide", "Renewing Echo", "Stasis" },
+          text = "Renews kept running by every release, and a Crimson Burst at 5 Benediction that Echoes again and " ..
+              "turns two big heals instant." },
+        { name = "Preservation", mods = { "Temporal Anomaly", "Echo Chamber", "Drifting Petals" },
+          text = "Echoes that stay and drift on, and a bubble that shields the group at 5 Benediction." },
       },
     },
     { id = 53,
