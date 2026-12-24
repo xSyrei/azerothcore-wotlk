@@ -1,6 +1,6 @@
 """Rune of the Coiled Serpent (89), hunter (single target): src/runes.cpp's Coiled Serpent section (AddVenom,
-TickVenom, CoiledDotTick, CoiledMore, CoiledLaySting, CoiledBite, CoiledChimera, CoiledShot, CoiledWatch), the
-scripts spell_titan_rune_coiled_aura / _venom; its constants. The baseline (picks None) is the kit alone.
+TickVenom, CoiledDotTick, CoiledMore, CoiledLaySting, CoiledBite, CoiledChimera, CoiledShot, CoiledWatch); its
+constants. The baseline (picks None) is the kit alone.
 
 The Hero (level 60) with a ranged weapon: Trueshot's profile (a 2.8 sec bow). The kit: Rapid Fire at the pull,
 Serpent Sting kept up, Black Arrow, Aimed Shot, Chimera Shot, Arcane Shot, Multi-Shot (a pack), Silencing Shot on
@@ -14,20 +14,20 @@ bite). Chimera Shot bites for 45% of ranged attack power plus 15% a Venom (Natur
 20% health it bites 25% harder and spends none. Steady Shot on 10 Venom takes 1 sec off Chimera Shot.
 
 Approximations: hits are expected values. Execute: an enemy's health falls evenly over the fight, so it is below 20%
-for its last 20%. The Venom is the target's alone (in a pack the others are not stung: Venom Splash finds none);
-Shed Skin (an enemy dying) is not modelled, the enemies here never die; Lingering Toxin neither (the sting never
-drops). Paralytic Fang lowers the enemy's damage (a damage rune: nothing counted). Black Venom: a tick at 10 counts
-twice.
+for its last 20%. The Venom is the target's alone (in a pack the others are not stung). Black Venom: a tick at 10
+counts three times. Deep Coil: the "10 Venom" thresholds (Steady Shot's cut, Coiled Strike, Festering Bite, Serpent's
+Patience, Black Venom) stay at 10 (Decision 12).
 """
 
 import data as D
 from runes.trueshot import HUNTER
 
 RUNE, NAME, ROLE, PROFILE = 89, 'Coiled Serpent', 'damage', 'dixecups'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Lingering Toxin', 'Venom Splash'],
-    ['Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Rearming Fang', 'Festering Bite'],
-    ["Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Venom Surge', 'Black Venom'],
+    ['Gaping Fang', "Serpent's Patience", 'Festering Bite'],
+    ['Coiled Strike', 'Black Venom', 'Potent Venom'],
+    ['Rearming Fang', 'Deep Coil', 'Lingering Venom'],
 ]
 
 AIMED, ARCANE, STEADY, MULTI, SERPENT = (D.rank_at(19434), D.rank_at(3044), D.rank_at(56641), D.rank_at(2643),
@@ -43,15 +43,14 @@ STING_TICK = 3.0
 # The rune (src/runes.cpp, the Coiled Serpent's tuning).
 VENOM_MOST, CHIMERA_KEPT, FULL_AT, STEADY_CHIMERA_CUT = 10, 2, 10, 1.0
 VENOM_MORE, BITE_RAP, BITE_PER_VENOM, LOW_MORE, BITTEN_TICK, BITE_WINDOW = 0.02, 0.45, 0.15, 1.25, 1.5, 6.0
-# Slot 1 (Venom).
-DEEP_COIL_MOST, LINGERING_KEPT, TWIN_FANGS_VENOM = 12, 7, 2
-# Slot 2 (Fang).
-GAPING_PER_VENOM, SPIT_SHARE, SPIT_TARGETS = 0.19, 0.24, 2
-REARMING_AT, REARMING_CUT, REARMING_VENOM, REARMING_SECONDS = 7, 4.0, 3, 6.0
-FESTERING_AT, FESTERING_SHARE = 10, 0.4
-# Slot 3 (Coil).
-PATIENCE_AT, PATIENCE_MORE, PATIENCE_WINDOW, PATIENCE_SECONDS = 10, 1.25, 10.0, 20.0
-STRIKE_AT, STRIKE_SHARE, STRIKE_SECONDS, SURGE_GAIN, BLACK_AT, BLACK_TIMES = 10, 0.3, 6.0, 2, 10, 2.0
+# Slot 1 (burst).
+GAPING_PER_VENOM, FESTERING_AT, FESTERING_SHARE = 0.20, 10, 0.3
+PATIENCE_AT, PATIENCE_MORE, PATIENCE_WINDOW, PATIENCE_SECONDS = 10, 1.6, 10.0, 15.0
+# Slot 2 (sustained).
+STRIKE_AT, STRIKE_SHARE, STRIKE_SECONDS, BLACK_AT, BLACK_TIMES, POTENT_MORE = 10, 0.2, 6.0, 10, 3.0, 0.03
+# Slot 3 (how it plays).
+REARMING_AT, REARMING_CUT, REARMING_VENOM, REARMING_SECONDS = 7, 3.0, 2, 6.0
+DEEP_COIL_MOST, LINGERING_KEPT = 15, 7
 
 
 def simulate(sim, picks):
@@ -59,12 +58,14 @@ def simulate(sim, picks):
     p = sim.p
     rap = p.ranged_attack_power
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][j] for i, j in enumerate(picks)} if rune else set()
+    pick = (lambda slot, name: name in chosen)          # by name: the slot is the layout's
     st = sim.state
     st.update(sting_until=-1.0, rapid_until=-1.0, sting_gen=0, venom=0.0, ticking=False, bitten=-1e9,
               patience_at=-1e9, patience_until=-1.0, rearm_until=-1.0, strike_at=-1e9)
     weapon = (p.ranged[0] + p.ranged[1]) / 2.0
-    most = DEEP_COIL_MOST if pick(0, 'Deep Coil') else VENOM_MOST
+    most = DEEP_COIL_MOST if pick(2, 'Deep Coil') else VENOM_MOST
+    per_venom = POTENT_MORE if pick(1, 'Potent Venom') else VENOM_MORE
 
     def auto_shot(sim):
         sim.hit('Auto Shot', weapon, 'physical', 'ranged')
@@ -82,7 +83,7 @@ def simulate(sim, picks):
         if rune and stung(sim):
             before = held(sim)
             st['venom'] = min(float(most), st['venom'] + amount)
-            if (pick(2, "Serpent's Patience") and before < PATIENCE_AT <= held(sim)
+            if (pick(0, "Serpent's Patience") and before < PATIENCE_AT <= held(sim)
                     and sim.t - st['patience_at'] >= PATIENCE_SECONDS):
                 st['patience_at'], st['patience_until'] = sim.t, sim.t + PATIENCE_WINDOW
                 sim.cooldowns['Chimera Shot'] = sim.t
@@ -91,23 +92,18 @@ def simulate(sim, picks):
         st['venom'] = float(min(most, n)) + (st['venom'] - int(st['venom']) if n else 0.0)
 
     def more(sim):
-        return 1.0 + VENOM_MORE * held(sim)
+        return 1.0 + per_venom * held(sim)
 
     def tick_venom(sim):
         return BITTEN_TICK if sim.t - st['bitten'] < BITE_WINDOW else 1.0
 
     sting_tick = D.effect(SERPENT, 0) + SERPENT_TICK_RAP * rap
-    crit = p.melee_crit
 
     def sting_hit(sim):
-        times = BLACK_TIMES if pick(2, 'Black Venom') and held(sim) >= BLACK_AT else 1.0
-        amount = sting_tick * more(sim) * times
-        if pick(0, 'Twin Fangs'):
-            amount *= 1.0 + crit * 0.5                      # periodic crits: 150%
-        sim.hit('Serpent Sting', amount, 'nature', 'dot')
+        times = BLACK_TIMES if pick(1, 'Black Venom') and held(sim) >= BLACK_AT else 1.0
+        sim.hit('Serpent Sting', sting_tick * more(sim) * times, 'nature', 'dot')
         if rune:
-            add_venom(sim, tick_venom(sim) * times * (1.0 + (TWIN_FANGS_VENOM * crit if pick(0, 'Twin Fangs')
-                                                             else 0.0)))
+            add_venom(sim, tick_venom(sim) * times)
 
     # Without the rune: each cast restarts the sting's 5 ticks. With it: renewed by every Steady Shot, the tick timer
     # kept (TRIGGERED_NO_PERIODIC_RESET), ticking every 3 sec while it stays up.
@@ -128,36 +124,30 @@ def simulate(sim, picks):
             s.at(STING_TICK, tick)
         sim.at(STING_TICK, tick)
 
-    def gain(sim):
-        return SURGE_GAIN if pick(2, 'Venom Surge') and sim.t - st['bitten'] < BITE_WINDOW else 1.0
-
     def bite(sim, share, venom):
         if not rune:
             return
-        per = GAPING_PER_VENOM if pick(1, 'Gaping Fang') else BITE_PER_VENOM
+        per = GAPING_PER_VENOM if pick(0, 'Gaping Fang') else BITE_PER_VENOM
         amount = rap * (BITE_RAP + per * venom) * share
         dealt = amount * more(sim)
         sim.hit('Venom Bite', dealt, 'nature', 'spell', rune=True)
         st['bitten'] = sim.t
-        if pick(1, 'Spitting Cobra'):
-            sim.hit('Spitting Cobra', amount * SPIT_SHARE, 'nature', 'spell', rune=True,
-                    targets=min(SPIT_TARGETS, sim.target.count - 1))
-        if pick(1, 'Rearming Fang') and venom >= REARMING_AT:
+        if pick(2, 'Rearming Fang') and venom >= REARMING_AT:
             sim.reduce_cooldown('Chimera Shot', REARMING_CUT)
             st['rearm_until'] = sim.t + REARMING_SECONDS
-        if pick(1, 'Festering Bite') and venom >= FESTERING_AT:
+        if pick(0, 'Festering Bite') and venom >= FESTERING_AT:
             for i in range(1, 7):
                 sim.at(float(i), lambda s, d=dealt: s.hit('Festering Bite', d * FESTERING_SHARE / 6.0, 'nature',
                                                           'dot', rune=True))
 
     def arcane(sim):
         sim.hit('Arcane Shot', D.effect(ARCANE, 0) + D.coefficient(ARCANE, 'ap') * rap, 'arcane', 'ranged')
-        add_venom(sim, gain(sim))
+        add_venom(sim, 1.0)
 
     def steady(sim):
         sim.hit('Steady Shot', weapon + D.effect(STEADY, 0) + D.coefficient(STEADY, 'ap') * rap, 'physical', 'ranged')
         if rune:
-            amount = gain(sim)
+            amount = 1.0
             if st['rearm_until'] > 0:
                 if st['rearm_until'] > sim.t:
                     amount = max(amount, REARMING_VENOM)
@@ -165,7 +155,7 @@ def simulate(sim, picks):
             venom = held(sim)
             if venom >= FULL_AT:
                 sim.reduce_cooldown('Chimera Shot', STEADY_CHIMERA_CUT)
-                if pick(2, 'Coiled Strike') and sim.t - st['strike_at'] >= STRIKE_SECONDS:
+                if pick(1, 'Coiled Strike') and sim.t - st['strike_at'] >= STRIKE_SECONDS:
                     st['strike_at'] = sim.t
                     bite(sim, STRIKE_SHARE, venom)
             add_venom(sim, amount)
@@ -192,7 +182,7 @@ def simulate(sim, picks):
             st['patience_until'] = -1.0
             bite(sim, share, venom)
             if not low:
-                set_venom(min(venom, LINGERING_KEPT if pick(0, 'Lingering Venom') else CHIMERA_KEPT))
+                set_venom(min(venom, LINGERING_KEPT if pick(2, 'Lingering Venom') else CHIMERA_KEPT))
 
     def silencing(sim):
         sim.hit('Silencing Shot', weapon * D.effect(SILENCING, 0) / 100.0, 'physical', 'ranged')

@@ -976,12 +976,14 @@ utility or a tradeoff) take one pick each, from three.
       with the sting): the Hero's Nature damage 2% stronger there each. Chimera Shot bites (94887: 45% of ranged
       attack power and 15% a Venom as Nature), keeps 2 and renews the sting; below 20% health it bites 25% harder and
       spends none (Kill Shot is no longer the rune's); Steady Shot at 10 Venom takes 1 sec off Chimera Shot, and for
-      6 sec after a bite the sting's ticks build 50% faster. Options (94871-94885): Deep Coil, Lingering Venom, Twin
-      Fangs (crit ticks), Lingering Toxin (the Venom waits 8 sec after the sting), Venom Splash (Arcane Shot adds 1
-      to every stung enemy near); Gaping Fang, Spitting Cobra (94890), Paralytic Fang (94888), Rearming Fang (7 or
-      more: 4 sec off Chimera Shot, the next Steady Shot 3 Venom), Festering Bite (at 10 a burn of 40% over 6 sec,
-      94889); Serpent's Patience (at 10 the next Chimera Shot ready and 25% harder, once every 20 sec), Shed Skin,
-      Coiled Strike, Venom Surge (6 sec after a bite the shots add 2), Black Venom.
+      6 sec after a bite the sting's ticks build 50% faster. Options (94871-94885), three a slot (2026-12-24, its
+      Catalog entry `Laid`): burst Gaping Fang (20% a Venom), Serpent's Patience (at 10 the next Chimera Shot ready
+      and 60% harder, once every 15 sec), Festering Bite (at 10 a burn of 30% over 6 sec, 94889); sustained Coiled
+      Strike (a free bite at 20%), Black Venom (at 10 the sting's ticks three times as fast), Potent Venom (new, on
+      Venom Surge's marker 94884: 3% a Venom instead of 2%); how it plays Rearming Fang (7 or more: 3 sec off Chimera
+      Shot, the next Steady Shot 2 Venom), Deep Coil (15 at most; every "10 Venom" stays at 10), Lingering Venom.
+      Twin Fangs, Lingering Toxin, Venom Splash, Spitting Cobra (94890), Paralytic Fang (94888) and Shed Skin are
+      cut, their markers retired; the rune's aura procs no more and Venom has no script (titan_runes.sql).
     - **Raptor Pack** (90; Melee; Raptor Strike and Mongoose Bite; `raptor_pack.py`): Raptor Strike rakes every
       enemy within 5 yards in front for 50% (94929), each bleeding (Raptor Rend 94927/94928, 15% of attack power
       over 6 sec) and giving Ferocity (94926, 10 at most, 20 sec). Mongoose Bite spends it: a Raptor (913900, the

@@ -2558,15 +2558,15 @@ SPELLS.append({'id': 95463, 'copy': STEADY_SHOT, 'name': 'Trueshot', 'icon': TRU
 SPELL_CLASSES[95463] = 'HUNTER'
 # ---- The Rune of the Coiled Serpent (94870 on; runes.cpp's Coiled Serpent section) --------------------------------
 # Its modifier markers (94871 + slot x 5 + choice), the Venom it builds, the bite Chimera Shot sets loose, Paralytic
-# Fang's weakness, Festering Bite's burn (94889, once Scorpid Venom's stand-in sting) and Spitting Cobra's spit.
-# Twin Fangs' marker lets Serpent Sting's ticks crit (Hunter family, its mask).
+# Fang's weakness and Spitting Cobra's spit (94888, 94890: retired with them), Festering Bite's burn (94889, once
+# Scorpid Venom's stand-in sting). Three a slot (2026-12-24): Twin Fangs (its marker let Serpent Sting's ticks crit;
+# a plain marker now), Lingering Toxin, Venom Splash, Spitting Cobra, Paralytic Fang and Shed Skin retired (their
+# hidden markers kept, never reused); Potent Venom took Venom Surge's marker (94884).
 COILED_ICON = 'Ability_Rune_CoiledSerpent'
 COILED_MODIFIERS = [('Deep Coil', 'Lingering Venom', 'Twin Fangs', 'Lingering Toxin', 'Venom Splash'),
                     ('Gaping Fang', 'Spitting Cobra', 'Paralytic Fang', 'Rearming Fang', 'Festering Bite'),
-                    ("Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Venom Surge', 'Black Venom')]
+                    ("Serpent's Patience", 'Shed Skin', 'Coiled Strike', 'Potent Venom', 'Black Venom')]
 VISUAL_VIPER_STING, VISUAL_CHIMERA_SERPENT = 3181, 11725
-AURA_ABILITY_PERIODIC_CRIT_, PROC_DONE_PERIODIC_ = 286, 0x40000
-SERPENT_STING_FLAG = (0x4000, 0, 0)
 COILED_SPELLS = [buff(94871 + slot * 5 + choice, name, COILED_ICON, '', DURATION_INFINITE,
                       {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
                  for slot, names in enumerate(COILED_MODIFIERS) for choice, name in enumerate(names)]
@@ -2576,8 +2576,7 @@ COILED_SPELLS += [
             'Arcane Shots and Steady Shots on a stung enemy, build Venom on it, up to 10. Each Venom makes your '
             'Nature damage to that enemy 2% stronger. Chimera Shot bites with the Venom for extra Nature damage and '
             'spends all but 2; below 20% health it bites 25% harder and spends none.',
-            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-     'procs': PROC_DONE_PERIODIC_},
+            DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})},
     {**harmful(94886, 'Venom', 'Ability_Hunter_Quickshot',
                "Taking 2% more Nature damage from the Hunter for each Venom.", DURATION_INFINITE,
                aura(AURA_DUMMY, 1, 0), NATURE)},
@@ -2591,11 +2590,8 @@ COILED_SPELLS += [
 for _spell in COILED_SPELLS:
     if _spell['id'] == 94870:                       # the rune's own aura: hidden, as every rune's
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
-    if _spell['id'] == 94873:                       # Twin Fangs: Serpent Sting's ticks crit
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': HUNTER_FAMILY}
-        _spell['effects'] = {1: {**aura(AURA_ABILITY_PERIODIC_CRIT_, 1, 0), 'Mask': SERPENT_STING_FLAG}}
-    if _spell['id'] == 94886:                       # Venom: up to 12 (Deep Coil), Viper Sting's look
-        _spell['set'] = {**_spell['set'], 'StackAmount': 12, 'SpellVisual': VISUAL_VIPER_STING}
+    if _spell['id'] == 94886:                       # Venom: up to 15 (Deep Coil), Viper Sting's look
+        _spell['set'] = {**_spell['set'], 'StackAmount': 15, 'SpellVisual': VISUAL_VIPER_STING}
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += COILED_SPELLS
 SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
