@@ -5210,9 +5210,11 @@ ICONS += [BASTION_ICON]
 # ---- The Rune of the Crane's Teachings (94750 on; runes.cpp's Crane's Teachings section) ---------------------------
 # Its modifier markers (94751 + slot x 5 + choice), the Teachings (a stack each, 20 sec), the extra kicks (Blackout
 # Kick's look; the Hero's own Blackout Kick in a share, not the rune's output: rune_power.py HEROS_OWN), the gusts and
-# their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, Palm of the Crane,
-# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings), the retired
-# Thunder Focus Tea lesson, the Crane Spin's heal (96001), Rising Echo (96002) and Cocooning Rise (96003).
+# their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, the retired Quickened
+# Lesson buff (a hidden dummy now: the option gives Teachings), the retired Thunder Focus Tea lesson, the Crane Spin's
+# heal (96001), Rising Echo (96002) and Cocooning Rise (96003). Three a slot (runes.cpp's Layout): Palm of the Crane,
+# Patient Lessons, Sharp Lesson, Sheltering Gust, Renewing Gust and Deep Rising are retired (94771 and 94772 with
+# them).
 # The heals and the shield are the script's amounts; the tooltips' numbers are as they land (rune power x3).
 CRANES_ICON = 'Ability_Rune_CranesTeachings'
 CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Patient Lessons', 'Sharp Lesson', 'Quickened Lesson'),
@@ -5251,8 +5253,6 @@ CRANE_SPELLS += [
     crane_heal(94768, 'Gust of Mist', CRANES_ICON, 'A gust of healing mist.'),
     {**look(94769, 'Gust of Mist', CRANES_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'CranesGust'},
     crane_heal(94770, 'Rising Mist', 'Ability_Monk_RisingSunKick', 'Your mists rise.', 'EssenceFontBolt'),
-    crane_heal(94771, 'Palm of the Crane', 'Ability_Monk_TigerPalm', 'A lesson that heals.'),
-    absorb(94772, 'Sheltering Gust', CRANES_ICON, DURATION_6S),
     QUICKENED_LESSON,
     buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea', '', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),  # retired: nothing applies it

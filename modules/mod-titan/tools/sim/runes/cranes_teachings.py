@@ -25,13 +25,14 @@ Approximations:
   extensions heal on.
 - The kicks' damage: not modelled (the score is healing).
 - The Crane Spin's allies within 8 yards: the tank and the Hero (melee), when injured.
-- Chances (Sharp Lesson's Tiger Palm crit at the profile's melee crit, Crane Wings' 25%) come due on an accumulator:
-  every 1/chance-th one, deterministic. Patient Lessons: every Tiger Palm is on the same enemy.
+- Chances (Crane Wings' 45%) come due on an accumulator: every 1/chance-th one, deterministic.
 - Cocooning Rise: an ally below 35% health by the deficits; the shield is the Rising Mist's heal as it lands.
-- Sheltering Gust: an ally below 35% health by the deficits (12000 health); 5% of it, rune power taken out by the
-  server (the shield is 5% as it lands).
 - Raw healing, absorbs whole.
-- Diligent Student: Tiger Palm gives 2 Teachings, 6 at most. Quickened Lesson: Rising Sun Kick gives 2.
+- Diligent Student: every other Tiger Palm gives 2 Teachings, 6 at most. Quickened Lesson: Rising Sun Kick gives 1.
+
+Three choices a slot (2026-12-24): group healing (Twin Gusts, Rising Echo, Mist Burst), single target (Risen Gust,
+Cocooning Rise, Crane Wings) and how it plays (Diligent Student, Quickened Lesson, Turning Wheel). Palm of the
+Crane, Patient Lessons, Sharp Lesson, Sheltering Gust, Renewing Gust and Deep Rising are cut.
 """
 
 import os
@@ -40,10 +41,11 @@ import data as D
 from engine import ALLY_HEALTH
 
 RUNE, NAME, ROLE, PROFILE = 86, "Crane's Teachings", 'heal', 'healer'
+# Three choices a slot (2026-12-24): 1 group healing, 2 single-target healing, 3 how the build plays.
 SLOTS = [
-    ['Diligent Student', 'Palm of the Crane', 'Patient Lessons', 'Sharp Lesson', 'Quickened Lesson'],
-    ['Twin Gusts', 'Sheltering Gust', 'Renewing Gust', 'Risen Gust', 'Crane Wings'],
-    ['Deep Rising', 'Mist Burst', 'Rising Echo', 'Cocooning Rise', 'Turning Wheel'],
+    ['Twin Gusts', 'Rising Echo', 'Mist Burst'],
+    ['Risen Gust', 'Cocooning Rise', 'Crane Wings'],
+    ['Diligent Student', 'Quickened Lesson', 'Turning Wheel'],
 ]
 _e = lambda k, v: float(os.environ.get(k, v))
 
@@ -56,22 +58,19 @@ FULL_TEACHINGS, FULL_MORE = 4, 1.3              # a Blackout Kick spending a ful
 SPIN_POWER, SPIN_ALLIES = 0.4 / 3.0, (0, 4)     # the Crane Spin: each injured ally within 8 yards
 RISING_S, RENEW_LEFT_S, RENEW_FOR_S = 4.0, 3.0, 6.0
 KICK_DELAY = 0.3
-# Slot 1.
-PALM_POWER = _e('CT_PALM', '0.25')              # Palm of the Crane
-PATIENT_EVERY, SHARP_MORE = 3, 1.2
-QUICKENED_TEACHINGS, DILIGENT_PALM = 2, 2
-# Slot 2.
-TWIN_SHARE = _e('CT_TWIN', '0.4')
-SHELTER_BELOW, SHELTER_PCT = 0.35, 0.05
-RENEWING_GUST_S = 6.0
+# Slot 1: group healing.
+TWIN_SHARE = _e('CT_TWIN', '0.35')
+ECHO_SHARE, ECHO_TICKS = _e('CT_ECHO', '0.6'), 6
+BURST_PER, BURST_MOST = _e('CT_BURST', '0.12'), _e('CT_BURST_MOST', '0.6')
+# Slot 2: single-target healing.
 RISEN_MORE, RISEN_S = _e('CT_RISEN', '1.4'), 8.0
-WINGS_CHANCE = 0.25
-# Slot 3.
-DEEP_S = 6.0
-BURST_PER, BURST_MOST = 0.05, 0.5
-ECHO_SHARE, ECHO_TICKS = 0.4, 6
-COCOON_BELOW, COCOON_EVERY = 0.35, 20.0
-WHEEL_S = 1.0
+COCOON_BELOW, COCOON_EVERY = 0.35, _e('CT_COCOON', '15.0')
+COCOON_SHARE = _e('CT_COCOON_SHARE', '0.6')     # the shield: this much of the Rising Mist's heal
+WINGS_CHANCE = _e('CT_WINGS', '0.45')
+# Slot 3: how it plays.
+DILIGENT_PALM, DILIGENT_EVERY = 2, int(_e('CT_DIL_EVERY', '2'))     # every other Tiger Palm: 2 Teachings
+QUICKENED_TEACHINGS = int(_e('CT_QUICK', '1'))
+WHEEL_S = _e('CT_WHEEL', '3.0')
 
 ALLIES, TANK, OTHERS = 5, 0, [1, 2, 3, 4]
 RENEW_EVERY = 5.0
@@ -92,7 +91,8 @@ def coef(spell_id, kind='direct'):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[s][picks[s]] for s in range(len(SLOTS))} if rune else set()
+    pick = (lambda slot, name: name in chosen)      # by name: an option's slot moved with the layout
     hp = sim.p.healing_power
     n = sim.target.count
     st = sim.state
@@ -100,10 +100,10 @@ def simulate(sim, picks):
     env_full = D.duration(ENVELOPING_MIST)
     st.update(rm={a: [-1.0, 0.0] for a in range(ALLIES)}, env={a: [-1.0, 0.0] for a in range(ALLIES)},
               renew={a: -1.0 for a in range(ALLIES)}, renew_turn=0, teach=0, teach_until=-1.0, cp=0,
-              risen={a: -1.0 for a in range(ALLIES)}, cocoon={a: -99.0 for a in range(ALLIES)}, sharp=False,
-              palms=0, crit_acc=0.0, wings_acc=0.0)
+              risen={a: -1.0 for a in range(ALLIES)}, cocoon={a: -99.0 for a in range(ALLIES)},
+              palms=0, wings_acc=0.0)
     sim.resource('energy', 100, 100, 10)
-    most = DILIGENT_MOST if pick(0, 'Diligent Student') else TEACHINGS_MOST
+    most = DILIGENT_MOST if pick(2, 'Diligent Student') else TEACHINGS_MOST
 
     # ---- mists ---------------------------------------------------------------------------------------------------
     def active(m, a):
@@ -161,29 +161,22 @@ def simulate(sim, picks):
             amount *= GUST_RENEWING_MORE
         if pick(1, 'Risen Gust') and st['risen'][a] > sim.t + 1e-9:
             amount *= RISEN_MORE
-        if st['sharp']:
-            st['sharp'] = False
-            amount *= SHARP_MORE
-        if pick(1, 'Sheltering Gust') and sim.deficit[a] > (1.0 - SHELTER_BELOW) * ALLY_HEALTH:
-            sim.shield('Sheltering Gust', SHELTER_PCT * ALLY_HEALTH)
         sim.heal('Gust of Mist', amount, rune=True, modifiers=False, can_crit=False, ally=a)
         if active('rm', a):
             if st['rm'][a][0] - sim.t <= RENEW_LEFT_S:
                 st['rm'][a][0] = sim.t + RENEW_FOR_S
-        elif pick(1, 'Renewing Gust'):
-            lay('rm', a, RENEWING_GUST_S)
 
     def gust(more=1.0):
         shares = [1.0]
-        if pick(1, 'Twin Gusts'):
+        if pick(0, 'Twin Gusts'):
             shares.append(TWIN_SHARE)
         for a, share in zip(injured(len(shares)), shares):
             gust_on(a, share, more)
 
     def rising_mist():
         reached = [a for a in range(ALLIES) if active('rm', a) or active('env', a)]
-        more = 1.0 + min(BURST_MOST, BURST_PER * len(reached)) if pick(2, 'Mist Burst') else 1.0
-        seconds = DEEP_S if pick(2, 'Deep Rising') else RISING_S
+        more = 1.0 + min(BURST_MOST, BURST_PER * len(reached)) if pick(0, 'Mist Burst') else 1.0
+        seconds = RISING_S
         sim._bleed()
         for a in reached:
             low = sim.deficit[a] > (1.0 - COCOON_BELOW) * ALLY_HEALTH
@@ -191,14 +184,14 @@ def simulate(sim, picks):
                            ally=a)
             if pick(1, 'Risen Gust'):
                 st['risen'][a] = sim.t + RISEN_S
-            if pick(2, 'Rising Echo'):
+            if pick(0, 'Rising Echo'):
                 tick = hp * RISING_POWER * more * ECHO_SHARE / ECHO_TICKS
                 for k in range(1, ECHO_TICKS + 1):
                     sim.at(float(k), lambda s, x=a, t=tick: s.heal('Rising Echo', t, rune=True, modifiers=False,
                                                                    can_crit=False, ally=x))
-            if pick(2, 'Cocooning Rise') and low and sim.t - st['cocoon'][a] >= COCOON_EVERY - 1e-9:
+            if pick(1, 'Cocooning Rise') and low and sim.t - st['cocoon'][a] >= COCOON_EVERY - 1e-9:
                 st['cocoon'][a] = sim.t
-                sim.shield('Cocooning Rise', got)
+                sim.shield('Cocooning Rise', got * COCOON_SHARE)
             if active('rm', a):
                 extend('rm', a, seconds, rm_full)
             if active('env', a):
@@ -207,22 +200,13 @@ def simulate(sim, picks):
     # ---- the kit -------------------------------------------------------------------------------------------------
     def tiger_palm(sim):
         st['cp'] = min(5, st['cp'] + 2)
-        k = DILIGENT_PALM if pick(0, 'Diligent Student') else 1
-        if pick(0, 'Patient Lessons'):
+        k = 1
+        if pick(2, 'Diligent Student'):
             st['palms'] += 1
-            if st['palms'] >= PATIENT_EVERY:
+            if st['palms'] >= DILIGENT_EVERY:
                 st['palms'] = 0
-                k += 1
-        if pick(0, 'Sharp Lesson'):
-            st['crit_acc'] += sim.p.melee_crit
-            if st['crit_acc'] >= 1.0:
-                st['crit_acc'] -= 1.0
-                st['sharp'] = True
-                k += 1
+                k = DILIGENT_PALM
         teach(k)
-        if pick(0, 'Palm of the Crane'):
-            a = injured()[0]
-            sim.heal('Palm of the Crane', hp * PALM_POWER, rune=True, modifiers=False, can_crit=False, ally=a)
 
     def blackout_kick(sim):
         count = teachings()
@@ -245,7 +229,7 @@ def simulate(sim, picks):
 
     def rising_sun_kick(sim):
         rising_mist()
-        if pick(0, 'Quickened Lesson'):
+        if pick(2, 'Quickened Lesson'):
             teach(QUICKENED_TEACHINGS)
 
     def spinning(sim):

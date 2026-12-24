@@ -939,13 +939,13 @@ utility or a tradeoff) take one pick each, from three.
       94770, 150%) and stretches those mists 4 sec (up to twice their length). A kick spending a full 4 Teachings
       makes its gusts 30% stronger (Thunder Focus Tea and its 94774 no longer count; Chi-Ji is out), a gust renews a
       Renewing Mist with 3 sec or less left, and Spinning Crane Kick is a Crane Spin (96001: 40% to each injured ally
-      within 8 yards; a spin hitting 3 enemies gives a Teaching). Options (markers 94751-94765): Diligent Student
-      (Tiger Palm gives 2, 6 at most), Palm of the Crane (94771), Patient Lessons (every third Tiger Palm on one enemy
-      1 more), Sharp Lesson (a crit 1 more and the next gust 20%), Quickened Lesson (Rising Sun Kick gives 2; its old
-      instant-Vivify buff 94773 is retired); Twin Gusts, Sheltering Gust (94772), Renewing Gust, Risen Gust (40% on an
-      ally Rising Mist healed), Crane Wings; Deep Rising, Mist Burst, Rising Echo (40% again over 6 sec, 96002),
-      Cocooning Rise (below 35% a shield of the heal, 96003), Turning Wheel (an extra kick 1 sec off Rising Sun
-      Kick).
+      within 8 yards; a spin hitting 3 enemies gives a Teaching). Options (markers 94751-94765), three a slot
+      (2026-12-24): group healing, Twin Gusts (35%), Rising Echo (60% again over 6 sec, 96002), Mist Burst (12% an
+      ally, 60% at most); single target, Risen Gust (40% on an ally Rising Mist healed), Cocooning Rise (below 35% a
+      shield of 60% of the heal, 15 sec apart, 96003), Crane Wings (45%); how it plays, Diligent Student (every other
+      Tiger Palm gives 2, 6 at most), Quickened Lesson (Rising Sun Kick gives 1; its old instant-Vivify buff 94773 is
+      retired), Turning Wheel (an extra kick 3 sec off Rising Sun Kick). Palm of the Crane (94771), Patient Lessons,
+      Sharp Lesson, Sheltering Gust (94772), Renewing Gust and Deep Rising are retired.
     - **Rising Tide** (87; Healer; Healing Stream Totem and Healing Wave; `rising_tide.py`): Healing Stream Totem
       becomes the Tidewell Totem (94806, a plain summon 913870 wearing the Hero's Healing Stream Totem rank, 15
       sec, 20 sec cooldown; on the totem bar in Healing Stream's place, `totem_bar.cpp`). While it stands, heals
