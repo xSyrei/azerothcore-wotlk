@@ -1196,12 +1196,13 @@ utility or a tradeoff) take one pick each, from three.
     Snap Shot: at the held Aim's strength), Aimed Shot spends it (`TrueshotDamage`) and loads an arrow of that
     strength (`TrueshotLoad`; a full quiver swaps out its weakest for a stronger one; shown as Loaded Arrows 95464),
     and Trueshot's script looses them all at its target 0.2 sec apart (93382 each,
-    `ReleaseTrueshot`, `LooseArrow`; Deadeye's crit 93385 worn for an arrow's cast). Trueshot leaves Exposed Target
-    (93378: the next Arcane Shot 20% more and an arrow more), and a 5-Aim Aimed Shot charges the next Trueshot with
-    30% of ranged attack power as Arcane (Charged Payload 93380). Overflowing Aim (Aim past the limit loads an arrow,
-    once every 2 sec), Marked Weakness (two Arcane Shots, 60%), Arcane Arrow (the charge 110%), Splintering Arrow (a
-    crit arrow splinters 30% to 2 more, 93381, once Venom Arrow); Arcane Infusion is gone. Picks cleared by
-    `titan_runes_zz_extended_reset21.sql`.
+    `ReleaseTrueshot`, `LooseArrow`). Trueshot leaves Exposed Target (93378: the next Arcane Shot 20% more and an
+    arrow more), and a 5-Aim Aimed Shot charges the next Trueshot with 30% of ranged attack power as Arcane (Charged
+    Payload 93380). Three a slot (2026-12-24, its Catalog entry `Laid`): burst Full Quiver (7 arrows), Perfect Shot
+    (arrows 25% more), Executioner (60% more below 35%); sustained Steady Hand (an Aim 22%), Follow-Up Shot, Marked
+    Weakness (two Arcane Shots, 75%); how it plays Snap Shot, Focused Aim (8 Aim), Quick Recovery. Rapid Reload,
+    Overflowing Aim, Arcane Arrow, Splintering Arrow (93381), Deadeye (93385) and Steady Recovery (93384) are cut,
+    their markers and spells retired.
   **The Rune Rework** (2026-11-29): every rune redesigned to a target band from the combat simulator (design docs in
     `.agents/plans/rune-rework/`, one per rune, with its simulator prototype; `tools/sim` models each). Every saved pick
     of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their spells 93600

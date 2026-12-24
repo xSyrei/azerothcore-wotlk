@@ -2105,6 +2105,8 @@ EXTENDED_MODIFIERS = [
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
                          ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
+    # Trueshot, three a slot (2026-12-24): Rapid Reload, Overflowing Aim, Arcane Arrow, Splintering Arrow, Deadeye and
+    # Steady Recovery retired (their hidden markers kept, never reused).
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
@@ -2476,7 +2478,8 @@ SPELLS += [
             PHYSICAL),
     strike(93379, 'Trueshot', TRUESHOT_ICON, PHYSICAL),
     strike(93380, 'Charged Payload', 'Ability_TheBlackArrow', ARCANE),
-    # Splintering Arrow (93381, once Venom Arrow): a share of an arrow that already rolled its crit (never again).
+    # Splintering Arrow (93381, once Venom Arrow): a share of an arrow that already rolled its crit (never again);
+    # retired with its option (2026-12-24).
     {**(_splinter := strike(93381, 'Splintering Arrow', 'Ability_Hunter_Quickshot', PHYSICAL)),
      'set': {**_splinter['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}},
     # The shot itself (93382, once Concussive Pierce): Arcane Shot's copy, a ranged attack (the Hero's ranged crit,
@@ -2499,6 +2502,7 @@ SPELLS += [
     buff(95464, 'Loaded Arrows', 'Ability_Hunter_SniperShot',
          'Arrows loaded by Arcane Shot, Steady Shot and Aimed Shot. Trueshot looses them all.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
+    # Steady Recovery (93384) and Deadeye (93385): retired with their options (2026-12-24).
     {**family_mod(93384, 'Steady Recovery', 'Ability_Hunter_SteadyShot', 'Your next 2 Steady Shots cast 50% faster.',
                   DURATION_15S, HUNTER_FAMILY, (0, 0x1, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)},
     # Deadeye (93385, once Mending Aim's heal): the shot's crit chance, on the Hero for its cast only.

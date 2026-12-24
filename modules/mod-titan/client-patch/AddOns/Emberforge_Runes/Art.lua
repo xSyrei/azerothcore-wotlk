@@ -2213,60 +2213,40 @@ EmberforgeRunesArt = {
                     "uses all your Aim, adding **25%** of your ranged attack power for " ..
                     "each, and pierces **every** enemy behind its target for **20%**.",
             asks = {
-                "What the shot hits besides its target",
-                "What makes the shot hit harder",
-                "What comes with or after the shot",
+                "How hard the volley lands",
+                "What keeps every shot strong",
+                "How you fill and loose the quiver",
             },
             abilities = {
-                "Pierce",
-                "Wide",
-                "Hunter's Mark",
-                "Multi-Shot",
-                "Silencing Shot",
-                "Harder",
-                "Hunter's Mark",
-                "Silencing Shot",
-                "Serpent Sting",
                 "2.5 sec",
-                "Deadeye",
+                "Harder",
                 "Execute",
+                "Pierce",
                 "Arcane Shot",
-                "Steady Shot",
+                "Hunter's Mark",
+                "Hunter's Mark",
+                "Wide",
                 "Arcane Shot",
             },
             texts = {
-                "Trueshot's pierce deals 40% of its damage instead of 20%.",
-                "Trueshot always pierces the wider line, as after Multi-Shot, and the " ..
-                        "pierced take 50% more.",
-                "Trueshot on your Hunter's Mark target also bounces to every other " ..
-                        "enemy within 8 yards of it for 30% of its damage.",
-                "Multi-Shot gives 2 Aim for each enemy it hits besides your target (4 " ..
-                        "at most), and you can hold up to 7 Aim instead of 5.",
-                "Silencing Shot's extra Arcane damage also hits every enemy Trueshot " ..
-                        "pierces, for 75% of your ranged attack power each.",
-                "Trueshot deals 25% more to its target.",
-                "Exposed Target lasts for your next 2 Arcane Shots or Chimera Shots on " ..
-                        "that enemy, and each deals 60% more instead of 20%.",
-                "Silencing Shot's extra Arcane damage is 110% of your ranged attack " ..
-                        "power instead of 30%.",
-                "Trueshot on your Serpent Sting target also deals 40% of your ranged " ..
-                        "attack power as Nature damage.",
-                "Trueshot takes 2.5 sec to cast instead of 1.5, but each Aim adds 45% " ..
-                        "of your ranged attack power instead of 25%.",
-                "Trueshot has 6% more critical strike chance for each Aim it uses (30% " ..
-                        "at 5).",
-                "Trueshot deals 50% more to an enemy below 35% health.",
+                "You can load up to 7 arrows instead of 5.",
+                "Trueshot's arrows deal 25% more.",
+                "Trueshot's arrows deal 60% more to an enemy below 35% health.",
+                "Each Aim makes your next Aimed Shot, and the arrow it loads, 22% " ..
+                        "stronger instead of 15%.",
                 "After Trueshot, your next Arcane Shot within 6 sec deals 35% more and " ..
                         "gives 2 more Aim.",
-                "After Trueshot, your next 2 Steady Shots within 15 sec cast 50% " ..
-                        "faster, and each takes 2 sec off Trueshot's cooldown instead of 1.",
-                "Trueshot makes Arcane Shot ready to use again at once, and Arcane Shot " ..
-                        "gives 2 Aim instead of 1.",
+                "Exposed Target lasts for your next 2 Arcane Shots on that enemy, and " ..
+                        "each deals 75% more instead of 20%.",
+                "The arrows Arcane Shot and Steady Shot load are as strong as your Aim " ..
+                        "would make an Aimed Shot, without spending it.",
+                "You can hold up to 8 Aim instead of 5.",
+                "Trueshot makes Aimed Shot ready to use again at once.",
             },
             slots = {
-                "Shot",
-                "Mark",
-                "Recovery",
+                "Volley",
+                "Aim",
+                "Quiver",
             },
         },
         [89] = {

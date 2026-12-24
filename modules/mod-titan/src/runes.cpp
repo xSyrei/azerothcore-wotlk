@@ -641,11 +641,11 @@ namespace
         SPELL_EXPOSED_TARGET            = 93378,
         // 93379 (v1's pierce) retired.
         SPELL_ARCANE_PAYLOAD            = 93380,
-        SPELL_SPLINTERING_ARROW         = 93381,    // once Venom Arrow
+        SPELL_SPLINTERING_ARROW         = 93381,    // once Venom Arrow; retired with it (2026-12-24)
         SPELL_TRUESHOT_SHOT             = 93382,    // an arrow (ranged: the Hero's crit, armor); once Concussive
         SPELL_AIM                       = 93383,    // stacks; once Hunter's Mobility
-        SPELL_STEADY_RECOVERY           = 93384,
-        SPELL_DEADEYE                   = 93385,    // an arrow's crit, for its cast; once Mending Aim's heal
+        SPELL_STEADY_RECOVERY           = 93384,    // retired with it (2026-12-24)
+        SPELL_DEADEYE                   = 93385,    // an arrow's crit; once Mending Aim's heal; retired (2026-12-24)
         SPELL_TRUESHOT                  = 95463,    // v2: in Rapid Fire's place, the volley
         SPELL_LOADED_ARROWS             = 95464,    // v2: on the Hero, its stacks
         // Scarlet Benediction (93400 on; its redesign's 93386-93399 and 93420-93423).
@@ -1849,6 +1849,9 @@ namespace
     constexpr int32 WINTERS_HERALD_MS = 10000;
 
     // Trueshot's modifiers (v2): slot (0 Shot, 1 Arrows, 2 Volley) x 5 + choice.
+    // Its modifiers: the Extended Options' index (slot x 5 + choice, their markers); laid out in three a slot by its
+    // Catalog entry. Retired (2026-12-24): Rapid Reload, Overflowing Aim, Arcane Arrow, Splintering Arrow, Deadeye,
+    // Steady Recovery.
     enum TrueshotModifier : uint8
     {
         MOD_STEADY_HAND, MOD_FOCUSED_AIM, MOD_SNAP_SHOT, MOD_RAPID_RELOAD, MOD_OVERFLOWING_AIM,
@@ -1871,23 +1874,16 @@ namespace
     constexpr uint8 CHARGING_AIM = 5;
     constexpr int32 TRUESHOT_EXPOSED_MS = 6000, AIM_MS = 20000, STEADY_CUT_MS = 1000;
     constexpr uint32 TRUESHOT_CHARGE_MS = 8000, ARROW_SPACING_MS = 200;
-    // Its options: Steady Hand (an Aim 25%), Focused Aim (8 Aim held), Snap Shot (the arrows Arcane Shot and Steady
-    // Shot load are as strong as the Aim held would make an Aimed Shot, none spent), Rapid Reload (Steady Shot 2 sec
-    // off Aimed Shot), Overflowing Aim (Aim past the limit loads an arrow of strength 1, once every 2 sec);
-    // Perfect Shot (arrows 25% more), Marked Weakness (Exposed Target: the next 2 Arcane Shots there 60% more), Arcane
-    // Arrow (the payload 110%), Splintering Arrow (an arrow that crits: 30% of it to up to 2 other enemies within 8
-    // yards), Full Quiver (7 arrows loaded); Deadeye (each arrow of a volley 5% more crit chance than the one before),
-    // Executioner (arrows 50% more below 35% health), Follow-Up Shot (the next Arcane Shot within 6 sec 35% more and
-    // 2 more Aim), Steady Recovery (the next 2 Steady Shots 50% faster, 2 sec off Aimed Shot each), Quick Recovery
-    // (Aimed Shot ready at once).
-    constexpr float STEADY_HAND_MORE = 0.25f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.6f;
-    constexpr float ARCANE_ARROW_POWER = 1.1f, DEADEYE_STEP = 5.0f, EXECUTIONER_MORE = 1.5f;
-    constexpr float FOLLOW_UP_MORE = 1.35f, SPLINTER_SHARE = 0.3f, SPLINTER_RANGE = 8.0f, ARROW_CRIT = 2.0f;
-    constexpr uint8 FOCUSED_AIM_MOST = 8, FULL_QUIVER_MOST = 7, SPLINTER_TARGETS = 2;
-    constexpr uint32 OVERFLOWING_AIM_MS = 2000;
-    constexpr uint8 WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2, STEADY_RECOVERY_SHOTS = 2;
-    constexpr int32 FOLLOW_UP_MS = 6000, RAPID_RELOAD_CUT_MS = 2000, STEADY_RECOVERY_CUT_MS = 2000;
-    constexpr int32 STEADY_RECOVERY_MS = 15000, EXECUTIONER_BELOW_PCT = 35;
+    // Its options, three a slot (2026-12-24). Burst: Full Quiver (7 arrows loaded), Perfect Shot (arrows 25% more),
+    // Executioner (arrows 60% more below 35% health). Sustained: Steady Hand (an Aim 22%), Follow-Up Shot (the next
+    // Arcane Shot within 6 sec 35% more and 2 more Aim), Marked Weakness (Exposed Target: the next 2 Arcane Shots
+    // there 75% more). How it plays: Snap Shot (the arrows Arcane Shot and Steady Shot load are as strong as the Aim
+    // held would make an Aimed Shot, none spent), Focused Aim (8 Aim held), Quick Recovery (Aimed Shot ready at once).
+    constexpr float STEADY_HAND_MORE = 0.22f, PERFECT_SHOT = 1.25f, MARKED_WEAKNESS = 1.75f;
+    constexpr float EXECUTIONER_MORE = 1.6f, FOLLOW_UP_MORE = 1.35f;
+    constexpr uint8 FOCUSED_AIM_MOST = 8, FULL_QUIVER_MOST = 7;
+    constexpr uint8 WEAKNESS_SHOTS = 2, FOLLOW_UP_AIM = 2;
+    constexpr int32 FOLLOW_UP_MS = 6000, EXECUTIONER_BELOW_PCT = 35;
 
     // ---- The Rune of the Coiled Serpent (89; the 86-90 dossiers): its spells (94870 on), its modifiers and tuning
     enum CoiledSpells : uint32
@@ -4608,8 +4604,10 @@ namespace
               { { SPELL_HOWLING_BLAST }, { SPELL_OBLITERATE } }, SPELL_RUNE_HOWLING_NORTH, SPELL_NORTH_MODIFIER_FIRST,
               MAX_CHOICES },
             // Ranged DPS: Aimed Shot becomes Trueshot.
-            { RUNE_TRUESHOT, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_AIMED_SHOT } }, SPELL_RUNE_TRUESHOT, SPELL_TRUESHOT_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_TRUESHOT, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                  { { SPELL_AIMED_SHOT } }, SPELL_RUNE_TRUESHOT, SPELL_TRUESHOT_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_FULL_QUIVER, MOD_PERFECT_SHOT, MOD_TRUESHOT_EXECUTIONER,  MOD_STEADY_HAND, MOD_FOLLOW_UP_SHOT,
+                  MOD_MARKED_WEAKNESS,  MOD_SNAP_SHOT, MOD_FOCUSED_AIM, MOD_QUICK_RECOVERY }),
             // Ranged DPS: Steady Shot lays Serpent Sting, the sting builds Venom, Chimera Shot bites with it. Steady
             // Shot is a builder (as Trueshot lists only its spender): the sting and Arcane Shot work without it.
             { RUNE_COILED_SERPENT, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
@@ -5031,7 +5029,6 @@ namespace
             switch (modifier)
             {
                 case MOD_SNAP_SHOT: case MOD_FOLLOW_UP_SHOT: case MOD_MARKED_WEAKNESS: return { { SPELL_ARCANE_SHOT } };
-                case MOD_STEADY_RECOVERY: case MOD_RAPID_RELOAD: return { { SPELL_STEADY_SHOT } };
                 default: break;
             }
         if (rune == RUNE_COILED_SERPENT)
@@ -5310,13 +5307,12 @@ namespace
         Position NorthFieldAt;
         uint32 NorthFieldMap = 0, NorthFieldUntil = 0, NorthFieldTimer = 0;
         // Trueshot: the loaded arrows (each its Aim boost), the Aimed Shot landing's boost, the charged volley's
-        // window (game ms), Exposed Target's and Steady Recovery's shots left, Follow-Up Shot's Aim and Exposed
-        // Target's arrow to give, Overflowing Aim's last arrow.
+        // window (game ms), Exposed Target's shots left, Follow-Up Shot's Aim and Exposed Target's arrow to give.
         ObjectGuid ExposedTarget;
         std::vector<float> Arrows;
         float AimedBoost = 1.0f;
-        uint32 ArcaneChargeUntil = 0, FollowUpUntil = 0, SteadyRecoveryUntil = 0, OverflowAt = 0;
-        uint8 ExposedShots = 0, SteadyRecoveryShots = 0;
+        uint32 ArcaneChargeUntil = 0, FollowUpUntil = 0;
+        uint8 ExposedShots = 0;
         bool FollowUpAim = false, ExposedArrow = false;
         // The Coiled Serpent: the enemies the Hero's Venom is on, each with the part of a Venom built towards the
         // next; those whose Venom lingers without a sting (Lingering Toxin); each enemy's last bite; Serpent's
@@ -9421,19 +9417,11 @@ namespace
 
     void LoadArrow(Player* player, float boost);
 
-    // n more Aim (5 at most; Focused Aim 8), 20 sec from now. Overflowing Aim: Aim past the limit loads an arrow of
-    // strength 1 instead, once every 2 sec.
+    // n more Aim (5 at most; Focused Aim 8), 20 sec from now.
     void GiveAim(Player* player, uint8 n)
     {
         uint8 most = HasTrueshotMarker(player, MOD_FOCUSED_AIM) ? FOCUSED_AIM_MOST : AIM_MOST;
         uint8 held = AimOf(player);
-        State& state = StateOf(player);
-        if (held + n > most && HasTrueshotMarker(player, MOD_OVERFLOWING_AIM)
-            && Ready(state.OverflowAt, OVERFLOWING_AIM_MS))
-        {
-            state.OverflowAt = Now();
-            LoadArrow(player, 1.0f);
-        }
         Aura* aim = player->GetAura(SPELL_AIM);
         if (!aim && !(aim = player->AddAura(SPELL_AIM, player)))
             return;
@@ -9508,29 +9496,8 @@ namespace
             arrow *= PERFECT_SHOT;
         if (HasTrueshotMarker(player, MOD_TRUESHOT_EXECUTIONER) && target->HealthBelowPct(EXECUTIONER_BELOW_PCT))
             arrow *= EXECUTIONER_MORE;
-        int32 crit = index && HasTrueshotMarker(player, MOD_DEADEYE) ? int32(DEADEYE_STEP * float(index)) : 0;
-        bool splinter = HasTrueshotMarker(player, MOD_SPLINTERING_ARROW), crits = false;
-        if (splinter)
-            if (SpellInfo const* shot = sSpellMgr->GetSpellInfo(SPELL_TRUESHOT_SHOT))
-            {
-                float done = player->SpellDoneCritChance(target, shot, shot->GetSchoolMask(), RANGED_ATTACK, false);
-                crits = roll_chance_f(target->SpellTakenCritChance(player, shot, shot->GetSchoolMask(),
-                    done + float(crit), RANGED_ATTACK, false));
-                crit = crits ? 1000 : -1000;     // the roll made here: the arrow lands as it fell
-            }
-        if (crit)
-            player->CastCustomSpell(player, SPELL_DEADEYE, &crit, nullptr, nullptr, true);
         player->SetFacingToObject(target);
-        std::vector<Unit*> splintered;
-        if (crits)
-            for (Unit* enemy : EnemiesAround(player, target, SPLINTER_RANGE))
-                if (enemy != target && splintered.size() < SPLINTER_TARGETS)
-                    splintered.push_back(enemy);
         Strike(player, target, SPELL_TRUESHOT_SHOT, arrow);
-        if (crit)
-            player->RemoveAurasDueToSpell(SPELL_DEADEYE);
-        for (Unit* enemy : splintered)
-            Strike(player, enemy, SPELL_SPLINTERING_ARROW, arrow * ARROW_CRIT * SPLINTER_SHARE);
     }
 
     // Trueshot: every loaded arrow at its target, 0.2 sec apart (none loaded: one at no boost). Then Exposed Target
@@ -9558,8 +9525,7 @@ namespace
         Lasting(player, target, SPELL_EXPOSED_TARGET, TRUESHOT_EXPOSED_MS);
         if (state.ArcaneChargeUntil && Now() < state.ArcaneChargeUntil)
             Strike(player, target, SPELL_ARCANE_PAYLOAD, player->GetTotalAttackPowerValue(RANGED_ATTACK)
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE)
-                * (HasTrueshotMarker(player, MOD_ARCANE_ARROW) ? ARCANE_ARROW_POWER : ARCANE_PAYLOAD_POWER));
+                * SchoolBonus(player, SPELL_SCHOOL_MASK_ARCANE) * ARCANE_PAYLOAD_POWER);
         state.ArcaneChargeUntil = 0;
         if (HasTrueshotMarker(player, MOD_QUICK_RECOVERY))
             for (uint32 id = SPELL_AIMED_SHOT; id; id = sSpellMgr->GetNextSpellInChain(id))
@@ -9567,18 +9533,11 @@ namespace
                     player->RemoveSpellCooldown(id, true);
         if (HasTrueshotMarker(player, MOD_FOLLOW_UP_SHOT))
             state.FollowUpUntil = Now() + FOLLOW_UP_MS;
-        if (HasTrueshotMarker(player, MOD_STEADY_RECOVERY))
-        {
-            state.SteadyRecoveryShots = STEADY_RECOVERY_SHOTS;
-            state.SteadyRecoveryUntil = Now() + STEADY_RECOVERY_MS;
-            player->RemoveAurasDueToSpell(SPELL_STEADY_RECOVERY);
-            player->CastSpell(player, SPELL_STEADY_RECOVERY, true);
-        }
     }
 
-    // Aimed Shot's or Arcane Shot's damage. Aimed Shot spends the Aim: 15% more for each (Steady Hand 25%), the
+    // Aimed Shot's or Arcane Shot's damage. Aimed Shot spends the Aim: 15% more for each (Steady Hand 22%), the
     // strength of the arrow it loads as it lands (TrueshotLoad); spending 5, it charges the next volley. Exposed
-    // Target (one Arcane Shot 20% more and an arrow more; Marked Weakness two, 60%), Follow-Up Shot (the next Arcane
+    // Target (one Arcane Shot 20% more and an arrow more; Marked Weakness two, 75%), Follow-Up Shot (the next Arcane
     // Shot within 6 sec 35% more, and 2 more Aim from it).
     float TrueshotDamage(Player* player, Unit* target, uint32 firstRank, float damage, bool triggered)
     {
@@ -9630,8 +9589,7 @@ namespace
 
     // Steady Shot's or Arcane Shot's hit: its Aim (Follow-Up Shot's 2 more) and its arrows (Arcane Shot 3, one more
     // on Exposed Target, a critical Steady Shot 2; loaded before its Aim, so Snap Shot's strength is the Aim held
-    // before the shot). Steady Shot's
-    // also 1 sec off Aimed Shot's cooldown (Rapid Reload, Steady Recovery's two: 2 sec).
+    // before the shot). Steady Shot's also 1 sec off Aimed Shot's cooldown.
     void TrueshotAimShot(Player* player, uint32 firstRank, bool crit)
     {
         State& state = StateOf(player);
@@ -9649,13 +9607,7 @@ namespace
         if (crit)
             LoadQuickArrows(player, STEADY_CRIT_ARROWS);
         GiveAim(player, 1);
-        int32 cut = HasTrueshotMarker(player, MOD_RAPID_RELOAD) ? RAPID_RELOAD_CUT_MS : STEADY_CUT_MS;
-        if (state.SteadyRecoveryShots && Now() < state.SteadyRecoveryUntil)
-        {
-            --state.SteadyRecoveryShots;
-            cut = std::max(cut, STEADY_RECOVERY_CUT_MS);
-        }
-        CutCooldown(player, SPELL_AIMED_SHOT, cut);
+        CutCooldown(player, SPELL_AIMED_SHOT, STEADY_CUT_MS);
     }
 
     // Trueshot (v2) in Rapid Fire's place while the rune is bound (no Rapid Fire: simply known). v1's windups in
