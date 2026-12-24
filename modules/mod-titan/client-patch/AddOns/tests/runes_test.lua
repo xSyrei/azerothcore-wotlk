@@ -261,7 +261,6 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [44] = { "Cinderclaw", "Ember Rush", "Ashen Renewal" },
     [41] = { "Rooted Stance", "Rolling Guard", "Unbroken Champion" },
     [45] = { "Predator's Fang", "Frozen Wound", "Glacial Burst" },
-    [22] = { "Boundless Sanctity", "Sanctified Condemnation", "Bastion of Faith" },
     [43] = { "Thunderbomb", "Magma Breaker", "Stormfront" },
     [46] = { "Crimson Tithe", "Arterial Echo", "Rapid Recall" },
     [47] = { "Winter Command", "Earthen Command", "Rippling Commands" },
@@ -270,7 +269,6 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [24] = { "Eye of the Storm", "Rumbling Heart", "Resounding Ward" },
     [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
     [29] = { "Mercy", "Dawnwave", "Steadfast" },
-    [31] = { "Kindling Dawn", "Deep Dusk", "Long Eclipse" },
     [50] = { "Glacial Edge", "Sharpened Wind", "Shattering Sentence" },
     [51] = { "Steady Hand", "Perfect Shot", "Deadeye" },
     [52] = { "Echoing Shock", "Reversion", "Crimson Tide" },
@@ -348,8 +346,27 @@ for id, firsts in pairs({ [82] = { "Greater Triad", "Raging Storm", "Earthen Fis
     end
 end
 local paragon = EmberforgeRunesArt.runes[22]
-check(paragon.built and paragon.slots[1] == "Presence" and paragon.slots[3] == "Covenant" and #paragon.texts == 15,
-    "Art.lua has the Sanctified Paragon's slots (Presence, Manifestation, Covenant) and its words")
+check(paragon.built and paragon.slots[1] == "Manifestation" and paragon.slots[3] == "How it plays"
+    and #paragon.texts == 9, "Art.lua has the Sanctified Paragon's slots (Manifestation, Many or one, How it plays) "
+    .. "and its words")
+-- The runes laid out in three choices: 9 options, words for each, builds naming real options.
+for id, firsts in pairs({ [22] = { "Bulwark of the Paragon", "Boundless Sanctity", "Measured Devotion" },
+    [31] = { "Burning Ice", "Kindling Dawn", "Long Eclipse" },
+    [72] = { "Bursting Rot", "Virulent Ground", "Plague Burst" } }) do
+    local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
+    check(#rune.mods == 9 and #entry.texts == 9 and #entry.abilities == 9 and rune.mods[1].name == firsts[1]
+        and rune.mods[4].name == firsts[2] and rune.mods[7].name == firsts[3],
+        rune.name .. ": its nine options, by slot")
+    for _, build in ipairs(rune.builds) do
+        for _, mod in ipairs(build.mods) do
+            local found = false
+            for _, option in ipairs(rune.mods) do
+                found = found or option.name == mod
+            end
+            check(found, rune.name .. ": build " .. build.name .. " names a real option (" .. mod .. ")")
+        end
+    end
+end
 local fel = EmberforgeRunesArt.runes[21]
 check(fel.built and fel.asks[2] == "What your Chaos Bolt Volley does" and #fel.texts == 9,
     "Art.lua has Fel Commandment's questions and option words")
@@ -538,10 +555,11 @@ frame:Hide()
 server("R,22,-")
 server("S,10,10,2,22,0,0,0,22,0")
 EmberforgeRunes_Open()
-check(view.mode == "build" and build.nodes[1].label.text == "P R E S E N C E"
-    and build.nodes[3].label.text == "C O V E N A N T", "the Sanctified Paragon's slots: Presence, Covenant")
-check(build.heading.text == "Choose your Presence" and options[1].name.text == "Boundless Sanctity",
-    "choosing its Presence: Boundless Sanctity first")
+check(view.mode == "build" and build.nodes[1].label.text == "M A N I F E S T A T I O N"
+    and build.nodes[2].label.text == "M A N Y  O R  O N E", "the Sanctified Paragon's slots: Manifestation, Many "
+    .. "or one")
+check(build.heading.text == "Choose your Manifestation" and options[1].name.text == "Bulwark of the Paragon",
+    "choosing its Manifestation: Bulwark of the Paragon first")
 frame:Hide()
 
 -- The Stormbound Conduit.

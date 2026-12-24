@@ -193,19 +193,18 @@ namespace
         SPELL_RUNE_SANCTIFIED_PARAGON   = 90730,
         SPELL_SANCTIFIED_PARAGON        = 90731,    // the aura (Consecration turned on)
         SPELL_PARAGON_TICK              = 90732,
-        SPELL_CONDEMNATION              = 90733,
+        // 90733 (Condemnation), 90736 (Weight of the Unworthy), 90739 (Hallowed Footsteps): retired with their
+        // options (three choices, 2026-12-24).
         SPELL_MERCIFUL_GROUND           = 90734,
-        SPELL_BASTION_OF_FAITH          = 90735,
-        SPELL_WEIGHT_OF_THE_UNWORTHY    = 90736,
+        SPELL_BULWARK_OF_THE_PARAGON    = 90735,    // Physical damage taken reduced: an enemy in the aura a stack
         SPELL_SHELTER_OF_THE_PARAGON    = 90737,
         SPELL_SEAT_OF_THE_PARAGON       = 90738,
-        SPELL_HALLOWED_FOOTSTEPS        = 90739,
         // 90740-90748: its first 9 markers, retired (the Extended Options' block, 93050); 90740-90743 its ring since:
         // the storm wall and embers at a reach each (ParagonRing), hidden; 90744-90748 free.
-        SPELL_PARAGON_RING_4            = 90740,    // Hallowed Footsteps
-        SPELL_PARAGON_RING_8            = 90741,    // the aura's own (Hallowed Footsteps and Rekindled Presence)
-        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity, or Rekindled Presence
-        SPELL_PARAGON_RING_16           = 90743,    // Boundless Sanctity and Rekindled Presence
+        SPELL_PARAGON_RING_4            = 90740,    // unused since Hallowed Footsteps went (three choices)
+        SPELL_PARAGON_RING_8            = 90741,    // the aura's own
+        SPELL_PARAGON_RING_12           = 90742,    // Boundless Sanctity
+        SPELL_PARAGON_RING_16           = 90743,    // unused since Rekindled Presence lost its reach
         SPELL_PARAGON_AWAKEN            = 90749,    // its look as it turns on (a shockwave and a flash)
 
         SPELL_RUNE_STORMBOUND_CONDUIT   = 90750,
@@ -320,9 +319,9 @@ namespace
         SPELL_BURNING_ICE_TICK          = 93267,
         SPELL_ORBITING_SHARD            = 93268,
         SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Fireball instant
-        SPELL_TWILIGHT_WARD             = 93270,
+        SPELL_TWILIGHT_WARD             = 93270,    // retired with Twilight Ward (three choices)
         SPELL_KINDLING                  = 93271,    // Kindling Dawn's stacks
-        SPELL_WARM_DAWN                 = 93272,
+        SPELL_WARM_DAWN                 = 93272,    // retired with Warm Dawn (three choices)
         SPELL_ORBITING_SHARDS           = 93273,    // their stacks
         SPELL_FROSTFIRE_BOLT            = 44614,    // first rank (a Hero's from 55)
 
@@ -517,9 +516,7 @@ namespace
         // Primal Worldwarden 93025 (tank_runes.cpp), the Sanctified Paragon 93050, the Stormreaver 93075.
         SPELL_PARAGON_MODIFIER_FIRST    = 93050,
         SPELL_PARAGON_BURST             = 93065,    // the aura's burst as it turns on
-        SPELL_PARAGON_MEND              = 93066,    // Paragon's Mercy's heal at once
-        SPELL_DAWNWARD                  = 93067,
-        SPELL_PARAGONS_AEGIS            = 93068,    // Paragon's Aegis: the absorb
+        // 93066 (Paragon's Mercy's heal at once), 93067 (Dawnward), 93068 (Paragon's Aegis): retired (three choices).
         SPELL_STORMREAVER_MODIFIER_FIRST = 93075,
         // Its redesign (93090 on; Storm Surge, Frozen Front, Stormhammer, Warstorm and Static Strike, retired, had
         // 93090-93095).
@@ -750,12 +747,12 @@ namespace
         // The Rising Dragon.
         SPELL_RUNE_RISING_DRAGON        = 93840,
         SPELL_DRAGON_MODIFIER_FIRST     = 93841,
-        SPELL_DRAGON_COIL               = 93856,    // the Windwalker strikes 2% more a stack
+        SPELL_DRAGON_COIL               = 93856,    // the Windwalker strikes 2% more a stack (Dragon Scales 7%)
         SPELL_RISING_DRAGON             = 93857,
-        SPELL_COILING_DRAGON            = 93858,    // its tick 93862
+        SPELL_COILING_DRAGON            = 93858,    // on each enemy about the dragon's target; its tick 93862
         SPELL_DRAGONS_BREATH            = 93859,
-        SPELL_BLACKOUT_STRIKE           = 93860,    // the next 2 Blackout Kicks 100% more
-        SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 50% more
+        SPELL_BLACKOUT_STRIKE           = 93860,    // retired with Blackout Strike (three choices)
+        SPELL_SERPENTS_WAKE             = 93861,    // the next Whirling Dragon Punch 175% more
         SPELL_COILING_DRAGON_TICK       = 93862,
         SPELL_DRAGONS_SPIRIT            = 96400,    // Dragon's Spirit: the Windwalker strikes 10% more, 8 sec
         SPELL_JADE_SERPENT              = 96401,    // its serpent on each Windwalker strike that lands
@@ -1338,34 +1335,46 @@ namespace
         SPELL_SUMMON_VOIDWALKER     = 697,
     };
 
-    // The Sanctified Paragon's modifiers: slot (0 Presence, 1 Manifestation, 2 Covenant) x 3 + choice.
-    // (Its Extended Options: slot x 5 + choice, the first three of each the ones it had.)
+    // The Sanctified Paragon's modifiers: their Extended Options' index, slot x 5 + choice, the marker's. Laid out in
+    // three choices (2026-12-24, Catalog), a tank and healer rune (Syrei, 2026-12-23): Manifestation, the role
+    // (Bulwark of the Paragon: Bastion of Faith's place and marker, Merciful Ground, Paragon's Mercy), Many or one
+    // (Boundless Sanctity, Shelter of the Paragon, Seat of the Paragon), How it plays (Measured Devotion, Rekindled
+    // Presence, Tithe of the Throng).
     enum ParagonModifier : uint8
     {
-        MOD_BOUNDLESS_SANCTITY, MOD_HALLOWED_FOOTSTEPS, MOD_SEAT_OF_THE_PARAGON, MOD_REKINDLED_PRESENCE,
-        MOD_TITHE_OF_THE_THRONG,
-        MOD_SANCTIFIED_CONDEMNATION, MOD_MERCIFUL_GROUND, MOD_SHELTER_OF_THE_PARAGON, MOD_RADIANT_PULSE,
-        MOD_PARAGONS_MERCY,
-        MOD_BASTION_OF_FAITH, MOD_WEIGHT_OF_THE_UNWORTHY, MOD_MEASURED_DEVOTION, MOD_DAWNWARD, MOD_PARAGONS_AEGIS,
+        MOD_BOUNDLESS_SANCTITY,
+        MOD_HALLOWED_FOOTSTEPS,         // retired (three choices)
+        MOD_SEAT_OF_THE_PARAGON, MOD_REKINDLED_PRESENCE, MOD_TITHE_OF_THE_THRONG,
+        MOD_SANCTIFIED_CONDEMNATION,    // retired
+        MOD_MERCIFUL_GROUND, MOD_SHELTER_OF_THE_PARAGON,
+        MOD_RADIANT_PULSE,              // retired
+        MOD_PARAGONS_MERCY, MOD_BULWARK_OF_THE_PARAGON,
+        MOD_WEIGHT_OF_THE_UNWORTHY,     // retired
+        MOD_MEASURED_DEVOTION,
+        MOD_DAWNWARD,                   // retired
+        MOD_PARAGONS_AEGIS,             // retired
     };
 
-    // The Sanctified Paragon's Extended Options (the own-kit rework: every line plays on the aura itself). Turning
-    // the aura on bursts for two of its ticks on every enemy in it (15 sec apart, so toggling between attacks does
-    // nothing); an enemy in it 3 ticks in a row takes 10% more from it while it stays. Rekindled Presence: turning
-    // it on, 4 yards more and 15% more for 6 sec; Tithe of the Throng: half the upkeep while the last tick struck 3
-    // or more; Radiant Pulse: every fifth tick doubled; Paragon's Mercy: the injured healed for 75% of Merciful
-    // Ground's pulse, an ally in it below 35% healed for three of those at once (8 sec apart an ally); Bastion of
-    // Faith: 50% more threat, 100% on an enemy not attacking the Hero; Dawnward: a party member 4 ticks in it shielded
-    // for three of its ticks' damage (12 sec apart an ally); Paragon's Aegis: a tick striking 2 or more shields the
-    // Hero for 6% of maximum health (15 sec apart). Shields carry RUNE_SHIELD_POWER (3), damage RUNE_DAMAGE_POWER
-    // (2): a shield of three ticks' damage is two ticks here; 2% of maximum health reads 6%.
-    constexpr uint32 PARAGON_BURST_EVERY_MS = 15000, REKINDLED_MS = 6000, MERCY_EVERY_MS = 8000;
-    constexpr uint32 DAWNWARD_EVERY_MS = 12000, AEGIS_EVERY_MS = 15000;
-    constexpr uint8 PARAGON_DWELL_TICKS = 3, RADIANT_PULSE_EVERY = 5, DAWNWARD_STAY_TICKS = 4;
-    constexpr std::size_t TITHE_ENEMIES = 3, AEGIS_ENEMIES = 2;
-    constexpr float PARAGON_BURST = 2.0f, PARAGON_DWELL = 1.1f, REKINDLED_RADIUS = 4.0f, REKINDLED_OUTPUT = 1.15f;
-    constexpr float TITHE_UPKEEP = 0.5f, RADIANT_PULSE = 2.0f, MERCY_SHARE = 0.75f, MERCY_BELOW_PCT = 35.0f;
-    constexpr float MERCY_TICKS = 3.0f, BASTION_LOOSE_THREAT = 1.0f, DAWNWARD_TICKS = 2.0f, AEGIS_PCT = 2.0f;
+    // The Sanctified Paragon's options (three choices). The aura always deals its damage. Turning it on bursts for two
+    // of its ticks on every enemy in it (15 sec apart, so toggling between attacks does nothing); an enemy in it 3
+    // ticks in a row takes 10% more from it while it stays. Bulwark of the Paragon: each enemy in the aura 2% less
+    // Physical damage taken, 10% at most (SPELL_BULWARK_OF_THE_PARAGON); its damage 100% more threat, 200% on an
+    // enemy not attacking the Hero. Merciful Ground: every second the Hero and each injured party member in it healed
+    // (ParagonSupport). Paragon's Mercy: the same, 25% less, and Consecration cast with a party member selected
+    // places the aura on them for up to 20 sec (60 sec apart; cast again to bring it back). Boundless Sanctity: 12
+    // yards, each other enemy in it 8% more damage, healing and reduction. Shelter of the Paragon: every 5 sec a
+    // shield on the most injured in it. Seat of the Paragon: still for 3 sec, 20% more of all it does. Measured
+    // Devotion: half the upkeep. Rekindled Presence: turning it on, 60% more for 6 sec, its burst every 10 sec instead
+    // of 15, and turning it on costs no mana (a global cooldown still). Tithe of the Throng: half the upkeep while
+    // the last tick struck 3 or more.
+    constexpr uint32 PARAGON_BURST_EVERY_MS = 15000, REKINDLED_BURST_EVERY_MS = 10000, REKINDLED_MS = 6000;
+    constexpr uint32 MERCY_PLACED_MS = 20000, MERCY_EVERY_MS = 60000;
+    constexpr int32 BULWARK_MS = 2000;
+    constexpr uint8 PARAGON_DWELL_TICKS = 3;
+    constexpr std::size_t TITHE_ENEMIES = 3, BULWARK_MOST = 5;
+    constexpr float PARAGON_BURST = 2.0f, PARAGON_DWELL = 1.1f, REKINDLED_OUTPUT = 1.6f, MERCY_REACH = 40.0f;
+    constexpr float TITHE_UPKEEP = 0.5f, MERCY_SHARE = 0.75f, BULWARK_PCT = 2.0f, BULWARK_MOST_PCT = 10.0f;
+    constexpr float BULWARK_THREAT = 1.0f, BULWARK_LOOSE_THREAT = 2.0f;
 
     // The Stormbound Conduit's modifiers (its second redesign): slot (0 the Bolt, 1 the Shield, 2 the Release) x 5 +
     // choice; its picks reset (titan_runes_zz_extended_reset7.sql).
@@ -2400,36 +2409,43 @@ namespace
     constexpr int32 CRUSADER_VERDICT_MS = 10000;
     constexpr uint32 ECHOING_VERDICT_MS = 1500;
 
-    // The Rising Dragon's modifiers: slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice.
+    // The Rising Dragon's modifiers: their Extended Options' index, slot (0 Flow, 1 Dragon, 2 Spirit) x 5 + choice,
+    // the marker's. Laid out in three choices (2026-12-24, Catalog), a single-target rune: Burst (Dragon's Spirit,
+    // Serpent's Wake, Dragon's Breath), Sustained (Coiling Dragon, Dragon Scales: Blackout Combo's place and marker,
+    // Inner Peace), How it plays (Unbroken Flow, Tiger Flow, Fists of the Dragon).
     enum DragonModifier : uint8
     {
-        MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_BLACKOUT_COMBO, MOD_DRAGON_FISTS, MOD_DRAGON_CRANE_FLOW, MOD_DRAGON_UNBROKEN,
-        MOD_DRAGON_GREATER, MOD_DRAGON_TWIN, MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE,
-        MOD_DRAGON_SPIRIT, MOD_DRAGON_INNER_PEACE, MOD_DRAGON_BLACKOUT_STRIKE, MOD_DRAGON_COMBO, MOD_DRAGON_ANCIENT,
+        MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_SCALES, MOD_DRAGON_FISTS,
+        MOD_DRAGON_CRANE_FLOW,          // retired (three choices)
+        MOD_DRAGON_UNBROKEN,
+        MOD_DRAGON_GREATER,             // retired
+        MOD_DRAGON_TWIN,                // retired
+        MOD_DRAGON_COILING, MOD_DRAGON_BREATH, MOD_DRAGON_SERPENTS_WAKE, MOD_DRAGON_SPIRIT, MOD_DRAGON_INNER_PEACE,
+        MOD_DRAGON_BLACKOUT_STRIKE,     // retired
+        MOD_DRAGON_COMBO,               // retired: Inner Peace gives its combo points
+        MOD_DRAGON_ANCIENT,             // retired
     };
 
     // The Rising Dragon's tuning: each Windwalker strike unlike the last adds a Dragon Coil (5 at most, 15 sec,
     // renewed), 2% more Windwalker damage each (Coil's spell modifier). Rising Sun Kick at 5 is Rising Dragon: the
     // Coils spent, a jade dragon bursts from its target for 75% of attack power as Nature, a melee strike (it crits).
     constexpr uint8 DRAGON_COILS = 5;
-    constexpr int32 DRAGON_COIL_MS = 15000, COIL_PCT = 2, UNBROKEN_COIL_PCT = 3;
+    constexpr int32 DRAGON_COIL_MS = 15000, COIL_PCT = 2;
     constexpr float DRAGON_AP = 0.75f;
-    // Its options: Tiger Flow (Tiger Palm 2), Blackout Combo (Blackout Kick after Tiger Palm 2), Fists of the Dragon (a
-    // Coil a Fists of Fury strike), Crane Flow (Spinning Crane Kick a Coil a point past 2), Unbroken Flow (repeats too,
-    // 3% a Coil); Greater Dragon (35% more), Twin Dragons (35% again 1 sec later), Coiling Dragon (40% over 6 sec),
-    // Dragon's Breath (25% to every enemy within 8 yards of the target, itself too), Serpent's Wake (Whirling Dragon
-    // Punch ready, its next 50% more); Dragon's Spirit (8 sec: the Windwalker strikes 10% more, its buff's spell
-    // modifier, and each that lands a jade serpent for 15% of attack power as Nature), Inner Peace (40 Energy),
-    // Blackout Strike (Blackout Kick ready, its next 2 100% more), Dragon Combo (3 combo points), Ancient Dragon (60%
-    // more below 35%).
-    constexpr uint8 TIGER_FLOW_COILS = 2, BLACKOUT_COMBO_COILS = 2, CRANE_FLOW_PAST = 2, BLACKOUT_STRIKES = 2;
-    constexpr int8 DRAGON_COMBO_POINTS = 3;
-    constexpr float GREATER_DRAGON = 1.35f, TWIN_DRAGON_SHARE = 0.35f, COILING_SHARE = 0.4f, BREATH_SHARE = 0.25f;
-    constexpr float BREATH_RANGE = 8.0f, SERPENTS_WAKE = 1.5f, BLACKOUT_STRIKE_MORE = 2.0f, ANCIENT_DRAGON = 1.6f;
-    constexpr float ANCIENT_BELOW_PCT = 35.0f;
-    constexpr int32 COILING_MS = 6000, DRAGONS_SPIRIT_MS = 8000, INNER_PEACE_ENERGY = 40, SERPENT_MS = 10000;
-    constexpr float JADE_SERPENT_AP = 0.15f;
-    constexpr uint32 TWIN_DRAGON_MS = 1000, SERPENT_SPIN_MS = 1500;
+    // Its options (three choices). Burst: Dragon's Spirit (8 sec: the Windwalker strikes 10% more, its buff's spell
+    // modifier, and each that lands a jade serpent for 7.5% of attack power as Nature), Serpent's Wake (Whirling Dragon
+    // Punch ready, its next 175% more), Dragon's Breath (50% to every enemy within 8 yards of the target, itself too).
+    // Sustained: Coiling Dragon (15% again over 6 sec on every enemy within 8 yards of the target, itself too), Dragon
+    // Scales (7% a Coil instead of 2%), Inner Peace (50 Energy and 3 combo points). How it plays: Unbroken Flow
+    // (repeats add a Coil too), Tiger Flow (Tiger Palm 2), Fists of the Dragon (a Coil a Fists of Fury strike). Cut:
+    // Blackout Combo, Crane Flow, Greater Dragon, Twin Dragons, Blackout Strike, Dragon Combo, Ancient Dragon.
+    constexpr uint8 TIGER_FLOW_COILS = 2;
+    constexpr int8 INNER_PEACE_POINTS = 3;
+    constexpr float COILING_SHARE = 0.15f, BREATH_SHARE = 0.5f, BREATH_RANGE = 8.0f, SERPENTS_WAKE = 2.75f;
+    constexpr int32 DRAGON_SCALES_PCT = 7;
+    constexpr int32 COILING_MS = 6000, DRAGONS_SPIRIT_MS = 8000, INNER_PEACE_ENERGY = 50, SERPENT_MS = 10000;
+    constexpr float JADE_SERPENT_AP = 0.075f;
+    constexpr uint32 SERPENT_SPIN_MS = 1500;
 
     // The Spirit Triad's modifiers: its Extended Options' indices (slot x 5 + choice, their markers); laid out three a
     // slot (Catalog: 0 Triad, 1 Echo, 2 Call). The retired keep their places.
@@ -3203,7 +3219,7 @@ namespace
         SPELL_FIELD_ERUPTION            = 94168,
         SPELL_SEETHING_ERUPTION         = 94169,    // its tick 94170
         SPELL_SEETHING_ERUPTION_TICK    = 94170,
-        SPELL_FIELD_DESECRATION         = 94171,    // on the enemy: 8% more damage from the Hero
+        SPELL_FIELD_DESECRATION         = 94171,    // on the enemy: 13% more damage from the Hero
         SPELL_FIELD_ROTTING             = 94172,    // on each enemy in the field: Plague Cloud's fumes
         // The Hunter's (first ranks): what loads and throws the Bombs.
         SPELL_TRAPPER_RAPTOR_STRIKE     = 2973,
@@ -3220,7 +3236,6 @@ namespace
         SPELL_FEL_TEMPEST_BLADE_DANCE       = 90102,
         // The Death Knight's.
         SPELL_FIELD_HEART_STRIKE        = 55050,
-        SPELL_FIELD_DECAY_DAMAGE        = 52212,    // Death and Decay's tick (Unending Decay's, past its 10 sec)
     };
 
     constexpr uint32 NPC_FEL_STORM = 913710;    // 913000 + 71 x 10: the Tornado's model, Fel Fire's flames on it
@@ -3272,7 +3287,7 @@ namespace
     // it answers (first ranks), its modifiers and tuning -----------------------------------------------------------
     enum RaptorSpells : uint32
     {
-        SPELL_RUNE_RAPTOR_PACK          = 94910,    // its procs: attacks on the Hero dodged, parried or deflected
+        SPELL_RUNE_RAPTOR_PACK          = 94910,    // its procs answered by nothing since three choices
         SPELL_RAPTOR_MODIFIER_FIRST     = 94911,
         SPELL_FEROCITY                  = 94926,    // on the Hero: a stack a Ferocity
         SPELL_RAPTOR_REND               = 94927,    // the bleed, its tick 94928
@@ -3280,23 +3295,28 @@ namespace
         SPELL_RAPTOR_STRIKE_RAKE        = 94929,    // Raptor Strike's rake: a share of its hit (armor already in it)
         SPELL_RAPTOR_RAKE               = 94930,    // a Raptor's rake
         SPELL_RAPTOR_LOOK               = 94931,    // worn by a Raptor: its red fury
-        SPELL_ALPHA_LEAP                = 94932,    // Alpha Leap's stun
-        SPELL_FEEDING_FRENZY            = 94933,
-        // Circling Pack: 10% less damage taken while 3 Raptors or more are out (group 6's own-kit range).
-        SPELL_CIRCLING_PACK             = 96600,
+        // 94932 (Alpha Leap's stun), 94933 (Feeding Frenzy) and 96600 (Circling Pack): retired by three choices.
     };
 
     constexpr uint32 NPC_RAPTOR_PACK = 913900;      // 913000 + 90 x 10: a Ravasaur (the Matriarch the same, larger)
 
-    // The Raptor Pack's modifiers: slot (0 Rake, 1 Pack, 2 Instinct) x 5 + choice.
+    // The Raptor Pack's modifiers: their Extended Options' index, slot (0 Rake, 1 Pack, 2 Instinct) x 5 + choice,
+    // the marker's. Laid out in three choices (2026-12-24, Catalog): Burst (Matriarch, Pack Pounce, Alpha Leap),
+    // Sustained (Pack Tactics, Savage Rakes: Wide Rake's place and marker, Marked Prey), How it plays (Torn Flesh,
+    // Primal Bond, Long Hunt).
     enum RaptorModifier : uint8
     {
-        MOD_RAPTOR_WIDE_RAKE, MOD_RAPTOR_DEEP_REND, MOD_RAPTOR_BLOOD_FRENZY, MOD_RAPTOR_TORN_FLESH,
-        MOD_RAPTOR_BLOOD_SCENT,
+        MOD_RAPTOR_SAVAGE_RAKES,
+        MOD_RAPTOR_DEEP_REND,           // retired (three choices)
+        MOD_RAPTOR_BLOOD_FRENZY,        // retired
+        MOD_RAPTOR_TORN_FLESH,
+        MOD_RAPTOR_BLOOD_SCENT,         // retired
         MOD_RAPTOR_MATRIARCH, MOD_RAPTOR_LONG_HUNT, MOD_RAPTOR_PACK_TACTICS, MOD_RAPTOR_PACK_POUNCE,
         MOD_RAPTOR_MARKED_PREY,
-        MOD_RAPTOR_FEEDING_FRENZY, MOD_RAPTOR_PRIMAL_BOND, MOD_RAPTOR_ALPHA_LEAP, MOD_RAPTOR_CIRCLING_PACK,
-        MOD_RAPTOR_BLOODLUST,
+        MOD_RAPTOR_FEEDING_FRENZY,      // retired
+        MOD_RAPTOR_PRIMAL_BOND, MOD_RAPTOR_ALPHA_LEAP,
+        MOD_RAPTOR_CIRCLING_PACK,       // retired
+        MOD_RAPTOR_BLOODLUST,           // retired
     };
 
     // The Raptor Pack's tuning (tools/sim/runes/raptor_pack.py plays the same numbers). Raptor Strike rakes: it hits
@@ -3317,23 +3337,18 @@ namespace
     constexpr float RAPTOR_RAKE_AP = 0.16f, RAPTOR_RAKE_RADIUS = 4.0f, RAPTOR_LEAP_RANGE = 15.0f;
     constexpr float RAPTOR_LEAP_SPEED = 25.0f, RAPTOR_LEAP_HEIGHT = 5.0f;
     constexpr float RAPTOR_CALL_NEAR = 1.5f, RAPTOR_CALL_FAR = 3.5f;
-    // Its options. Rake: Wide Rake (a full circle), Deep Rend (25% over 8 sec), Blood Frenzy (14 Ferocity, each 2%
-    // more Raptor Strike), Torn Flesh (Raptor Strike 2 Ferocity for each enemy already bleeding from Raptor Rend),
-    // Blood Scent (an attack dodged or parried: a Ferocity, once every 2 sec). Pack: Matriarch (each call's first
-    // Raptor 1.6 times the size, her rakes double), Long Hunt (15 sec), Pack Tactics (a leap every 1 sec), Pack
-    // Pounce (Mongoose Bite: every Raptor out leaps at once at its target), Marked Prey (the Raptors leap first to the
-    // enemy the Hero last hit with Raptor Strike and rake it 30% harder). Instinct: Feeding Frenzy (each rake heals
-    // the Hero 0.5% of their maximum health), Primal Bond (a Raptor leaving gives a Ferocity), Alpha Leap (Mongoose
-    // Bite with 10 Ferocity: a leap to its target and a 1 sec stun first), Circling Pack (10% less damage taken
-    // while 3 Raptors or more are out: SPELL_CIRCLING_PACK), Bloodlust (an enemy dying while bleeding from their
-    // Raptor Rend: 2 Ferocity).
-    constexpr uint8 FRENZY_FEROCITY_MOST = 14, ALPHA_LEAP_FEROCITY = 10, BLOODLUST_FEROCITY = 2;
-    constexpr std::size_t CIRCLING_PACK_FROM = 3;
-    constexpr int32 DEEP_REND_MS = 8000, ALPHA_LEAP_STUN_MS = 1000;
-    constexpr uint32 RAPTOR_LONG_HUNT_MS = 15000, PACK_TACTICS_LEAP_MS = 1000, BLOOD_SCENT_EVERY_MS = 2000;
-    constexpr float DEEP_REND_AP = 0.25f, BLOOD_FRENZY_PER = 0.02f;
-    constexpr float MATRIARCH_MORE = 2.0f, MATRIARCH_SCALE = 1.6f, MARKED_PREY_MORE = 1.3f;
-    constexpr float FEEDING_FRENZY_PCT = 0.5f;
+    // Its options (three choices). Burst: Matriarch (each call's first Raptor 1.6 times the size, her rakes 60% more),
+    // Pack Pounce (Mongoose Bite: every Raptor out leaps at once at its target, those rakes double), Alpha Leap
+    // (Mongoose Bite calls Raptors only with 10 Ferocity: it leaps the Hero to its target, and those Raptors rake 70%
+    // harder). Sustained: Pack Tactics (a leap every 1.2 sec), Savage Rakes (the Raptors' rakes 20% more), Marked Prey
+    // (the Raptors leap first to the enemy the Hero last hit with Raptor Strike and rake it 50% harder). How it
+    // plays: Torn Flesh (Raptor Strike 2 Ferocity for each enemy already bleeding from Raptor Rend), Primal Bond (a
+    // Raptor leaving gives a Ferocity), Long Hunt (18 sec). Cut: Wide Rake, Deep Rend, Blood Frenzy, Blood Scent,
+    // Feeding Frenzy, Circling Pack, Bloodlust.
+    constexpr uint8 ALPHA_LEAP_FEROCITY = 10;
+    constexpr uint32 RAPTOR_LONG_HUNT_MS = 18000, PACK_TACTICS_LEAP_MS = 1200;
+    constexpr float MATRIARCH_MORE = 1.6f, MATRIARCH_SCALE = 1.6f, MARKED_PREY_MORE = 1.5f;
+    constexpr float POUNCE_MORE = 2.0f, ALPHA_LEAP_MORE = 1.7f, SAVAGE_RAKES_MORE = 1.2f;
 
     // ---- The Rune of the Veilblade (92; .agents/plans/veilblade): its spells (95510 on), its modifiers and tuning
     enum VeilSpells : uint32
@@ -3436,9 +3451,10 @@ namespace
     // tuning -------------------------------------------------------------------------------------------------------
     enum RadiantSpells : uint32
     {
-        SPELL_RUNE_RADIANT_BLADE        = 95470,    // its procs: melee abilities landed, swings (Guided Fervor)
+        SPELL_RUNE_RADIANT_BLADE        = 95470,    // its procs: melee abilities landed (swings: none since three
+                                                    // choices retired Guided Fervor)
         SPELL_RADIANT_MODIFIER_FIRST    = 95471,
-        SPELL_DIVINE_GUIDANCE           = 95486,    // on the Hero: a stack a Guidance (Guided Fervor's speed on it)
+        SPELL_DIVINE_GUIDANCE           = 95486,    // on the Hero: a stack a Guidance
         SPELL_DIVINE_GUIDANCE_BRIGHT    = 95487,    // on the Hero while a Crusader Strike would call a Blade: its look
         SPELL_RADIANT_ECHO              = 95488,
         SPELL_RADIANT_ECHO_LOOK         = 95489,    // the Echo's golden sweep about the Hero
@@ -3449,19 +3465,30 @@ namespace
         SPELL_RADIANT_BLADE_STRIKE      = 95494,    // a Blade landing (its look the impact)
         SPELL_RADIANT_BLADE_FALL        = 95495,    // a Blade falling on its enemy (a look: the strike lands after)
         SPELL_SEARED                    = 95496,
-        SPELL_MENDING_ECHO              = 95497,
+        SPELL_MENDING_ECHO              = 95497,    // retired with Mending Echo (three choices)
         SPELL_EXPOSING_LIGHT            = 95498,
         SPELL_SCORCHED_GROUND           = 95499,    // the ground; its strike 95500
         SPELL_SCORCHED_GROUND_STRIKE    = 95500,
         SPELL_RADIANT_BLADE_SPLASH      = 95501,    // a Blade's strike on the enemies about its own (no sword there)
     };
 
-    // The Radiant Blade's modifiers: slot (0 Guidance, 1 Echo, 2 Sear) x 5 + choice.
+    // The Radiant Blade's modifiers: their Extended Options' index, slot (0 Guidance, 1 Echo, 2 Sear) x 5 + choice,
+    // the marker's. Laid out in three choices (2026-12-24, Catalog), a hybrid rune: AoE (Twin Echo, Searing Echo,
+    // Scorched Ground), Single target (Exposing Light, Piercing Lance, Consuming Light), How it plays (Boundless
+    // Guidance, Crusader's Calling, Patient Light).
     enum RadiantModifier : uint8
     {
-        MOD_RADIANT_BOUNDLESS, MOD_RADIANT_CALLING, MOD_RADIANT_JUDGED, MOD_RADIANT_FERVOR, MOD_RADIANT_PATIENT,
-        MOD_RADIANT_TWIN_ECHO, MOD_RADIANT_TEMPEST, MOD_RADIANT_MENDING, MOD_RADIANT_EXPOSING, MOD_RADIANT_SEARING_ECHO,
-        MOD_RADIANT_PIERCING, MOD_RADIANT_WIDE, MOD_RADIANT_SCORCHED, MOD_RADIANT_CONSUMING, MOD_RADIANT_ECHOING_SEAR,
+        MOD_RADIANT_BOUNDLESS, MOD_RADIANT_CALLING,
+        MOD_RADIANT_JUDGED,             // retired (three choices)
+        MOD_RADIANT_FERVOR,             // retired
+        MOD_RADIANT_PATIENT,
+        MOD_RADIANT_TWIN_ECHO,
+        MOD_RADIANT_TEMPEST,            // retired
+        MOD_RADIANT_MENDING,            // retired
+        MOD_RADIANT_EXPOSING, MOD_RADIANT_SEARING_ECHO, MOD_RADIANT_PIERCING,
+        MOD_RADIANT_WIDE,               // retired
+        MOD_RADIANT_SCORCHED, MOD_RADIANT_CONSUMING,
+        MOD_RADIANT_ECHOING_SEAR,       // retired
     };
 
     // The Radiant Blade's tuning (tools/sim/runes/radiant_blade.py plays the same numbers). Every melee ability the
@@ -3484,26 +3511,21 @@ namespace
     constexpr float RADIANT_LANCE_POWER = 1.1f, RADIANT_SEAR_PER = 0.04f, RADIANT_SUNBURST_RADIUS = 8.0f;
     constexpr float RADIANT_SUNBURST_SHARE = 0.5f, RADIANT_SUNBURST_LESS = 0.05f, RADIANT_SUNBURST_LEAST = 0.25f;
     constexpr float RADIANT_BLADE_POWER = 0.7f, RADIANT_BLADE_RADIUS = 5.0f;
-    // Its options. Guidance: Boundless Guidance (15 at most, each spent 30% of the Echo), Crusader's Calling
-    // (Crusader Strike 3, its Blade from 4), Judged by Light (the Judgements 5), Guided Fervor (2% attack speed a
-    // Guidance; every 2nd swing gives 1), Patient Light (Divine Storm keeps 2 of the Guidance it spends). Echo: Twin
-    // Echo (a second sweep 0.5 sec later, 50%), Blade Tempest (an Echo that spends 7 or more drops a Blade on each of
-    // the 3 nearest enemies it hits: no splash), Mending Echo (the Hero and each ally within 8 yards healed 5% of its
-    // damage), Exposing Light (its enemies take 15% more from the rune's Holy strikes for 6 sec), Searing Echo (it
-    // Sears every enemy it hits; Light Sear's Lance then strikes every other Seared enemy about its target for 50%).
-    // Sear: Piercing Lance (40% more), Wide Sunburst (12 yards, 30% more), Scorched Ground (6 sec of ground at the
-    // target: 4% of a Lance a second to each enemy within 8 yards), Consuming Light (spends up to 5 Guidance, 45% more
-    // each instead of 4%), Echoing Sear (each Echo makes Light Sear ready, that one 25% more).
+    // Its options (three choices). AoE: Twin Echo (a second sweep 0.5 sec later, 60%), Searing Echo (it Sears every
+    // enemy it hits; Light Sear's Lance then strikes every other Seared enemy about its target for 50%), Scorched
+    // Ground (6 sec of ground at the target: 4% of a Lance a second to each enemy within 8 yards). Single target:
+    // Exposing Light (the Echo's enemies take 20% more from the rune's Holy strikes for 6 sec), Piercing Lance (40%
+    // more), Consuming Light (spends up to 5 Guidance, 42% more each instead of 4%). How it plays: Boundless Guidance
+    // (15 at most, each spent 35% of the Echo), Crusader's Calling (Crusader Strike 3, its Blade from 4), Patient
+    // Light (Divine Storm keeps 2 of the Guidance it spends). Cut: Judged by Light, Guided Fervor, Blade Tempest,
+    // Mending Echo, Wide Sunburst, Echoing Sear.
     constexpr uint8 RADIANT_BOUNDLESS_MOST = 15, RADIANT_CALLING_GUIDANCE = 3, RADIANT_CALLING_BLADE_AT = 4;
-    constexpr uint8 RADIANT_JUDGED_GUIDANCE = 5, RADIANT_FERVOR_SWINGS = 2, RADIANT_PATIENT_KEEP = 2;
-    constexpr uint8 RADIANT_TEMPEST_AT = 7, RADIANT_CONSUMING_MOST = 5;
-    constexpr std::size_t RADIANT_TEMPEST_BLADES = 3;
-    constexpr int32 RADIANT_FERVOR_PCT = 2, RADIANT_EXPOSING_MS = 6000;
+    constexpr uint8 RADIANT_PATIENT_KEEP = 2, RADIANT_CONSUMING_MOST = 5;
+    constexpr int32 RADIANT_EXPOSING_MS = 6000;
     constexpr uint32 RADIANT_SCORCHED_MS = 6000, RADIANT_SCORCHED_TICK_MS = 1000;
-    constexpr float RADIANT_BOUNDLESS_PER = 0.3f, RADIANT_TWIN_SHARE = 0.5f, RADIANT_MENDING_SHARE = 0.05f;
-    constexpr float RADIANT_EXPOSING_MORE = 1.15f, RADIANT_SEARING_ECHO_SHARE = 0.5f, RADIANT_PIERCING_MORE = 1.4f;
-    constexpr float RADIANT_WIDE_RADIUS = 12.0f, RADIANT_WIDE_MORE = 1.3f, RADIANT_SCORCHED_SHARE = 0.04f;
-    constexpr float RADIANT_SCORCHED_RADIUS = 8.0f, RADIANT_CONSUMING_PER = 0.45f, RADIANT_ECHOING_MORE = 1.25f;
+    constexpr float RADIANT_BOUNDLESS_PER = 0.35f, RADIANT_TWIN_SHARE = 0.6f;
+    constexpr float RADIANT_EXPOSING_MORE = 1.2f, RADIANT_SEARING_ECHO_SHARE = 0.5f, RADIANT_PIERCING_MORE = 1.4f;
+    constexpr float RADIANT_SCORCHED_SHARE = 0.04f, RADIANT_SCORCHED_RADIUS = 8.0f, RADIANT_CONSUMING_PER = 0.42f;
 
     // The Fel Tempest's modifiers: slot (0 Storm, 1 Fury, 2 Wake) x 5 + choice.
     enum FelTempestModifier : uint8
@@ -3642,25 +3664,33 @@ namespace
         SPELL_SERMON_CONE               = 94671,    // the Sermon's cone
         SPELL_PILLAR_OF_FLAME           = 94672,    // Pillar of Flame's ground (its look)
         SPELL_PILLAR_BURN               = 94673,
-        SPELL_SEARING_GROUND            = 94674,    // Searing Ground's slow
-        SPELL_DRAGON_TONGUE             = 94675,    // Dragon Tongue's burn, its tick 94676
+        SPELL_SEARING_GROUND            = 94674,    // retired with Searing Ground (three choices)
+        SPELL_DRAGON_TONGUE             = 94675,    // retired with Dragon Tongue, as its tick 94676
         SPELL_DRAGON_TONGUE_TICK        = 94676,
         SPELL_WORD_ERUPTION_LOOK             = 94677,    // an eruption, on each Word (cast by an enemy in it)
-        SPELL_SEARING_BRAND             = 96102,    // Searing Brand on the enemy (its look; the server burns it)
+        SPELL_SEARING_BRAND             = 96102,    // retired with Searing Brand (three choices)
         // The Mage's (first ranks): what the rune plays into.
         SPELL_SPEAKER_BLAST_WAVE        = 11113,
         SPELL_SPEAKER_DRAGONS_BREATH    = 31661,
     };
 
-    // The Flame Speaker's modifiers: slot (0 Word, 1 Eruption, 2 Sermon) x 5 + choice.
+    // The Flame Speaker's modifiers: their Extended Options' index, slot (0 Word, 1 Eruption, 2 Sermon) x 5 +
+    // choice, the marker's. Laid out in three choices (2026-12-24, Catalog): Burst (Final Word, Molten Burst, Pillar
+    // of Flame), Sustained (Fourth Word, Last Words, Kindled Ground), How it plays (Echoing Speech, Long Sermon,
+    // Measured Speech: Sermon of Ash's place and marker).
     enum SpeakerModifier : uint8
     {
-        MOD_SPEAKER_WIDE_WORDS, MOD_SPEAKER_LAST_WORDS, MOD_SPEAKER_FOURTH_WORD, MOD_SPEAKER_SEARING_GROUND,
+        MOD_SPEAKER_WIDE_WORDS,         // retired (three choices)
+        MOD_SPEAKER_LAST_WORDS, MOD_SPEAKER_FOURTH_WORD,
+        MOD_SPEAKER_SEARING_GROUND,     // retired
         MOD_SPEAKER_KINDLED_GROUND,
-        MOD_SPEAKER_CHAIN_ERUPTION, MOD_SPEAKER_MOLTEN_BURST, MOD_SPEAKER_ECHOING_SPEECH, MOD_SPEAKER_SEARING_BRAND,
-        MOD_SPEAKER_PILLAR_OF_FLAME,
-        MOD_SPEAKER_LONG_SERMON, MOD_SPEAKER_DRAGON_TONGUE, MOD_SPEAKER_ASHEN_LITANY, MOD_SPEAKER_FINAL_WORD,
-        MOD_SPEAKER_SERMON_OF_ASH,
+        MOD_SPEAKER_CHAIN_ERUPTION,     // retired
+        MOD_SPEAKER_MOLTEN_BURST, MOD_SPEAKER_ECHOING_SPEECH,
+        MOD_SPEAKER_SEARING_BRAND,      // retired
+        MOD_SPEAKER_PILLAR_OF_FLAME, MOD_SPEAKER_LONG_SERMON,
+        MOD_SPEAKER_DRAGON_TONGUE,      // retired
+        MOD_SPEAKER_ASHEN_LITANY,       // retired
+        MOD_SPEAKER_FINAL_WORD, MOD_SPEAKER_MEASURED_SPEECH,
     };
 
     // The Flame Speaker's tuning (tools/sim/runes/flame_speaker.py). Flamestrike lays a Word of Flame where it
@@ -3669,36 +3699,40 @@ namespace
     // yards (3 times at most). Dragon's Breath becomes the Inferno Sermon (1.5 min): a cone of fire 12 yards ahead
     // (100%), a Word under the enemies it struck; for 10 sec Flamestrike is instant and the Words burn twice as fast.
     constexpr uint32 WORD_MS = 12000, WORD_TICK_MS = 1000, SERMON_MS = 10000;
-    constexpr std::size_t WORDS_MOST = 3, SMALL_WORDS_MOST = 6;
+    constexpr std::size_t WORDS_MOST = 3;
     constexpr uint8 WORD_GROWS = 3;
     constexpr float WORD_RADIUS = 8.0f, WORD_GROW = 2.0f, WORD_POWER = 0.045f, ERUPT_POWER = 0.6f;
     constexpr float SPEAK_RANGE = 30.0f, SERMON_POWER = 1.0f, SERMON_REACH = 12.0f;
     constexpr float SERMON_WORD_AHEAD = 8.0f, SERMON_SPEED = 2.0f;
-    // Its options. Word: Wide Words (11 yards), Last Words (a Word a new one takes the place of erupts as it goes,
-    // for half), Fourth Word (4 at once), Searing Ground (enemies in a Word slowed 40%), Kindled Ground (a Word 6%
-    // more for each second it has burned, 60% at most).
-    // Eruption: Chain Eruption (an eruption sets off another Word within 10 yards of it once more, for half),
-    // Molten Burst (eruptions 30% more), Echoing Speech (Blast Wave's cooldown 30% shorter), Searing Brand (an
-    // eruption brands the healthiest enemy in it: 50% of the eruption over 6 sec, a new brand refreshing it), Pillar
-    // of Flame (an eruption leaves a pillar for 3 sec: 10% a second to every enemy within 4 yards). Sermon: Long
-    // Sermon (15 sec), Dragon Tongue (the cone burns them for 60% more over 6 sec), Ashen Litany (in the Sermon an
-    // enemy the Hero kills in a Word lays a small Word under it: 5 yards, 6 sec, 6 at most, not counted), Final Word
-    // (as the Sermon ends every Word erupts twice), Sermon of Ash (the Sermon makes Blast Wave ready again).
-    constexpr uint32 LONG_SERMON_MS = 15000, SMALL_WORD_MS = 6000, PILLAR_MS = 3000, SEARING_BRAND_MS = 6000;
-    constexpr int32 SEARING_GROUND_MS = 1500, DRAGON_TONGUE_MS = 6000;
+    // Its options (three choices). Burst: Final Word (as the Sermon ends every Word erupts twice), Molten Burst
+    // (eruptions 50% more), Pillar of Flame (an eruption leaves a pillar for 3 sec: 15% a second to every enemy
+    // within 4 yards). Sustained: Fourth Word (4 at once), Last Words (a Word a new one takes the place of erupts as
+    // it goes, for 40%), Kindled Ground (a Word 20% more for each second it has burned, 200% at most). How it plays:
+    // Echoing Speech (Blast Wave's cooldown 20% shorter), Long Sermon (18 sec), Measured Speech (Blast Wave's
+    // cooldown 50% longer, eruptions 80% more). Cut: Wide Words, Searing Ground, Chain Eruption, Searing Brand, Dragon
+    // Tongue, Ashen Litany, Sermon of Ash.
+    constexpr uint32 LONG_SERMON_MS = 18000, PILLAR_MS = 3000;
     constexpr std::size_t FOURTH_WORDS_MOST = 4;
-    constexpr float WIDE_WORD_RADIUS = 11.0f, KINDLED_GROUND_PER_SECOND = 0.06f, KINDLED_GROUND_MOST = 0.6f;
-    constexpr float CHAIN_REACH = 10.0f, CHAIN_SHARE = 0.5f, MOLTEN_MORE = 1.3f, ECHOING_CUT = 0.3f;
-    constexpr float LAST_WORDS_SHARE = 0.5f, PILLAR_POWER = 0.1f, PILLAR_RADIUS = 4.0f, DRAGON_TONGUE_SHARE = 0.6f, SMALL_WORD_RADIUS = 5.0f;
-    constexpr float SEARING_BRAND_SHARE = 0.5f;
+    constexpr float KINDLED_GROUND_PER_SECOND = 0.2f, KINDLED_GROUND_MOST = 2.0f;
+    constexpr float MOLTEN_MORE = 1.5f, ECHOING_CUT = 0.2f, MEASURED_LONGER = 0.5f, MEASURED_MORE = 1.8f;
+    constexpr float LAST_WORDS_SHARE = 0.4f, PILLAR_POWER = 0.15f, PILLAR_RADIUS = 4.0f;
 
-    // The Plaguefield's modifiers: slot (0 Ground, 1 Eruption, 2 Harvest) x 5 + choice.
+    // The Plaguefield's modifiers: their Extended Options' index, slot (0 Ground, 1 Eruption, 2 Harvest) x 5 +
+    // choice, the marker's. Laid out in three choices (2026-12-24, Catalog): Burst (Bursting Rot, Boiling Ground,
+    // Seething Eruption), Sustained (Virulent Ground, Festering Ground, Desecration), How it plays (Plague Burst,
+    // Rotting Blades, Lingering Rot).
     enum FieldModifier : uint8
     {
-        MOD_FIELD_VIRULENT, MOD_FIELD_DESECRATION, MOD_FIELD_FESTERING, MOD_FIELD_UNENDING, MOD_FIELD_MASS_GRAVE,
-        MOD_FIELD_BOILING, MOD_FIELD_CHAIN_ERUPTION, MOD_FIELD_HEARTROT, MOD_FIELD_SEETHING, MOD_FIELD_BURSTING,
-        MOD_FIELD_LINGERING_ROT, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_PLAGUE_BURST, MOD_FIELD_GRAVE_HUNGER,
-        MOD_FIELD_SHIFTING_GRAVE,
+        MOD_FIELD_VIRULENT, MOD_FIELD_DESECRATION, MOD_FIELD_FESTERING,
+        MOD_FIELD_UNENDING,             // retired (three choices)
+        MOD_FIELD_MASS_GRAVE,           // retired
+        MOD_FIELD_BOILING,
+        MOD_FIELD_CHAIN_ERUPTION,       // retired
+        MOD_FIELD_HEARTROT,             // retired
+        MOD_FIELD_SEETHING, MOD_FIELD_BURSTING, MOD_FIELD_LINGERING_ROT, MOD_FIELD_ROTTING_BLADES,
+        MOD_FIELD_PLAGUE_BURST,
+        MOD_FIELD_GRAVE_HUNGER,         // retired
+        MOD_FIELD_SHIFTING_GRAVE,       // retired
     };
 
     // The Plaguefield's tuning (72_Plaguefield.md; reworked: it had no choice in it, Death and Decay then Blood Boil
@@ -3707,27 +3741,23 @@ namespace
     // for each disease of the Hero's on them (Virulent Ground: 3 with both), 10 at most (ripe), shown on the enemy.
     // The rot deals 0.9% of attack power as Shadow a stack each second. Blood Boil erupts every enemy in the field,
     // Heart Strike the ones it strikes there: 5% of attack power a stack, 30% more ripe, and the Rot is spent (the
-    // part eruptions, Chain Eruption's and Plague Burst's, leave it). Erupting early wastes it; waiting past ripe
+    // part eruption, Plague Burst's, leaves it). Erupting early wastes it; waiting past ripe
     // wastes the growth.
     constexpr float FIELD_RADIUS = 10.0f, ROT_AP = 0.009f, FIELD_ERUPTION_AP = 0.05f, RIPE_MORE = 1.3f;
     constexpr uint8 ROT_MOST = 10;
     constexpr uint32 FIELD_MS = 30000, FIELD_TICK_MS = 1000;
     constexpr int32 FIELD_AURA_MS = 2000;
-    // Its options: Virulent Ground (Rot gathers as from a third disease on those with both), Desecration (8% more
-    // damage from the Hero in it), Festering Ground (the rot 10% more every 5 sec the field has stood, 40% at most),
-    // Unending Decay (Death and Decay's own damage for the field's 30 sec), Mass Grave (the rot 8% more for each other
-    // enemy in it, 32% at most); Boiling Ground (eruptions 40% more), Chain Eruption (an eruption on a ripe enemy
-    // erupts every other enemy within 5 yards of it at 50%), Heartrot (Heart Strike's eruption 60% more), Seething
-    // Eruption (40% of an eruption again over 6 sec), Bursting Rot (an eruption deals 1.5 sec of the rot at once);
-    // Lingering Rot (an eruption leaves 3 Rot), Rotting Blades (Heart Strike's eruption every enemy in it, 30%
-    // stronger), Plague Burst (Rot turning ripe erupts at 50%, not spent), Grave Hunger (the rot 30% more below 35%
-    // health), Shifting Grave (Death and Decay moving the field erupts the old one first).
+    // Its options (three choices): Bursting Rot (an eruption deals 1.5 sec of the rot at once), Boiling Ground
+    // (eruptions 40% more), Seething Eruption (40% of an eruption again over 6 sec); Virulent Ground (Rot gathers as
+    // from a third disease on those with both), Festering Ground (the rot 20% more every 5 sec the field has stood,
+    // 100% at most), Desecration (13% more damage from the Hero in it: its aura's); Plague Burst (Rot turning ripe
+    // erupts at 35%, not spent), Rotting Blades (Heart Strike's eruption every enemy in it, 45% stronger), Lingering
+    // Rot (an eruption leaves 3 Rot). Cut: Unending Decay, Mass Grave, Chain Eruption, Heartrot, Grave Hunger,
+    // Shifting Grave.
     constexpr uint32 VIRULENT_ROT = 3, LINGERING_ROT = 3;
-    constexpr float FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
-    constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, CHAIN_ERUPTION_SHARE = 0.5f;
-    constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f;
-    constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_BURST_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
-    constexpr float GRAVE_HUNGER_BELOW = 35.0f, CHAIN_ERUPTION_RANGE = 5.0f;
+    constexpr float FESTERING_PER = 0.2f, FESTERING_MOST = 1.0f, BOILING_MORE = 1.4f;
+    constexpr float SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f;
+    constexpr float ROTTING_BLADES_MORE = 1.45f, PLAGUE_BURST_SHARE = 0.35f;
     constexpr uint32 FESTERING_EVERY_MS = 5000;
     constexpr int32 SEETHING_MS = 6000;
 
@@ -3767,12 +3797,22 @@ namespace
     constexpr float UNISON_MORE = 1.25f, ACCUSATION_SHARE = 0.8f, SCREAM_WIDTH = 2.0f, LITANY_MORE = 1.3f;
     constexpr float LAST_WORD_SHARE = 0.5f, MARTYRDOM_HEALTH = 0.05f, DETONATION_RANGE = 12.0f;
 
-    // The Shattered Sun's modifiers (its third rework): slot (0 Dawn, 1 Dusk, 2 Eclipse) x 5 + choice.
+    // The Shattered Sun's modifiers (its third rework): its Extended Options' index, slot (0 Dawn, 1 Dusk, 2 Eclipse)
+    // x 5 + choice, the marker's. Laid out in three choices (2026-12-24, Catalog): Burst (Burning Ice, Orbiting
+    // Shards, Total Eclipse), Sustained (Kindling Dawn, Wildfire Dawn, Midwinter), How it plays (Long Eclipse,
+    // Blazing Dawn, Howling Dusk).
     enum SunModifier : uint8
     {
-        MOD_KINDLING_DAWN, MOD_BLAZING_DAWN, MOD_WILDFIRE_DAWN, MOD_WARM_DAWN, MOD_MIDSUMMER,
-        MOD_DEEP_DUSK, MOD_HOWLING_DUSK, MOD_SHATTERING_DUSK, MOD_TWILIGHT_WARD, MOD_MIDWINTER,
-        MOD_LONG_ECLIPSE, MOD_BURNING_ICE, MOD_SUN_TOTAL_ECLIPSE, MOD_ORBITING_SHARDS, MOD_FROSTFIRE_ECLIPSE,
+        MOD_KINDLING_DAWN, MOD_BLAZING_DAWN, MOD_WILDFIRE_DAWN,
+        MOD_WARM_DAWN,                  // retired (three choices)
+        MOD_MIDSUMMER,                  // retired
+        MOD_DEEP_DUSK,                  // retired
+        MOD_HOWLING_DUSK,
+        MOD_SHATTERING_DUSK,            // retired
+        MOD_TWILIGHT_WARD,              // retired
+        MOD_MIDWINTER,
+        MOD_LONG_ECLIPSE, MOD_BURNING_ICE, MOD_SUN_TOTAL_ECLIPSE, MOD_ORBITING_SHARDS,
+        MOD_FROSTFIRE_ECLIPSE,          // retired
     };
 
     // The sun's turn (State::SunPhase): down (none; the Hero's first Fire or Frost spell raises it), Dawn, Dusk, the
@@ -3794,24 +3834,20 @@ namespace
     constexpr uint32 SUN_PUSHES = 1;
     constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.4f;
     constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
-    // Its options: Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most), Blazing Dawn (the Dawn's
-    // first Fireball instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at Dawn),
-    // Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 60%), Howling Dusk (the Dusk's first Ice Lance strikes
-    // every other enemy within 8 yards of its target as Moonfrost for 100% of its hit), Shattering Dusk (Moonfrost
-    // bursts on every other enemy within 8 yards for 25% of it), Twilight Ward (Dusk shields 10% of maximum health, 8
-    // sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25% held in it, two spells shatter
-    // it), Burning Ice (the shatter's ground: 12% of spell power a second for 4 sec), Total Eclipse (every third
-    // shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear or Moonfrost spell's hit sends one, 40% of
-    // spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more, its shatter 50% more).
+    // Its options (three choices): Burning Ice (the shatter's ground: 12% of spell power a second for 4 sec), Orbiting
+    // Shards (the shatter leaves 3: each Sear or Moonfrost spell's hit sends one, 32% of spell power, 10 sec), Total
+    // Eclipse (every third shatter 250% more); Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most),
+    // Wildfire Dawn (Sear 21%, 10 yards), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25%
+    // held in it, two spells shatter it, the second for double), Blazing Dawn (the Dawn's first Fireball instant),
+    // Howling Dusk (the Dusk's first Ice Lance strikes every other enemy within 8 yards of its target as Moonfrost for
+    // 100% of its hit). Cut: Warm Dawn, Midsummer, Deep Dusk, Shattering Dusk, Twilight Ward, Frostfire Eclipse.
     // The Dawn's three were cut 2026-12-13 (Midsummer 50%, Kindling 10% a Fireball, Wildfire 22% at 12 yards: every
     // Fire hit and tick of a Fire kit took them, Dawn held four fifths of the time). Ignite takes no more of its own
     // (SUN_UNBOOSTED): it is a share of hits that took it already.
-    constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.18f, WILDFIRE_RADIUS = 10.0f, WARM_DAWN_PCT = 1.0f;
-    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.6f, SHATTERING_DUSK = 0.25f;
-    constexpr float HOWLING_DUSK_RADIUS = 8.0f;
-    constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
-    constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
-    constexpr float FROSTFIRE_ECLIPSE = 1.3f, FROSTFIRE_SHATTER = 1.5f;
+    constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.21f, WILDFIRE_RADIUS = 10.0f;
+    constexpr float SUN_MIDWINTER = 1.5f, HOWLING_DUSK_RADIUS = 8.0f, BURNING_ICE_POWER = 0.12f;
+    constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 3.5f, ORBITING_SHARD_POWER = 0.32f;
+    constexpr float LONG_ECLIPSE_SECOND = 2.0f;
     constexpr uint32 SUN_UNBOOSTED = 12654;             // Ignite's tick
     constexpr uint32 KINDLING_MOST = 5, LONG_ECLIPSE_MS = 3000, LONG_ECLIPSE_SHATTERS = 2, BURNING_ICE_MS = 4000;
     constexpr uint32 SUN_TOTAL_EVERY = 3, ORBITING_SHARDS = 3, ORBITING_SHARDS_MS = 10000;
@@ -4414,7 +4450,9 @@ namespace
     constexpr std::size_t NOVA_TARGETS = UNCAPPED;
 
     // The Sanctified Paragon's tuning (the rework's: the damage pulse a whole Consecration tick, 5% more for each
-    // other enemy in it, up to 4; the healing and protection Manifestations' pulse kept at 40% of a tick).
+    // other enemy in it, up to 4; the healing and shield pulse 40% of a tick: rune power's damage x2 and healing and
+    // shields x3 make it Merciful Ground's 60% of the damage to one enemy and Shelter's 1.5 times it, as the cards
+    // read).
     constexpr float PARAGON_SHARE = 1.0f;                       // of a Consecration tick, a second (damage)
     constexpr float SUPPORT_SHARE = 0.4f;                       // of a Consecration tick, a second (heals, shields)
     constexpr float DENSITY = 0.05f, BOUNDLESS_DENSITY = 0.08f; // more for each other enemy in the aura
@@ -4423,19 +4461,13 @@ namespace
     constexpr float UPKEEP_PCT = 1.0f;                          // of base mana, a second
     constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 1.0f;
     constexpr float SUPPORT_COEFFICIENT = 0.08f;                // healing power, a heal's or shield's tick
-    constexpr float FOOTSTEPS_RADIUS = 4.0f;                    // the aura's own with Hallowed Footsteps
-    constexpr float TRAIL_RADIUS = 4.0f, TRAIL_SPACING = 3.0f;  // a footstep's patch; one at most every 3 yards
-    constexpr uint32 TRAIL_MS = 2000;
     constexpr float MOVED = 0.3f;                               // yards between ticks that count as moving
     constexpr uint32 SEAT_MS = 3000;
-    constexpr float SEAT_OUTPUT = 1.1f;
-    constexpr uint32 CONDEMNATION_PCT = 3, CONDEMNATION_STACKS = 5;
-    constexpr float MERCIFUL_SHARE = 1.0f;                      // of the aura's tick, healed (to tune)
+    constexpr float SEAT_OUTPUT = 1.2f;
+    constexpr float MERCIFUL_SHARE = 1.0f;                      // of the support pulse, healed
     constexpr uint32 SHELTER_MS = 5000;
-    constexpr float SHELTER_TICKS = 5.0f;                       // a shield of five ticks (to tune)
-    constexpr float BASTION_THREAT = 0.5f;
-    constexpr uint8 WEIGHT_TICKS = 3;
-    constexpr float DEVOTION_UPKEEP = 0.75f, DEVOTION_OUTPUT = 1.0f;
+    constexpr float SHELTER_TICKS = 2.5f;                       // a shield of 2.5 support pulses
+    constexpr float DEVOTION_UPKEEP = 0.5f;
 
     constexpr uint32 RUNE_WATCH_MS = 5000;
 
@@ -4486,11 +4518,15 @@ namespace
     std::vector<RuneDef> const& Catalog()
     {
         static std::vector<RuneDef> const runes = {
-            // Every role: a damage aura, a defensive zone or a source of healing, as its modifiers make it.
-            { RUNE_SANCTIFIED_PARAGON,
-              uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)
-                  | Wildcard::RoleMask(Wildcard::ROLE_HEALER) | Wildcard::RoleMask(Wildcard::ROLE_TANK)),
-              { { SPELL_CONSECRATION } }, SPELL_RUNE_SANCTIFIED_PARAGON, SPELL_PARAGON_MODIFIER_FIRST, MAX_CHOICES },
+            // Tank and healer (2026-12-23): the damage aura always, a bulwark or a source of healing as its
+            // Manifestation makes it.
+            Laid({ RUNE_SANCTIFIED_PARAGON,
+                     uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER) | Wildcard::RoleMask(Wildcard::ROLE_TANK)),
+                     { { SPELL_CONSECRATION } }, SPELL_RUNE_SANCTIFIED_PARAGON, SPELL_PARAGON_MODIFIER_FIRST,
+                     MAX_CHOICES },
+                 { MOD_BULWARK_OF_THE_PARAGON, MOD_MERCIFUL_GROUND, MOD_PARAGONS_MERCY,
+                   MOD_BOUNDLESS_SANCTITY, MOD_SHELTER_OF_THE_PARAGON, MOD_SEAT_OF_THE_PARAGON,
+                   MOD_MEASURED_DEVOTION, MOD_REKINDLED_PRESENCE, MOD_TITHE_OF_THE_THRONG }),
             // DPS only: Lightning Bolt charges Lightning Shield, Earth Shock releases it.
             { RUNE_STORMBOUND_CONDUIT,
               uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
@@ -4533,9 +4569,12 @@ namespace
               { { SPELL_MIND_FLAY }, { SPELL_MIND_BLAST } }, SPELL_RUNE_HOLLOW_CONGREGATION,
               SPELL_HOLLOW_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: a fire spell embeds and collapses, a frost spell fractures.
-            { RUNE_SHATTERED_SUN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_FIREBALL }, { SPELL_FROSTBOLT } }, SPELL_RUNE_SHATTERED_SUN,
-              SPELL_SUN_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_SHATTERED_SUN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                     { { SPELL_FIREBALL }, { SPELL_FROSTBOLT } }, SPELL_RUNE_SHATTERED_SUN,
+                     SPELL_SUN_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_BURNING_ICE, MOD_ORBITING_SHARDS, MOD_SUN_TOTAL_ECLIPSE,
+                   MOD_KINDLING_DAWN, MOD_WILDFIRE_DAWN, MOD_MIDWINTER,
+                   MOD_LONG_ECLIPSE, MOD_BLAZING_DAWN, MOD_HOWLING_DUSK }),
             // Melee DPS: Eviscerate's phantom.
             { RUNE_SPECTRAL_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_EVISCERATE } }, SPELL_RUNE_SPECTRAL_BLADE, SPELL_BLADE_MODIFIER_FIRST, MAX_CHOICES },
@@ -4669,9 +4708,12 @@ namespace
                 { SPELL_CRUSADER_STRIKE, SPELL_DIVINE_STORM, SPELL_EXORCISM, SPELL_HAMMER_OF_WRATH } },
               SPELL_RUNE_FINAL_VERDICT, SPELL_VERDICT_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: every new Windwalker strike coils the dragon, Rising Sun Kick sets it loose.
-            { RUNE_RISING_DRAGON, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
-              SPELL_DRAGON_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_RISING_DRAGON, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                     { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
+                     SPELL_DRAGON_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_DRAGON_SPIRIT, MOD_DRAGON_SERPENTS_WAKE, MOD_DRAGON_BREATH,
+                   MOD_DRAGON_COILING, MOD_DRAGON_SCALES, MOD_DRAGON_INNER_PEACE,
+                   MOD_DRAGON_UNBROKEN, MOD_DRAGON_TIGER_FLOW, MOD_DRAGON_FISTS }),
             // Tank: Holy Shield's Oath builds the Burden, Avenger's Shield sets it loose as wards.
             Laid({ RUNE_SWORN_AEGIS, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_HOLY_SHIELD }, { SPELL_AVENGERS_SHIELD } }, SPELL_RUNE_SWORN_AEGIS,
@@ -4726,9 +4768,12 @@ namespace
               { { SPELL_BLIZZARD } }, SPELL_RUNE_ARCTIC_ASCENSION, SPELL_ARCTIC_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Flamestrike speaks Words of Flame into the ground, Blast Wave makes them erupt; Dragon's
             // Breath becomes the Inferno Sermon (the rune gives it).
-            { RUNE_FLAME_SPEAKER, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_FLAMESTRIKE }, { SPELL_SPEAKER_BLAST_WAVE } }, SPELL_RUNE_FLAME_SPEAKER,
-              SPELL_SPEAKER_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_FLAME_SPEAKER, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                     { { SPELL_FLAMESTRIKE }, { SPELL_SPEAKER_BLAST_WAVE } }, SPELL_RUNE_FLAME_SPEAKER,
+                     SPELL_SPEAKER_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_SPEAKER_FINAL_WORD, MOD_SPEAKER_MOLTEN_BURST, MOD_SPEAKER_PILLAR_OF_FLAME,
+                   MOD_SPEAKER_FOURTH_WORD, MOD_SPEAKER_LAST_WORDS, MOD_SPEAKER_KINDLED_GROUND,
+                   MOD_SPEAKER_ECHOING_SPEECH, MOD_SPEAKER_LONG_SERMON, MOD_SPEAKER_MEASURED_SPEECH }),
             // Ranged DPS: Chain Lightning and Lightning Bolt fill the Heart, Lava Burst erupts it into a Lava Pool.
             Laid({ RUNE_MAGMA_HEART, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
@@ -4799,14 +4844,20 @@ namespace
                   SPELL_TRAPPER_FROST_TRAP, SPELL_TRAPPER_SNAKE_TRAP, SPELL_TRAPPER_BLACK_ARROW } },
               SPELL_RUNE_WILDFIRE_TRAPPER, SPELL_TRAPPER_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Raptor Strike rakes the pack bleeding and builds Ferocity, Mongoose Bite spends it on Raptors.
-            { RUNE_RAPTOR_PACK, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_TRAPPER_RAPTOR_STRIKE }, { SPELL_TRAPPER_MONGOOSE_BITE } }, SPELL_RUNE_RAPTOR_PACK,
-              SPELL_RAPTOR_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_RAPTOR_PACK, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                     { { SPELL_TRAPPER_RAPTOR_STRIKE }, { SPELL_TRAPPER_MONGOOSE_BITE } }, SPELL_RUNE_RAPTOR_PACK,
+                     SPELL_RAPTOR_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_RAPTOR_MATRIARCH, MOD_RAPTOR_PACK_POUNCE, MOD_RAPTOR_ALPHA_LEAP,
+                   MOD_RAPTOR_PACK_TACTICS, MOD_RAPTOR_SAVAGE_RAKES, MOD_RAPTOR_MARKED_PREY,
+                   MOD_RAPTOR_TORN_FLESH, MOD_RAPTOR_PRIMAL_BOND, MOD_RAPTOR_LONG_HUNT }),
             // Melee DPS: melee abilities build Divine Guidance, Divine Storm spends it on the Radiant Echo, Holy Shock
             // becomes Light Sear.
-            { RUNE_RADIANT_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_DIVINE_STORM }, { SPELL_HOLY_SHOCK } }, SPELL_RUNE_RADIANT_BLADE,
-              SPELL_RADIANT_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_RADIANT_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                     { { SPELL_DIVINE_STORM }, { SPELL_HOLY_SHOCK } }, SPELL_RUNE_RADIANT_BLADE,
+                     SPELL_RADIANT_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_RADIANT_TWIN_ECHO, MOD_RADIANT_SEARING_ECHO, MOD_RADIANT_SCORCHED,
+                   MOD_RADIANT_EXPOSING, MOD_RADIANT_PIERCING, MOD_RADIANT_CONSUMING,
+                   MOD_RADIANT_BOUNDLESS, MOD_RADIANT_CALLING, MOD_RADIANT_PATIENT }),
             // Melee DPS: Blade Flurry becomes Secret Technique (5 combo points a generator, spenders cleave ahead),
             // Vanish becomes Predator's Fury (15% more damage); each point spent hastens both.
             { RUNE_VEILBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
@@ -4817,9 +4868,12 @@ namespace
               { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
               SPELL_FEL_TEMPEST_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Death and Decay rots the ground, Blood Boil and Heart Strike erupt it.
-            { RUNE_PLAGUEFIELD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_DEATH_AND_DECAY }, { TankRunes::SPELL_BLOOD_BOIL, SPELL_FIELD_HEART_STRIKE } },
-              SPELL_RUNE_PLAGUEFIELD, SPELL_FIELD_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_PLAGUEFIELD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                     { { SPELL_DEATH_AND_DECAY }, { TankRunes::SPELL_BLOOD_BOIL, SPELL_FIELD_HEART_STRIKE } },
+                     SPELL_RUNE_PLAGUEFIELD, SPELL_FIELD_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_FIELD_BURSTING, MOD_FIELD_BOILING, MOD_FIELD_SEETHING,
+                   MOD_FIELD_VIRULENT, MOD_FIELD_FESTERING, MOD_FIELD_DESECRATION,
+                   MOD_FIELD_PLAGUE_BURST, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_LINGERING_ROT }),
         };
         return runes;
     }
@@ -4923,11 +4977,9 @@ namespace
         if (rune == RUNE_RISING_DRAGON)
             switch (modifier)
             {
-                case MOD_DRAGON_TIGER_FLOW: case MOD_DRAGON_INNER_PEACE: return { { SPELL_TIGER_PALM } };
-                case MOD_DRAGON_BLACKOUT_COMBO: return { { SPELL_BLACKOUT_KICK }, { SPELL_TIGER_PALM } };
-                case MOD_DRAGON_BLACKOUT_STRIKE: return { { SPELL_BLACKOUT_KICK } };
+                case MOD_DRAGON_TIGER_FLOW: return { { SPELL_TIGER_PALM } };
+                case MOD_DRAGON_INNER_PEACE: return { { SPELL_TIGER_PALM, SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_FISTS: return { { SPELL_FISTS_OF_FURY } };
-                case MOD_DRAGON_CRANE_FLOW: case MOD_DRAGON_COMBO: return { { SPELL_SPINNING_CRANE_KICK } };
                 case MOD_DRAGON_SERPENTS_WAKE: return { { SPELL_WHIRLING_DRAGON_PUNCH } };
                 default: return {};
             }
@@ -5044,14 +5096,12 @@ namespace
             switch (modifier)
             {
                 case MOD_RADIANT_CALLING: return { { SPELL_CRUSADER_STRIKE } };
-                case MOD_RADIANT_JUDGED:
-                    return { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE } };
                 default: return {};
             }
         if (rune == RUNE_PLAGUEFIELD)
             switch (modifier)
             {
-                case MOD_FIELD_HEARTROT: case MOD_FIELD_ROTTING_BLADES: return { { SPELL_FIELD_HEART_STRIKE } };
+                case MOD_FIELD_ROTTING_BLADES: return { { SPELL_FIELD_HEART_STRIKE } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -5065,12 +5115,6 @@ namespace
             switch (modifier)
             {
                 case MOD_COILED_VENOM_SPLASH: return { { SPELL_ARCANE_SHOT } };
-                default: break;
-            }
-        if (rune == RUNE_SHATTERED_SUN)
-            switch (modifier)
-            {
-                case MOD_FROSTFIRE_ECLIPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
         if (rune == RUNE_STORMBOUND_CONDUIT)
@@ -5228,14 +5272,12 @@ namespace
         bool HasLastPosition = false;
         uint32 StillSince = 0;                      // game ms
         float ParagonOutput = 0.0f;                 // the aura's last tick (before its target's mitigation)
-        std::size_t ParagonStruck = 0;              // the enemies its last damaging tick struck (Tithe of the Throng)
-        uint32 ParagonPulses = 0;                   // its damaging ticks since it turned on (Radiant Pulse)
-        uint32 ParagonBurstAt = 0, RekindledUntil = 0, AegisAt = 0;         // game ms
-        std::unordered_map<ObjectGuid, uint32> ParagonMercyAt, ParagonDawnwardAt;     // ally -> game ms
-        std::unordered_map<ObjectGuid, uint8> Dwelling;                     // ally -> ticks in the aura in a row
+        std::size_t ParagonStruck = 0;              // the enemies its last tick struck (Tithe of the Throng)
+        uint32 ParagonBurstAt = 0, RekindledUntil = 0;                      // game ms
+        ObjectGuid ParagonHost;                     // Paragon's Mercy: the party member the aura is placed on
+        uint32 ParagonHostUntil = 0, ParagonPlacedAt = 0;                   // game ms
         uint32 LastShelter = 0;
         ObjectGuid Sheltered;                                       // the one ally holding its shield
-        std::vector<std::pair<Position, uint32>> Trail;             // footsteps: where, when
         std::unordered_map<ObjectGuid, uint8> Weighed;              // enemy -> damaging ticks in a row
 
         // The Stormbound Conduit: Static Field's timer; its orbs.
@@ -5605,7 +5647,7 @@ namespace
         // its Eclipse turns to; the half's pushes, the Eclipse's shatters, every shatter (Total Eclipse); Burning
         // Ice's ground.
         uint8 SunPhase = 0, SunLast = 2, SunNext = 1;
-        uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0, WarmTimer = 0;
+        uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0;
         bool SunHowled = false;                         // Howling Dusk's Ice Lance, spent this Dusk
         Position BurnAt;
         uint32 BurnMap = 0, BurnUntil = 0, BurnTimer = 0;
@@ -5729,23 +5771,22 @@ namespace
         uint32 LiveFuseAt = 0, NapalmUntil = 0, NapalmTimer = 0, NapalmMap = 0;
         Position NapalmAt;
         // The Raptor Pack: Ferocity held; its Raptors (oldest first), each with the enemy it last raked (Last) or is
-        // called at (Next); Blood Scent's last Ferocity (game ms); the enemy last hit by Raptor Strike (Marked Prey).
+        // called at (Next), its rakes' more (Matriarch, Alpha Leap); the enemy last hit by Raptor Strike (Marked
+        // Prey).
         struct Raptor
         {
             ObjectGuid Body, Last, Next;
             uint32 Map = 0, Until = 0, LeapAt = 0;
-            bool Matriarch = false;
+            float More = 1.0f;
         };
         uint8 Ferocity = 0;
         std::deque<Raptor> Raptors;
-        uint32 RaptorScentAt = 0;
         ObjectGuid RaptorMarked;
-        // The Radiant Blade: Guidance held; the swings Guided Fervor counts; the last melee ability that gave a
-        // Guidance (its spell, game ms: one a cast, however many it struck); Echoing Sear's readied Light Sear;
-        // Scorched Ground (where, its strike, until and its next tick in game ms, its map).
-        uint8 Guidance = 0, RadiantSwings = 0;
+        // The Radiant Blade: Guidance held; the last melee ability that gave a Guidance (its spell, game ms: one a
+        // cast, however many it struck); Scorched Ground (where, its strike, until and its next tick in game ms, its
+        // map).
+        uint8 Guidance = 0;
         uint32 GuidedSpell = 0, GuidedAt = 0;
-        bool SearReadied = false;
         float ScorchedAmount = 0.0f;
         uint32 ScorchedUntil = 0, ScorchedTickAt = 0, ScorchedMap = 0;
         Position ScorchedAt;
@@ -5784,21 +5825,17 @@ namespace
         uint32 GuardianMap = 0, GuardianUntil = 0, GuardianSlamAt = 0;
         std::map<ObjectGuid, float> GuardianDealt;
         uint32 AscendedUntil = 0, AscendedNextStorm = 0;
-        // The Flame Speaker: its Words (oldest first; Fire and Brimstone's small ones apart), the Inferno Sermon's end
-        // (game ms).
+        // The Flame Speaker: its Words (oldest first), the Inferno Sermon's end (game ms).
         struct Word
         {
             Position At;
             uint32 Map = 0, Laid = 0, Until = 0, Timer = 0;
             float Radius = 0.0f;
             uint8 Grown = 0;
-            bool Small = false;
         };
         std::deque<Word> Words;
         std::vector<std::pair<Position, uint32>> Pillars;   // Pillar of Flame's: where, until (game ms)
         uint32 PillarMap = 0, PillarTimer = 0, SermonUntil = 0;
-        std::map<ObjectGuid, std::pair<float, uint32>> SearingBrands;  // a second's burn, until (game ms)
-        uint32 SearingBrandTimer = 0;
         // The Plaguefield: where it lies (PlagueUntil 0: none), when it was laid, its second's timer (game ms).
         Position PlagueAt;
         uint32 PlagueMap = 0, PlagueLaid = 0, PlagueUntil = 0, PlagueTimer = 0;
@@ -5960,11 +5997,9 @@ namespace
     {
         ClearLegends(player);
         State& state = StateOf(player);
-        for (uint32 spell : { SPELL_SANCTIFIED_PARAGON, SPELL_SEAT_OF_THE_PARAGON, SPELL_BASTION_OF_FAITH })
+        for (uint32 spell : { SPELL_SANCTIFIED_PARAGON, SPELL_SEAT_OF_THE_PARAGON, SPELL_BULWARK_OF_THE_PARAGON })
             player->RemoveAurasDueToSpell(spell);
-        state.Trail.clear();
         state.Weighed.clear();
-        state.Dwelling.clear();
         state.HasLastPosition = false;
     }
 
@@ -6024,7 +6059,8 @@ namespace
     }
 
     // Merciful Ground's heal and Shelter of the Paragon's shield: the support pulse, 40% of the tick (its talents
-    // and power; output is the damage pulse's), and the Hero's healing power on top (SUPPORT_COEFFICIENT a tick).
+    // and power; output is the damage pulse's, to one enemy), and the Hero's healing power on top (SUPPORT_COEFFICIENT
+    // a tick).
     // A shield takes their healing done bonuses here (an absorb gets none from the core); the heal gets them as it
     // lands.
     float ParagonSupport(Player* player, float output, bool shield)
@@ -6063,99 +6099,133 @@ namespace
         return allies;
     }
 
-    // The aura's reach: 8 yards (Boundless Sanctity 12, Hallowed Footsteps 4); Rekindled Presence 4 more a while.
+    // The aura's reach: 8 yards (Boundless Sanctity 12).
     float ParagonRadius(Player* player)
     {
-        float radius = HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY) ? BOUNDLESS_RADIUS
-            : HasParagonMarker(player, MOD_HALLOWED_FOOTSTEPS) ? FOOTSTEPS_RADIUS : PARAGON_RADIUS;
-        return radius + (Now() < StateOf(player).RekindledUntil ? REKINDLED_RADIUS : 0.0f);
+        return HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY) ? BOUNDLESS_RADIUS : PARAGON_RADIUS;
     }
 
-    // The aura's look at its reach: one ring (the storm wall and embers, a model a size) while it is on, none without
-    // it (gone: the aura going, whatever HasAura says while it does); swapped only when the reach's size changes (the
-    // new one on before the old one goes: no flicker).
+    // Where the aura stands: on the Hero, or (Paragon's Mercy) on the party member it is placed on while its 20 sec
+    // last and they are alive, in the Hero's map and group.
+    Unit* ParagonCenter(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!state.ParagonHost)
+            return player;
+        Player* host = ObjectAccessor::GetPlayer(*player, state.ParagonHost);
+        if (host && host->IsInWorld() && host->IsAlive() && host->IsInMap(player) && Now() < state.ParagonHostUntil
+            && player->IsInSameGroupWith(host) && HasParagonMarker(player, MOD_PARAGONS_MERCY))
+            return host;
+        return player;
+    }
+
+    // The aura's look at its reach: one ring (the storm wall and embers, a model a size) on whoever holds it while it
+    // is on, none without it (gone: the aura going, whatever HasAura says while it does); swapped only when its size
+    // or holder changes (the new one on before the old one goes: no flicker).
     void ParagonRing(Player* player, bool gone = false)
     {
         static constexpr std::array<uint32, 4> RINGS = { SPELL_PARAGON_RING_4, SPELL_PARAGON_RING_8,
             SPELL_PARAGON_RING_12, SPELL_PARAGON_RING_16 };
+        State& state = StateOf(player);
+        Unit* center = ParagonCenter(player);
+        Unit* host = state.ParagonHost ? ObjectAccessor::GetUnit(*player, state.ParagonHost) : nullptr;
         uint32 ring = 0;
         if (!gone && player->HasAura(SPELL_SANCTIFIED_PARAGON))
         {
-            float radius = ParagonRadius(player);
-            ring = radius <= FOOTSTEPS_RADIUS ? SPELL_PARAGON_RING_4 : radius <= PARAGON_RADIUS ? SPELL_PARAGON_RING_8
-                : radius <= BOUNDLESS_RADIUS ? SPELL_PARAGON_RING_12 : SPELL_PARAGON_RING_16;
-            if (!player->HasAura(ring))
-                player->AddAura(ring, player);
+            ring = ParagonRadius(player) <= PARAGON_RADIUS ? SPELL_PARAGON_RING_8 : SPELL_PARAGON_RING_12;
+            if (!center->HasAura(ring, player->GetGUID()))
+                player->AddAura(ring, center);
         }
-        for (uint32 other : RINGS)
-            if (other != ring)
-                player->RemoveAurasDueToSpell(other);
+        for (Unit* unit : { static_cast<Unit*>(player), host })
+            if (unit)
+                for (uint32 other : RINGS)
+                    if (other != ring || unit != center)
+                        unit->RemoveAurasDueToSpell(other, player->GetGUID());
     }
 
-    // The aura on, and the unit within it.
-    bool InParagon(Player* player, Unit* unit)
+    // Paragon's Mercy: Consecration cast with a party member selected (alive, within 40 yards) places the aura on
+    // them for up to 20 sec, 60 sec from the last placing. True: placed.
+    bool ParagonPlace(Player* player)
     {
-        return player->HasAura(SPELL_SANCTIFIED_PARAGON) && unit
-            && player->IsWithinDistInMap(unit, ParagonRadius(player));
+        if (!HasParagonMarker(player, MOD_PARAGONS_MERCY))
+            return false;
+        State& state = StateOf(player);
+        Unit* selected = player->GetSelectedUnit();
+        Player* ally = selected ? selected->ToPlayer() : nullptr;
+        if (!ally || ally == player || !ally->IsAlive() || !player->IsInSameGroupWith(ally)
+            || !player->IsWithinDistInMap(ally, MERCY_REACH) || !Ready(state.ParagonPlacedAt, MERCY_EVERY_MS))
+            return false;
+        state.ParagonHost = ally->GetGUID();
+        state.ParagonPlacedAt = Now();
+        state.ParagonHostUntil = state.ParagonPlacedAt + MERCY_PLACED_MS;
+        ParagonRing(player);
+        return true;
     }
 
-    // The aura keeps from dealing damage: a healing or shielding Manifestation.
-    bool ParagonHarmless(Player* player)
+    // A placed aura back on the Hero (its time up, its ally gone, or Consecration cast again).
+    void ParagonReturn(Player* player)
     {
-        return HasParagonMarker(player, MOD_MERCIFUL_GROUND) || HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON)
-            || HasParagonMarker(player, MOD_PARAGONS_MERCY);
+        State& state = StateOf(player);
+        if (!state.ParagonHost)
+            return;
+        if (Unit* host = ObjectAccessor::GetUnit(*player, state.ParagonHost))
+            for (uint32 ring : { SPELL_PARAGON_RING_4, SPELL_PARAGON_RING_8, SPELL_PARAGON_RING_12,
+                SPELL_PARAGON_RING_16 })
+                host->RemoveAurasDueToSpell(ring, player->GetGUID());
+        state.ParagonHost.Clear();
+        state.ParagonHostUntil = 0;
+        ParagonRing(player);
     }
 
-    // The aura turned on: its burst, two ticks' damage on every enemy in it, at most once every 15 sec (none while
-    // it deals no damage); Rekindled Presence, 4 yards more and 15% more for 6 sec. Its damaging ticks count afresh
-    // (Radiant Pulse).
+    // The Hero's party within range of the aura's center (the Hero too, if there), alive, most injured first (by
+    // share of health); injured: those at full health left out.
+    std::vector<Unit*> ParagonAllies(Player* player, Unit* center, float range, bool injured)
+    {
+        std::vector<Unit*> allies;
+        auto consider = [&](Player* member)
+        {
+            if (member->IsAlive() && member->IsInMap(center) && member->IsWithinDistInMap(center, range)
+                && (!injured || !member->IsFullHealth()))
+                allies.push_back(member);
+        };
+        consider(player);
+        if (Group* group = player->GetGroup())
+            for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+                if (Player* member = ref->GetSource(); member && member != player)
+                    consider(member);
+        std::stable_sort(allies.begin(), allies.end(), [](Unit* a, Unit* b)
+        {
+            return a->GetHealthPct() < b->GetHealthPct();
+        });
+        return allies;
+    }
+
+    // The aura turned on: its burst, two ticks' damage on every enemy in it, at most once every 15 sec (Rekindled
+    // Presence: every 10, and 20% more of all it does for 6 sec).
     void ParagonAwaken(Player* player)
     {
         State& state = StateOf(player);
-        state.ParagonPulses = 0;
-        if (HasParagonMarker(player, MOD_REKINDLED_PRESENCE))
+        bool rekindled = HasParagonMarker(player, MOD_REKINDLED_PRESENCE);
+        if (rekindled)
             state.RekindledUntil = Now() + REKINDLED_MS;
         ParagonRing(player);
-        if (ParagonHarmless(player) || !Ready(state.ParagonBurstAt, PARAGON_BURST_EVERY_MS))
+        if (!Ready(state.ParagonBurstAt, rekindled ? REKINDLED_BURST_EVERY_MS : PARAGON_BURST_EVERY_MS))
             return;
         state.ParagonBurstAt = Now();
-        float burst = ParagonTick(player) * PARAGON_SHARE * PARAGON_BURST
-            * (Now() < state.RekindledUntil ? REKINDLED_OUTPUT : 1.0f);
-        for (Unit* enemy : EnemiesAround(player, player, ParagonRadius(player)))
+        float burst = ParagonTick(player) * PARAGON_SHARE * PARAGON_BURST * (rekindled ? REKINDLED_OUTPUT : 1.0f);
+        for (Unit* enemy : EnemiesAround(player, ParagonCenter(player), ParagonRadius(player)))
             Strike(player, enemy, SPELL_PARAGON_BURST, burst);
     }
 
-    // Dawnward: a party member in the aura 4 ticks in a row shielded for three ticks' damage (4 sec), 12 sec apart an
-    // ally; the count lost as they leave it.
-    void ParagonDawnward(Player* player, float output, float radius)
-    {
-        State& state = StateOf(player);
-        bool dawnward = HasParagonMarker(player, MOD_DAWNWARD);
-        std::unordered_map<ObjectGuid, uint8> dwelling;
-        for (Unit* ally : AlliesAround(player, radius))
-        {
-            auto itr = state.Dwelling.find(ally->GetGUID());
-            uint8 ticks = uint8(std::min<uint32>((itr != state.Dwelling.end() ? itr->second : 0) + 1, 255));
-            dwelling[ally->GetGUID()] = ticks;
-            if (!dawnward || ticks < DAWNWARD_STAY_TICKS)
-                continue;
-            uint32& at = state.ParagonDawnwardAt[ally->GetGUID()];
-            if (!Ready(at, DAWNWARD_EVERY_MS))
-                continue;
-            at = Now();
-            Ward(player, ally, SPELL_DAWNWARD, output * DAWNWARD_TICKS);
-        }
-        state.Dwelling = std::move(dwelling);
-    }
-
-    // A second of the aura (90731's tick): its upkeep (1% of base mana, 0.75% with
-    // Measured Devotion; the aura ends when it cannot be paid), then one pulse, through the Manifestation picked:
-    // damage, a whole Consecration tick, 5% more for each other enemy in it (8% with Boundless Sanctity; up to 4), to
-    // each enemy within 8 yards (12 with Boundless Sanctity, 4 and the footsteps' patches with Hallowed Footsteps;
-    // an enemy once a pulse however many it stands in; 10% more on one in it 3 ticks in a row); or, at 40% of a
-    // tick, a heal on every injured party member (Merciful Ground; Paragon's Mercy 75% of it), or a shield every 5
-    // sec on one (Shelter of the Paragon).
-    // Nothing a modifier makes sets off another; only turning it on bursts (ParagonAwaken).
+    // A second of the aura (90731's tick): its upkeep (1% of base mana, half with Measured Devotion and half again
+    // with Tithe of the Throng; the aura ends when it cannot be paid), then its pulse about whoever holds it
+    // (Paragon's Mercy's placed aura back first once its time or ally is gone). Every enemy within 8 yards (12 with
+    // Boundless Sanctity) takes a whole Consecration tick, 5% more for each other enemy in it (8% with Boundless
+    // Sanctity, also on its healing, shields and reduction; up to 4), 10% more on one in it 3 ticks in a row; Seat of
+    // the Paragon and Rekindled Presence raise all it does. The Manifestation adds: Bulwark of the Paragon, 2% less
+    // Physical damage taken an enemy in it (10% at most) and more threat; Merciful Ground, a heal on every injured
+    // party member in it (Paragon's Mercy 25% less) from the damage to one enemy; Shelter of the Paragon, a shield
+    // every 5 sec on the most injured in it. Nothing a modifier makes sets off another; only turning it on bursts.
     // false: the upkeep could not be paid (the aura's script ends it).
     bool SanctifiedGround(Player* player)
     {
@@ -6174,157 +6244,94 @@ namespace
             return false;
         }
         player->ModifyPower(POWER_MANA, -upkeep);
-        state.ParagonStruck = 0;
 
+        Unit* center = ParagonCenter(player);
+        if (state.ParagonHost && center == player)
+            ParagonReturn(player);
         bool boundless = HasParagonMarker(player, MOD_BOUNDLESS_SANCTITY);
-        bool footsteps = HasParagonMarker(player, MOD_HALLOWED_FOOTSTEPS);
         float radius = ParagonRadius(player);
 
-        // Moving or still (Seat of the Paragon, Hallowed Footsteps).
+        // Standing still (Seat of the Paragon): the Hero's own stillness.
         Position here = player->GetPosition();
         bool moved = state.HasLastPosition && state.LastPosition.GetExactDist(&here) > MOVED;
         if (!state.HasLastPosition || moved)
             state.StillSince = now;
-        if (moved && footsteps
-            && (state.Trail.empty() || state.Trail.back().first.GetExactDist(&state.LastPosition) >= TRAIL_SPACING))
-        {
-            state.Trail.emplace_back(state.LastPosition, now);
-            player->CastSpell(state.LastPosition.GetPositionX(), state.LastPosition.GetPositionY(),
-                state.LastPosition.GetPositionZ(), SPELL_HALLOWED_FOOTSTEPS, true);
-        }
         state.LastPosition = here;
         state.HasLastPosition = true;
-        state.Trail.erase(std::remove_if(state.Trail.begin(), state.Trail.end(),
-            [now](auto const& step) { return now - step.second >= TRAIL_MS; }), state.Trail.end());
-
         bool seated = HasParagonMarker(player, MOD_SEAT_OF_THE_PARAGON) && now - state.StillSince >= SEAT_MS;
         if (seated && !player->HasAura(SPELL_SEAT_OF_THE_PARAGON))
             player->AddAura(SPELL_SEAT_OF_THE_PARAGON, player);
         else if (!seated)
             player->RemoveAurasDueToSpell(SPELL_SEAT_OF_THE_PARAGON);
 
-        float output = ParagonTick(player) * PARAGON_SHARE * (boundless ? BOUNDLESS_OUTPUT : 1.0f)
-            * (seated ? SEAT_OUTPUT : 1.0f) * (devotion ? DEVOTION_OUTPUT : 1.0f);
+        std::vector<Unit*> enemies = EnemiesAround(player, center, radius);
+        state.ParagonStruck = enemies.size();
+        float more = (seated ? SEAT_OUTPUT : 1.0f) * (now < state.RekindledUntil ? REKINDLED_OUTPUT : 1.0f);
+        float output = ParagonTick(player) * PARAGON_SHARE * more;
         state.ParagonOutput = output;
-        if (now < state.RekindledUntil)
-            output *= REKINDLED_OUTPUT;             // Rekindled Presence
-        ParagonDawnward(player, output, radius);
+        float others = float(std::min(DENSITY_MOST, enemies.empty() ? std::size_t(0) : enemies.size() - 1));
+        float each = output * (1.0f + (boundless ? BOUNDLESS_DENSITY : DENSITY) * others);   // to one enemy
 
-        // Merciful Ground (Paragon's Mercy: 75% of it): no damage; every injured party member within range healed.
-        // Paragon's Mercy: one below 35% is healed for three of those at once (8 sec apart an ally).
+        // Bulwark of the Paragon: 2% less Physical damage taken an enemy in the aura (5 at most), Boundless
+        // Sanctity's 8% an other enemy and Seat of the Paragon's 10% on it; 10% at most. Only while the Hero holds it.
+        if (HasParagonMarker(player, MOD_BULWARK_OF_THE_PARAGON) && center == player && !enemies.empty())
+        {
+            std::size_t count = std::min(BULWARK_MOST, enemies.size());
+            float pct = std::min(BULWARK_MOST_PCT, BULWARK_PCT * float(count) * more
+                * (boundless ? 1.0f + BOUNDLESS_DENSITY * others : 1.0f));
+            if (Aura* aura = SetStacks(player, player, SPELL_BULWARK_OF_THE_PARAGON, uint8(count), BULWARK_MS, 0))
+                if (AuraEffect* effect = aura->GetEffect(EFFECT_0))
+                    effect->ChangeAmount(-int32(std::lround(pct)));
+        }
+        else
+            player->RemoveAurasDueToSpell(SPELL_BULWARK_OF_THE_PARAGON);
+
+        // Merciful Ground (Paragon's Mercy: 25% less): every injured party member in it healed.
         bool mercy = HasParagonMarker(player, MOD_PARAGONS_MERCY);
         if (HasParagonMarker(player, MOD_MERCIFUL_GROUND) || mercy)
         {
-            int32 heal = std::max<int32>(1, int32(ParagonSupport(player, output, false)
+            int32 heal = std::max<int32>(1, int32(ParagonSupport(player, each, false)
                 * (mercy ? MERCY_SHARE : MERCIFUL_SHARE)));
-            for (Unit* ally : MostInjured(player, radius))
-            {
-                if (ally->IsFullHealth())
-                    continue;
-                if (mercy && ally->GetHealthPct() < MERCY_BELOW_PCT)
-                {
-                    uint32& at = state.ParagonMercyAt[ally->GetGUID()];
-                    if (Ready(at, MERCY_EVERY_MS))
-                    {
-                        at = Now();
-                        Mend(player, ally, SPELL_PARAGON_MEND, float(heal) * MERCY_TICKS);
-                    }
-                }
+            for (Unit* ally : ParagonAllies(player, center, radius, true))
                 player->CastCustomSpell(ally, SPELL_MERCIFUL_GROUND, &heal, nullptr, nullptr, true);
-            }
-            return true;
         }
 
-        // Shelter of the Paragon: no damage; every 5 sec one party member within range (the most injured) shielded,
-        // one shield of the aura's at a time (the last one's goes), none on an ally another Paragon shields.
-        if (HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON))
-        {
-            if (now - state.LastShelter < SHELTER_MS)
-                return true;
-            for (Unit* ally : MostInjured(player, radius))
+        // Shelter of the Paragon: every 5 sec one party member in it (the most injured) shielded, one shield of the
+        // aura's at a time (the last one's goes), none on an ally another Paragon shields.
+        if (HasParagonMarker(player, MOD_SHELTER_OF_THE_PARAGON) && now - state.LastShelter >= SHELTER_MS)
+            for (Unit* ally : ParagonAllies(player, center, radius, false))
             {
                 if (ally->HasAura(SPELL_SHELTER_OF_THE_PARAGON) && ally->GetGUID() != state.Sheltered)
                     continue;
                 if (Unit* last = state.Sheltered ? ObjectAccessor::GetUnit(*player, state.Sheltered) : nullptr)
                     last->RemoveAurasDueToSpell(SPELL_SHELTER_OF_THE_PARAGON, player->GetGUID());
-                int32 shield = std::max<int32>(1, int32(ParagonSupport(player, output, true) * SHELTER_TICKS));
+                int32 shield = std::max<int32>(1, int32(ParagonSupport(player, each, true) * SHELTER_TICKS));
                 player->CastCustomSpell(ally, SPELL_SHELTER_OF_THE_PARAGON, &shield, nullptr, nullptr, true);
                 Report(player, SPELL_SHELTER_OF_THE_PARAGON, 'A', shield);
                 state.Sheltered = ally->GetGUID();
                 state.LastShelter = now;
                 break;
             }
-            return true;
-        }
 
-        // Damage (Sanctified Condemnation, or no Manifestation yet): the enemies sanctified this second, the aura's
-        // then the footsteps' (each once).
-        std::vector<Unit*> enemies = EnemiesAround(player, player, radius);
-        if (footsteps)
-            for (auto const& step : state.Trail)
-                for (Unit* enemy : EnemiesAround(player, player, player->GetExactDist(&step.first) + TRAIL_RADIUS))
-                    if (enemy->GetExactDist(&step.first) <= TRAIL_RADIUS
-                        && std::find(enemies.begin(), enemies.end(), enemy) == enemies.end())
-                        enemies.push_back(enemy);
-
-        bool condemnation = HasParagonMarker(player, MOD_SANCTIFIED_CONDEMNATION);
-        bool weight = HasParagonMarker(player, MOD_WEIGHT_OF_THE_UNWORTHY);
-        bool bastion = HasParagonMarker(player, MOD_BASTION_OF_FAITH);
+        // Its damage, always: each enemy in it once; Bulwark of the Paragon's threat.
+        bool bulwark = HasParagonMarker(player, MOD_BULWARK_OF_THE_PARAGON);
         std::unordered_map<ObjectGuid, uint8> weighed;
-        state.ParagonStruck = enemies.size();
-        if (!enemies.empty())
-            output *= 1.0f + (boundless ? BOUNDLESS_DENSITY : DENSITY)
-                * float(std::min(DENSITY_MOST, enemies.size() - 1));
-        // Radiant Pulse: every fifth damaging tick doubled.
-        if (!enemies.empty() && ++state.ParagonPulses % RADIANT_PULSE_EVERY == 0
-            && HasParagonMarker(player, MOD_RADIANT_PULSE))
-            output *= RADIANT_PULSE;
-        // Paragon's Aegis: a tick striking 2 or more shields the Hero for 6% of maximum health (15 sec apart).
-        if (enemies.size() >= AEGIS_ENEMIES && HasParagonMarker(player, MOD_PARAGONS_AEGIS)
-            && Ready(state.AegisAt, AEGIS_EVERY_MS))
-        {
-            state.AegisAt = Now();
-            Ward(player, player, SPELL_PARAGONS_AEGIS, float(player->CountPctFromMaxHealth(int32(AEGIS_PCT))));
-        }
         for (Unit* enemy : enemies)
         {
-            float amount = output;
+            float amount = each;
             // In the aura 3 ticks in a row already: 10% more while it stays.
             auto dwelt = state.Weighed.find(enemy->GetGUID());
             uint8 ticks = uint8(std::min<uint32>((dwelt != state.Weighed.end() ? dwelt->second : 0) + 1, 255));
             if (ticks > PARAGON_DWELL_TICKS)
                 amount *= PARAGON_DWELL;
-            if (condemnation)
-                if (Aura* condemned = enemy->GetAura(SPELL_CONDEMNATION, player->GetGUID()))
-                    amount *= 1.0f + CONDEMNATION_PCT * condemned->GetStackAmount() / 100.0f;
+            weighed[enemy->GetGUID()] = ticks;
             int32 damage = std::max<int32>(1, int32(amount));
             player->CastCustomSpell(enemy, SPELL_PARAGON_TICK, &damage, nullptr, nullptr, true);
-            if (!enemy->IsAlive())
-                continue;
-            if (condemnation)
-            {
-                Aura* condemned = enemy->GetAura(SPELL_CONDEMNATION, player->GetGUID());
-                if (!condemned)
-                    condemned = player->AddAura(SPELL_CONDEMNATION, enemy);
-                else if (condemned->GetStackAmount() < CONDEMNATION_STACKS)
-                    condemned->ModStackAmount(1);
-                if (condemned)
-                    condemned->RefreshDuration();
-            }
-            // Weight of the Unworthy: slowed from the third damaging tick in a row, while it stays in the aura.
-            weighed[enemy->GetGUID()] = ticks;
-            if (weight && ticks >= WEIGHT_TICKS)
-                player->CastSpell(enemy, SPELL_WEIGHT_OF_THE_UNWORTHY, true);
-            // Bastion of Faith: 50% more threat, twice that on an enemy not attacking the Hero.
-            if (bastion && enemy->CanHaveThreatList())
+            // Bulwark of the Paragon: 100% more threat, twice that on an enemy not attacking the Hero.
+            if (bulwark && enemy->IsAlive() && enemy->CanHaveThreatList())
                 enemy->AddThreat(player, float(damage)
-                    * (enemy->GetVictim() == player ? BASTION_THREAT : BASTION_LOOSE_THREAT), SPELL_SCHOOL_MASK_HOLY);
+                    * (enemy->GetVictim() == player ? BULWARK_THREAT : BULWARK_LOOSE_THREAT), SPELL_SCHOOL_MASK_HOLY);
         }
-        // Those not struck this second lose the count and the slow.
-        for (auto const& [guid, ticks] : state.Weighed)
-            if (!weighed.count(guid))
-                if (Unit* enemy = ObjectAccessor::GetUnit(*player, guid))
-                    enemy->RemoveAurasDueToSpell(SPELL_WEIGHT_OF_THE_UNWORTHY, player->GetGUID());
         state.Weighed = std::move(weighed);
         return true;
     }
@@ -7655,7 +7662,6 @@ namespace
             case SPELL_SOLAR_SCORCH: return SPELL_SOLAR_SCORCH_TICK;
             case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
-            case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
             case SPELL_LINGERING_TORMENT: return SPELL_LINGERING_TORMENT_TICK;
             case SPELL_ICY_WOUND: return SPELL_ICY_WOUND_TICK;
             case SPELL_CINDER_WOUND: return SPELL_CINDER_WOUND_TICK;
@@ -8461,14 +8467,13 @@ namespace
             player->RemoveAurasDueToSpell(spell);
     }
 
-    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Fireball, Howling Dusk's Ice Lance, Twilight Ward's
-    // shield), or the Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
+    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Fireball, Howling Dusk's Ice Lance), or the Eclipse (2
+    // sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
     void SunBegin(Player* player, uint8 turn)
     {
         State& state = StateOf(player);
         SunClearAuras(player);
         state.SunPhase = turn;
-        state.WarmTimer = 0;
         if (turn == SUN_ECLIPSE)
         {
             uint32 ms = HasSunMarker(player, MOD_LONG_ECLIPSE) ? LONG_ECLIPSE_MS : SUN_ECLIPSE_MS;
@@ -8485,12 +8490,6 @@ namespace
         Lasting(player, player, turn == SUN_DAWN ? SPELL_DAWN : SPELL_DUSK, int32(SUN_HALF_MS));
         if (turn == SUN_DAWN && HasSunMarker(player, MOD_BLAZING_DAWN))
             Lasting(player, player, SPELL_BLAZING_DAWN, int32(SUN_HALF_MS));
-        if (turn == SUN_DUSK && HasSunMarker(player, MOD_TWILIGHT_WARD))
-        {
-            int32 shield = std::max<int32>(1, int32(player->GetMaxHealth() * TWILIGHT_WARD_PCT / 100.0f));
-            player->RemoveAurasDueToSpell(SPELL_TWILIGHT_WARD);
-            player->CastCustomSpell(player, SPELL_TWILIGHT_WARD, &shield, nullptr, nullptr, true);
-        }
     }
 
     // The sun sets: no turn, its auras and Burning Ice gone.
@@ -8529,8 +8528,8 @@ namespace
         ++state.SunShatters;
         if (HasSunMarker(player, MOD_SUN_TOTAL_ECLIPSE) && state.SunShatters % SUN_TOTAL_EVERY == 0)
             more *= SUN_TOTAL_MORE;
-        if (fire && frost && HasSunMarker(player, MOD_FROSTFIRE_ECLIPSE))
-            more *= FROSTFIRE_SHATTER;
+        if (state.SunPhase == SUN_ECLIPSE && state.SunShattered && HasSunMarker(player, MOD_LONG_ECLIPSE))
+            more *= LONG_ECLIPSE_SECOND;        // its second shatter
         float power = SunPower(player);
         std::vector<Unit*> hit = EnemiesIn(player, Circle(center, SUN_SHATTER_RADIUS), UNCAPPED);
         Unit* look = Valid(player, target) ? target : hit.empty() ? nullptr : hit.front();
@@ -8601,9 +8600,9 @@ namespace
         }
     }
 
-    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball), Long Eclipse's
-    // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's own
-    // spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took it again on hits that carried it).
+    // Dawn's and Dusk's more (Midwinter; Kindling Dawn's Fireball), Long Eclipse's in the Eclipse: on every Fire or
+    // Frost hit and tick of the Hero's own spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took
+    // it again on hits that carried it).
     void SunMore(Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -8617,7 +8616,7 @@ namespace
         float more = 1.0f;
         if (state.SunPhase == SUN_DAWN && (mask & SPELL_SCHOOL_MASK_FIRE))
         {
-            more = HasSunMarker(player, MOD_MIDSUMMER) ? SUN_MIDSUMMER : SUN_HALF_MORE;
+            more = SUN_HALF_MORE;
             if (first == SPELL_FIREBALL)
                 if (Aura* kindling = player->GetAura(SPELL_KINDLING))
                     more *= 1.0f + KINDLING_STEP * kindling->GetStackAmount();
@@ -8629,13 +8628,11 @@ namespace
         else if (state.SunPhase == SUN_ECLIPSE && (mask & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST))
             && HasSunMarker(player, MOD_LONG_ECLIPSE))
             more = SUN_HALF_MORE;
-        if (first == SPELL_FROSTFIRE_BOLT && HasSunMarker(player, MOD_FROSTFIRE_ECLIPSE))
-            more *= FROSTFIRE_ECLIPSE;
         damage *= more;
     }
 
     // Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt struck (dealt: its hit): Sear at Dawn (and
-    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk; Howling Dusk's Ice Lance), an Orbiting Shard.
+    // Kindling Dawn's stack), Moonfrost at Dusk (Howling Dusk's Ice Lance), an Orbiting Shard.
     void SunHit(Player* player, Unit* target, uint32 firstRank, float dealt)
     {
         State& state = StateOf(player);
@@ -8658,16 +8655,11 @@ namespace
         }
         if (state.SunPhase == SUN_DUSK && frost && dealt > 0.0f)
         {
-            float echo = dealt * (HasSunMarker(player, MOD_DEEP_DUSK) ? DEEP_DUSK_SHARE : MOONFROST_SHARE);
-            if (target->IsAlive())                  // fallen to the hit: Shattering Dusk still breaks about it
+            if (target->IsAlive())
             {
                 target->CastSpell(target, SPELL_SHATTER_LOOK, true);
-                Strike(player, target, SPELL_MOONFROST, echo);
+                Strike(player, target, SPELL_MOONFROST, dealt * MOONFROST_SHARE);
             }
-            if (HasSunMarker(player, MOD_SHATTERING_DUSK))
-                for (Unit* enemy : EnemiesAround(player, target, SHATTERING_DUSK_RADIUS))
-                    if (enemy != target)
-                        Strike(player, enemy, SPELL_MOONFROST, echo * SHATTERING_DUSK);
         }
         if (state.SunPhase == SUN_DUSK && firstRank == SPELL_ICE_LANCE && dealt > 0.0f && !state.SunHowled
             && HasSunMarker(player, MOD_HOWLING_DUSK))
@@ -8687,7 +8679,7 @@ namespace
         }
     }
 
-    // The sun's turning (and its setting, 6 sec out of combat); Warm Dawn; Burning Ice's ticks.
+    // The sun's turning (and its setting, 6 sec out of combat); Burning Ice's ticks.
     void SunTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -8722,12 +8714,6 @@ namespace
         }
         if (Now() >= state.SunEnds)
             SunBegin(player, state.SunPhase == SUN_ECLIPSE ? state.SunNext : SUN_ECLIPSE);
-        if (state.SunPhase == SUN_DAWN && HasSunMarker(player, MOD_WARM_DAWN) && (state.WarmTimer += diff) >= 1000)
-        {
-            state.WarmTimer = 0;
-            int32 heal = std::max<int32>(1, int32(player->GetMaxHealth() * WARM_DAWN_PCT / 100.0f));
-            player->CastCustomSpell(player, SPELL_WARM_DAWN, &heal, nullptr, nullptr, true);
-        }
     }
 
     // ---- The Hungering Rift ------------------------------------------------------------------------------------
@@ -21757,29 +21743,20 @@ namespace
             return;
         uint8 coils = std::min<uint8>(DRAGON_COILS, DragonCoils(player) + count);
         SetStacks(player, player, SPELL_DRAGON_COIL, coils, DRAGON_COIL_MS,
-            HasDragonMarker(player, MOD_DRAGON_UNBROKEN) ? UNBROKEN_COIL_PCT : COIL_PCT);
+            HasDragonMarker(player, MOD_DRAGON_SCALES) ? DRAGON_SCALES_PCT : COIL_PCT);
         Trace(player, Acore::StringFormat("Dragon Coils: {}", coils));
     }
 
-    // A Windwalker strike cast (points: Spinning Crane Kick's combo points): a Coil if unlike the last (Unbroken
-    // Flow: always), Tiger Flow's, Blackout Combo's and Crane Flow's more.
-    void DragonStrike(Player* player, uint32 first, uint8 points)
+    // A Windwalker strike cast: a Coil if unlike the last (Unbroken Flow: always), Tiger Flow's 2.
+    void DragonStrike(Player* player, uint32 first)
     {
         State& state = StateOf(player);
         uint32 last = state.DragonLast;
         state.DragonLast = first;
         if (first == last && !HasDragonMarker(player, MOD_DRAGON_UNBROKEN))
             return;
-        uint8 coils = 1;
-        if (first == SPELL_TIGER_PALM && HasDragonMarker(player, MOD_DRAGON_TIGER_FLOW))
-            coils = TIGER_FLOW_COILS;
-        else if (first == SPELL_BLACKOUT_KICK && last == SPELL_TIGER_PALM
-            && HasDragonMarker(player, MOD_DRAGON_BLACKOUT_COMBO))
-            coils = BLACKOUT_COMBO_COILS;
-        else if (first == SPELL_SPINNING_CRANE_KICK && HasDragonMarker(player, MOD_DRAGON_CRANE_FLOW)
-            && points > CRANE_FLOW_PAST)
-            coils += points - CRANE_FLOW_PAST;
-        AddCoils(player, coils);
+        AddCoils(player, first == SPELL_TIGER_PALM && HasDragonMarker(player, MOD_DRAGON_TIGER_FLOW)
+            ? TIGER_FLOW_COILS : 1);
     }
 
     // Rising Sun Kick at 5 Coils landed: Rising Dragon. The Coils spent; the dragon (75% of attack power as Nature, a
@@ -21789,28 +21766,14 @@ namespace
         player->RemoveAurasDueToSpell(SPELL_DRAGON_COIL);
         StateOf(player).DragonLast = SPELL_RISING_SUN_KICK;
         float amount = AttackPower(player) * DRAGON_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
-        if (HasDragonMarker(player, MOD_DRAGON_GREATER))
-            amount *= GREATER_DRAGON;
-        if (HasDragonMarker(player, MOD_DRAGON_ANCIENT) && target->GetHealthPct() < ANCIENT_BELOW_PCT)
-            amount *= ANCIENT_DRAGON;
         Strike(player, target, SPELL_RISING_DRAGON, amount);
         if (HasDragonMarker(player, MOD_DRAGON_BREATH))
             for (Unit* enemy : EnemiesAround(player, target, BREATH_RANGE))
                 Strike(player, enemy, SPELL_DRAGONS_BREATH, amount * BREATH_SHARE);
-        if (HasDragonMarker(player, MOD_DRAGON_TWIN))
-        {
-            ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
-            float twin = amount * TWIN_DRAGON_SHARE;
-            player->m_Events.AddEventAtOffset([player, guid, victim, twin]()
-            {
-                if (!player->IsInWorld() || player->GetGUID() != guid)
-                    return;
-                if (Unit* enemy = ObjectAccessor::GetUnit(*player, victim); Valid(player, enemy))
-                    Strike(player, enemy, SPELL_RISING_DRAGON, twin);
-            }, Milliseconds(TWIN_DRAGON_MS));
-        }
-        if (HasDragonMarker(player, MOD_DRAGON_COILING) && target->IsAlive())
-            AddDot(player, target, SPELL_COILING_DRAGON, amount * COILING_SHARE, COILING_MS);
+        if (HasDragonMarker(player, MOD_DRAGON_COILING))
+            for (Unit* enemy : EnemiesAround(player, target, BREATH_RANGE))
+                if (enemy->IsAlive())
+                    AddDot(player, enemy, SPELL_COILING_DRAGON, amount * COILING_SHARE, COILING_MS);
         if (HasDragonMarker(player, MOD_DRAGON_SERPENTS_WAKE))
         {
             Sooner(player, SPELL_WHIRLING_DRAGON_PUNCH, 0);
@@ -21819,27 +21782,16 @@ namespace
         if (HasDragonMarker(player, MOD_DRAGON_SPIRIT))
             Lasting(player, player, SPELL_DRAGONS_SPIRIT, DRAGONS_SPIRIT_MS);
         if (HasDragonMarker(player, MOD_DRAGON_INNER_PEACE))
-            player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
-        if (HasDragonMarker(player, MOD_DRAGON_BLACKOUT_STRIKE))
         {
-            Sooner(player, SPELL_BLACKOUT_KICK, 0);
-            SetStacks(player, player, SPELL_BLACKOUT_STRIKE, BLACKOUT_STRIKES, SERPENT_MS);
+            player->EnergizeBySpell(player, SPELL_RISING_DRAGON, INNER_PEACE_ENERGY, POWER_ENERGY);
+            player->AddComboPoints(target, INNER_PEACE_POINTS);
         }
-        if (HasDragonMarker(player, MOD_DRAGON_COMBO))
-            player->AddComboPoints(target, DRAGON_COMBO_POINTS);
         Trace(player, "Rising Dragon");
     }
 
-    // Blackout Strike (the next 2 Blackout Kicks 100% more) and Serpent's Wake (the next Whirling Dragon Punch 50%
-    // more) on those strikes' damage.
-    float DragonDamage(Player* player, uint32 spellId, uint32 first, bool original)
+    // Serpent's Wake (the next Whirling Dragon Punch 175% more) on its strikes' damage.
+    float DragonDamage(Player* player, uint32 spellId)
     {
-        if (first == SPELL_BLACKOUT_KICK && original)
-            if (uint8 strikes = StacksOf(player, player, SPELL_BLACKOUT_STRIKE))
-            {
-                SetStacks(player, player, SPELL_BLACKOUT_STRIKE, strikes - 1);
-                return BLACKOUT_STRIKE_MORE;
-            }
         uint32 until = StateOf(player).SerpentUntil;
         if (spellId == SPELL_WHIRLING_DRAGON_STRIKE && until && Now() < until)
             return SERPENTS_WAKE;
@@ -22232,7 +22184,7 @@ namespace
         {
             if (first == SPELL_RISING_SUN_KICK && original && !cast.Spent && DragonCoils(player) >= DRAGON_COILS)
                 cast.Dragon = true;
-            more *= DragonDamage(player, info->Id, first, original);
+            more *= DragonDamage(player, info->Id);
         }
         // Earthen Resonance: the AoE strikes 4% more for each spirit at the Monk's side.
         if (IsTriadStrike(info->Id) && player->HasAura(SPELL_RUNE_SPIRIT_TRIAD)
@@ -22448,15 +22400,9 @@ namespace
             if (original && !cast.Spent)
                 switch (first)
                 {
-                    case SPELL_SPINNING_CRANE_KICK:
-                    {
-                        AuraEffect const* points = player->GetAuraEffect(SPELL_SPINNING_CRANE_KICK, EFFECT_0);
-                        DragonStrike(player, first, points ? uint8(std::clamp<int32>(points->GetAmount(), 1, 5)) : 1);
-                        break;
-                    }
-                    case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK: case SPELL_RISING_SUN_KICK:
-                    case SPELL_FISTS_OF_FURY: case SPELL_WHIRLING_DRAGON_PUNCH:
-                        DragonStrike(player, first, 0);
+                    case SPELL_SPINNING_CRANE_KICK: case SPELL_TIGER_PALM: case SPELL_BLACKOUT_KICK:
+                    case SPELL_RISING_SUN_KICK: case SPELL_FISTS_OF_FURY: case SPELL_WHIRLING_DRAGON_PUNCH:
+                        DragonStrike(player, first);
                         break;
                     default:
                         break;
@@ -22783,42 +22729,25 @@ namespace
         return Marked(unit, SPELL_RAPTOR_MODIFIER_FIRST, modifier);
     }
 
-    // The most Ferocity the Hero holds: 10 (Blood Frenzy 14).
-    uint8 FerocityMost(Player* player)
-    {
-        return HasRaptorMarker(player, MOD_RAPTOR_BLOOD_FRENZY) ? FRENZY_FEROCITY_MOST : FEROCITY_MOST;
-    }
-
     // Ferocity on the Hero: a stack each (none: gone), 20 sec from the last gained.
     void GainFerocity(Player* player, uint32 count)
     {
         State& state = StateOf(player);
         if (!count)
             return;
-        state.Ferocity = uint8(std::min<uint32>(FerocityMost(player), state.Ferocity + count));
+        state.Ferocity = uint8(std::min<uint32>(FEROCITY_MOST, state.Ferocity + count));
         SetStacks(player, player, SPELL_FEROCITY, state.Ferocity, FEROCITY_MS);
         Trace(player, Acore::StringFormat("Ferocity: {}", state.Ferocity));
     }
 
-    // Raptor Strike's damage for the Ferocity held: Blood Frenzy's 2% each.
-    float RaptorStrikeMore(Player* player)
-    {
-        return HasRaptorMarker(player, MOD_RAPTOR_BLOOD_FRENZY)
-            ? 1.0f + BLOOD_FRENZY_PER * float(StateOf(player).Ferocity) : 1.0f;
-    }
-
-    // Raptor Rend laid fresh on the enemy: 15% of attack power over 6 sec (Deep Rend: 25% over 8), the Hero's
-    // Physical bonuses in it.
+    // Raptor Rend laid fresh on the enemy: 15% of attack power over 6 sec, the Hero's Physical bonuses in it.
     void RaptorRend(Player* player, Unit* enemy)
     {
         if (!Valid(player, enemy))
             return;
-        bool deep = HasRaptorMarker(player, MOD_RAPTOR_DEEP_REND);
-        int32 ms = deep ? DEEP_REND_MS : RAPTOR_REND_MS;
-        float total = AttackPower(player) * (deep ? DEEP_REND_AP : RAPTOR_REND_AP)
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
-        int32 tick = std::max<int32>(1, int32(total / float(ms / DotPeriod(SPELL_RAPTOR_REND))));
-        Lasting(player, enemy, SPELL_RAPTOR_REND, ms, &tick);
+        float total = AttackPower(player) * RAPTOR_REND_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
+        int32 tick = std::max<int32>(1, int32(total / float(RAPTOR_REND_MS / DotPeriod(SPELL_RAPTOR_REND))));
+        Lasting(player, enemy, SPELL_RAPTOR_REND, RAPTOR_REND_MS, &tick);
     }
 
     // Bleeding for the Raptors: the Hero's Raptor Rend on it.
@@ -22839,7 +22768,7 @@ namespace
         return body && body->IsAlive() ? body : nullptr;
     }
 
-    // How often a Raptor leaps: every 1.5 sec (Pack Tactics 1).
+    // How often a Raptor leaps: every 1.5 sec (Pack Tactics 1.2).
     uint32 RaptorEvery(Player* player)
     {
         return HasRaptorMarker(player, MOD_RAPTOR_PACK_TACTICS) ? PACK_TACTICS_LEAP_MS : RAPTOR_LEAP_MS;
@@ -22852,9 +22781,10 @@ namespace
             GainFerocity(player, 1);
     }
 
-    // count Raptors called about the spot, the first leaping at prey if it can: 10 sec each (Long Hunt 15), the
-    // first a Matriarch with Matriarch. 5 at most: each one past it sends the oldest away.
-    void CallRaptors(Player* player, Unit* prey, Position const& at, std::size_t count)
+    // count Raptors called about the spot, the first leaping at prey if it can: 10 sec each (Long Hunt 18), the
+    // first a Matriarch with Matriarch; more: their rakes' (Alpha Leap's). 5 at most: each one past it sends the
+    // oldest away.
+    void CallRaptors(Player* player, Unit* prey, Position const& at, std::size_t count, float more)
     {
         State& state = StateOf(player);
         uint32 ms = HasRaptorMarker(player, MOD_RAPTOR_LONG_HUNT) ? RAPTOR_LONG_HUNT_MS : RAPTOR_MS;
@@ -22893,7 +22823,7 @@ namespace
             raptor.Map = player->GetMapId();
             raptor.Until = now + ms;
             raptor.LeapAt = now + RAPTOR_FIRST_LEAP_MS + uint32(i) * 100;
-            raptor.Matriarch = big;
+            raptor.More = more * (big ? MATRIARCH_MORE : 1.0f);
             state.Raptors.push_back(raptor);
         }
         Trace(player, Acore::StringFormat("Raptors called: {} ({} out)", count, state.Raptors.size()));
@@ -22923,12 +22853,12 @@ namespace
     }
 
     // A Raptor's rake on its prey and every enemy within 4 yards of it: 16% of attack power (the Hero's Physical
-    // bonuses in it; a Matriarch's double), Marked Prey's 30% on its enemy; Raptor Rend renewed on each. Feeding
-    // Frenzy heals the Hero 0.5% of their health a rake.
-    void RaptorRake(Player* player, Unit* prey, bool matriarch)
+    // bonuses in it; more: the Raptor's and Pack Pounce's), Savage Rakes' 20%, Marked Prey's 50% on its enemy; Raptor
+    // Rend renewed on each.
+    void RaptorRake(Player* player, Unit* prey, float more)
     {
-        float amount = AttackPower(player) * RAPTOR_RAKE_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL)
-            * (matriarch ? MATRIARCH_MORE : 1.0f);
+        float amount = AttackPower(player) * RAPTOR_RAKE_AP * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL) * more
+            * (HasRaptorMarker(player, MOD_RAPTOR_SAVAGE_RAKES) ? SAVAGE_RAKES_MORE : 1.0f);
         std::vector<Unit*> raked = { prey };
         for (Unit* enemy : EnemiesAround(player, prey, RAPTOR_RAKE_RADIUS))
             if (enemy != prey)
@@ -22939,14 +22869,11 @@ namespace
             Strike(player, enemy, SPELL_RAPTOR_RAKE, hit);
             RaptorRend(player, enemy);
         }
-        if (HasRaptorMarker(player, MOD_RAPTOR_FEEDING_FRENZY))
-            Mend(player, player, SPELL_FEEDING_FRENZY,
-                float(player->GetMaxHealth()) * FEEDING_FRENZY_PCT / 100.0f / RUNE_HEALING_TIMES);
         Trace(player, Acore::StringFormat("Raptor rakes {} enemies", raked.size()));
     }
 
-    // A Raptor leaps at its prey (forced: Pack Pounce's; else the one it was called at, else RaptorPrey) and rakes as
-    // it lands.
+    // A Raptor leaps at its prey (forced: Pack Pounce's, its rake double; else the one it was called at, else
+    // RaptorPrey) and rakes as it lands.
     void RaptorLeap(Player* player, State::Raptor& raptor, Unit* forced = nullptr)
     {
         Creature* body = RaptorBody(player, raptor);
@@ -22974,8 +22901,8 @@ namespace
             body->GetMotionMaster()->MoveJump(to, RAPTOR_LEAP_SPEED, RAPTOR_LEAP_HEIGHT);
         uint32 landing = std::clamp<uint32>(uint32(distance / RAPTOR_LEAP_SPEED * 1000.0f), 1, RAPTOR_LEAP_MOST_MS);
         ObjectGuid hero = player->GetGUID(), on = prey->GetGUID(), raptorGuid = body->GetGUID();
-        bool matriarch = raptor.Matriarch;
-        player->m_Events.AddEventAtOffset([player, hero, on, raptorGuid, matriarch]()
+        float more = raptor.More * (forced ? POUNCE_MORE : 1.0f);
+        player->m_Events.AddEventAtOffset([player, hero, on, raptorGuid, more]()
         {
             if (!player->IsInWorld() || player->GetGUID() != hero || !player->HasAura(SPELL_RUNE_RAPTOR_PACK))
                 return;
@@ -22987,22 +22914,19 @@ namespace
                 raptorBody->SetFacingToObject(enemy);
                 raptorBody->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK1H);
             }
-            RaptorRake(player, enemy, matriarch);
+            RaptorRake(player, enemy, more);
         }, Milliseconds(landing));
     }
 
-    // Raptor Strike landed (damage: its hit): the rake, every other enemy within 5 yards in front of the Hero (Wide
-    // Rake: about them) for 50% of it; every enemy it hit bleeds and gives a Ferocity (Torn Flesh: 2 for one already
-    // bleeding from Raptor Rend). Its target is Marked Prey's.
+    // Raptor Strike landed (damage: its hit): the rake, every other enemy within 5 yards in front of the Hero for 50%
+    // of it; every enemy it hit bleeds and gives a Ferocity (Torn Flesh: 2 for one already bleeding from Raptor
+    // Rend). Its target is Marked Prey's.
     void RaptorStrikeRake(Player* player, Unit* target, float damage)
     {
         StateOf(player).RaptorMarked = target->GetGUID();
         Shape shape = Circle(player->GetPosition(), RAKE_REACH);
-        if (!HasRaptorMarker(player, MOD_RAPTOR_WIDE_RAKE))
-        {
-            shape.Facing = player->GetOrientation();
-            shape.Arc = RAKE_ARC;
-        }
+        shape.Facing = player->GetOrientation();
+        shape.Arc = RAKE_ARC;
         std::vector<Unit*> struck = { target };
         for (Unit* enemy : EnemiesIn(player, shape, UNCAPPED))
             if (enemy != target)
@@ -23035,21 +22959,25 @@ namespace
         }
     }
 
-    // Mongoose Bite landed: 2 Ferocity spent for each Raptor called (5 at most), the first leaping at its target.
-    // False with fewer than 2 (no Raptor: the Wildfire Trapper's Bombs fly instead).
+    // Mongoose Bite landed: 2 Ferocity spent for each Raptor called (5 at most), the first leaping at its target
+    // (Alpha Leap: only with 10, those Raptors' rakes 70% harder). False with none called (the Wildfire Trapper's
+    // Bombs fly instead).
     bool RaptorBite(Player* player, Unit* target)
     {
         State& state = StateOf(player);
+        bool alpha = HasRaptorMarker(player, MOD_RAPTOR_ALPHA_LEAP);
+        if (alpha && state.Ferocity < ALPHA_LEAP_FEROCITY)
+            return false;
         std::size_t count = std::min<std::size_t>(RAPTORS_A_CALL, state.Ferocity / FEROCITY_PER_RAPTOR);
         if (!count)
             return false;
         state.Ferocity = uint8(state.Ferocity - count * FEROCITY_PER_RAPTOR);
         SetStacks(player, player, SPELL_FEROCITY, state.Ferocity);
-        CallRaptors(player, target, player->GetPosition(), count);
+        CallRaptors(player, target, player->GetPosition(), count, alpha ? ALPHA_LEAP_MORE : 1.0f);
         return true;
     }
 
-    // Alpha Leap: Mongoose Bite with 10 Ferocity leaps the Hero to its target first and stuns it for 1 sec.
+    // Alpha Leap: Mongoose Bite with 10 Ferocity leaps the Hero to its target first.
     void RaptorBeforeBite(Player* player, Unit* target)
     {
         if (!HasRaptorMarker(player, MOD_RAPTOR_ALPHA_LEAP) || StateOf(player).Ferocity < ALPHA_LEAP_FEROCITY
@@ -23061,7 +22989,6 @@ namespace
             Position to = Toward(target->GetPosition(), target->GetAngle(player), reach);
             player->GetMotionMaster()->MoveJump(to, VERDANT_LEAP_SPEED, VERDANT_LEAP_HEIGHT);
         }
-        Lasting(player, target, SPELL_ALPHA_LEAP, ALPHA_LEAP_STUN_MS);
         Trace(player, "Alpha Leap");
     }
 
@@ -23082,37 +23009,7 @@ namespace
         }
     }
 
-    // An attack on the Hero they dodged or parried (hitMask: the proc's): Blood Scent's Ferocity, once every 2 sec.
-    void RaptorAvoided(Player* player, uint32 hitMask)
-    {
-        State& state = StateOf(player);
-        if ((hitMask & (PROC_HIT_DODGE | PROC_HIT_PARRY)) && HasRaptorMarker(player, MOD_RAPTOR_BLOOD_SCENT)
-            && Ready(state.RaptorScentAt, BLOOD_SCENT_EVERY_MS))
-        {
-            state.RaptorScentAt = Now();
-            GainFerocity(player, 1);
-        }
-    }
-
-    // Bloodlust: an enemy dying with the Hero's Raptor Rend on it gives them 2 Ferocity.
-    void RaptorPreyDied(Player* player)
-    {
-        if (player->HasAura(SPELL_RUNE_RAPTOR_PACK) && HasRaptorMarker(player, MOD_RAPTOR_BLOODLUST))
-            GainFerocity(player, BLOODLUST_FEROCITY);
-    }
-
-    // Circling Pack's ward while 3 Raptors or more are out (and the rune bound).
-    void RaptorCircling(Player* player, bool bound)
-    {
-        bool on = bound && HasRaptorMarker(player, MOD_RAPTOR_CIRCLING_PACK)
-            && StateOf(player).Raptors.size() >= CIRCLING_PACK_FROM;
-        if (on && !player->HasAura(SPELL_CIRCLING_PACK))
-            player->AddAura(SPELL_CIRCLING_PACK, player);
-        else if (!on && player->HasAura(SPELL_CIRCLING_PACK))
-            player->RemoveAurasDueToSpell(SPELL_CIRCLING_PACK);
-    }
-
-    // Ferocity gone with its buff; each Raptor's leap, its end (Primal Bond); Circling Pack's ward.
+    // Ferocity gone with its buff; each Raptor's leap, its end (Primal Bond).
     void RaptorTick(Player* player)
     {
         State& state = StateOf(player);
@@ -23137,7 +23034,6 @@ namespace
             }
             ++it;
         }
-        RaptorCircling(player, bound);
     }
 
     // The Raptors, the Ferocity and what the pack remembers gone (death, logout, the rune).
@@ -23148,10 +23044,8 @@ namespace
             Dismiss(player, raptor.Body);
         state.Raptors.clear();
         state.Ferocity = 0;
-        state.RaptorScentAt = 0;
         state.RaptorMarked.Clear();
         player->RemoveAurasDueToSpell(SPELL_FEROCITY);
-        player->RemoveAurasDueToSpell(SPELL_CIRCLING_PACK);
     }
 
     // ---- The Radiant Blade -------------------------------------------------------------------------------------
@@ -23173,19 +23067,12 @@ namespace
         return HasRadiantMarker(player, MOD_RADIANT_CALLING) ? RADIANT_CALLING_BLADE_AT : RADIANT_BLADE_AT;
     }
 
-    // Divine Guidance shown as held: a stack each (none: gone), renewed to 20 sec when gained; Guided Fervor's 2%
-    // attack speed a stack; its brighter look while a Crusader Strike would call a Blade.
+    // Divine Guidance shown as held: a stack each (none: gone), renewed to 20 sec when gained; its brighter look
+    // while a Crusader Strike would call a Blade.
     void ShowGuidance(Player* player, bool renew)
     {
         State& state = StateOf(player);
-        if (Aura* aura = SetStacks(player, player, SPELL_DIVINE_GUIDANCE, state.Guidance,
-            renew ? RADIANT_GUIDANCE_MS : 0))
-            if (AuraEffect* speed = aura->GetEffect(EFFECT_0))
-            {
-                int32 pct = HasRadiantMarker(player, MOD_RADIANT_FERVOR) ? RADIANT_FERVOR_PCT * state.Guidance : 0;
-                if (speed->GetAmount() != pct)
-                    speed->ChangeAmount(pct);
-            }
+        SetStacks(player, player, SPELL_DIVINE_GUIDANCE, state.Guidance, renew ? RADIANT_GUIDANCE_MS : 0);
         if (state.Guidance >= RadiantBladeAt(player))
         {
             if (!player->HasAura(SPELL_DIVINE_GUIDANCE_BRIGHT))
@@ -23205,7 +23092,7 @@ namespace
         Trace(player, Acore::StringFormat("Divine Guidance: {}", state.Guidance));
     }
 
-    // A strike of the rune's on the enemy: Exposing Light's 15% on the enemies the Echo marked.
+    // A strike of the rune's on the enemy: Exposing Light's 20% on the enemies the Echo marked.
     float RadiantAmount(Player* player, Unit* enemy, float amount)
     {
         return enemy->HasAura(SPELL_EXPOSING_LIGHT, player->GetGUID()) ? amount * RADIANT_EXPOSING_MORE : amount;
@@ -23254,47 +23141,31 @@ namespace
         }, Milliseconds(delay));
     }
 
-    // The Radiant Echo sweeps out from the Hero: amount (Holy) to every enemy within 8 yards. The first's options:
-    // Exposing Light's mark (its own hit in it), Searing Echo's Sear, Mending Echo's heal, Twin Echo's second sweep,
-    // Blade Tempest's Blades (spent: the Guidance it spent), Echoing Sear's Light Sear made ready.
+    // The Radiant Echo sweeps out from the Hero: amount (Holy) to every enemy within 8 yards (spent: the Guidance it
+    // spent). The first's options: Exposing Light's mark (its own hit in it), Searing Echo's Sear, Twin Echo's second
+    // sweep.
     void RadiantEcho(Player* player, float amount, uint8 spent, bool first)
     {
         player->CastSpell(player, SPELL_RADIANT_ECHO_LOOK, true);
         std::vector<Unit*> struck = EnemiesAround(player, player, RADIANT_ECHO_RADIUS);
         bool exposing = first && HasRadiantMarker(player, MOD_RADIANT_EXPOSING);
         bool searing = first && HasRadiantMarker(player, MOD_RADIANT_SEARING_ECHO);
-        float dealt = 0.0f;
         for (Unit* enemy : struck)
         {
             if (exposing)
                 Lasting(player, enemy, SPELL_EXPOSING_LIGHT, RADIANT_EXPOSING_MS);
-            float hit = RadiantAmount(player, enemy, amount);
-            Strike(player, enemy, SPELL_RADIANT_ECHO, hit);
-            dealt += hit;
+            Strike(player, enemy, SPELL_RADIANT_ECHO, RadiantAmount(player, enemy, amount));
             if (searing && enemy->IsAlive())
                 Lasting(player, enemy, SPELL_SEARED, RADIANT_SEARED_MS);
         }
         Trace(player, Acore::StringFormat("Radiant Echo ({} Guidance) strikes {} enemies", spent, struck.size()));
-        if (!first)
-            return;
-        if (HasRadiantMarker(player, MOD_RADIANT_MENDING) && dealt > 0.0f)
-            for (Unit* ally : AlliesAround(player, RADIANT_ECHO_RADIUS))
-                Mend(player, ally, SPELL_MENDING_ECHO, dealt * RADIANT_MENDING_SHARE / RUNE_HEALING_TIMES);
-        if (HasRadiantMarker(player, MOD_RADIANT_TWIN_ECHO))
+        if (first && HasRadiantMarker(player, MOD_RADIANT_TWIN_ECHO))
             RadiantEchoLater(player, amount * RADIANT_TWIN_SHARE, spent, false, RADIANT_ECHO_DELAY_MS);
-        if (HasRadiantMarker(player, MOD_RADIANT_TEMPEST) && spent >= RADIANT_TEMPEST_AT)
-            for (std::size_t i = 0; i < std::min(RADIANT_TEMPEST_BLADES, struck.size()); ++i)
-                RadiantBladeFall(player, struck[i], false);
-        if (HasRadiantMarker(player, MOD_RADIANT_ECHOING_SEAR))
-        {
-            player->RemoveSpellCooldown(SPELL_LIGHT_SEAR, true);
-            StateOf(player).SearReadied = true;
-        }
     }
 
     // Divine Storm cast with Guidance (hit: its average hit on the enemies it struck, crits counted once): all of it
     // spent (Patient Light keeps 2), and 0.5 sec later the Radiant Echo, 100% of the hit plus 15% a Guidance spent
-    // (Boundless Guidance 30%).
+    // (Boundless Guidance 35%).
     void RadiantStorm(Player* player, float hit)
     {
         State& state = StateOf(player);
@@ -23308,19 +23179,17 @@ namespace
     }
 
     // The Sunburst's share of a Lance for each of count enemies (Light Sear's target counted): 50%, 5% less for each
-    // past the second, 25% at least; Wide Sunburst's 30% more.
-    float SunburstShare(Player* player, std::size_t count)
+    // past the second, 25% at least.
+    float SunburstShare(std::size_t count)
     {
-        float share = count > 2 ? std::max(RADIANT_SUNBURST_LEAST,
+        return count > 2 ? std::max(RADIANT_SUNBURST_LEAST,
             RADIANT_SUNBURST_SHARE - RADIANT_SUNBURST_LESS * float(count - 2)) : RADIANT_SUNBURST_SHARE;
-        return HasRadiantMarker(player, MOD_RADIANT_WIDE) ? share * RADIANT_WIDE_MORE : share;
     }
 
     // Light Sear landing on its enemy: 110% of power (the Hero's Holy bonuses in it), 4% more a Guidance held
-    // (Consuming Light: up to 5 spent, 45% each; Echoing Sear's readied one 25% more). No other enemy within 8 yards of
-    // it (Wide Sunburst 12): the Searing Lance (counting as Holy Shock); others: the Sunburst on each, it too; Seared:
-    // both, its mark spent (Searing Echo: every other Seared enemy there the Lance's 50%, theirs spent too). Scorched
-    // Ground lays its ground where it stood.
+    // (Consuming Light: up to 5 spent, 42% each). No other enemy within 8 yards of it: the Searing Lance (counting as
+    // Holy Shock); others: the Sunburst on each, it too; Seared: both, its mark spent (Searing Echo: every other Seared
+    // enemy there the Lance's 50%, theirs spent too). Scorched Ground lays its ground where it stood.
     void LightSear(Player* player, Unit* target)
     {
         if (!Valid(player, target))
@@ -23334,16 +23203,10 @@ namespace
             more = 1.0f + RADIANT_CONSUMING_PER * float(spent) + RADIANT_SEAR_PER * float(state.Guidance);
             ShowGuidance(player, false);
         }
-        if (state.SearReadied)
-        {
-            state.SearReadied = false;
-            more *= RADIANT_ECHOING_MORE;
-        }
         float lance = VerdictPower(player) * RADIANT_LANCE_POWER * more * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
         float pierce = HasRadiantMarker(player, MOD_RADIANT_PIERCING) ? RADIANT_PIERCING_MORE : 1.0f;
-        float radius = HasRadiantMarker(player, MOD_RADIANT_WIDE) ? RADIANT_WIDE_RADIUS : RADIANT_SUNBURST_RADIUS;
         std::vector<Unit*> others;
-        for (Unit* enemy : EnemiesAround(player, target, radius))
+        for (Unit* enemy : EnemiesAround(player, target, RADIANT_SUNBURST_RADIUS))
             if (enemy != target)
                 others.push_back(enemy);
         ObjectGuid hero = player->GetGUID();
@@ -23364,7 +23227,7 @@ namespace
                 }
         if (!others.empty() || seared)
         {
-            float each = lance * SunburstShare(player, others.size() + 1);
+            float each = lance * SunburstShare(others.size() + 1);
             player->CastSpell(target, SPELL_RADIANT_SUNBURST_LOOK, true);
             if (lanced)
                 Strike(player, target, SPELL_RADIANT_SUNBURST, RadiantAmount(player, target, each));
@@ -23388,8 +23251,8 @@ namespace
     }
 
     // Crusader Strike and the Judgements landing (cast, not triggered; first: their first rank): Crusader Strike's
-    // 2 Guidance (Crusader's Calling 3) and its Radiant Blade from 5 held (4); a Judgement's 2 (Judged by Light 5) and
-    // its enemy Seared for 10 sec.
+    // 2 Guidance (Crusader's Calling 3) and its Radiant Blade from 5 held (4); a Judgement's 2 and its enemy Seared
+    // for 10 sec.
     void RadiantHit(Player* player, Unit* target, uint32 first)
     {
         switch (first)
@@ -23403,8 +23266,7 @@ namespace
             case SPELL_JUDGEMENT_OF_LIGHT:
             case SPELL_JUDGEMENT_OF_WISDOM:
             case SPELL_JUDGEMENT_OF_JUSTICE:
-                GainGuidance(player, HasRadiantMarker(player, MOD_RADIANT_JUDGED) ? RADIANT_JUDGED_GUIDANCE
-                    : RADIANT_JUDGEMENT_GUIDANCE);
+                GainGuidance(player, RADIANT_JUDGEMENT_GUIDANCE);
                 if (Valid(player, target))
                     Lasting(player, target, SPELL_SEARED, RADIANT_SEARED_MS);
                 break;
@@ -23424,17 +23286,6 @@ namespace
         state.GuidedSpell = spellId;
         state.GuidedAt = now;
         GainGuidance(player, 1);
-    }
-
-    // A swing of the Hero's landing: Guided Fervor's Guidance every 2nd.
-    void RadiantSwing(Player* player)
-    {
-        State& state = StateOf(player);
-        if (++state.RadiantSwings >= RADIANT_FERVOR_SWINGS)
-        {
-            state.RadiantSwings = 0;
-            GainGuidance(player, 1);
-        }
     }
 
     // Guidance gone with its buff; Scorched Ground's ticks (each second, every enemy within 8 yards of it).
@@ -23467,9 +23318,8 @@ namespace
     void ClearRadiant(Player* player)
     {
         State& state = StateOf(player);
-        state.Guidance = state.RadiantSwings = 0;
+        state.Guidance = 0;
         state.GuidedSpell = state.GuidedAt = 0;
-        state.SearReadied = false;
         state.ScorchedUntil = state.ScorchedTickAt = 0;
         player->RemoveAurasDueToSpell(SPELL_DIVINE_GUIDANCE);
         player->RemoveAurasDueToSpell(SPELL_DIVINE_GUIDANCE_BRIGHT);
@@ -24638,9 +24488,8 @@ namespace
 
     void Erupt(Player* player, State::Word const& word, float share);
 
-    // A Word of Flame laid at at (small: Ashen Litany's): the oldest of its kind goes past the most (Last
-    // Words: erupting as it goes, for half).
-    void LayWord(Player* player, Position const& at, bool small)
+    // A Word of Flame laid at at: the oldest goes past the most (Last Words: erupting as it goes, for 40%).
+    void LayWord(Player* player, Position const& at)
     {
         State& state = StateOf(player);
         State::Word word;
@@ -24649,30 +24498,14 @@ namespace
         word.At.Relocate(at.GetPositionX(), at.GetPositionY(), z);
         word.Map = player->GetMapId();
         word.Laid = Now();
-        word.Small = small;
-        if (small)
+        word.Radius = WORD_RADIUS;
+        word.Until = word.Laid + WORD_MS;
+        if (!state.Words.empty() && state.Words.size() >= WordsMost(player))
         {
-            word.Radius = SMALL_WORD_RADIUS;
-            word.Until = word.Laid + SMALL_WORD_MS;
-        }
-        else
-        {
-            word.Radius = HasSpeakerMarker(player, MOD_SPEAKER_WIDE_WORDS) ? WIDE_WORD_RADIUS : WORD_RADIUS;
-            word.Until = word.Laid + WORD_MS;
-        }
-        std::size_t most = small ? SMALL_WORDS_MOST : WordsMost(player);
-        std::size_t kind = std::count_if(state.Words.begin(), state.Words.end(),
-            [small](State::Word const& other) { return other.Small == small; });
-        if (kind >= most)
-        {
-            auto oldest = std::find_if(state.Words.begin(), state.Words.end(),
-                [small](State::Word const& other) { return other.Small == small; });
-            if (oldest != state.Words.end())
-            {
-                if (!small && HasSpeakerMarker(player, MOD_SPEAKER_LAST_WORDS) && oldest->Map == player->GetMapId())
-                    Erupt(player, *oldest, LAST_WORDS_SHARE);
-                state.Words.erase(oldest);
-            }
+            State::Word const& oldest = state.Words.front();
+            if (HasSpeakerMarker(player, MOD_SPEAKER_LAST_WORDS) && oldest.Map == player->GetMapId())
+                Erupt(player, oldest, LAST_WORDS_SHARE);
+            state.Words.pop_front();
         }
         state.Words.push_back(word);
         ShowWords(player);
@@ -24684,44 +24517,18 @@ namespace
         return EnemiesIn(player, Circle(word.At, word.Radius), UNCAPPED);
     }
 
-    // The enemy stands in one of the Hero's Words.
-    bool InAnyWord(Player* player, Unit* enemy)
-    {
-        for (State::Word const& word : StateOf(player).Words)
-            if (word.Map == player->GetMapId()
-                && enemy->GetExactDist2d(&word.At) <= word.Radius + enemy->GetCombatReach() * 0.5f)
-                return true;
-        return false;
-    }
-
-    // Searing Brand: the enemy burns for 50% of the eruption over 6 sec (a second's share each second); a new brand
-    // refreshes the old one.
-    void SearingBrand(Player* player, Unit* enemy, float eruption)
-    {
-        State& state = StateOf(player);
-        float second = eruption * SEARING_BRAND_SHARE / float(SEARING_BRAND_MS / WORD_TICK_MS);
-        state.SearingBrands[enemy->GetGUID()] = std::make_pair(second, Now() + SEARING_BRAND_MS);
-        Lasting(player, enemy, SPELL_SEARING_BRAND, SEARING_BRAND_MS);
-    }
-
-    // A Word erupts (share: Chain Eruption's half, Final Word's): 120% of spell power to every enemy in it (Molten
-    // Burst 30% more), Searing Brand's brand, Pillar of Flame's pillar.
+    // A Word erupts (share: Last Words' 40%, Final Word's whole): 60% of spell power to every enemy in it (Molten
+    // Burst 50% more, Measured Speech 80% more), Pillar of Flame's pillar.
     void Erupt(Player* player, State::Word const& word, float share)
     {
         std::vector<Unit*> struck = InWord(player, word);
         float hit = SpeakerPower(player) * ERUPT_POWER * share
-            * (HasSpeakerMarker(player, MOD_SPEAKER_MOLTEN_BURST) ? MOLTEN_MORE : 1.0f);
+            * (HasSpeakerMarker(player, MOD_SPEAKER_MOLTEN_BURST) ? MOLTEN_MORE : 1.0f)
+            * (HasSpeakerMarker(player, MOD_SPEAKER_MEASURED_SPEECH) ? MEASURED_MORE : 1.0f);
         if (!struck.empty())
             struck.front()->CastSpell(struck.front(), SPELL_WORD_ERUPTION_LOOK, true);
-        Unit* healthiest = nullptr;
         for (Unit* enemy : struck)
-        {
             Strike(player, enemy, SPELL_WORD_ERUPTION, hit);
-            if (enemy->IsAlive() && (!healthiest || enemy->GetHealth() > healthiest->GetHealth()))
-                healthiest = enemy;
-        }
-        if (healthiest && HasSpeakerMarker(player, MOD_SPEAKER_SEARING_BRAND))
-            SearingBrand(player, healthiest, hit);
         if (HasSpeakerMarker(player, MOD_SPEAKER_PILLAR_OF_FLAME))
         {
             State& state = StateOf(player);
@@ -24733,17 +24540,13 @@ namespace
     }
 
     // Blast Wave speaks the Words: every Word within 30 yards of the Hero erupts and grows 2 yards (3 times at most);
-    // Chain Eruption sets off another Word within 10 yards of each once more, for half (once each); Echoing Speech,
-    // Blast Wave's cooldown 30% shorter.
+    // Echoing Speech, Blast Wave's cooldown 20% shorter; Measured Speech, 50% longer.
     void SpeakWords(Player* player, uint32 blastWave)
     {
         State& state = StateOf(player);
-        bool chain = HasSpeakerMarker(player, MOD_SPEAKER_CHAIN_ERUPTION);
-        std::set<std::size_t> chained;
         std::size_t spoken = 0;
-        for (std::size_t i = 0; i < state.Words.size(); ++i)
+        for (State::Word& word : state.Words)
         {
-            State::Word& word = state.Words[i];
             if (word.Map != player->GetMapId() || player->GetExactDist2d(&word.At) > SPEAK_RANGE)
                 continue;
             ++spoken;
@@ -24753,47 +24556,23 @@ namespace
                 ++word.Grown;
                 word.Radius += WORD_GROW;
             }
-            if (!chain)
-                continue;
-            for (std::size_t j = 0; j < state.Words.size(); ++j)
-                if (j != i && !chained.count(j) && state.Words[j].Map == word.Map
-                    && state.Words[j].At.GetExactDist2d(&word.At) <= CHAIN_REACH)
-                {
-                    chained.insert(j);
-                    Erupt(player, state.Words[j], CHAIN_SHARE);
-                    break;
-                }
         }
-        if (HasSpeakerMarker(player, MOD_SPEAKER_ECHOING_SPEECH))
+        float change = (HasSpeakerMarker(player, MOD_SPEAKER_MEASURED_SPEECH) ? MEASURED_LONGER : 0.0f)
+            - (HasSpeakerMarker(player, MOD_SPEAKER_ECHOING_SPEECH) ? ECHOING_CUT : 0.0f);
+        if (change != 0.0f)
             if (SpellInfo const* info = sSpellMgr->GetSpellInfo(blastWave); info && player->HasSpellCooldown(blastWave))
-                player->ModifySpellCooldown(blastWave, -int32(float(info->RecoveryTime) * ECHOING_CUT));
+                player->ModifySpellCooldown(blastWave, int32(float(info->RecoveryTime) * change));
         Trace(player, Acore::StringFormat("Blast Wave spoke {} Word(s)", spoken));
     }
 
     // A Flamestrike lands: a Word there.
     void SpeakerFlamestrike(Player* player, Position const& at)
     {
-        LayWord(player, at, false);
+        LayWord(player, at);
     }
 
-    // Ashen Litany: in the Sermon, an enemy the Hero's damage kills inside one of their Words lays a small Word under
-    // it (laid just after the blow).
-    void AshenLitany(Player* player, Unit* victim)
-    {
-        if (!Sermon(player) || !HasSpeakerMarker(player, MOD_SPEAKER_ASHEN_LITANY) || !InAnyWord(player, victim))
-            return;
-        Position at = victim->GetPosition();
-        uint32 map = victim->GetMapId();
-        player->m_Events.AddEventAtOffset([player, at, map]()
-        {
-            if (player->IsInWorld() && player->GetMapId() == map && player->HasAura(SPELL_RUNE_FLAME_SPEAKER))
-                LayWord(player, at, true);
-        }, Milliseconds(1));
-    }
-
-    // The Inferno Sermon: a cone of fire 12 yards ahead (100% of spell power; Dragon Tongue's burn), a Word under the
-    // enemies it struck (none: 8 yards ahead); for 10 sec (Long Sermon 15) Flamestrike is instant and the Words burn
-    // twice as fast; Sermon of Ash, Blast Wave ready again.
+    // The Inferno Sermon: a cone of fire 12 yards ahead (100% of spell power), a Word under the enemies it struck
+    // (none: 8 yards ahead); for 10 sec (Long Sermon 18) Flamestrike is instant and the Words burn twice as fast.
     void InfernoSermon(Player* player)
     {
         State& state = StateOf(player);
@@ -24811,19 +24590,14 @@ namespace
             x += enemy->GetPositionX();
             y += enemy->GetPositionY();
             Strike(player, enemy, SPELL_SERMON_CONE, hit);
-            if (HasSpeakerMarker(player, MOD_SPEAKER_DRAGON_TONGUE) && enemy->IsAlive())
-                AddDot(player, enemy, SPELL_DRAGON_TONGUE, hit * DRAGON_TONGUE_SHARE, DRAGON_TONGUE_MS);
         }
         Position at = Toward(player->GetPosition(), player->GetOrientation(), SERMON_WORD_AHEAD);
         if (!struck.empty())
             at.Relocate(x / float(struck.size()), y / float(struck.size()), player->GetPositionZ());
-        LayWord(player, at, false);
+        LayWord(player, at);
         uint32 ms = HasSpeakerMarker(player, MOD_SPEAKER_LONG_SERMON) ? LONG_SERMON_MS : SERMON_MS;
         state.SermonUntil = Now() + ms;
         SetHeroStacks(player, player, SPELL_SERMON_FORM, 1, int32(ms));
-        if (HasSpeakerMarker(player, MOD_SPEAKER_SERMON_OF_ASH))
-            if (uint32 wave = KnownRank(player, SPELL_SPEAKER_BLAST_WAVE); wave && player->HasSpellCooldown(wave))
-                player->RemoveSpellCooldown(wave, true);
         Trace(player, Acore::StringFormat("Inferno Sermon: {} struck, {} sec", struck.size(), ms / 1000));
     }
 
@@ -24841,24 +24615,19 @@ namespace
                     Erupt(player, word, 1.0f);
     }
 
-    // A Word's second: 12% of spell power to every enemy in it (Kindled Ground: 4% more a second it has burned, 40%
-    // at most); Searing Ground's slow.
+    // A Word's second: 4.5% of spell power to every enemy in it (Kindled Ground: 20% more a second it has burned,
+    // 200% at most).
     void WordBurn(Player* player, State::Word const& word)
     {
         float more = 1.0f;
         if (HasSpeakerMarker(player, MOD_SPEAKER_KINDLED_GROUND))
             more += std::min(KINDLED_GROUND_MOST, KINDLED_GROUND_PER_SECOND * float((Now() - word.Laid) / 1000));
         float hit = SpeakerPower(player) * WORD_POWER * more;
-        bool searing = HasSpeakerMarker(player, MOD_SPEAKER_SEARING_GROUND);
         for (Unit* enemy : InWord(player, word))
-        {
             Strike(player, enemy, SPELL_WORD_BURN, hit);
-            if (searing && enemy->IsAlive())
-                Lasting(player, enemy, SPELL_SEARING_GROUND, SEARING_GROUND_MS);
-        }
     }
 
-    // Pillar of Flame's pillars: 20% of spell power a second to every enemy within 4 yards.
+    // Pillar of Flame's pillars: 15% of spell power a second to every enemy within 4 yards.
     void PillarTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -24881,37 +24650,8 @@ namespace
                 Strike(player, enemy, SPELL_PILLAR_BURN, hit);
     }
 
-    // Searing Brand's seconds: each brand burns its enemy (gone, fallen or run out: it ends).
-    void BrandTick(Player* player, uint32 diff, bool bound)
-    {
-        State& state = StateOf(player);
-        if (!bound)
-            state.SearingBrands.clear();
-        if (state.SearingBrands.empty())
-        {
-            state.SearingBrandTimer = 0;
-            return;
-        }
-        state.SearingBrandTimer += diff;
-        if (state.SearingBrandTimer < WORD_TICK_MS)
-            return;
-        state.SearingBrandTimer -= WORD_TICK_MS;
-        uint32 now = Now();
-        for (auto it = state.SearingBrands.begin(); it != state.SearingBrands.end();)
-        {
-            Unit* enemy = ObjectAccessor::GetUnit(*player, it->first);
-            if (!enemy || !enemy->IsAlive() || now >= it->second.second)
-            {
-                it = state.SearingBrands.erase(it);
-                continue;
-            }
-            Strike(player, enemy, SPELL_WORD_BURN, it->second.first);
-            ++it;
-        }
-    }
-
     // The Flame Speaker's time: the Words burn (twice as fast in the Sermon) and fade, the Sermon ends, the pillars
-    // and brands burn.
+    // burn.
     void SpeakerTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -24940,7 +24680,6 @@ namespace
         if (faded)
             ShowWords(player);
         PillarTick(player, diff);
-        BrandTick(player, diff, bound);
     }
 
     void ClearSpeaker(Player* player)
@@ -24949,7 +24688,6 @@ namespace
         state.Words.clear();
         state.Pillars.clear();
         state.SermonUntil = 0;
-        state.SearingBrands.clear();
         player->RemoveDynObject(SPELL_WORD_OF_FLAME);
         player->RemoveDynObject(SPELL_PILLAR_OF_FLAME);
         player->RemoveAurasDueToSpell(SPELL_SERMON_FORM);
@@ -24996,13 +24734,10 @@ namespace
             + uint8(enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()));
     }
 
-    // The rot's grounds for more on all: Mass Grave (8% an enemy in it past the first, 32% at most), Festering
-    // Ground (10% every 5 sec the field has stood, 40% at most).
-    float RotMore(Player* player, std::size_t enemies)
+    // The rot's grounds for more on all: Festering Ground (20% every 5 sec the field has stood, 100% at most).
+    float RotMore(Player* player)
     {
         float more = 1.0f;
-        if (HasFieldMarker(player, MOD_FIELD_MASS_GRAVE) && enemies > 1)
-            more *= 1.0f + std::min(MASS_GRAVE_MOST, MASS_GRAVE_PER * float(enemies - 1));
         if (HasFieldMarker(player, MOD_FIELD_FESTERING))
             more *= 1.0f + std::min(FESTERING_MOST,
                 FESTERING_PER * float((Now() - StateOf(player).PlagueLaid) / FESTERING_EVERY_MS));
@@ -25016,15 +24751,11 @@ namespace
         return rotting ? rotting->GetStackAmount() : 0;
     }
 
-    // A second of the rot on the enemy: 0.9% of attack power a stack of Rot, the Shadow bonuses in it; Grave Hunger
-    // below 35% health.
+    // A second of the rot on the enemy: 0.9% of attack power a stack of Rot, the Shadow bonuses in it.
     float RotOn(Player* player, Unit* enemy, float more)
     {
-        float amount = AttackPower(player) * ROT_AP * float(RotStacks(player, enemy)) * more
+        return AttackPower(player) * ROT_AP * float(RotStacks(player, enemy)) * more
             * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
-        if (HasFieldMarker(player, MOD_FIELD_GRAVE_HUNGER) && enemy->GetHealthPct() < GRAVE_HUNGER_BELOW)
-            amount *= GRAVE_HUNGER_MORE;
-        return amount;
     }
 
     void CloseField(Player* player)
@@ -25050,8 +24781,8 @@ namespace
     // The rot erupting under enemies in the field (only: those given, if in it; none: every enemy in it): 5% of
     // attack power a stack of Rot on each (30% more ripe), the Shadow bonuses in it, share of it, the Rot spent (a
     // part eruption, share under 1, leaves it; Lingering Rot: 3 left); Boiling Ground, Seething Eruption, Bursting
-    // Rot; Chain Eruption (not from a chained one): every other enemy within 5 yards of a ripe one after, at 50%.
-    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {}, bool chained = false)
+    // Rot.
+    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {})
     {
         if (!FieldUp(player))
             return;
@@ -25059,12 +24790,10 @@ namespace
         std::vector<Unit*> enemies = only.empty() ? all : only;
         float more = share * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW)
             * (HasFieldMarker(player, MOD_FIELD_BOILING) ? BOILING_MORE : 1.0f);
-        float rotMore = RotMore(player, all.size());
+        float rotMore = RotMore(player);
         bool seething = HasFieldMarker(player, MOD_FIELD_SEETHING);
         bool bursting = HasFieldMarker(player, MOD_FIELD_BURSTING);
-        bool chain = !chained && HasFieldMarker(player, MOD_FIELD_CHAIN_ERUPTION);
         uint32 left = HasFieldMarker(player, MOD_FIELD_LINGERING_ROT) ? LINGERING_ROT : 0;
-        std::vector<Unit*> ripe;
         for (Unit* enemy : enemies)
         {
             if (!Valid(player, enemy) || !InField(player, enemy))
@@ -25077,8 +24806,6 @@ namespace
             float burst = bursting ? RotOn(player, enemy, rotMore) * BURSTING_ROT_SECONDS : 0.0f;
             if (share >= 1.0f)
                 SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, std::min<uint32>(left, rot));
-            if (chain && rot >= ROT_MOST)
-                ripe.push_back(enemy);
             Strike(player, enemy, SPELL_FIELD_ERUPTION, amount);
             if (!enemy->IsAlive())
                 continue;
@@ -25088,24 +24815,10 @@ namespace
                 Strike(player, enemy, SPELL_FIELD_ROT, burst);
         }
         Trace(player, Acore::StringFormat("Plaguefield erupts at {:.0f}%", share * 100.0f));
-        // Chain Eruption: the enemies near the ripe ones, those this eruption did not already reach.
-        std::vector<Unit*> chainedTo;
-        for (Unit* center : ripe)
-        {
-            if (!center->IsInWorld() || !center->IsInMap(player))
-                continue;
-            for (Unit* enemy : EnemiesAround(player, center, CHAIN_ERUPTION_RANGE))
-                if (enemy != center && std::find(enemies.begin(), enemies.end(), enemy) == enemies.end()
-                    && std::find(chainedTo.begin(), chainedTo.end(), enemy) == chainedTo.end())
-                    chainedTo.push_back(enemy);
-        }
-        if (!chainedTo.empty())
-            FieldErupt(player, CHAIN_ERUPTION_SHARE, chainedTo, true);
     }
 
     // The field's second: every enemy in it catches the Hero's diseases it lacks, gathers Rot (the Rotting's stacks, a
-    // disease a second; it fades 2 sec after leaving), wears Desecration, and rots; Unending Decay's Death and Decay
-    // tick once its own ground is gone.
+    // disease a second; it fades 2 sec after leaving), wears Desecration, and rots.
     void FieldTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -25120,9 +24833,7 @@ namespace
             return;
         state.PlagueTimer -= FIELD_TICK_MS;
         std::vector<Unit*> enemies = FieldEnemies(player);
-        float more = RotMore(player, enemies.size());
-        uint32 decay = HasFieldMarker(player, MOD_FIELD_UNENDING) ? KnownRank(player, SPELL_DEATH_AND_DECAY) : 0;
-        SpellInfo const* decayInfo = decay && !player->GetDynObject(decay) ? sSpellMgr->GetSpellInfo(decay) : nullptr;
+        float more = RotMore(player);
         bool desecration = HasFieldMarker(player, MOD_FIELD_DESECRATION);
         bool burstRipe = HasFieldMarker(player, MOD_FIELD_PLAGUE_BURST);
         for (Unit* enemy : enemies)
@@ -25135,7 +24846,7 @@ namespace
             uint8 before = RotStacks(player, enemy);
             SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, std::min<uint32>(ROT_MOST, before + gather),
                 FIELD_AURA_MS);
-            // Plague Burst: Rot just turned ripe erupts at 50%, not spent.
+            // Plague Burst: Rot just turned ripe erupts at 35%, not spent.
             if (burstRipe && before < ROT_MOST && RotStacks(player, enemy) >= ROT_MOST)
                 FieldErupt(player, PLAGUE_BURST_SHARE, { enemy });
             if (!enemy->IsAlive())
@@ -25145,23 +24856,16 @@ namespace
             float rot = RotOn(player, enemy, more);
             if (rot >= 1.0f)
                 Strike(player, enemy, SPELL_FIELD_ROT, rot);
-            if (decayInfo && enemy->IsAlive())
-            {
-                int32 points = std::max(1, decayInfo->Effects[EFFECT_0].CalcValue(player));
-                player->CastCustomSpell(enemy, SPELL_FIELD_DECAY_DAMAGE, &points, nullptr, nullptr, true);
-            }
         }
     }
 
     // A spell of the Death Knight's with the Plaguefield (its first rank): Death and Decay lays the field (dest: its
-    // spot; Shifting Grave: the old one erupts first); Blood Boil erupts it.
+    // spot); Blood Boil erupts it.
     void FieldCast(Player* player, uint32 first, WorldLocation const* dest)
     {
         switch (first)
         {
             case SPELL_DEATH_AND_DECAY:
-                if (HasFieldMarker(player, MOD_FIELD_SHIFTING_GRAVE))
-                    FieldErupt(player, 1.0f);
                 FieldLay(player, dest ? Position(*dest) : player->GetPosition());
                 break;
             case TankRunes::SPELL_BLOOD_BOIL:
@@ -25173,19 +24877,18 @@ namespace
     }
 
     // A strike of the Death Knight's landing in the Plaguefield (first: its first rank; erupted: Rotting Blades'
-    // whole-field eruption already made by this Heart Strike): Heart Strike erupts the rot under the enemy (Heartrot
-    // 60% more; Rotting Blades: every enemy in the field, 30% stronger, once a cast).
+    // whole-field eruption already made by this Heart Strike): Heart Strike erupts the rot under the enemy (Rotting
+    // Blades: every enemy in the field, 45% stronger, once a cast).
     void FieldHit(Player* player, Unit* target, uint32 first, bool& erupted)
     {
         if (first != SPELL_FIELD_HEART_STRIKE || !InField(player, target))
             return;
-        float share = HasFieldMarker(player, MOD_FIELD_HEARTROT) ? HEARTROT_MORE : 1.0f;
         if (!HasFieldMarker(player, MOD_FIELD_ROTTING_BLADES))
-            FieldErupt(player, share, { target });
+            FieldErupt(player, 1.0f, { target });
         else if (!erupted)
         {
             erupted = true;
-            FieldErupt(player, share * ROTTING_BLADES_MORE);
+            FieldErupt(player, ROTTING_BLADES_MORE);
         }
     }
 
@@ -25196,7 +24899,7 @@ namespace
         State& state = StateOf(player);
         if (state.Bombs || state.NapalmUntil)
             TrapperTick(player, diff);
-        if (state.Ferocity || !state.Raptors.empty() || player->HasAura(SPELL_CIRCLING_PACK))
+        if (state.Ferocity || !state.Raptors.empty())
             RaptorTick(player);
         if (state.Guidance || state.ScorchedUntil)
             RadiantTick(player);
@@ -25206,8 +24909,7 @@ namespace
             FieldTick(player, diff);
         if (!state.GlacialStorms.empty() || state.GuardianUntil || state.AscendedUntil)
             ArcticTick(player);
-        if (!state.Words.empty() || state.SermonUntil || !state.Pillars.empty()
-            || !state.SearingBrands.empty())
+        if (!state.Words.empty() || state.SermonUntil || !state.Pillars.empty())
             SpeakerTick(player, diff);
         if (!state.Venom.empty())
             CoiledWatch(player, diff);
@@ -25799,27 +25501,6 @@ namespace
             return Refuse(player, "Modifiers can't be changed in combat.");
         if (Missing(player, ModifierNeeds(choice.Rune, slot - 1, pick - 1)) != "-")
             return Refuse(player, "You lack an ability this modifier needs.");
-        // The Sanctified Paragon: Bastion of Faith and Weight of the Unworthy work on its damage only (a damaging
-        // Manifestation: Sanctified Condemnation or Radiant Pulse); another Manifestation lets go of either.
-        if (choice.Rune == RUNE_SANCTIFIED_PARAGON)
-        {
-            auto damaging = [](uint8 manifestation)
-            {
-                return manifestation == MOD_SANCTIFIED_CONDEMNATION % MAX_CHOICES + 1
-                    || manifestation == MOD_RADIANT_PULSE % MAX_CHOICES + 1;
-            };
-            auto damageOnly = [](uint8 covenant) { return covenant == MOD_BASTION_OF_FAITH % MAX_CHOICES + 1
-                || covenant == MOD_WEIGHT_OF_THE_UNWORTHY % MAX_CHOICES + 1; };
-            if (slot == 3 && damageOnly(pick) && !damaging(choice.Mods[1]))
-                return Refuse(player, "That modifier needs a damaging Manifestation (Sanctified Condemnation or "
-                    "Radiant Pulse).");
-            if (slot == 2 && !damaging(pick) && damageOnly(choice.Mods[2]))
-            {
-                choice.Mods[2] = 0;
-                ChatHandler(player->GetSession()).SendSysMessage("|cffa335eeLegendary Rune:|r your Covenant needs "
-                    "a damaging Manifestation: choose it again.");
-            }
-        }
         if (choice.Mods[slot - 1] == pick)
             return SendState(player);
         choice.Mods[slot - 1] = pick;
@@ -26250,11 +25931,6 @@ namespace LegendaryRunes
             target = nullptr;
         switch (rune)
         {
-            case RUNE_SANCTIFIED_PARAGON:
-                // Condemnation builds only with Sanctified Condemnation: no tracker without it.
-                if (HasParagonMarker(player, MOD_SANCTIFIED_CONDEMNATION))
-                    out.push_back(Laid(player, target, 1, SPELL_CONDEMNATION, 5));
-                break;
             case RUNE_STORMBOUND_CONDUIT:
                 out.push_back({ 1, float(Charges(player)), float(ConduitMost(player)) });
                 break;
@@ -26454,7 +26130,7 @@ namespace LegendaryRunes
                 out.push_back(Worn(player, 1, SPELL_WILDFIRE_BOMBS, SatchelMost(player)));
                 break;
             case RUNE_RAPTOR_PACK:
-                out.push_back(Worn(player, 1, SPELL_FEROCITY, FerocityMost(player)));
+                out.push_back(Worn(player, 1, SPELL_FEROCITY, FEROCITY_MOST));
                 out.push_back({ 2, float(state.Raptors.size()), float(RAPTORS_MOST) });
                 break;
             case RUNE_RADIANT_BLADE:
@@ -26537,10 +26213,8 @@ namespace LegendaryRunes
             }
             case RUNE_FLAME_SPEAKER:
             {
-                // Words of Flame (Ashen Litany's small ones apart).
-                std::size_t words = std::count_if(state.Words.begin(), state.Words.end(),
-                    [](State::Word const& word) { return !word.Small; });
-                out.push_back({ 1, float(words), float(WordsMost(player)) });
+                // Words of Flame.
+                out.push_back({ 1, float(state.Words.size()), float(WordsMost(player)) });
                 break;
             }
             case RUNE_RED_COMMUNION:
@@ -26660,6 +26334,17 @@ class spell_titan_rune_consecration : public SpellScript
         Unit* caster = GetCaster();
         if (!caster->HasAura(SPELL_RUNE_SANCTIFIED_PARAGON) || !caster->HasAura(SPELL_SANCTIFIED_PARAGON))
             return SPELL_CAST_OK;
+        // Paragon's Mercy: a placed aura comes back; with a party member selected, it goes to them.
+        if (Player* player = caster->ToPlayer())
+        {
+            if (StateOf(player).ParagonHost)
+            {
+                ParagonReturn(player);
+                return SPELL_FAILED_DONT_REPORT;
+            }
+            if (ParagonPlace(player))
+                return SPELL_FAILED_DONT_REPORT;
+        }
         caster->RemoveAurasDueToSpell(SPELL_SANCTIFIED_PARAGON);
         return SPELL_FAILED_DONT_REPORT;
     }
@@ -26673,7 +26358,13 @@ class spell_titan_rune_consecration : public SpellScript
         caster->AddAura(SPELL_SANCTIFIED_PARAGON, caster);
         caster->CastSpell(caster, SPELL_PARAGON_AWAKEN, true);
         if (Player* player = caster->ToPlayer())
+        {
+            // Rekindled Presence: turning it on costs no mana (the cast's paid, given back).
+            if (HasParagonMarker(player, MOD_REKINDLED_PRESENCE) && GetSpell()->GetPowerCost() > 0)
+                player->ModifyPower(POWER_MANA, GetSpell()->GetPowerCost());
+            ParagonPlace(player);                   // Paragon's Mercy, a party member selected
             ParagonAwaken(player);                  // its ring, its burst, Rekindled Presence
+        }
     }
 
     void Register() override
@@ -26703,13 +26394,13 @@ class spell_titan_rune_sanctified_paragon : public AuraScript
     {
         Unit* target = GetTarget();
         target->RemoveAurasDueToSpell(SPELL_SEAT_OF_THE_PARAGON);
-        target->RemoveAurasDueToSpell(SPELL_BASTION_OF_FAITH);
+        target->RemoveAurasDueToSpell(SPELL_BULWARK_OF_THE_PARAGON);
         if (Player* player = target->ToPlayer())
         {
-            ParagonRing(player, true);              // the aura gone: its ring too
+            ParagonRing(player, true);              // the aura gone: its ring too, on whoever held it
             State& state = StateOf(player);
-            state.Trail.clear();
-            state.Dwelling.clear();
+            state.ParagonHost.Clear();
+            state.ParagonHostUntil = 0;
             state.HasLastPosition = false;
         }
     }
@@ -27883,11 +27574,6 @@ public:
         if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr;
             hero && hero != victim && StateOf(hero).RiseUntil)
             PhoenixDealt(hero, victim, damage);
-        // The Flame Speaker's Ashen Litany: a killing blow in the Sermon.
-        if (Player* hero = attacker && victim && damage ? attacker->ToPlayer() : nullptr; hero && hero != victim
-            && StateOf(hero).SermonUntil && damage >= victim->GetHealth() && victim->IsAlive()
-            && hero->HasAura(SPELL_RUNE_FLAME_SPEAKER))
-            AshenLitany(hero, victim);
         // The Sworn Aegis: the Oath's share has reached its Hero.
         if (Player* sworn = victim && damage ? victim->ToPlayer() : nullptr; sworn && Splitting(sworn))
             oathSplits.erase(sworn->GetGUID());
@@ -28379,8 +28065,8 @@ class spell_titan_rune_guiding_heal : public SpellScript
 
 // The Wildfire Trapper: the traps, Black Arrow and Explosive Shot load the Bombs (cast); Raptor Strike and Mongoose
 // Bite throw them (landed). Every rank. The Raptor Pack on the same spells: Alpha Leap (Mongoose Bite, before its
-// cast), Blood Frenzy (Raptor Strike's damage), Raptor Strike's rake and Mongoose Bite's Pack Pounce and Raptors
-// (landed); a Mongoose Bite that calls Raptors throws no Bomb.
+// cast), Raptor Strike's rake and Mongoose Bite's Pack Pounce and Raptors (landed); a Mongoose Bite that calls
+// Raptors throws no Bomb.
 class spell_titan_rune_wildfire_trapper : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_wildfire_trapper);
@@ -28405,13 +28091,6 @@ class spell_titan_rune_wildfire_trapper : public SpellScript
             TrapperCast(player, GetSpellInfo()->GetFirstRankSpell()->Id);
     }
 
-    void Frenzy()
-    {
-        if (Player* player = RaptorHero(); player && GetHitDamage() > 0
-            && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_TRAPPER_RAPTOR_STRIKE)
-            SetHitDamage(int32(float(GetHitDamage()) * RaptorStrikeMore(player)));
-    }
-
     void Hit()
     {
         Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
@@ -28430,7 +28109,6 @@ class spell_titan_rune_wildfire_trapper : public SpellScript
     {
         BeforeCast += SpellCastFn(spell_titan_rune_wildfire_trapper::Leap);
         AfterCast += SpellCastFn(spell_titan_rune_wildfire_trapper::Cast);
-        OnHit += SpellHitFn(spell_titan_rune_wildfire_trapper::Frenzy);
         AfterHit += SpellHitFn(spell_titan_rune_wildfire_trapper::Hit);
     }
 };
@@ -28469,46 +28147,20 @@ class spell_titan_rune_raptor_pack : public SpellScript
     void Register() override { }
 };
 
-// The Rune of the Raptor Pack's aura (94910): an attack on the Hero dodged or parried (Blood Scent) gives Ferocity.
+// The Rune of the Raptor Pack's aura (94910): its procs once answered Blood Scent (an attack on the Hero dodged or
+// parried), retired by three choices. Kept, proccing nothing, while the world database names it for the aura.
 class spell_titan_rune_raptor_pack_aura : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_raptor_pack_aura);
 
-    bool CheckProc(ProcEventInfo& eventInfo)
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
     {
-        Player* player = GetTarget()->ToPlayer();
-        Unit* actor = eventInfo.GetActor();
-        uint32 hitMask = eventInfo.GetHitMask();
-        if (player && actor && eventInfo.GetActionTarget() == player)
-        {
-            AfterProcs(player, [hitMask](Player* hero)
-            {
-                RaptorAvoided(hero, hitMask);
-            });
-        }
-        return false;                               // answered after the procs; nothing else to proc
+        return false;
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_raptor_pack_aura::CheckProc);
-    }
-};
-
-// The Raptor Pack's Bloodlust: an enemy dying with a Hero's Raptor Rend on it (the bleed taken off by the death)
-// gives that Hero 2 Ferocity.
-class titan_runes_raptor_bloodlust : public UnitScript
-{
-public:
-    titan_runes_raptor_bloodlust() : UnitScript("titan_runes_raptor_bloodlust", true, { UNITHOOK_ON_AURA_REMOVE }) { }
-
-    void OnAuraRemove(Unit* /*unit*/, AuraApplication* aurApp, AuraRemoveMode mode) override
-    {
-        if (mode != AURA_REMOVE_BY_DEATH || !aurApp || aurApp->GetBase()->GetId() != SPELL_RAPTOR_REND)
-            return;
-        if (Unit* caster = aurApp->GetBase()->GetCaster())
-            if (Player* player = caster->ToPlayer())
-                RaptorPreyDied(player);
     }
 };
 
@@ -28526,11 +28178,7 @@ class spell_titan_rune_radiant_blade_aura : public AuraScript
         if (!player || !struck || struck == player)
             return false;
         if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK)
-        {
-            if (HasRadiantMarker(player, MOD_RADIANT_FERVOR))
-                AfterProcs(player, [](Player* hero) { RadiantSwing(hero); });
             return false;
-        }
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         if (!spell || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE)
             return false;
@@ -31758,7 +31406,6 @@ void AddSC_runes()
     RegisterCreatureAI(npc_titan_rune_spectral_beast);
     RegisterSpellScript(spell_titan_rune_wildfire_trapper);
     RegisterSpellScript(spell_titan_rune_raptor_pack);
-    new titan_runes_raptor_bloodlust();
     RegisterSpellScript(spell_titan_rune_raptor_pack_aura);
     RegisterSpellScript(spell_titan_rune_radiant_blade_aura);
     RegisterSpellScript(spell_titan_rune_light_sear);

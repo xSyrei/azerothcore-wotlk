@@ -690,29 +690,28 @@ utility or a tradeoff) take one pick each, from three.
   registered there. Share strings (`EFT1:`) copy a style between trackers or players; an import keeps only known
   settings of the right type. Art: `client-patch/build_tracker_art.py`. Saved in `EmberforgeTrackersDB`. Test:
   `AddOns/tests/trackers_test.lua`.
-- **The Rune of the Sanctified Paragon** (rune 22, its own concept doc and its revised balance draft; its slots
-  Presence, Manifestation, Covenant, the panel's labels follow a rune's own `slots` in `Art.lua`). Needs Consecration;
-  suggested to every role. Consecration becomes **Sanctified Paragon** (90731): cast it to turn a lasting aura on
-  (Consecration's mana and cooldown; no ground left behind), again to turn it off (free). It costs 1% of base mana a
-  second and ends when that cannot be paid. Turning it on bursts for 2 sec of its damage on every enemy within 8
-  yards (once every 15 sec, so toggling gains nothing), and an enemy in it 3 sec in a row takes 10% more from it
-  (`ParagonAwaken`, `ParagonTick`). Every second one pulse at 40% of a Consecration tick (as the core makes
-  one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising it; the
-  heal and the shield add 8% of healing power a tick, the shield their healing done bonuses), through the
-  Manifestation: Sanctified Condemnation (damage to each enemy
-  within 8 yards, 90732; 2% more a tick in a row, up to 10%, 90733) or none, Merciful Ground (no damage:
-  every injured party member healed, 90734) or Shelter of the Paragon (no damage: every 5 sec one party member
-  shielded for five ticks, 90737, one shield of the aura's at a time), Radiant Pulse (every fifth second a pulse at
-  double damage, the aura still dealing damage) or Paragon's Mercy (no damage: a smaller heal, and an ally dropping
-  below 35% healed at once for three seconds of it, once every 8 sec each). Presence: Boundless Sanctity (12 yards,
-  25% less), Hallowed Footsteps (4 yards, trails of 4 yards for 2 sec, 90739; an enemy once a pulse), Seat of the
-  Paragon (still 3 sec: 10% more, 90738), Rekindled Presence (turned on: 4 yards farther and 15% more for 6 sec),
-  Tithe of the Throng (half the upkeep while it hits 3 or more). Covenant: Bastion of Faith (50% more threat, double
-  on an enemy not attacking the Hero) and Weight of the Unworthy (15% slower from the third damaging tick in a row
-  while it stays, 90736), both only with Sanctified Condemnation or Radiant Pulse (the panel refuses them otherwise),
-  Measured Devotion (25% less upkeep, 10% less output), Dawnward (a party member 4 sec in it shielded for three
-  seconds of its damage, once every 12 sec each; `ParagonDawnward`), Paragon's Aegis (hitting 2 or more enemies
-  shields the Hero for 6% of maximum health, once every 15 sec). Spells 90730-90749
+- **The Rune of the Sanctified Paragon** (rune 22, its own concept doc and its revised balance draft; laid out in three
+  choices a slot (2026-12-24) as a tank and healer rune; its slots Manifestation, Many or one, How it plays, the panel's
+  labels follow a rune's own `slots` in `Art.lua`). Needs Consecration; suggested to tanks and healers. Consecration
+  becomes **Sanctified Paragon** (90731): cast it to turn a lasting aura on (Consecration's mana and cooldown; no ground
+  left behind), again to turn it off (free). It costs 1% of base mana a second and ends when that cannot be paid.
+  Turning it on bursts for 2 sec of its damage on every enemy within 8 yards (once every 15 sec, so toggling gains
+  nothing), and an enemy in it 3 sec in a row takes 10% more from it (`ParagonAwaken`, `ParagonTick`). Every second it
+  always deals a Consecration tick to each enemy within 8 yards (90732; 5% more for each other enemy, up to 4; as the
+  core makes one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising
+  it); its heal and shield are 40% of that to one enemy plus 8% of healing power a tick (`ParagonSupport`; rune power's
+  damage x2 and healing and shields x3 make them the cards' 60% and, for Shelter's 2.5 pulses, 1.5 times).
+  Manifestation: Bulwark of the Paragon (Bastion of Faith's place and marker: 2% less Physical damage taken an enemy in
+  the aura, 10% at most, 90735; the aura's damage 100% more threat, 200% on an enemy not attacking the Hero), Merciful
+  Ground (every injured party member in it healed, 90734) or Paragon's Mercy (that heal 25% less, and Consecration cast
+  with a party member selected places the aura on them for up to 20 sec, once every 60 sec; cast again to bring it back;
+  `ParagonPlace`, `ParagonReturn`, `ParagonCenter`). Many or one: Boundless Sanctity (12 yards, 8% more an other enemy,
+  its healing and reduction too), Shelter of the Paragon (every 5 sec the most injured in it shielded for 2.5 pulses,
+  90737, one shield of the aura's at a time), Seat of the Paragon (still 3 sec: 20% more of all it does, 90738). How it
+  plays: Measured Devotion (half the upkeep), Rekindled Presence (turned on: free, 60% more for 6 sec, its burst every
+  10 sec), Tithe of the Throng (half the upkeep while it hits 3 or more). Hallowed Footsteps, Sanctified Condemnation,
+  Radiant Pulse, Weight of the Unworthy, Dawnward and Paragon's Aegis are gone (90733, 90736, 90739, 93066-93068 never
+  cast again). Spells 90730-90749
   (`patch_runes.py`); its look: retail's Remorseless Winter (`client-patch/spells/PAL_SanctifiedParagon`, two
   wow.export glTFs): the state's storm in its own smoke, blades of light and aura01's rising light, spread out to a low
   wall at the aura's edge with the middle clear, gold and see-through, no floor; flakes of light tumbling up through
@@ -818,11 +817,13 @@ utility or a tradeoff) take one pick each, from three.
   Frostbolt 20% quicker, Frostbolt and Ice Lance strike again as Moonfrost (93266) for 30% (`SunHit`). The first
   Fire or Frost cast in the Eclipse (`SunCast`, the PlayerScript's spell cast hook) shatters it (`SunShatter`: 90%
   of spell power, 90953, every enemy within 10 yards of its target) and its school picks the next half. Fire Blast
-  and Ice Lance push a half 3 sec on, once a half. Options: Kindling Dawn (93271), Blazing Dawn (93269), Wildfire
-  Dawn, Warm Dawn (93272), Midsummer; Deep Dusk, Howling Dusk, Shattering Dusk, Twilight Ward (93270), Midwinter;
-  Long Eclipse, Burning Ice (90957, 93267), Total Eclipse, Orbiting Shards (93273, 93268), Frostfire Eclipse. The
-  Dawn's damage options cut 2026-12-13 (Kindling 6% a Fireball, 30% at most; Wildfire 18%, 10 yards; Midsummer 35%),
-  and Ignite (12654, a share of hits that took Dawn's more already) takes none of its own.
+  and Ice Lance push a half 3 sec on, once a half. Options, three a slot (2026-12-24; slots Shatter, Halves,
+  Turning): Burning Ice (90957, 93267: 12% of spell power a second for 4 sec), Orbiting Shards (93273, 93268: 32% of
+  spell power each), Total Eclipse (every third shatter 250% more); Kindling Dawn (93271: 6% a Fireball, 30% at
+  most), Wildfire Dawn (Sear 21%, 10 yards), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves'
+  25% in it, two shatters, the second double), Blazing Dawn (93269), Howling Dusk. Cut: Warm Dawn (93272), Midsummer,
+  Deep Dusk, Shattering Dusk, Twilight Ward (93270), Frostfire Eclipse (their markers retired). Ignite (12654, a
+  share of hits that took Dawn's more already) takes none of its own.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 70% of Eviscerate's damage as dealt (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 15% of it
@@ -919,11 +920,13 @@ utility or a tradeoff) take one pick each, from three.
     no longer the rune's (`SpeakerBomb` and `spell_titan_rune_speaker_bomb` are gone). Dragon's Breath becomes the
     Inferno Sermon (94666, `TeachSpeaker`, 1.5 min; `spell_titan_rune_inferno_sermon`): a 12 yard cone (94671, 100%), a
     Word under the enemies struck; for 10 sec (94667, a Flamestrike cast-time modifier: instant) the Words burn twice as
-    fast (`SpeakerTick`). Tracker: Words. Options (markers 94651-94665): Wide Words, Last Words (a Word replaced erupts
-    for half), Fourth Word, Searing Ground (94674), Kindled Ground; Chain Eruption, Molten Burst, Echoing Speech,
-    Searing Brand (an eruption brands the healthiest enemy in the Word, 50% of it over 6 sec, 96102), Pillar of Flame
-    (94672-94673); Long Sermon, Dragon Tongue (94675-94676), Ashen Litany (in the Sermon a dying enemy in a Word lays
-    a small Word, beyond the limit), Final Word, Sermon of Ash. Its set is The Ashbringer (was The Bombardier).
+    fast (`SpeakerTick`). Tracker: Words. Options, three a slot (2026-12-24; slots Eruption, Word, Sermon; markers
+    94651-94665 by their Extended Options' index): Final Word (as the Sermon ends every Word erupts twice), Molten
+    Burst (eruptions 50% more), Pillar of Flame (94672-94673, 15% a second); Fourth Word, Last Words (a Word replaced
+    erupts for 40%), Kindled Ground (20% a second it has burned, 200% at most); Echoing Speech (Blast Wave 20%
+    sooner), Long Sermon (18 sec), Measured Speech (new, Sermon of Ash's marker 94665: Blast Wave's cooldown 50%
+    longer, eruptions 80% more). Cut: Wide Words, Searing Ground (94674), Chain Eruption, Searing Brand (96102),
+    Dragon Tongue (94675-94676), Ashen Litany, Sermon of Ash. Its set is The Ashbringer (was The Bombardier).
   - **Runes 86-90** (the 86-90 dossiers, 2026-12-14; each its own section in `runes.cpp` beside its sibling rune,
     its sim in `tools/sim/runes/`). Heal and shield amounts are stored before rune power's tripling
     (`rune_power.h`), so the cards show three times the constants:
@@ -988,12 +991,15 @@ utility or a tradeoff) take one pick each, from three.
       Hero's guardian, 10 sec, 5 at most) for every 2. Every 1.5 sec each leaps to a bleeding enemy within 15
       yards and rakes it and every enemy within 4 yards (94930, 16% of attack power), renewing the bleed. With the
       Wildfire Trapper bound too, Mongoose Bite throws the bombs only below 2 Ferocity. Wing Clip, Counterattack,
-      Explosive Trap and Disengage no longer feed the pack. Options (94911-94925): Wide Rake, Deep Rend, Blood
-      Frenzy, Torn Flesh (2 Ferocity an enemy already bleeding), Blood Scent (a dodge or parry 1, once every 2 sec);
-      Matriarch (scale 1.6), Long Hunt, Pack Tactics, Pack Pounce (Mongoose Bite sends every Raptor at its target),
-      Marked Prey (Raptors leap first to the last Raptor Strike target, 30% harder); Feeding Frenzy (94933), Primal
-      Bond, Alpha Leap (94932), Circling Pack (3 or more out: 10% less damage, 96600), Bloodlust (an enemy dying
-      bleeding gives 2).
+      Explosive Trap and Disengage no longer feed the pack. Options, three a slot (2026-12-24; slots Call, Pack,
+      Hunt; markers 94911-94925 by their Extended Options' index): Matriarch (scale 1.6, her rakes 60% more), Pack
+      Pounce (Mongoose Bite sends every Raptor at its target, those rakes double), Alpha Leap (Mongoose Bite calls
+      Raptors only at 10 Ferocity, leaping the Hero to its target; those Raptors rake 70% harder); Pack Tactics (a
+      leap every 1.2 sec), Savage Rakes (new, Wide Rake's marker 94911: rakes 20% more), Marked Prey (Raptors leap
+      first to the last Raptor Strike target, 50% harder); Torn Flesh (2 Ferocity an enemy already bleeding), Primal
+      Bond, Long Hunt (18 sec). Cut: Wide Rake, Deep Rend, Blood Frenzy, Blood Scent, Feeding Frenzy (94933),
+      Circling Pack (96600), Bloodlust; Alpha Leap's stun (94932) is gone. The rune aura's script
+      (`spell_titan_rune_raptor_pack_aura`) stays, proccing nothing, while the world database names it.
   - **Radiant Blade** (91; Melee, Paladin; Crusader Strike, Judgements, Divine Storm and Holy Shock; 2026-12-16;
     `radiant_blade.py`, art `build_radiant_blade_art.py`, `spells/PAL_RadiantBlade/`): Crusader Strike and
     Judgements give 2 Divine Guidance (95486, 10 at most, 20 sec; look 95487 at 5 or more), any other melee ability
@@ -1004,10 +1010,11 @@ utility or a tradeoff) take one pick each, from three.
     18% base mana): a Searing Lance (95491, 110%, counts as Holy Shock) on a lone enemy, a Sunburst (95492, look
     95493) on it and every enemy within 8 yards among others (50% of the Lance, 5% less an enemy past the second,
     25% at least), both on a Seared one; 4% more a Guidance held. Power is the higher of Holy spell power and half
-    attack power. Options (markers 95471-95485): Boundless Guidance (15, 30% an Echo Guidance), Crusader's Calling,
-    Judged by Light, Guided Fervor, Patient Light; Twin Echo, Blade Tempest, Mending Echo (95497), Exposing Light
-    (95498), Searing Echo; Piercing Lance, Wide Sunburst, Scorched Ground (95499/95500), Consuming Light, Echoing
-    Sear.
+    attack power. A hybrid rune (three choices, 2026-12-24; slots Pack, Target, Guidance; markers 95471-95485 by
+    their Extended Options' index): Twin Echo (60%), Searing Echo, Scorched Ground (95499/95500, 4% of the Lance a
+    second); Exposing Light (95498, 20%), Piercing Lance (40%), Consuming Light (up to 5 Guidance, 42% each);
+    Boundless Guidance (15, 35% an Echo Guidance), Crusader's Calling, Patient Light. Cut: Judged by Light, Guided
+    Fervor, Blade Tempest, Mending Echo (95497), Wide Sunburst, Echoing Sear.
   - **Veilblade** (92; Melee, Rogue; Blade Flurry and Vanish; 2026-12-22; `veilblade.py`, plan
     `.agents/plans/veilblade`): Blade Flurry becomes Secret Technique (95526, 2 min, 15 sec): generators that hit give
     5 combo points; damaging finishers strike up to 5 more enemies within 10 yards in its front half for 50% of their
@@ -1236,6 +1243,13 @@ utility or a tradeoff) take one pick each, from three.
     2026-12-24, below)
     and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
+    - The Rising Dragon in three choices (2026-12-24; single target; slots Dragon, Coils, Flow; markers 93841-93855
+      by their Extended Options' index; `rising_dragon.py`): Dragon's Spirit (serpent 7.5% of attack power),
+      Serpent's Wake (175% more), Dragon's Breath (50%); Coiling Dragon (93858/93862, 15% over 6 sec on every enemy
+      within 8 yards of the target), Dragon Scales (new, Blackout Combo's marker: 7% a Coil instead of 2%), Inner
+      Peace (50 Energy and 3 combo points); Unbroken Flow (repeats add a Coil, no more 3% a Coil), Tiger Flow, Fists
+      of the Dragon. Cut: Blackout Combo, Crane Flow, Greater Dragon, Twin Dragons, Blackout Strike (93860), Dragon
+      Combo (into Inner Peace), Ancient Dragon.
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
       Thunder (a second Crescendo at 40%) and Accelerando (a Crescendo 1.5 sec off both strikes); the Festering
       Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)

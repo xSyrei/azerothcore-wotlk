@@ -42,72 +42,51 @@ EmberforgeRunesArt = {
                     "seconds of its damage (once every **15 sec**), and an enemy that stays " ..
                     "in it for **3 sec** takes **10% more** from it.",
             asks = {
-                "How the aura covers the ground",
-                "Whether it damages, heals or shields",
-                "What else it gives you",
+                "Whether it guards you or heals the group",
+                "Whether it reaches many or one",
+                "How you keep it running",
             },
             abilities = {
+                "Bulwark",
+                "Healing",
+                "Placed",
                 "Radius",
-                "Footsteps",
+                "Shields",
                 "Standing still",
+                "Mana",
                 "Rekindle",
                 "Mana",
-                "Condemnation",
-                "Healing",
-                "Shields",
-                "Pulse",
-                "Mercy",
-                "Threat",
-                "Slow",
-                "Mana",
-                "Dawnward",
-                "Aegis",
             },
             texts = {
-                "The aura reaches 12 yards instead of 8, and each other enemy in it " ..
-                        "adds 8% more damage instead of 5%.",
-                "The aura shrinks to 4 yards, but as you move you leave holy " ..
-                        "footprints, 4 yards around, that last 2 sec and deal the aura's " ..
-                        "damage. An enemy is hit once a second, however many it stands in.",
-                "Standing still for 3 sec raises the aura's damage, healing and shields " ..
-                        "by 10% until you move.",
-                "Turning the aura on makes it reach 4 yards farther and hit 15% harder " ..
-                        "for its first 6 sec.",
+                "Tank: each enemy in the aura makes you take 2% less Physical damage, up " ..
+                        "to 10% with 5. The aura's damage causes 100% more threat, and twice that " ..
+                        "on an enemy in it that is not attacking you.",
+                "Healing: every second the aura heals you and each injured party member " ..
+                        "in it for 60% of the damage it deals one enemy, plus 9.6% of your spell " ..
+                        "power. It keeps dealing its damage.",
+                "Healing: cast Consecration with a party member selected to place the " ..
+                        "aura on them for up to 20 sec (once every 60 sec; cast again to bring it " ..
+                        "back sooner). It heals as Merciful Ground does, 25% less, wherever it " ..
+                        "is, and keeps dealing its damage.",
+                "The aura reaches 12 yards instead of 8, and each other enemy in it adds " ..
+                        "8% more to its damage, healing and damage reduction instead of 5%.",
+                "Every 5 sec the aura shields the most injured party member in it (you " ..
+                        "included) for 6 sec, absorbing one and a half times its damage to one " ..
+                        "enemy plus 24% of your spell power. One shield at a time.",
+                "Standing still for 3 sec raises the aura's damage, healing, shields and " ..
+                        "damage reduction by 20% until you move.",
+                "The aura costs 0.5% of your base mana a second instead of 1%. Leave it " ..
+                        "on.",
+                "Turning the aura on costs no mana and makes it 60% stronger for its " ..
+                        "first 6 sec, and its burst on turning on can come every 10 sec instead " ..
+                        "of 15. Pulse it on and off.",
                 "While the aura hits 3 or more enemies, it costs half as much mana each " ..
-                        "second.",
-                "Damage: each second the aura hits an enemy, that enemy takes 3% more " ..
-                        "damage from the aura, up to 15% at 5 stacks. The stacks fade 2 sec " ..
-                        "after it leaves the aura.",
-                "Healing: the aura no longer deals damage. Every second it heals you " ..
-                        "and each injured party member in it for 60% of the damage it would " ..
-                        "deal one enemy, plus 9.6% of your spell power.",
-                "Protection: the aura no longer deals damage. Every 5 sec it shields " ..
-                        "the most injured party member in it (you included) for 6 sec, " ..
-                        "absorbing three times the damage the aura would deal one enemy each " ..
-                        "second plus 48% of your spell power. One shield at a time.",
-                "Damage: every fifth second the aura pulses with radiance, hitting each " ..
-                        "enemy in it for double damage. The aura keeps dealing damage.",
-                "Healing: the aura no longer deals damage. Every second it heals you " ..
-                        "and each injured party member in it for 45% of the damage it would " ..
-                        "deal one enemy, plus 7.2% of your spell power. An ally in it who drops " ..
-                        "below 35% health is healed at once for three seconds of that healing, " ..
-                        "once every 8 sec per ally.",
-                "The aura's damage causes 50% more threat, and twice as much on an " ..
-                        "enemy in it that is not attacking you. Needs Sanctified Condemnation " ..
-                        "or Radiant Pulse, which keep the aura dealing damage.",
-                "An enemy the aura hits 3 seconds in a row moves 15% slower while it " ..
-                        "stays in the aura. Needs Sanctified Condemnation or Radiant Pulse, " ..
-                        "which keep the aura dealing damage.",
-                "The aura costs 0.75% of your base mana a second instead of 1%.",
-                "A party member who stays in the aura for 4 sec is shielded for three " ..
-                        "seconds of the aura's damage for 4 sec, once every 12 sec per ally.",
-                "Each time the aura hits 2 or more enemies, it shields you for 6% of " ..
-                        "your maximum health for 4 sec, once every 15 sec.",
+                        "second. Pull big.",
             },
             slots = {
-                "Presence",
                 "Manifestation",
-                "Covenant",
+                "Many or one",
+                "How it plays",
             },
         },
         [23] = {
@@ -748,59 +727,44 @@ EmberforgeRunesArt = {
                     "in the **Eclipse** **shatters** the sun (**90%** of spell power around " ..
                     "its target) and its school picks the next half.",
             asks = {
-                "What Dawn gives",
-                "What Dusk gives",
-                "What the Eclipse brings",
+                "What the shatter leaves",
+                "What a half gives",
+                "How the sun turns",
             },
             abilities = {
+                "Burning Ice",
+                "Shards",
+                "Total",
                 "Kindle",
-                "Fireball",
                 "Wildfire",
-                "Warmth",
-                "Midsummer",
-                "Deep Dusk",
-                "Ice Lance",
-                "Shatter",
-                "Ward",
                 "Midwinter",
                 "Long",
-                "Burning Ice",
-                "Total",
-                "Shards",
-                "Frostfire Bolt",
+                "Fireball",
+                "Ice Lance",
             },
             texts = {
+                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% " ..
+                        "of your spell power as Frost damage each second to every enemy in it.",
+                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire " ..
+                        "Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one at its " ..
+                        "target for 32% of your spell power.",
+                "Every third shatter deals 250% more damage.",
                 "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal " ..
                         "6% more, up to 30%.",
-                "Your first Fireball each Dawn is instant.",
-                "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 " ..
+                "Dawn sears harder and wider: 21% of the hit, to every enemy within 10 " ..
                         "yards of the target.",
-                "Dawn mends you for 1% of your maximum health every second.",
-                "Your Fire spells deal 35% more at Dawn instead of 25%.",
-                "Moonfrost strikes for 45% of the hit instead of 30%.",
-                "Your first Ice Lance each Dusk also strikes every other enemy within 8 " ..
-                        "yards of its target for its full damage.",
-                "Moonfrost also bursts on every other enemy within 8 yards of its " ..
-                        "target for 25% of its damage.",
-                "Dusk shields you for 10% of your maximum health for 8 sec as it " ..
-                        "begins.",
                 "Your Frost spells deal 50% more at Dusk instead of 25%.",
                 "The Eclipse lasts 3 sec and keeps both halves' 25% through it, and the " ..
-                        "first two spells you cast in it each shatter the sun.",
-                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing " ..
-                        "12% of your spell power as Frost damage each second to every enemy in " ..
-                        "it.",
-                "Every third shatter deals 100% more damage.",
-                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, " ..
-                        "Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one " ..
-                        "at its target for 40% of your spell power.",
-                "Frostfire Bolt deals 30% more, and when it shatters the sun the " ..
-                        "shatter deals 50% more.",
+                        "first two spells you cast in it each shatter the sun, the second for " ..
+                        "double damage.",
+                "Your first Fireball each Dawn is instant.",
+                "Your first Ice Lance each Dusk also strikes every other enemy within 8 " ..
+                        "yards of its target for its full damage. Swing to Dusk even on a pack.",
             },
             slots = {
-                "Dawn",
-                "Dusk",
-                "Eclipse",
+                "Shatter",
+                "Halves",
+                "Turning",
             },
         },
         [32] = {
@@ -2793,58 +2757,42 @@ EmberforgeRunesArt = {
                     "jade dragon bursts from its target for **75%** of your attack power as " ..
                     "Nature damage.",
             asks = {
+                "What the dragon brings",
+                "What the Coils give",
                 "How you gain Coils",
-                "What makes the dragon stronger",
-                "What the dragon gives you",
             },
             abilities = {
-                "Tiger Palm",
-                "Blackout Kick",
-                "Fists of Fury",
-                "Spinning Crane Kick",
-                "Repeats",
-                "Stronger",
-                "Two",
-                "Coil",
-                "Breath",
-                "Whirling Dragon Punch",
                 "Jade serpents",
-                "Energy",
-                "Blackout Kick",
-                "Combo points",
-                "Below 35%",
+                "Whirling Dragon Punch",
+                "Breath",
+                "Coil",
+                "Scales",
+                "Energy and points",
+                "Repeats",
+                "Tiger Palm",
+                "Fists of Fury",
             },
             texts = {
+                "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, " ..
+                        "and each one that lands looses a jade serpent at its target for 7.5% of " ..
+                        "your attack power as Nature damage.",
+                "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next " ..
+                        "Whirling Dragon Punch within 10 sec deals 175% more.",
+                "The dragon also breathes on every enemy within 8 yards of its target, " ..
+                        "the target included, for 50% of its damage.",
+                "The dragon wraps around its target and every enemy within 8 yards of it, " ..
+                        "dealing 15% of its damage again over 6 sec to each.",
+                "Each Coil makes your Windwalker strikes deal 7% more instead of 2%.",
+                "Rising Dragon restores 50 Energy and gives you 3 combo points.",
+                "Repeating a strike adds a Coil too. You don't have to vary your strikes.",
                 "Tiger Palm adds 2 Coils instead of 1.",
-                "Blackout Kick right after Tiger Palm adds 2 Coils instead of 1.",
                 "Each hit of Fists of Fury also adds a Coil (4 per channel), even when " ..
                         "Fists of Fury repeats your last strike.",
-                "Spinning Crane Kick adds 1 more Coil for each combo point it spends " ..
-                        "beyond 2 (3 more at 5).",
-                "Repeating a strike adds a Coil too, and each Coil gives 3% instead of " ..
-                        "2%.",
-                "The dragon deals 35% more.",
-                "A second dragon strikes the same enemy 1 sec later for 35% of the " ..
-                        "first's damage.",
-                "The dragon wraps around its target, dealing 40% of its damage again " ..
-                        "over 6 sec.",
-                "The dragon also breathes on every enemy within 8 yards of its target, " ..
-                        "the target included, for 25% of its damage.",
-                "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next " ..
-                        "Whirling Dragon Punch within 10 sec deals 50% more.",
-                "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, " ..
-                        "and each one that lands looses a jade serpent at its target for 15% of " ..
-                        "your attack power as Nature damage.",
-                "Rising Dragon restores 40 Energy.",
-                "Rising Dragon finishes Blackout Kick's cooldown, and your next 2 " ..
-                        "Blackout Kicks within 10 sec deal 100% more.",
-                "Rising Dragon gives you 3 combo points.",
-                "The dragon deals 60% more to an enemy below 35% health.",
             },
             slots = {
-                "Flow",
                 "Dragon",
-                "Spirit",
+                "Coils",
+                "Flow",
             },
         },
         [60] = {
@@ -4305,56 +4253,42 @@ EmberforgeRunesArt = {
                     "power as Shadow damage per stack each second. **Blood Boil** and " ..
                     "**Heart Strike** erupt it: **5%** per stack, **30% more** when ripe.",
             asks = {
+                "What an eruption brings",
                 "What the field does",
-                "What makes eruptions stronger",
-                "What else erupts the Rot",
+                "How the Rot is spent",
             },
             abilities = {
-                "Third disease",
-                "Desecrate",
-                "Festering",
-                "Death and Decay",
-                "Pack",
-                "Stronger",
-                "Pestilence",
-                "Heart Strike",
-                "Seethe",
                 "Rot",
-                "Death Coil",
+                "Stronger",
+                "Seethe",
+                "Third disease",
+                "Festering",
+                "Desecrate",
+                "Ripe",
                 "Heart Strike",
-                "Scourge Strike",
-                "Execute",
-                "Horn of Winter",
+                "Linger",
             },
             texts = {
-                "Enemies with both your Frost Fever and Blood Plague gather 3 Rot a " ..
-                        "second instead of 2.",
-                "Enemies in the Plaguefield take 8% more damage from you.",
-                "The Rot deals 10% more for every 5 sec the field has stood, up to 40% " ..
-                        "more.",
-                "Your Death and Decay keeps dealing its damage to enemies in the field " ..
-                        "for the field's full 30 sec.",
-                "The Rot deals 8% more for each enemy in the field beyond the first, up " ..
-                        "to 32% more.",
-                "Eruptions deal 40% more.",
-                "Pestilence also erupts the whole field, for double damage.",
-                "Heart Strike's eruption deals 60% more.",
-                "Every enemy an eruption hits takes 40% of that damage again over 6 " ..
-                        "sec.",
                 "Each eruption also deals 1.5 sec worth of the Rot's damage at once to " ..
                         "every enemy it hits.",
-                "Death Coil on an enemy in the field erupts the whole field at 16% " ..
-                        "strength without spending the Rot.",
+                "Eruptions deal 40% more.",
+                "Every enemy an eruption hits takes 40% of that damage again over 6 sec.",
+                "Enemies with both your Frost Fever and Blood Plague gather 3 Rot a " ..
+                        "second instead of 2.",
+                "The Rot deals 20% more for every 5 sec the field has stood, up to 100% " ..
+                        "more.",
+                "Enemies in the Plaguefield take 13% more damage from you.",
+                "When an enemy's Rot turns ripe, it erupts at 35% strength without " ..
+                        "spending the Rot. Payoffs come by themselves.",
                 "Heart Strike's eruption hits every enemy in the field instead of only " ..
-                        "the ones it strikes, and deals 30% more.",
-                "Scourge Strike on an enemy in the field erupts its Rot at 50% strength " ..
-                        "without spending it.",
-                "The Rot deals 30% more to enemies below 35% health.",
-                "Horn of Winter also erupts the whole field.",
+                        "the ones it strikes, and deals 45% more. Heart Strike becomes the pack's " ..
+                        "spender too.",
+                "An eruption leaves 3 Rot behind instead of starting over at 0. Erupt " ..
+                        "more often, for less each time.",
             },
             slots = {
-                "Ground",
                 "Eruption",
+                "Ground",
                 "Harvest",
             },
         },
@@ -4374,55 +4308,42 @@ EmberforgeRunesArt = {
                     "a bleeding enemy and rakes it and those within **4 yards** for **16%** " ..
                     "of attack power.",
             asks = {
-                "How you rake",
-                "What the pack does",
+                "What a call brings",
+                "How the pack rakes",
                 "What drives the hunt",
             },
             abilities = {
-                "Wide Rake",
-                "Deep Rend",
-                "Blood Frenzy",
-                "Wing Clip",
-                "Monkey",
                 "Matriarch",
-                "Longer",
-                "Faster",
                 "Kill Command",
-                "Frost Trap",
-                "Heal",
-                "Primal Bond",
                 "Alpha Leap",
-                "Deterrence",
-                "Explosive Trap",
+                "Faster",
+                "Savage",
+                "Frost Trap",
+                "Wing Clip",
+                "Primal Bond",
+                "Longer",
             },
             texts = {
-                "Raptor Strike rakes every enemy within 5 yards around you, not just in " ..
-                        "front.",
-                "Raptor Rend deals 25% of your attack power over 8 sec.",
-                "Ferocity stacks to 14, and each Ferocity you hold makes Raptor Strike " ..
-                        "deal 2% more.",
-                "Wing Clip rakes too: every enemy within 5 yards of you is slowed by " ..
-                        "it, bleeds and gives you a Ferocity.",
-                "Each attack you dodge while Aspect of the Monkey is on gives you 2 " ..
-                        "Ferocity.",
-                "The first Raptor of each call is a Matriarch, twice the size, and her " ..
-                        "rakes deal double.",
-                "Raptors stay 15 sec instead of 10.",
-                "Raptors leap every 1 sec instead of every 1.5 sec.",
-                "Kill Command sends every Raptor leaping at once at your pet's target.",
-                "Raptors rake enemies in your Frost Trap for 30% more.",
-                "Each Raptor rake heals you for 0.5% of your maximum health.",
-                "Each Raptor that leaves gives you a Ferocity.",
-                "Mongoose Bite with 10 Ferocity leaps you to its target and stuns it " ..
-                        "for 1 sec.",
-                "Each attack you parry or deflect during Deterrence calls a Raptor, at " ..
-                        "most one a second.",
-                "Each enemy your Explosive Trap's blast burns gives you a Ferocity.",
+                "The first Raptor of each call is a Matriarch, larger than the rest, and " ..
+                        "her rakes deal 60% more.",
+                "Mongoose Bite sends every Raptor already out leaping at once at its " ..
+                        "target, and those rakes deal double.",
+                "Mongoose Bite calls Raptors only when you hold 10 Ferocity: it leaps you " ..
+                        "to its target, and the Raptors it calls rake 70% harder. Hold your " ..
+                        "Ferocity for one big call.",
+                "Raptors leap every 1.2 sec instead of every 1.5 sec.",
+                "Your Raptors' rakes deal 20% more.",
+                "Raptors leap first to the enemy you last hit with Raptor Strike and rake " ..
+                        "it 50% harder.",
+                "Raptor Strike gives 2 Ferocity instead of 1 for each enemy it hits that " ..
+                        "is already bleeding from Raptor Rend. Keep bleeds up for faster calls.",
+                "Each Raptor that leaves gives you a Ferocity. Calls feed calls.",
+                "Raptors stay 18 sec instead of 10. Fewer calls, each lasting longer.",
             },
             slots = {
-                "Rake",
+                "Call",
                 "Pack",
-                "Instinct",
+                "Hunt",
             },
         },
         [84] = {
@@ -4507,56 +4428,39 @@ EmberforgeRunesArt = {
                     "and **10 sec** of instant Flamestrikes and Words burning twice as " ..
                     "fast.",
             asks = {
-                "What your Words do",
-                "How they erupt",
-                "What the Sermon does",
+                "What an eruption brings",
+                "How the Words burn",
+                "How you speak",
             },
             abilities = {
-                "Wider",
-                "Last Words",
-                "Four",
-                "Searing",
-                "Kindled",
-                "Chain",
-                "Molten",
-                "Echo",
-                "Brand",
-                "Pillar",
-                "Longer",
-                "Tongue",
-                "Ashen",
                 "Final Word",
-                "Ash",
+                "Molten",
+                "Pillar",
+                "Four",
+                "Last Words",
+                "Kindled",
+                "Echo",
+                "Longer",
+                "Measured",
             },
             texts = {
-                "Your Words of Flame are 11 yards across instead of 8.",
-                "A Word that a new one takes the place of erupts as it goes, for half " ..
-                        "an eruption.",
-                "Up to 4 Words of Flame at once instead of 3.",
-                "Enemies in your Words of Flame move 40% slower.",
-                "A Word of Flame burns 6% harder for each second it has burned, up to " ..
-                        "60%.",
-                "An erupting Word sets off another Word within 10 yards of it once " ..
-                        "more, for half.",
-                "Eruptions deal 30% more damage.",
-                "Blast Wave's cooldown is 30% shorter.",
-                "An eruption brands the healthiest enemy in the Word: it burns for 50% " ..
-                        "of the eruption over 6 sec. A new brand refreshes the old one rather " ..
-                        "than stacking.",
-                "An eruption leaves a pillar of flame for 3 sec: 10% of your spell " ..
-                        "power every second to every enemy within 4 yards.",
-                "The Inferno Sermon lasts 15 sec instead of 10.",
-                "The Sermon's cone sets its enemies burning for 60% of its hit more " ..
-                        "over 6 sec.",
-                "During the Sermon, each enemy that dies in one of your Words lays a " ..
-                        "small Word under it (5 yards, 6 sec) that does not count toward your " ..
-                        "limit.",
                 "As the Sermon ends, every Word erupts twice.",
-                "The Inferno Sermon makes Blast Wave ready again.",
+                "Eruptions deal 50% more damage.",
+                "An eruption leaves a pillar of flame for 3 sec: 15% of your spell power " ..
+                        "every second to every enemy within 4 yards.",
+                "Up to 4 Words of Flame at once instead of 3.",
+                "A Word that a new one takes the place of erupts as it goes, for 40% of " ..
+                        "an eruption.",
+                "A Word of Flame burns 20% harder for each second it has burned, up to " ..
+                        "200%.",
+                "Blast Wave's cooldown is 20% shorter. More eruptions, more often.",
+                "The Inferno Sermon lasts 18 sec instead of 10. A longer window.",
+                "Blast Wave's cooldown is 50% longer, and eruptions deal 80% more. Fewer, " ..
+                        "bigger eruptions.",
             },
             slots = {
-                "Word",
                 "Eruption",
+                "Word",
                 "Sermon",
             },
         },
@@ -4577,61 +4481,44 @@ EmberforgeRunesArt = {
                     "**Light Sear**: a **Searing Lance** (**110%**) on a lone enemy, a " ..
                     "**Sunburst** among many, both on a Seared one.",
             asks = {
+                "What the pack takes",
+                "What your target takes",
                 "How you gather Guidance",
-                "What the Echo does",
-                "How Light Sear burns",
             },
             abilities = {
+                "Twin Echo",
+                "Searing Echo",
+                "Scorched",
+                "Exposing",
+                "Piercing",
+                "Consuming",
                 "Boundless",
                 "Calling",
-                "Judged",
-                "Fervor",
                 "Patient",
-                "Twin Echo",
-                "Tempest",
-                "Mending",
-                "Exposing",
-                "Searing Echo",
-                "Piercing",
-                "Wide",
-                "Scorched",
-                "Consuming",
-                "Echoing",
             },
             texts = {
-                "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds " ..
-                        "30% to the Echo instead of 15%.",
-                "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 " ..
-                        "Guidance instead of 5.",
-                "Judgements give 5 Guidance instead of 2.",
-                "Every second melee swing that lands gives a Guidance, and each " ..
-                        "Guidance you hold gives you 2% attack speed.",
-                "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it " ..
-                        "all, and you start again from 2.",
-                "0.5 sec after the Echo, a second Echo sweeps out for 50% of its " ..
-                        "damage.",
-                "An Echo that spent 7 or more Guidance also calls a Radiant Blade down " ..
-                        "on each of the 3 nearest enemies it struck.",
-                "The Echo heals you and each ally within 8 yards for 5% of all the " ..
-                        "damage it dealt.",
-                "Enemies the Echo strikes take 15% more damage from the Echo, Light " ..
-                        "Sear, the Blades and Scorched Ground for 6 sec.",
+                "0.5 sec after the Echo, a second Echo sweeps out for 60% of its damage.",
                 "The Echo Sears every enemy it strikes, and Light Sear also sends a " ..
-                        "Searing Lance for 50% at every other Seared enemy within 8 yards of " ..
-                        "its target, spending their marks.",
+                        "Searing Lance for 50% at every other Seared enemy within 8 yards of its " ..
+                        "target, spending their marks.",
+                "Light Sear leaves the ground burning for 6 sec: each second it deals 4% " ..
+                        "of the Lance's damage to every enemy within 8 yards.",
+                "Enemies the Echo strikes take 20% more damage from the Echo, Light Sear, " ..
+                        "the Blades and Scorched Ground for 6 sec.",
                 "The Searing Lance deals 40% more.",
-                "The Sunburst reaches 12 yards and deals 30% more.",
-                "Light Sear leaves the ground burning for 6 sec: each second it deals " ..
-                        "4% of the Lance's damage to every enemy within 8 yards.",
-                "Light Sear spends up to 5 Guidance for 45% more damage each, instead " ..
-                        "of 4% for each held.",
-                "The Echo finishes Light Sear's cooldown, and your next Light Sear " ..
-                        "deals 25% more.",
+                "Light Sear spends up to 5 Guidance for 42% more damage each, instead of " ..
+                        "4% for each held.",
+                "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds " ..
+                        "35% to the Echo instead of 15%. Hoard longer for bigger Echoes.",
+                "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 " ..
+                        "Guidance instead of 5. Blades come sooner.",
+                "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, " ..
+                        "and you start again from 2.",
             },
             slots = {
+                "Pack",
+                "Target",
                 "Guidance",
-                "Echo",
-                "Sear",
             },
         },
         [92] = {

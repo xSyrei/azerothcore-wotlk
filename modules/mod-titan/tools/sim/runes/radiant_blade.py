@@ -20,17 +20,16 @@ The design:
 - Crusader Strike with BLADE_AT or more Guidance held (the 2 it gives counted) calls a Radiant Blade (95494) down on
   its target: BLADE_POWER of power to it and (95501) every enemy within 5 yards.
 
-The options (slot x 5 + choice, runes.cpp's RadiantModifier):
-- Guidance: Boundless Guidance (15 at most, each spent 30% of the Echo), Crusader's Calling (Crusader Strike 3, its
-  Blade from 4), Judged by Light (a Judgement 5), Guided Fervor (every 2nd swing 1; 2% attack speed a Guidance held),
-  Patient Light (Divine Storm keeps 2 after the Echo counts them all).
-- Echo: Twin Echo (a second sweep, 50%, ECHO_DELAY later), Blade Tempest (an Echo of 7 or more: a Blade on each of the
-  3 nearest it struck, no splash), Mending Echo (5% of its damage healed to the Hero and each ally near), Exposing
-  Light (the enemies it struck take 15% more from the rune's strikes for 6 sec, its own hit too), Searing Echo (it
-  Sears what it strikes; Light Sear also Lances every other Seared enemy about its target for 50%).
-- Sear: Piercing Lance (the Lance 40% more), Wide Sunburst (12 yards, 30% more), Scorched Ground (6 sec of ground: 4%
-  of the Lance a second to each in it), Consuming Light (up to 5 Guidance spent, 45% each instead of 4% held),
-  Echoing Sear (the Echo finishes Light Sear's cooldown; the next one 25% more).
+The options, three a slot (2026-12-24; a hybrid rune: the pack, the one enemy, how it plays):
+- AoE: Twin Echo (a second sweep, 60%, ECHO_DELAY later), Searing Echo (the Echo Sears what it strikes; Light Sear
+  also Lances every other Seared enemy about its target for 50%), Scorched Ground (6 sec of ground: a share of the
+  Lance a second to each in it).
+- Single target: Exposing Light (the enemies the Echo struck take 20% more from the rune's strikes for 6 sec, its own
+  hit too), Piercing Lance (the Lance more), Consuming Light (up to 5 Guidance spent, a share each instead of 4%
+  held).
+- How it plays: Boundless Guidance (15 at most, each spent 35% of the Echo), Crusader's Calling (Crusader Strike 3,
+  its Blade from 4), Patient Light (Divine Storm keeps 2 after the Echo counts them all).
+Cut: Judged by Light, Guided Fervor, Blade Tempest, Mending Echo, Wide Sunburst, Echoing Sear.
 
 The kit (no rune): runes/final_verdict.py's (Judgement of Light, Crusader Strike, Divine Storm, Consecration,
 Exorcism, Hammer of Wrath, Avenging Wrath, Seal of Righteousness), with Holy Shock (25902 at 60: 585 + 42.86% of
@@ -38,17 +37,16 @@ spell power, Holy, 6 sec) on cooldown on the enemy.
 
 Approximations: expected values. The pack: 5 enemies close together, all within 8 yards of the Hero and of each
 other (Divine Storm strikes 4, the Echo and the Sunburst all 5, a Blade all 5; Wide Sunburst's 12 yards finds no
-more). Mana is not modelled. Mending Echo's heal is scored as healing (the Hero's own share only). Scorched Ground:
-the pack stands in it for its 6 sec.
+more). Mana is not modelled. Scorched Ground: the pack stands in it for its 6 sec.
 """
 
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 91, 'Radiant Blade', 'damage', 'striker'
-SLOTS = [
-    ['Boundless Guidance', "Crusader's Calling", 'Judged by Light', 'Guided Fervor', 'Patient Light'],
-    ['Twin Echo', 'Blade Tempest', 'Mending Echo', 'Exposing Light', 'Searing Echo'],
-    ['Piercing Lance', 'Wide Sunburst', 'Scorched Ground', 'Consuming Light', 'Echoing Sear'],
+SLOTS = [                                       # three choices (2026-12-24): AoE, single target, how it plays
+    ['Twin Echo', 'Searing Echo', 'Scorched Ground'],
+    ['Exposing Light', 'Piercing Lance', 'Consuming Light'],
+    ['Boundless Guidance', "Crusader's Calling", 'Patient Light'],
 ]
 
 JUDGEMENT, JOR = D.rank_at(20271), 20187
@@ -67,21 +65,15 @@ SUNBURST_SHARE, SUNBURST_LESS, SUNBURST_LEAST = 0.5, 0.05, 0.25     # SUNBURST_S
 BLADE_AT, BLADE_POWER = 5, 0.7                      # BLADE_AT, BLADE_POWER
 SEARED_SECONDS = 10.0                               # SEARED_MS
 # ---- the options --------------------------------------------------------------------------------------------------
-BOUNDLESS_MOST, BOUNDLESS_PER = 15, 0.30           # Boundless Guidance: 15 at most, each spent 30% of the Echo
+BOUNDLESS_MOST, BOUNDLESS_PER = 15, 0.35           # Boundless Guidance: 15 at most, each spent 35% of the Echo
 CALLING_GUIDANCE, CALLING_BLADE_AT = 3, 4           # Crusader's Calling: 3 a Crusader Strike, its Blade from 4
-JUDGED_GUIDANCE = 5                                 # Judged by Light
-FERVOR_HASTE, FERVOR_SWINGS = 0.02, 2              # Guided Fervor: attack speed a Guidance; every 2nd swing 1
-TWIN_ECHO_SHARE = 0.5                               # Twin Echo (a second sweep ECHO_DELAY later)
-TEMPEST_AT, TEMPEST_BLADES = 7, 3                   # Blade Tempest: an Echo of 7 or more, 3 Blades (no splash)
+TWIN_ECHO_SHARE = 0.6                               # Twin Echo (a second sweep ECHO_DELAY later)
 SEARING_ECHO_SHARE = 0.5                            # Searing Echo: the Lance on each other Seared enemy
-MENDING_SHARE = 0.05                                # Mending Echo: of its damage, to the Hero and each ally near
-EXPOSING_MORE, EXPOSING_SECONDS = 0.15, 6.0         # Exposing Light: the rune's Holy hits on enemies the Echo hit
+EXPOSING_MORE, EXPOSING_SECONDS = 0.20, 6.0         # Exposing Light: the rune's Holy hits on enemies the Echo hit
 PIERCING_MORE = 1.4                                 # Piercing Lance
-WIDE_MORE = 1.3                                     # Wide Sunburst (12 yards: no more enemies in this pack)
 SCORCHED_SHARE, SCORCHED_TICKS = 0.04, 6            # Scorched Ground: a Lance's share a second to each in it
-CONSUMING_MOST, CONSUMING_PER = 5, 0.45             # Consuming Light: Guidance spent, each instead of 4%
+CONSUMING_MOST, CONSUMING_PER = 5, 0.42             # Consuming Light: Guidance spent, each instead of 4%
 PATIENT_KEEP = 2                                    # Patient Light: Guidance kept after the Echo's spend
-ECHOING_SEAR_MORE = 1.25                            # Echoing Sear: the Light Sear an Echo readied
 
 
 def simulate(sim, picks):
@@ -92,8 +84,8 @@ def simulate(sim, picks):
     power = max(sp, ap / 2.0)
     st = sim.state
     st.update(guidance=0, guidance_until=-1.0, wrath_until=-1.0, seared_until=-1.0, exposed_until=-1.0)
-    most = BOUNDLESS_MOST if pick(0, 'Boundless Guidance') else GUIDANCE_MOST
-    blade_at = CALLING_BLADE_AT if pick(0, "Crusader's Calling") else BLADE_AT
+    most = BOUNDLESS_MOST if pick(2, 'Boundless Guidance') else GUIDANCE_MOST
+    blade_at = CALLING_BLADE_AT if pick(2, "Crusader's Calling") else BLADE_AT
 
     def mult(school='holy'):
         return WRATH_MORE if st['wrath_until'] > sim.t + 1e-9 else 1.0
@@ -112,14 +104,11 @@ def simulate(sim, picks):
         st['guidance'] = min(most, held() + k)
         st['guidance_until'] = sim.t + GUIDANCE_SECONDS
 
-    def haste():
-        return 1.0 + (FERVOR_HASTE * held() if pick(0, 'Guided Fervor') else 0.0)
-
     def exposed():
         return 1.0 + (EXPOSING_MORE if st['exposed_until'] > sim.t + 1e-9 else 0.0)
 
     def radiant(source, amount, targets=1):
-        """A rune strike of Holy (melee crit, x2), Exposing Light's 10% on the enemies the Echo hit."""
+        """A rune strike of Holy (melee crit, x2), Exposing Light's 20% on the enemies the Echo hit."""
         return hit(source, amount * exposed(), 'holy', 'melee', targets=targets, rune_hit=True)
 
     def seal(sim, hits=1):
@@ -128,11 +117,7 @@ def simulate(sim, picks):
     def swing(sim):
         hit('Auto attack', sim.weapon(), 'physical', 'auto')
         seal(sim)
-        if pick(0, 'Guided Fervor'):
-            st['swings'] = st.get('swings', 0) + 1
-            if st['swings'] % FERVOR_SWINGS == 0:
-                gain(1)
-        sim.at(sim.hasted(p.weapon[2]) / haste(), swing)
+        sim.at(sim.hasted(p.weapon[2]), swing)
 
     sim.at(0.0, swing)
 
@@ -141,50 +126,38 @@ def simulate(sim, picks):
         radiant('Radiant Blade', power * BLADE_POWER, targets=targets)
 
     def echo(sim, storm_hit, spent):
-        per = BOUNDLESS_PER if pick(0, 'Boundless Guidance') else ECHO_PER
+        per = BOUNDLESS_PER if pick(2, 'Boundless Guidance') else ECHO_PER
         amount = storm_hit * sim.armor_factor() * (ECHO_BASE + per * spent)
         if pick(1, 'Exposing Light'):
             st['exposed_until'] = sim.t + EXPOSING_SECONDS      # the Echo's own hit too (the mark lands first)
-        dealt = radiant('Radiant Echo', amount, targets=n) * n
-        if pick(1, 'Mending Echo'):
-            sim.heal('Mending Echo', dealt * MENDING_SHARE, rune=True)
-        if pick(1, 'Twin Echo'):
+        radiant('Radiant Echo', amount, targets=n)
+        if pick(0, 'Twin Echo'):
             sim.at(ECHO_DELAY, lambda s: radiant('Radiant Echo', amount * TWIN_ECHO_SHARE, targets=n))
-        if pick(1, 'Blade Tempest') and spent >= TEMPEST_AT:
-            for _ in range(min(TEMPEST_BLADES, n)):
-                blade(sim, 1)                                   # each on its own enemy only
-        if pick(1, 'Searing Echo'):
+        if pick(0, 'Searing Echo'):
             st['seared_until'] = st['echo_seared_until'] = sim.t + SEARED_SECONDS
-        if pick(2, 'Echoing Sear'):
-            sim.cooldowns['Light Sear'] = sim.t
-            st['readied'] = True
 
     def sunburst_share(k):
-        share = max(SUNBURST_LEAST, SUNBURST_SHARE - SUNBURST_LESS * max(0, k - 2)) if k > 1 else SUNBURST_SHARE
-        return share * (WIDE_MORE if pick(2, 'Wide Sunburst') else 1.0)
+        return max(SUNBURST_LEAST, SUNBURST_SHARE - SUNBURST_LESS * max(0, k - 2)) if k > 1 else SUNBURST_SHARE
 
     def light_sear(sim):
         g = held()
         more = 1.0 + SEAR_PER_GUIDANCE * g
-        if pick(2, 'Consuming Light'):
+        if pick(1, 'Consuming Light'):
             spent = min(CONSUMING_MOST, g)
             st['guidance'] = g - spent
             more = 1.0 + CONSUMING_PER * spent + SEAR_PER_GUIDANCE * (g - spent)
-        if st.get('readied'):
-            st['readied'] = False
-            more *= ECHOING_SEAR_MORE
         lance = power * LANCE_POWER * more
         seared = st['seared_until'] > sim.t + 1e-9
         others = n > 1 and st.get('echo_seared_until', -1.0) > sim.t + 1e-9     # Searing Echo's marks about it
         st['seared_until'] = st['echo_seared_until'] = -1.0
-        pierce = PIERCING_MORE if pick(2, 'Piercing Lance') else 1.0
+        pierce = PIERCING_MORE if pick(1, 'Piercing Lance') else 1.0
         if n == 1 or seared:
             radiant('Searing Lance', lance * pierce)
         if others:
             radiant('Searing Lance', lance * pierce * SEARING_ECHO_SHARE, targets=n - 1)
         if n > 1 or seared:
             radiant('Sunburst', lance * sunburst_share(n), targets=n)
-        if pick(2, 'Scorched Ground'):
+        if pick(0, 'Scorched Ground'):
             for i in range(1, SCORCHED_TICKS + 1):
                 sim.at(float(i), lambda s, a=lance * SCORCHED_SHARE: hit('Scorched Ground', a * exposed(), 'holy',
                                                                        'dot', targets=n, rune_hit=True))
@@ -193,14 +166,14 @@ def simulate(sim, picks):
     def judgement(sim):
         hit('Judgement of Righteousness', D.effect(JOR, 0) + D.coefficient(JOR) * sp + D.coefficient(JOR, 'ap') * ap,
             'holy', 'melee')
-        gain(JUDGED_GUIDANCE if pick(0, 'Judged by Light') else JUDGEMENT_GUIDANCE)
+        gain(JUDGEMENT_GUIDANCE)
         if rune:
             st['seared_until'] = sim.t + SEARED_SECONDS
 
     def crusader(sim):
         hit('Crusader Strike', sim.normalized() * D.effect(CRUSADER_STRIKE, 1) / 100.0, 'physical', 'melee')
         seal(sim)
-        gain(CALLING_GUIDANCE if pick(0, "Crusader's Calling") else CRUSADER_GUIDANCE)
+        gain(CALLING_GUIDANCE if pick(2, "Crusader's Calling") else CRUSADER_GUIDANCE)
         if rune and held() >= blade_at:
             blade(sim, n)
 
@@ -212,7 +185,7 @@ def simulate(sim, picks):
         g = held()
         if rune and g:
             spent = g
-            st['guidance'] = min(g, PATIENT_KEEP) if pick(0, 'Patient Light') else 0
+            st['guidance'] = min(g, PATIENT_KEEP) if pick(2, 'Patient Light') else 0
             sim.at(ECHO_DELAY, lambda s: echo(s, each * sim.melee_land(True), spent))
 
     def holy_shock(sim):

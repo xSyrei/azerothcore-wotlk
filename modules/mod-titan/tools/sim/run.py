@@ -92,9 +92,10 @@ def main(names):
     (HERE / 'out').mkdir(exist_ok=True)
     target = HERE / 'out' / os.environ.get('TITAN_SIM_OUT', 'results.json')
     if names and target.exists():
-        old = {r['rune']: r for r in json.loads(target.read_text())}
-        old.update({r['rune']: r for r in results})
-        results = sorted(old.values(), key=lambda r: r['rune'])
+        # By rune and name: a rune with two lines (the Sanctified Paragon's healer and tank) keeps both.
+        old = {(r['rune'], r['name']): r for r in json.loads(target.read_text())}
+        old.update({(r['rune'], r['name']): r for r in results})
+        results = sorted(old.values(), key=lambda r: (r['rune'], r['name']))
     target.write_text(json.dumps(results, indent=1))
 
 

@@ -4,11 +4,12 @@
 EmberforgeRunesCatalog = {
     { id = 22,
       name = "Rune of the Sanctified Paragon",
-      role = "Any (Consecration)",
-      roles = { "DAMAGER", "HEALER", "TANK" },
+      role = "Tank or Healer (Consecration)",
+      roles = { "TANK", "HEALER" },
       icon = "Ability_Rune_SanctifiedParagon",
-      keywords = "paladin holy consecration ground light aura burst pulse threat shield heal",
-      slots = { "Presence", "Manifestation", "Covenant" },
+      keywords = "paladin holy protection consecration ground light aura burst threat tank shield heal mitigation " ..
+          "placed ally",
+      slots = { "Manifestation", "Many or one", "How it plays" },
       builtFrom = "Consecration",
       spentWith = "Consecration (on and off)",
       resource = "Mana (1% of base a second)",
@@ -20,87 +21,65 @@ EmberforgeRunesCatalog = {
           "Turning the aura on bursts for 2 seconds of its damage on every enemy within 8 yards, at most once " ..
           "every 15 sec (so toggling it off and on between attacks does nothing). An enemy that stays in the aura " ..
           "for 3 sec in a row takes 10% more damage from it while it stays in.",
-      loop = "Turn the aura on with Consecration, then choose whether it damages, heals or shields your group.",
+      loop = "Turn the aura on with Consecration and keep it on the fight: it always deals its damage, and your " ..
+          "Manifestation makes it a bulwark for a tank or a healing ground for a healer.",
       mods = {
         {
-          name = "Boundless Sanctity",
-          text = "The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more damage instead of " ..
-              "5%.",
-        },
-        {
-          name = "Hallowed Footsteps",
-          text = "The aura shrinks to 4 yards, but as you move you leave holy footprints, 4 yards around, that last " ..
-              "2 sec and deal the aura's damage. An enemy is hit once a second, however many it stands in.",
-        },
-        {
-          name = "Seat of the Paragon",
-          text = "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
-        },
-        { name = "Rekindled Presence",
-          text = "Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec." },
-        { name = "Tithe of the Throng",
-          text = "While the aura hits 3 or more enemies, it costs half as much mana each second." },
-        {
-          name = "Sanctified Condemnation",
-          text = "Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to " ..
-              "15% at 5 stacks. The stacks fade 2 sec after it leaves the aura.",
+          name = "Bulwark of the Paragon",
+          text = "Tank: each enemy in the aura makes you take 2% less Physical damage, up to 10% with 5. The aura's " ..
+              "damage causes 100% more threat, and twice that on an enemy in it that is not attacking you.",
         },
         {
           name = "Merciful Ground",
-          text = "Healing: the aura no longer deals damage. Every second it heals you and each injured party member " ..
-              "in it for 60% of the damage it would deal one enemy, plus 9.6% of your spell power.",
+          text = "Healing: every second the aura heals you and each injured party member in it for 60% of the " ..
+              "damage it deals one enemy, plus 9.6% of your spell power. It keeps dealing its damage.",
+        },
+        {
+          name = "Paragon's Mercy",
+          text = "Healing: cast Consecration with a party member selected to place the aura on them for up to 20 " ..
+              "sec (once every 60 sec; cast again to bring it back sooner). It heals as Merciful Ground does, 25% " ..
+              "less, wherever it is, and keeps dealing its damage.",
+        },
+        {
+          name = "Boundless Sanctity",
+          text = "The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more to its damage, " ..
+              "healing and damage reduction instead of 5%.",
         },
         {
           name = "Shelter of the Paragon",
-          text = "Protection: the aura no longer deals damage. Every 5 sec it shields the most injured party member " ..
-              "in it (you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each " ..
-              "second plus 48% of your spell power. One shield at a time.",
-        },
-        { name = "Radiant Pulse",
-          text = "Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double " ..
-              "damage. The aura keeps dealing damage." },
-        { name = "Paragon's Mercy",
-          text = "Healing: the aura no longer deals damage. Every second it heals you and each injured party member " ..
-              "in it for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it " ..
-              "who drops below 35% health is healed at once for three seconds of that healing, once every 8 sec " ..
-              "per ally." },
-        {
-          name = "Bastion of Faith",
-          text = "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not " ..
-              "attacking you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
+          text = "Every 5 sec the aura shields the most injured party member in it (you included) for 6 sec, " ..
+              "absorbing one and a half times its damage to one enemy plus 24% of your spell power. One shield at " ..
+              "a time.",
         },
         {
-          name = "Weight of the Unworthy",
-          text = "An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs " ..
-              "Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
+          name = "Seat of the Paragon",
+          text = "Standing still for 3 sec raises the aura's damage, healing, shields and damage reduction by 20% " ..
+              "until you move.",
         },
-        {
-          name = "Measured Devotion",
-          text = "The aura costs 0.75% of your base mana a second instead of 1%.",
-        },
-        { name = "Dawnward",
-          text = "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage " ..
-              "for 4 sec, once every 12 sec per ally." },
-        { name = "Paragon's Aegis",
-          text = "Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 " ..
-              "sec, once every 15 sec." },
+        { name = "Measured Devotion",
+          text = "The aura costs 0.5% of your base mana a second instead of 1%. Leave it on." },
+        { name = "Rekindled Presence",
+          text = "Turning the aura on costs no mana and makes it 60% stronger for its first 6 sec, and its burst " ..
+              "on turning on can come every 10 sec instead of 15. Pulse it on and off." },
+        { name = "Tithe of the Throng",
+          text = "While the aura hits 3 or more enemies, it costs half as much mana each second. Pull big." },
       },
       builds = {
         {
           name = "The Living Sanctuary",
-          mods = { "Boundless Sanctity", "Merciful Ground", "Measured Devotion" },
-          text = "A 12-yard aura that heals your whole group every second, for less mana.",
+          mods = { "Merciful Ground", "Boundless Sanctity", "Measured Devotion" },
+          text = "A 12-yard aura that heals your whole group every second while it burns the pack, for half the " ..
+              "mana.",
         },
         {
           name = "The Immovable Paragon",
-          mods = { "Seat of the Paragon", "Sanctified Condemnation", "Bastion of Faith" },
-          text = "Stand still in the pack: the aura's damage keeps climbing and keeps every enemy's attention on " ..
-              "you.",
+          mods = { "Bulwark of the Paragon", "Seat of the Paragon", "Tithe of the Throng" },
+          text = "Plant yourself in the pack: every enemy around you hits you softer and stays on you.",
         },
         {
-          name = "The Hallowed March",
-          mods = { "Hallowed Footsteps", "Sanctified Condemnation", "Weight of the Unworthy" },
-          text = "Keep moving: a small aura and a trail of holy footprints that wear enemies down and slow them.",
+          name = "The Wandering Light",
+          mods = { "Paragon's Mercy", "Shelter of the Paragon", "Rekindled Presence" },
+          text = "Send the aura to whoever needs it most, shield the one in danger, and pulse it on and off.",
         },
       },
     },
@@ -702,7 +681,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_ShatteredSun",
       keywords = "mage fire frost sun dawn dusk eclipse shatter sear moonfrost fireball frostbolt fire blast ice " ..
           "lance frostfire bolt flamestrike blizzard rhythm cycle day night",
-      slots = { "Dawn", "Dusk", "Eclipse" },
+      slots = { "Shatter", "Halves", "Turning" },
       builtFrom = "Time: the sun turns on its own",
       spentWith = "Your first Fire or Frost spell in each Eclipse",
       resource = "The sun: Dawn, Dusk and the Eclipse between them",
@@ -719,51 +698,39 @@ EmberforgeRunesCatalog = {
       loop = "Fire on a pack at Dawn, Frost on a boss at Dusk; at each Eclipse, the school you cast picks the next " ..
           "half. Stay in the one you like, or swing between them.",
       mods = {
+        { name = "Burning Ice",
+          text = "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% of your spell power as " ..
+              "Frost damage each second to every enemy in it." },
+        { name = "Orbiting Shards",
+          text = "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire Blast, Frostbolt, Ice " ..
+              "Lance or Frostfire Bolt that hits sends one at its target for 32% of your spell power." },
+        { name = "Total Eclipse",
+          text = "Every third shatter deals 250% more damage." },
         { name = "Kindling Dawn",
           text = "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal 6% more, up to 30%." },
-        { name = "Blazing Dawn",
-          text = "Your first Fireball each Dawn is instant." },
         { name = "Wildfire Dawn",
-          text = "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 yards of the target." },
-        { name = "Warm Dawn",
-          text = "Dawn mends you for 1% of your maximum health every second." },
-        { name = "Midsummer",
-          text = "Your Fire spells deal 35% more at Dawn instead of 25%." },
-        { name = "Deep Dusk",
-          text = "Moonfrost strikes for 60% of the hit instead of 40%." },
-        { name = "Howling Dusk",
-          text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
-              "for its full damage." },
-        { name = "Shattering Dusk",
-          text = "Moonfrost also bursts on every other enemy within 8 yards of its target for 25% of its damage." },
-        { name = "Twilight Ward",
-          text = "Dusk shields you for 10% of your maximum health for 8 sec as it begins." },
+          text = "Dawn sears harder and wider: 21% of the hit, to every enemy within 10 yards of the target." },
         { name = "Midwinter",
           text = "Your Frost spells deal 50% more at Dusk instead of 25%." },
         { name = "Long Eclipse",
           text = "The Eclipse lasts 3 sec and keeps both halves' 25% through it, and the first two spells you " ..
-              "cast in it each shatter the sun." },
-        { name = "Burning Ice",
-          text = "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% of your spell power as " ..
-              "Frost damage each second to every enemy in it." },
-        { name = "Total Eclipse",
-          text = "Every third shatter deals 100% more damage." },
-        { name = "Orbiting Shards",
-          text = "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire Blast, Frostbolt, Ice " ..
-              "Lance or Frostfire Bolt that hits sends one at its target for 40% of your spell power." },
-        { name = "Frostfire Eclipse",
-          text = "Frostfire Bolt deals 30% more, and when it shatters the sun the shatter deals 50% more." },
+              "cast in it each shatter the sun, the second for double damage." },
+        { name = "Blazing Dawn",
+          text = "Your first Fireball each Dawn is instant." },
+        { name = "Howling Dusk",
+          text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
+              "for its full damage. Swing to Dusk even on a pack." },
       },
       builds = {
-        { name = "The Long Night", mods = { "Midsummer", "Deep Dusk", "Orbiting Shards" },
-          text = "For one enemy: live at Dusk, where every Frostbolt strikes twice, and each shatter leaves shards " ..
-              "for your next hits." },
-        { name = "The Wildfire", mods = { "Wildfire Dawn", "Shattering Dusk", "Burning Ice" },
-          text = "For a pack: Dawn sears everything near your target, Moonfrost bursts through them at Dusk, and " ..
+        { name = "The Long Night", mods = { "Orbiting Shards", "Midwinter", "Long Eclipse" },
+          text = "For one enemy: live at Dusk, where your Frost spells hit 50% harder, and each shatter leaves " ..
+              "shards for your next hits." },
+        { name = "The Wildfire", mods = { "Burning Ice", "Wildfire Dawn", "Blazing Dawn" },
+          text = "For a pack: Dawn sears everything near your target, an instant Fireball opens each Dawn, and " ..
               "each shatter leaves burning ice." },
-        { name = "The Frostfire Mage", mods = { "Blazing Dawn", "Midwinter", "Frostfire Eclipse" },
-          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Fireball each " ..
-              "Dawn, and a hard Dusk." },
+        { name = "The Turning Sun", mods = { "Total Eclipse", "Kindling Dawn", "Howling Dusk" },
+          text = "Swing between the halves: Fireballs build at Dawn, Ice Lance howls through the pack at Dusk, and " ..
+              "every third shatter lands 250% harder." },
       },
     },
     { id = 32,
@@ -1100,7 +1067,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_FlameSpeaker",
       keywords = "mage fire flamestrike blast wave dragon's breath word of flame eruption brand inferno " ..
           "sermon ash ground sigil aoe pack",
-      slots = { "Word", "Eruption", "Sermon" },
+      slots = { "Eruption", "Word", "Sermon" },
       builtFrom = "Flamestrike (a Word of Flame each)",
       spentWith = "Blast Wave (every Word erupts)",
       resource = "Words of Flame, up to 3",
@@ -1114,47 +1081,33 @@ EmberforgeRunesCatalog = {
       loop = "Keep 3 Words under the pack with Flamestrike, Blast Wave to make them " ..
           "erupt, and the Inferno Sermon to flood the ground with instant Flamestrikes.",
       mods = {
-        { name = "Wide Words",
-          text = "Your Words of Flame are 11 yards across instead of 8." },
-        { name = "Last Words",
-          text = "A Word that a new one takes the place of erupts as it goes, for half an eruption." },
-        { name = "Fourth Word",
-          text = "Up to 4 Words of Flame at once instead of 3." },
-        { name = "Searing Ground",
-          text = "Enemies in your Words of Flame move 40% slower." },
-        { name = "Kindled Ground",
-          text = "A Word of Flame burns 6% harder for each second it has burned, up to 60%." },
-        { name = "Chain Eruption",
-          text = "An erupting Word sets off another Word within 10 yards of it once more, for half." },
-        { name = "Molten Burst",
-          text = "Eruptions deal 30% more damage." },
-        { name = "Echoing Speech",
-          text = "Blast Wave's cooldown is 30% shorter." },
-        { name = "Searing Brand",
-          text = "An eruption brands the healthiest enemy in the Word: it burns for 50% of the eruption over 6 " ..
-              "sec. A new brand refreshes the old one rather than stacking." },
-        { name = "Pillar of Flame",
-          text = "An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every " ..
-              "enemy within 4 yards." },
-        { name = "Long Sermon",
-          text = "The Inferno Sermon lasts 15 sec instead of 10." },
-        { name = "Dragon Tongue",
-          text = "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec." },
-        { name = "Ashen Litany",
-          text = "During the Sermon, each enemy that dies in one of your Words lays a small Word under it (5 " ..
-              "yards, 6 sec) that does not count toward your limit." },
         { name = "Final Word",
           text = "As the Sermon ends, every Word erupts twice." },
-        { name = "Sermon of Ash",
-          text = "The Inferno Sermon makes Blast Wave ready again." },
+        { name = "Molten Burst",
+          text = "Eruptions deal 50% more damage." },
+        { name = "Pillar of Flame",
+          text = "An eruption leaves a pillar of flame for 3 sec: 15% of your spell power every second to every " ..
+              "enemy within 4 yards." },
+        { name = "Fourth Word",
+          text = "Up to 4 Words of Flame at once instead of 3." },
+        { name = "Last Words",
+          text = "A Word that a new one takes the place of erupts as it goes, for 40% of an eruption." },
+        { name = "Kindled Ground",
+          text = "A Word of Flame burns 20% harder for each second it has burned, up to 200%." },
+        { name = "Echoing Speech",
+          text = "Blast Wave's cooldown is 20% shorter. More eruptions, more often." },
+        { name = "Long Sermon",
+          text = "The Inferno Sermon lasts 18 sec instead of 10. A longer window." },
+        { name = "Measured Speech",
+          text = "Blast Wave's cooldown is 50% longer, and eruptions deal 80% more. Fewer, bigger eruptions." },
       },
       builds = {
-        { name = "The Choir", mods = { "Fourth Word", "Echoing Speech", "Final Word" },
+        { name = "The Choir", mods = { "Final Word", "Fourth Word", "Echoing Speech" },
           text = "Four Words, spoken often, and a double eruption to close the Sermon." },
-        { name = "The Firebrand", mods = { "Last Words", "Pillar of Flame", "Long Sermon" },
-          text = "Words that erupt on their way out and pillars after every eruption." },
-        { name = "The Ashbringer", mods = { "Kindled Ground", "Searing Brand", "Ashen Litany" },
-          text = "Brands on the toughest enemies, and more Words wherever the pack falls." },
+        { name = "The Firebrand", mods = { "Pillar of Flame", "Last Words", "Long Sermon" },
+          text = "Words that erupt on their way out, pillars after every eruption, and a long Sermon." },
+        { name = "The Ashbringer", mods = { "Molten Burst", "Kindled Ground", "Measured Speech" },
+          text = "Words that burn ever hotter, and few eruptions, each one a blaze." },
       },
     },
     { id = 36,
@@ -2889,12 +2842,12 @@ EmberforgeRunesCatalog = {
     },
     { id = 91,
       name = "Rune of the Radiant Blade",
-      role = "Melee DPS (Paladin, Retribution)",
+      role = "Melee DPS (Paladin, Retribution: hybrid)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_RadiantBlade",
       keywords = "paladin retribution holy light divine guidance divine storm crusader strike judgement holy shock " ..
           "light sear searing lance sunburst radiant blade echo sword seared sky aoe",
-      slots = { "Guidance", "Echo", "Sear" },
+      slots = { "Pack", "Target", "Guidance" },
       builtFrom = "Crusader Strike and Judgements (2 each), your other melee abilities (1)",
       spentWith = "Divine Storm (the Radiant Echo)",
       resource = "Divine Guidance, up to 10",
@@ -2913,51 +2866,38 @@ EmberforgeRunesCatalog = {
       loop = "Crusader Strike and Judgement build Guidance (from 5, each Crusader Strike calls a Blade); Divine " ..
           "Storm spends it on the Echo. Light Sear on cooldown, on a Seared target when you can.",
       mods = {
-        { name = "Boundless Guidance",
-          text = "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 30% to the Echo instead " ..
-              "of 15%." },
-        { name = "Crusader's Calling",
-          text = "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5." },
-        { name = "Judged by Light",
-          text = "Judgements give 5 Guidance instead of 2." },
-        { name = "Guided Fervor",
-          text = "Every second melee swing that lands gives a Guidance, and each Guidance you hold gives you 2% " ..
-              "attack speed." },
-        { name = "Patient Light",
-          text = "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again " ..
-              "from 2." },
         { name = "Twin Echo",
-          text = "0.5 sec after the Echo, a second Echo sweeps out for 50% of its damage." },
-        { name = "Blade Tempest",
-          text = "An Echo that spent 7 or more Guidance also calls a Radiant Blade down on each of the 3 nearest " ..
-              "enemies it struck." },
-        { name = "Mending Echo",
-          text = "The Echo heals you and each ally within 8 yards for 5% of all the damage it dealt." },
-        { name = "Exposing Light",
-          text = "Enemies the Echo strikes take 15% more damage from the Echo, Light Sear, the Blades and Scorched " ..
-              "Ground for 6 sec." },
+          text = "0.5 sec after the Echo, a second Echo sweeps out for 60% of its damage." },
         { name = "Searing Echo",
           text = "The Echo Sears every enemy it strikes, and Light Sear also sends a Searing Lance for 50% at " ..
               "every other Seared enemy within 8 yards of its target, spending their marks." },
-        { name = "Piercing Lance",
-          text = "The Searing Lance deals 40% more." },
-        { name = "Wide Sunburst",
-          text = "The Sunburst reaches 12 yards and deals 30% more." },
         { name = "Scorched Ground",
           text = "Light Sear leaves the ground burning for 6 sec: each second it deals 4% of the Lance's damage to " ..
               "every enemy within 8 yards." },
+        { name = "Exposing Light",
+          text = "Enemies the Echo strikes take 20% more damage from the Echo, Light Sear, the Blades and Scorched " ..
+              "Ground for 6 sec." },
+        { name = "Piercing Lance",
+          text = "The Searing Lance deals 40% more." },
         { name = "Consuming Light",
-          text = "Light Sear spends up to 5 Guidance for 45% more damage each, instead of 4% for each held." },
-        { name = "Echoing Sear",
-          text = "The Echo finishes Light Sear's cooldown, and your next Light Sear deals 25% more." },
+          text = "Light Sear spends up to 5 Guidance for 42% more damage each, instead of 4% for each held." },
+        { name = "Boundless Guidance",
+          text = "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds 35% to the Echo instead " ..
+              "of 15%. Hoard longer for bigger Echoes." },
+        { name = "Crusader's Calling",
+          text = "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 Guidance instead of 5. " ..
+              "Blades come sooner." },
+        { name = "Patient Light",
+          text = "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, and you start again " ..
+              "from 2." },
       },
       builds = {
-        { name = "The Storm of Light", mods = { "Boundless Guidance", "Twin Echo", "Scorched Ground" },
-          text = "Hoard 15 Guidance for a huge Echo that sweeps twice, and burn the pack with Light Sear." },
-        { name = "The Lance", mods = { "Patient Light", "Exposing Light", "Consuming Light" },
-          text = "Keep Guidance after every storm, expose your target, and pour Guidance into Light Sear." },
-        { name = "The Sword Rain", mods = { "Crusader's Calling", "Blade Tempest", "Piercing Lance" },
-          text = "Blades fall from 4 Guidance, a big Echo rains three more, and the Lance strikes deep." },
+        { name = "The Storm of Light", mods = { "Twin Echo", "Exposing Light", "Boundless Guidance" },
+          text = "Hoard 15 Guidance for a huge Echo that sweeps twice, and expose all it strikes." },
+        { name = "The Lance", mods = { "Scorched Ground", "Consuming Light", "Patient Light" },
+          text = "Keep Guidance after every storm and pour it into Light Sear, burning the ground under it." },
+        { name = "The Sword Rain", mods = { "Searing Echo", "Piercing Lance", "Crusader's Calling" },
+          text = "Blades fall from 4 Guidance, and the Echo Sears the pack for Lances that strike deep." },
       },
     },
     { id = 92,
@@ -3042,12 +2982,12 @@ EmberforgeRunesCatalog = {
     },
     { id = 63,
       name = "Rune of the Rising Dragon",
-      role = "Melee DPS (Monk, Windwalker)",
+      role = "Melee DPS (Monk, Windwalker: single target)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_RisingDragon",
       keywords = "monk windwalker dragon coil rising sun kick tiger palm blackout kick fists of fury spinning crane " ..
           "kick whirling dragon punch jade serpent nature combo",
-      slots = { "Flow", "Dragon", "Spirit" },
+      slots = { "Dragon", "Coils", "Flow" },
       builtFrom = "Every new Windwalker strike (Dragon Coils)",
       spentWith = "Rising Sun Kick (Rising Dragon)",
       resource = "Dragon Coils, up to 5",
@@ -3060,49 +3000,38 @@ EmberforgeRunesCatalog = {
       loop = "Never repeat a strike back to back: each new one adds a Coil. At 5, Rising Sun Kick looses the " ..
           "dragon.",
       mods = {
+        { name = "Dragon's Spirit",
+          text = "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, and each one that lands " ..
+              "looses a jade serpent at its target for 7.5% of your attack power as Nature damage." },
+        { name = "Serpent's Wake",
+          text = "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next Whirling Dragon Punch " ..
+              "within 10 sec deals 175% more." },
+        { name = "Dragon's Breath",
+          text = "The dragon also breathes on every enemy within 8 yards of its target, the target included, for " ..
+              "50% of its damage." },
+        { name = "Coiling Dragon",
+          text = "The dragon wraps around its target and every enemy within 8 yards of it, dealing 15% of its " ..
+              "damage again over 6 sec to each." },
+        { name = "Dragon Scales",
+          text = "Each Coil makes your Windwalker strikes deal 7% more instead of 2%." },
+        { name = "Inner Peace",
+          text = "Rising Dragon restores 50 Energy and gives you 3 combo points." },
+        { name = "Unbroken Flow",
+          text = "Repeating a strike adds a Coil too. You don't have to vary your strikes." },
         { name = "Tiger Flow",
           text = "Tiger Palm adds 2 Coils instead of 1." },
-        { name = "Blackout Combo",
-          text = "Blackout Kick right after Tiger Palm adds 2 Coils instead of 1." },
         { name = "Fists of the Dragon",
           text = "Each hit of Fists of Fury also adds a Coil (4 per channel), even when Fists of Fury repeats your " ..
               "last strike." },
-        { name = "Crane Flow",
-          text = "Spinning Crane Kick adds 1 more Coil for each combo point it spends beyond 2 (3 more at 5)." },
-        { name = "Unbroken Flow",
-          text = "Repeating a strike adds a Coil too, and each Coil gives 3% instead of 2%." },
-        { name = "Greater Dragon",
-          text = "The dragon deals 35% more." },
-        { name = "Twin Dragons",
-          text = "A second dragon strikes the same enemy 1 sec later for 35% of the first's damage." },
-        { name = "Coiling Dragon",
-          text = "The dragon wraps around its target, dealing 40% of its damage again over 6 sec." },
-        { name = "Dragon's Breath",
-          text = "The dragon also breathes on every enemy within 8 yards of its target, the target included, for " ..
-              "25% of its damage." },
-        { name = "Serpent's Wake",
-          text = "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next Whirling Dragon Punch " ..
-              "within 10 sec deals 50% more." },
-        { name = "Dragon's Spirit",
-          text = "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, and each one that lands " ..
-              "looses a jade serpent at its target for 15% of your attack power as Nature damage." },
-        { name = "Inner Peace",
-          text = "Rising Dragon restores 40 Energy." },
-        { name = "Blackout Strike",
-          text = "Rising Dragon finishes Blackout Kick's cooldown, and your next 2 Blackout Kicks within 10 sec " ..
-              "deal 100% more." },
-        { name = "Dragon Combo",
-          text = "Rising Dragon gives you 3 combo points." },
-        { name = "Ancient Dragon",
-          text = "The dragon deals 60% more to an enemy below 35% health." },
       },
       builds = {
-        { name = "The Tiger", mods = { "Tiger Flow", "Greater Dragon", "Inner Peace" },
-          text = "Tiger Palm builds Coils fast for a bigger dragon that refills your Energy." },
-        { name = "The Fist", mods = { "Fists of the Dragon", "Twin Dragons", "Blackout Strike" },
-          text = "Fists of Fury fills the Coils in one channel; two dragons and stronger Blackout Kicks follow." },
-        { name = "The Serpent", mods = { "Unbroken Flow", "Serpent's Wake", "Dragon's Spirit" },
-          text = "Every dragon readies Whirling Dragon Punch and sends jade serpents after each strike that follows." },
+        { name = "The Tiger", mods = { "Dragon's Breath", "Inner Peace", "Tiger Flow" },
+          text = "Tiger Palm builds Coils fast for a dragon that breathes on the pack and refills your Energy." },
+        { name = "The Fist", mods = { "Dragon's Spirit", "Dragon Scales", "Fists of the Dragon" },
+          text = "Fists of Fury fills the Coils in one channel; each Coil hits hard, and serpents follow the dragon." },
+        { name = "The Serpent", mods = { "Serpent's Wake", "Coiling Dragon", "Unbroken Flow" },
+          text = "Every dragon readies a mighty Whirling Dragon Punch and coils around the pack, whatever you " ..
+              "strike." },
       },
     },
     { id = 60,
@@ -4506,8 +4435,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_RaptorPack",
       keywords = "hunter survival melee raptor raptors pack rake bleed rend ferocity mongoose bite strike pounce " ..
-          "marked prey dodge parry bloodlust matriarch guardian aoe",
-      slots = { "Rake", "Pack", "Instinct" },
+          "marked prey savage alpha leap matriarch guardian aoe",
+      slots = { "Call", "Pack", "Hunt" },
       builtFrom = "Raptor Strike (a Ferocity for each enemy it rakes)",
       spentWith = "Mongoose Bite",
       resource = "Ferocity, up to 10",
@@ -4523,46 +4452,37 @@ EmberforgeRunesCatalog = {
       loop = "Raptor Strike into the pack to make it bleed and build Ferocity; Mongoose Bite at 2 or more to call " ..
           "Raptors, and keep raking so they always have bleeding prey.",
       mods = {
-        { name = "Wide Rake",
-          text = "Raptor Strike rakes every enemy within 5 yards around you, not just in front." },
-        { name = "Deep Rend",
-          text = "Raptor Rend deals 25% of your attack power over 8 sec." },
-        { name = "Blood Frenzy",
-          text = "Ferocity stacks to 14, and each Ferocity you hold makes Raptor Strike deal 2% more." },
+        { name = "Matriarch",
+          text = "The first Raptor of each call is a Matriarch, larger than the rest, and her rakes deal 60% more." },
+        { name = "Pack Pounce",
+          text = "Mongoose Bite sends every Raptor already out leaping at once at its target, and those rakes deal " ..
+              "double." },
+        { name = "Alpha Leap",
+          text = "Mongoose Bite calls Raptors only when you hold 10 Ferocity: it leaps you to its target, and the " ..
+              "Raptors it calls rake 70% harder. Hold your Ferocity for one big call." },
+        { name = "Pack Tactics",
+          text = "Raptors leap every 1.2 sec instead of every 1.5 sec." },
+        { name = "Savage Rakes",
+          text = "Your Raptors' rakes deal 20% more." },
+        { name = "Marked Prey",
+          text = "Raptors leap first to the enemy you last hit with Raptor Strike and rake it 50% harder." },
         { name = "Torn Flesh",
           text = "Raptor Strike gives 2 Ferocity instead of 1 for each enemy it hits that is already bleeding from " ..
-              "Raptor Rend." },
-        { name = "Blood Scent",
-          text = "Each attack you dodge or parry gives you 1 Ferocity, at most once every 2 sec." },
-        { name = "Matriarch",
-          text = "The first Raptor of each call is a Matriarch, twice the size, and her rakes deal double." },
-        { name = "Long Hunt",
-          text = "Raptors stay 15 sec instead of 10." },
-        { name = "Pack Tactics",
-          text = "Raptors leap every 1 sec instead of every 1.5 sec." },
-        { name = "Pack Pounce",
-          text = "Mongoose Bite sends every Raptor already out leaping at once at its target." },
-        { name = "Marked Prey",
-          text = "Raptors leap first to the enemy you last hit with Raptor Strike and rake it 30% harder." },
-        { name = "Feeding Frenzy",
-          text = "Each Raptor rake heals you for 0.5% of your maximum health." },
+              "Raptor Rend. Keep bleeds up for faster calls." },
         { name = "Primal Bond",
-          text = "Each Raptor that leaves gives you a Ferocity." },
-        { name = "Alpha Leap",
-          text = "Mongoose Bite with 10 Ferocity leaps you to its target and stuns it for 1 sec." },
-        { name = "Circling Pack",
-          text = "While 3 or more Raptors are out, you take 10% less damage." },
-        { name = "Bloodlust",
-          text = "Each enemy that dies while bleeding from your Raptor Rend gives you 2 Ferocity." },
+          text = "Each Raptor that leaves gives you a Ferocity. Calls feed calls." },
+        { name = "Long Hunt",
+          text = "Raptors stay 18 sec instead of 10. Fewer calls, each lasting longer." },
       },
       builds = {
-        { name = "The Stampede", mods = { "Wide Rake", "Pack Tactics", "Primal Bond" },
-          text = "Rake all around you, Raptors leap every second, and each one that leaves feeds the next call." },
-        { name = "The Matriarch", mods = { "Deep Rend", "Matriarch", "Feeding Frenzy" },
-          text = "Longer, deeper bleeds, a huge Matriarch leading every call, and each rake heals you." },
-        { name = "The Ambush", mods = { "Torn Flesh", "Marked Prey", "Bloodlust" },
-          text = "Raking bleeding enemies builds Ferocity fast, Raptors pile onto your Raptor Strike's target, and " ..
-              "every bleeding kill feeds the next call." },
+        { name = "The Stampede", mods = { "Pack Pounce", "Pack Tactics", "Primal Bond" },
+          text = "Raptors leap often and pounce together on every bite, and each one that leaves feeds the next " ..
+              "call." },
+        { name = "The Matriarch", mods = { "Matriarch", "Savage Rakes", "Long Hunt" },
+          text = "A Matriarch leading every call, savage rakes, and a pack that stays out for long." },
+        { name = "The Ambush", mods = { "Alpha Leap", "Marked Prey", "Torn Flesh" },
+          text = "Raking bleeding enemies builds Ferocity fast for one great leap, and the Raptors pile onto your " ..
+              "Raptor Strike's target." },
       },
     },
     { id = 71,
@@ -4635,7 +4555,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_Plaguefield",
       keywords = "death knight blood unholy death and decay blood boil heart strike diseases frost fever blood " ..
           "plague rot ripe plaguefield eruption shadow aoe pack",
-      slots = { "Ground", "Eruption", "Harvest" },
+      slots = { "Eruption", "Ground", "Harvest" },
       builtFrom = "Death and Decay",
       spentWith = "Blood Boil and Heart Strike (erupt the Rot)",
       resource = "Rot on each enemy in the Plaguefield, 1-10 (ripe at 10)",
@@ -4649,47 +4569,37 @@ EmberforgeRunesCatalog = {
           "2 sec after an enemy leaves the field.",
       loop = "Death and Decay on the pack, wait 5 sec for ripe Rot, then Blood Boil (Heart Strike for one or two).",
       mods = {
-        { name = "Virulent Ground",
-          text = "Enemies with both your Frost Fever and Blood Plague gather 3 Rot a second instead of 2." },
-        { name = "Desecration",
-          text = "Enemies in the Plaguefield take 8% more damage from you." },
-        { name = "Festering Ground",
-          text = "The Rot deals 10% more for every 5 sec the field has stood, up to 40% more." },
-        { name = "Unending Decay",
-          text = "Your Death and Decay keeps dealing its damage to enemies in the field for the field's full 30 " ..
-              "sec." },
-        { name = "Mass Grave",
-          text = "The Rot deals 8% more for each enemy in the field beyond the first, up to 32% more." },
-        { name = "Boiling Ground",
-          text = "Eruptions deal 40% more." },
-        { name = "Chain Eruption",
-          text = "An eruption on a ripe enemy also erupts the Rot of every other enemy within 5 yards of it at 50% " ..
-              "strength, without spending it." },
-        { name = "Heartrot",
-          text = "Heart Strike's eruption deals 60% more." },
-        { name = "Seething Eruption",
-          text = "Every enemy an eruption hits takes 40% of that damage again over 6 sec." },
         { name = "Bursting Rot",
           text = "Each eruption also deals 1.5 sec worth of the Rot's damage at once to every enemy it hits." },
-        { name = "Lingering Rot",
-          text = "An eruption leaves 3 Rot behind instead of starting over at 0." },
+        { name = "Boiling Ground",
+          text = "Eruptions deal 40% more." },
+        { name = "Seething Eruption",
+          text = "Every enemy an eruption hits takes 40% of that damage again over 6 sec." },
+        { name = "Virulent Ground",
+          text = "Enemies with both your Frost Fever and Blood Plague gather 3 Rot a second instead of 2." },
+        { name = "Festering Ground",
+          text = "The Rot deals 20% more for every 5 sec the field has stood, up to 100% more." },
+        { name = "Desecration",
+          text = "Enemies in the Plaguefield take 13% more damage from you." },
+        { name = "Plague Burst",
+          text = "When an enemy's Rot turns ripe, it erupts at 35% strength without spending the Rot. Payoffs " ..
+              "come by themselves." },
         { name = "Rotting Blades",
           text = "Heart Strike's eruption hits every enemy in the field instead of only the ones it strikes, and " ..
-              "deals 30% more." },
-        { name = "Plague Burst",
-          text = "When an enemy's Rot turns ripe, it erupts at 50% strength without spending the Rot." },
-        { name = "Grave Hunger",
-          text = "The Rot deals 30% more to enemies below 35% health." },
-        { name = "Shifting Grave",
-          text = "Moving your Plaguefield with Death and Decay first erupts the Rot of every enemy in the old field." },
+              "deals 45% more. Heart Strike becomes the pack's spender too." },
+        { name = "Lingering Rot",
+          text = "An eruption leaves 3 Rot behind instead of starting over at 0. Erupt more often, for less each " ..
+              "time." },
       },
       builds = {
-        { name = "The Rotting Earth", mods = { "Virulent Ground", "Bursting Rot", "Plague Burst" },
+        { name = "The Rotting Earth", mods = { "Bursting Rot", "Virulent Ground", "Plague Burst" },
           text = "Rot grows faster, every eruption adds a burst of Rot damage, and ripe Rot erupts on its own." },
-        { name = "The Boiling Grave", mods = { "Mass Grave", "Boiling Ground", "Lingering Rot" },
-          text = "The bigger the pack, the harder the Rot hits, and every eruption leaves a head start for the next." },
-        { name = "The Heart of Rot", mods = { "Desecration", "Heartrot", "Plague Burst" },
-          text = "Focus one enemy: Heart Strike erupts the Rot under it, and ripe Rot bursts between strikes." },
+        { name = "The Boiling Grave", mods = { "Boiling Ground", "Festering Ground", "Lingering Rot" },
+          text = "Let the field stand and the Rot hits ever harder; erupt often, each eruption 40% harder and " ..
+              "leaving a head start for the next." },
+        { name = "The Heart of Rot", mods = { "Seething Eruption", "Desecration", "Rotting Blades" },
+          text = "Heart Strike is your spender: it erupts the whole field, each eruption burning on, and every " ..
+              "enemy in it takes more from you." },
       },
     },
 }

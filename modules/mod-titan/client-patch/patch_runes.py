@@ -9,13 +9,15 @@ The Rune of the Sanctified Paragon (the "Rune of the Sanctified Paragon" concept
   its ring (90740-90743);
 - 90732 Consecration: a tick's Holy damage (its amount the script's: the Hero's Consecration rank's with its power
   and bonuses, and the aura's own share of spell power; the Hero's modifiers not again);
-- 90733 Condemnation (Sanctified Condemnation): 3% a stack, up to 5, on an enemy, 2 sec;
+- 90733 Condemnation (Sanctified Condemnation): 3% a stack, up to 5, on an enemy, 2 sec (retired, three choices);
 - 90734 Merciful Ground: a heal (its amount set by the script);
-- 90735 Bastion of Faith's former damage reduction (no longer given: the revised Bastion is threat only);
-- 90736 Weight of the Unworthy: 15% slower, while the enemy stays in the aura;
+- 90735 Bulwark of the Paragon: Physical damage taken reduced, an enemy in the aura a stack (the script sets the
+  amount: 2% a stack, 10% at most);
+- 90736 Weight of the Unworthy: 15% slower, while the enemy stays in the aura (retired, three choices);
 - 90737 Shelter of the Paragon: an absorb (its amount set by the script), 6 sec;
 - 90738 Seat of the Paragon: 10% more output from the aura while still (a larger sigil beneath you);
-- 90739 Hallowed Footsteps: a patch of sanctified ground left behind (fading glyphs), 2 sec;
+- 90739 Hallowed Footsteps: a patch of sanctified ground left behind (fading glyphs), 2 sec (retired, three
+  choices);
 - 90740-90743 its ring, one a reach (4, 8, 12, 16 yards; runes.cpp keeps the one for the aura's reach on), hidden:
   retail's Remorseless Winter (spells/PAL_SanctifiedParagon: its meshes, gold and see-through) as a storm wall at the
   aura's edge, embers rising within; 90744-90748 retired (with 90740-90743, its first nine markers);
@@ -185,7 +187,8 @@ HARMFUL = {**FREE, 'SpellFamilyName': 0, 'SpellFamilyFlags0': 0, 'SpellFamilyFla
 SPELLS += [
     buff(90730, 'Rune of the Sanctified Paragon', PARAGON_ICON,
          'Consecration becomes an aura you turn on and off. While on, it follows you and every second deals Holy '
-         'damage to each enemy within 8 yards, 5% more for each other enemy in it, for 1% of your base mana a second.',
+         'damage to each enemy within 8 yards, 5% more for each other enemy in it, for 1% of your base mana a second. '
+         'It guards you or heals your group as your choices make it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         **buff(90731, 'Sanctified Paragon', 'Spell_Holy_InnerFire',
@@ -218,9 +221,9 @@ SPELLS += [
                         'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}},
         'clear': [2, 3],
     },
-    buff(90735, 'Bastion of Faith', 'Spell_Holy_DevotionAura',
-         'Damage taken reduced by $s1%: an enemy in your Consecration a stack.', DURATION_2S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -1, ALL_SCHOOLS)}, stacks=5),
+    buff(90735, 'Bulwark of the Paragon', 'Spell_Holy_DevotionAura',
+         'Physical damage taken reduced by $s1%: the enemies in your Consecration.', DURATION_2S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -2, 0x1)}, stacks=5),     # Physical
     {
         'id': 90736, 'copy': CRIPPLING_POISON, 'name': 'Weight of the Unworthy', 'icon': 'Spell_Holy_SealOfWrath',
         'description': 'Movement speed reduced by 15%.', 'tooltip': 'Movement speed reduced by $s1%.',
@@ -262,7 +265,7 @@ SPELLS += [{
 PARAGON_MODIFIERS = [
     ('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon'),
     ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon'),
-    ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion'),
+    ('Bulwark of the Paragon', 'Weight of the Unworthy', 'Measured Devotion'),
 ]
 # Its markers: the Extended Options' block (93050, below); 90740-90748 retired (90740-90743 its rings since).
 # Its ring, one a reach (runes.cpp's ParagonRing): the storm wall and embers (EFFECTS below), hidden.
@@ -2056,11 +2059,14 @@ EXTENDED_MODIFIERS = [
                                 'Worldguard Surge'),
                                ('Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Totemic Surge',
                                 'Emberline Ward')]),
+    # The Sanctified Paragon laid out in three choices (2026-12-24), a tank and healer rune: Hallowed Footsteps,
+    # Sanctified Condemnation, Radiant Pulse, Weight of the Unworthy, Dawnward and Paragon's Aegis retired (their
+    # markers never worn again); Bulwark of the Paragon takes Bastion of Faith's marker (93060).
     (93050, PARAGON_ICON, [('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon', 'Rekindled Presence',
                             'Tithe of the Throng'),
                            ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon', 'Radiant Pulse',
                             "Paragon's Mercy"),
-                           ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
+                           ('Bulwark of the Paragon', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
                             "Paragon's Aegis")]),
     (93100, COVENANT_ICON, [('Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Void Shell', 'Ablative Void'),
                             ('Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Deepening Drain',
@@ -2092,6 +2098,8 @@ EXTENDED_MODIFIERS = [
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
+    # The Shattered Sun laid out in three choices (2026-12-24): Warm Dawn, Midsummer, Deep Dusk, Shattering Dusk,
+    # Twilight Ward and Frostfire Eclipse retired (their markers never worn again).
     (93250, SUN_ICON, [('Kindling Dawn', 'Blazing Dawn', 'Wildfire Dawn', 'Warm Dawn', 'Midsummer'),
                        ('Deep Dusk', 'Howling Dusk', 'Shattering Dusk', 'Twilight Ward', 'Midwinter'),
                        ('Long Eclipse', 'Burning Ice', 'Total Eclipse', 'Orbiting Shards', 'Frostfire Eclipse')]),
@@ -2297,6 +2305,7 @@ SPELLS += [
     absorb(93041, 'Heartstone Ward', 'Spell_Nature_StoneClawTotem', DURATION_4S),
     # The Sanctified Paragon.
     strike(93065, 'Sanctified Burst', 'Spell_Holy_RighteousFury', HOLY, VISUAL_HOLY_SHOCK),
+    # 93066-93068 retired with their options (three choices): never cast again.
     heal(93066, "Paragon's Mercy", 'Spell_Holy_SearingLight', 'The aura mends you.'),
     absorb(93067, 'Dawnward', 'Spell_Holy_PowerWordShield', DURATION_4S),
     absorb(93068, "Paragon's Aegis", 'Ability_Paladin_ShieldofVengeance', DURATION_4S),
@@ -2388,10 +2397,10 @@ SPELLS += [
     strike(93268, 'Orbiting Shard', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE),
     quickening(93269, 'Blazing Dawn', 'Spell_Fire_SelfDestruct', 'Your next Fireball is instant.',
                DURATION_10S, FIREBALL_FLAG, 100, charges=1),
-    absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),
+    absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),     # retired (three choices)
     buff(93271, 'Kindling', 'Spell_Fire_Fireball02', 'Your Fireball deals 6% more for each application.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
-    heal(93272, 'Warm Dawn', 'Spell_Fire_SoulBurn', 'The dawn mends you.'),
+    heal(93272, 'Warm Dawn', 'Spell_Fire_SoulBurn', 'The dawn mends you.'),     # retired (three choices)
     buff(93273, 'Orbiting Shards', 'Spell_Frost_IceShard',
          'Your next Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt sends a shard at its target.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
@@ -3859,7 +3868,9 @@ STRIKER_MODIFIERS = [
                             'Crusader Verdict'),
                            ('Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
                             "Hammer's Sentence")]),
-    (93841, DRAGON_ICON, [('Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
+    # The Rising Dragon laid out in three choices (2026-12-24): Crane Flow, Greater Dragon, Twin Dragons, Blackout
+    # Strike (93860 with it), Dragon Combo and Ancient Dragon retired; Dragon Scales takes Blackout Combo's marker.
+    (93841, DRAGON_ICON, [('Tiger Flow', 'Dragon Scales', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
                           ('Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"),
                           ("Dragon's Spirit", 'Inner Peace', 'Blackout Strike', 'Dragon Combo', 'Ancient Dragon')]),
 ]
@@ -3989,7 +4000,7 @@ STRIKER_SPELLS += [
          'Each Windwalker strike that differs from your last adds a Dragon Coil (up to 5). At 5, Rising Sun Kick '
          'becomes Rising Dragon: a jade dragon bursts from its target for Nature damage.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**buff(93856, 'Dragon Coil', 'Spell_Nature_LightningShield', 'Windwalker strikes deal 2% more damage a Coil.',
+    {**buff(93856, 'Dragon Coil', 'Spell_Nature_LightningShield', 'Windwalker strikes deal more damage a Coil.',
             DURATION_15S, {1: {**aura(AURA_ADD_PCT_MODIFIER, 2, SPELLMOD_DAMAGE), 'Mask': WINDWALKER_FLAGS}},
             stacks=5)},
     melee_strike(93857, 'Rising Dragon', DRAGON_ICON, NATURE, VISUAL_THUNDER_HIT),
@@ -3998,7 +4009,7 @@ STRIKER_SPELLS += [
     buff(93860, 'Blackout Strike', 'Ability_Monk_RoundhouseKick', 'Your next Blackout Kick deals 100% more a stack.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
     buff(93861, "Serpent's Wake", 'Ability_Monk_HurricaneStrike',
-         'Your next Whirling Dragon Punch deals 50% more.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
+         'Your next Whirling Dragon Punch deals 175% more.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93862, 'Coiling Dragon', DRAGON_ICON, NATURE),
     {**buff(96400, "Dragon's Spirit", DRAGON_ICON,
             'Windwalker strikes deal 10% more damage, and each one that lands looses a jade serpent at its target.',
@@ -4847,6 +4858,8 @@ WILD_MODIFIERS = [
     (94121, TEMPEST_ICON, [('Hurricane', 'Gaze of the Tempest', 'Twin Dance', 'Storm Chaser', 'Eye of Chaos'),
                            ('Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'),
                            ('Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm')]),
+    # The Plaguefield laid out in three choices (2026-12-24): Unending Decay, Mass Grave, Chain Eruption, Heartrot,
+    # Grave Hunger and Shifting Grave retired (their markers never worn again).
     (94151, PLAGUEFIELD_ICON, [('Virulent Ground', 'Desecration', 'Festering Ground', 'Unending Decay', 'Mass Grave'),
                                ('Boiling Ground', 'Chain Eruption', 'Heartrot', 'Seething Eruption',
                                 'Bursting Rot'),
@@ -4894,8 +4907,8 @@ WILD_SPELLS += [
     strike(94168, 'Eruption', 'Spell_DeathKnight_BloodBoil', SHADOW),
     dot(94169, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(94170, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW),
-    harmful(94171, 'Desecration', 'Spell_Shadow_UnholyStrength', 'Takes 8% more damage from the Death Knight.',
-            DURATION_2S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), SHADOW),
+    harmful(94171, 'Desecration', 'Spell_Shadow_UnholyStrength', 'Takes 13% more damage from the Death Knight.',
+            DURATION_2S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 13, ALL_SCHOOLS), SHADOW),
     harmful(94172, 'Rot', PLAGUEFIELD_ICON, 'Rot gathers here: Blood Boil or Heart Strike erupts it. Ripe at 10.',
             DURATION_2S, aura(AURA_DUMMY, 1, 0), SHADOW),
 ]
@@ -4927,7 +4940,10 @@ ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBo
 # the Raptors' red glow (Enrage's), Alpha Leap's stun, Feeding Frenzy's heal and Circling Pack's ward (96600: group
 # 6's own-kit range). The Raptors are creature 913900.
 RAPTOR_ICON = 'Ability_Rune_RaptorPack'
-RAPTOR_MODIFIERS = [('Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'),
+# Laid out in three choices (2026-12-24): Deep Rend, Blood Frenzy, Blood Scent, Feeding Frenzy (94933), Circling Pack
+# (96600), Bloodlust and Alpha Leap's stun (94932) retired (their markers never worn again); Savage Rakes takes Wide
+# Rake's marker (94911).
+RAPTOR_MODIFIERS = [('Savage Rakes', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'),
                     ('Matriarch', 'Long Hunt', 'Pack Tactics', 'Pack Pounce', 'Marked Prey'),
                     ('Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Circling Pack', 'Bloodlust')]
 RAPTOR_SPELLS = [buff(94911 + slot * 5 + choice, name, RAPTOR_ICON, '', DURATION_INFINITE,
@@ -5150,9 +5166,11 @@ VISUALS.update({
 # it, the rune teaches it), its Words, eruptions, pillars and burns. Its icons: the user's paintings of the hooded
 # Flame Speaker (the rune) and the burning book (the Sermon).
 SPEAKER_ICON, SERMON_ICON = 'Ability_Rune_FlameSpeaker', 'Ability_Mage_InfernoSermon'
+# Laid out in three choices (2026-12-24): Wide Words, Searing Ground, Chain Eruption, Searing Brand, Dragon Tongue and
+# Ashen Litany retired (their markers never worn again); Measured Speech takes Sermon of Ash's marker (94665).
 SPEAKER_MODIFIERS = [('Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'),
                      ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Searing Brand', 'Pillar of Flame'),
-                     ('Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Sermon of Ash')]
+                     ('Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Measured Speech')]
 VISUAL_DRAGONS_BREATH, VISUAL_FLAMESTRIKE = 7860, 10383
 SPEAKER_SPELLS = [buff(94651 + slot * 5 + choice, name, SPEAKER_ICON, '', DURATION_INFINITE,
                        {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -5172,7 +5190,7 @@ SPEAKER_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     INFERNO_SERMON,
     {**quickening(94667, 'Inferno Sermon', SERMON_ICON,
-                  'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_15S,
+                  'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_18S,
                   FLAMESTRIKE_FLAG, 100),
      'visual': None},
     ground(94668, 'Word of Flame', SPEAKER_ICON, 'ScaldingGround', DURATION_30S),
@@ -5181,6 +5199,8 @@ SPEAKER_SPELLS += [
     strike(94671, 'Inferno Sermon', SERMON_ICON, FIRE, VISUAL_FIRE_BLAST),
     ground(94672, 'Pillar of Flame', 'Spell_Fire_SelfDestruct', 'ScaldingGround', DURATION_3S),
     strike(94673, 'Pillar of Flame', 'Spell_Fire_SelfDestruct', FIRE),
+    # 94674-94676 (Searing Ground's slow, Dragon Tongue's burn and tick) and 96102 (Searing Brand): retired by
+    # three choices.
     harmful(94674, 'Searing Ground', SPEAKER_ICON, 'Movement speed reduced by 40%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -40, 0), FIRE),
     dot(94675, 'Dragon Tongue', SERMON_ICON, FIRE, DURATION_6S, 'Fire damage every second.'),
@@ -5347,6 +5367,8 @@ ICONS += ['Spell_Holy_GreaterHeal', 'Spell_Nature_HealingWaveLesser', 'Ability_M
 # Blade (its fall a look; the strike on its own enemy and the splash on those about it), the Seared mark, Mending Echo's
 # heal, Exposing Light's mark and Scorched Ground. Each strike is a melee blow of the script's amount.
 RADIANT_ICON = 'Ability_Rune_RadiantBlade'
+# Laid out in three choices (2026-12-24): Judged by Light, Guided Fervor, Blade Tempest, Mending Echo (95497 with
+# it), Wide Sunburst and Echoing Sear retired (their markers never worn again).
 RADIANT_MODIFIERS = [('Boundless Guidance', "Crusader's Calling", 'Judged by Light', 'Guided Fervor', 'Patient Light'),
                      ('Twin Echo', 'Blade Tempest', 'Mending Echo', 'Exposing Light', 'Searing Echo'),
                      ('Piercing Lance', 'Wide Sunburst', 'Scorched Ground', 'Consuming Light', 'Echoing Sear')]
@@ -5397,7 +5419,7 @@ RADIANT_SPELLS += [
     {**heal(95497, 'Mending Echo', 'Spell_Holy_LightsGrace', 'The Radiant Echo mends you.'),
      'set': {**HEAL_SET, 'SchoolMask': HOLY, 'AttributesEx2': 0, 'SpellVisual': VISUAL_HOLY_SHOCK_HEAL}},
     harmful(95498, 'Exposing Light', 'Ability_Paladin_TouchedbyLight',
-            "Taking 15% more damage from the Paladin's Radiant Blade.", DURATION_6S, aura(AURA_DUMMY, 1, 0), HOLY),
+            "Taking 20% more damage from the Paladin's Radiant Blade.", DURATION_6S, aura(AURA_DUMMY, 1, 0), HOLY),
     ground(95499, 'Scorched Ground', 'Spell_Holy_InnerFire', 'ScorchedGround', DURATION_6S),
     melee_strike(95500, 'Scorched Ground', 'Spell_Holy_InnerFire', HOLY),
     melee_strike(95501, 'Radiant Blade', RADIANT_ICON, HOLY),
