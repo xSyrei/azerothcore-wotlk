@@ -33,34 +33,28 @@ import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 73, 'The Magma Heart', 'damage', 'healer'
-SLOTS = [
-    ['Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'],
-    ['Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'],
-    ['Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool'],
+SLOTS = [                              # three a slot (2026-12-24): burst, sustained, how the build plays
+    ['Aftershock', 'Violent Eruption', 'Molten Core'],
+    ['Searing Pool', 'Conductive Pool', 'Obsidian Pool'],
+    ['Fulgurite', 'Smoldering Core', 'Flowing Lava'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
 MAGMA_MOST = 10
 ERUPT_BASE, ERUPT_PER, ERUPT_TARGETS = 0.40, 0.18, 8      # of spell power, every enemy within 8 yards
 POOL_SEC, POOL_POWER, POOL_TARGETS = 8.0, 0.05, 8         # a second, every enemy in the pool
-# ---- slot 1: Overload -----------------------------------------------------------------------------------------
-OVERCHARGE_CRIT = 3                    # a critical Chain Lightning or Lightning Bolt hit adds 3
-SMOLDER_EVERY = 1.0                    # Flame Shock's ticks: a Magma, at most 1 a second
-CHAIN_REACTION_AT, CHAIN_REACTION_MAGMA = 3, 2    # a Chain Lightning on 3 Flame Shocked enemies: 2 more
-KINDLED_EVERY = 45.0                   # Flame Shock fills the Heart, once every 45 sec
-FULGURITE_MAGMA = 2                    # Lightning Bolt adds 2
-# ---- slot 2: Eruption -----------------------------------------------------------------------------------------
-VIOLENT_MORE = 1.30
-SURGE_CASTS = 2                        # Surging Magma: the next 2 Chain Lightnings or Lightning Bolts instant
-MOLTEN_CORE_MORE = 1.60                # to Lava Burst's own target
-AFTERSHOCK_SEC, AFTERSHOCK_SHARE = 2.0, 0.35
-FLOWING_CUT = 3.0                      # Lava Burst's cooldown 3 sec shorter
-# ---- slot 3: Pool ---------------------------------------------------------------------------------------------
-SEARING_POOL = 2.0
-OBSIDIAN_MORE = 1.10                   # enemies in the pool take 10% more of the Hero's Fire damage
-SHOCKING_MORE = 1.60                   # the Hero's Flame Shock on enemies in a pool
-CONDUCTIVE_JUMPS = 2                   # Chain Lightning on an enemy in a pool: 2 more
-HEARTFIRE_AT, HEARTFIRE_EVERY = 2, 2   # every 2 sec the pool burns 2 or more: a Magma
+# ---- slot 1: burst (the eruption) -----------------------------------------------------------------------------
+AFTERSHOCK_SEC, AFTERSHOCK_SHARE = 2.0, 0.32   # MAGMA_AFTERSHOCK_MS, MAGMA_AFTERSHOCK_SHARE
+VIOLENT_MORE = 1.33                    # VIOLENT_ERUPTION
+MOLTEN_CORE_MORE = 1.70                # MOLTEN_CORE_MORE: to Lava Burst's own target
+# ---- slot 2: sustained (the pool) -----------------------------------------------------------------------------
+SEARING_POOL = 1.8                     # SEARING_POOL_MORE
+CONDUCTIVE_JUMPS = 2                   # Chain Lightning on an enemy in a pool: 2 more (its buff, 94203)
+OBSIDIAN_MORE = 1.15                   # OBSIDIAN_MORE: enemies in the pool take 15% more of the Hero's Fire damage
+# ---- slot 3: how the build plays (how the Heart fills and empties) -------------------------------------------
+FULGURITE_MAGMA = 2                    # FULGURITE_MAGMA: Lightning Bolt adds 2
+SMOLDER_EVERY = 1.0                    # SMOLDERING_CORE_MS: Flame Shock's ticks, a Magma, at most 1 a second
+FLOWING_CUT = 5.0                      # Lava Burst's cooldown 4 sec shorter (its marker, 94190)
 
 FLAME_SHOCK, LAVA_BURST, CHAIN = D.rank_at(8050), D.rank_at(51505), D.rank_at(421)
 BOLT = D.rank_at(403)
@@ -92,11 +86,9 @@ def play(sim, picks, policy):
     names = {SLOTS[s][picks[s]] for s in range(3)} if rune else set()
     has = names.__contains__
     sp = sim.p.spell_power
-    crit = sim.p.spell_crit
     enemies = list(range(sim.target.count))
     shock = {}                                  # enemy -> its Flame Shock {'until', 'tick'}
-    st = {'magma': float(MAGMA_MOST) if rune else 0.0, 'pools': [], 'smolder_at': -9.0, 'surge': 0,
-          'kindled_at': -KINDLED_EVERY}      # the opener: the Heart full at the pull
+    st = {'magma': float(MAGMA_MOST) if rune else 0.0, 'pools': [], 'smolder_at': -9.0}  # the opener: a full Heart
 
     def obsidian():
         return OBSIDIAN_MORE if has('Obsidian Pool') and pooled() else 1.0
@@ -119,17 +111,13 @@ def play(sim, picks, policy):
     def apply_shock(e, direct):
         if direct:
             sim.hit('Flame Shock', D.effect(FLAME_SHOCK, 0) + coef(FLAME_SHOCK) * sp, 'fire', 'spell')
-            if has('Kindled Heart') and sim.t - st['kindled_at'] >= KINDLED_EVERY - 1e-6:
-                st['kindled_at'] = sim.t
-                add_magma(MAGMA_MOST)
         d = {'until': sim.t + D.duration(FLAME_SHOCK), 'tick': D.effect(FLAME_SHOCK, 1) + coef(FLAME_SHOCK, 'dot') * sp}
         shock[e] = d
 
         def tick(s):
             if shock.get(e) is not d or s.t > d['until'] + 1e-6:
                 return
-            more = SHOCKING_MORE if has('Shocking Pool') and pooled() else 1.0
-            s.hit('Flame Shock', d['tick'] * more * obsidian(), 'fire', 'dot')
+            s.hit('Flame Shock', d['tick'] * obsidian(), 'fire', 'dot')
             if has('Smoldering Core') and s.t - st['smolder_at'] >= SMOLDER_EVERY - 1e-6:
                 st['smolder_at'] = s.t
                 add_magma(1)
@@ -153,9 +141,6 @@ def play(sim, picks, policy):
             for e in enemies[:victims]:
                 if not shocked(e):
                     apply_shock(e, False)
-            p['ticks'] += 1
-            if has('Heartfire Pool') and victims >= HEARTFIRE_AT and p['ticks'] % HEARTFIRE_EVERY == 0:
-                add_magma(1)
             s.at(1.0, fn)
         return fn
 
@@ -171,14 +156,12 @@ def play(sim, picks, policy):
                 strike('Aftershock', main * AFTERSHOCK_SHARE, 1)
                 strike('Aftershock', amount * AFTERSHOCK_SHARE, victims - 1)
             s.at(AFTERSHOCK_SEC, after)
-        p = {'until': s.t + POOL_SEC, 'ticks': 0}
+        p = {'until': s.t + POOL_SEC}
         st['pools'] = [p]                       # one pool: a new eruption moves it
         for e in enemies[:victims]:
             if not shocked(e):
                 apply_shock(e, False)
         s.at(1.0, pool_tick(p))
-        if has('Surging Magma'):
-            st['surge'] = SURGE_CASTS
         st['magma'] = 0.0
 
     # ---- the Hero's spells ---------------------------------------------------------------------------------------
@@ -192,26 +175,15 @@ def play(sim, picks, policy):
     def chain(s):
         jumps = CHAIN_TARGETS + (CONDUCTIVE_JUMPS if has('Conductive Pool') and pooled() else 0)   # while it burns
         base = D.effect(CHAIN, 0) + coef(CHAIN) * sp
-        lit = 0
         for n, e in enumerate(enemies[:jumps]):
             s.hit('Chain Lightning', base * CHAIN_JUMP ** n, 'nature', 'spell')
             if shocked(e):
-                lit += 1
-                add_magma(1 + (OVERCHARGE_CRIT - 1) * crit if has('Overcharge') else 1)
-                if lit == CHAIN_REACTION_AT and has('Chain Reaction'):
-                    add_magma(CHAIN_REACTION_MAGMA)
+                add_magma(1)
 
     def bolt(s):
         s.hit('Lightning Bolt', D.effect(BOLT, 0) + coef(BOLT) * sp, 'nature', 'spell')
         if shocked(0):
-            n = FULGURITE_MAGMA if has('Fulgurite') else 1
-            add_magma(n + (OVERCHARGE_CRIT - 1) * crit if has('Overcharge') else n)
-
-    def surged(seconds):
-        if st['surge']:
-            st['surge'] -= 1
-            return 0.0
-        return seconds
+            add_magma(FULGURITE_MAGMA if has('Fulgurite') else 1)
 
     def rotation(sim):
         if sim.ready('Shock') and (not shocked(0) or shock[0]['until'] - sim.t < 2.0):
@@ -220,13 +192,13 @@ def play(sim, picks, policy):
             return lambda: sim.use('Lava Burst', lava_burst, cast=D.cast_time(LAVA_BURST),
                                    cooldown=D.cooldown(LAVA_BURST) - (FLOWING_CUT if has('Flowing Lava') else 0.0))
         if sim.ready('Chain Lightning'):
-            return lambda: sim.use('Chain Lightning', chain, cast=surged(D.cast_time(CHAIN)),
+            return lambda: sim.use('Chain Lightning', chain, cast=D.cast_time(CHAIN),
                                    cooldown=D.cooldown(CHAIN))
         if policy['spread'] and sim.ready('Shock'):
             for e in enemies[1:]:
                 if not shocked(e):
                     return cast_shock(e)
-        return lambda: sim.use('Lightning Bolt', bolt, cast=surged(D.cast_time(BOLT)))
+        return lambda: sim.use('Lightning Bolt', bolt, cast=D.cast_time(BOLT))
 
     sim.run(rotation)
     return sim

@@ -1,20 +1,19 @@
-"""Rune of the Hungering Rift (49), REDESIGN PROTOTYPE (rune-rework/49_HungeringRift.md): the Affliction AoE rune.
+"""Rune of the Hungering Rift (49) (rune-rework/49_HungeringRift.md): the Affliction AoE rune.
 
-Today's code: src/runes.cpp OwnDots, OpenRift, CloseRift, RiftEruption, Lash, RiftTick, RiftHit (runes.cpp:5404-5650;
-constants at runes.cpp:1121-1160). This module plays the design in the doc, not the code: every constant below that
-differs from runes.cpp is a proposal (marked NEW or CHANGED).
+src/runes.cpp: the Hungering Rift's section (OpenRift, CloseRift, Lash, RiftTick, RiftHit; constants at "The Hungering
+Rift's tuning").
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60).
 
-The redesign:
-- Up to 3 Rifts at once (NEW), each on its own host; a fourth closes the oldest. Shadow Bolt on a Corruption target
-  and each Seed of Corruption detonation (on the seeded enemy, NEW) open one, or renew the one there.
+The rune:
+- Up to 3 Rifts at once, each on its own host; a fourth closes the oldest. Shadow Bolt on a Corruption target
+  and each Seed of Corruption detonation (on the seeded enemy) open one, or renew the one there.
 - Every 2 sec a Rift lashes its host for 25% of spell power and every other enemy with the Hero's Corruption within 8
-  yards of it for OTHERS_SHARE (NEW: today only Many Tongues' 2 at 60%), 5% more for each of the Hero's damage over
-  time effects on the enemy struck (5 at most).
-- Shadow Bolt on a Rift's host: its next lash 20% stronger (today's Many Tongues pending; the half split is gone).
-- Seed of Corruption's detonation leaves the Hero's Corruption (rank at 60) on each enemy it strikes that lacks it
-  (NEW): the pack's Corruption comes from the Seeds.
+  yards of it for OTHERS_SHARE, 5% more for each of the Hero's damage over time effects on the enemy struck (5 at
+  most).
+- Shadow Bolt on a Rift's host: its next lash 20% stronger.
+- Seed of Corruption's detonation leaves the Hero's Corruption (rank at 60) on each enemy it strikes that lacks it:
+  the pack's Corruption comes from the Seeds.
 
 The kit: Affliction at 60 (Corruption, Curse of Agony, Unstable Affliction rank 2, Immolate, Haunt rank 1, Death Coil,
 Shadow Bolt) plus Seed of Corruption (rank 1: level 70, reachable at 50, wildcard.cpp Reachable). Seed: a buffer of
@@ -29,11 +28,9 @@ Approximations:
   Chains: a detonation's hit on a seeded enemy can detonate it at once.
 - Distance 25 yards: Shadow Bolt and Haunt 1.25 sec in flight, Seed 0.89, Death Coil 1.04.
 - Pack: all 5 within 8 yards of each other (every Rift reaches all, the Seed's 15 yards hits all). Nobody dies:
-  Endless Appetite's move never fires. Health falls evenly over the fight: below 25% (lashes every 1.5 sec) and
-  below 35% (Starving Maw) are the fight's last quarter and last 35%.
-- Rending Maw: its crit chance as an expected share of each host lash; its Corruption lands once a crit's worth of
-  chances has gathered.
-- Rune power: the Rift's strikes (lash, Lingering Torment, Last Gasp, Rending Maw, Glutton's Echo, Collapse) doubled,
+  Endless Appetite's move never fires. Health falls evenly over the fight: below 25% (lashes every 1.5 sec) is the
+  fight's last quarter.
+- Rune power: the Rift's strikes (lash, Lingering Torment, Glutton's Echo, Collapse) doubled,
   crit, always hit; the Hero's own spells 1.3 (engine).
 """
 
@@ -41,34 +38,30 @@ import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 49, 'The Hungering Rift', 'damage', 'healer'
-SLOTS = [
-    ['Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Rending Maw', 'Starving Maw'],
-    ['Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Corrupt Anchor', 'Seeded Ground'],
-    ['Lingering Torment', 'Last Gasp', 'Endless Appetite', "Glutton's Echo", 'Collapsing Rift'],
+SLOTS = [                                                   # three a slot (2026-12-24): burst, sustained, play
+    ["Glutton's Echo", 'Seeded Ground', 'Collapsing Rift'],
+    ['Gaping Maw', 'Devouring Maw', 'Lingering Torment'],
+    ['Open Wound', 'Endless Appetite', 'Lingering Rift'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
-RIFT_SEC, LASH_SEC, MAX_RIFTS = 6.0, 2.0, 3                 # runes.cpp:1134-1135; MAX_RIFTS NEW
+RIFT_SEC, LASH_SEC, MAX_RIFTS = 6.0, 2.0, 3                 # RIFT_MS, LASH_MS, MAX_RIFTS
 LASH_POWER, LASH_PER_DOT, LASH_MOST_DOTS = 0.25, 0.05, 5    # runes.cpp:1136-1137
-OTHERS_SHARE = 0.3                                          # NEW: every other Corruption target near the Rift
-PENDING = 1.2                                               # CHANGED: Shadow Bolt on the host, next lash 20% more
+OTHERS_SHARE = 0.3                                          # every other Corruption target near the Rift
+PENDING = 1.2                                               # RIFT_PENDING: Shadow Bolt on the host, next lash
 STARVED_LASH_SEC, STARVED_PCT = 1.5, 0.25                   # own kit: a host below 25% health lashes every 1.5 sec
-# ---- slot 1: the Maw ------------------------------------------------------------------------------------------
-DEVOURING_MAW = 1.6                                         # CHANGED (35% today): the host
-GAPING_SHARE = 0.5                                          # NEW: others' share with Gaping Maw
-RENDING_SHARE = 0.3                                         # own kit: a host's lash that crits, 30% on an enemy
-STARVING_MAW, STARVING_PCT = 1.5, 0.35                      # own kit: 50% more on a host below 35% health
-# ---- slot 2: the Rift -----------------------------------------------------------------------------------------
-LINGERING_RIFT_SEC = 8.0                                    # NEW
-OPEN_WOUND_STEP, OPEN_WOUND_MOST = 0.15, 0.45               # CHANGED (10% / 30% today)
-FOURTH_MOUTH = 4                                            # NEW
-ANCHOR_SEC, ANCHOR_MOST = 1.0, 6.0                          # own kit: Corruption 1 sec longer a lash, 6 at most
-# ---- slot 3: the Appetite -------------------------------------------------------------------------------------
-TORMENT_SHARE, TORMENT_SEC = 0.5, 6.0                       # CHANGED: every enemy struck (today: the host only)
-LAST_GASP_POWER, LAST_GASP_TARGETS = 0.27, 5                # CHANGED (30% today)
-APPETITE_SEC, APPETITE_MOST = 1.0, 4.0                      # CHANGED: the Rift 1 sec longer a lash, 4 at most
-GLUTTON_POWER = 0.4                                         # own kit: every Corruption enemy struck, third lash
-COLLAPSE_POWER = 0.27                                       # NEW: a closing Rift, its host and Corruption enemies
+# ---- slot 1: burst ---------------------------------------------------------------------------------------------
+GLUTTON_POWER = 0.30                                        # GLUTTON_POWER: every Corruption enemy struck, third lash
+SEEDED_MORE = 1.8                                           # SEEDED_GROUND_MORE: a Rift a Seed opens or renews lashes
+COLLAPSE_POWER = 0.36                                       # RIFT_COLLAPSE_POWER: its host and Corruption enemies
+# ---- slot 2: sustained ----------------------------------------------------------------------------------------
+GAPING_SHARE = 0.6                                          # GAPING_SHARE: the others' share with Gaping Maw
+DEVOURING_MAW = 1.45                                        # DEVOURING_MAW: the host
+TORMENT_SHARE, TORMENT_SEC = 0.5, 6.0                       # TORMENT_SHARE: every enemy struck
+# ---- slot 3: how the build plays ------------------------------------------------------------------------------
+OPEN_WOUND_STEP, OPEN_WOUND_MOST = 0.08, 0.24               # OPEN_WOUND_STEP, OPEN_WOUND_MOST
+APPETITE_SEC, APPETITE_MOST = 1.0, 4.0                      # the Rift 1 sec longer a lash, 4 at most
+LINGERING_RIFT_SEC = 10.0                                    # LINGERING_RIFT_MS
 
 HAUNT_DOTS = 1.2                                            # Haunt (48181) effect 2: +20%
 SEED_RADIUS_ALL = True                                      # pack clumped
@@ -124,7 +117,7 @@ def play(sim, picks, policy):
     dots, debuffs, seeds = {}, {}, {}
     rifts = []                                  # open Rifts: dicts
     st = {'gen': 0, 'opener': True}
-    most_rifts = FOURTH_MOUTH if has('Fourth Mouth') else MAX_RIFTS
+    most_rifts = MAX_RIFTS
     rift_sec = LINGERING_RIFT_SEC if has('Lingering Rift') else RIFT_SEC
     others_share = GAPING_SHARE if has('Gaping Maw') else OTHERS_SHARE
 
@@ -226,13 +219,12 @@ def play(sim, picks, policy):
              victims)
         if not rune:
             return
-        for v in victims:                                       # NEW: the Seed spreads Corruption
+        for v in victims:                                       # the Seed spreads Corruption
             if not dot_active('Corruption', v):
                 corruption_on(v)
         r = open_rift(e)
-        if has('Seeded Ground') and r is not None and r.get('fresh'):
-            lash(r)
-        elif has('Brood Maw') and r is not None and not r.get('fresh'):
+        if has('Seeded Ground') and r is not None:        # opened or renewed: a lash at once, 80% more
+            r['seeded'] = True
             lash(r)
 
     # ---- the Rifts ------------------------------------------------------------------------------------------------
@@ -249,6 +241,8 @@ def play(sim, picks, policy):
         if r['pending']:
             base *= PENDING
             r['pending'] = False
+        if r.pop('seeded', False):
+            base *= SEEDED_MORE
         if has('Open Wound'):
             base *= 1.0 + min(OPEN_WOUND_MOST, OPEN_WOUND_STEP * r['inrow'])
             r['inrow'] += 1
@@ -259,27 +253,8 @@ def play(sim, picks, policy):
             amount = base * (1.0 + LASH_PER_DOT * own_dots(e)) * (1.0 if e == host else others_share)
             if e == host and has('Devouring Maw'):
                 amount *= DEVOURING_MAW
-            if e == host and has('Starving Maw') and below(STARVING_PCT):
-                amount *= STARVING_MAW
             corrupted = dot_active('Corruption', e)
-            if corrupted and has('Corrupt Anchor'):
-                d = dots[('Corruption', e)]
-                more = min(ANCHOR_SEC, ANCHOR_MOST - d['ext'])
-                if more > 0:
-                    d['ext'] += more
-                    d['until'] += more
             deal('Rift Lash', amount, 'shadow', 'spell', [e], rune_hit=True)
-            if e == host and has('Rending Maw'):
-                # Expected value: the host's lash crits at the spell crit chance; 30% of it on an enemy without the
-                # Hero's Corruption, which it then carries.
-                bare = [o for o in others(host) if not dot_active('Corruption', o)]
-                if bare:
-                    deal('Rending Maw', amount * RENDING_SHARE * sim.p.spell_crit, 'shadow', 'spell', [bare[0]],
-                         rune_hit=True)
-                    st['rend'] = st.get('rend', 0.0) + sim.p.spell_crit
-                    if st['rend'] >= 1.0:          # a crit's worth of chances: the Corruption lands
-                        st['rend'] -= 1.0
-                        corruption_on(bare[0])
             if has('Lingering Torment'):
                 rune_dot('Lingering Torment', e, amount * TORMENT_SHARE, TORMENT_SEC)
             if third and has("Glutton's Echo") and corrupted:
@@ -288,8 +263,6 @@ def play(sim, picks, policy):
             more = min(APPETITE_SEC, APPETITE_MOST - r['ext'])
             r['ext'] += more
             r['until'] += more
-        if third and has('Last Gasp'):
-            deal('Last Gasp', sp * LAST_GASP_POWER, 'shadow', 'spell', enemies[:LAST_GASP_TARGETS], rune_hit=True)
 
     def collapse(r):
         if has('Collapsing Rift'):

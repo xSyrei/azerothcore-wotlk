@@ -32,10 +32,10 @@ spirits' own swings not modelled (they are not the rune's spirits).
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 82, 'Spirit Triad', 'damage', 'striker'
-SLOTS = [
-    ['Lasting Spirits', 'Spirit Tether', 'Earthen Fists', "Dragon's Summons", "Crane's Call"],
-    ['Fierce Spirits', 'Burning Spirit', 'Resounding Echo', 'Raging Storm', 'Earthen Resonance'],
-    ['Greater Triad', 'Triad Harmony', 'Triad Flow', 'Triad Renewal', 'Triad Echo'],
+SLOTS = [                       # three a slot (2026-12-24): burst, sustained, how the build plays
+    ['Greater Triad', 'Triad Echo', 'Triad Harmony'],
+    ['Raging Storm', 'Fierce Spirits', 'Earthen Resonance'],
+    ['Earthen Fists', "Crane's Call", 'Triad Flow'],
 ]
 
 TIGER_PALM, BLACKOUT_KICK, RSK = D.rank_at(90320), D.rank_at(90321), D.rank_at(90322)
@@ -49,35 +49,31 @@ BOK_CUT = 1.0
 SPIRIT_SECONDS = 15.0
 ECHO = 0.11                     # of each AoE strike hit as dealt, a spirit (rune power doubles it)
 TRIAD_AP = 0.30
-# Slot 1: Call.
-LASTING_SECONDS = 20.0
-SUMMONS_SECONDS = 60.0          # Dragon's Summons: once a minute
-CRANES_CALL_SECONDS, CRANES_CALL_HITS = 10.0, 3
-# Slot 2: Echo.
-FIERCE_MORE = 1.3
-BURNING_SHARE = 0.5             # of the Fire spirit's echo again over 6 sec
-RAGING_MORE = 2.0               # the Storm spirit's echoes twice as much
-RESOUNDING_SHARE, RESOUNDING_OTHERS = 0.5, 2     # with all three out, each echo on 2 others for half
-RESONANCE_PCT = 0.04            # the AoE strikes 4% more a spirit out
-# Slot 3: Triad.
-GREATER_MORE = 1.6
-HARMONY_SECONDS, HARMONY_MORE = 8.0, 1.5
-FLOW_CUT = 10.0                 # sec off Fists of Fury
-RENEWAL_SECONDS, RENEWAL_MORE = 10.0, 1.5        # the next Spinning Crane Kick
+# Slot 1: burst (the Triad).
+GREATER_MORE = 1.45             # GREATER_TRIAD
 TRIAD_ECHO_SHARE, TRIAD_ECHO_DELAY = 0.5, 3.0
+HARMONY_SECONDS, HARMONY_MORE = 8.0, 2.2       # TRIAD_HARMONY_MS, TRIAD_HARMONY: the echoes 120% more
+# Slot 2: sustained (the echoes).
+RAGING_MORE = 2.0               # the Storm spirit's echoes twice as much
+FIERCE_MORE = 1.3
+RESONANCE_PCT = 0.04            # the AoE strikes 4% more a spirit out
+# Slot 3: how the build plays (how the spirits are called).
+CRANES_CALL_SECONDS, CRANES_CALL_HITS = 10.0, 1    # CRANES_CALL_MS; any enemy hit (was 3)
+FLOW_CUT = 14.0                 # TRIAD_FLOW_MS: sec off Fists of Fury
 
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    names = {SLOTS[s][picks[s]] for s in range(3)} if rune else set()
+    has = names.__contains__
     p, n = sim.p, sim.target.count
     ap = p.attack_power
     st = sim.state
     st.update(cp=0, sef_until=-1.0, until={'fire': -1.0, 'storm': -1.0, 'earth': -1.0}, harmony=-1.0, triads=0,
-              summons=-SUMMONS_SECONDS, crane_call=-CRANES_CALL_SECONDS, renewal=-1.0)
+              crane_call=-CRANES_CALL_SECONDS)
     sim.resource('energy', 100, 100, 10)
-    seconds = LASTING_SECONDS if pick(0, 'Lasting Spirits') else SPIRIT_SECONDS
-    echo = ECHO * (FIERCE_MORE if pick(1, 'Fierce Spirits') else 1.0)
+    seconds = SPIRIT_SECONDS
+    echo = ECHO * (FIERCE_MORE if has('Fierce Spirits') else 1.0)
 
     def sef_up():
         return st['sef_until'] > sim.t + 1e-9
@@ -89,62 +85,44 @@ def simulate(sim, picks):
         return [s for s in ('fire', 'storm', 'earth') if out(s)]
 
     def triad_strike(source, share):
-        amount = ap * TRIAD_AP * share * (GREATER_MORE if pick(2, 'Greater Triad') else 1.0)
+        amount = ap * TRIAD_AP * share * (GREATER_MORE if has('Greater Triad') else 1.0)
         sim.hit(source, amount, 'nature', 'melee', targets=n, rune=True, landed=1.0)
 
     def triad():
         st['triads'] += 1
         sim.counts['Triad'] += 1
         triad_strike('Triad', 1.0)
-        if pick(2, 'Triad Harmony'):
+        if has('Triad Harmony'):
             st['harmony'] = sim.t + HARMONY_SECONDS
-        if pick(2, 'Triad Flow'):
+        if has('Triad Flow'):
             sim.reduce_cooldown('Fists of Fury', FLOW_CUT)
-        if pick(2, 'Triad Renewal'):
-            renew()
-            st['renewal'] = sim.t + RENEWAL_SECONDS
-        if pick(2, 'Triad Echo'):
+        if has('Triad Echo'):
             sim.at(TRIAD_ECHO_DELAY, lambda s: triad_strike('Triad Echo', TRIAD_ECHO_SHARE))
 
-    def renew():
-        for spirit in spirits():
-            st['until'][spirit] = sim.t + seconds
-
-    def call(*names):
-        """Spirits called: the third arriving (it was not out, the other two are) sets off the Triad. Spirit Tether:
-        a call of a spirit already out renews every spirit out."""
+    def call(*called):
+        """Spirits called: the third arriving (it was not out, the other two are) sets off the Triad."""
         if not rune:
             return
-        arrived = renewed = False
-        for spirit in names:
+        arrived = False
+        for spirit in called:
             if not out(spirit):
                 arrived = True
-            else:
-                renewed = True
             st['until'][spirit] = max(st['until'][spirit], sim.t + seconds)
-        if renewed and pick(0, 'Spirit Tether'):
-            renew()
         if arrived and len(spirits()) == 3:
             triad()
 
     def strike(source, amount, targets=1, aoe=False, more=1.0):
-        if rune and aoe and pick(1, 'Earthen Resonance'):
+        if rune and aoe and has('Earthen Resonance'):
             more += RESONANCE_PCT * len(spirits())
         dealt = sim.hit(source, amount * more, 'physical', 'melee', targets=targets)
         if sef_up():
             sim.damage['Storm, Earth, and Fire'] += dealt * targets * SEF_ECHO
         if rune and aoe:
             share = echo * (HARMONY_MORE if st['harmony'] > sim.t + 1e-9 else 1.0)
-            if pick(1, 'Resounding Echo') and len(spirits()) == 3:
-                # Each echo also on up to 2 other enemies near its own, for half.
-                share *= 1.0 + RESOUNDING_SHARE * min(RESOUNDING_OTHERS, targets - 1) / targets
             for spirit in spirits():
-                more_echo = RAGING_MORE if spirit == 'storm' and pick(1, 'Raging Storm') else 1.0
+                more_echo = RAGING_MORE if spirit == 'storm' and has('Raging Storm') else 1.0
                 # A rune strike of the hit as dealt (the Hero's 1.3 in it), rune power's x2 on top.
-                value = dealt * share * more_echo * targets * 2.0
-                sim.damage['Spirit echoes'] += value
-                if spirit == 'fire' and pick(1, 'Burning Spirit'):
-                    sim.damage['Burning Spirit'] += value * BURNING_SHARE
+                sim.damage['Spirit echoes'] += dealt * share * more_echo * targets * 2.0
         return dealt
 
     sim.start_autos()
@@ -166,36 +144,26 @@ def simulate(sim, picks):
         sim.channel('Fists of Fury', D.duration(FOF), 4, lambda s: strike(
             'Fists of Fury', D.effect(FOF_STRIKE, 0) + ap * D.coefficient(FOF_STRIKE, 'ap'), targets=n, aoe=True),
             cooldown=D.cooldown(FOF))
-        if pick(0, 'Earthen Fists'):
+        if has('Earthen Fists'):
             # The channel run to its end calls the Earth spirit.
             sim.at(D.duration(FOF), lambda s: call('earth'))
 
     def crane(sim):
         points = st['cp']
         st['cp'] = 0
-        renewed = rune and st['renewal'] > sim.t + 1e-9
-        st['renewal'] = -1.0
         call('storm')
-        # Crane's Call: a strike hitting 3 enemies calls an away spirit (once every 10 sec).
-        if pick(0, "Crane's Call") and n >= CRANES_CALL_HITS and sim.t >= st['crane_call'] + CRANES_CALL_SECONDS:
-            missing = [s for s in ('fire', 'earth') if not out(s)]
+        # Crane's Call: a Spinning Crane Kick that hits calls an away spirit, Earth first (once every 10 sec).
+        if has("Crane's Call") and n >= CRANES_CALL_HITS and sim.t >= st['crane_call'] + CRANES_CALL_SECONDS:
+            missing = [s for s in ('earth', 'fire') if not out(s)]
             if missing:
                 st['crane_call'] = sim.t
                 call(missing[0])
         amount = (D.effect(SCK_STRIKE, 0) + ap * D.coefficient(SCK_STRIKE, 'ap')) * points / 5.0
-        more = RENEWAL_MORE if renewed else 1.0
         sim.channel('Spinning Crane Kick', D.duration(SCK), 3,
-                    lambda s: strike('Spinning Crane Kick', amount, targets=n, aoe=True, more=more))
+                    lambda s: strike('Spinning Crane Kick', amount, targets=n, aoe=True))
 
     def whirling(sim):
-        if pick(0, "Dragon's Summons") and sim.t >= st['summons'] + SUMMONS_SECONDS:
-            # All three called at once: the Triad (once a minute).
-            st['summons'] = sim.t
-            for s in ('fire', 'storm', 'earth'):
-                st['until'][s] = max(st['until'][s], sim.t + seconds)
-            triad()
-        else:
-            call('earth')
+        call('earth')
         sim.channel('Whirling Dragon Punch', D.duration(WDP), 3,
                     lambda s: strike('Whirling Dragon Punch', sim.weapon() * D.effect(WDP_STRIKE, 0) / 100.0,
                                      targets=n, aoe=True), cooldown=D.cooldown(WDP))

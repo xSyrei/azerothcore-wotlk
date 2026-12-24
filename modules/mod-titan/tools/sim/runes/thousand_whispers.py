@@ -22,7 +22,7 @@ every enemy within 10 yards of its target but the target), Shadow Word: Pain on 
 Approximations:
 - Expected values; Mind Blast and Death land as cast (no travel).
 - Pack: 5 enemies within 10 yards of each other; the Hero's target is enemy 0.
-- Rune power: the Shatter, Tide, Final Whisper, Lingering Madness, apparitions and Echoing Madness are rune strikes
+- Rune power: the Shatter, Tide, Final Whisper, apparitions and Echoing Madness are rune strikes
   (x2, crit, always land); the Hero's own spells x1.3 (engine). Every Shadow hit of the Hero's takes the Whispers'.
 """
 
@@ -30,10 +30,10 @@ import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 65, 'The Thousand Whispers', 'damage', 'healer'
-SLOTS = [
-    ['Restless Whispers', 'Echoing Pain', 'Deep Flay', 'Searing Whispers', 'Insidious Whispers'],
-    ['Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'],
-    ['Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence', 'Echoing Madness'],
+SLOTS = [                      # three a slot (2026-12-24): burst, sustained, how the build plays
+    ['Shadowy Apparitions', 'Deathly Silence', 'Echoing Madness'],
+    ['Undertow', 'Tide of Pain', 'Insidious Whispers'],
+    ['Restless Whispers', 'Contagion', 'Deep Flay'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -42,23 +42,18 @@ BREAK_POWER, SHATTER_SPLASH, LEAP_WHISPERS, BROKEN_SEC = 1.25, 0.1, 3, 12.0
 TIDE_PER, TIDE_MAIN, TIDE_WHISPERS = 0.06, 2.0, 3
 FINAL_PER = 0.35
 OPENER_WHISPERS = 8
-# ---- slot 1: Whispers -----------------------------------------------------------------------------------------
-RESTLESS_MOST, RESTLESS_SHATTER = 15, 1.2
-DEEP_FLAY_WHISPERS, DEEP_FLAY_MORE = 2, 1.15
-SEARING_TARGET = 0.5
-INSIDIOUS_STEP = 0.04
-# ---- slot 2: Tide ---------------------------------------------------------------------------------------------
-CRASHING = 1.30
-RISING_CUT, RISING_MOST = 0.5, 2.5
-PAIN_TIDE_MORE = 2
-UNDERTOW, UNDERTOW_SEC = 0.10, 8.0
-# Wide Tide: 20 yards (the pack stands within 10: no change here)
-# ---- slot 3: Madness ------------------------------------------------------------------------------------------
-CONTAGION_WHISPERS = 5
-LINGER_SHARE, LINGER_SEC = 0.40, 6.0
+# ---- slot 1: burst (the Break and the Final Whisper) -----------------------------------------------------------
 APPARITIONS, APPARITION_POWER = 3, 0.30
 SILENCE_MORE = 1.5
-ECHO_SHARE, ECHO_DELAY = 0.30, 2.0
+ECHO_SHARE, ECHO_DELAY = 0.40, 2.0
+# ---- slot 2: sustained ----------------------------------------------------------------------------------------
+UNDERTOW, UNDERTOW_SEC = 0.10, 8.0
+PAIN_TIDE_MORE = 2
+INSIDIOUS_STEP = 0.04
+# ---- slot 3: how the build plays (how Whispers build up) -------------------------------------------------------
+RESTLESS_MOST, RESTLESS_SHATTER = 15, 1.1
+CONTAGION_WHISPERS = 7
+DEEP_FLAY_WHISPERS, DEEP_FLAY_MORE = 2, 1.15
 
 SWP, VT, DP = D.rank_at(589), D.rank_at(34914), D.rank_at(2944)
 MIND_BLAST, SWD, MIND_FLAY, MIND_SEAR = D.rank_at(8092), D.rank_at(32379), D.rank_at(15407), D.rank_at(48045)
@@ -118,8 +113,6 @@ def play(sim, picks, policy):
         struck = [(e, amount)] + [(o, amount * SHATTER_SPLASH) for o in enemies if o != e]
         for v, a in struck:
             strike('Psychic Shatter', a, v)
-            if has('Lingering Madness'):
-                dot_apply('Lingering Madness', v, a * LINGER_SHARE / LINGER_SEC, 1.0, LINGER_SEC, rune_dot=True)
         whispers[e] = 0.0
         st['broken'][e] = sim.t + BROKEN_SEC
         if has('Shadowy Apparitions'):
@@ -174,11 +167,6 @@ def play(sim, picks, policy):
     def pain_tick(e):
         def fn(s):
             whisper(e)
-            if has('Echoing Pain'):                  # one other enemy, one without Pain first
-                others = [o for o in enemies if o != e]
-                if others:
-                    bare = [o for o in others if not dot_active('Shadow Word: Pain', o)]
-                    whisper((bare or others)[0])
         return fn
 
     def pain_on(e):
@@ -195,21 +183,16 @@ def play(sim, picks, policy):
     def tide(main=0):
         if not rune:
             return
-        struck = 0
         for e in enemies:
             if has('Undertow'):
                 st['undertow'][e] = sim.t + UNDERTOW_SEC
             n = whispers[e]
             if n > 1e-9:
-                strike('Psychic Tide', sp * TIDE_PER * n * (TIDE_MAIN if e == main else 1.0)
-                       * (CRASHING if has('Crashing Tide') else 1.0), e)
-                struck += 1
+                strike('Psychic Tide', sp * TIDE_PER * n * (TIDE_MAIN if e == main else 1.0), e)
         for e in enemies:
             if has('Tide of Pain'):
                 pain_on(e)
             whisper(e, TIDE_WHISPERS + (PAIN_TIDE_MORE if has('Tide of Pain') else 0))
-        if has('Rising Tide') and struck:
-            sim.reduce_cooldown('Mind Blast', min(RISING_MOST, RISING_CUT * struck))
 
     def final_whisper(e=0):
         n = whispers[e]
@@ -243,9 +226,6 @@ def play(sim, picks, policy):
         if not others:
             return
         amount = D.effect(SEAR_TICK, 0) + coef(SEAR_TICK) * sp
-        if has('Searing Whispers'):
-            sim.hit('Mind Sear', amount * SEARING_TARGET * more_on(0), 'shadow', 'spell')
-            whisper(0)
         for o in others:
             sim.hit('Mind Sear', amount * more_on(o), 'shadow', 'spell')
             if rune:
