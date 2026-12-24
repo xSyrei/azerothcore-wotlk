@@ -1260,8 +1260,8 @@ BUILT = {
         'texts': [
             'Each cannonball also hits every other enemy within 4 yards of its target for 55% of its damage.',
             'Pistol Shot spreads in a cone: every other enemy in front of you, as far as 10 yards past its target, '
-            'takes 50% of its damage.',
-            'The last cannonball of a Broadside explodes for 2.2 cannonballs\' damage on every enemy within 8 yards of '
+            'takes 30% of its damage.',
+            'The last cannonball of a Broadside explodes for 2 cannonballs\' damage on every enemy within 8 yards of '
             'where it lands.',
             'Pistol Shot deals 25% more damage.',
             'Each cannonball that hits the same enemy as the one before it deals 10% more for each in a row, up to '

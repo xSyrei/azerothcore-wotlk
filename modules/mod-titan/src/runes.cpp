@@ -4334,17 +4334,17 @@ namespace
     // of attack power as Fire on a random enemy within 10 yards of the Hero (its target among them, wherever it
     // stands; alone, all of them on it).
     constexpr int32 AUTO_PISTOL_PCT = 15;
-    constexpr float PISTOL_AP = 1.75f, PISTOL_RANGE = 20.0f;
+    constexpr float PISTOL_AP = 5.0f, PISTOL_RANGE = 20.0f;
     constexpr uint8 ROUNDS_MOST = 15;
     constexpr uint32 ROUNDS_IDLE_MS = 30000, CANNONBALL_SPACING_MS = 200;
-    constexpr float CANNONBALL_AP = 0.6f, CANNONBALL_REACH = 10.0f;
+    constexpr float CANNONBALL_AP = 1.2f, CANNONBALL_REACH = 10.0f;
     // Grapeshot: each cannonball also hits every other enemy within 4 yards of its target for 55% of it.
     // Scattershot: Pistol Shot in a cone as far as 10 yards past its target, every other enemy in it 40%. Powder Keg:
     // a volley's last cannonball bursts for 3 cannonballs on every enemy within 8 yards of where it lands (the
     // draft's 35% and half, balanced in tools/sim/runes/duelist.py).
     constexpr float GRAPESHOT_SHARE = 0.55f, GRAPESHOT_RADIUS = 4.0f;
-    constexpr float SCATTER_SHARE = 0.5f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
-    constexpr float POWDER_KEG_BALLS = 2.2f, POWDER_KEG_RADIUS = 8.0f;
+    constexpr float SCATTER_SHARE = 0.3f, SCATTER_REACH = 10.0f, SCATTER_ARC = float(M_PI) / 4.0f;
+    constexpr float POWDER_KEG_BALLS = 2.0f, POWDER_KEG_RADIUS = 8.0f;
     constexpr std::size_t SCATTER_TARGETS = UNCAPPED, GRAPESHOT_TARGETS = UNCAPPED, POWDER_KEG_TARGETS = UNCAPPED;
     // Heavy Caliber: Pistol Shot 25% more. Between the Eyes: a cannonball on the enemy the one before it struck 10%
     // more for each in a row, 100% at most. Coup de Grace: Pistol Shot and the cannonballs on an enemy below 35%
@@ -17063,7 +17063,7 @@ namespace
             TrueshotAimShot(player, SPELL_ARCANE_SHOT, false);
     }
 
-    // Pistol Shot on its target, cast or fired on its own (automatic: the same shot, not as Arcane Shot): 110% of
+    // Pistol Shot on its target, cast or fired on its own (automatic: the same shot, not as Arcane Shot): 500% of
     // attack power (Heavy Caliber 25% more, Coup de Grace 50% more) and a combo point; Scattershot's cone.
     void FirePistol(Player* player, Unit* target, bool automatic)
     {

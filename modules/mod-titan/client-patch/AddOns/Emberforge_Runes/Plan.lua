@@ -23,7 +23,7 @@ EMBERFORGE_RUNE_PLAN = {
         own = { "Bloodied Crescendo", "Crescendo Wave", "Heroic Strike", "Second Wind", "Sweeping Rhythm", "Victory Rush" } },
     ["dawnbound crusader"] = { role = "heal", scale = 0.66, amplify = 2.0, kit = 1.5, amplified = { "Beacon of Light", "Holy Shock" },
         own = { "Chain Heal", "Crusader Strike", "Crusader's Flame", "Dawn Echo", "Radiant Ward" } },
-    ["duelist"] = { role = "damage", scale = 0.92, amplify = 2.26, kit = 1.38, amplified = { "Arcane Shot", "Eviscerate", "Fire Blast", "Sinister Strike" },
+    ["duelist"] = { role = "damage", scale = 0.92, amplify = 2.26, kit = 1.38, amplified = {  },
         own = { "Broadside", "Grapeshot", "Pistol Shot", "Powder Keg" } },
     ["echoing thunder"] = { role = "tank", scale = 0.398, amplify = 1.0, kit = 1.0, amplified = {  },
         own = { "Grounding Echo", "Heavy Peal", "Thunder Strike", "Thunder Ward" } },

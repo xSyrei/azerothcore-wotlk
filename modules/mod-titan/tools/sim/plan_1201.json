@@ -155,14 +155,9 @@
   "rune_scale": 0.92,
   "amplify": 2.26,
   "kit_bonus": 1.38,
-  "amplified": [
-   "Arcane Shot",
-   "Eviscerate",
-   "Fire Blast",
-   "Sinister Strike"
-  ],
+  "amplified": [],
   "replacements": [],
-  "whole_kit": true
+  "whole_kit": false
  },
  "Echoing Thunder": {
   "role": "tank",

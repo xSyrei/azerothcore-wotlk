@@ -10,10 +10,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   healing and how it plays for healers; many enemies, one big enemy and how it plays for tanks. Every rune's builds
   are rewritten.
 - **Your rune options are reset once** (Rune I and Rune II): your runes stay bound; choose your options again.
-- **The Duelist is reworked.** Pistol Shot (Arcane Shot's place) is always usable: 40 Energy, 175% of attack power
+- **The Duelist is reworked.** Pistol Shot (Arcane Shot's place) is always usable: 40 Energy, 500% of attack power
   and a combo point. Every combo point you gain has a 15% chance to fire a Pistol Shot on its own. Every finisher,
   any rune's, loads a Round in the Chamber per combo point, up to 15; Broadside (Rapid Fire's place, 10 sec) fires
-  them as cannonballs of 60% of attack power at nearby enemies, and is no longer a finisher. Sabre Slash and Opening
+  them as cannonballs of 120% of attack power at nearby enemies, and is no longer a finisher. Sabre Slash and Opening
   Shot are gone.
 - **The Sanctified Paragon is now a tank and healer rune.** Its aura always deals damage. Bulwark of the Paragon:
   each enemy in it makes you take 2% less Physical damage, up to 10%. Merciful Ground heals your party in it.
@@ -26,6 +26,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   **Red Communion** gains Blood Chain, **Sworn Aegis** Shared Aegis. **Veilblade:** Crimson Tempest's bleed on its
   own target is smaller; Secret Technique's copies carry the area damage.
 - **Every rune is rebalanced** against the others.
+- **Two runes, one ability:** when a bound rune tunes an ability (the Spectral Blade's Eviscerate), the other rune's
+  general bonus no longer lifts it past that. The Duelist kept Eviscerate at 2.26 times; it no longer boosts
+  Eviscerate, Fire Blast or Arcane Shot, and its own Pistol Shot and Broadside carry it instead.
 - **Healing Training Dummies** take heals: they read Immune before.
 - **Progenitor's Guise:** the mantle's glow animates again (it stood still after the last fix).
 

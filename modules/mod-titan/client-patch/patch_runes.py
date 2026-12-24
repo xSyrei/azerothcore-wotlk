@@ -1564,15 +1564,15 @@ PISTOL_ICON = 'Ability_Rogue_PistolShot'
 # The Duelist's rework (2026-12-24): Pistol Shot is always ready (40 Energy, no cooldown); Broadside is no longer a
 # finishing move: free, 10 sec, it needs a Round in the Chamber (97050, which every finisher loads) and fires them.
 PISTOL_SHOT = action(91382, 'Pistol Shot', PISTOL_ICON,
-                   'Fire a conjured pistol at an enemy within 20 yards: 175% of your attack power as Physical damage '
+                   'Fire a conjured pistol at an enemy within 20 yards: 500% of your attack power as Physical damage '
                    'and 1 combo point.', 0, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
 PISTOL_SHOT['set'] = {**PISTOL_SHOT['set'], 'PowerType': POWER_ENERGY, 'ManaCost': 40,
                     'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 PISTOL_SHOT['tooltip'] = PISTOL_SHOT['description']
 PISTOL_SHOT['unset'] = {'Attributes': 0x10000}      # Evasion's "not while shapeshifted": usable in stealth or a form
 BROADSIDE = action(91371, 'Broadside', 'INV_Weapon_Rifle_01',
-                   'Fire every Round in the Chamber: a cannonball every 0.2 sec, each dealing 60% of your attack power '
-                   '(${$AP*60/100}) as Fire damage to a random enemy within 10 yards of you, or to your target. Your '
+                   'Fire every Round in the Chamber: a cannonball every 0.2 sec, each dealing 120% of your attack power '
+                   '(${$AP*120/100}) as Fire damage to a random enemy within 10 yards of you, or to your target. Your '
                    'finishing moves load a Round for each combo point they spend, up to 15.',
                    10000, target=TARGET_UNIT_TARGET_ENEMY, range_index=RANGE_20)
 BROADSIDE['set'] = {**BROADSIDE['set'], 'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,

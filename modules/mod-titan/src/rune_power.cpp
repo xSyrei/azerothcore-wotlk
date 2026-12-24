@@ -145,7 +145,9 @@ namespace
         // Nightmantle) may be another bound rune's amplified ability (Eviscerate for the Spectral Blade): it takes
         // the larger of the two, as anything else does. Before, the first rune in the plan's order to own it won,
         // and the Spectral Blade's Eviscerate fell to the Nightmantle's 34% beside it.
-        float kit = 0.0f, own = 0.0f;
+        // A bound rune that amplifies the ability sets its power: another bound rune's kit bonus does not raise it
+        // past that (the Duelist's 1.38 had kept the Spectral Blade's Eviscerate, cut to 0.94, at 1.38).
+        float kit = 0.0f, own = 0.0f, amplified = 0.0f;
         for (uint8 i = 0; i < std::size(RunePlan::RUNES); ++i)
         {
             RunePlan::Rune const& rune = RunePlan::RUNES[i];
@@ -160,9 +162,15 @@ namespace
             }
             bool role = rune.RuneRole == RunePlan::ROLE_DAMAGE ? output == Output::Damage
                 : rune.RuneRole == RunePlan::ROLE_HEAL && output != Output::Damage;
-            if (role)
-                kit = std::max(kit, spellId && PlanHas(PLAN_AMPLIFIED, spellId, i) ? rune.Amplify : rune.KitBonus);
+            if (!role)
+                continue;
+            if (spellId && PlanHas(PLAN_AMPLIFIED, spellId, i))
+                amplified = std::max(amplified, rune.Amplify);
+            else
+                kit = std::max(kit, rune.KitBonus);
         }
+        if (amplified > 0.0f)
+            kit = amplified;
         if (own > 0.0f)
             return std::max(own, kit);
         return kit > 0.0f ? kit : 1.0f;
