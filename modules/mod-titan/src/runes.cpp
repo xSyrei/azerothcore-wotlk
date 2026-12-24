@@ -4030,7 +4030,9 @@ namespace
     // How it plays: Ember Heart (13 Kindling), Lingering Heat (a Pyroblast keeps half), Reborn (a Pyroblast crit
     // takes 6 sec off Rise's cooldown).
 
-    // Astral Horizon's modifiers (its fourth rework): slot (0 Charging, 1 Barrage, 2 Arcane Power) x 5 + choice.
+    // Astral Horizon's modifiers (its fourth rework): slot (0 Charging, 1 Barrage, 2 Arcane Power) x 5 + choice;
+    // laid out in three a slot by its Catalog entry. Retired (2026-12-24): Deep Charge, Overcharged Blast, Missile
+    // Charge, Steady Charge, Afterglow, Free Power.
     enum HorizonModifier : uint8
     {
         MOD_DEEP_CHARGE, MOD_QUICK_START, MOD_OVERCHARGED_BLAST, MOD_MISSILE_CHARGE, MOD_STEADY_CHARGE,
@@ -4045,24 +4047,22 @@ namespace
     // Starburst too, a Star left on the target that bursts 2 sec later for 25% of the hit on every enemy within 10
     // yards of it. Arcane Power (taught while bound to a Hero without it): Barrage fully charged while it lasts,
     // spending nothing. Barrage gives 2% of maximum mana back a charge spent.
-    // Options: Deep Charge (7 at most), Quick Start (a Blast at none: 2), Overcharged Blast (Arcane Blast 20% more at
-    // full charge), Missile Charge (Missiles 2), Steady Charge (never fading in combat); Wide Barrage (the cleave 75%,
-    // 10 yards), Focused Barrage (no cleave, 40% a charge), Bigger Starburst (40%), Ricochet (a Star Bolt a charge at
-    // another enemy within 15 yards of the target, 25% of the hit each), Star Field (the cleave leaves ground 8 yards
-    // across for 6 sec, 6% of the hit a second); Endless Power (in Arcane Power each Arcane Blast resets Barrage's
-    // cooldown), Afterglow (Arcane Power over: full charges), Empowered Cleave (in Arcane Power the cleave 100%),
-    // Recharged Power (a full Barrage: Arcane Power's cooldown 5 sec shorter), Free Power (in Arcane Power Barrage
-    // costs no mana). Its sim: tools/sim/runes/astral_horizon.py.
-    constexpr uint8 CHARGES_MOST = 5, DEEP_CHARGES_MOST = 7, CHARGES_FULL = 5, QUICK_START_CHARGES = 2;
-    constexpr uint8 MISSILE_CHARGES = 1, MISSILE_CHARGE_CHARGES = 2;
+    // Options, three a slot (2026-12-24). Burst: Empowered Cleave (in Arcane Power the cleave 110%), Endless Power
+    // (in Arcane Power each Arcane Blast resets Barrage's cooldown), Bigger Starburst (40%). Sustained: Star Field
+    // (the cleave leaves ground 8 yards across for 6 sec, 5% of the hit a second), Ricochet (a Star Bolt a charge at
+    // another enemy within 15 yards of the target, 30% of the hit each), Wide Barrage (the cleave 80%, 10 yards;
+    // with Empowered Cleave: 110% in Arcane Power, 80% outside it, 10 yards). How it plays: Quick Start (a Blast at
+    // none: 2), Focused Barrage (35% a charge, the cleave 80% of what it was: the boss pick), Recharged Power (a
+    // full Barrage: Arcane Power's cooldown 6 sec shorter). Its sim: tools/sim/runes/astral_horizon.py.
+    constexpr uint8 CHARGES_MOST = 5, CHARGES_FULL = 5, QUICK_START_CHARGES = 2, MISSILE_CHARGES = 1;
     constexpr uint32 CHARGE_FADE_MS = 20000, STARBURST_MS = 2000, STAR_FIELD_MS = 6000, STAR_FIELD_TICK_MS = 1000;
-    constexpr int32 RECHARGED_POWER_MS = 5000;
-    constexpr float CHARGE_MORE = 0.25f, FOCUSED_CHARGE_MORE = 0.4f, OVERCHARGED_MORE = 1.2f;
-    constexpr float ASTRAL_CLEAVE_SHARE = 0.5f, WIDE_CLEAVE_SHARE = 0.75f, EMPOWERED_CLEAVE_SHARE = 1.0f;
+    constexpr int32 RECHARGED_POWER_MS = 6000;
+    constexpr float CHARGE_MORE = 0.25f, FOCUSED_CHARGE_MORE = 0.35f, FOCUSED_CLEAVE = 0.8f;
+    constexpr float ASTRAL_CLEAVE_SHARE = 0.5f, WIDE_CLEAVE_SHARE = 0.8f, EMPOWERED_CLEAVE_SHARE = 1.1f;
     constexpr float ASTRAL_CLEAVE_RADIUS = 8.0f, WIDE_CLEAVE_RADIUS = 10.0f;
     constexpr float STARBURST_SHARE = 0.25f, BIGGER_STARBURST_SHARE = 0.4f, STARBURST_RADIUS = 10.0f;
-    constexpr float ASTRAL_RICOCHET_SHARE = 0.25f, ASTRAL_RICOCHET_RADIUS = 15.0f;
-    constexpr float STAR_FIELD_SHARE = 0.06f, STAR_FIELD_RADIUS = 8.0f;
+    constexpr float ASTRAL_RICOCHET_SHARE = 0.3f, ASTRAL_RICOCHET_RADIUS = 15.0f;
+    constexpr float STAR_FIELD_SHARE = 0.05f, STAR_FIELD_RADIUS = 8.0f;
     constexpr float CHARGE_MANA_PCT = 2.0f, STAR_HEIGHT = 1.5f;
 
     // Guiding Light's modifiers (its Extended Options): slot (0 Radiance, 1 Guidance, 2 Farewell) x 5 + choice;
@@ -4541,9 +4541,11 @@ namespace
                 { MOD_TWIN_PHOENIX, MOD_PHOENIX_FURY, MOD_LONG_RISE,  MOD_SEARING_TALON, MOD_BLAZING_TALON,
                   MOD_PYROMANIAC,  MOD_EMBER_HEART, MOD_LINGERING_HEAT, MOD_REBORN }),
             // Ranged DPS: Arcane Blast (or Missiles) charges Arcane Barrage.
-            { RUNE_ASTRAL_HORIZON, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_ARCANE_BARRAGE }, { SPELL_ARCANE_BLAST, SPELL_ARCANE_MISSILES } }, SPELL_RUNE_ASTRAL_HORIZON,
-              SPELL_HORIZON_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_ASTRAL_HORIZON, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                  { { SPELL_ARCANE_BARRAGE }, { SPELL_ARCANE_BLAST, SPELL_ARCANE_MISSILES } },
+                  SPELL_RUNE_ASTRAL_HORIZON, SPELL_HORIZON_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_EMPOWERED_CLEAVE, MOD_ENDLESS_POWER, MOD_BIGGER_STARBURST,  MOD_STAR_FIELD, MOD_RICOCHET,
+                  MOD_WIDE_BARRAGE,  MOD_QUICK_START, MOD_FOCUSED_BARRAGE, MOD_RECHARGED_POWER }),
             // Healers: Prayer of Mending places the star, Flash Heal or Greater Heal moves it.
             { RUNE_GUIDING_LIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_PRAYER_OF_MENDING }, { SPELL_FLASH_HEAL, SPELL_GREATER_HEAL } }, SPELL_RUNE_GUIDING_LIGHT,
@@ -5088,10 +5090,8 @@ namespace
             switch (modifier)
             {
                 case MOD_QUICK_START:
-                case MOD_OVERCHARGED_BLAST:
                 case MOD_ENDLESS_POWER:
                     return { { SPELL_ARCANE_BLAST } };
-                case MOD_MISSILE_CHARGE: return { { SPELL_ARCANE_MISSILES } };
                 default: return {};
             }
         // The Tank Collection's (tank_runes.cpp's enums, by number: slot x 5 + choice).
@@ -16690,11 +16690,6 @@ namespace
         return Marked(unit, SPELL_HORIZON_MODIFIER_FIRST, modifier);
     }
 
-    uint8 ChargesMost(Player* player)
-    {
-        return HasHorizonMarker(player, MOD_DEEP_CHARGE) ? DEEP_CHARGES_MOST : CHARGES_MOST;
-    }
-
     // Arcane Power up (the Hero's own or the rune's): Barrage fully charged.
     bool HorizonPower(Player* player)
     {
@@ -16704,7 +16699,7 @@ namespace
     // The charges an Arcane Barrage cast now spends: all the Hero has, or (in Arcane Power) the most.
     uint8 ChargesToSpend(Player* player)
     {
-        return HorizonPower(player) ? ChargesMost(player) : StateOf(player).AstralCharges;
+        return HorizonPower(player) ? CHARGES_MOST : StateOf(player).AstralCharges;
     }
 
     // Astral Charge shown: its stacks on the Hero's bar (none: gone) and a Star circling them for each (all of them
@@ -16713,9 +16708,9 @@ namespace
     {
         State& state = StateOf(player);
         SetHeroStacks(player, player, SPELL_ASTRAL_CHARGE, state.AstralCharges);
-        uint8 stars = HorizonPower(player) ? ChargesMost(player) : state.AstralCharges;
+        uint8 stars = HorizonPower(player) ? CHARGES_MOST : state.AstralCharges;
         state.ChargesShown = stars;
-        for (uint8 i = 0; i < DEEP_CHARGES_MOST; ++i)
+        for (uint8 i = 0; i < CHARGES_MOST; ++i)
         {
             uint32 star = SPELL_ASTRAL_STAR_FIRST + i;
             bool has = player->HasAura(star);
@@ -16729,7 +16724,7 @@ namespace
     void GainCharges(Player* player, uint8 count)
     {
         State& state = StateOf(player);
-        state.AstralCharges = uint8(std::min<uint32>(ChargesMost(player), state.AstralCharges + count));
+        state.AstralCharges = uint8(std::min<uint32>(CHARGES_MOST, state.AstralCharges + count));
         state.ChargedAt = Now();
         ShowAstralCharges(player);
     }
@@ -16745,7 +16740,7 @@ namespace
         state.StarFieldUntil = 0;
         player->RemoveDynObject(SPELL_STAR_FIELD);
         player->RemoveAurasDueToSpell(SPELL_ASTRAL_CHARGE);
-        for (uint8 i = 0; i < DEEP_CHARGES_MOST; ++i)
+        for (uint8 i = 0; i < CHARGES_MOST; ++i)
             player->RemoveAurasDueToSpell(SPELL_ASTRAL_STAR_FIRST + i);
         state.ChargesShown = 0;
     }
@@ -16763,37 +16758,27 @@ namespace
                 player->RemoveSpellCooldown(barrage, true);
     }
 
-    // Overcharged Blast: Arcane Blast 20% more at full charge (or in Arcane Power).
-    float HorizonBlastMore(Player* player)
-    {
-        return HasHorizonMarker(player, MOD_OVERCHARGED_BLAST) && ChargesToSpend(player) >= ChargesMost(player)
-            ? OVERCHARGED_MORE : 1.0f;
-    }
-
-    // A finished Arcane Missiles channel: a charge (Missile Charge: 2).
+    // A finished Arcane Missiles channel: a charge.
     void HorizonMissiles(Player* player)
     {
-        GainCharges(player, HasHorizonMarker(player, MOD_MISSILE_CHARGE) ? MISSILE_CHARGE_CHARGES : MISSILE_CHARGES);
+        GainCharges(player, MISSILE_CHARGES);
     }
 
-    // Arcane Barrage's damage for the charges it spends: 25% more a charge (Focused Barrage 40%).
+    // Arcane Barrage's damage for the charges it spends: 25% more a charge (Focused Barrage 35%).
     float BarrageMore(Player* player, uint8 spent)
     {
         float each = HasHorizonMarker(player, MOD_FOCUSED_BARRAGE) ? FOCUSED_CHARGE_MORE : CHARGE_MORE;
         return 1.0f + float(spent) * each;
     }
 
-    // An Arcane Barrage cast: its charges gone (none in Arcane Power); Free Power, its mana back in Arcane Power;
-    // 2% of maximum mana back a charge it spends.
-    void HorizonBarrageCast(Player* player, uint8 spent, int32 cost)
+    // An Arcane Barrage cast: its charges gone (none in Arcane Power); 2% of maximum mana back a charge it spends.
+    void HorizonBarrageCast(Player* player, uint8 spent)
     {
         State& state = StateOf(player);
         bool power = HorizonPower(player);
         if (!power)
             state.AstralCharges = 0;
         ShowAstralCharges(player);
-        if (power && cost > 0 && HasHorizonMarker(player, MOD_FREE_POWER))
-            player->ModifyPower(POWER_MANA, cost);
         if (spent)
             MindMana(player, SPELL_RUNE_ASTRAL_HORIZON, CHARGE_MANA_PCT * float(spent));
         if (spent >= CHARGES_FULL && !power && HasHorizonMarker(player, MOD_RECHARGED_POWER))
@@ -16802,36 +16787,35 @@ namespace
                     player->ModifySpellCooldown(spell, -RECHARGED_POWER_MS);
     }
 
-    // Its hit on the target, the charges it spent: the cleave (50% within 8 yards; Wide Barrage 75% within 10,
-    // Empowered Cleave 100% in Arcane Power, Focused Barrage none) and Star Field's ground; Ricochet's bolts; at 5
-    // charges or more a Starburst (a Star on the target, following it, bursting 2 sec later).
+    // Its hit on the target, the charges it spent: the cleave (50% within 8 yards; Wide Barrage 80% within 10,
+    // Empowered Cleave 110% in Arcane Power; Focused Barrage, 80% of that) and Star Field's ground; Ricochet's bolts;
+    // at 5 charges or more a Starburst (a Star on the target, following it, bursting 2 sec later).
     void HorizonBarrageHit(Player* player, Unit* target, float hit, uint8 spent)
     {
         if (!spent || hit <= 0.0f)
             return;
-        if (!HasHorizonMarker(player, MOD_FOCUSED_BARRAGE))
+        bool wide = HasHorizonMarker(player, MOD_WIDE_BARRAGE);
+        float share = wide ? WIDE_CLEAVE_SHARE : ASTRAL_CLEAVE_SHARE;
+        if (HorizonPower(player) && HasHorizonMarker(player, MOD_EMPOWERED_CLEAVE))
+            share = EMPOWERED_CLEAVE_SHARE;
+        if (HasHorizonMarker(player, MOD_FOCUSED_BARRAGE))
+            share *= FOCUSED_CLEAVE;
+        for (Unit* enemy : EnemiesAround(player, target, wide ? WIDE_CLEAVE_RADIUS : ASTRAL_CLEAVE_RADIUS))
+            if (enemy != target)
+                Strike(player, enemy, SPELL_ASTRAL_CLEAVE, hit * share);
+        if (HasHorizonMarker(player, MOD_STAR_FIELD))
         {
-            bool wide = HasHorizonMarker(player, MOD_WIDE_BARRAGE);
-            float share = wide ? WIDE_CLEAVE_SHARE : ASTRAL_CLEAVE_SHARE;
-            if (HorizonPower(player) && HasHorizonMarker(player, MOD_EMPOWERED_CLEAVE))
-                share = EMPOWERED_CLEAVE_SHARE;
-            for (Unit* enemy : EnemiesAround(player, target, wide ? WIDE_CLEAVE_RADIUS : ASTRAL_CLEAVE_RADIUS))
-                if (enemy != target)
-                    Strike(player, enemy, SPELL_ASTRAL_CLEAVE, hit * share);
-            if (HasHorizonMarker(player, MOD_STAR_FIELD))
-            {
-                State& state = StateOf(player);
-                Position at = target->GetPosition();
-                float z = at.GetPositionZ();
-                player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
-                at.m_positionZ = z;
-                state.StarFieldAt = at;
-                state.StarFieldMap = player->GetMapId();
-                state.StarFieldUntil = Now() + STAR_FIELD_MS;
-                state.StarFieldTimer = 0;
-                state.StarFieldTick = hit * STAR_FIELD_SHARE;
-                PlaceDecals(player, SPELL_STAR_FIELD, { at });
-            }
+            State& state = StateOf(player);
+            Position at = target->GetPosition();
+            float z = at.GetPositionZ();
+            player->UpdateGroundPositionZ(at.GetPositionX(), at.GetPositionY(), z);
+            at.m_positionZ = z;
+            state.StarFieldAt = at;
+            state.StarFieldMap = player->GetMapId();
+            state.StarFieldUntil = Now() + STAR_FIELD_MS;
+            state.StarFieldTimer = 0;
+            state.StarFieldTick = hit * STAR_FIELD_SHARE;
+            PlaceDecals(player, SPELL_STAR_FIELD, { at });
         }
         if (HasHorizonMarker(player, MOD_RICOCHET))
         {
@@ -16898,8 +16882,8 @@ namespace
             Strike(player, enemy, SPELL_STAR_FIELD_TICK, state.StarFieldTick);
     }
 
-    // Astral Horizon's time: the charges fade 20 sec after the last (Steady Charge: never in combat); Arcane Power
-    // coming or going shows the Stars again (Afterglow: going, full charges); Starbursts burst; Star Field burns.
+    // Astral Horizon's time: the charges fade 20 sec after the last; Arcane Power coming or going shows the Stars
+    // again; Starbursts burst; Star Field burns.
     void HorizonTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -16910,8 +16894,7 @@ namespace
             return;
         }
         uint32 now = Now();
-        if (state.AstralCharges && now - state.ChargedAt >= CHARGE_FADE_MS
-            && !(player->IsInCombat() && HasHorizonMarker(player, MOD_STEADY_CHARGE)))
+        if (state.AstralCharges && now - state.ChargedAt >= CHARGE_FADE_MS)
         {
             state.AstralCharges = 0;
             ShowAstralCharges(player);
@@ -16920,10 +16903,7 @@ namespace
         if (power != state.PowerUp)
         {
             state.PowerUp = power;
-            if (!power && HasHorizonMarker(player, MOD_POWER_AFTERGLOW))
-                GainCharges(player, ChargesMost(player));
-            else
-                ShowAstralCharges(player);
+            ShowAstralCharges(player);
         }
         for (std::size_t i = 0; i < state.Starbursts.size();)
         {
@@ -26337,7 +26317,7 @@ namespace LegendaryRunes
             }
             case RUNE_ASTRAL_HORIZON:
                 // Astral Charge (in Arcane Power, all of it).
-                out.push_back({ 1, float(ChargesToSpend(player)), float(ChargesMost(player)) });
+                out.push_back({ 1, float(ChargesToSpend(player)), float(CHARGES_MOST) });
                 break;
             case RUNE_GUIDING_LIGHT:
                 out.push_back({ 1, float(state.StarFocus), float(StarSteps(player)) });
@@ -27994,7 +27974,7 @@ class spell_titan_rune_arcane_blast : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !GetHitUnit() || GetHitDamage() <= 0)
             return;
-        float more = player->HasAura(SPELL_RUNE_ASTRAL_HORIZON) ? HorizonBlastMore(player) : 1.0f;
+        float more = 1.0f;
         if (player->HasAura(SPELL_RUNE_ARCANE_MIND))
             more *= MindBlastMore(player, _stacks);
         if (more != 1.0f)
@@ -28262,7 +28242,7 @@ class spell_titan_rune_arcane_barrage : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (player && player->HasAura(SPELL_RUNE_ASTRAL_HORIZON))
-            HorizonBarrageCast(player, _spent, GetSpell()->GetPowerCost());
+            HorizonBarrageCast(player, _spent);
     }
 
     void Register() override

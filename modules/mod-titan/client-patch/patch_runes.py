@@ -2020,6 +2020,8 @@ EXTENDED_MODIFIERS = [
     (91620, PHOENIX_ICON, [('Searing Blast', 'Ember Heart', 'Firestarter', 'Lingering Heat', 'Fuel the Fire'),
                            ('Twin Phoenix', 'Searing Talon', 'Pyromaniac', 'Blazing Talon', 'Heat Wave'),
                            ('Long Rise', 'Phoenix Fury', 'Reborn', 'Ashes to Ashes', 'Cinder Storm')]),
+    # Astral Horizon, three a slot (2026-12-24): Deep Charge, Overcharged Blast, Missile Charge, Steady Charge,
+    # Afterglow and Free Power retired (their hidden markers kept, never reused).
     (91645, HORIZON_ICON, [('Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'),
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
@@ -2203,7 +2205,7 @@ SPELLS.append(PLACE_STAR)
 SPELLS += [
     # Astral Horizon (its fourth rework; 91660 and 91662-91666 retired).
     buff(91661, 'Astral Charge', HORIZON_ICON, 'Your next Arcane Barrage deals 25% more damage for each charge.',
-         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=7),
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     # Its Arcane Power, taught to a Hero without the Mage's own (Arcane Power itself, as it is).
     {'id': 94947, 'copy': 12042, 'name': 'Arcane Power', 'icon': 'Spell_Nature_Lightning',
      'description': 'When activated, your spells deal 20% more damage while costing 20% more mana to cast. This '

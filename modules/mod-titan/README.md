@@ -1066,11 +1066,13 @@ utility or a tradeoff) take one pick each, from three.
     with one or more 50% of its hit to every other enemy within 8 yards (Astral Cleave 91263); at 5 a Starburst
     (`HorizonBarrageHit`, `Burst`: a Star 91261 following the target, 2 sec later 25% of the hit within 10 yards,
     91265, look 91269). In Arcane Power (taught as 94947 to a Hero without it, `TeachHorizon`) Barrage counts as
-    fully charged and spends nothing (`HorizonPower`). Options: Deep Charge (7), Quick Start, Overcharged Blast,
-    Missile Charge, Steady Charge; Wide Barrage, Focused Barrage, Bigger Starburst (40%), Ricochet (Star Bolt 91262),
-    Star Field (91266-91267, 6% of the hit a second); Endless Power, Afterglow, Empowered Cleave, Recharged Power,
-    Free Power. Place Star (91268) is retired: `TeachHorizon` takes it back and puts Arcane Barrage on its buttons;
-    91660, 91662-91665 and 91264 are retired. Picks reset by `titan_runes_zz_extended_reset18.sql`.
+    fully charged and spends nothing (`HorizonPower`). Options, three a slot (2026-12-24, its Catalog entry `Laid`):
+    burst Empowered Cleave (110% in Arcane Power), Endless Power, Bigger Starburst (40%); sustained Star Field
+    (91266-91267, 5% of the hit a second), Ricochet (Star Bolt 91262, 30%), Wide Barrage (80%, 10 yards); how it
+    plays Quick Start, Focused Barrage (35% a charge, the cleave 20% less: the boss pick), Recharged Power (6 sec).
+    Deep Charge, Overcharged Blast, Missile Charge, Steady Charge, Afterglow and Free Power are cut. Place Star
+    (91268) is retired: `TeachHorizon` takes it back and puts Arcane Barrage on its buttons; 91660, 91662-91665 and
+    91264 are retired. Picks reset by `titan_runes_zz_extended_reset18.sql`.
   - **Guiding Light** (38; Healer; Prayer of Mending, Flash Heal or Greater Heal; reworked as a tank healer's):
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,

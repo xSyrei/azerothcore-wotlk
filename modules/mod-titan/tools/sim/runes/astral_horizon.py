@@ -16,7 +16,7 @@ The rune:
   within 8 yards (rune strikes, a share of the hit); at 5 a Starburst: 2 sec later 25% of the hit on every enemy
   within 10 yards of the target.
 - In Arcane Power Barrage is fully charged and spends nothing.
-Options: SLOTS below. Mana is not modelled (Free Power and Barrage's 2% a charge back score as nothing).
+Options: SLOTS below. Mana is not modelled (Barrage's 2% a charge back scores as nothing).
 
 Approximations: one boss, or 5 enemies within about 5 yards of the target (all of them in the cleave, the Starburst
 and Star Field's ground).
@@ -26,21 +26,22 @@ import data as D
 from runes._batch_d_caster import best_of, core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 37, 'Astral Horizon', 'damage', 'healer'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'],
-    ['Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'],
-    ['Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power'],
+    ['Empowered Cleave', 'Endless Power', 'Bigger Starburst'],
+    ['Star Field', 'Ricochet', 'Wide Barrage'],
+    ['Quick Start', 'Focused Barrage', 'Recharged Power'],
 ]
 
 # ---- the core (v4) --------------------------------------------------------------------------------------------
-CHARGES_MOST, DEEP_CHARGES_MOST, CHARGES_FULL = 5, 7, 5
-QUICK_START_CHARGES, MISSILE_CHARGES, MISSILE_CHARGE_CHARGES = 2, 1, 2
-CHARGE_MORE, FOCUSED_CHARGE_MORE, OVERCHARGED_MORE = 0.25, 0.4, 1.2
-CLEAVE_SHARE, WIDE_CLEAVE_SHARE, EMPOWERED_CLEAVE_SHARE = 0.5, 0.75, 1.0
+CHARGES_MOST, CHARGES_FULL = 5, 5
+QUICK_START_CHARGES, MISSILE_CHARGES = 2, 1
+CHARGE_MORE, FOCUSED_CHARGE_MORE, FOCUSED_CLEAVE = 0.25, 0.35, 0.8
+CLEAVE_SHARE, WIDE_CLEAVE_SHARE, EMPOWERED_CLEAVE_SHARE = 0.5, 0.9, 1.3
 STARBURST_S, STARBURST_SHARE, BIGGER_STARBURST_SHARE = 2.0, 0.25, 0.4
-RICOCHET_SHARE = 0.25
-STAR_FIELD_S, STAR_FIELD_SHARE = 6, 0.06
-RECHARGED_POWER_S = 5.0
+RICOCHET_SHARE = 0.3
+STAR_FIELD_S, STAR_FIELD_SHARE = 6, 0.05
+RECHARGED_POWER_S = 6.0
 
 BLAST_STEP, BLAST_STACKS, BLAST_S, RESET_STACKS = 0.15, 4, 6.0, 4
 
@@ -63,11 +64,12 @@ def simulate(sim, picks):
 
 def play(sim, picks, strategy):
     rune_on = picks is not None
-    pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][j] for i, j in enumerate(picks)} if rune_on else set()
+    pick = (lambda slot, name: name in chosen)
     n = sim.target.count
     st = sim.state
     sp = sim.p.spell_power
-    most = DEEP_CHARGES_MOST if pick(0, 'Deep Charge') else CHARGES_MOST
+    most = CHARGES_MOST
     st.update(charges=0, power_until=-1.0, field_until=-1.0, field_tick=0.0, after_missiles=False)
     spend, weave = strategy if rune_on else ('full', False)
     missile = power(sim, D.effect(MISSILE, 0), D.coefficient(MISSILE))
@@ -84,14 +86,8 @@ def play(sim, picks, strategy):
         st['charges'] = min(most, st['charges'] + count)
 
     # ---- Arcane Power ---------------------------------------------------------------------------------------------
-    def power_ends(sim):
-        if pick(2, 'Afterglow'):
-            gain(most)
-
     def arcane_power(sim):
         st['power_until'] = sim.t + power_s
-        if rune_on:
-            sim.at(power_s, power_ends)
 
     def own_more():
         return power_more if powered() else 1.0
@@ -108,14 +104,13 @@ def play(sim, picks, strategy):
         return 1.0 + BLAST_STEP * sim.stacks('Arcane Blast')
 
     def arcane_blast(sim):
-        over = OVERCHARGED_MORE if pick(0, 'Overcharged Blast') and to_spend() >= most else 1.0
         core(sim, 'Arcane Blast', power(sim, D.effect(ARCANE_BLAST, 0), D.coefficient(ARCANE_BLAST))
-             * blast_mult() * own_more() * over)
+             * blast_mult() * own_more())
         sim.apply('Arcane Blast', BLAST_S, 1, most=BLAST_STACKS)
         if not rune_on:
             return
-        gain(QUICK_START_CHARGES if pick(0, 'Quick Start') and not st['charges'] else 1)
-        if pick(2, 'Endless Power') and powered():
+        gain(QUICK_START_CHARGES if pick(2, 'Quick Start') and not st['charges'] else 1)
+        if pick(0, 'Endless Power') and powered():
             sim.cooldowns['Arcane Barrage'] = sim.t
 
     def arcane_explosion(sim):
@@ -126,7 +121,7 @@ def play(sim, picks, strategy):
         core(sim, 'Arcane Missiles', missile * blast_mult() * own_more())
 
     def missiles_done(sim):
-        gain(MISSILE_CHARGE_CHARGES if pick(0, 'Missile Charge') else MISSILE_CHARGES)
+        gain(MISSILE_CHARGES)
 
     def missiles(sim):
         sim.channel('Arcane Missiles', MISSILE_BASE_S, MISSILE_COUNT, own_missile)
@@ -138,7 +133,7 @@ def play(sim, picks, strategy):
     def barrage(sim):
         spent = to_spend() if rune_on else 0
         sim.remove('Arcane Blast')
-        each = FOCUSED_CHARGE_MORE if pick(1, 'Focused Barrage') else CHARGE_MORE
+        each = FOCUSED_CHARGE_MORE if pick(2, 'Focused Barrage') else CHARGE_MORE
         hit = core(sim, 'Arcane Barrage', power(sim, D.effect(ARCANE_BARRAGE, 0), D.coefficient(ARCANE_BARRAGE))
                    * own_more() * (1.0 + spent * each))
         if not spent:
@@ -148,19 +143,20 @@ def play(sim, picks, strategy):
             if spent >= CHARGES_FULL and pick(2, 'Recharged Power'):
                 sim.cooldowns['Arcane Power'] = sim.cooldowns.get('Arcane Power', 0.0) - RECHARGED_POWER_S
         st['after_missiles'] = weave
-        if not pick(1, 'Focused Barrage'):
-            share = WIDE_CLEAVE_SHARE if pick(1, 'Wide Barrage') else CLEAVE_SHARE
-            if powered() and pick(2, 'Empowered Cleave'):
-                share = EMPOWERED_CLEAVE_SHARE
-            if n > 1:
-                rune(sim, 'Astral Cleave', hit * share, targets=n - 1)
-            if pick(1, 'Star Field'):
-                st['field_until'] = sim.t + STAR_FIELD_S + 1e-6
-                st['field_tick'] = hit * STAR_FIELD_SHARE
+        share = WIDE_CLEAVE_SHARE if pick(1, 'Wide Barrage') else CLEAVE_SHARE
+        if powered() and pick(0, 'Empowered Cleave'):
+            share = EMPOWERED_CLEAVE_SHARE
+        if pick(2, 'Focused Barrage'):
+            share *= FOCUSED_CLEAVE
+        if n > 1:
+            rune(sim, 'Astral Cleave', hit * share, targets=n - 1)
+        if pick(1, 'Star Field'):
+            st['field_until'] = sim.t + STAR_FIELD_S + 1e-6
+            st['field_tick'] = hit * STAR_FIELD_SHARE
         if pick(1, 'Ricochet') and n > 1:
             rune(sim, 'Star Bolt', hit * RICOCHET_SHARE, targets=min(spent, n - 1))
         if spent >= CHARGES_FULL:
-            share = BIGGER_STARBURST_SHARE if pick(1, 'Bigger Starburst') else STARBURST_SHARE
+            share = BIGGER_STARBURST_SHARE if pick(0, 'Bigger Starburst') else STARBURST_SHARE
 
             def burst(sim):
                 rune(sim, 'Starburst', hit * share, targets=n)

@@ -1165,55 +1165,43 @@ EmberforgeRunesArt = {
                     "Power** (taught if you lack it), Barrage is **fully charged** and " ..
                     "spends nothing.",
             asks = {
-                "How you charge",
-                "What Arcane Barrage does with them",
-                "What Arcane Power adds",
+                "What a full Barrage unleashes",
+                "What each Barrage leaves on the pack",
+                "How you charge and spend",
             },
             abilities = {
-                "Deep",
-                "Quick",
-                "Overcharge",
-                "Missile",
-                "Steady",
-                "Wide",
-                "Focused",
-                "Starburst",
-                "Ricochet",
-                "Field",
-                "Endless",
-                "Afterglow",
                 "Empowered",
+                "Endless",
+                "Starburst",
+                "Field",
+                "Ricochet",
+                "Wide",
+                "Quick",
+                "Focused",
                 "Recharge",
-                "Free",
             },
             texts = {
-                "You can hold up to 7 Astral Charges instead of 5.",
-                "An Arcane Blast with no charges gives 2 instead of 1.",
-                "At full charges (or in Arcane Power), Arcane Blast deals 20% more " ..
-                        "damage.",
-                "A finished Arcane Missiles channel gives 2 charges instead of 1.",
-                "Your charges never fade while you are in combat.",
-                "Arcane Barrage's cleave deals 75% of its damage instead of 50%, within " ..
-                        "10 yards instead of 8.",
-                "Arcane Barrage no longer cleaves, but deals 40% more for each charge " ..
-                        "instead of 25%.",
-                "The Starburst deals 40% of the Barrage's damage instead of 25%.",
-                "For each charge it spends, Arcane Barrage also looses a Star Bolt at " ..
-                        "another enemy within 15 yards of its target for 25% of its damage.",
-                "Arcane Barrage's cleave leaves a Star Field for 6 sec: each second, " ..
-                        "every enemy within 8 yards takes 6% of the Barrage's damage.",
+                "In Arcane Power, Arcane Barrage's cleave deals 110% of its damage.",
                 "In Arcane Power, each Arcane Blast that hits resets Arcane Barrage's " ..
                         "cooldown.",
-                "When Arcane Power ends, you gain full Astral Charges.",
-                "In Arcane Power, Arcane Barrage's cleave deals 100% of its damage.",
-                "Each Arcane Barrage that spends 5 charges or more takes 5 sec off " ..
+                "The Starburst deals 40% of the Barrage's damage instead of 25%.",
+                "Arcane Barrage's cleave leaves a Star Field on its target's ground for " ..
+                        "6 sec: each second, every enemy within 8 yards takes 5% of the " ..
+                        "Barrage's damage.",
+                "For each charge it spends, Arcane Barrage also looses a Star Bolt at " ..
+                        "another enemy within 15 yards of its target for 30% of its damage.",
+                "Arcane Barrage's cleave deals 80% of its damage instead of 50%, within " ..
+                        "10 yards instead of 8.",
+                "An Arcane Blast with no charges gives 2 instead of 1.",
+                "Arcane Barrage deals 35% more for each charge instead of 25%, but its " ..
+                        "cleave deals 20% less.",
+                "Each Arcane Barrage that spends 5 charges or more takes 6 sec off " ..
                         "Arcane Power's cooldown.",
-                "In Arcane Power, Arcane Barrage costs no mana.",
             },
             slots = {
-                "Charging",
+                "Burst",
                 "Barrage",
-                "Arcane Power",
+                "Charging",
             },
         },
         [38] = {
