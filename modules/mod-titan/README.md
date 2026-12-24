@@ -3079,6 +3079,40 @@ Combat logging, Warcraft Logs style, on for a character until turned off, across
   wave and boss, kills and wipes), Summary, Damage Done, Healing, Damage Taken, Buffs, Debuffs, Casts (cooldowns with
   their uses) and Deaths (recaps).
 
+## Emberforge Meter
+A damage meter in the client, laid out like the popular meters (the `Emberforge_Meter` add-on, client only: no
+server side, no prefix; shipped like every add-on, its own `--add` in the launcher's `prepare-client.js`). It reads the
+combat log (3.3.5a layout) and counts you, your party or raid and their pets.
+
+- **Window**: dark and translucent, a slim title bar with the mode and fight (click: the fight; right-click: the mode)
+  and five buttons (mode, fight, report, reset, close); a flat bar per Hero, scaled to the top one, with the icon of
+  their biggest ability, rank, name and `total (per second, percent)` (`1.31M (13.4K, 22.6%)`, numbers in K, M, B).
+  The mouse wheel scrolls; drag the title bar or the bars to move it and the grip to size it. Position, size, lock,
+  mode and shown or hidden are kept per character (`EmberforgeMeterDB`).
+- **Colours**: every Hero is the same hidden class, so there are no class colours: your bar is ember gold, everyone
+  else's a colour picked from their name (a fixed palette of 12); in the breakdown an ability's bar is its school's
+  colour (Physical, Holy, Fire, Nature, Frost, Shadow, Arcane, or mixed).
+- **Modes**: Damage Done, DPS (sorted by per second), Healing Done (effective: overhealing apart, in the tooltips) and
+  Damage Taken. Per second is over the Hero's active time (the gaps between their hits, each up to 3.5 sec; at least
+  1 sec), damage taken's over the fight. Pets, guardians and totems count for their owner (known from `SPELL_SUMMON`,
+  a summon's summon included, and the group's pet units; an unknown pet of yours is yours, an unknown pet of someone
+  else's is left out) and show in the breakdown as `Spell (Pet name)`.
+- **Fights**: one starts on hostile damage dealt or taken by the group (or entering combat) and ends once nobody in
+  the group (pets included) is in combat (`UnitAffectingCombat`, every 0.5 sec, at least 2 sec after the last hostile
+  hit); it lasts from the first hit to the last. It is named after the enemy that took the most damage. Kept: the
+  current fight (or the last), the last 10 and Overall, until a reset or a reload (fights are not saved). Healing out
+  of a fight is not counted, and a fight with nothing in it is dropped.
+- **Breakdown** (click a Hero): their abilities as bars (icon, name, total, percent), with total, per second, active
+  time and the fight's length on top; for Damage Taken, what hit them (`Spell (Source)`). An ability's tooltip:
+  total and share, per second, hits, crits and crit %, average, min / max, overhealing, and misses, dodges, parries,
+  blocks, resists, absorbs and immunes where there were any. Hovering a Hero in the meter shows their top 5.
+- **Report**: the top 10 of what is shown, a heading line then `1. Syrei 1.31M (13.4K, 22.6%)`, to Say, Party, Raid,
+  Guild or a whisper to your target.
+- **Slash**: `/meters` toggles it; `/meters show`, `hide`, `toggle`, `reset`, `lock`, `unlock`.
+- Redraws at most every 0.25 sec, and only while shown. The title bar glyphs and the grip are `Art/*.tga` (white,
+  tinted), drawn by `client-patch/build_meter_art.py`; `--preview DIR` draws both windows from the same layout. Check
+  changes offline with `cd client-patch/AddOns/tests && lua5.1 meter_test.lua`.
+
 ## Core changes this module relies on
 - `CombatLogObserver` (`Unit.h`): one module callback where the game builds the client's combat log
   (`Unit::SendSpellNonMeleeDamageLog`, `SendAttackStateUpdate`, `SendPeriodicAuraLog`, `SendHealSpellLog`,

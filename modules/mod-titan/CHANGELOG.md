@@ -31,6 +31,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Eviscerate, Fire Blast or Arcane Shot, and its own Pistol Shot and Broadside carry it instead.
 - **Healing Training Dummies** take heals: they read Immune before.
 - **Progenitor's Guise:** the mantle's glow animates again (it stood still after the last fix).
+- **New: Emberforge Meter**, a damage meter for you and your group: Damage Done, DPS, Healing Done and Damage Taken
+  for the current fight, the last 10 and Overall, a breakdown of every ability (click a name) and reports to chat.
+  Pets and totems count for their owner. `/meters` shows or hides it.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
