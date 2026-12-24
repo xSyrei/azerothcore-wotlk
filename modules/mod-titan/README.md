@@ -690,29 +690,28 @@ utility or a tradeoff) take one pick each, from three.
   registered there. Share strings (`EFT1:`) copy a style between trackers or players; an import keeps only known
   settings of the right type. Art: `client-patch/build_tracker_art.py`. Saved in `EmberforgeTrackersDB`. Test:
   `AddOns/tests/trackers_test.lua`.
-- **The Rune of the Sanctified Paragon** (rune 22, its own concept doc and its revised balance draft; its slots
-  Presence, Manifestation, Covenant, the panel's labels follow a rune's own `slots` in `Art.lua`). Needs Consecration;
-  suggested to every role. Consecration becomes **Sanctified Paragon** (90731): cast it to turn a lasting aura on
-  (Consecration's mana and cooldown; no ground left behind), again to turn it off (free). It costs 1% of base mana a
-  second and ends when that cannot be paid. Turning it on bursts for 2 sec of its damage on every enemy within 8
-  yards (once every 15 sec, so toggling gains nothing), and an enemy in it 3 sec in a row takes 10% more from it
-  (`ParagonAwaken`, `ParagonTick`). Every second one pulse at 40% of a Consecration tick (as the core makes
-  one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising it; the
-  heal and the shield add 8% of healing power a tick, the shield their healing done bonuses), through the
-  Manifestation: Sanctified Condemnation (damage to each enemy
-  within 8 yards, 90732; 2% more a tick in a row, up to 10%, 90733) or none, Merciful Ground (no damage:
-  every injured party member healed, 90734) or Shelter of the Paragon (no damage: every 5 sec one party member
-  shielded for five ticks, 90737, one shield of the aura's at a time), Radiant Pulse (every fifth second a pulse at
-  double damage, the aura still dealing damage) or Paragon's Mercy (no damage: a smaller heal, and an ally dropping
-  below 35% healed at once for three seconds of it, once every 8 sec each). Presence: Boundless Sanctity (12 yards,
-  25% less), Hallowed Footsteps (4 yards, trails of 4 yards for 2 sec, 90739; an enemy once a pulse), Seat of the
-  Paragon (still 3 sec: 10% more, 90738), Rekindled Presence (turned on: 4 yards farther and 15% more for 6 sec),
-  Tithe of the Throng (half the upkeep while it hits 3 or more). Covenant: Bastion of Faith (50% more threat, double
-  on an enemy not attacking the Hero) and Weight of the Unworthy (15% slower from the third damaging tick in a row
-  while it stays, 90736), both only with Sanctified Condemnation or Radiant Pulse (the panel refuses them otherwise),
-  Measured Devotion (25% less upkeep, 10% less output), Dawnward (a party member 4 sec in it shielded for three
-  seconds of its damage, once every 12 sec each; `ParagonDawnward`), Paragon's Aegis (hitting 2 or more enemies
-  shields the Hero for 6% of maximum health, once every 15 sec). Spells 90730-90749
+- **The Rune of the Sanctified Paragon** (rune 22, its own concept doc and its revised balance draft; laid out in three
+  choices a slot (2026-12-24) as a tank and healer rune; its slots Manifestation, Many or one, How it plays, the panel's
+  labels follow a rune's own `slots` in `Art.lua`). Needs Consecration; suggested to tanks and healers. Consecration
+  becomes **Sanctified Paragon** (90731): cast it to turn a lasting aura on (Consecration's mana and cooldown; no ground
+  left behind), again to turn it off (free). It costs 1% of base mana a second and ends when that cannot be paid.
+  Turning it on bursts for 2 sec of its damage on every enemy within 8 yards (once every 15 sec, so toggling gains
+  nothing), and an enemy in it 3 sec in a row takes 10% more from it (`ParagonAwaken`, `ParagonTick`). Every second it
+  always deals a Consecration tick to each enemy within 8 yards (90732; 5% more for each other enemy, up to 4; as the
+  core makes one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising
+  it); its heal and shield are 40% of that to one enemy plus 8% of healing power a tick (`ParagonSupport`; rune power's
+  damage x2 and healing and shields x3 make them the cards' 60% and, for Shelter's 2.5 pulses, 1.5 times).
+  Manifestation: Bulwark of the Paragon (Bastion of Faith's place and marker: 2% less Physical damage taken an enemy in
+  the aura, 10% at most, 90735; the aura's damage 100% more threat, 200% on an enemy not attacking the Hero), Merciful
+  Ground (every injured party member in it healed, 90734) or Paragon's Mercy (that heal 25% less, and Consecration cast
+  with a party member selected places the aura on them for up to 20 sec, once every 60 sec; cast again to bring it back;
+  `ParagonPlace`, `ParagonReturn`, `ParagonCenter`). Many or one: Boundless Sanctity (12 yards, 8% more an other enemy,
+  its healing and reduction too), Shelter of the Paragon (every 5 sec the most injured in it shielded for 2.5 pulses,
+  90737, one shield of the aura's at a time), Seat of the Paragon (still 3 sec: 20% more of all it does, 90738). How it
+  plays: Measured Devotion (half the upkeep), Rekindled Presence (turned on: free, 60% more for 6 sec, its burst every
+  10 sec), Tithe of the Throng (half the upkeep while it hits 3 or more). Hallowed Footsteps, Sanctified Condemnation,
+  Radiant Pulse, Weight of the Unworthy, Dawnward and Paragon's Aegis are gone (90733, 90736, 90739, 93066-93068 never
+  cast again). Spells 90730-90749
   (`patch_runes.py`); its look: retail's Remorseless Winter (`client-patch/spells/PAL_SanctifiedParagon`, two
   wow.export glTFs): the state's storm in its own smoke, blades of light and aura01's rising light, spread out to a low
   wall at the aura's edge with the middle clear, gold and see-through, no floor; flakes of light tumbling up through

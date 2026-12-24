@@ -4,11 +4,12 @@
 EmberforgeRunesCatalog = {
     { id = 22,
       name = "Rune of the Sanctified Paragon",
-      role = "Any (Consecration)",
-      roles = { "DAMAGER", "HEALER", "TANK" },
+      role = "Tank or Healer (Consecration)",
+      roles = { "TANK", "HEALER" },
       icon = "Ability_Rune_SanctifiedParagon",
-      keywords = "paladin holy consecration ground light aura burst pulse threat shield heal",
-      slots = { "Presence", "Manifestation", "Covenant" },
+      keywords = "paladin holy protection consecration ground light aura burst threat tank shield heal mitigation " ..
+          "placed ally",
+      slots = { "Manifestation", "Many or one", "How it plays" },
       builtFrom = "Consecration",
       spentWith = "Consecration (on and off)",
       resource = "Mana (1% of base a second)",
@@ -20,87 +21,65 @@ EmberforgeRunesCatalog = {
           "Turning the aura on bursts for 2 seconds of its damage on every enemy within 8 yards, at most once " ..
           "every 15 sec (so toggling it off and on between attacks does nothing). An enemy that stays in the aura " ..
           "for 3 sec in a row takes 10% more damage from it while it stays in.",
-      loop = "Turn the aura on with Consecration, then choose whether it damages, heals or shields your group.",
+      loop = "Turn the aura on with Consecration and keep it on the fight: it always deals its damage, and your " ..
+          "Manifestation makes it a bulwark for a tank or a healing ground for a healer.",
       mods = {
         {
-          name = "Boundless Sanctity",
-          text = "The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more damage instead of " ..
-              "5%.",
-        },
-        {
-          name = "Hallowed Footsteps",
-          text = "The aura shrinks to 4 yards, but as you move you leave holy footprints, 4 yards around, that last " ..
-              "2 sec and deal the aura's damage. An enemy is hit once a second, however many it stands in.",
-        },
-        {
-          name = "Seat of the Paragon",
-          text = "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
-        },
-        { name = "Rekindled Presence",
-          text = "Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec." },
-        { name = "Tithe of the Throng",
-          text = "While the aura hits 3 or more enemies, it costs half as much mana each second." },
-        {
-          name = "Sanctified Condemnation",
-          text = "Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to " ..
-              "15% at 5 stacks. The stacks fade 2 sec after it leaves the aura.",
+          name = "Bulwark of the Paragon",
+          text = "Tank: each enemy in the aura makes you take 2% less Physical damage, up to 10% with 5. The aura's " ..
+              "damage causes 100% more threat, and twice that on an enemy in it that is not attacking you.",
         },
         {
           name = "Merciful Ground",
-          text = "Healing: the aura no longer deals damage. Every second it heals you and each injured party member " ..
-              "in it for 60% of the damage it would deal one enemy, plus 9.6% of your spell power.",
+          text = "Healing: every second the aura heals you and each injured party member in it for 60% of the " ..
+              "damage it deals one enemy, plus 9.6% of your spell power. It keeps dealing its damage.",
+        },
+        {
+          name = "Paragon's Mercy",
+          text = "Healing: cast Consecration with a party member selected to place the aura on them for up to 20 " ..
+              "sec (once every 60 sec; cast again to bring it back sooner). It heals as Merciful Ground does, 25% " ..
+              "less, wherever it is, and keeps dealing its damage.",
+        },
+        {
+          name = "Boundless Sanctity",
+          text = "The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more to its damage, " ..
+              "healing and damage reduction instead of 5%.",
         },
         {
           name = "Shelter of the Paragon",
-          text = "Protection: the aura no longer deals damage. Every 5 sec it shields the most injured party member " ..
-              "in it (you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each " ..
-              "second plus 48% of your spell power. One shield at a time.",
-        },
-        { name = "Radiant Pulse",
-          text = "Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double " ..
-              "damage. The aura keeps dealing damage." },
-        { name = "Paragon's Mercy",
-          text = "Healing: the aura no longer deals damage. Every second it heals you and each injured party member " ..
-              "in it for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it " ..
-              "who drops below 35% health is healed at once for three seconds of that healing, once every 8 sec " ..
-              "per ally." },
-        {
-          name = "Bastion of Faith",
-          text = "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not " ..
-              "attacking you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
+          text = "Every 5 sec the aura shields the most injured party member in it (you included) for 6 sec, " ..
+              "absorbing one and a half times its damage to one enemy plus 24% of your spell power. One shield at " ..
+              "a time.",
         },
         {
-          name = "Weight of the Unworthy",
-          text = "An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs " ..
-              "Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.",
+          name = "Seat of the Paragon",
+          text = "Standing still for 3 sec raises the aura's damage, healing, shields and damage reduction by 20% " ..
+              "until you move.",
         },
-        {
-          name = "Measured Devotion",
-          text = "The aura costs 0.75% of your base mana a second instead of 1%.",
-        },
-        { name = "Dawnward",
-          text = "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage " ..
-              "for 4 sec, once every 12 sec per ally." },
-        { name = "Paragon's Aegis",
-          text = "Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 " ..
-              "sec, once every 15 sec." },
+        { name = "Measured Devotion",
+          text = "The aura costs 0.5% of your base mana a second instead of 1%. Leave it on." },
+        { name = "Rekindled Presence",
+          text = "Turning the aura on costs no mana and makes it 60% stronger for its first 6 sec, and its burst " ..
+              "on turning on can come every 10 sec instead of 15. Pulse it on and off." },
+        { name = "Tithe of the Throng",
+          text = "While the aura hits 3 or more enemies, it costs half as much mana each second. Pull big." },
       },
       builds = {
         {
           name = "The Living Sanctuary",
-          mods = { "Boundless Sanctity", "Merciful Ground", "Measured Devotion" },
-          text = "A 12-yard aura that heals your whole group every second, for less mana.",
+          mods = { "Merciful Ground", "Boundless Sanctity", "Measured Devotion" },
+          text = "A 12-yard aura that heals your whole group every second while it burns the pack, for half the " ..
+              "mana.",
         },
         {
           name = "The Immovable Paragon",
-          mods = { "Seat of the Paragon", "Sanctified Condemnation", "Bastion of Faith" },
-          text = "Stand still in the pack: the aura's damage keeps climbing and keeps every enemy's attention on " ..
-              "you.",
+          mods = { "Bulwark of the Paragon", "Seat of the Paragon", "Tithe of the Throng" },
+          text = "Plant yourself in the pack: every enemy around you hits you softer and stays on you.",
         },
         {
-          name = "The Hallowed March",
-          mods = { "Hallowed Footsteps", "Sanctified Condemnation", "Weight of the Unworthy" },
-          text = "Keep moving: a small aura and a trail of holy footprints that wear enemies down and slow them.",
+          name = "The Wandering Light",
+          mods = { "Paragon's Mercy", "Shelter of the Paragon", "Rekindled Presence" },
+          text = "Send the aura to whoever needs it most, shield the one in danger, and pulse it on and off.",
         },
       },
     },

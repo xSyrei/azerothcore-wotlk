@@ -9,13 +9,15 @@ The Rune of the Sanctified Paragon (the "Rune of the Sanctified Paragon" concept
   its ring (90740-90743);
 - 90732 Consecration: a tick's Holy damage (its amount the script's: the Hero's Consecration rank's with its power
   and bonuses, and the aura's own share of spell power; the Hero's modifiers not again);
-- 90733 Condemnation (Sanctified Condemnation): 3% a stack, up to 5, on an enemy, 2 sec;
+- 90733 Condemnation (Sanctified Condemnation): 3% a stack, up to 5, on an enemy, 2 sec (retired, three choices);
 - 90734 Merciful Ground: a heal (its amount set by the script);
-- 90735 Bastion of Faith's former damage reduction (no longer given: the revised Bastion is threat only);
-- 90736 Weight of the Unworthy: 15% slower, while the enemy stays in the aura;
+- 90735 Bulwark of the Paragon: Physical damage taken reduced, an enemy in the aura a stack (the script sets the
+  amount: 2% a stack, 10% at most);
+- 90736 Weight of the Unworthy: 15% slower, while the enemy stays in the aura (retired, three choices);
 - 90737 Shelter of the Paragon: an absorb (its amount set by the script), 6 sec;
 - 90738 Seat of the Paragon: 10% more output from the aura while still (a larger sigil beneath you);
-- 90739 Hallowed Footsteps: a patch of sanctified ground left behind (fading glyphs), 2 sec;
+- 90739 Hallowed Footsteps: a patch of sanctified ground left behind (fading glyphs), 2 sec (retired, three
+  choices);
 - 90740-90743 its ring, one a reach (4, 8, 12, 16 yards; runes.cpp keeps the one for the aura's reach on), hidden:
   retail's Remorseless Winter (spells/PAL_SanctifiedParagon: its meshes, gold and see-through) as a storm wall at the
   aura's edge, embers rising within; 90744-90748 retired (with 90740-90743, its first nine markers);
@@ -184,7 +186,8 @@ HARMFUL = {**FREE, 'SpellFamilyName': 0, 'SpellFamilyFlags0': 0, 'SpellFamilyFla
 SPELLS += [
     buff(90730, 'Rune of the Sanctified Paragon', PARAGON_ICON,
          'Consecration becomes an aura you turn on and off. While on, it follows you and every second deals Holy '
-         'damage to each enemy within 8 yards, 5% more for each other enemy in it, for 1% of your base mana a second.',
+         'damage to each enemy within 8 yards, 5% more for each other enemy in it, for 1% of your base mana a second. '
+         'It guards you or heals your group as your choices make it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         **buff(90731, 'Sanctified Paragon', 'Spell_Holy_InnerFire',
@@ -217,9 +220,9 @@ SPELLS += [
                         'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}},
         'clear': [2, 3],
     },
-    buff(90735, 'Bastion of Faith', 'Spell_Holy_DevotionAura',
-         'Damage taken reduced by $s1%: an enemy in your Consecration a stack.', DURATION_2S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -1, ALL_SCHOOLS)}, stacks=5),
+    buff(90735, 'Bulwark of the Paragon', 'Spell_Holy_DevotionAura',
+         'Physical damage taken reduced by $s1%: the enemies in your Consecration.', DURATION_2S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -2, 0x1)}, stacks=5),     # Physical
     {
         'id': 90736, 'copy': CRIPPLING_POISON, 'name': 'Weight of the Unworthy', 'icon': 'Spell_Holy_SealOfWrath',
         'description': 'Movement speed reduced by 15%.', 'tooltip': 'Movement speed reduced by $s1%.',
@@ -261,7 +264,7 @@ SPELLS += [{
 PARAGON_MODIFIERS = [
     ('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon'),
     ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon'),
-    ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion'),
+    ('Bulwark of the Paragon', 'Weight of the Unworthy', 'Measured Devotion'),
 ]
 # Its markers: the Extended Options' block (93050, below); 90740-90748 retired (90740-90743 its rings since).
 # Its ring, one a reach (runes.cpp's ParagonRing): the storm wall and embers (EFFECTS below), hidden.
@@ -2061,11 +2064,14 @@ EXTENDED_MODIFIERS = [
                                 'Worldguard Surge'),
                                ('Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Totemic Surge',
                                 'Emberline Ward')]),
+    # The Sanctified Paragon laid out in three choices (2026-12-24), a tank and healer rune: Hallowed Footsteps,
+    # Sanctified Condemnation, Radiant Pulse, Weight of the Unworthy, Dawnward and Paragon's Aegis retired (their
+    # markers never worn again); Bulwark of the Paragon takes Bastion of Faith's marker (93060).
     (93050, PARAGON_ICON, [('Boundless Sanctity', 'Hallowed Footsteps', 'Seat of the Paragon', 'Rekindled Presence',
                             'Tithe of the Throng'),
                            ('Sanctified Condemnation', 'Merciful Ground', 'Shelter of the Paragon', 'Radiant Pulse',
                             "Paragon's Mercy"),
-                           ('Bastion of Faith', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
+                           ('Bulwark of the Paragon', 'Weight of the Unworthy', 'Measured Devotion', 'Dawnward',
                             "Paragon's Aegis")]),
     (93100, COVENANT_ICON, [('Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Void Shell', 'Ablative Void'),
                             ('Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Deepening Drain',
@@ -2309,6 +2315,7 @@ SPELLS += [
     absorb(93041, 'Heartstone Ward', 'Spell_Nature_StoneClawTotem', DURATION_4S),
     # The Sanctified Paragon.
     strike(93065, 'Sanctified Burst', 'Spell_Holy_RighteousFury', HOLY, VISUAL_HOLY_SHOCK),
+    # 93066-93068 retired with their options (three choices): never cast again.
     heal(93066, "Paragon's Mercy", 'Spell_Holy_SearingLight', 'The aura mends you.'),
     absorb(93067, 'Dawnward', 'Spell_Holy_PowerWordShield', DURATION_4S),
     absorb(93068, "Paragon's Aegis", 'Ability_Paladin_ShieldofVengeance', DURATION_4S),

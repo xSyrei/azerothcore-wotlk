@@ -333,70 +333,52 @@ BUILT = {
                 '**8 yards**: a second of your **Consecration** plus 15% of your power, **5% more** for each other '
                 'enemy in it. Turning it on **bursts** for 2 seconds of its damage (once every **15 sec**), and an '
                 'enemy that stays in it for **3 sec** takes **10% more** from it.',
-        'slots': ['Presence', 'Manifestation', 'Covenant'],
-        'asks': ['How the aura covers the ground', 'Whether it damages, heals or shields', 'What else it gives you'],
+        'slots': ['Manifestation', 'Many or one', 'How it plays'],
+        'asks': [
+            'Whether it guards you or heals the group',
+            'Whether it reaches many or one',
+            'How you keep it running',
+        ],
         'texts': [
-            'The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more damage instead of 5%.',
-            'The aura shrinks to 4 yards, but as you move you leave holy footprints, 4 yards around, that last 2 sec '
-            "and deal the aura's damage. An enemy is hit once a second, however many it stands in.",
-            "Standing still for 3 sec raises the aura's damage, healing and shields by 10% until you move.",
-            'Turning the aura on makes it reach 4 yards farther and hit 15% harder for its first 6 sec.',
-            'While the aura hits 3 or more enemies, it costs half as much mana each second.',
-            'Damage: each second the aura hits an enemy, that enemy takes 3% more damage from the aura, up to 15% at '
-            '5 stacks. The stacks fade 2 sec after it leaves the aura.',
-            'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
-            'for 60% of the damage it would deal one enemy, plus 9.6% of your spell power.',
-            'Protection: the aura no longer deals damage. Every 5 sec it shields the most injured party member in it '
-            '(you included) for 6 sec, absorbing three times the damage the aura would deal one enemy each second '
-            'plus 48% of your spell power. One shield at a time.',
-            'Damage: every fifth second the aura pulses with radiance, hitting each enemy in it for double damage. '
-            'The aura keeps dealing damage.',
-            'Healing: the aura no longer deals damage. Every second it heals you and each injured party member in it '
-            'for 45% of the damage it would deal one enemy, plus 7.2% of your spell power. An ally in it who drops '
-            'below 35% health is healed at once for three seconds of that healing, once every 8 sec per ally.',
-            "The aura's damage causes 50% more threat, and twice as much on an enemy in it that is not attacking "
-            'you. Needs Sanctified Condemnation or Radiant Pulse, which keep the aura dealing damage.',
-            'An enemy the aura hits 3 seconds in a row moves 15% slower while it stays in the aura. Needs Sanctified '
-            'Condemnation or Radiant Pulse, which keep the aura dealing damage.',
-            'The aura costs 0.75% of your base mana a second instead of 1%.',
-            "A party member who stays in the aura for 4 sec is shielded for three seconds of the aura's damage for 4 "
-            'sec, once every 12 sec per ally.',
-            'Each time the aura hits 2 or more enemies, it shields you for 6% of your maximum health for 4 sec, once '
-            'every 15 sec.',
+            "Tank: each enemy in the aura makes you take 2% less Physical damage, up to 10% with 5. The aura's damage "
+            'causes 100% more threat, and twice that on an enemy in it that is not attacking you.',
+            'Healing: every second the aura heals you and each injured party member in it for 60% of the damage it '
+            'deals one enemy, plus 9.6% of your spell power. It keeps dealing its damage.',
+            'Healing: cast Consecration with a party member selected to place the aura on them for up to 20 sec (once '
+            'every 60 sec; cast again to bring it back sooner). It heals as Merciful Ground does, 25% less, wherever '
+            'it is, and keeps dealing its damage.',
+            'The aura reaches 12 yards instead of 8, and each other enemy in it adds 8% more to its damage, healing '
+            'and damage reduction instead of 5%.',
+            'Every 5 sec the aura shields the most injured party member in it (you included) for 6 sec, absorbing one '
+            'and a half times its damage to one enemy plus 24% of your spell power. One shield at a time.',
+            "Standing still for 3 sec raises the aura's damage, healing, shields and damage reduction by 20% until "
+            'you move.',
+            'The aura costs 0.5% of your base mana a second instead of 1%. Leave it on.',
+            'Turning the aura on costs no mana and makes it 60% stronger for its first 6 sec, and its burst on '
+            'turning on can come every 10 sec instead of 15. Pulse it on and off.',
+            'While the aura hits 3 or more enemies, it costs half as much mana each second. Pull big.',
         ],
         'abilities': [
+            'Bulwark',
+            'Healing',
+            'Placed',
             'Radius',
-            'Footsteps',
+            'Shields',
             'Standing still',
+            'Mana',
             'Rekindle',
             'Mana',
-            'Condemnation',
-            'Healing',
-            'Shields',
-            'Pulse',
-            'Mercy',
-            'Threat',
-            'Slow',
-            'Mana',
-            'Dawnward',
-            'Aegis',
         ],
         'icons': [
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-            'M8 20c-2 0-3-2-2-4l2-4M16 12c2 0 3-2 2-4l-2-4M9 9h.5M15 15h.5',
-            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6ZM9 12h6',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-            'M12 2v20M8 6h8M6 12h12',
+            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
             'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10ZM12 9v6M9 12h6',
+            'M12 2v20M8 6h8M6 12h12',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
             'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v10M7 12h10',
-            'M12 2v20M8 6h8M6 12h12',
-            'M12 2v20M8 6h8M6 12h12',
-            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
-            'M4 12h10M10 8l4 4-4 4M18 5v14',
+            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6ZM9 12h6',
             'M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10Z',
-            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
-            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
         ],
     },
     23: {
