@@ -1254,9 +1254,9 @@ EmberforgeRunesCatalog = {
       role = "Healer (Priest)",
       roles = { "HEALER" },
       icon = "Ability_Rune_GuidingLight",
-      keywords = "priest holy heal healer tank prayer of mending greater heal star shield glow trail desperate " ..
+      keywords = "priest holy heal healer tank prayer of mending greater heal star shield trail passage " ..
           "farewell starburst",
-      slots = { "Radiance", "Guidance", "Farewell" },
+      slots = { "Radiance", "Focus", "Passage" },
       builtFrom = "Prayer of Mending",
       spentWith = "Greater Heal",
       resource = "One Guiding Star, 12 sec",
@@ -1269,57 +1269,41 @@ EmberforgeRunesCatalog = {
           "bearer within 40 yards of you. Greater Heal on the star's bearer heals 15% more.",
       loop = "Prayer of Mending on the tank and let the star grow; Greater Heal someone else only to move it.",
       mods = {
-        { name = "Steady Light",
-          text = "Star heals heal 30% more." },
+        { name = "Starburst Farewell",
+          text = "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 " ..
+              "yards of them for 60% of a star heal each, at its grown size." },
         { name = "Shared Light",
-          text = "Each star heal also heals the most injured other ally within 10 yards of the bearer for 50% of " ..
+          text = "Each star heal also heals the most injured other ally within 10 yards of the bearer for 55% of " ..
               "it." },
-        { name = "Sheltering Light",
-          text = "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that " ..
-              "heal for 6 sec." },
-        { name = "Desperate Light",
-          text = "Star heals on a bearer below 35% health heal 40% more." },
-        { name = "Lingering Light",
-          text = "Each star heal also leaves a glow on its bearer that heals 20% of it over 4 sec. The next star " ..
-              "heal refreshes the glow rather than stacking." },
-        { name = "Rising Star",
-          text = "The star's growth goes up to 60% instead of 30% (six heals in a row)." },
-        { name = "Quickened Light",
-          text = "Greater Heal on the star's current bearer makes the star heal them at once, without delaying " ..
-              "its next regular heal. Once every 4 sec." },
         { name = "Seeking Light",
-          text = "Every third star heal also heals the most injured ally within 15 yards of the bearer for the same " ..
-              "amount. If the bearer dies, the star moves to that ally instead of fading." },
-        { name = "Trail of Light",
-          text = "When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies " ..
-              "within 10 yards of the old bearer for 50% of a star heal." },
+          text = "Every other star heal also heals the most injured ally within 15 yards of the bearer for 120% of " ..
+              "it. If the bearer dies, the star moves to that ally instead of fading." },
+        { name = "Rising Star",
+          text = "The star's growth goes up to 90% instead of 30% (nine heals in a row)." },
+        { name = "Sheltering Light",
+          text = "Once the star's growth is at its maximum, each star heal also shields the bearer for 35% of that " ..
+              "heal for 6 sec." },
+        { name = "Steady Light",
+          text = "Star heals heal 25% more." },
         { name = "Steady Passage",
           text = "Moving the star keeps its growth instead of starting it over, and the move's shield is 25% " ..
               "stronger." },
-        { name = "Final Benediction",
-          text = "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown " ..
-              "size." },
-        { name = "Afterglow",
-          text = "When the star's 12 sec run out, it leaves Afterglow on its bearer: 3.25 star heals, at their " ..
-              "grown size, spread over 8 sec." },
-        { name = "Parting Grace",
-          text = "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, " ..
-              "for 6 sec, and they move 30% faster for 3 sec." },
-        { name = "Starburst Farewell",
-          text = "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 " ..
-              "yards of them for 1 star heal each, at its grown size." },
-        { name = "Greater Farewell",
-          text = "When the star's 12 sec run out, it heals its bearer for 1.5 star heals, at their grown size, and " ..
-              "your next Greater Heal within 8 sec is instant and heals 30% more." },
+        { name = "Trail of Light",
+          text = "When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies " ..
+              "within 10 yards of the old bearer for 35% of a star heal." },
+        { name = "Quickened Light",
+          text = "Greater Heal on the star's bearer heals 40% more instead of 15%, and makes the star heal them at " ..
+              "once, without delaying its next regular heal (once every 4 sec)." },
       },
       builds = {
-        { name = "The Beacon", mods = { "Steady Light", "Rising Star", "Final Benediction" },
-          text = "Keep one ally under a star that grows twice as far and ends with a big heal." },
-        { name = "The Guardian", mods = { "Shared Light", "Trail of Light", "Afterglow" },
-          text = "The tank's star heals spill onto the group and end with a heal over time." },
-        { name = "The Seeker", mods = { "Sheltering Light", "Seeking Light", "Parting Grace" },
-          text = "A grown star shields the tank, every third heal finds the most hurt ally, and the end shields and " ..
-              "speeds the bearer." },
+        { name = "The Beacon", mods = { "Starburst Farewell", "Rising Star", "Quickened Light" },
+          text = "Keep the star on one ally, pour Greater Heals on them, and let it grow three times as far before " ..
+              "it bursts over the group." },
+        { name = "The Guardian", mods = { "Shared Light", "Steady Light", "Trail of Light" },
+          text = "The star's heals spill onto the group, and each move leaves healing behind." },
+        { name = "The Seeker", mods = { "Seeking Light", "Sheltering Light", "Steady Passage" },
+          text = "Move the star freely to whoever is hurt: it keeps its growth, shields once grown, and every other " ..
+              "heal finds the most hurt ally." },
       },
     },
     { id = 39,

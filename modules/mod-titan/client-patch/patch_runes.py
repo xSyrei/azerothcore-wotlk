@@ -93,7 +93,7 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Starburst 91265 and its look 91269, Star Field 91266-91267, Astral Charge 91661, its Stars 94940-94946, its Arcane
   Power 94947; Place Star 91268 kept only to take it back; 91264, 91660 and 91662-91666 retired), Guiding Light
   91280 (the star 91281, its pulse 91282 and arrival 91283, its flight's look 91284, Sheltering Light 91285, Gentle
-  Passage 91286, Afterglow 91287, Parting Grace 91288-91289).
+  Passage 91286; Afterglow 91287 and Parting Grace 91288-91289 retired).
 """
 
 import math
@@ -1250,11 +1250,7 @@ SPELLS += [
     look(91284, 'Guiding Star', GUIDING_ICON, VISUAL_PRAYER_JUMP, target=TARGET_UNIT_TARGET_ANY),
     absorb(91285, 'Sheltering Light', 'Spell_Holy_PowerWordShield', DURATION_6S),
     heal(91286, 'Gentle Passage', 'Spell_Holy_FlashHeal', 'The star passes by.'),
-    periodic_heal(91287, 'Afterglow', 'Spell_Holy_Renew', 'Healing every second.', DURATION_8S),
-    absorb(91288, 'Parting Grace', 'Spell_Holy_DivineSpirit', DURATION_6S),
-    {**buff(91289, 'Parting Grace', 'Spell_Holy_DivineSpirit', 'Movement speed increased by 30%.', DURATION_3S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_3S, 'SpellVisual': VISUAL_DASH}},
+    # 91287 (Afterglow) and 91288-91289 (Parting Grace): retired with their options by the three choices.
 ]
 # Their Arcane Echo's and Clinging Embers' ticks, their strikes: no crits of their own.
 for _spell in SPELLS:
@@ -2026,6 +2022,8 @@ EXTENDED_MODIFIERS = [
                         ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
                         ('Long Unbound', 'Perfect Echo', 'Unbidden Mind', 'Collapse', 'Mind Rush')]),
+    # Three a slot (runes.cpp's Layout): Desperate Light, Lingering Light, Final Benediction, Afterglow, Parting
+    # Grace and Greater Farewell are retired.
     (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Desperate Light',
                             'Lingering Light'),
                            ('Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'),
@@ -2211,14 +2209,9 @@ SPELLS += [
     # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
     # retired by its third rework.
     # Guiding Light.
-    # Lingering Light's glow (91710, Guiding Trail's heal over time before the own-kit rework).
-    periodic_heal(91710, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_4S),
+    # 91710 (Lingering Light's glow) and 96104 (Greater Farewell's buff): retired with their options by the three
+    # choices.
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
-    # Greater Farewell: the next Greater Heal instant and 30% more (a priest's modifiers, one charge).
-    {**buff(96104, 'Greater Farewell', 'Spell_Holy_GreaterHeal',
-            'Your next Greater Heal is instant and heals 30% more.', DURATION_8S,
-            {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': 0x1000},
-             2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DAMAGE), 'Mask': 0x1000}})},
     # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
     # its tick, retired by its own-kit rework).
     heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
@@ -2520,8 +2513,6 @@ next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 
 # (8058) and is a root (mechanic 7).
 next(spell for spell in SPELLS if spell['id'] == 96100)['set']['SpellFamilyName'] = MAGE_FAMILY
 next(spell for spell in SPELLS if spell['id'] == 96101)['set'].update({'SpellVisual': 8058, 'SpellMechanic': 7})
-# Greater Farewell: a priest's modifiers (Greater Heal's family bit 0x1000), spent by the Greater Heal.
-next(spell for spell in SPELLS if spell['id'] == 96104)['set'].update({'SpellFamilyName': 6, 'ProcCharges': 1})
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
 # Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
 # rune's shot (93382).
@@ -3750,7 +3741,6 @@ for _spell in SPELLS:
 BORROWED_VISUALS = {
     6: (91183, 91307, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
     32: (90794, 90813),  # Rejuvenation: Nature heals over time
-    280: (91287, 91710),  # Renew: Holy heals over time
     68: (90736, 90777, 91184),  # Earthbind: slows
     128: (90895, 91176),  # Holy Shock: Holy hits
     143: (91173, 91248),  # Fire Blast: Fire hits

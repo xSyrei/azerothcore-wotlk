@@ -252,7 +252,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Searing Blast", "Twin Phoenix", "Long Rise" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
-    [38] = { "Steady Light", "Rising Star", "Final Benediction" },
+    [38] = { "Starburst Farewell", "Rising Star", "Steady Passage" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
     [30] = { "Swelling Choir", "Unison", "Last Word" },
     [32] = { "Executioner", "Fatal Opening", "Death Follows" },

@@ -1078,11 +1078,14 @@ utility or a tradeoff) take one pick each, from three.
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec,
-    shielding the new bearer: Guiding Ward 91711), and Greater Heal on the bearer heals 15% more. Its options use only
-    the star and Greater Heal: Desperate Light (40% more below 35%), Lingering Light (each pulse a glow of 20% over 4
-    sec, 91710), Trail of Light (a move heals 3 near the old bearer), Steady Passage (a move keeps the growth),
-    Starburst Farewell (the star's end heals all near the bearer), Greater Farewell (the end: 1.5 pulses and the next
-    Greater Heal instant and 30% more, 96104).
+    shielding the new bearer: Guiding Ward 91711), and Greater Heal on the bearer heals 15% more. Three choices a
+    slot (2026-12-24): group healing, Starburst Farewell (the star's end: 60% of the grown pulse on the bearer and all
+    injured near them), Shared Light (55%), Seeking Light (every other pulse 120% to the lowest near the bearer);
+    single target, Rising Star (growth up to 90%), Sheltering Light (35%), Steady Light (25%); how it plays, Steady
+    Passage (a move keeps the growth), Trail of Light (a move heals 3 near the old bearer for 35%), Quickened Light
+    (Greater Heal on the bearer 40% more and a pulse at once, every 4 sec). Desperate Light, Lingering Light (91710),
+    Final Benediction, Afterglow (91287), Parting Grace (91288-91289) and Greater Farewell (96104) are retired. Its
+    sim moves the star now: Greater Heal on the most injured other ally 6 sec after the star came.
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303). Starfire on its Moonlit Prey calls the owl
     back (Wrath, Moonfire and Hunter's Mark no longer play a part).

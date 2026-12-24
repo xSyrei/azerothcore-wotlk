@@ -405,9 +405,7 @@ namespace
         SPELL_STAR_ARRIVAL              = 91283,
         SPELL_STAR_FLIGHT               = 91284,    // its look on the way, from one bearer to the next
         SPELL_SHELTERING_LIGHT          = 91285,
-        SPELL_AFTERGLOW                 = 91287,
-        SPELL_PARTING_GRACE             = 91288,
-        SPELL_PARTING_GRACE_SPEED       = 91289,
+        // 91287 (Afterglow), 91288-91289 (Parting Grace): retired with their options (2026-12-24).
         // 91290-91298: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_ELUNES_GUARDIAN      = 91300,
@@ -462,9 +460,9 @@ namespace
         SPELL_MIND_MODIFIER_FIRST       = 91670,
         // 91685-91690: Arcane Mind's Insight options' spells, retired by its third rework.
         SPELL_GUIDING_MODIFIER_FIRST    = 91695,
-        SPELL_STAR_GLOW                 = 91710,    // Lingering Light's glow (Guiding Trail's heal over time)
+        // 91710 (Lingering Light's glow): retired with its option (2026-12-24).
         SPELL_GUIDING_WARD              = 91711,    // Greater Heal's redirect: the absorb
-        SPELL_GREATER_FAREWELL          = 96104,    // Greater Farewell: the next Greater Heal instant, 30% more
+        // 96104 (Greater Farewell's buff): retired with its option (2026-12-24).
         SPELL_BLADE_MODIFIER_FIRST      = 91720,
         // 91735-91740 (Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and its tick):
         // retired by its own-kit rework.
@@ -4081,15 +4079,19 @@ namespace
     constexpr float STAR_FIELD_SHARE = 0.06f, STAR_FIELD_RADIUS = 8.0f;
     constexpr float CHARGE_MANA_PCT = 2.0f, STAR_HEIGHT = 1.5f;
 
-    // Guiding Light's modifiers (its Extended Options): slot (0 Radiance, 1 Guidance, 2 Farewell) x 5 + choice;
-    // each slot's first three are the ones it had (the rework: Rising Star and Quickened Light took Gentle
-    // Passage's and Guardian Star's places, now the core; its own-kit rework made the others the star's and Greater
-    // Heal's alone).
+    // Guiding Light's modifiers (its Extended Options' indices: their markers), laid out three a slot (2026-12-24);
+    // the retired ones' markers are never reused.
     enum GuidingModifier : uint8
     {
-        MOD_STEADY_LIGHT, MOD_SHARED_LIGHT, MOD_SHELTERING_LIGHT, MOD_DESPERATE_LIGHT, MOD_GUIDING_LINGERING,
+        MOD_STEADY_LIGHT, MOD_SHARED_LIGHT, MOD_SHELTERING_LIGHT,
+        MOD_DESPERATE_LIGHT,        // retired
+        MOD_GUIDING_LINGERING,      // retired
         MOD_RISING_STAR, MOD_QUICKENED_LIGHT, MOD_SEEKING_LIGHT, MOD_TRAIL_OF_LIGHT, MOD_STEADY_PASSAGE,
-        MOD_FINAL_BENEDICTION, MOD_AFTERGLOW, MOD_PARTING_GRACE, MOD_STARBURST_FAREWELL, MOD_GREATER_FAREWELL,
+        MOD_FINAL_BENEDICTION,      // retired
+        MOD_AFTERGLOW,              // retired
+        MOD_PARTING_GRACE,          // retired
+        MOD_STARBURST_FAREWELL,
+        MOD_GREATER_FAREWELL,       // retired
     };
 
     // Guiding Light's tuning (the rework: a tank healer's). The star lasts 12 sec and heals its bearer every 2 sec
@@ -4098,28 +4100,24 @@ namespace
     // another party member moves it (at most once every 3 sec, 0.5 sec on the way), and moving it starts the growth
     // over. Greater Heal on the bearer heals 15% more. The shares are the tooltip's: rune power triples them.
     constexpr uint32 STAR_MS = 12000, STAR_PULSE_MS = 2000, STAR_MOVE_MS = 3000, STAR_TRAVEL_MS = 500;
-    constexpr int32 AFTERGLOW_MS = 8000;
     constexpr float STAR_PULSE_SHARE = 0.45f, ARRIVAL_SHARE = 1.0f, GUARDIAN_STEP = 0.1f, BEARER_GREATER_HEAL = 1.15f;
     constexpr float STAR_RANGE = 40.0f, SHARED_RANGE = 10.0f, SEEKING_STAR_RANGE = 15.0f;
-    constexpr uint8 GUARDIAN_STEPS = 3, RISING_STEPS = 6;
-    constexpr uint32 SEEKING_EVERY = 3;
-    // Its options: Steady Light (the pulses 30% more), Shared Light (each pulse 50% of it to the most injured other
-    // ally within 10 yards), Sheltering Light (grown in full: each pulse and arrival also shields the bearer for 50%
-    // of its healing, 6 sec), Desperate Light (pulses on a bearer below 35% health 40% more), Lingering Light (each
-    // pulse leaves a glow healing 20% of it over 4 sec, refreshed); Rising Star (growth up to 60%), Quickened Light
-    // (Greater Heal on the bearer: a pulse at once, its timer kept, once every 4 sec), Seeking Light (every third
-    // pulse also a pulse to the most injured within 15 yards; a fallen bearer's star moves on to them), Trail of
-    // Light (Greater Heal's move heals up to 3 injured allies within 10 yards of the old bearer for 50% of a pulse),
-    // Steady Passage (a move keeps the growth, its shield 25% stronger); the farewells at its natural end, of the
-    // grown pulse: Final Benediction (2.5 pulses), Afterglow (3.25 over 8 sec), Parting Grace (an absorb of 2.5, 6
-    // sec; 30% speed 3 sec), Starburst Farewell (a pulse on the bearer and every injured ally within 10 yards),
-    // Greater Farewell (1.5 pulses, and the next Greater Heal within 8 sec instant and 30% more: 96104).
-    constexpr float STEADY_LIGHT = 1.3f, SHARED_SHARE = 0.5f, SHELTER_SHARE = 0.5f, BENEDICTION_SHARE = 2.5f;
-    constexpr float AFTERGLOW_SHARE = 3.25f, GRACE_SHARE = 2.5f;
+    constexpr uint8 GUARDIAN_STEPS = 3, RISING_STEPS = 9;
+    constexpr uint32 SEEKING_EVERY = 2;
+    // Its options, three a slot. Group healing: Starburst Farewell (at its natural end, 60% of the grown pulse on the
+    // bearer and every injured ally within 10 yards), Shared Light (each pulse 55% of it to the most injured other
+    // ally within 10 yards), Seeking Light (every other pulse also 120% of it to the most injured within 15 yards; a
+    // fallen bearer's star moves on to them). Single target: Rising Star (growth up to 90%), Sheltering Light (grown
+    // in full: each pulse and arrival also shields the bearer for 35% of its healing, 6 sec), Steady Light (the
+    // pulses 25% more). How it plays: Steady Passage (a move keeps the growth, its ward 25% stronger), Trail of Light
+    // (Greater Heal's move heals up to 3 injured allies within 10 yards of the old bearer for 35% of a pulse),
+    // Quickened Light (Greater Heal on the bearer 40% more instead of 15%, and a pulse at once, its timer kept, once
+    // every 4 sec).
+    constexpr float STEADY_LIGHT = 1.25f, SHARED_SHARE = 0.55f, SHELTER_SHARE = 0.35f, SEEKING_SHARE = 1.2f;
+    constexpr float QUICKENED_MORE = 1.4f;
     constexpr uint32 QUICKENED_EVERY_MS = 4000;
-    constexpr int32 DESPERATE_BELOW = 35, STAR_GLOW_MS = 4000;
-    constexpr float DESPERATE_LIGHT = 1.4f, STAR_GLOW_SHARE = 0.2f, TRAIL_SHARE = 0.5f, TRAIL_RANGE = 10.0f;
-    constexpr float STEADY_PASSAGE_WARD = 1.25f, STARBURST_RANGE = 10.0f, GREATER_FAREWELL_SHARE = 1.5f;
+    constexpr float TRAIL_SHARE = 0.35f, TRAIL_RANGE = 10.0f;
+    constexpr float STEADY_PASSAGE_WARD = 1.25f, STARBURST_RANGE = 10.0f, STAR_FAREWELL_SHARE = 0.6f;
     constexpr std::size_t TRAIL_ALLIES = 3;
     // Its interactions (a pulse is 40% of spell power): Greater Heal's move, an absorb of 30% on the new bearer (6
     // sec).
@@ -4560,9 +4558,10 @@ namespace
               { { SPELL_ARCANE_BARRAGE }, { SPELL_ARCANE_BLAST, SPELL_ARCANE_MISSILES } }, SPELL_RUNE_ASTRAL_HORIZON,
               SPELL_HORIZON_MODIFIER_FIRST, MAX_CHOICES },
             // Healers: Prayer of Mending places the star, Flash Heal or Greater Heal moves it.
-            { RUNE_GUIDING_LIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+            Laid({ RUNE_GUIDING_LIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_PRAYER_OF_MENDING }, { SPELL_FLASH_HEAL, SPELL_GREATER_HEAL } }, SPELL_RUNE_GUIDING_LIGHT,
               SPELL_GUIDING_MODIFIER_FIRST, MAX_CHOICES },
+            { 13, 1, 7,  5, 2, 0,  9, 8, 6 }),
             // Ranged DPS: Starfire calls the owls.
             { RUNE_ELUNES_GUARDIAN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_STARFIRE } }, SPELL_RUNE_ELUNES_GUARDIAN, SPELL_OWL_MODIFIER_FIRST, MAX_CHOICES },
@@ -5177,7 +5176,7 @@ namespace
         if (rune == RUNE_GUIDING_LIGHT)
             switch (modifier)
             {
-                case MOD_TRAIL_OF_LIGHT: case MOD_STEADY_PASSAGE: case MOD_GREATER_FAREWELL:
+                case MOD_TRAIL_OF_LIGHT: case MOD_STEADY_PASSAGE:
                     return { { SPELL_GREATER_HEAL } };
                 default: break;
             }
@@ -16854,43 +16853,27 @@ namespace
         return float(player->SpellHealingBonusDone(ally, heal, uint32(base), HEAL, EFFECT_0));
     }
 
-    // A pulse's base on the bearer: 45% of a Prayer of Mending (Steady Light: 30% more).
+    // A pulse's base on the bearer: 45% of a Prayer of Mending (Steady Light: 25% more).
     float StarPulse(Player* player, Unit* bearer)
     {
         return PrayerHeal(player, bearer) * STAR_PULSE_SHARE
             * (HasGuidingMarker(player, MOD_STEADY_LIGHT) ? STEADY_LIGHT : 1.0f);
     }
 
-    // How far the growth goes: 3 steps of 10% (Rising Star: 6).
+    // How far the growth goes: 3 steps of 10% (Rising Star: 9).
     uint8 StarSteps(Player* player)
     {
         return HasGuidingMarker(player, MOD_RISING_STAR) ? RISING_STEPS : GUARDIAN_STEPS;
     }
 
-    // The bearer's pulse as it has grown: 10% more a pulse in a row on them; Desperate Light, on a bearer below 35%
-    // health 40% more.
+    // The bearer's pulse as it has grown: 10% more a pulse in a row on them.
     float GrownPulse(Player* player, Unit* bearer)
     {
         State& state = StateOf(player);
         float heal = StarPulse(player, bearer);
         if (state.StarGrownOn == bearer->GetGUID())
             heal *= 1.0f + GUARDIAN_STEP * float(state.StarFocus);
-        if (HasGuidingMarker(player, MOD_DESPERATE_LIGHT) && bearer->HealthBelowPct(DESPERATE_BELOW))
-            heal *= DESPERATE_LIGHT;
         return heal;
-    }
-
-    // Lingering Light: a star heal leaves a glow on the bearer healing 20% of it over 4 sec (the next one refreshes
-    // it, no stacking).
-    void StarGlow(Player* player, Unit* bearer, float heal)
-    {
-        if (!HasGuidingMarker(player, MOD_GUIDING_LINGERING) || !bearer->IsAlive())
-            return;
-        int32 tick = std::max<int32>(1, int32(TickBeforeHealingDone(player,
-            heal * STAR_GLOW_SHARE / float(STAR_GLOW_MS / 1000))));
-        bearer->RemoveAurasDueToSpell(SPELL_STAR_GLOW, player->GetGUID());
-        Report(player, SPELL_STAR_GLOW, 'H', tick);
-        player->CastCustomSpell(bearer, SPELL_STAR_GLOW, &tick, nullptr, nullptr, true);
     }
 
     // Grown in full: the growth at its ceiling on this bearer.
@@ -16900,8 +16883,8 @@ namespace
         return state.StarGrownOn == bearer->GetGUID() && state.StarFocus >= StarSteps(player);
     }
 
-    // Sheltering Light: grown in full, an absorb of half the heal on the bearer (6 sec, renewed).
-    // The shield is half the heal as it landed (its crit, rune power and every bonus in it: LandedHeal),
+    // Sheltering Light: grown in full, an absorb of 35% of the heal on the bearer (6 sec, renewed).
+    // The shield is 35% of the heal as it landed (its crit, rune power and every bonus in it: LandedHeal),
     // before the shield power rune_power.cpp gives it as it is made; the heal's base if it did not land.
     void StarShelter(Player* player, Unit* bearer, float heal, uint32 healSpell)
     {
@@ -16982,8 +16965,7 @@ namespace
         state.StarGrownOn = to->GetGUID();
     }
 
-    // Its arrival: a pulse as grown (Sheltering Light: grown in full, a shield of half of it too; Lingering Light's
-    // glow).
+    // Its arrival: a pulse as grown (Sheltering Light: grown in full, a shield of 35% of it too).
     void StarArrive(Player* player, Unit* bearer)
     {
         State& state = StateOf(player);
@@ -16993,11 +16975,10 @@ namespace
         float arrival = GrownPulse(player, bearer) * ARRIVAL_SHARE;
         Mend(player, bearer, SPELL_STAR_ARRIVAL, arrival);
         StarShelter(player, bearer, arrival, SPELL_STAR_ARRIVAL);
-        StarGlow(player, bearer, arrival);
     }
 
     // Prayer of Mending: the star on its target, 12 sec (a new one replaces it, no farewell), arriving there at once
-    // (its arrival's heal, Sheltering Light, Lingering Light). On the ally it last grew on, it keeps what
+    // (its arrival's heal, Sheltering Light). On the ally it last grew on, it keeps what
     // it has grown; on another, the growth starts over.
     void PlaceStar(Player* player, Unit* ally)
     {
@@ -17019,7 +17000,7 @@ namespace
 
     // Greater Heal on another party member moves the star there, at most once every 3 sec; the new bearer is
     // shielded for 30% of spell power (6 sec; Steady Passage 25% more). Trail of Light: up to 3 injured allies
-    // within 10 yards of the old bearer healed for half a pulse.
+    // within 10 yards of the old bearer healed for 35% of a pulse.
     void RedirectStar(Player* player, Unit* ally)
     {
         State& state = StateOf(player);
@@ -17074,67 +17055,37 @@ namespace
         }
     }
 
-    // Greater Heal on the star's bearer heals 15% more (and, with Greater Farewell's 96104 spent on it, 30% more
-    // again through its own modifier).
+    // Greater Heal on the star's bearer heals 15% more (Quickened Light: 40%).
     float GuidingHealMore(Player* player, Unit* target, SpellInfo const* spellInfo)
     {
         if (LegendaryRunes::StandsFor(spellInfo->Id) != SPELL_GREATER_HEAL
-            || !player->HasAura(SPELL_RUNE_GUIDING_LIGHT))
+            || !player->HasAura(SPELL_RUNE_GUIDING_LIGHT) || target != StarBearerOf(player))
             return 1.0f;
-        return target == StarBearerOf(player) ? BEARER_GREATER_HEAL : 1.0f;
+        return HasGuidingMarker(player, MOD_QUICKENED_LIGHT) ? QUICKENED_MORE : BEARER_GREATER_HEAL;
     }
 
-    // Its natural end on its bearer, of the pulse as grown. Final Benediction: a heal of 2.5 pulses; Afterglow: 3.25
-    // pulses over 8 sec; Parting Grace: an absorb of 2.5 pulses (6 sec) and 30% speed (3 sec); Starburst Farewell: a
-    // pulse on the bearer and every injured ally within 10 yards; Greater Farewell: 1.5 pulses, and the next Greater
-    // Heal within 8 sec instant and 30% more.
+    // Its natural end on its bearer, of the pulse as grown: Starburst Farewell, 60% of it on the bearer and every
+    // injured ally within 10 yards.
     void StarFarewell(Player* player, Unit* bearer)
     {
-        float pulse = GrownPulse(player, bearer);
-        if (HasGuidingMarker(player, MOD_FINAL_BENEDICTION))
-            Mend(player, bearer, SPELL_STAR_PULSE, pulse * BENEDICTION_SHARE);
-        if (HasGuidingMarker(player, MOD_AFTERGLOW))
-        {
-            int32 tick = std::max<int32>(1,
-                int32(TickBeforeHealingDone(player, pulse * AFTERGLOW_SHARE / float(AFTERGLOW_MS / 1000))));
-            bearer->RemoveAurasDueToSpell(SPELL_AFTERGLOW, player->GetGUID());
-            Report(player, SPELL_AFTERGLOW, 'H', tick);
-            player->CastCustomSpell(bearer, SPELL_AFTERGLOW, &tick, nullptr, nullptr, true);
-        }
-        if (HasGuidingMarker(player, MOD_PARTING_GRACE))
-        {
-            int32 shield = std::max<int32>(1, int32(pulse * GRACE_SHARE));
-            bearer->RemoveAurasDueToSpell(SPELL_PARTING_GRACE, player->GetGUID());
-            Report(player, SPELL_PARTING_GRACE, 'A', shield);
-            player->CastCustomSpell(bearer, SPELL_PARTING_GRACE, &shield, nullptr, nullptr, true);
-            player->AddAura(SPELL_PARTING_GRACE_SPEED, bearer);
-        }
-        if (HasGuidingMarker(player, MOD_STARBURST_FAREWELL))
-        {
-            Mend(player, bearer, SPELL_STAR_PULSE, pulse);
-            for (Unit* ally : InjuredNear(player, bearer, STARBURST_RANGE))
-                if (ally != bearer && !ally->IsFullHealth())
-                    Mend(player, ally, SPELL_STAR_PULSE, pulse);
-        }
-        if (HasGuidingMarker(player, MOD_GREATER_FAREWELL))
-        {
-            Mend(player, bearer, SPELL_STAR_PULSE, pulse * GREATER_FAREWELL_SHARE);
-            player->RemoveAurasDueToSpell(SPELL_GREATER_FAREWELL);
-            player->AddAura(SPELL_GREATER_FAREWELL, player);
-        }
+        if (!HasGuidingMarker(player, MOD_STARBURST_FAREWELL))
+            return;
+        float pulse = GrownPulse(player, bearer) * STAR_FAREWELL_SHARE;
+        Mend(player, bearer, SPELL_STAR_PULSE, pulse);
+        for (Unit* ally : InjuredNear(player, bearer, STARBURST_RANGE))
+            if (ally != bearer && !ally->IsFullHealth())
+                Mend(player, ally, SPELL_STAR_PULSE, pulse);
     }
 
     // One pulse on the bearer (scale: a share of it), and the next one grows (10% a pulse, 30% at most; Rising Star
-    // 60%). Sheltering Light: grown in full, a shield of half of it. Lingering Light: its glow. Shared Light: the
-    // most injured other ally within 10 yards healed for 50% of it. Seeking Light: every third, the lowest ally
-    // within 15 yards for a pulse.
+    // 90%). Sheltering Light: grown in full, a shield of 35% of it. Shared Light: the most injured other ally within
+    // 10 yards healed for 55% of it. Seeking Light: every other, the lowest ally within 15 yards for 120% of it.
     void StarPulseNow(Player* player, Unit* bearer, float scale)
     {
         State& state = StateOf(player);
         float heal = GrownPulse(player, bearer) * scale;
         Mend(player, bearer, SPELL_STAR_PULSE, heal);
         StarShelter(player, bearer, heal, SPELL_STAR_PULSE);
-        StarGlow(player, bearer, heal);
         if (HasGuidingMarker(player, MOD_SHARED_LIGHT))
             for (Unit* ally : InjuredNear(player, bearer, SHARED_RANGE))
                 if (ally != bearer)
@@ -17146,7 +17097,7 @@ namespace
         {
             std::vector<Unit*> allies = InjuredNear(player, bearer, SEEKING_STAR_RANGE);
             if (!allies.empty())
-                Mend(player, allies.front(), SPELL_STAR_PULSE, heal);
+                Mend(player, allies.front(), SPELL_STAR_PULSE, heal * SEEKING_SHARE);
         }
         if (state.StarGrownOn != bearer->GetGUID())
         {

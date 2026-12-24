@@ -1276,71 +1276,46 @@ BUILT = {
     38: {
         'core': '**Prayer of Mending** places a **Guiding Star** on its target for **12 sec**: it heals them every '
                 '**2 sec** for **135%** of a Prayer of Mending, each heal **10%** stronger than the last (up to '
-                '**30%**). Only **Greater Heal** on another ally moves it there; on the bearer it heals **15%** '
-                'more.',
-        'slots': ['Radiance', 'Guidance', 'Farewell'],
-        'asks': ["What the star's heals do",
-                 'What your other heals do with the star',
-                 'What the star does when it ends'],
+                '**30%**). Only **Greater Heal** on another ally moves it there; on the bearer it heals **15%** more.',
+        'slots': ['Radiance', 'Focus', 'Passage'],
+        'asks': ['How the star reaches the group', 'How it heals its bearer', 'How you move it'],
         'texts': [
-            'Star heals heal 30% more.',
-            'Each star heal also heals the most injured other ally within 10 yards of the bearer for 50% of it.',
-            "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that heal "
+            "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 yards of "
+            'them for 60% of a star heal each, at its grown size.',
+            'Each star heal also heals the most injured other ally within 10 yards of the bearer for 55% of it.',
+            'Every other star heal also heals the most injured ally within 15 yards of the bearer for 120% of it. If '
+            'the bearer dies, the star moves to that ally instead of fading.',
+            "The star's growth goes up to 90% instead of 30% (nine heals in a row).",
+            "Once the star's growth is at its maximum, each star heal also shields the bearer for 35% of that heal "
             'for 6 sec.',
-            'Star heals on a bearer below 35% health heal 40% more.',
-            'Each star heal also leaves a glow on its bearer that heals 20% of it over 4 sec. The next star heal '
-            'refreshes the glow rather than stacking.',
-            "The star's growth goes up to 60% instead of 30% (six heals in a row).",
-            "Greater Heal on the star's current bearer makes the star heal them at once, without delaying its next "
-            'regular heal. Once every 4 sec.',
-            'Every third star heal also heals the most injured ally within 15 yards of the bearer for the same '
-            'amount. If the bearer dies, the star moves to that ally instead of fading.',
-            'When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies within '
-            '10 yards of the old bearer for 50% of a star heal.',
+            'Star heals heal 25% more.',
             "Moving the star keeps its growth instead of starting it over, and the move's shield is 25% stronger.",
-            "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown size.",
-            "When the star's 12 sec run out, it leaves Afterglow on its bearer: 3.25 star heals, at their grown "
-            'size, spread over 8 sec.',
-            "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, for 6 "
-            'sec, and they move 30% faster for 3 sec.',
-            "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 yards "
-            'of them for 1 star heal each, at its grown size.',
-            "When the star's 12 sec run out, it heals its bearer for 1.5 star heals, at their grown size, and your "
-            'next Greater Heal within 8 sec is instant and heals 30% more.',
+            'When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies within '
+            '10 yards of the old bearer for 35% of a star heal.',
+            "Greater Heal on the star's bearer heals 40% more instead of 15%, and makes the star heal them at once, "
+            'without delaying its next regular heal (once every 4 sec).',
         ],
         'abilities': [
-            'Steady',
-            'Shared',
-            'Shelter',
-            'Desperate',
-            'Lingering',
-            'Rising',
-            'Greater Heal',
-            'Seeking',
-            'Trail',
-            'Passage',
-            'Benediction',
-            'Afterglow',
-            'Grace',
             'Starburst',
+            'Shared',
+            'Seeking',
+            'Rising',
+            'Shelter',
+            'Steady',
+            'Passage',
+            'Trail',
             'Greater Heal',
         ],
         'icons': [
-            'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',
-            'M8 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M16 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6ZM12 8v8M8 12h8',
-            'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z',
-            'M4 18c4-10 12-10 16-12M16 4l4 2-2 4',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6ZM12 8v8M8 12h8',
-            'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5',
-            'M5 12h4l2-4 2 8 2-4h4',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 4v16M4 12h16',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M4 12h14M14 7l5 5-5 5',
             'M3 17c3-3 6-3 9 0s6 3 9 0M12 4v8',
-            'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5',
+            'M8 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M16 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+            'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5',
+            'M4 18c4-10 12-10 16-12M16 4l4 2-2 4',
+            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
+            'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
+            'M5 12h4l2-4 2 8 2-4h4',
+            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6ZM12 8v8M8 12h8',
         ],
     },
     39: {
