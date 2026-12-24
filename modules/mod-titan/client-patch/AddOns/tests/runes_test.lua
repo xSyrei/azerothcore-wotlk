@@ -239,8 +239,8 @@ local thunder = EmberforgeRunesArt.runes[24]
 check(thunder.built and thunder.slots[3] == "Release" and #thunder.texts == 9
     and ById(24).roles[1] == "TANK", "Art.lua has Echoing Thunder's slots and words; a tank's rune")
 local storm = EmberforgeRunesArt.runes[23]
-check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 15 and #ById(23).mods == 15,
-    "Art.lua has the Stormbound Conduit's slots (Bolt, Shield, Release) and its words")
+check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 9 and #ById(23).mods == 9,
+    "Art.lua has the Stormbound Conduit's slots (Storm, Shield, Release) and its words")
 -- Astral Convergence, the first rune with its Extended Options: 15 options (5 a slot), the old three first in each.
 local convergence, convergenceArt = ById(40), EmberforgeRunesArt.runes[40]
 check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceArt.abilities == 15
@@ -249,27 +249,27 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
     and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
 -- builds naming real options. A rune laid out in three choices a slot (2026-12-24): 9, its new firsts.
-for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
+for id, firsts in pairs({ [34] = { "Arcane Ripple", "Heavy Blast", "Overdraw" },
     [36] = { "Searing Blast", "Twin Phoenix", "Long Rise" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
     [38] = { "Starburst Farewell", "Rising Star", "Steady Passage" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
-    [30] = { "Swelling Choir", "Unison", "Last Word" },
+    [30] = { "Unholy Detonation", "Rising Again", "Swelling Choir" },
     [32] = { "Executioner", "Fatal Opening", "Death Follows" },
     [39] = { "Moonpiercer", "Swift Judgment", "Lunar Wound" },
-    [35] = { "Shard Volley", "Glacial Spear", "Avalanche" },
-    [44] = { "Cinderclaw", "Ember Rush", "Ashen Renewal" },
+    [35] = { "Splitting Bolt", "Deepening Frostbite", "Refreeze" },
+    [44] = { "Searing Rend", "Cinderclaw", "Smoldering Rake" },
     [41] = { "Rooted Stance", "Rolling Guard", "Unbroken Champion" },
     [45] = { "Glacial Claws", "Winter's Echo", "Stalking Chill" },
     [43] = { "Violent Grounding", "Static Strikes", "Overcharge" },
     [46] = { "Crimson Tithe", "Arterial Echo", "Rapid Recall" },
     [47] = { "Winter Command", "Earthen Command", "Rippling Commands" },
     [48] = { "Abyssal Plate", "Hollow Hunger", "Frequent Petition" },
-    [23] = { "Ball Lightning", "Static Field", "Storm Lance" },
+    [23] = { "Forked Conduit", "Overflow", "Static Surge" },
     [24] = { "Eye of the Storm", "Rumbling Heart", "Resounding Ward" },
     [25] = { "Tidal Shelter", "Deep Current", "Lasting Spring" },
     [29] = { "Sunburst", "Mercy", "Steadfast" },
-    [50] = { "Glacial Edge", "Sharpened Wind", "Shattering Sentence" },
+    [50] = { "Deepening Cold", "Rimeblade", "Winter's Herald" },
     [51] = { "Steady Hand", "Perfect Shot", "Deadeye" },
     [52] = { "Crimson Tide", "Echo Chamber", "Echoing Shock" },
     [53] = { "Overgrowth", "Deep Roots", "Fourfold Grove" },
@@ -282,8 +282,8 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [66] = { "Wide Wings", "Afterglow", "Ascension" },
     [74] = { "Wide Implosion", "Demonic Pact", "Brood Call" },
     [75] = { "Spreading Penance", "Sacred Fire", "Deep Penitence" },
-    [79] = { "Bountiful Harvest", "Ravenous Reaping", "Gathered Souls" },
-    [80] = { "Lingering Glaives", "Fel Bombardment", "Lasting Overcharge" },
+    [79] = { "Soul Rend", "Final Harvest", "Bountiful Harvest" },
+    [80] = { "Splitting Glaive", "Focused Fire", "Lasting Overcharge" },
     [81] = { "Critical Edge", "Steelcaster", "Battle Tempo" },
     [67] = { "Relentless Venom", "Cruel Venom", "Mutilating Venom" },
     [68] = { "Serrated Edge", "Lingering Dosage", "Sanguine Pact" },
@@ -566,7 +566,7 @@ frame:Hide()
 server("R,23,-")
 server("S,10,10,3,23,0,0,0,23,0")
 EmberforgeRunes_Open()
-check(build.nodes[2].label.text == "S H I E L D" and options[1].name.text == "Ball Lightning",
+check(build.nodes[2].label.text == "S H I E L D" and options[1].name.text == "Forked Conduit",
     "the Stormbound Conduit's slots and modifiers")
 frame:Hide()
 

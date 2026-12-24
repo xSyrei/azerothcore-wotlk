@@ -89,8 +89,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_StormboundConduit",
       keywords = "shaman lightning nature electric elemental enhancement lightning bolt chain lightning earth shock " ..
-          "lightning shield maelstrom weapon fulmination charges caster hybrid ball lightning storm lance",
-      slots = { "Bolt", "Shield", "Release" },
+          "lightning shield maelstrom weapon fulmination charges caster hybrid ball lightning",
+      slots = { "Storm", "Shield", "Release" },
       builtFrom = "Lightning Bolt, Chain Lightning",
       spentWith = "Earth Shock",
       resource = "Lightning Shield charges, up to 9",
@@ -104,60 +104,42 @@ EmberforgeRunesCatalog = {
           "Lightning Bolt also arcs 20% of its damage to another enemy within 10 yards of its target.",
       loop = "Lightning Bolt and Chain Lightning charge your shield; Earth Shock releases every charge above 3.",
       mods = {
-        { name = "Ball Lightning",
-          text = "Lightning Bolt becomes Ball Lightning, a slow orb that zaps the nearest enemy within 8 yards " ..
-              "every 0.5 sec for 10% of your power. On reaching its target it bursts for 38% of your power, half " ..
-              "that to others within 8 yards. Adds 2 charges." },
-        { name = "Overload",
-          text = "Lightning Bolt has a 25% chance to strike its target again for half its damage and add 1 more " ..
-              "charge." },
         { name = "Forked Conduit",
-          text = "Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 40% of its " ..
+          text = "Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 35% of its " ..
               "damage each, instead of one for 20%." },
-        { name = "Supercharge",
-          text = "Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2." },
+        { name = "Chain Fulmination",
+          text = "Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for 35% " ..
+              "of its damage each." },
+        { name = "Ball Lightning",
+          text = "Every second Lightning Bolt you cast also looses Ball Lightning, a slow orb to its target that " ..
+              "zaps the nearest enemy within 8 yards every 0.5 sec for 10% of your power. On arrival it bursts for " ..
+              "100% of your power on every other enemy within 8 yards. A lone target takes only the zaps." },
+        { name = "Overflow",
+          text = "Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination " ..
+              "deals 65% more instead of 50%." },
         { name = "Maelstrom Conduit",
           text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits " ..
               "adds 1 more." },
-        { name = "Static Field",
-          text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
-              "every 2 sec for 30% of your power. It uses up no charges." },
-        { name = "Reflux",
-          text = "Each charge you gain while your shield is already full strikes your target at once for 40% of " ..
-              "your power instead of being lost." },
-        { name = "Lightning Rod",
-          text = "Earth Shock (or Storm Lance) marks its target with a Lightning Rod for 6 sec: your Lightning " ..
-              "Bolts at it add 1 more charge (2 if cast instantly)." },
         { name = "Galvanize",
           text = "You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9)." },
-        { name = "Storm Battery",
-          text = "While you are in combat, your shield gains a charge every 3 sec." },
-        { name = "Storm Lance",
-          text = "Earth Shock becomes Storm Lance, a 30-yard line of lightning. It strikes its target for 20% of " ..
-              "your power plus 10% for each charge you hold, and every other enemy in the line for a quarter of " ..
-              "that. It uses up no charges." },
-        { name = "Chain Fulmination",
-          text = "Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for " ..
-              "30% of its damage each." },
-        { name = "Aftershock",
-          text = "Fulmination also burns its target for 40% of its damage again as Nature damage over 6 sec." },
-        { name = "Overflow",
-          text = "Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination " ..
-              "deals 75% more instead of 50%." },
         { name = "Static Surge",
           text = "Releasing 5 or more charges with Fulmination makes your next Lightning Bolt instant, so it adds 2 " ..
-              "charges." },
+              "charges. Spend often, in short, fast cycles." },
+        { name = "Static Field",
+          text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
+              "every 2 sec for 30% of your power. It uses up no charges: bank them." },
+        { name = "Reflux",
+          text = "Each charge you gain while your shield is already full strikes your target at once for 50% of " ..
+              "your power instead of being lost. Build past full, spend when you like." },
       },
       builds = {
-        { name = "The Storm Caller", mods = { "Ball Lightning", "Static Field", "Storm Lance" },
-          text = "Ball Lightning and a zapping shield hit everything near you, and Storm Lance strikes without " ..
-              "spending charges." },
-        { name = "The Battery", mods = { "Overload", "Galvanize", "Static Surge" },
-          text = "Fill the shield fast with Overload, hit harder while it is full, and get an instant bolt after " ..
-              "each big release." },
-        { name = "The Stormblade", mods = { "Maelstrom Conduit", "Storm Battery", "Chain Fulmination" },
-          text = "For melee shamans: every Lightning Bolt and time in combat fill the shield, and Fulmination arcs " ..
-              "to more enemies." },
+        { name = "The Storm Caller", mods = { "Ball Lightning", "Galvanize", "Static Field" },
+          text = "Orbs bursting through the pack and a zapping shield, all of it harder the more charges you bank." },
+        { name = "The Battery", mods = { "Chain Fulmination", "Overflow", "Static Surge" },
+          text = "Twelve charges released in one great arcing Fulmination, then an instant bolt to start again." },
+        { name = "The Stormblade", mods = { "Forked Conduit", "Maelstrom Conduit", "Reflux" },
+          text = "For melee shamans: every Lightning Bolt forks and fills the shield, and every charge past full " ..
+              "strikes at once." },
       },
     },
     { id = 24,
@@ -543,7 +525,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_HollowCongregation",
       keywords = "priest shadow mind flay mind blast shadow word: death acolytes congregation sermon last rites " ..
           "summon pets dot",
-      slots = { "Congregation", "Sermon", "Rites" },
+      slots = { "Rites", "Choir", "Congregation" },
       builtFrom = "Mind Flay",
       spentWith = "Mind Blast and Shadow Word: Death",
       resource = "Hollow Acolytes, up to 6",
@@ -559,50 +541,34 @@ EmberforgeRunesCatalog = {
       loop = "Keep your damage over time up, Mind Flay to raise acolytes, Mind Blast on cooldown to keep them, then " ..
           "Shadow Word: Death to sacrifice a full congregation.",
       mods = {
-        { name = "Swelling Choir",
-          text = "Up to 8 acolytes stand at once instead of 6." },
-        { name = "Zealots",
-          text = "Your acolytes cast Hollow Bolt every 1 sec instead of 1.5, but last 15 sec instead of 20." },
-        { name = "Fervor",
-          text = "Each acolyte's Hollow Bolt deals 4% more damage for each other acolyte standing." },
+        { name = "Unholy Detonation",
+          text = "Last Rites deals 75% of its damage to every other enemy within 12 yards instead of half within 8." },
         { name = "Twin Shadows",
-          text = "Mind Flay raises 2 acolytes instead of 1, but their Hollow Bolts deal 15% less damage." },
-        { name = "Haunted Ground",
-          text = "Your acolytes stay where they were raised instead of following you, reach enemies 10 yards " ..
-              "farther, and their Hollow Bolts deal 20% more damage." },
-        { name = "Unison",
-          text = "Your acolytes cast their Sermon all at once, and it deals 25% more damage." },
-        { name = "Dissonance",
-          text = "Each acolyte casts its Sermon at a different enemy carrying one of your damage over time " ..
-              "effects, your target first. Acolytes left over cast at your target." },
+          text = "Mind Flay raises 2 acolytes instead of 1, but their Hollow Bolts deal 10% less damage." },
         { name = "Accusation",
           text = "Instead of Mind Blast, each acolyte screams in a line through your target, hitting every enemy " ..
-              "along it for 80% of the Sermon's damage." },
-        { name = "Litany",
-          text = "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 30% more damage." },
-        { name = "Procession",
-          text = "Each acolyte in a Sermon takes 0.5 sec off Mind Blast's cooldown, up to 3 sec." },
-        { name = "Last Word",
-          text = "An acolyte whose time runs out detonates on its enemy for half of Last Rites' damage." },
-        { name = "Martyrdom",
-          text = "Last Rites heals you for 5% of your maximum health for each acolyte sacrificed." },
+              "along it for 130% of the Sermon's damage." },
         { name = "Rising Again",
-          text = "Last Rites spares your 2 newest acolytes." },
-        { name = "Unholy Detonation",
-          text = "Last Rites deals its full damage to every other enemy within 12 yards instead of half within 8." },
+          text = "Last Rites spares your 3 newest acolytes." },
+        { name = "Zealots",
+          text = "Your acolytes cast Hollow Bolt every 1 sec instead of 1.5, but last 13 sec instead of 20." },
+        { name = "Litany",
+          text = "For 6 sec after a Sermon, your acolytes' Hollow Bolts deal 80% more damage." },
+        { name = "Swelling Choir",
+          text = "Up to 7 acolytes stand at once instead of 6: slower to fill, bigger Last Rites." },
         { name = "Void Communion",
           text = "Last Rites finishes Mind Blast's cooldown, and your next Mind Flay raises 3 acolytes." },
+        { name = "Last Word",
+          text = "Your acolytes last 14 sec, and the Sermon no longer renews them; one whose time runs out " ..
+              "detonates on its enemy for 130% of Last Rites' damage. Let them lapse in a steady rhythm." },
       },
       builds = {
-        { name = "The Zealous Choir", mods = { "Zealots", "Litany", "Rising Again" },
-          text = "Fast-casting acolytes, a Sermon that makes their bolts hit harder, and Last Rites that keeps " ..
-              "your newest two." },
-        { name = "The Great Congregation", mods = { "Swelling Choir", "Unison", "Void Communion" },
-          text = "Eight acolytes, a Sermon all at once, and Last Rites that readies Mind Blast and raises three " ..
-              "more." },
-        { name = "The Last Rites", mods = { "Twin Shadows", "Accusation", "Unholy Detonation" },
-          text = "Raise acolytes two at a time, scream through lines of enemies, and sacrifice them to blast the " ..
-              "whole pack." },
+        { name = "The Zealous Choir", mods = { "Twin Shadows", "Zealots", "Last Word" },
+          text = "Acolytes two at a time, casting fast, each one bursting as its time runs out." },
+        { name = "The Great Congregation", mods = { "Accusation", "Litany", "Swelling Choir" },
+          text = "Seven acolytes whose Sermon screams through lines of enemies and makes their bolts hit harder." },
+        { name = "The Last Rites", mods = { "Unholy Detonation", "Rising Again", "Void Communion" },
+          text = "Sacrifice the congregation to blast the whole pack, keep the newest three, and raise three more." },
       },
     },
     { id = 31,
@@ -790,7 +756,7 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ArcaneMind",
       keywords = "mage arcane blast missiles evocation mana pressure unbound echo burst ripple",
-      slots = { "Pressure", "Steering", "Unbound" },
+      slots = { "Spread", "Focus", "Rhythm" },
       builtFrom = "Arcane Blast",
       spentWith = "Arcane Missiles",
       resource = "Pressure, up to 60% (your mana spent)",
@@ -807,53 +773,42 @@ EmberforgeRunesCatalog = {
           "it hits harder and keeps you there. When Mind Unbound is ready, use it to refill for a burst of " ..
           "free, instant, echoing Arcane Blasts, then Blast back down.",
       mods = {
-        { name = "Steep Descent",
-          text = "Pressure reaches its full 60% at 40% mana instead of 20%." },
-        { name = "Brink",
-          text = "At 10% mana or less, Pressure gives 20% more on top (80% in all)." },
-        { name = "Overdraw",
-          text = "At 10% mana or less, Arcane Blast burns no mana: each cast costs 4% of your maximum health " ..
-              "instead (not below 35% health)." },
-        { name = "Last Reserve",
-          text = "Falling to 20% mana or less fires a free 5-missile Arcane Missiles volley at your target, with " ..
-              "the bottom's bonus and mana return. Once every 20 sec." },
-        { name = "Deep Focus",
-          text = "Below 50% mana, Arcane Blast casts 20% faster." },
-        { name = "Splitting Missiles",
-          text = "Each Arcane Missile also hits another enemy within 8 yards of its target for 40% of its damage." },
         { name = "Arcane Ripple",
           text = "At 3 or more stacks, Arcane Blast also strikes every other enemy within 8 yards of its target for " ..
-              "35% of its damage." },
-        { name = "Downward Spiral",
-          text = "Above 20% mana, Arcane Missiles deals 15% more and each missile burns 2% of your maximum mana." },
+              "30% of its damage." },
+        { name = "Collapse",
+          text = "Mind Unbound's Arcane Blasts strike every other enemy within 10 yards for 100% of their damage " ..
+              "instead of 50%, and as it ends it collapses on your target: 150% of your spell power as Arcane " ..
+              "damage to it and every enemy within 10 yards." },
+        { name = "Splitting Missiles",
+          text = "Each Arcane Missile also hits every other enemy within 8 yards of its target for 85% of its " ..
+              "damage." },
         { name = "Heavy Blast",
           text = "Arcane Blast burns 2% more of your maximum mana for each of its own stacks (3.5% in all) and " ..
-              "deals 8% more for each of them." },
-        { name = "Restful Missiles",
-          text = "At the bottom, each Arcane Missile gives 4% of your maximum mana back instead of 3%." },
-        { name = "Long Unbound",
-          text = "Mind Unbound lasts 15 sec instead of 10." },
+              "deals 6% more for each of them." },
         { name = "Perfect Echo",
           text = "Mind Unbound's echoes deal 150% of Arcane Blast's damage instead of 100%." },
-        { name = "Unbidden Mind",
-          text = "Falling to 10% mana or less in combat while Mind Unbound is ready unleashes it on its own (its " ..
-              "cooldown starts)." },
-        { name = "Collapse",
-          text = "As Mind Unbound ends, it collapses on your target: 150% of your spell power as Arcane damage to " ..
-              "it and every enemy within 10 yards." },
+        { name = "Last Reserve",
+          text = "Falling to 20% mana or less fires a free 10-missile Arcane Missiles volley at your target, with " ..
+              "the bottom's bonus and mana return. Once every 12 sec." },
+        { name = "Overdraw",
+          text = "At 10% mana or less, Arcane Blast burns no mana: each cast costs 8% of your maximum health " ..
+              "instead (not below 40% health). Ride the bottom on Arcane Blast." },
         { name = "Mind Rush",
-          text = "Each Arcane Missiles channel you finish at 20% mana or less takes 5 sec off Mind Unbound's " ..
-              "cooldown." },
+          text = "Each Arcane Missiles channel you begin at 20% mana or less and finish takes 4 sec off Mind " ..
+              "Unbound's cooldown." },
+        { name = "Long Unbound",
+          text = "Mind Unbound lasts 15 sec instead of 10, but its cooldown is 80 sec instead of 1 min." },
       },
       builds = {
-        { name = "The Brink", mods = { "Overdraw", "Heavy Blast", "Long Unbound" },
-          text = "Live at the bottom of your mana: heavy Arcane Blasts paid in health, a long Mind Unbound." },
-        { name = "The Storm", mods = { "Steep Descent", "Arcane Ripple", "Collapse" },
-          text = "Full Pressure from 40% mana for rippling Arcane Blasts, and Mind Unbound ends in a collapse on " ..
-              "the pack." },
-        { name = "The Rush", mods = { "Brink", "Downward Spiral", "Mind Rush" },
-          text = "Missiles that drive you down fast and bring Mind Unbound back sooner, with Brink's extra Pressure " ..
-              "near empty." },
+        { name = "The Brink", mods = { "Splitting Missiles", "Heavy Blast", "Overdraw" },
+          text = "Live at the bottom of your mana: heavy Arcane Blasts paid in health, splitting missiles between " ..
+              "them." },
+        { name = "The Storm", mods = { "Collapse", "Perfect Echo", "Long Unbound" },
+          text = "Long, rare Mind Unbound windows whose echoes ring through the pack and end in a collapse." },
+        { name = "The Rush", mods = { "Arcane Ripple", "Last Reserve", "Mind Rush" },
+          text = "Rippling Blasts down to the bottom, a free volley as you land, and missiles that bring Mind " ..
+              "Unbound back sooner." },
       },
     },
     { id = 35,
@@ -861,9 +816,9 @@ EmberforgeRunesCatalog = {
       role = "Ranged DPS (Mage, Frost)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SplinteredCrown",
-      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance volley echo crystal " ..
+      keywords = "mage frost frostbolt icicle ice shard splinter shatter crown ice lance volley echo " ..
           "splitting swift freeze frostbite slow frozen field avalanche cold front",
-      slots = { "Formation", "Winter", "Arctic Force" },
+      slots = { "Spread", "Focus", "Rhythm" },
       builtFrom = "Frostbolt",
       spentWith = "Ice Lance",
       resource = "Splinters, up to 15",
@@ -878,50 +833,37 @@ EmberforgeRunesCatalog = {
           "adds 4 Splinters. Out of combat the crown refills itself in 3 sec, so every fight opens with it full.",
       loop = "Frostbolt fills the crown and powers it; Ice Lance looses it all into one enemy.",
       mods = {
-        { name = "Shard Volley",
-          text = "Ice Lance with fewer than 5 Splinters keeps them: instead it adds 3 Splinters and looses 3 " ..
-              "Icicles at its target, 14% of your power each." },
-        { name = "Frozen Echo",
-          text = "Each Icicle a Frostbolt forms adds a Splinter when it strikes." },
-        { name = "Crystal Burst",
-          text = "A critical Frostbolt forms 4 Icicles instead of 2." },
         { name = "Splitting Bolt",
-          text = "A Frostbolt that hits also forms an Icicle over one other enemy within 8 yards: 1 sec later it " ..
-              "strikes that enemy for 30% of the Frostbolt's damage and adds a Splinter." },
-        { name = "Swift Formation",
-          text = "Frostbolt casts 0.1 sec faster for every 3 Splinters in your crown (0.5 sec faster at 15)." },
-        { name = "Glacial Spear",
-          text = "Frostbolt's Icicles deal 50% more: 45% of the Frostbolt's damage each." },
-        { name = "Splintering Ice",
-          text = "Your other Icicles shatter too, not only the crown's: each also hits every other enemy within 8 " ..
-              "yards for 35% of its damage. With no other enemy that close, it deals 30% more instead." },
-        { name = "Permafrost",
-          text = "Your Icicles and shatters slow their enemy by 20% for 3 sec and deal 25% more to a slowed enemy." },
-        { name = "Deepening Frostbite",
-          text = "Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal " ..
-              "10% more to that enemy for each stack (50% more at 5)." },
-        { name = "Shatter",
-          text = "A critical Frostbolt freezes its target for 2 sec (bosses are slowed by 50% instead). Your " ..
-              "Icicles and shatters deal double damage to a frozen enemy, and 50% more to one below 35% health." },
-        { name = "Avalanche",
-          text = "The crown's Icicles deal 50% more: 54% of your power each." },
+          text = "A Frostbolt that hits also forms an Icicle over each of the 2 nearest other enemies within 8 " ..
+              "yards: 1 sec later it strikes that enemy for 30% of the Frostbolt's damage and adds a Splinter." },
         { name = "Shatterpoint",
-          text = "The crown's shatters deal 60% more: 16% of your power onto every enemy near the target." },
+          text = "The crown's shatters deal 120% more: 22% of your power onto every enemy near the target." },
         { name = "Frozen Field",
           text = "Loosing a full crown freezes the ground under the target for 6 sec: enemies within 8 yards take " ..
-              "8% of your power every second and are slowed by 50%." },
+              "21% of your power every second and are slowed by 50%." },
+        { name = "Deepening Frostbite",
+          text = "Your Icicles leave Frostbite for 6 sec, stacking up to 5 times: your Frostbolt and Ice Lance deal " ..
+              "3.5% more to that enemy for each stack (17.5% more at 5)." },
+        { name = "Frozen Echo",
+          text = "The first Icicle each Frostbolt forms adds a Splinter when it strikes." },
+        { name = "Avalanche",
+          text = "The crown's Icicles deal 45% more: 52% of your power each." },
         { name = "Refreeze",
-          text = "After you loose a full crown, the next one starts with 5 Splinters." },
+          text = "After you loose a full crown, the next one starts with 4 Splinters." },
         { name = "Cold Front",
-          text = "Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 Splinters." },
+          text = "Loosing a full crown makes your next 3 Frostbolts instant instead of 1, and each adds 4 " ..
+              "Splinters." },
+        { name = "Swift Formation",
+          text = "Frostbolt casts 0.4 sec faster for every 3 Splinters in your crown (2 sec faster at 15). Hold the " ..
+              "crown full and loose it late." },
       },
       builds = {
-        { name = "The Avalanche", mods = { "Splitting Bolt", "Splintering Ice", "Shatterpoint" },
-          text = "Frostbolts split across the pack fill the crown, then shatter it across them all." },
-        { name = "The Spear", mods = { "Crystal Burst", "Deepening Frostbite", "Cold Front" },
-          text = "One enemy: Frostbolt, Ice Lance, three instant Frostbolts, again." },
-        { name = "The Deep Freeze", mods = { "Frozen Echo", "Shatter", "Frozen Field" },
-          text = "Critical Frostbolts freeze the pack's front; loose the crown onto the frozen enemies." },
+        { name = "The Avalanche", mods = { "Shatterpoint", "Avalanche", "Refreeze" },
+          text = "Crown after crown loosed into the pack, each shattering hard across it." },
+        { name = "The Spear", mods = { "Frozen Field", "Deepening Frostbite", "Cold Front" },
+          text = "One enemy: Frostbolt, Ice Lance, three instant Frostbolts onto the frozen ground, again." },
+        { name = "The Splinterstorm", mods = { "Splitting Bolt", "Frozen Echo", "Swift Formation" },
+          text = "Frostbolts that split across the pack and echo into the crown, casting faster as it fills." },
       },
     },
     { id = 84,
@@ -1555,8 +1497,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_EmbersWrath",
       keywords = "druid feral cat form fire blast rake rip swipe cinder wound burn bleed fire mage energy claw " ..
-          "blazing strike fiery explosion kindled flashpoint cauterize heal spread",
-      slots = { "Ignition", "Claws", "Instinct" },
+          "blazing strike fiery explosion kindled flashpoint phoenix spread",
+      slots = { "Spread", "Claw", "Fire" },
       builtFrom = "Rake or Rip",
       spentWith = "Fire Blast, in Cat Form too",
       resource = "Cinder Wound, 6 sec",
@@ -1568,8 +1510,9 @@ EmberforgeRunesCatalog = {
           "last 1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy that " ..
           "already has your Cinder Wound copies what is left of the wound to one more enemy within 8 yards that has " ..
           "none, once every 8 sec. Igniting a Cinder Wound readies your next Claw or Swipe within 10 sec. Claw " ..
-          "becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, and both take " ..
-          "Blazing Bleed, 60% of your attack power over 6 sec. Swipe becomes Fiery Explosion: 55% of your attack " ..
+          "becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, both take " ..
+          "Blazing Bleed, 60% of your attack power over 6 sec, and its target a Cinder Wound 50% stronger " ..
+          "than a fresh one: your strike for one enemy. Swipe becomes Fiery Explosion: 55% of your attack " ..
           "power as Fire damage to every enemy within 8 yards, each left with a fresh Cinder Wound.",
       loop = "Rake or Rip, Fire Blast to ignite Cinder Wound, Rake and Rip to feed it; then the kindled Claw or " ..
           "Swipe.",
@@ -1578,8 +1521,8 @@ EmberforgeRunesCatalog = {
             "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec, and kindles " ..
             "your next Claw or Swipe within 10 sec.",
         ["Claw"] = "Kindled (after igniting a Cinder Wound): becomes Blazing Strike, its hit again on a second " ..
-            "enemy within 5 yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites " ..
-            "that bleed too.",
+            "enemy within 5 yards, both bleed for 60% of your attack power over 6 sec, and its target takes a " ..
+            "Cinder Wound 50% stronger than a fresh one. Fire Blast ignites that bleed too.",
         ["Swipe (Cat)"] = "Kindled (after igniting a Cinder Wound): becomes Fiery Explosion, 55% of your attack " ..
             "power as Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
         ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
@@ -1588,52 +1531,38 @@ EmberforgeRunesCatalog = {
             "attack power as Fire damage (once every 6 sec) and makes it last 1 sec longer for each combo point.",
       },
       mods = {
+        { name = "Searing Rend",
+          text = "Fiery Explosion also leaves Blazing Bleed, at 70% of its strength (42% of your attack power over " ..
+              "6 sec), on every enemy it hits." },
+        { name = "Phoenix Scar",
+          text = "When a Cinder Wound runs out on a living enemy, it bursts for 35% of your attack power as Fire " ..
+              "damage on it and every other enemy within 8 yards." },
+        { name = "Firestorm Pounce",
+          text = "Igniting a Cinder Wound also lays 45% of it on every other enemy within 8 yards of your target." },
         { name = "Cinderclaw",
-          text = "Cinder Wound deals 30% more damage." },
-        { name = "Wildfire Claws",
-          text = "Blazing Strike hits every other enemy within 5 yards for half its damage, instead of one for " ..
-              "its full damage. With no other enemy that close, its target takes 25% more." },
-        { name = "Living Flame",
-          text = "Cinder Wound deals 15% more damage." },
-        { name = "Kindled Claws",
-          text = "Blazing Strike on your Cinder Wound target makes the wound last 2 sec longer (up to 6 sec more " ..
-              "for each wound)." },
-        { name = "Flashpoint",
-          text = "A Fire Blast that crits ignites a Cinder Wound 50% stronger." },
-        { name = "Ember Rush",
-          text = "Fire Blast makes you move 20% faster for 4 sec, and your next Blazing Strike or Fiery Explosion " ..
-              "within 6 sec gives you 10 Energy back." },
+          text = "Blazing Strike's Cinder Wound is 65% stronger than a fresh one, instead of 50%." },
+        { name = "Flame-Tipped Claws",
+          text = "Blazing Strike deals 80% more damage to its target, as extra Fire damage." },
+        { name = "Burning Rake",
+          text = "Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 85% more " ..
+              "damage, as extra Fire damage." },
         { name = "Smoldering Rake",
           text = "Rake on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that " ..
               "hit, so it deals the same damage, sooner." },
-        { name = "Firestorm Pounce",
-          text = "Fire Blast's wound copy reaches every enemy within 8 yards that has none, instead of one." },
-        { name = "Searing Rend",
-          text = "Fiery Explosion also leaves Blazing Bleed on every enemy it hits." },
-        { name = "Wildfire Swipe",
-          text = "Swipe with an enemy that has your Cinder Wound within 8 yards copies half of what is left of it " ..
-              "to one more enemy within 8 yards of that one, once every 8 sec." },
-        { name = "Ashen Renewal",
-          text = "Igniting a Cinder Wound gives you 10 Energy, once every 8 sec." },
-        { name = "Flame-Tipped Claws",
-          text = "Blazing Strike deals 40% more damage to its target, as extra Fire damage." },
-        { name = "Phoenix Scar",
-          text = "When a Cinder Wound runs out on a living enemy, it deals 20% of your attack power as Fire damage " ..
-              "to it." },
-        { name = "Cauterize",
-          text = "Each hit of your Cinder Wound heals you for 15% of its damage, up to 2% of your maximum health " ..
-              "per hit." },
-        { name = "Burning Rake",
-          text = "Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more " ..
-              "damage, as extra Fire damage." },
+        { name = "Flashpoint",
+          text = "A Fire Blast that crits ignites a Cinder Wound 50% stronger. Spiky, crit-driven wounds." },
+        { name = "Kindled Claws",
+          text = "Only every second Cinder Wound you ignite kindles your next Claw or Swipe, but the kindled " ..
+              "Blazing Strike or Fiery Explosion is twice as strong: its hits, bleeds and Cinder Wounds." },
       },
       builds = {
-        { name = "The Pyre", mods = { "Cinderclaw", "Smoldering Rake", "Phoenix Scar" },
-          text = "One enemy with a stronger Cinder Wound that Rake burns faster and that bursts when it ends." },
-        { name = "The Wildfire", mods = { "Wildfire Claws", "Firestorm Pounce", "Flame-Tipped Claws" },
-          text = "Fire Blast spreads the wound through the pack, then Blazing Strikes hit several enemies, harder." },
-        { name = "The Ember", mods = { "Living Flame", "Ember Rush", "Ashen Renewal" },
-          text = "Fire Blast and the kindled strikes keep your Energy up and your feet fast." },
+        { name = "The Pyre", mods = { "Phoenix Scar", "Cinderclaw", "Smoldering Rake" },
+          text = "One enemy with Blazing Strike's deep Cinder Wound, burned faster by Rake, bursting as it ends." },
+        { name = "The Wildfire", mods = { "Firestorm Pounce", "Burning Rake", "Flashpoint" },
+          text = "Every ignition spreads through the pack; Rake primes a heavy Blazing Strike for the one that " ..
+              "matters." },
+        { name = "The Ember", mods = { "Searing Rend", "Flame-Tipped Claws", "Kindled Claws" },
+          text = "Half as many kindled strikes, each twice as strong: a doubled Fiery Explosion or Blazing Strike." },
       },
     },
     { id = 45,
@@ -1985,10 +1914,10 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_HowlingNorth",
       keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch frozen " ..
           "ground frost fever",
-      slots = { "Gale", "Wind", "Sentence" },
+      slots = { "Storm", "Wind", "Winter" },
       builtFrom = "Howling Blast (Northwind, Gale Force), Frost Strike and Icy Touch (Gale Force)",
       spentWith = "Obliterate on a marked enemy (every stack)",
-      resource = "Gale Force, up to 5; Northwind on what Howling Blast hits, 18 sec",
+      resource = "Gale Force, up to 5 (8); Northwind on what Howling Blast hits, 18 sec",
       core = "Howling Blast marks each enemy it hits with Northwind for 18 sec, gives back the Unholy rune it " ..
           "spent, and gives you a stack of Gale Force (20 sec, up to 5) for each enemy it hits, up to 3. Every " ..
           "second, the Northwind gale deals 5.25% of your attack power as Frost damage to each marked enemy, 8% " ..
@@ -2001,52 +1930,38 @@ EmberforgeRunesCatalog = {
       loop = "Howling Blast to mark the pack, Frost Strike to build Gale Force, Obliterate to spend it all on the " ..
           "storm.",
       mods = {
-        { name = "Glacial Edge",
-          text = "The gale deals 25% more damage." },
-        { name = "Rimeblade",
-          text = "Obliterate on a marked enemy also deals 30% of your attack power as Frost damage to it, and half " ..
-              "that to every enemy in a line behind it." },
-        { name = "Winter's Reach",
-          text = "Frost Strike on a marked enemy gives 3 stacks of Gale Force instead of 2." },
+        { name = "Deepening Cold",
+          text = "Each second an enemy stays marked, the gale deals 5% more damage to it, up to 100%. Renewing the " ..
+              "mark keeps the bonus." },
         { name = "Eye of the Storm",
           text = "The Howling Storm deals 60% more damage." },
-        { name = "Rime Shards",
-          text = "Each second, the gale also hits one other enemy within 5 yards of each marked enemy for 30% of " ..
-              "the gale's damage to it." },
-        { name = "Sharpened Wind",
-          text = "Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2." },
-        { name = "Frozen Ground",
-          text = "The frozen ground a fallen marked enemy leaves deals 50% more damage, slows enemies by 25%, and " ..
-              "marks every enemy it hits with Northwind." },
-        { name = "Winter's Return",
-          text = "Frost Strike's extra Frost damage on a marked enemy is 30% of your attack power instead of 15%." },
-        { name = "Rallying Gust",
-          text = "Howling Blast renews Northwind on every marked enemy, even ones it missed. If it hits 3 or more " ..
-              "enemies, your next Frost Strike within 10 sec costs no runic power." },
-        { name = "Deepening Cold",
-          text = "Each second an enemy stays marked, the gale deals 4% more damage to it, up to 40%. Renewing the " ..
-              "mark keeps the bonus." },
         { name = "Shattering Sentence",
-          text = "Each enemy the Howling Storm hits shatters, dealing 25% of its storm damage to every other enemy " ..
+          text = "Each enemy the Howling Storm hits shatters, dealing 15% of its storm damage to every other enemy " ..
               "within 8 yards. In a pack the shards chain from enemy to enemy." },
-        { name = "Icy Wound",
-          text = "The Howling Storm also deals 30% of its damage again to each enemy as Frost damage over 6 sec." },
-        { name = "Cold Recovery",
-          text = "After the Howling Storm you keep 2 stacks of Gale Force instead of none." },
+        { name = "Rimeblade",
+          text = "Obliterate on a marked enemy also deals 45% of your attack power as Frost damage to it, and half " ..
+              "that to every enemy in a line behind it." },
+        { name = "Glacial Edge",
+          text = "The gale deals 35% more damage." },
+        { name = "Winter's Return",
+          text = "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 15%." },
+        { name = "Winter's Herald",
+          text = "For 8 sec after the Howling Storm, the gale deals 200% more damage, and your first Howling Blast, " ..
+              "Icy Touch or Frost Strike fills your Gale Force: storm after storm." },
         { name = "Relentless North",
           text = "The Howling Storm resets the cooldown of Howling Blast, and your next Howling Blast gives back " ..
               "both of its runes." },
-        { name = "Winter's Herald",
-          text = "After the Howling Storm, your next Howling Blast, Icy Touch or Frost Strike within 10 sec deals " ..
-              "100% more damage and gives you 5 stacks of Gale Force." },
+        { name = "Deep Winter",
+          text = "Gale Force stacks up to 8 instead of 5: slower, bigger storms (240% of your attack power at 8) " ..
+              "and a stronger gale while you build." },
       },
       builds = {
-        { name = "The Avalanche", mods = { "Winter's Reach", "Eye of the Storm", "Shattering Sentence" },
-          text = "Frost Strike to 5, then one Obliterate that shatters through the whole pack." },
-        { name = "The Endless Winter", mods = { "Rallying Gust", "Sharpened Wind", "Relentless North" },
+        { name = "The Avalanche", mods = { "Shattering Sentence", "Glacial Edge", "Deep Winter" },
+          text = "Build the gale to 8, then one Obliterate that shatters through the whole pack." },
+        { name = "The Endless Winter", mods = { "Eye of the Storm", "Rimeblade", "Relentless North" },
           text = "Storm, Howling Blast again for free, storm again." },
-        { name = "The Herald", mods = { "Rimeblade", "Winter's Return", "Winter's Herald" },
-          text = "Every storm hands you a doubled Frost Strike and a full gale for the next one." },
+        { name = "The Herald", mods = { "Deepening Cold", "Winter's Return", "Winter's Herald" },
+          text = "Every storm leaves a howling gale and fills the next one." },
       },
     },
     { id = 51,
@@ -2504,9 +2419,9 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Demon Hunter, Havoc)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_ReturningGlaive",
-      keywords = "demon hunter havoc throw glaive recall chaos strike charge anchor blade dance ricochet stun " ..
-          "critical rebound attack speed blur shadow",
-      slots = { "Anchor", "Recall", "Fury" },
+      keywords = "demon hunter havoc throw glaive recall chaos strike charge anchor blade dance ricochet shatter " ..
+          "critical rebound bleed twin shadow",
+      slots = { "Recall", "Edge", "Anchor" },
       builtFrom = "Chaos Strike, Blade Dance",
       spentWith = "Recall Glaive",
       resource = "Charges, up to 5 (7)",
@@ -2521,49 +2436,37 @@ EmberforgeRunesCatalog = {
           "full strength, from where it fell.",
       loop = "Throw Glaive to bury it, Chaos Strike that enemy to 5 Charges, then Recall Glaive through the line.",
       mods = {
-        { name = "Deep Anchor",
-          text = "The glaive stays buried 15 sec instead of 10 and holds up to 7 Charges." },
+        { name = "Wide Recall",
+          text = "The recall hits enemies within 2.5 yards of its line instead of 1.5." },
+        { name = "Ricochet Recall",
+          text = "The recall bounces once to the nearest enemy within 10 yards of the Anchored enemy and back, " ..
+              "hitting enemies along both lines for 60% of its damage." },
+        { name = "Shattering Recall",
+          text = "A recall with 4 or more Charges shatters where the glaive lay: every other enemy within 8 yards " ..
+              "of it takes 55% of the recall's damage." },
+        { name = "Rending Recall",
+          text = "Enemies the recall hits also bleed for 25% of its damage over 6 sec." },
         { name = "Twin Glaives",
           text = "Throw Glaive also buries a second glaive in the enemy it bounces to (the same enemy if none). It " ..
               "shares the first glaive's Charges, and its recall deals 30% of the first's." },
-        { name = "Searing Anchor",
-          text = "The Anchored enemy takes 4% of your attack power as Shadow damage every second." },
-        { name = "Dancing Anchor",
-          text = "Blade Dance on the Anchored enemy adds 2 Charges per dance instead of 1." },
-        { name = "Barbed Anchor",
-          text = "Throw Glaive buries the glaive with 2 Charges already in it." },
-        { name = "Wide Recall",
-          text = "The recall hits enemies within 3 yards of its line instead of 1.5." },
-        { name = "Rending Recall",
-          text = "Enemies the recall hits also bleed for 20% of its damage over 6 sec." },
-        { name = "Ricochet Recall",
-          text = "The recall bounces once to the nearest enemy within 10 yards of the Anchored enemy and back, " ..
-              "hitting enemies along both lines for 50% of its damage." },
-        { name = "Shattering Recall",
-          text = "A recall with 5 or more Charges stuns every enemy it hits for 1 sec, and the Anchored enemy for " ..
-              "2 sec." },
         { name = "Whetted Edge",
-          text = "Each Charge raises the recall's critical strike chance by 4%." },
-        { name = "Hungering Glaive",
-          text = "Catching the glaive gives you 5 Rage for each Charge it held." },
-        { name = "Glaive Momentum",
-          text = "Catching the glaive with 5 or more Charges takes 4 sec off Throw Glaive's cooldown." },
-        { name = "Blurred Catch",
-          text = "Catching the glaive with 5 or more Charges gives you Blur for 4 sec, and your Chaos Strikes deal " ..
-              "25% more while it lasts." },
+          text = "Each Charge raises the recall's critical strike chance by 8%." },
+        { name = "Barbed Anchor",
+          text = "Throw Glaive buries the glaive with 1 Charge already in it: quick, frequent recalls." },
+        { name = "Deep Anchor",
+          text = "The glaive stays buried 15 sec instead of 10 and holds up to 7 Charges, and each Charge adds 28% " ..
+              "of your attack power to the recall instead of 15%: slow, huge recalls." },
         { name = "Rebound Throw",
-          text = "Catching the glaive with 5 or more Charges throws it again at once at the nearest enemy, burying " ..
-              "it with 2 Charges. This can happen once every 15 sec." },
-        { name = "Glaive Frenzy",
-          text = "Catching the glaive raises your attack speed by 3% for each Charge it held, for 8 sec." },
+          text = "Catching the glaive with 3 or more Charges throws it again at once at the nearest enemy, burying " ..
+              "it with 2 Charges. This can happen once every 14 sec." },
       },
       builds = {
-        { name = "The Harpooner", mods = { "Deep Anchor", "Rending Recall", "Hungering Glaive" },
-          text = "Build up to 7 Charges for one huge recall that bleeds and refills your Rage." },
-        { name = "The Ricochet", mods = { "Twin Glaives", "Wide Recall", "Glaive Momentum" },
-          text = "Two glaives and wider recall lines, with Throw Glaive back sooner." },
-        { name = "The Fel Dancer", mods = { "Dancing Anchor", "Shattering Recall", "Glaive Frenzy" },
-          text = "Dance the glaive full, shatter the pack with the recall, and swing faster after the catch." },
+        { name = "The Harpooner", mods = { "Shattering Recall", "Rending Recall", "Deep Anchor" },
+          text = "Build up to 7 Charges for one huge recall that bleeds and shatters through the pack." },
+        { name = "The Ricochet", mods = { "Ricochet Recall", "Twin Glaives", "Barbed Anchor" },
+          text = "Two glaives bounce through the pack, recalled quickly and often." },
+        { name = "The Fel Dancer", mods = { "Wide Recall", "Whetted Edge", "Rebound Throw" },
+          text = "Wide, critical recalls, the glaive thrown straight back after each catch." },
       },
     },
     { id = 58,
@@ -2572,8 +2475,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Condemned",
       keywords = "warrior arms rend condemned wound execute sentence axe mortal strike slam bleed critical rage " ..
-          "headsman oath",
-      slots = { "Cut", "Sentence", "Oath" },
+          "whirlwind cleave gallows bloodbath oath",
+      slots = { "Gallows", "Sentence", "Oath" },
       builtFrom = "Rend (the Condemned), then Mortal Strike, Slam and Rend's ticks (Wounds)",
       spentWith = "Execute at 5 Wounds (the Sentence)",
       resource = "Wounds on the Condemned, 1-5",
@@ -2586,47 +2489,36 @@ EmberforgeRunesCatalog = {
           "Physical damage. The Wounds are spent. The axe is raised by your Physical damage bonuses.",
       loop = "Rend to Condemn, then Mortal Strike and Slam it to 5 Wounds while Rend ticks; then Execute.",
       mods = {
-        { name = "Deep Cuts",
-          text = "Each Wound makes your Physical damage to the Condemned 5% higher instead of 3%." },
-        { name = "Patient Blade",
-          text = "The Condemned holds up to 7 Wounds, and the Sentence needs 7 (5 if it is below 20% health)." },
-        { name = "Rending Cuts",
-          text = "Your Rend on the Condemned deals 15% more for each Wound on it." },
-        { name = "Measured Slam",
-          text = "Slam on the Condemned carves 2 Wounds instead of 1." },
-        { name = "Cruel Strikes",
-          text = "A critical Mortal Strike or Slam on the Condemned carves 1 more Wound and gives you back 5 Rage." },
+        { name = "Public Execution",
+          text = "The axe deals 10% more, and also strikes every other enemy within 8 yards of the Condemned for " ..
+              "12% of its damage." },
+        { name = "Twin Gallows",
+          text = "The axe also falls on the 2 enemies nearest the Condemned, within 10 yards, for 30% of its damage " ..
+              "each." },
+        { name = "Bloodbath",
+          text = "Whirlwind and Cleave that hit the Condemned carve 1 Wound into it, and strike every other enemy " ..
+              "60% harder for each Wound on the Condemned." },
         { name = "Heavy Sentence",
           text = "The Sentence's axe deals 30% more." },
-        { name = "Public Execution",
-          text = "The axe deals 10% more, and also strikes every other enemy within 8 yards of the Condemned " ..
-              "for 25% of its damage." },
         { name = "Bleeding Sentence",
-          text = "The Sentence also makes the Condemned bleed for 15% of the axe's damage over 6 sec." },
-        { name = "Headsman's Due",
-          text = "A Sentence that kills the Condemned moves the mark to the nearest enemy within 10 yards and " ..
-              "carves 3 Wounds into it." },
+          text = "The Sentence also makes the Condemned bleed for 20% of the axe's damage over 6 sec." },
         { name = "Final Sentence",
-          text = "The axe deals 60% more to an enemy below 35% health." },
-        { name = "Blood Price",
-          text = "Each Sentence gives you 20 Rage." },
-        { name = "Grim Resolve",
-          text = "Each Sentence heals you for 4% of your maximum health." },
-        { name = "Open Wounds",
-          text = "After a Sentence, 1 Wound stays on the Condemned." },
-        { name = "Bloodsworn Oath",
-          text = "Rend on the Condemned carves 2 Wounds and gives you 10 Rage. This can happen once every 15 sec." },
+          text = "The axe deals 80% more to an enemy below 35% health." },
+        { name = "Patient Blade",
+          text = "The Condemned holds up to 7 Wounds, and the Sentence needs 7 (5 if it is below 20% health)." },
         { name = "Wrathful Oath",
           text = "For 8 sec after a Sentence, Mortal Strike on the Condemned carves 3 Wounds instead of 2." },
+        { name = "Cruel Strikes",
+          text = "A critical Mortal Strike or Slam on the Condemned carves 2 more Wounds and gives you back 5 Rage." },
       },
       builds = {
-        { name = "The Axeman", mods = { "Deep Cuts", "Heavy Sentence", "Blood Price" },
-          text = "Carve 5 Wounds, drop a heavier axe, get Rage back, and repeat." },
-        { name = "The Long Sentence", mods = { "Patient Blade", "Bleeding Sentence", "Open Wounds" },
-          text = "Build to 7 Wounds for a bigger axe that bleeds and leaves a Wound behind." },
-        { name = "The Gallows", mods = { "Rending Cuts", "Public Execution", "Wrathful Oath" },
-          text = "Rend grows with each Wound, the axe hits the enemies around the Condemned, and the next " ..
-              "Wounds come fast." },
+        { name = "The Axeman", mods = { "Twin Gallows", "Heavy Sentence", "Wrathful Oath" },
+          text = "A heavier axe falls on the Condemned and its two nearest neighbours, and the next Wounds come " ..
+              "fast." },
+        { name = "The Long Sentence", mods = { "Public Execution", "Bleeding Sentence", "Patient Blade" },
+          text = "Build to 7 Wounds for a bigger axe that bleeds and strikes every enemy around the Condemned." },
+        { name = "The Bloodbath", mods = { "Bloodbath", "Final Sentence", "Cruel Strikes" },
+          text = "Whirlwind and Cleave carve the Wounds and grow with them, and the axe finishes what is left." },
       },
     },
     { id = 59,
@@ -2635,8 +2527,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FinalVerdict",
       keywords = "paladin retribution zeal verdict judgement crusader strike divine storm exorcism hammer of wrath " ..
-          "holy hammer sentence",
-      slots = { "Zeal", "Verdict", "Sentence" },
+          "holy hammer sentence consecrated ground storm",
+      slots = { "Storm", "Verdict", "Zeal" },
       builtFrom = "Crusader Strike, Divine Storm, Exorcism, Hammer of Wrath",
       spentWith = "Judgement (the Verdict)",
       resource = "Zeal, up to 5",
@@ -2648,50 +2540,40 @@ EmberforgeRunesCatalog = {
           "leaves its target below 20% health finishes Hammer of Wrath's cooldown.",
       loop = "Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath build Zeal; Judgement spends it.",
       mods = {
-        { name = "Fervent Strikes",
-          text = "Crusader Strike gives 2 Zeal instead of 1." },
-        { name = "Exorcist Zeal",
-          text = "Exorcism gives 2 Zeal instead of 1, and casts 50% faster." },
-        { name = "Hammer's Fervor",
-          text = "Hammer of Wrath gives 3 Zeal instead of 1. A Verdict that finishes Hammer of Wrath's cooldown " ..
-              "also gives you 1 Zeal." },
-        { name = "Storm of Zeal",
-          text = "Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it hits only one)." },
-        { name = "Swift Judgement",
-          text = "Judgement's cooldown is 8 sec instead of 10: more Verdicts, each with less Zeal." },
-        { name = "Heavy Hammer",
-          text = "The Verdict deals 25% more." },
-        { name = "Echoing Verdict",
-          text = "1.5 sec after the Verdict, a second hammer falls on the same enemy for 30% of its damage." },
         { name = "Storm Verdict",
-          text = "The Verdict also strikes every other enemy within 8 yards of its target for 25% of its damage, " ..
-              "40% if your Divine Storm hit them in the last 6 sec." },
+          text = "The Verdict also strikes every other enemy within 8 yards of its target for 20% of its damage, " ..
+              "30% if your Divine Storm hit them in the last 6 sec." },
+        { name = "Consecrated Verdict",
+          text = "The Verdict hallows the ground around its target for 6 sec: every other enemy within 8 yards of " ..
+              "it takes 4% of the Verdict's damage each second. A new Verdict hallows anew." },
+        { name = "Storm of Zeal",
+          text = "Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it hits only one). A Verdict that " ..
+              "spends 5 Zeal finishes Divine Storm's cooldown, and your next Divine Storm deals 120% more." },
         { name = "Exorcist Verdict",
           text = "The Verdict finishes Exorcism's cooldown and makes your next Exorcism instant. Exorcism also " ..
               "calls a lesser Verdict at 50% strength for the Zeal you hold, without spending it." },
         { name = "Crusader Verdict",
           text = "The Verdict finishes Crusader Strike's cooldown, and your next Crusader Strike within 10 sec also " ..
               "deals 80% of your power as Holy damage." },
-        { name = "Sentence",
-          text = "The Verdict marks its target for 10 sec: your Holy damage to it is 15% higher, the Verdict itself " ..
-              "included." },
-        { name = "Final Judgement",
-          text = "The Verdict deals 60% more to an enemy below 35% health." },
-        { name = "Burning Sentence",
-          text = "The Verdict's target also burns for 25% of the Verdict's damage over 6 sec." },
-        { name = "Zealous Momentum",
-          text = "A Verdict that spends 4 or more Zeal gives you 25% attack and casting speed for 6 sec." },
+        { name = "Echoing Verdict",
+          text = "1.5 sec after the Verdict, a second hammer falls on the same enemy for 30% of its damage." },
+        { name = "Swift Judgement",
+          text = "Judgement's cooldown is 8 sec instead of 10: more Verdicts, each with less Zeal." },
+        { name = "Fervent Strikes",
+          text = "Crusader Strike gives 2 Zeal instead of 1: full Verdicts sooner." },
         { name = "Hammer's Sentence",
           text = "A Verdict that spends 5 Zeal finishes Hammer of Wrath's cooldown and lets you use it on its " ..
-              "target whatever its health for 8 sec." },
+              "target whatever its health for 8 sec; that Hammer of Wrath deals 100% more." },
       },
       builds = {
-        { name = "The Executioner", mods = { "Fervent Strikes", "Heavy Hammer", "Final Judgement" },
-          text = "Crusader Strike builds Zeal twice as fast for a heavier Verdict that finishes low-health enemies." },
-        { name = "The Exorcist", mods = { "Exorcist Zeal", "Exorcist Verdict", "Sentence" },
-          text = "Exorcism builds Zeal fast, and each Verdict readies an instant Exorcism." },
-        { name = "The Storm", mods = { "Storm of Zeal", "Storm Verdict", "Burning Sentence" },
-          text = "Divine Storm builds Zeal on a pack, and the Verdict crashes through the whole group." },
+        { name = "The Executioner", mods = { "Storm of Zeal", "Crusader Verdict", "Fervent Strikes" },
+          text = "Crusader Strike builds Zeal twice as fast and comes back with every Verdict, and full Verdicts " ..
+              "ready an empowered Divine Storm." },
+        { name = "The Exorcist", mods = { "Consecrated Verdict", "Exorcist Verdict", "Hammer's Sentence" },
+          text = "Each Verdict readies an instant Exorcism and hallows the ground, and a full one frees a heavy " ..
+              "Hammer of Wrath." },
+        { name = "The Storm", mods = { "Storm Verdict", "Echoing Verdict", "Swift Judgement" },
+          text = "Judgement comes faster, and every Verdict crashes through the whole group and echoes." },
       },
     },
     { id = 91,
@@ -3533,8 +3415,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_SoulHarvest",
       keywords = "warlock affliction corruption unstable affliction drain soul soul fragments harvest reap shadow " ..
-          "twin siphon flood trance",
-      slots = { "Harvest", "Reaping", "Soulbound" },
+          "rend wail echo flood trance",
+      slots = { "Wailing", "Reaping", "Harvest" },
       builtFrom = "Your Corruption and Unstable Affliction ticking",
       spentWith = "Drain Soul",
       resource = "Soul Fragments, up to 10",
@@ -3546,50 +3428,36 @@ EmberforgeRunesCatalog = {
           "Opener: after 3 sec out of combat, your Soul Fragments fill to 10.",
       loop = "Keep Corruption and Unstable Affliction up, then channel Drain Soul; stop it to renew a fading spell.",
       mods = {
-        { name = "Bountiful Harvest",
-          text = "Each tick of your Corruption harvests 2 Fragments instead of 1." },
-        { name = "Twin Afflictions",
-          text = "A tick on an enemy that has both your Corruption and your Unstable Affliction harvests 1 more " ..
-              "Fragment, at most once every 3 sec for each enemy." },
-        { name = "Soul Siphon",
-          text = "Each tick of your Drain Soul harvests 1 Fragment after it reaps." },
-        { name = "Unstable Harvest",
-          text = "Each tick of your Unstable Affliction harvests 2 Fragments instead of 1." },
-        { name = "Wailing Harvest",
-          text = "A critical tick of your Corruption or Unstable Affliction harvests 3 Fragments instead of 1." },
-        { name = "Ravenous Reaping",
-          text = "Your Soul Reaps deal 30% more." },
         { name = "Soul Rend",
-          text = "Your Soul Reaps hit the other enemies for 45% of their damage instead of 15%." },
-        { name = "Final Harvest",
-          text = "Your Soul Reaps deal twice as much to an enemy below 35% health." },
-        { name = "Soul Flood",
-          text = "While you hold 10 Fragments, your next Drain Soul tick reaps all 10 instead of up to 4, each 30% " ..
-              "stronger." },
+          text = "Your Soul Reaps hit the other enemies for 55% of their damage instead of 15%." },
         { name = "Corrupting Reap",
           text = "Casting Corruption or Unstable Affliction on an enemy reaps up to 2 Fragments on it." },
-        { name = "Gathered Souls",
-          text = "Each Fragment you reap raises your Shadow damage by 1% for 12 sec, up to 10%." },
-        { name = "Soul Echo",
-          text = "Each Soul Reap hits its target again 2 sec later for 35% of its damage." },
         { name = "Wailing Souls",
-          text = "Every 5th Fragment you reap makes the souls wail: 30% of your Shadow spell power as Shadow damage " ..
-              "to every enemy within 10 yards of the target." },
-        { name = "Tormented Souls",
-          text = "Each Soul Reap's target also burns for 30% of the reap's damage over 6 sec." },
+          text = "Every 5th Fragment you reap makes the souls wail: 110% of your Shadow spell power as Shadow " ..
+              "damage to every enemy within 10 yards of the target." },
+        { name = "Final Harvest",
+          text = "Your Soul Reaps deal twice as much to an enemy below 35% health." },
+        { name = "Ravenous Reaping",
+          text = "Your Soul Reaps deal 35% more." },
+        { name = "Soul Echo",
+          text = "Each Soul Reap hits its target again 2 sec later for 65% of its damage." },
+        { name = "Bountiful Harvest",
+          text = "Each tick of your Corruption harvests 2 Fragments instead of 1: steady, frequent reaps." },
+        { name = "Soul Flood",
+          text = "Your Drain Soul banks your Fragments: it reaps only once you hold 10, then all 10 at once, each " ..
+              "50% stronger." },
         { name = "Soul Trance",
           text = "Every 4 Fragments you reap make your next Unstable Affliction within 15 sec instant, and its " ..
-              "ticks deal 30% more." },
+              "ticks deal 250% more." },
       },
       builds = {
-        { name = "The Reaper", mods = { "Bountiful Harvest", "Final Harvest", "Soul Echo" },
-          text = "Corruption harvests twice as fast, every reap hits again 2 sec later, and reaps double on " ..
-              "low-health enemies." },
-        { name = "The Wailing Field", mods = { "Bountiful Harvest", "Soul Rend", "Wailing Souls" },
-          text = "Corruption harvests twice as fast, and every reap and wail tears through the whole pack." },
-        { name = "The Twin Curse", mods = { "Twin Afflictions", "Ravenous Reaping", "Tormented Souls" },
-          text = "Enemies under both afflictions harvest more, and every reap hits harder and leaves its target " ..
-              "burning." },
+        { name = "The Reaper", mods = { "Wailing Souls", "Final Harvest", "Bountiful Harvest" },
+          text = "Corruption harvests twice as fast, reaps double on low-health enemies, and every fifth Fragment " ..
+              "wails." },
+        { name = "The Wailing Field", mods = { "Soul Rend", "Ravenous Reaping", "Bountiful Harvest" },
+          text = "Corruption harvests twice as fast, and every reap hits harder and tears through the whole pack." },
+        { name = "The Flood", mods = { "Corrupting Reap", "Soul Echo", "Soul Flood" },
+          text = "Bank ten Fragments for one huge reap that echoes, and reap more each time you renew a spell." },
       },
     },
     { id = 80,
@@ -3599,7 +3467,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_FelBarrage",
       keywords = "demon hunter havoc chaos strike blade dance eye beam fel barrage fel glaive bolt overcharge " ..
           "storm cleave chaos cleave sweeping strikes blade flurry splitting gaze afterglow shadow artillery aoe",
-      slots = { "Glaives", "Barrage", "Overcharge" },
+      slots = { "Barrage", "Bolts", "Overcharge" },
       builtFrom = "Chaos Strike, Blade Dance",
       spentWith = "Eye Beam",
       resource = "Fel Glaives, up to 4 an enemy",
@@ -3613,49 +3481,37 @@ EmberforgeRunesCatalog = {
       loop = "Chaos Strike and Blade Dance hang Fel Glaives over your enemies; Eye Beam once your target carries " ..
           "three or four.",
       mods = {
-        { name = "Lingering Glaives",
-          text = "Your Fel Glaives stay 10 sec instead of 8: they outlast Blade Dance's cooldown." },
-        { name = "Glaive Legion",
-          text = "Chaos Strike hangs 2 Fel Glaives over its target instead of 1." },
-        { name = "Ricochet Glaives",
-          text = "Chaos Strike's glaive ricochets: it also hangs a Fel Glaive over the nearest other enemy within " ..
-              "8 yards of its target." },
-        { name = "Glaive Storm",
-          text = "An enemy with 4 Fel Glaives over it takes their bolts every 0.75 sec instead of every second." },
         { name = "Splitting Glaive",
           text = "Blade Dance hangs 2 Fel Glaives over each enemy it hits instead of 1." },
         { name = "Fel Bombardment",
-          text = "While 3 or more enemies carry your Fel Glaives, your fel bolts deal 25% more." },
+          text = "While 3 or more enemies carry your Fel Glaives, your fel bolts deal 35% more." },
+        { name = "Volatile Glaives",
+          text = "When an enemy's Fel Glaives run out or it dies, they burst: 20% of your attack power for each " ..
+              "glaive as Shadow damage to every enemy within 8 yards of it." },
+        { name = "Focused Fire",
+          text = "Fel bolts deal 25% more to an enemy with no other enemy within 6 yards of it." },
+        { name = "Glaive Storm",
+          text = "An enemy with 4 Fel Glaives over it takes their bolts every 0.7 sec instead of every second." },
         { name = "Searing Bolts",
           text = "Each fel bolt also burns its enemy for 25% of its damage over 4 sec." },
-        { name = "Focused Fire",
-          text = "Fel bolts deal 30% more to an enemy with no other enemy within 6 yards of it." },
-        { name = "Volatile Glaives",
-          text = "When an enemy's Fel Glaives run out or it dies, they burst: 8% of your attack power for each " ..
-              "glaive as Shadow damage to every enemy within 8 yards of it." },
-        { name = "Searing Gaze",
-          text = "Each tick of Eye Beam (every 0.2 sec) deals an extra 8% of your attack power." },
         { name = "Lasting Overcharge",
           text = "Eye Beam's overcharge lasts 2 sec longer: 4 sec in all." },
         { name = "Chaos Gaze",
           text = "Eye Beam's cooldown is 20 sec instead of 30." },
-        { name = "Gaze Glaives",
-          text = "Eye Beam hangs a Fel Glaive over every enemy it hits." },
         { name = "Overcharged Afterglow",
-          text = "For 5 sec after an overcharge ends, your fel bolts deal 30% more." },
-        { name = "Burning Gaze",
-          text = "Enemies hit by your Eye Beam take 20% more from your fel bolts for 8 sec." },
+          text = "For 6 sec after an overcharge ends, your fel bolts deal 50% more: the window carried past the " ..
+              "channel." },
       },
       builds = {
-        { name = "The Storm of Blades", mods = { "Splitting Glaive", "Fel Bombardment", "Lasting Overcharge" },
-          text = "Each Blade Dance hangs two glaives over the whole pack, every bolt hits harder, and the " ..
+        { name = "The Storm of Blades", mods = { "Splitting Glaive", "Searing Bolts", "Lasting Overcharge" },
+          text = "Each Blade Dance hangs two glaives over the whole pack, every bolt leaves a burn, and the " ..
               "overcharge lasts longer." },
-        { name = "The Siege Engine", mods = { "Glaive Storm", "Volatile Glaives", "Chaos Gaze" },
+        { name = "The Siege Engine", mods = { "Volatile Glaives", "Glaive Storm", "Chaos Gaze" },
           text = "Eye Beam every 20 sec, faster bolts on enemies under four glaives, and every glaive bursting " ..
               "when it ends." },
-        { name = "The Executioner's Eye", mods = { "Glaive Legion", "Focused Fire", "Lasting Overcharge" },
-          text = "Chaos Strike fills your target two glaives at a time; bolts hit harder when it stands alone, and " ..
-              "overcharges last longer." },
+        { name = "The Executioner's Eye", mods = { "Splitting Glaive", "Focused Fire", "Overcharged Afterglow" },
+          text = "Blade Dance fills your target two glaives at a time; bolts hit harder when it stands alone, and " ..
+              "harder still after each overcharge." },
       },
     },
     { id = 81,

@@ -15,10 +15,11 @@ The rune (src/runes.cpp, the Fel Barrage section, FEL_* and the option constants
 
 Approximations:
 - Expected values. A pack is 5 enemies within 8 yards of each other: Blade Dance and Chaos Nova reach all, Eye
-  Beam's lane crosses EYE_LANE of them. The others are one symmetric group (each the same count and end); Ricochet
-  Glaives' extra glaive is spread over them as an expected value. Cleave talents (Chaos Cleave, Sweeping Strikes,
-  Blade Flurry) are not modelled: the Hero has none.
-- Burning Gaze's 20% on every enemy (its lane's are most of a pack).
+  Beam's lane crosses EYE_LANE of them. The others are one symmetric group (each the same count and end). Cleave
+  talents (Chaos Cleave, Sweeping Strikes, Blade Flurry) are not modelled: the Hero has none.
+- Three choices a slot (2026-12-24): slot 1 the pack (Splitting Glaive, Fel Bombardment, Volatile Glaives), slot 2
+  one enemy (Focused Fire, Glaive Storm, Searing Bolts), slot 3 the overcharge's play (Lasting Overcharge, Chaos
+  Gaze, Overcharged Afterglow).
 """
 
 import data as D
@@ -26,30 +27,26 @@ from runes import returning_glaive as RG
 
 RUNE, NAME, ROLE, PROFILE = 80, 'Fel Barrage', 'damage', 'striker'
 SLOTS = [
-    ['Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Glaive Storm', 'Splitting Glaive'],
-    ['Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives', 'Searing Gaze'],
-    ['Lasting Overcharge', 'Chaos Gaze', 'Gaze Glaives', 'Overcharged Afterglow', 'Burning Gaze'],
+    ['Splitting Glaive', 'Fel Bombardment', 'Volatile Glaives'],
+    ['Focused Fire', 'Glaive Storm', 'Searing Bolts'],
+    ['Lasting Overcharge', 'Chaos Gaze', 'Overcharged Afterglow'],
 ]
 
 # ---- the core (runes.cpp FEL_GLAIVES_MOST, FEL_GLAIVE_MS, FEL_BOLT_MS, FEL_OVERCHARGED_MS, FEL_BOLT_AP) -----------
 MOST, GLAIVE_SEC, BOLT_EVERY, OVERCHARGE_EVERY, BOLT_AP = 4, 8.0, 1.0, 0.25, 0.032
 BOLT_RAGE, RAGE_MOST = 1.0, 4
-# ---- slot 1: Glaives ------------------------------------------------------------------------------------------
-LINGERING_SEC = 10.0                         # LINGERING_GLAIVE_MS
-LEGION_GLAIVES = 2                           # Chaos Strike 2 over its target
-STORM_AT, STORM_EVERY = 4, 0.75              # an enemy under 4: a volley every 0.75 sec
+# ---- slot 1: the pack -----------------------------------------------------------------------------------------
 SPLITTING_GLAIVES = 2                        # Blade Dance 2 over each enemy
-# ---- slot 2: Barrage ------------------------------------------------------------------------------------------
-BOMBARD_AT, BOMBARD_MORE = 3, 1.25           # 25% more while 3 or more enemies carry glaives
+BOMBARD_AT, BOMBARD_MORE = 3, 1.35           # 35% more while 3 or more enemies carry glaives
+VOLATILE_AP = 0.2                            # an enemy's glaives ending: 20% a glaive to every enemy within 8 yards
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------
+FOCUSED_MORE = 1.25                          # an enemy alone (none other within 6 yards)
+STORM_AT, STORM_EVERY = 4, 0.7               # an enemy under 4: a volley every 0.7 sec
 SEARING_SHARE = 0.25                         # the bolt's enemy burns for 25% of it over 4 sec
-FOCUSED_MORE = 1.3                           # an enemy alone (none other within 6 yards)
-VOLATILE_AP = 0.08                           # an enemy's glaives ending: 8% a glaive to every enemy within 8 yards
-GAZE_AP = 0.08                               # Eye Beam's ticks: 8% of attack power more
-# ---- slot 3: Overcharge ---------------------------------------------------------------------------------------
+# ---- slot 3: the overcharge -----------------------------------------------------------------------------------
 LASTING_SEC = 2.0
 CHAOS_GAZE_CD = 20.0
-AFTERGLOW_MORE, AFTERGLOW_SEC = 1.3, 5.0
-BURNING_MORE, BURNING_SEC = 1.2, 8.0
+AFTERGLOW_MORE, AFTERGLOW_SEC = 1.5, 6.0
 
 EYE_LANE = 3                                 # of a pack of 5
 EYE_BEAM, EYE_TICK = 90105, 90106
@@ -66,9 +63,9 @@ def simulate(sim, picks):
     st = sim.state
     n = sim.target.count
     ap = p.attack_power
-    st.update(meta_until=-1.0, over_until=-1.0, afterglow_until=-1.0, burning_until=-1.0)
+    st.update(meta_until=-1.0, over_until=-1.0, afterglow_until=-1.0)
     sim.resource('rage', 0, 100, 0)
-    glaive_sec = LINGERING_SEC if has('Lingering Glaives') else GLAIVE_SEC
+    glaive_sec = GLAIVE_SEC
     eye_cd = CHAOS_GAZE_CD if has('Chaos Gaze') else D.cooldown(EYE_BEAM)
     # The glaives: the target's and each other enemy's (one symmetric group): count, end, volley clock.
     groups = {'target': {'count': 0.0, 'until': -1.0, 'clock': 0.0, 'size': 1},
@@ -89,17 +86,14 @@ def simulate(sim, picks):
                 rune_hit=True)
         g['count'] = 0.0
 
-    def add(name, count=1.0, renew=True):
-        # renew False: a glaive over one of the group (Ricochet's), its count spread, the others' ends kept.
+    def add(name, count=1.0):
         g = groups[name]
         if g['size'] <= 0:
             return
         if not live(g):
             g['count'] = 0.0
-            renew = True
         g['count'] = min(float(MOST), g['count'] + count)
-        if renew:
-            g['until'] = sim.t + glaive_sec
+        g['until'] = sim.t + glaive_sec
 
     # ---- the glaives' clock ----------------------------------------------------------------------------------
     def tick(s):
@@ -124,8 +118,6 @@ def simulate(sim, picks):
             more = 1.0
             if st['afterglow_until'] > s.t + 1e-9:
                 more *= AFTERGLOW_MORE
-            if st['burning_until'] > s.t + 1e-9:
-                more *= BURNING_MORE
             if has('Fel Bombardment') and carrying >= BOMBARD_AT:
                 more *= BOMBARD_MORE
             if has('Focused Fire') and n == 1:
@@ -170,9 +162,7 @@ def simulate(sim, picks):
     def chaos_strike(sim):
         hit('Chaos Strike', sim.weapon() * D.effect(RG.CHAOS, 0) / 100.0 * RG.DH_STRIKE_SHARE, 'shadow', 'melee')
         if rune:
-            add('target', LEGION_GLAIVES if has('Glaive Legion') else 1)
-            if has('Ricochet Glaives') and n > 1:
-                add('others', 1.0 / (n - 1), renew=False)
+            add('target')
 
     def blade_dance(sim):
         for i, share in enumerate((0.2475, 0.2475, 0.2475, 0.742)):
@@ -217,7 +207,7 @@ def simulate(sim, picks):
     def eye_beam():
         sim.spend('rage', EYE_RAGE)
         lane = min(n, EYE_LANE)
-        tick_damage = D.effect(EYE_TICK, 0) + (ap * GAZE_AP if has('Searing Gaze') else 0.0)
+        tick_damage = D.effect(EYE_TICK, 0)
         sim.channel('Eye Beam', D.duration(EYE_BEAM), 10,
                     lambda s: hit('Eye Beam', tick_damage, 'shadow', 'spell', targets=lane), cooldown=eye_cd)
         seconds = sim.hasted(D.duration(EYE_BEAM)) + (LASTING_SEC if has('Lasting Overcharge') else 0.0)
@@ -226,12 +216,6 @@ def simulate(sim, picks):
         for g in groups.values():
             if live(g):
                 g['until'] = max(g['until'], sim.t + glaive_sec)
-        if has('Gaze Glaives'):
-            add('target')
-            if n > 1:
-                add('others', (lane - 1) / (n - 1))
-        if has('Burning Gaze'):
-            st['burning_until'] = sim.t + BURNING_SEC
 
     # ---- the rotation ------------------------------------------------------------------------------------------
     use_nova = n > 1

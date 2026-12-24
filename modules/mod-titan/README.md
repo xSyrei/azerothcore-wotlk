@@ -723,13 +723,15 @@ utility or a tradeoff) take one pick each, from three.
   (Overflow 12). Earth Shock releases every charge above 3 as Fulmination (93240): 25% of the higher of Nature spell
   power and attack power each, the strike 8% stronger a charge released, 50% more from a full shield (Overflow 75%).
   Lightning Bolt arcs 20% of its hit to another enemy (90752, its bolt 90753); a full shield makes the next Earth Shock
-  free (Full Charge 93246). Its options: Ball Lightning (Lightning Bolt's place, 93241: an orb, creature 910128,
-  zapping 93242 on its way and bursting 93243, half on the others), Overload, Forked Conduit, Supercharge, Maelstrom
-  Conduit (2 charges a Lightning Bolt, a crit 1 more; no longer read from Maelstrom Weapon); Static Field, Reflux
-  (charges past full struck at the Hero's target), Lightning Rod (95460), Galvanize (93248, 3% a charge over 3), Storm
-  Battery; Storm Lance (Earth Shock's place, 93244, its hits 93245; it holds the
-  charges), Chain Fulmination, Aftershock (95461, its tick 95462), Overflow, Static Surge (93247, the next Lightning
-  Bolt instant). Shared Current, Charged Blades and Thunderstorm Release (93249) are gone.
+  free (Full Charge 93246). Its options, three a slot since 2026-12-24 (the Layout; picks kept by option): the
+  pack, Forked Conduit (the arc 35% to every other enemy within 8 yards), Chain Fulmination (35% of each Fulmination
+  on every other enemy), Ball Lightning (reworked: every second Lightning Bolt cast looses an orb, creature 910128,
+  zapping 93242 for 10% on its way and bursting 93243 for 100% on every other enemy within 8 yards; `ConduitCast`,
+  no longer in Lightning Bolt's place); one enemy, Overflow (65% from a full shield, 12 charges), Maelstrom Conduit
+  (2 charges a Lightning Bolt, a crit 1 more), Galvanize (93248, 3% a charge over 3); the play, Static Surge (93247,
+  the next Lightning Bolt instant), Static Field, Reflux (charges past full struck at the Hero's target, 50%).
+  Overload, Supercharge, Lightning Rod (95460), Storm Battery, Storm Lance (93244-93245, its script gone) and
+  Aftershock (95461-95462) are retired, as are Shared Current, Charged Blades and Thunderstorm Release (93249).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
   13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);
@@ -811,12 +813,14 @@ utility or a tradeoff) take one pick each, from three.
   spell power, 10% more for each of their damage over time effects there (3 at most; `AcolyteBolt`). Mind Blast is the
   **Sermon** (`HollowSermon`): each acolyte casts its own Mind Blast (90924, 27%) and its 20 sec start over. Shadow
   Word: Death is **Last Rites** (`HollowRites`, from the Thousand Whispers' spell script's hit): every acolyte
-  sacrificed, detonating on the target (90925, 55%; half to every other enemy within 8 yards). Swelling Choir (8),
-  Zealots (1 sec bolts, 15 sec acolytes), Fervor (4% an acolyte), Twin Shadows (2 a Flay, 15% less), Haunted Ground;
-  Unison, Dissonance, Accusation, Litany (bolts 30% more for 6 sec), Procession (0.5 sec off Mind Blast an acolyte);
-  Last Word (half a detonation as one fades), Martyrdom (5% health an acolyte, 90926), Rising Again (2 newest spared),
-  Unholy Detonation, Void Communion (Mind Blast ready, next Flay raises 3). Controlled test: best 7,297 single, 12,052
-  pack (the plan's scale 1).
+  sacrificed, detonating on the target (90925, 55%; half to every other enemy within 8 yards). Its options, three a
+  slot since 2026-12-24 (the Layout): the pack, Unholy Detonation (12 yards, the splash 75%), Twin Shadows (2 a
+  Flay, their bolts 10% less), Accusation (the Sermon a scream along a line, 130% to each on it); one enemy, Rising
+  Again (the 3 newest spared), Zealots (a bolt every sec, 13 sec acolytes), Litany (bolts 80% more for 6 sec after a
+  Sermon); the play, Swelling Choir (7), Void Communion (Last Rites readies Mind Blast, the next Flay raises 3), Last
+  Word (reworked: 14 sec acolytes the Sermon does not renew; one fading detonates for 130% of Last Rites).
+  Fervor, Haunted Ground, Unison, Dissonance, Procession and Martyrdom (90926) are retired. Controlled test (v2):
+  best 7,297 single, 12,052 pack (the plan's scale 1).
 - **The Rune of the Shattered Sun** (rune 31; Ranged DPS; Fireball and Frostbolt; its third rework, the Mage v3
   concepts). A sun turns over the Hero (`SunBegin`, `SunTick`): the first Fire or Frost spell raises it, then Dawn
   (90951) and Dusk (90958), 8 sec each, with a 2 sec Eclipse (93265) between; 6 sec out of combat it sets
@@ -873,15 +877,17 @@ utility or a tradeoff) take one pick each, from three.
     Missiles is free (91200's cost modifier, family 3) and each missile gives 3% back (`MindMissile`). Mind Unbound
     (91207, `TeachMind`: in Evocation's place, or learned alone without it; 1 min) gives all the mana back and 10 sec
     of 91205: Arcane spells free (cost -1000%, above Arcane Blast's stacking cost), Arcane Blast instant, each echoed
-    for 100% and striking every other enemy within 10 yards for 50% (`MindBlast`). Options (markers 91670): Pressure
-    (Steep Descent, Brink, Overdraw 91203 with a 35% health floor, Last Reserve: a free 5-missile volley at 20%, once
-    every 20 sec, Deep Focus 91206), Steering (Splitting Missiles, Arcane Ripple: at 3 stacks Arcane Blast splashes
-    35% within 8 yards, Downward Spiral: above 20% missiles 15% more, burning 2% each, Heavy Blast: 2% more burn and
-    8% more damage a stack, Restful Missiles), Unbound (Long Unbound, Perfect Echo, Unbidden Mind: its cooldown
-    started by hand, Collapse 91204, Mind Rush: a Missiles channel finished at the bottom 5 sec off). Insight and its
-    spells (91685-91690, 91203's echo) retired. Arcane Missiles is the bottom-of-mana spell (`MindBottom`,
-    `MindMissileMore`, `MindMissile`): at 20% or less (Steep Descent 40%) or in Mind Unbound it deals 30% more, and its
-    refund (3% a missile, Restful Missiles 4%) comes only there and never lifts the mana above the bottom. With Astral
+    for 100% and striking every other enemy within 10 yards for 50% (`MindBlast`). Options (markers 91670), three a
+    slot since 2026-12-24 (the Layout): the pack, Arcane Ripple (3 stacks or more: Arcane Blast every other enemy
+    within 8 yards for 30%), Collapse (91204: Mind Unbound's splash 100%, and 150% of spell power as it ends),
+    Splitting Missiles (every other enemy within 8 yards for 85%); one enemy, Heavy Blast (2% more burn and 6% more
+    damage a stack), Perfect Echo (150%), Last Reserve (falling to 20%: a free 10-missile volley, 12 sec apart); the
+    play, Overdraw (91203: at 10% or less Arcane Blast costs 8% of health instead, above 40%), Mind Rush (a Missiles
+    channel begun at the bottom and run out, 4 sec off Mind Unbound; `MissilesFromBottom`), Long Unbound (15 sec, an
+    80 sec cooldown). Steep Descent, Brink, Deep Focus (91206), Downward Spiral, Restful Missiles and Unbidden Mind are
+    retired; Insight and its spells (91685-91690, 91203's echo) earlier. Arcane Missiles is the bottom-of-mana
+    spell (`MindBottom`, `MindMissileMore`, `MindMissile`): at 20% or less or in Mind Unbound it deals 30% more,
+    and its refund (3% a missile) comes only there and never lifts the mana above the bottom. With Astral
     Horizon, Mind Unbound no longer counts as Arcane Power: Barrage's 2% of maximum mana a charge is Horizon's own.
   - **The Splintered Crown** (35; Ranged; Frostbolt and Ice Lance; reworked three times: Frostbolt builds the
     crown, Ice Lance spends it). A Frostbolt hit (`CrownFrostbolt`, from `spell_titan_rune_frostbolt_icicle`) forms
@@ -899,14 +905,15 @@ utility or a tradeoff) take one pick each, from three.
     Frostbolt instant, worth 4 Splinters (the script reads the aura at BeforeCast, before the core drops its
     charge). Out of combat the crown refills, one every 200 ms (`CrownRestTick`). Blizzard is no longer the rune's
     (`BlizzardTick`, `CrownFormation` and `spell_titan_rune_blizzard_hit` are gone): only Frostbolt and Ice Lance build
-    and spend Splinters. The Formation slot is Shard Volley (Ice Lance under 5 Splinters keeps them, adds 3 and looses
-    3 Icicles at 10%), Frozen Echo (each Frostbolt Icicle adds a Splinter), Crystal Burst (a crit forms 4), Splitting
-    Bolt (an Icicle over another enemy within 8 yards), Swift Formation (96100: 0.1 sec faster a Frostbolt every 3
-    Splinters); its set is The Deep Freeze. Winter is `CrownWinter` (Permafrost, Shatter: a Frostbolt crit freezes its
-    target 2 sec, 96101; double on frozen, 50% more below 35%) and `IcicleStrike` (Splintering Ice); Deepening Frostbite
-    leaves Frostbite (91810) and raises Frostbolt and Ice Lance (`CrownBoltDamage`); Frozen Field lays Frost Trap's ice
-    (91224) and ticks in `CrownFieldTick` (91225, its slow 91811). The options kept their places (Brittle became
-    Shatter), so picks were not reset.
+    and spend Splinters. Its options, three a slot since 2026-12-24 (the Layout, `CrownBoltDamage`, `IcicleStrike`,
+    `CrownFieldTick`): the pack, Splitting Bolt (a Frostbolt also forms an Icicle over each of the 2 nearest other
+    enemies within 8 yards, 30% of it and a Splinter), Shatterpoint (the shatters 120% more, 22% of the crown's power),
+    Frozen Field (a full crown lays Frost Trap's ice, 91224, for 6 sec: 21% a second, 91225, slowed 50%, 91811); one
+    enemy, Deepening Frostbite (Icicles leave Frostbite, 91810, 5 stacks: Frostbolt and Ice Lance 3.5% more a stack),
+    Frozen Echo (each Frostbolt's first Icicle adds a Splinter), Avalanche (the crown's Icicles 45% more); the play,
+    Refreeze (the next crown starts at 4), Cold Front (3 charges), Swift Formation (96100: Frostbolt 0.4 sec faster
+    every 3 Splinters). Shard Volley, Crystal Burst, Glacial Spear, Splintering Ice, Permafrost and Shatter (its freeze
+    96101; `CrownWinter`) are retired; picks were kept by option.
   - **Phoenix Wake** (36; Ranged; Fireball, Fire Blast, Pyroblast and Combustion; v4, single-target burst,
     `tools/sim/runes/phoenix_wake.py`): Fireball and Fire Blast build Kindling (91252's stacks, 10 at most;
     `PhoenixFireball` 2, a crit 3; `PhoenixBlastHit` 3). Fire Blast holds 2 charges kept by the server
@@ -1211,7 +1218,12 @@ utility or a tradeoff) take one pick each, from three.
     Endless Appetite, Lingering Rift (10 sec). Brood Maw, Rending Maw, Starving Maw, Fourth Mouth, Corrupt Anchor and
     Last Gasp (93320-93321 with Rending Maw's strike) are retired.
     Howling North (`NorthHit`, `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341, and a marked
-    enemy's death freezes the ground (93344, its tick 93345; `NorthFallen`); Trueshot (v2, 2026-12-13: the single-target
+    enemy's death freezes the ground (93344, its tick 93345; `NorthFallen`); its options, three a slot since
+    2026-12-24: the pack, Deepening Cold (the gale 5% more each second marked, 100% at most), Eye of the Storm (60%),
+    Shattering Sentence (15% of each storm hit to every other enemy within 8 yards); one enemy, Rimeblade (45% AP,
+    piercing for half), Glacial Edge (35%), Winter's Return (40%); the play, Winter's Herald (reworked: 8 sec after the
+    storm the gale 200% harder, whipped full by the first Howling Blast, Icy Touch or Frost Strike), Relentless North,
+    Deep Winter (new: Gale Force up to 8); Trueshot (v2, 2026-12-13: the single-target
     hunter rune) is taught in Rapid Fire's place (95463, instant, 20 sec; `TeachTrueshot`, which also takes back
     v1's windups 93376-93377 in Aimed Shot's place); Steady Shot and Arcane Shot give Aim (93383,
     `TrueshotAimShot`) and load plain arrows (2026-12-14: Arcane Shot 3, a critical Steady Shot 2; `LoadQuickArrows`,
@@ -1237,9 +1249,14 @@ utility or a tradeoff) take one pick each, from three.
     (`HostVolleyHit`). Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
     `titan_runes_restless_legion` are gone; `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again
     2026-12-07, picks cleared by `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw
-    Glaive anchors, Chaos Strike charges, Recall Glaive tears back through the line), **Condemned** (58; Warrior; Rend
-    marks, strikes carve Wounds, Execute passes the Sentence), **Final Verdict** (59; Paladin; Zeal from Crusader
-    Strike, Divine Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by Judgement), **Sworn
+    Glaive anchors, Chaos Strike charges, Recall Glaive tears back through the line; since 2026-12-24 three options a
+    slot: Wide, Ricochet and Shattering Recall (4 Charges, 55% around); Rending Recall, Twin Glaives, Whetted Edge;
+    Barbed Anchor, Deep Anchor (7 Charges, 28% AP each), Rebound Throw), **Condemned** (58; Warrior; Rend marks, strikes
+    carve Wounds, Execute passes the Sentence; three a slot: Public Execution, Twin Gallows and Bloodbath (new); Heavy,
+    Bleeding and Final Sentence; Patient Blade, Wrathful Oath, Cruel Strikes), **Final Verdict** (59; Paladin; Zeal
+    from Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by
+    Judgement; three a slot: Storm Verdict, Consecrated Verdict (new, its ground 97000, ticks 97001), Storm of Zeal;
+    Exorcist, Crusader and Echoing Verdict; Swift Judgement, Fervent Strikes, Hammer's Sentence), **Sworn
     Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that Avenger's Shield turns
     into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells), **Ashen Pyre** (61; Warlock;
     Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it; three choices a slot
@@ -1520,7 +1537,15 @@ utility or a tradeoff) take one pick each, from three.
     everyone but a Cat with the rune. On the Hero's own Rake or Rip victim it ignites Cinder Wound (91421, 150% AP +
     100% SP over 6 sec, a tick 91422 every 2 sec: rune damage over time ticks at its aura's period). Rake, Mangle,
     Shred, Ferocious Bite and Swipe (Cat) carry its and Whitefang's modifiers (`spell_titan_rune_cat_strike`,
-    `_ferocious_bite`, `_cat_swipe`).
+    `_ferocious_bite`, `_cat_swipe`). Since 2026-12-24 Blazing Strike also lays a Cinder Wound (91423) 50% stronger
+    than a fresh one on its target, the kindled Claw's strike for one enemy (Fiery Explosion's for a pack). Its
+    options, three a slot (the Layout): the pack, Searing Rend (Fiery Explosion's Blazing Bleed at 70% on all it hits),
+    Phoenix Scar (a wound running out bursts for 35% AP on it and every other enemy within 8 yards), Firestorm Pounce
+    (reworked: an ignition lays 45% of its wound on every other enemy within 8 yards); one enemy, Cinderclaw
+    (reworked: Blazing Strike's wound 65%), Flame-Tipped Claws (80% more), Burning Rake (91865: 85% more); the play,
+    Smoldering Rake, Flashpoint (a crit's wound 50% stronger), Kindled Claws (reworked: every second ignition kindles,
+    the kindled strike twice as strong; `EmberIgnitions`). Wildfire Claws, Living Flame, Ember Rush (91427-91428),
+    Wildfire Swipe, Ashen Renewal and Cauterize (91864) are retired.
   - **Whitefang** (45; Melee; Cat Form, Icy Touch, Shred or Mangle): the Hero's own Icy Touch (its Frost rune; no
     form rule to lift) lays Frozen Prey (91441, one at a time), which the next direct Shred or Mangle shatters (91443,
     150% AP Frost). The Cat Form copies both runes first taught (91420, 91440) are retired: a Hero's buttons for them

@@ -35,10 +35,9 @@ the Charge cap (or as the glaive is about to run out, or with 3+ Charges when Th
 Dance on cooldown, Immolation Aura and Felblade on cooldown, Chaos Strike with 40 Rage, Demon's Bite otherwise.
 
 Approximations: hits are expected values; Rage is deterministic. Pack: 5 enemies close together around the
-Anchored one; the recall's line (1.5 yards each side) crosses LINE_OTHERS of the 4 others, Wide Recall's 3 yards
-LINE_WIDE; Ricochet Recall's bounce reaches one other enemy (its lines cross no more). Whetted Edge's crit as an
-expected value (a crit doubles). Glaive Frenzy's attack speed on the swings. Stuns do no damage here. Talents not
-modelled.
+Anchored one; the recall's line (1.5 yards each side) crosses LINE_OTHERS of the 4 others, Wide Recall's
+LINE_WIDE (2.5 yards: 2 of them); Ricochet Recall's bounce reaches one other enemy (its lines cross no more);
+Shattering Recall's 8 yards all 4. Whetted Edge's crit as an expected value (a crit doubles). Talents not modelled.
 """
 
 import dataclasses
@@ -49,10 +48,11 @@ from profiles import MELEE as STRIKER
 BEFORE = False
 
 RUNE, NAME, ROLE, PROFILE = 57, 'Returning Glaive', 'damage', 'striker'
+# Three choices a slot (2026-12-24): the pack, one enemy, the build's play.
 SLOTS = [
-    ['Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Dancing Anchor', 'Barbed Anchor'],
-    ['Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'],
-    ['Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw', 'Glaive Frenzy'],
+    ['Wide Recall', 'Ricochet Recall', 'Shattering Recall'],
+    ['Rending Recall', 'Twin Glaives', 'Whetted Edge'],
+    ['Barbed Anchor', 'Deep Anchor', 'Rebound Throw'],
 ]
 
 SPEED = 2.6
@@ -81,27 +81,23 @@ if BEFORE:
     RECALL_AP, RECALL_PER_CHARGE, CHAOS_PER_CHARGE = 0.30, 0.15, 0.10
     CHARGES, ANCHOR_SECONDS = 5, 10.0
     DEEP_CHARGES, DEEP_SECONDS = 7, 15.0
-    SEARING_AP = 0.08
     WIDE = True
     REND_SHARE = 0.3
-    HUNGER_RAGE, MOMENTUM_CUT, MOMENTUM_AT, BLUR_AT = 5.0, 3.0, 5, 5
-    BLUR_SECONDS, BLUR_MORE = 3.0, 1.0
     TWIN_SHARE = 1.0
     ANCHORED_MULT = 2.0
 else:
     RECALL_AP, RECALL_PER_CHARGE, CHAOS_PER_CHARGE = 1.20, 0.15, 0.15     # 0.80, 0.40: 100K recalls
     CHARGES, ANCHOR_SECONDS = 5, 10.0
     DEEP_CHARGES, DEEP_SECONDS = 7, 15.0
-    SEARING_AP = 0.04                                                       # dossier 0.08
     WIDE = True
-    REND_SHARE = 0.2                                                        # dossier 0.3
-    HUNGER_RAGE, MOMENTUM_CUT, MOMENTUM_AT, BLUR_AT = 5.0, 4.0, 5, 5        # dossier cut 3
-    BLUR_SECONDS, BLUR_MORE = 4.0, 1.25         # tuned: Blurred Catch's Blur also makes Chaos Strike 25% stronger
+    REND_SHARE = 0.25                                                       # dossier 0.3
     TWIN_SHARE = 0.3            # tuned: the second glaive mirrors the first's Charges, its recall 30%
     ANCHORED_MULT = 1.5
-LINE_OTHERS, LINE_WIDE = 1, 3                    # of the 4 others in a pack (approximation)
-CRIT_CHARGES, DANCING_CHARGES, BARBED_CHARGES, REBOUND_CHARGES = 2, 2, 2, 2
-RICOCHET_SHARE, WHETTED_CRIT, FRENZY_HASTE, FRENZY_SECONDS, REBOUND_EVERY = 0.5, 0.04, 0.03, 8.0, 15.0
+LINE_OTHERS, LINE_WIDE = 1, 2                    # of the 4 others in a pack (approximation; Wide Recall 2.5 yards)
+CRIT_CHARGES, BARBED_CHARGES, REBOUND_CHARGES, REBOUND_AT = 2, 1, 2, 3
+RICOCHET_SHARE, WHETTED_CRIT, REBOUND_EVERY = 0.6, 0.08, 14.0
+SHATTER_AT, SHATTER_SHARE = 4, 0.55              # Shattering Recall: 5+ Charges, every other enemy within 8 yards
+DEEP_PER_CHARGE = 0.28                           # Deep Anchor: each Charge, of attack power (not 15%)
 
 
 def simulate(sim, picks):
@@ -112,11 +108,10 @@ def simulate(sim, picks):
     st = sim.state
     n = sim.target.count
     ap = p.attack_power
-    st.update(charges=0, anchored_until=-1.0, twin=0, meta_until=-1.0, blur_until=-1.0, glaive=False,
-              frenzy_until=-1.0, frenzy=0.0, rebound_at=-REBOUND_EVERY)
+    st.update(charges=0, anchored_until=-1.0, twin=0, meta_until=-1.0, glaive=False, rebound_at=-REBOUND_EVERY)
     sim.resource('rage', 0, 100, 0)
-    most = DEEP_CHARGES if pick(0, 'Deep Anchor') else CHARGES
-    hold = DEEP_SECONDS if pick(0, 'Deep Anchor') else ANCHOR_SECONDS
+    most = DEEP_CHARGES if pick(2, 'Deep Anchor') else CHARGES
+    hold = DEEP_SECONDS if pick(2, 'Deep Anchor') else ANCHOR_SECONDS
 
     def mult():
         return META_MORE if st['meta_until'] > sim.t + 1e-9 else 1.0
@@ -139,7 +134,6 @@ def simulate(sim, picks):
             per = dealt / landed
             sim.gain('rage', landed * min((per / conversion * 7.5 + factor) / 2.0, per / conversion * 15.0))
         haste = 1.0 + (META_HASTE if st['meta_until'] > sim.t else 0.0)
-        haste *= 1.0 + (st['frenzy'] if st['frenzy_until'] > sim.t else 0.0)
         sim.at(sim.hasted(SPEED) / haste, swing, hand)
 
     sim.at(0.0, swing, 'main')
@@ -158,23 +152,26 @@ def simulate(sim, picks):
         if not st['glaive']:
             return
         charges = st['charges']
-        amount = ap * (RECALL_AP + RECALL_PER_CHARGE * charges) * share
+        per_charge = DEEP_PER_CHARGE if pick(2, 'Deep Anchor') else RECALL_PER_CHARGE
+        amount = ap * (RECALL_AP + per_charge * charges) * share
         if pick(1, 'Whetted Edge'):
             crit = min(1.0, p.melee_crit)
             amount *= (1.0 + min(1.0, crit + WHETTED_CRIT * charges)) / (1.0 + crit)
-        line = LINE_WIDE if pick(1, 'Wide Recall') else LINE_OTHERS
+        line = LINE_WIDE if pick(0, 'Wide Recall') else LINE_OTHERS
         line = min(n - 1, line)
         dealt = hit('Recall Glaive', amount * ANCHORED_MULT, 'shadow', 'melee', rune_hit=True)
         if line:
             hit('Recall Glaive (line)', amount, 'shadow', 'melee', targets=line, rune_hit=True)
-        if pick(1, 'Ricochet Recall') and n > 1:
+        if pick(0, 'Ricochet Recall') and n > 1:
             hit('Ricochet Recall', amount * RICOCHET_SHARE * 2, 'shadow', 'melee', rune_hit=True)
-        if pick(0, 'Twin Glaives') and BEFORE and n > 1:
+        if pick(0, 'Shattering Recall') and n > 1 and charges >= SHATTER_AT:
+            hit('Shattering Recall', amount * SHATTER_SHARE, 'shadow', 'melee', targets=n - 1, rune_hit=True)
+        if pick(1, 'Twin Glaives') and BEFORE and n > 1:
             # The dossier's: the ricochet target's own glaive, its own Charges (Blade Dance's only: Chaos Strike is
             # on the first).
             twin = ap * (RECALL_AP + RECALL_PER_CHARGE * st['twin'])
             hit('Recall Glaive (twin)', twin * share * ANCHORED_MULT, 'shadow', 'melee', rune_hit=True)
-        elif pick(0, 'Twin Glaives') and not BEFORE:
+        elif pick(1, 'Twin Glaives') and not BEFORE:
             # The second glaive mirrors the first's Charges, in the ricochet target (the first target if alone).
             hit('Recall Glaive (twin)', amount * ANCHORED_MULT * TWIN_SHARE, 'shadow', 'melee', rune_hit=True)
             if n > 1 and line:
@@ -185,16 +182,8 @@ def simulate(sim, picks):
             per = (dealt + dealt / ANCHORED_MULT * line) * REND_SHARE / 3.0
             for i in range(1, 4):
                 sim.at(2.0 * i, lambda s, a=per: s.damage.__setitem__('Rending Recall', s.damage['Rending Recall'] + a))
-        if pick(2, 'Hungering Glaive'):
-            sim.gain('rage', HUNGER_RAGE * charges)
-        if pick(2, 'Glaive Momentum') and charges >= MOMENTUM_AT:
-            sim.reduce_cooldown('Throw Glaive', MOMENTUM_CUT)
-        if pick(2, 'Blurred Catch') and charges >= BLUR_AT:
-            st['blur_until'] = sim.t + BLUR_SECONDS
-        if pick(2, 'Glaive Frenzy') and charges:
-            st.update(frenzy=FRENZY_HASTE * charges, frenzy_until=sim.t + FRENZY_SECONDS)
         st.update(glaive=False, charges=0, twin=0, anchored_until=-1.0)
-        if pick(2, 'Rebound Throw') and charges >= CHARGES and sim.t >= st['rebound_at'] + REBOUND_EVERY - 1e-9:
+        if pick(2, 'Rebound Throw') and charges >= REBOUND_AT and sim.t >= st['rebound_at'] + REBOUND_EVERY - 1e-9:
             st['rebound_at'] = sim.t
             bury(REBOUND_CHARGES)
 
@@ -203,7 +192,7 @@ def simulate(sim, picks):
             recall(sim)
 
     def bury(charges=0):
-        if pick(0, 'Barbed Anchor'):
+        if pick(2, 'Barbed Anchor'):
             charges = max(charges, BARBED_CHARGES)
         st['token'] = st.get('token', 0) + 1
         st.update(glaive=True, charges=charges, twin=0, anchored_until=sim.t + hold)
@@ -224,8 +213,6 @@ def simulate(sim, picks):
         more = 1.0
         if buried():
             more += CHAOS_PER_CHARGE * st['charges']
-        if st['blur_until'] > sim.t + 1e-9:
-            more *= BLUR_MORE
         hit('Chaos Strike', weapon_avg() * D.effect(CHAOS, 0) / 100.0 * DH_STRIKE_SHARE * more, 'shadow', 'melee')
         crit = min(1.0, p.melee_crit)
         st['crit_carry'] = st.get('crit_carry', 0.0) + crit * (CRIT_CHARGES - 1)      # the expected extra Charge
@@ -239,7 +226,7 @@ def simulate(sim, picks):
         for i, share in enumerate((0.2475, 0.2475, 0.2475, 0.742)):
             sim.at(0.25 * (i + 1), lambda s, a=share: hit('Blade Dance', ap * a * DANCE_SHARE, 'physical', 'melee',
                                                            targets=n))
-        add_charges(DANCING_CHARGES if pick(0, 'Dancing Anchor') else 1)
+        add_charges(1)
         if buried():
             st['twin'] = min(most, st['twin'] + 1)       # the dossier's twin: the dance strikes it too
 
@@ -269,22 +256,24 @@ def simulate(sim, picks):
         sim.spend('rage', NOVA_RAGE)
         hit('Chaos Nova', ap * D.coefficient(NOVA, 'ap'), 'shadow', 'melee', targets=n)
 
-    if pick(0, 'Searing Anchor'):
-        sim.every(1.0, lambda s: buried() and hit('Searing Anchor', ap * SEARING_AP, 'shadow', 'dot', rune_hit=True))
-
     def meta(sim):
         st['meta_until'] = sim.t + META_SECONDS
 
     # ---- the rotation ------------------------------------------------------------------------------------------
     use_nova = n > 1
+    # A recall before the cap once Throw Glaive is ready again: at 3 Charges, or at what an option wants (Deep
+    # Anchor's 7, Shattering Recall's 4).
+    early = DEEP_CHARGES if pick(2, 'Deep Anchor') else 3
+    if pick(0, 'Shattering Recall'):
+        early = max(early, SHATTER_AT)
 
     def rotation(sim):
         if sim.ready('Metamorphosis'):
             return lambda: sim.use('Metamorphosis', meta, cooldown=D.cooldown(META), gcd=0)
         if rune and st['glaive']:
             full = st['charges'] >= most
-            ending = st['anchored_until'] - sim.t < 1.5
-            ready = sim.ready('Throw Glaive') and st['charges'] >= 3
+            ending = st['anchored_until'] - sim.t < 1.5 + 1e-6
+            ready = sim.ready('Throw Glaive') and st['charges'] >= early
             if full or ending or ready:
                 return lambda: sim.use('Recall Glaive', recall)
         if sim.ready('Fel Barrage') and sim.has('rage', 60):

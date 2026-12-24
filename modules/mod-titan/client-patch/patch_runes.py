@@ -761,6 +761,7 @@ SPELLS += [
      'copy': SHADOW_BOLT},
     strike(90924, 'Sermon', 'Spell_Shadow_UnholyFrenzy', SHADOW, VISUAL_MIND_BLAST),
     strike(90925, 'Last Rites', 'Spell_Shadow_DemonicFortitude', SHADOW, VISUAL_MIND_BLAST),
+    # 90926 (Martyrdom's heal): retired with its option (2026-12-24), kept defined.
     {**heal(90926, 'Martyrdom', 'Spell_Shadow_SiphonMana', 'Your sacrificed acolytes mend you.'),
      'set': {**HEAL_SET, 'SchoolMask': SHADOW, 'AttributesEx2': 0, 'SpellVisual': 0}},
 
@@ -1158,7 +1159,7 @@ SPELLS += [
           'Your Arcane damage is increased by 1% for each application.', DURATION_INFINITE),
     strike(91202, 'Mind Echo', 'Spell_Arcane_Blast', ARCANE, VISUAL_ARCANE_HIT),
     buff(91203, 'Overdraw', 'Spell_Shadow_ManaBurn',
-         'Arcane Blast burns no mana; each cast costs 4% of your maximum health instead.', DURATION_INFINITE,
+         'Arcane Blast burns no mana; each cast costs 8% of your maximum health instead.', DURATION_INFINITE,
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -1000, SPELLMOD_COST), 'Mask': ARCANE_BLAST_FLAG}}),
     strike(91204, 'Collapse', 'Spell_Arcane_Arcane04', ARCANE, VISUAL_ARCANE_HIT),
     shown(91205, 'Mind Unbound', 'Spell_Arcane_MindMastery',
@@ -1168,6 +1169,7 @@ SPELLS += [
                        'Mask': (ARCANE_BLAST_FLAG | ARCANE_MISSILES_FLAG | ARCANE_EXPLOSION_FLAG,
                                 ARCANE_BARRAGE_FLAG1, 0)},
                    2: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
+    # 91206 (Deep Focus): retired with its option (2026-12-24), kept defined.
     buff(91206, 'Deep Focus', 'Spell_Arcane_MindMastery', "Arcane Blast's cast time is reduced by 20%.",
          DURATION_INFINITE,
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME), 'Mask': ARCANE_BLAST_FLAG}}),
@@ -1188,6 +1190,7 @@ SPELLS += [
     missile(91223, 'Crown Volley', CROWN_ICON, FROST, VISUAL_ICE_LANCE, 30.0),
     {**ground(91224, 'Frozen Field', 'Spell_Frost_FrostShock', None, DURATION_6S), 'visual': None},
     strike(91225, 'Frozen Field', 'Spell_Frost_FrostShock', FROST),
+    # 91226 (Permafrost's slow): retired with its option (2026-12-24), kept defined.
     harmful(91226, 'Permafrost', 'Spell_Frost_FrostShock', 'Movement speed reduced by 20%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -20, 0), FROST),
     quickening(91227, 'Cold Front', 'Spell_Frost_ColdHearted',
@@ -1264,7 +1267,8 @@ next(spell for spell in SPELLS if spell['id'] == 91222)['set']['StackAmount'] = 
 # Frozen Field's ground: Frost Trap's ice (its look only).
 next(spell for spell in SPELLS if spell['id'] == 91224)['set']['SpellVisual'] = FROST_TRAP_GROUND
 next(spell for spell in SPELLS if spell['id'] == 91224).pop('visual')
-# Arcane Mind's spell modifiers: a mage spell's (their family's). Pressure shows its percentage (Brink: up to 80).
+# Arcane Mind's spell modifiers: a mage spell's (their family's). Pressure shows its percentage (up to 60; 80 kept
+# from Brink, retired).
 for _spell in SPELLS:
     if _spell['id'] in (91200, 91203, 91205, 91206):
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': MAGE_FAMILY}
@@ -1652,6 +1656,7 @@ SPELLS += [
     strike(91424, 'Wild Embers', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
     strike(91425, 'Blazing Rake', 'Ability_Druid_Disembowel', FIRE, VISUAL_SCORCH),
     strike(91426, 'Molten Bite', 'Ability_Druid_FerociousBite', FIRE, VISUAL_SCORCH),
+    # 91427-91428 (Ember Rush's speed and Energy back): retired with their option (2026-12-24), kept defined.
     {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
@@ -1662,7 +1667,8 @@ SPELLS += [
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
          'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
          'your attack power plus 100% of your spell power as Fire damage over 6 sec, and turns your next Claw into '
-         'Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
+         'Blazing Strike (a stronger Cinder Wound on its target) or your next Swipe into Fiery Explosion.',
+         DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
             DURATION_16S, aura(AURA_DUMMY, 1, 0), FROST),
@@ -2016,6 +2022,8 @@ EXTENDED_MODIFIERS = [
     (91645, HORIZON_ICON, [('Deep Charge', 'Quick Start', 'Overcharged Blast', 'Missile Charge', 'Steady Charge'),
                            ('Wide Barrage', 'Focused Barrage', 'Bigger Starburst', 'Ricochet', 'Star Field'),
                            ('Endless Power', 'Afterglow', 'Empowered Cleave', 'Recharged Power', 'Free Power')]),
+    # Arcane Mind's, three a slot since 2026-12-24 (runes.cpp's Layout): Steep Descent, Brink, Deep Focus, Downward
+    # Spiral, Restful Missiles and Unbidden Mind retired (their markers never worn).
     (91670, MIND_ICON, [('Steep Descent', 'Brink', 'Overdraw', 'Last Reserve', 'Deep Focus'),
                         ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
@@ -2033,6 +2041,8 @@ EXTENDED_MODIFIERS = [
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'),
                          ('Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen")]),
+    # The Splintered Crown's, three a slot since 2026-12-24 (runes.cpp's Layout): Shard Volley, Crystal Burst, Glacial
+    # Spear, Splintering Ice, Permafrost and Shatter retired (their markers never worn).
     (91795, CROWN_ICON, [('Shard Volley', 'Frozen Echo', 'Crystal Burst', 'Splitting Bolt', 'Swift Formation'),
                          ('Glacial Spear', 'Splintering Ice', 'Permafrost', 'Deepening Frostbite', 'Shatter'),
                          ('Avalanche', 'Shatterpoint', 'Frozen Field', 'Refreeze', 'Cold Front')]),
@@ -2106,6 +2116,9 @@ EXTENDED_MODIFIERS = [
                            ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Grounding Echo', 'Heavy Peal'),
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
                             'Revenge of the Storm', 'Resounding Ward')]),
+    # The Stormbound Conduit's, three a slot since 2026-12-24 (runes.cpp's Layout): Overload, Supercharge, Lightning
+    # Rod, Storm Battery, Storm Lance and Aftershock retired (their markers never worn); Ball Lightning rides Lightning
+    # Bolt now (its marker kept).
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
@@ -2117,9 +2130,12 @@ EXTENDED_MODIFIERS = [
     (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Rending Maw', 'Starving Maw'),
                         ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Corrupt Anchor', 'Seeded Ground'),
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', "Glutton's Echo", 'Collapsing Rift')]),
+    # Howling North's, three a slot since 2026-12-24 (runes.cpp's Layout): Deep Winter new in Cold Recovery's marker
+    # (93338); Winter's Reach, Rime Shards, Sharpened Wind, Frozen Ground, Rallying Gust and Icy Wound retired (their
+    # markers never worn).
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
-                         ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
+                         ('Shattering Sentence', 'Icy Wound', 'Deep Winter', 'Relentless North', "Winter's Herald")]),
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
@@ -2134,9 +2150,13 @@ EXTENDED_MODIFIERS = [
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
                                ('Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding')]),
+    # Ember's Wrath's, three a slot since 2026-12-24 (runes.cpp's Layout): Wildfire Claws, Living Flame, Ember Rush,
+    # Wildfire Swipe, Ashen Renewal and Cauterize retired (their markers never worn).
     (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'),
                           ('Ember Rush', 'Smoldering Rake', 'Firestorm Pounce', 'Searing Rend', 'Wildfire Swipe'),
                           ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Cauterize', 'Burning Rake')]),
+    # The Hollow Congregation's, three a slot since 2026-12-24 (runes.cpp's Layout): Fervor, Haunted Ground, Unison,
+    # Dissonance, Procession and Martyrdom retired (their markers never worn).
     (91770, HOLLOW_ICON, [('Swelling Choir', 'Zealots', 'Fervor', 'Twin Shadows', 'Haunted Ground'),
                           ('Unison', 'Dissonance', 'Accusation', 'Litany', 'Procession'),
                           ('Last Word', 'Martyrdom', 'Rising Again', 'Unholy Detonation', 'Void Communion')]),
@@ -2247,14 +2267,15 @@ SPELLS += [
     strike(91788, 'Devouring Command', 'Spell_Shadow_ShadowBolt', SHADOW, VISUAL_SHADOW_BOLT),
     # The Splintered Crown.
     harmful(91810, 'Frostbite', 'Spell_Frost_FrostArmor',
-            'Your Frostbolt and Ice Lance deal 10% more to this target for each stack.',
+            'Your Frostbolt and Ice Lance deal 3.5% more to this target for each stack.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), FROST),
     harmful(91811, 'Frozen Field', 'Spell_Frost_FrostShock', 'Movement speed reduced by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
-    # Swift Formation: Frostbolt 0.1 sec faster a stack (a stack every 3 Splinters, 5 at most; a family 3 modifier).
-    buff(96100, 'Swift Formation', 'Spell_Frost_FrostBolt02', 'Frostbolt casts 0.1 sec faster for each application.',
-         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': FROSTBOLT_FLAG}},
+    # Swift Formation: Frostbolt 0.4 sec faster a stack (a stack every 3 Splinters, 5 at most; a family 3 modifier).
+    buff(96100, 'Swift Formation', 'Spell_Frost_FrostBolt02', 'Frostbolt casts 0.4 sec faster for each application.',
+         DURATION_INFINITE, {1: {**aura(AURA_ADD_FLAT_MODIFIER, -400, SPELLMOD_CASTING_TIME), 'Mask': FROSTBOLT_FLAG}},
          stacks=5),
+    # 96101 (Shatter's freeze): retired with its option (2026-12-24), kept defined.
     harmful(96101, 'Shatter', 'Spell_Frost_FrostNova', 'Frozen in place.', DURATION_2S, aura(AURA_MOD_ROOT, 0, 0),
             FROST),
     # The Duelist: Powder Keg's burst (the powder's blast before the rework) and Grapeshot's hits (Ricochet's
@@ -2270,8 +2291,9 @@ SPELLS += [
     strike(91860, 'Searing Wound', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
     # 91861 and 91862: Frozen Embers and Phoenix Claws, retired.
     strike(91863, 'Phoenix Scar', 'Spell_Fire_SelfDestruct', FIRE, VISUAL_SCORCH),
+    # 91864 (Cauterize's heal): retired with its option (2026-12-24), kept defined.
     heal(91864, 'Cauterize', 'Spell_Fire_Incinerate', 'The wound cauterizes yours.'),
-    buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 30% more damage.',
+    buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 85% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Whitefang.
     strike(91885, 'Brittle Bones', 'Spell_DeathKnight_FrostFever', FROST, VISUAL_ICE_LANCE),
@@ -2374,7 +2396,8 @@ SPELLS += [
     harmful(93221, 'Heavy Peal', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), NATURE),
     # 93222 (Tidal Shield's absorb) went with the echo: Tidal Shield charges Thunder.
-    # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it teaches, below).
+    # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it taught, below; retired on
+    # 2026-12-24, as Storm Lance's lance 93245: Ball Lightning's orb (93242-93243) rides Lightning Bolt now).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
     strike(93242, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
     strike(93243, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST, modifiers=True),
@@ -2387,7 +2410,8 @@ SPELLS += [
     buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 3% a stack.',
          DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, NATURE)}, stacks=12),
     # 93249: Thunderstorm Release's slow, retired by the rework; its new spells, 95460 on (the block was full):
-    # Lightning Rod's mark, Aftershock's damage over time and its tick.
+    # Lightning Rod's mark, Aftershock's damage over time and its tick (all three retired with their options on
+    # 2026-12-24, kept defined).
     harmful(95460, 'Lightning Rod', 'Spell_Nature_Lightning',
             'Lightning Bolts at this target add 1 more charge to their caster\'s Lightning Shield.', DURATION_6S,
             aura(AURA_DUMMY, 1, 0), NATURE),
@@ -2449,6 +2473,8 @@ SPELLS += [
     {**{key: value for key, value in ground(93344, 'Northern Field', NORTH_ICON, None, DURATION_6S).items()
         if key != 'visual'}},
     strike(93345, 'Northern Field', NORTH_ICON, FROST),
+    # 93346-93347, 93351-93352 and 96300 (Frozen Ground's slow, Rime Shards, Icy Wound, Rallying Gust): retired with
+    # their options (2026-12-24), kept defined.
     harmful(93346, 'Frozen Ground', 'Spell_Frost_ChillingBlast', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
     strike(93347, 'Rime Shards', 'Spell_Frost_IceShard', FROST),
@@ -2458,11 +2484,12 @@ SPELLS += [
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(93352, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST),
     {**buff(93353, "Winter's Herald", 'Spell_Frost_ArcticWinds',
-            'Your next Howling Blast, Icy Touch or Frost Strike deals 100% more damage and gives 5 Gale Force.',
-            DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_10S}},
+            'The Northwind gale howls 200% harder. Your next Howling Blast, Icy Touch or Frost Strike whips it to '
+            'full Gale Force.',
+            DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_8S}},
     buff(93354, 'Gale Force', 'Spell_Frost_ArcticWinds',
          'The Northwind gale howls 8% harder for each stack. Obliterate on a marked enemy spends them all on the '
-         'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+         'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),   # 5, Deep Winter's 8
     strike(93355, 'Shattering Sentence', 'Spell_Frost_FrostShock', FROST),
     family_mod(96300, 'Rallying Gust', 'Spell_Frost_ArcticWinds', 'Your next Frost Strike costs no runic power.',
                DURATION_10S, 15, (0, 0x4, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),  # the Death Knight's
@@ -2592,8 +2619,9 @@ for _spell in COILED_SPELLS:
 SPELLS += COILED_SPELLS
 SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
 # The Stormreaver's and the Stormbound Conduit's abilities in their bases' places (Thunderbomb, Magma Breaker; Ball
-# Lightning, Storm Lance): each its base's copy, cost, cooldown and Shaman family (so the Hero's talents and the
-# runes' own modifiers, Stormbringer, Full Charge, Static Surge, touch it), its effect a dummy the script does.
+# Lightning, Storm Lance, the Conduit's retired on 2026-12-24 and kept defined): each its base's copy, cost,
+# cooldown and Shaman family (so the Hero's talents and the runes' own modifiers, Stormbringer, Full Charge, Static
+# Surge, touch it), its effect a dummy the script does.
 STORMSTRIKE_SPELL, LAVA_LASH_SPELL, EARTH_SHOCK_SPELL = 17364, 60103, 8042
 for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
         (93091, STORMSTRIKE_SPELL, 'Thunderbomb', THUNDERBOMB_ICON,
@@ -3840,19 +3868,27 @@ STRIKER_MODIFIERS = [
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
                         ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Restless Legion')]),
+    # The Returning Glaive's, three a slot since 2026-12-24 (runes.cpp's Layout): Searing Anchor, Dancing Anchor,
+    # Hungering Glaive, Glaive Momentum, Blurred Catch and Glaive Frenzy retired (their markers never worn).
     (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Dancing Anchor', 'Barbed Anchor'),
                           ('Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',
                            'Glaive Frenzy')]),
-    (93691, CONDEMNED_ICON, [('Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'),
+    # The Condemned's, three a slot since 2026-12-24 (runes.cpp's Layout): Twin Gallows and Bloodbath new in Deep
+    # Cuts' and Rending Cuts' markers (93691, 93693); Measured Slam, Headsman's Due, Blood Price, Grim Resolve, Open
+    # Wounds and Bloodsworn Oath retired (their markers never worn).
+    (93691, CONDEMNED_ICON, [('Twin Gallows', 'Patient Blade', 'Bloodbath', 'Measured Slam', 'Cruel Strikes'),
                              ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due",
                               'Final Sentence'),
                              ('Blood Price', 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath')]),
+    # The Final Verdict's, three a slot since 2026-12-24 (runes.cpp's Layout): Consecrated Verdict new in Sentence's
+    # marker (93731); Exorcist Zeal, Hammer's Fervor, Heavy Hammer, Final Judgement, Burning Sentence and Zealous
+    # Momentum retired (their markers never worn).
     (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', "Hammer's Fervor", 'Storm of Zeal',
                             'Swift Judgement'),
                            ('Heavy Hammer', 'Echoing Verdict', 'Storm Verdict', 'Exorcist Verdict',
                             'Crusader Verdict'),
-                           ('Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
+                           ('Consecrated Verdict', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
                             "Hammer's Sentence")]),
     # The Rising Dragon laid out in three choices (2026-12-24): Crane Flow, Greater Dragon, Twin Dragons, Blackout
     # Strike (93860 with it), Dragon Combo and Ancient Dragon retired; Dragon Scales takes Blackout Combo's marker.
@@ -3938,6 +3974,8 @@ STRIKER_SPELLS += [
     harmful(93677, 'Anchored', GLAIVE_ICON, "A glaive is buried here; each stack a Charge of its recall.",
             DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
     melee_strike(93678, 'Recall Glaive', GLAIVE_ICON, SHADOW),
+    # 93679, 93682 and 96309 (Searing Anchor, Shattering Recall's stun, Glaive Frenzy): retired with their options
+    # (2026-12-24), kept defined; Shattering Recall's shatter is the recall's own cut (93678).
     strike(93679, 'Searing Anchor', 'Spell_Fire_FelFireNova', SHADOW),
     dot(93680, 'Rending Recall', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every 2 sec.'),
     strike(93681, 'Rending Recall', 'Ability_Gouge', PHYSICAL),
@@ -3960,7 +3998,7 @@ STRIKER_SPELLS += [
     strike(93708, 'Sentence', CONDEMNED_ICON, PHYSICAL, VISUAL_SHOCKWAVE, modifiers=True),
     dot(93709, 'Bleeding Sentence', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(93710, 'Bleeding Sentence', 'Ability_Gouge', PHYSICAL),
-    heal(93711, 'Grim Resolve', 'Ability_Warrior_SecondWind', 'The Sentence mends you.'),
+    heal(93711, 'Grim Resolve', 'Ability_Warrior_SecondWind', 'The Sentence mends you.'),  # retired (2026-12-24)
     look(93712, 'Sentence', CONDEMNED_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
     # The Final Verdict.
     buff(93720, 'Rune of the Final Verdict', VERDICT_ICON,
@@ -3973,6 +4011,8 @@ STRIKER_SPELLS += [
     melee_strike(93738, 'Crusader Verdict', 'Spell_Holy_CrusaderStrike', HOLY, VISUAL_HOLY_SHOCK),
     buff(93739, 'Crusader Verdict', 'Spell_Holy_CrusaderStrike', 'Your next Crusader Strike strikes with the Light.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
+    # 93740-93742 and 93744 (Sentence, Burning Sentence, Zealous Momentum): retired with their options (2026-12-24),
+    # kept defined (the burn's dot binding stays).
     harmful(93740, 'Sentence', VERDICT_ICON, 'Holy damage taken from the Paladin increased by 15%.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     dot(93741, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
@@ -3981,6 +4021,10 @@ STRIKER_SPELLS += [
     family_mod(93743, 'Exorcist Verdict', 'Spell_Holy_Excorcism_02', 'Your next Exorcism is instant.', DURATION_10S,
                PALADIN_FAMILY, EXORCISM_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
     strike(93744, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY),
+    # Consecrated Verdict (three choices, 2026-12-24): the hallowed ground (Consecration's look) and its tick.
+    {key: value for key, value in ground(97000, 'Consecrated Verdict', VERDICT_ICON, None, DURATION_6S).items()
+     if key != 'visual'},
+    melee_strike(97001, 'Consecrated Verdict', 'Spell_Holy_InnerFire', HOLY),
     # The Rising Dragon.
     buff(93840, 'Rune of the Rising Dragon', DRAGON_ICON,
          'Each Windwalker strike that differs from your last adds a Dragon Coil (up to 5). At 5, Rising Sun Kick '
@@ -4018,11 +4062,10 @@ for _spell in STRIKER_SPELLS:
         _spell['effects'][1]['Amplitude'] = 2000
     if _id not in SPELL_CLASSES and _id != 93676:
         _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
-# Swift Judgement (the Judgements' cooldown 2 sec shorter) and Exorcist Zeal (Exorcism 50% faster) are their markers'
-# own spell modifiers (the Paladin's family: the engine makes the client honour a Hero's).
+# Swift Judgement (the Judgements' cooldown 2 sec shorter) is its marker's own spell modifier (the Paladin's family:
+# the engine makes the client honour a Hero's). Exorcist Zeal's (93722) went with its option (2026-12-24).
 for _spell in STRIKER_SPELLS:
-    _change = {93725: (JUDGEMENT_FLAGS, AURA_ADD_FLAT_MODIFIER_, SPELLMOD_COOLDOWN, -2000),
-               93722: (EXORCISM_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)}.get(_spell['id'])
+    _change = {93725: (JUDGEMENT_FLAGS, AURA_ADD_FLAT_MODIFIER_, SPELLMOD_COOLDOWN, -2000)}.get(_spell['id'])
     if _change:
         _flags, _type, _op, _value = _change
         _spell['effects'] = {1: {**aura(_type, _value, _op), 'Mask': _flags}}
@@ -4339,10 +4382,14 @@ UNSTABLE_AFFLICTION_FLAGS = (0, 0x100, 0)           # the Warlock's Unstable Aff
 SPELLMOD_DOT = 22
 MAGE_SPELLS = (0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)  # every Mage spell
 BATCH2_MODIFIERS = [
+    # The Soul Harvest's, three a slot since 2026-12-24 (runes.cpp's Layout): Twin Afflictions, Soul Siphon, Unstable
+    # Harvest, Wailing Harvest, Gathered Souls and Tormented Souls retired (their markers never worn).
     (94361, HARVEST_ICON, [('Bountiful Harvest', 'Twin Afflictions', 'Soul Siphon', 'Unstable Harvest',
                             'Wailing Harvest'),
                            ('Ravenous Reaping', 'Soul Rend', 'Final Harvest', 'Soul Flood', 'Corrupting Reap'),
                            ('Gathered Souls', 'Soul Echo', 'Wailing Souls', 'Tormented Souls', 'Soul Trance')]),
+    # The Fel Barrage's, three a slot since 2026-12-24 (runes.cpp's Layout): Lingering Glaives, Glaive Legion,
+    # Ricochet Glaives, Searing Gaze, Gaze Glaives and Burning Gaze retired (their markers never worn).
     (94391, FEL_BARRAGE_ICON, [('Lingering Glaives', 'Glaive Legion', 'Ricochet Glaives', 'Glaive Storm',
                                 'Splitting Glaive'),
                                ('Fel Bombardment', 'Searing Bolts', 'Focused Fire', 'Volatile Glaives',
@@ -4372,15 +4419,17 @@ BATCH2_SPELLS += [
     strike(94379, 'Soul Echo', HARVEST_ICON, SHADOW, 3057),
     strike(94380, 'Wailing Souls', 'Spell_Shadow_PsychicScream', SHADOW, 3057),
     look(94381, 'Wailing Souls', 'Spell_Shadow_PsychicScream', 4801),
+    # 94382-94384 (Tormented Souls' burn and tick, Gathered Souls): retired with their options (2026-12-24), kept
+    # defined (the server only takes Gathered Souls off; the burn's dot binding stays).
     dot(94382, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW, DURATION_6S,
         'Shadow damage every second.'),
     strike(94383, 'Tormented Souls', 'Spell_Shadow_AbominationExplosion', SHADOW),
     buff(94384, 'Gathered Souls', 'Spell_Shadow_Haunting', 'Shadow damage increased.', DURATION_12S,
          {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 1, SHADOW)}),
     buff(94385, 'Soul Trance', 'Spell_Shadow_Twilight',
-         'Your next Unstable Affliction is instant and its ticks deal 30% more.', DURATION_15S,
+         'Your next Unstable Affliction is instant and its ticks deal 250% more.', DURATION_15S,
          {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': UNSTABLE_AFFLICTION_FLAGS},
-          2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DOT), 'Mask': UNSTABLE_AFFLICTION_FLAGS}}),
+          2: {**aura(AURA_ADD_PCT_MODIFIER, 250, SPELLMOD_DOT), 'Mask': UNSTABLE_AFFLICTION_FLAGS}}),
     # The Fel Barrage.
     buff(94390, 'Rune of the Fel Barrage', FEL_BARRAGE_ICON,
          'Chaos Strike and Blade Dance hang Fel Glaives over every enemy they hit (up to 4 over each), each dropping a '
@@ -4392,9 +4441,8 @@ BATCH2_SPELLS += [
     melee_strike(94408, 'Volatile Glaive', FEL_BARRAGE_ICON, SHADOW),
     dot(94409, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW, DURATION_4S, 'Shadow damage every second.'),
     strike(94410, 'Searing Bolts', 'Spell_Fire_FelFireNova', SHADOW),
-    harmful(94411, 'Burning Gaze', 'Ability_DemonHunter_EyeBeam', "Takes 20% more from the Demon Hunter's Fel Glaives.",
-            DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
-    buff(94412, 'Overcharged Afterglow', FEL_BARRAGE_ICON, 'Your Fel Glaives deal 30% more.', DURATION_5S,
+    # 94411 (Burning Gaze's mark): retired with its option (2026-12-24).
+    buff(94412, 'Overcharged Afterglow', FEL_BARRAGE_ICON, 'Your Fel Glaives deal 50% more.', DURATION_6S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94413, 'Overcharge', FEL_BARRAGE_ICON, 'Your Fel Glaives fire four times as fast.', DURATION_3S,
          {1: aura(AURA_DUMMY, 1, 0)}),
@@ -4474,9 +4522,9 @@ for _spell in BATCH2_SPELLS:
     if _id == 94377:                                # the wisp flies from the enemy to the Hero
         _spell['set'] = {**_spell['set'], 'Speed': 20.0}
     # Their looks: Soul Link's on the Fragments, Corruption's on the Tormented and the Fel Glaive, Immolate's flames
-    # on the Searing Bolts and the Blade Burn, the Curse of the Elements' mark on Burning Gaze, Sprint's on Momentum,
+    # on the Searing Bolts and the Blade Burn, Sprint's on Momentum,
     # Chains of Ice's on the Sigil-bound, Arcane Power's glow on Unleashed and Spellsurge.
-    _visual = {94376: 969, 94382: 8629, 94406: 8629, 94409: 46, 94411: 785, 94412: 6, 94384: 2736, 94385: 2736,
+    _visual = {94376: 969, 94382: 8629, 94406: 8629, 94409: 46, 94412: 6, 94384: 2736, 94385: 2736,
                94437: 4370, 94438: 12328, 94445: 2736, 94447: 4370, 94448: 46}.get(_id)
     if _visual:
         _spell['set'] = {**_spell['set'], 'SpellVisual': _visual}

@@ -23,19 +23,19 @@ Approximations:
 - Expected values; the acolytes' strikes are the Hero's (EchoStrike: their crit), rune power x2 (90923-90925 in
   rune_power.h); the Hero's own spells x1.3 (engine).
 - The acolytes' first bolt: a random 0.3 sec to BOLT_S after they rise (taken as half of BOLT_S).
-- Pack: 5 enemies clumped; Accusation's line through the target hits 2 of them; the Hero's dots on the target only
-  (Dissonance's other targets with the Hero's damage over time: none, so it does nothing here).
-- Not modelled: Haunted Ground's reach (only its 20%), Martyrdom (a heal).
+- Pack: 5 enemies clumped; Accusation's line through the target hits 2 of them; the Hero's dots on the target only.
+- Last Word: its acolytes' 12 sec are not renewed by the Sermon; each one lapsing detonates for Last Rites in full.
 """
 
 import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 30, 'Hollow Congregation', 'damage', 'healer'
+# Three choices a slot (2026-12-24): the pack, one enemy, the build's play.
 SLOTS = [
-    ['Swelling Choir', 'Zealots', 'Fervor', 'Twin Shadows', 'Haunted Ground'],
-    ['Unison', 'Dissonance', 'Accusation', 'Litany', 'Procession'],
-    ['Last Word', 'Martyrdom', 'Rising Again', 'Unholy Detonation', 'Void Communion'],
+    ['Unholy Detonation', 'Twin Shadows', 'Accusation'],
+    ['Rising Again', 'Zealots', 'Litany'],
+    ['Swelling Choir', 'Void Communion', 'Last Word'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -44,21 +44,18 @@ BOLT_POWER, DOT_STEP, DOTS_MOST = 0.08, 0.10, 3
 SERMON_POWER, SERMON_STAGGER = 0.27, 0.15
 RITES_POWER, RITES_SPLASH = 0.55, 0.5
 OPENER_RAISED = 3
-# ---- slot 1: Congregation -------------------------------------------------------------------------------------
-SWELLING = 8
-ZEALOT_S, ZEALOT_BOLT_S = 15.0, 1.0
-FERVOR_STEP = 0.04
-TWIN_RAISED, TWIN_SHADOWS = 2, 0.85
-HAUNTED = 1.2
-# ---- slot 2: Sermon -------------------------------------------------------------------------------------------
-UNISON_MORE = 1.25
-ACCUSATION_SHARE, PACK_LINE = 0.8, 2
-LITANY_MORE, LITANY_S = 1.3, 6.0
-PROCESSION_CUT, PROCESSION_MOST = 0.5, 3.0
-# ---- slot 3: Rites --------------------------------------------------------------------------------------------
-LAST_WORD_SHARE = 0.5
-RISING_KEPT = 2
+# ---- slot 1: the pack -----------------------------------------------------------------------------------------
+TWIN_RAISED, TWIN_SHADOWS = 2, 0.9
+UNHOLY_SPLASH = 0.75                          # Unholy Detonation: Last Rites' share to the others (not half)
+ACCUSATION_SHARE, PACK_LINE = 1.3, 2
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------
+RISING_KEPT = 3
+ZEALOT_S, ZEALOT_BOLT_S = 13.0, 1.0
+LITANY_MORE, LITANY_S = 1.8, 6.0
+# ---- slot 3: the play -----------------------------------------------------------------------------------------
+SWELLING = 7
 COMMUNION_RAISED = 3
+LAST_WORD_S, LAST_WORD_SHARE = 14.0, 1.3      # its acolytes' time, not renewed by the Sermon; their lapse's Rites
 
 SWP, VT, DP = D.rank_at(589), D.rank_at(34914), D.rank_at(2944)
 MIND_BLAST, SWD, MIND_FLAY, MIND_SEAR = D.rank_at(8092), D.rank_at(32379), D.rank_at(15407), D.rank_at(48045)
@@ -98,6 +95,8 @@ def play(sim, picks, policy):
     st = {'acolytes': [], 'opener': True, 'litany': -1.0, 'communion': False}
     most = SWELLING if has('Swelling Choir') else MAX_ACOLYTES
     life = ZEALOT_S if has('Zealots') else ACOLYTE_S
+    if has('Last Word'):
+        life = min(life, LAST_WORD_S)
     every = ZEALOT_BOLT_S if has('Zealots') else BOLT_S
 
     def strike(source, amount, targets=1):
@@ -134,12 +133,8 @@ def play(sim, picks, policy):
 
     def bolt_amount():
         amount = sp * BOLT_POWER * (1.0 + DOT_STEP * dots_up())
-        if has('Fervor'):
-            amount *= 1.0 + FERVOR_STEP * (max(1, len(live())) - 1)
         if has('Twin Shadows'):
             amount *= TWIN_SHADOWS
-        if has('Haunted Ground'):
-            amount *= HAUNTED
         if sim.t < st['litany'] - 1e-9:
             amount *= LITANY_MORE
         return amount
@@ -148,7 +143,7 @@ def play(sim, picks, policy):
         amount = sp * RITES_POWER * share
         strike('Last Rites', amount)
         if others:
-            strike('Last Rites', amount * (1.0 if has('Unholy Detonation') else RITES_SPLASH), targets=others)
+            strike('Last Rites', amount * (UNHOLY_SPLASH if has('Unholy Detonation') else RITES_SPLASH), targets=others)
 
     def bolt(s, a):
         if not a['alive']:
@@ -186,11 +181,12 @@ def play(sim, picks, policy):
         acolytes = live()
         if not acolytes:
             return
-        unison, accusation = has('Unison'), has('Accusation')
-        amount = sp * SERMON_POWER * (UNISON_MORE if unison else 1.0)
+        accusation = has('Accusation')
+        amount = sp * SERMON_POWER
         for i, a in enumerate(acolytes):
-            a['until'] = sim.t + life
-            sim.at(life, expire, a)
+            if not has('Last Word'):                    # Last Word's acolytes keep their own time
+                a['until'] = sim.t + life
+                sim.at(life, expire, a)
 
             def blast(s, a=a):
                 if not a['alive']:
@@ -199,11 +195,9 @@ def play(sim, picks, policy):
                     strike('Sermon', amount * ACCUSATION_SHARE, targets=min(1 + others, PACK_LINE))
                 else:
                     strike('Sermon', amount)
-            sim.at(0.0 if unison else SERMON_STAGGER * i, blast)
+            sim.at(SERMON_STAGGER * i, blast)
         if has('Litany'):
             st['litany'] = sim.t + LITANY_S
-        if has('Procession'):
-            sim.reduce_cooldown('Mind Blast', min(PROCESSION_MOST, PROCESSION_CUT * len(acolytes)))
 
     def rites():
         acolytes = live()

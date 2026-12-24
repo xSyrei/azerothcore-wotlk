@@ -25,15 +25,20 @@ Rotation: Avenging Wrath on cooldown, Judgement when ready, Hammer of Wrath when
 Storm, Consecration, Exorcism (cast) on cooldown. Approximations: an enemy's health falls evenly, so it is below 35%
 for the last 35% of the fight and below 20% for the last 20%. The pack stands in Consecration and in melee (Divine
 Storm reaches 4; the Verdict's target and Divine Storm's 4 the same). Mana is not modelled.
+
+Three choices a slot (2026-12-24): slot 1 the pack (Storm Verdict, Consecrated Verdict, Storm of Zeal), slot 2 one
+enemy (Exorcist Verdict, Crusader Verdict, Echoing Verdict), slot 3 the Zeal's play (Swift Judgement, Fervent Strikes,
+Hammer's Sentence). Consecrated Verdict's ground: one at a time (a new Verdict's replaces it), every other enemy of
+the pack in it.
 """
 
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 59, 'Final Verdict', 'damage', 'striker'
 SLOTS = [
-    ['Fervent Strikes', 'Exorcist Zeal', "Hammer's Fervor", 'Storm of Zeal', 'Swift Judgement'],
-    ['Heavy Hammer', 'Echoing Verdict', 'Storm Verdict', 'Exorcist Verdict', 'Crusader Verdict'],
-    ['Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum', "Hammer's Sentence"],
+    ['Storm Verdict', 'Consecrated Verdict', 'Storm of Zeal'],
+    ['Exorcist Verdict', 'Crusader Verdict', 'Echoing Verdict'],
+    ['Swift Judgement', 'Fervent Strikes', "Hammer's Sentence"],
 ]
 
 JUDGEMENT, JOR = D.rank_at(20271), 20187
@@ -46,25 +51,22 @@ EXECUTE, HAMMER_BELOW = 0.35, 0.20
 ZEAL_MOST, ZEAL_SECONDS = 5, 20.0
 VERDICT_BASE, VERDICT_PER_ZEAL = 0.40, 0.45
 CRIT_ZEAL = 1                              # a critical Crusader Strike's Zeal more
-# Slot 1: Zeal.
-FERVENT_ZEAL = 2                           # Crusader Strike's
-EXORCIST_ZEAL, EXORCIST_CAST = 2, 0.5      # Exorcism's Zeal; its cast this much shorter
-FERVOR_ZEAL = 3                            # Hammer's Fervor: Hammer of Wrath's; a Verdict readying it 1 more
+# Slot 1: the pack.
+STORM_SHARE, STORM_STORMED_SHARE, STORM_STORMED_SECONDS = 0.20, 0.30, 6.0   # Storm Verdict: the others' share
+CONSECRATED_SHARE, CONSECRATED_SECONDS = 0.04, 6   # Consecrated Verdict: of the Verdict a second, the others
 STORM_ZEAL_MOST = 3                        # Divine Storm: a Zeal an enemy struck, 3 most (2 on one)
 STORM_ZEAL_ALONE = 2
-SWIFT_COOLDOWN = 8.0                       # Swift Judgement: Judgement's cooldown
-# Slot 2: Verdict.
-HEAVY_MORE = 1.25
-ECHO_SHARE, ECHO_DELAY = 0.30, 1.5
-STORM_SHARE, STORM_STORMED_SHARE, STORM_STORMED_SECONDS = 0.25, 0.40, 6.0   # Storm Verdict: the others' share
-CRUSADER_VERDICT_POWER = 0.80              # the next Crusader Strike's Holy rider, of power
+STORM_RESET_ZEAL, STORM_ZEAL_MORE = 5, 2.2   # Storm of Zeal: a Verdict of 5 finishes Divine Storm's cooldown, and
+#                                            the next Divine Storm deals 120% more
+# Slot 2: one enemy.
 EXORCIST_VERDICT = 0.5                     # Exorcism's Verdict, of a Verdict for the Zeal held (none spent)
-# Slot 3: Sentence.
-SENTENCE_MORE, SENTENCE_SECONDS = 1.15, 10.0
-FINAL_MORE = 1.6
-BURNING_SHARE, BURNING_TICKS = 0.25, 3     # of the Verdict as dealt, over 6 sec
-MOMENTUM_HASTE, MOMENTUM_SECONDS, MOMENTUM_AT = 0.25, 6.0, 4
+CRUSADER_VERDICT_POWER = 0.80              # the next Crusader Strike's Holy rider, of power
+ECHO_SHARE, ECHO_DELAY = 0.30, 1.5
+# Slot 3: the Zeal's play.
+SWIFT_COOLDOWN = 8.0                       # Swift Judgement: Judgement's cooldown
+FERVENT_ZEAL = 2                           # Crusader Strike's
 SENTENCE_ZEAL, HAMMER_FREE_SECONDS = 5, 8.0   # Hammer's Sentence: 5 spent frees Hammer of Wrath on the target
+SENTENCE_HAMMER_MORE = 2.0                 # that Hammer of Wrath 100% more
 
 
 def simulate(sim, picks):
@@ -74,24 +76,21 @@ def simulate(sim, picks):
     sp, ap = p.spell_power, p.attack_power
     power = max(sp, ap / 2.0)
     st = sim.state
-    st.update(zeal=0, zeal_until=-1.0, wrath_until=-1.0, sentence_until=-1.0, momentum_until=-1.0,
-              crusader_rider=False, exo_free=False, holy_more_until=-1.0, stormed_at=-99.0, hammer_free_until=-1.0)
+    st.update(zeal=0, zeal_until=-1.0, wrath_until=-1.0, crusader_rider=False, exo_free=False, stormed_at=-99.0,
+              hammer_free_until=-1.0, ground=0)
     most, per_zeal = ZEAL_MOST, VERDICT_PER_ZEAL
 
     def execute(below):
         return sim.t >= sim.duration * (1.0 - below)
 
     def mult(school='holy'):
-        m = WRATH_MORE if st['wrath_until'] > sim.t + 1e-9 else 1.0
-        if school == 'holy' and st['sentence_until'] > sim.t + 1e-9:
-            m *= SENTENCE_MORE
-        return m
+        return WRATH_MORE if st['wrath_until'] > sim.t + 1e-9 else 1.0
 
     def hit(source, amount, school, kind, targets=1, rune_hit=False, crit=None):
         return sim.hit(source, amount * mult(school), school, kind, targets=targets, rune=rune_hit, crit=crit)
 
     def haste():
-        return 1.0 + (MOMENTUM_HASTE if st['momentum_until'] > sim.t + 1e-9 else 0.0)
+        return 1.0
 
     def zeal(k=1):
         if not rune:
@@ -115,17 +114,23 @@ def simulate(sim, picks):
     # ---- the Verdict ---------------------------------------------------------------------------------------------
     def verdict(sim, zeal_spent):
         amount = power * (VERDICT_BASE + per_zeal * zeal_spent)
-        if pick(1, 'Heavy Hammer'):
-            amount *= HEAVY_MORE
-        if pick(2, 'Final Judgement') and execute(EXECUTE):
-            amount *= FINAL_MORE
-        if pick(2, 'Sentence'):
-            st['sentence_until'] = sim.t + SENTENCE_SECONDS     # this Verdict too (the debuff lands first)
-        dealt = hit('Verdict', amount, 'holy', 'melee', rune_hit=True)
-        if pick(1, 'Storm Verdict') and n > 1:
+        hit('Verdict', amount, 'holy', 'melee', rune_hit=True)
+        if pick(0, 'Storm Verdict') and n > 1:
             stormed = min(n, 4) - 1 if sim.t - st['stormed_at'] <= STORM_STORMED_SECONDS + 1e-9 else 0
             hit('Verdict (Storm)', amount * STORM_STORMED_SHARE, 'holy', 'melee', targets=stormed, rune_hit=True)
             hit('Verdict (Storm)', amount * STORM_SHARE, 'holy', 'melee', targets=n - 1 - stormed, rune_hit=True)
+        if pick(0, 'Consecrated Verdict') and n > 1:
+            st['ground'] += 1
+            ground, tick = st['ground'], amount * CONSECRATED_SHARE
+
+            def hallowed(s, g=ground, a=tick):
+                if st['ground'] == g:
+                    hit('Consecrated Verdict', a, 'holy', 'melee', targets=n - 1, rune_hit=True)
+            for i in range(1, CONSECRATED_SECONDS + 1):
+                sim.at(float(i), hallowed)
+        if pick(0, 'Storm of Zeal') and zeal_spent >= STORM_RESET_ZEAL - 1e-9:
+            sim.cooldowns['Divine Storm'] = sim.t
+            st['storm_zeal'] = True
         if pick(1, 'Echoing Verdict'):
             sim.at(ECHO_DELAY, lambda s: hit('Verdict (echo)', amount * ECHO_SHARE, 'holy', 'melee', rune_hit=True))
         if pick(1, 'Exorcist Verdict'):
@@ -134,21 +139,12 @@ def simulate(sim, picks):
         if pick(1, 'Crusader Verdict'):
             sim.cooldowns['Crusader Strike'] = sim.t
             st['crusader_rider'] = True
-        if pick(2, 'Burning Sentence'):
-            per = dealt * BURNING_SHARE / BURNING_TICKS
-            for i in range(1, BURNING_TICKS + 1):
-                sim.at(2.0 * i, lambda s, a=per: s.damage.__setitem__('Burning Sentence',
-                                                                      s.damage['Burning Sentence'] + a))
-        if pick(2, 'Zealous Momentum') and zeal_spent >= MOMENTUM_AT:
-            st['momentum_until'] = sim.t + MOMENTUM_SECONDS
         readied = execute(HAMMER_BELOW)
         if pick(2, "Hammer's Sentence") and zeal_spent >= SENTENCE_ZEAL - 1e-9:
             st['hammer_free_until'] = sim.t + HAMMER_FREE_SECONDS
             readied = True
         if readied:
             sim.cooldowns['Hammer of Wrath'] = sim.t
-            if pick(0, "Hammer's Fervor"):
-                zeal(1)
 
     # ---- the kit -------------------------------------------------------------------------------------------------
     def judgement(sim):
@@ -166,12 +162,15 @@ def simulate(sim, picks):
         if st['crusader_rider']:
             st['crusader_rider'] = False
             hit('Crusader Verdict', power * CRUSADER_VERDICT_POWER, 'holy', 'melee', rune_hit=True)
-        k = FERVENT_ZEAL if pick(0, 'Fervent Strikes') else 1
+        k = FERVENT_ZEAL if pick(2, 'Fervent Strikes') else 1
         zeal(k + CRIT_ZEAL * p.melee_crit * sim.melee_land(True))
 
     def storm(sim):
         targets = min(n, D.row(DIVINE_STORM)[D.F['MaxTargets']] or 4)
-        hit('Divine Storm', sim.weapon() * D.effect(DIVINE_STORM, 2) / 100.0, 'physical', 'melee', targets=targets)
+        more = STORM_ZEAL_MORE if st.get('storm_zeal') else 1.0
+        st['storm_zeal'] = False
+        hit('Divine Storm', sim.weapon() * D.effect(DIVINE_STORM, 2) / 100.0 * more, 'physical', 'melee',
+            targets=targets)
         st['stormed_at'] = sim.t
         seal(sim, targets)
         if pick(0, 'Storm of Zeal'):
@@ -185,12 +184,14 @@ def simulate(sim, picks):
         if pick(1, 'Exorcist Verdict') and st['zeal_until'] > sim.t + 1e-9 and st['zeal']:
             hit('Verdict (Exorcism)', power * (VERDICT_BASE + per_zeal * st['zeal']) * EXORCIST_VERDICT, 'holy',
                 'melee', rune_hit=True)
-        zeal(EXORCIST_ZEAL if pick(0, 'Exorcist Zeal') else 1)
+        zeal(1)
 
     def hammer(sim):
-        hit('Hammer of Wrath', D.effect(HAMMER, 0) + D.coefficient(HAMMER) * sp + D.coefficient(HAMMER, 'ap') * ap,
-            'holy', 'ranged')
-        zeal(FERVOR_ZEAL if pick(0, "Hammer's Fervor") else 1)
+        more = SENTENCE_HAMMER_MORE if st['hammer_free_until'] > sim.t + 1e-9 else 1.0
+        st['hammer_free_until'] = -1.0
+        hit('Hammer of Wrath', (D.effect(HAMMER, 0) + D.coefficient(HAMMER) * sp + D.coefficient(HAMMER, 'ap') * ap)
+            * more, 'holy', 'ranged')
+        zeal(1)
 
     cons_tick = D.effect(CONSECRATION, 0) + D.coefficient(CONSECRATION, 'dot') * sp \
         + D.coefficient(CONSECRATION, 'ap_dot') * ap
@@ -207,7 +208,7 @@ def simulate(sim, picks):
         if sim.ready('Avenging Wrath'):
             return lambda: sim.use('Avenging Wrath', wrath, cooldown=D.cooldown(WRATH), gcd=0)
         if sim.ready('Judgement'):
-            return lambda: sim.use('Judgement', judgement, cooldown=SWIFT_COOLDOWN if pick(0, 'Swift Judgement')
+            return lambda: sim.use('Judgement', judgement, cooldown=SWIFT_COOLDOWN if pick(2, 'Swift Judgement')
                                     else D.cooldown(JUDGEMENT))
         if (execute(HAMMER_BELOW) or st['hammer_free_until'] > sim.t + 1e-9) and sim.ready('Hammer of Wrath'):
             return lambda: sim.use('Hammer of Wrath', hammer, cooldown=D.cooldown(HAMMER))
@@ -221,8 +222,6 @@ def simulate(sim, picks):
             cast = D.cast_time(EXORCISM)
             if st['exo_free']:
                 cast, st['exo_free'] = 0.0, False
-            elif pick(0, 'Exorcist Zeal'):
-                cast *= 1.0 - EXORCIST_CAST
             return lambda: sim.use('Exorcism', exorcism, cast=cast / haste(), cooldown=D.cooldown(EXORCISM))
         return None
 
