@@ -271,7 +271,6 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
     [29] = { "Mercy", "Dawnwave", "Steadfast" },
     [31] = { "Kindling Dawn", "Deep Dusk", "Long Eclipse" },
-    [49] = { "Devouring Maw", "Lingering Rift", "Lingering Torment" },
     [50] = { "Glacial Edge", "Sharpened Wind", "Shattering Sentence" },
     [51] = { "Steady Hand", "Perfect Shot", "Deadeye" },
     [52] = { "Echoing Shock", "Reversion", "Crimson Tide" },
@@ -282,9 +281,7 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [61] = { "Dry Tinder", "Cataclysm", "Smoldering Ash" },
     [62] = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
     [64] = { "Rending Shear", "Deep Reliquary", "Gorge" },
-    [65] = { "Restless Whispers", "Crashing Tide", "Contagion" },
     [66] = { "Searing Halo", "Wide Wings", "Blinding Flare" },
-    [73] = { "Overcharge", "Violent Eruption", "Searing Pool" },
     [74] = { "Twin Summons", "Violent Implosion", "Demonic Pact" },
     [75] = { "Zealous Fire", "Wrath of the Light", "Searing Brand" },
     [79] = { "Bountiful Harvest", "Ravenous Reaping", "Gathered Souls" },
@@ -293,10 +290,7 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [67] = { "Virulent Coating", "Lethal Dose", "Venom Rush" },
     [68] = { "Serrated Edge", "Lingering Dosage", "Sanguine Pact" },
     [69] = { "Long Gale", "Honed Steel", "Storm Rage" },
-    [76] = { "Deep Sanctity", "Exorcist's Wrath", "Purging Flames" },
-    [77] = { "Hungering Dead", "Long Ricochet", "Bitter Frost" },
-    [78] = { "Moonthorn", "Raging Storm", "Festering Thorns" },
-    [33] = { "Alpha Predator", "Fixed Prey", "Final Pounce" } }) do
+    [76] = { "Deep Sanctity", "Exorcist's Wrath", "Purging Flames" } }) do
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
     check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]
         and rune.mods[6].name == firsts[2] and rune.mods[11].name == firsts[3],
@@ -325,6 +319,30 @@ for _, build in ipairs(duelist.builds) do
             found = found or option.name == mod
         end
         check(found, "Rune of the Duelist: build " .. build.name .. " names a real modifier (" .. mod .. ")")
+    end
+end
+-- The runes laid out three a slot (runes.cpp's Laid): 9 options and words for each, slot by slot, and builds naming
+-- one option of each slot.
+for id, firsts in pairs({ [82] = { "Greater Triad", "Raging Storm", "Earthen Fists" },
+    [77] = { "Howling Legion", "Long Ricochet", "Festering Coil" },
+    [49] = { "Glutton's Echo", "Gaping Maw", "Open Wound" },
+    [73] = { "Aftershock", "Searing Pool", "Fulgurite" },
+    [78] = { "Barbed Gale", "Lingering Barbs", "Swarming Thorns" },
+    [65] = { "Shadowy Apparitions", "Undertow", "Restless Whispers" },
+    [33] = { "Return to Master", "Alpha Predator", "Call of the Pack" } }) do
+    local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
+    check(#rune.mods == 9 and #entry.texts == 9 and #entry.abilities == 9 and #entry.asks == 3
+        and #rune.slots == 3 and rune.mods[1].name == firsts[1] and rune.mods[4].name == firsts[2]
+        and rune.mods[7].name == firsts[3], rune.name .. ": its 9 options, three a slot")
+    for _, build in ipairs(rune.builds) do
+        for slot, mod in ipairs(build.mods) do
+            local found = false
+            for choice = 1, 3 do
+                found = found or rune.mods[(slot - 1) * 3 + choice].name == mod
+            end
+            check(found, rune.name .. ": build " .. build.name .. " names an option of slot " .. slot .. " (" .. mod
+                .. ")")
+        end
     end
 end
 local paragon = EmberforgeRunesArt.runes[22]

@@ -254,15 +254,13 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot' AND
     94108, 94138, 94169, 94232, 94260, 94291, 94322, 94349, 94474, 94503, 94675, 94927, 95461, 95586, 96200);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90862, 'spell_titan_rune_dot'),
-(90983, 'spell_titan_rune_dot'),
-(91133, 'spell_titan_rune_dot');
+(90983, 'spell_titan_rune_dot');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (90832, 90833, 90834, 90984, 91134);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (90833, 0, 0, 0, 0, 'Unbroken Onslaught - Bloodletting tick'),
 (90834, 0, 0, 0, 0, 'Hollow Congregation - Hollow Flay tick'),
-(90984, 0, 0, 0, 0, 'Spectral Blade - Open Wound tick'),
-(91134, 0, 0, 0, 0, 'Wild Hunt - Ghostfang tick');
+(90984, 0, 0, 0, 0, 'Spectral Blade - Open Wound tick');
 
 -- The Spectral Blade: Eviscerate calls the phantom; Sinister Strike, Backstab and Hemorrhage spend Marked for Murder
 -- (every rank). The Wild Hunt: Kill Command and Bestial Wrath unleash Spectral Beasts (910123, the Hero's pet's look).
@@ -582,8 +580,6 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93142, 0, 0, 0, 0, 'Wandering Mist - Earthen Cocoon'),
 (93143, 0, 0, 0, 0, 'Wandering Mist - Lingering Mist'),
 (93165, 0, 0, 0, 0, 'Wild Hunt - Frostfang'),
-(93166, 0, 0, 0, 0, 'Wild Hunt - Storm Hunt'),
-(93167, 0, 0, 0, 0, 'Wild Hunt - Healing Companion'),
 (93191, 0, 0, 0, 0, 'Wellspring - Flowing Waters'),
 (93192, 0, 0, 0, 0, 'Wellspring - Widening Waters'),
 (93193, 0, 0, 0, 0, 'Wellspring - Riptide Spring'),
@@ -602,8 +598,6 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93292, 0, 0, 0, 0, 'Dawnbound Crusader - Frostfire Dawn'),
 (93317, 0, 0, 0, 0, 'Hungering Rift - Rift Lash'),
 (93319, 0, 0, 0, 0, 'Hungering Rift - Lingering Torment tick'),
-(93320, 0, 0, 0, 0, 'Hungering Rift - Last Gasp'),
-(93321, 0, 0, 0, 0, 'Hungering Rift - Plague Maw'),
 (93322, 0, 0, 0, 0, 'Hungering Rift - Doom Echo'),
 (93324, 0, 0, 0, 0, 'Hungering Rift - Collapsing Rift'),
 (93342, 0, 0, 0, 0, 'Howling North - Frost Blade'),
@@ -1129,11 +1123,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90111, 'spell_titan_rune_soul_reliquary'),
 (90119, 'spell_titan_rune_immolation_pulses');
 
--- Their damage over time: Smoldering Ash, Lingering Madness.
+-- Their damage over time: Smoldering Ash (Lingering Madness's 93919 retired: cleared, not bound).
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (93799, 93919, 93926) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(93799, 'spell_titan_rune_dot'),
-(93919, 'spell_titan_rune_dot');
+(93799, 'spell_titan_rune_dot');
 
 -- Their auras' procs: the Sworn Aegis's what its Hero takes (swings, melee, ranged and harmful spells, ticks; hit,
 -- crit, blocked or absorbed), the Ashen Pyre's harmful spells that crit, the Seraphic Form's heals and ticks that
@@ -1167,11 +1160,9 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93890, 0, 0, 0, 0, 'Soul Reliquary - Blurred Reliquary'),
 (93891, 0, 0, 0, 0, 'Soul Reliquary - Lingering Feast'),
 (93917, 0, 0, 0, 0, 'Thousand Whispers - Psychic Tide'),
-(93920, 0, 0, 0, 0, 'Thousand Whispers - Lingering Madness tick'),
 (93921, 0, 0, 0, 0, 'Thousand Whispers - Shadowy Apparition'),
 (93922, 0, 0, 0, 0, 'Thousand Whispers - Echoing Madness'),
 (93924, 0, 0, 0, 0, 'Thousand Whispers - Psychic Shatter'),
-(93925, 0, 0, 0, 0, 'Thousand Whispers - Searing Whispers'),
 (93926, 0, 0, 0, 0, 'Thousand Whispers - Final Whisper'),
 (93948, 0, 0, 0, 0, 'Seraphic Form - Wings of the Light'),
 (93949, 0, 0, 0, 0, 'Seraphic Form - Guardian''s Blessing'),
@@ -1216,10 +1207,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- The second batch's new runes (runes.cpp). The Spirit Triad: the Monk's Spinning Crane Kick strikes (its echoes) and
 -- Storm, Earth, and Fire (Spirits Embodied) to the striker runes' script, the other Windwalker strikes bound already;
--- Burning Spirit's damage over time. The Void Knight: its aura hears the Hero's swings that land (normal or
--- critical); the shadow spells (every rank: the Priest's, the Warlock's Shadow Bolt, Corruption, Curse of Agony,
--- Death Coil, Shadowburn, Haunt, Unstable Affliction and Seed of Corruption, the Death Knight's Death Coil) and Void
--- Lash; Lingering Void's damage over time.
+-- Burning Spirit's damage over time cleared (retired). The Void Knight: its aura hears the Hero's swings that land
+-- (normal or critical); the shadow spells (every rank: the Priest's, the Warlock's Shadow Bolt, Corruption, Curse of
+-- Agony, Death Coil, Shadowburn, Haunt, Unstable Affliction and Seed of Corruption, the Death Knight's Death Coil) and
+-- Void Lash; Lingering Void's damage over time.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (90326, 90329) AND `ScriptName` = 'spell_titan_rune_extended_hit';
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94474, 94503) AND `ScriptName` = 'spell_titan_rune_dot';
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_void_knight',
@@ -1227,7 +1218,6 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_void_k
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (90326, 'spell_titan_rune_extended_hit'),
 (90329, 'spell_titan_rune_extended_hit'),
-(94474, 'spell_titan_rune_dot'),
 (94503, 'spell_titan_rune_dot'),
 (94480, 'spell_titan_rune_void_knight'),
 (-8092, 'spell_titan_rune_void_knight_spell'),
@@ -1261,7 +1251,6 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94470, 0, 0, 0, 0, 'Spirit Triad - Storm spirit echo'),
 (94471, 0, 0, 0, 0, 'Spirit Triad - Earth spirit echo'),
 (94472, 0, 0, 0, 0, 'Spirit Triad - the Triad'),
-(94475, 0, 0, 0, 0, 'Spirit Triad - Burning Spirit tick'),
 (94497, 0, 0, 0, 0, 'Void Knight - Void Edge'),
 (94499, 0, 0, 0, 0, 'Void Knight - void-charged swing'),
 (94501, 0, 0, 0, 0, 'Void Knight - Void Rend'),
@@ -1546,11 +1535,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (61387, 'spell_titan_rune_thornstorm'),
 (53227, 'spell_titan_rune_thornstorm');
 
--- Their damage over time: Purging Flames, Bitter Frost, Lingering Barbs.
+-- Their damage over time: Purging Flames, Lingering Barbs (Bitter Frost's 94322 retired: cleared, not bound).
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94291, 94322, 94349) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (94291, 'spell_titan_rune_dot'),
-(94322, 'spell_titan_rune_dot'),
 (94349, 'spell_titan_rune_dot');
 
 -- Their strikes carry the Hero's power already (runes.cpp): none of their own.
@@ -1567,14 +1555,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (94319, 0, 0, 0, 0, 'Deathcaller - Shadow Wraith'),
 (94320, 0, 0, 0, 0, 'Deathcaller - Frost Wraith ricochet'),
 (94321, 0, 0, 0, 0, 'Deathcaller - Shadow Wraith ricochet'),
-(94323, 0, 0, 0, 0, 'Deathcaller - Bitter Frost tick'),
-(94324, 0, 0, 0, 0, 'Deathcaller - Plague Wraith'),
 (94325, 0, 0, 0, 0, 'Deathcaller - Wraith Strike'),
 (94326, 0, 0, 0, 0, 'Deathcaller - Wraith Bomb'),
 (94347, 0, 0, 0, 0, 'Thornstorm - the torn Thorns'),
-(94348, 0, 0, 0, 0, 'Thornstorm - Cyclone of Thorns'),
-(94350, 0, 0, 0, 0, 'Thornstorm - Lingering Barbs tick'),
-(94351, 0, 0, 0, 0, 'Thornstorm - Bursting Bramble');
+(94350, 0, 0, 0, 0, 'Thornstorm - Lingering Barbs tick');
 
 -- The second batch of new runes (src/runes.cpp; their docs .agents/plans/rune-rework/70-72): the Wildfire Trapper
 -- (the Hunter's traps, Black Arrow, Explosive Shot, Arcane Shot, Wing Clip and Serpent Sting load the Bombs, Raptor

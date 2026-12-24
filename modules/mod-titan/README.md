@@ -839,15 +839,15 @@ utility or a tradeoff) take one pick each, from three.
   yards for 90% as much (raised by what raises the pet's damage and not the Hero's: `PetBonus`); its prey dead, it
   hunts on (the Hero's target, else the nearest enemy); 8 out at most (the oldest goes). During **Bestial Wrath** (on
   the pet), Kill Command recovers in 5 sec and a 4 sec beast joins every second. A bite on the pet's enemy deals 15%
-  more, and Multi-Shot on a beast's prey makes its next bite there within 6 sec 20% more. The options play on the
-  pet, Kill Command and Multi-Shot only: Alpha Predator (25% more), Pack Ravager (the tear within 8 yd at 100%),
-  Ghostfang (a refreshing bleed on each bitten and torn, 91133), Pack Leader (50% on the pet's enemy), Pack Tactics
-  (5% a beast on the same enemy, 25% at most); Fixed Prey, Long Hunt (14 sec, Bestial Wrath's 6), Scattering Volley
-  (its marker 93157 also gives Multi-Shot one more target: a spell modifier), Volley Hunt (Multi-Shot's next bite
-  80%), Call of the Pack (Kill Command sends every beast to the pet's enemy, 30% on its next bite, once every 6 sec);
-  and as a beast fades Final Pounce (a bite at 150%), Frenzied Farewell (4 bites at 40%), Parting Howl (Multi-Shot
-  1 sec sooner; 91135, its old aura on the pet, retired), Return to Master (a pounce on the pet's enemy, 45% of
-  ranged attack power) or Spirit Bond (the pet healed 8% and 10% more damage for 6 sec, 3 stacks; 93166-93167).
+  more, and Multi-Shot on a beast's prey makes its next bite there within 6 sec 20% more. Its options, three a slot
+  (2026-12-24), play on the pet, Kill Command and Multi-Shot only. As a beast fades (burst): Return to Master (a
+  pounce on the pet's enemy, 36% of ranged attack power, half to those within 5 yd), Final Pounce (a bite at 200%)
+  or Frenzied Farewell (4 bites at 50%). Sustained: Alpha Predator (25% more), Long Hunt (13 sec, Bestial Wrath's 6),
+  Scattering Volley (its marker 93157 also gives Multi-Shot one more target, 4: a spell modifier). How the pack
+  plays: Call of the Pack (Kill Command sends every beast to the pet's enemy, 50% on its next bite, once every 6
+  sec), Parting Howl (a fading beast takes 0.4 sec off Multi-Shot, its farewell still given; 91135, its old aura on
+  the pet, retired), Volley Hunt (Multi-Shot's next bite 120%). Pack Ravager, Ghostfang (91133-91134), Pack Leader,
+  Pack Tactics, Fixed Prey and Spirit Bond (93166-93167) are retired, their markers kept.
 - **Five from their own dossiers** (runes 34 to 38; spells 91200 to 91298, each rune's markers 10 on from its
   first). Their numbers are shares of the ability that drives them (the dossiers' % spell power, kept in ratio);
   `.agents/plans/new-lres/` has the redesign notes.
@@ -1175,15 +1175,18 @@ utility or a tradeoff) take one pick each, from three.
   - **Hungering Rift** (49; Ranged; Shadow Bolt, Corruption), **Howling North** (50; Melee; Howling Blast,
     Obliterate), **Trueshot** (51; Ranged; Aimed Shot): the updated compendium's, blocks 93300, 93325 and 93360 (the
     rune, its 15 markers, its spells), their own icons (icons/spells/Ability_Rune_HungeringRift, _HowlingNorth,
-    _Trueshot, and large/). The Rifts (its rework: up to 3, Fourth Mouth 4, a new one past them closing the
+    _Trueshot, and large/). The Rifts (its rework: up to 3, a new one past them closing the
     oldest; `OpenRift`, `CloseRift`, `RiftTick`, `Lash`, `RiftHit`) live in the Hero's state with their aura 93316 on
     each host; each lash strikes the host and every Corruption target within 8 yards of it (30%). Seed of
     Corruption's detonation (`spell_titan_rune_seed_detonation`, -27285: `SeedCorruption`, `RiftSeed`) leaves the
     Hero's Corruption on every enemy it strikes and opens a Rift on the seeded one; Collapsing Rift 93324 (Siphon
     Conduit's heal 93323 retired). A host below 25% health is lashed every 1.5 sec; Immolate, Haunt, Shadow Word:
-    Pain, Curse of Agony, Death Coil and Drain Soul no longer play a part. New options: Rending Maw (a crit lash
-    strikes and corrupts the nearest uncorrupted enemy), Starving Maw (50% more below 35%), Corrupt Anchor (each
-    lash 1 sec onto the Corruptions it hits), Glutton's Echo (every third lash 40% of spell power to the Corrupted).
+    Pain, Curse of Agony, Death Coil and Drain Soul no longer play a part. Its options, three a slot (2026-12-24):
+    Glutton's Echo (every third lash 30% of spell power to the Corrupted), Seeded Ground (a Seed detonation's Rift,
+    opened or renewed, lashes at once for 80% more; Brood Maw folded in), Collapsing Rift (36%); Gaping Maw (60%
+    within 12 yd), Devouring Maw (45% on the host), Lingering Torment; Open Wound (8% a lash in a row, 24% at most),
+    Endless Appetite, Lingering Rift (10 sec). Brood Maw, Rending Maw, Starving Maw, Fourth Mouth, Corrupt Anchor and
+    Last Gasp (93320-93321 with Rending Maw's strike) are retired.
     Howling North (`NorthHit`, `NorthGale`, `NorthStorm`, `NorthTick`) marks with Northwind 93341, and a marked
     enemy's death freezes the ground (93344, its tick 93345; `NorthFallen`); Trueshot (v2, 2026-12-13: the single-target
     hunter rune) is taught in Rapid Fire's place (95463, instant, 20 sec; `TeachTrueshot`, which also takes back
@@ -1224,7 +1227,8 @@ utility or a tradeoff) take one pick each, from three.
     Whispers from Shadow Word: Pain, Mind Flay and Mind Sear, each 3% more of the Hero's Shadow damage on that enemy
     (`WhisperTaken`); at 10 the mind Breaks, Psychic Shatter 93924 and 3 Whispers leaping to those near, Broken Mind
     93927 for 12 sec; Mind Blast's Psychic Tide strikes with them and adds 3 to all around; Shadow Word: Death's Final
-    Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1)
+    Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1; three a slot since
+    2026-12-24, below)
     and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
@@ -1242,19 +1246,18 @@ utility or a tradeoff) take one pick each, from three.
       options); the Silver Aegis's Layered, Shared and Passing Ward, Penitent Vigil, Last Vigil, Heart of the Nova and
       Wide Nova; the Rising Dragon's Dragon's Spirit (96400, its serpent 96401; for the Storm, Earth, and Fire link);
       the Soul Reliquary's Death Harvest, Rekindled Souls, Thorned Harvest, Full Reliquary and Soul Shroud (93890; for
-      the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain and Deep Flay (for the Vampiric Touch
-      and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering Feathers,
-      Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings, Lingering Flare
-      (96405) and Radiant Cascade, its Radiance now only from its own crits.
+      the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain (retired since) and Deep Flay (for the
+      Vampiric Touch and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering
+      Feathers, Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings,
+      Lingering Flare (96405) and Radiant Cascade, its Radiance now only from its own crits.
   - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
     **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the
     Hero's stacks, `AddMagma`) for each Flame Shocked enemy they strike; Lava Burst on a Flame Shocked enemy erupts
     (`MagmaErupt`, 94197) and lays a Lava Pool (94199, `MagmaTick`) that burns (94200) and spreads the Hero's Flame
-    Shock (`SpreadShock`); `spell_titan_rune_magma_heart`; Elemental Mastery is replaced by its opener (above),
-    Chain Reaction (a Chain Lightning on 3 burning enemies 2 more) and Kindled Heart (Flame Shock fills it to 10, once
-    every 45 sec; `spell_titan_rune_cat_shock`) are its new options. **Infernal Legion** (74; Warlock, Demonology; 94210
-    on): Shadow Bolt and Incinerate call Wild Imps (913740; `CallImps`, `LegionTick`: their Fel Firebolts 94227 the
-    Hero's strikes, the imps passive looks), Soul Fire casts faster for each (the Legion buff 94226, a spell modifier
+    Shock (`SpreadShock`); `spell_titan_rune_magma_heart`; Elemental Mastery is replaced by its opener (above).
+    **Infernal Legion** (74; Warlock, Demonology; 94210 on): Shadow Bolt and Incinerate call Wild Imps (913740;
+    `CallImps`, `LegionTick`: their Fel Firebolts 94227 the Hero's strikes, the imps passive looks), Soul Fire casts
+    faster for each (the Legion buff 94226, a spell modifier
     the server sets) and implodes them (`LegionImplode`, 94229); Felguard Vanguard's and Felguard's Arrival's Felguard
     913741; `spell_titan_rune_infernal_legion`. Chaos Bolt and Metamorphosis no longer call imps; Brood Call (every
     3rd caller 1 more), Culling Brood (2 below 35%), Seared Mark (Incinerate's mark: Fel Firebolts 25% more, 96501) and
@@ -1265,6 +1268,24 @@ utility or a tradeoff) take one pick each, from three.
     Shadow Word: Pain no longer give Fervor; Penitent's Litany (a full Penance on the Penitent enemy 2 more) and
     Consuming Flame (a crit burn adds one) are new. Their crits are read from the spell's
     target info (`HitCrit`); their icons are Blizzard's until painted.
+  - **Three choices a slot** (2026-12-24, batch aoe-b2; runes.cpp's `Laid`): Spirit Triad, the Deathcaller, the
+    Hungering Rift, the Magma Heart, the Thornstorm, the Thousand Whispers and the Wild Hunt offer 9 options, three a
+    slot (burst, sustained, how the build plays); the cut ones' code is gone, their markers kept (retired), and
+    `tools/sim/runes/` holds each slot's three within a few points. **Spirit Triad**: Greater Triad (45%), Triad Echo,
+    Triad Harmony (echoes 120% more for 8 sec); Raging Storm, Fierce Spirits, Earthen Resonance; Earthen Fists,
+    Crane's Call (any Spinning Crane Kick strike that hits calls an away spirit, Earth first, else Fire; once every 10
+    sec), Triad Flow (14 sec). **Deathcaller** (single target): Howling Legion (5% of a hurled Wraith's strike, once
+    every 12 sec), Wraith Bomb (every 3rd hurled, 190% of a hurled strike: `WRAITH_BOMB_SHARE`; the old text's 51% and
+    the server's 0.35 of the measure were one share), Death's Chorus (110%, every 15 sec); Long Ricochet, Restless
+    Dead (15%), Soul Harvest (4% a stack, 94328); Festering Coil, Rotting Ricochet, Wraith Hoard (new, on Hungering
+    Dead's marker 94301: 7 Wraiths, 45 sec each; the Wraith buffs stack to 7). **Hungering Rift** and **Thousand
+    Whispers**: above and below. **Magma Heart**: Aftershock (32%), Violent Eruption (33%), Molten Core (70%); Searing
+    Pool (80%), Conductive Pool, Obsidian Pool (15%); Fulgurite, Smoldering Core, Flowing Lava (5 sec, its marker
+    94190). **Thornstorm**: Barbed Gale (80% more), Into the Thicket (3), Raging Storm (25%); Lingering Barbs,
+    Gathering Storm, Gale of Thorns (100%); Swarming Thorns, Rebounding Briars, Moonthorn (4). **Thousand Whispers**:
+    Shadowy Apparitions, Deathly Silence, Echoing Madness (40%); Undertow, Tide of Pain, Insidious Whispers; Restless
+    Whispers (Shatter 10% more), Contagion (7), Deep Flay. **Wild Hunt**: above. Retired spells: 94202, 94474-94475,
+    96500, 94322-94324, 94327, 94348, 94351-94353, 93919-93920, 93925, 91133-91134, 93166-93167, 93320-93321.
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
     blocks 93400, 93425 and 93450, their own icons (icons/spells/Ability_Rune_ScarletBenediction, _Evergrove,
