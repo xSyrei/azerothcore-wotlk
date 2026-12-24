@@ -3857,7 +3857,10 @@ STRIKER_MODIFIERS = [
                           ('Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',
                            'Glaive Frenzy')]),
-    (93691, CONDEMNED_ICON, [('Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'),
+    # The Condemned's, three a slot since 2026-12-24 (runes.cpp's Layout): Twin Gallows and Bloodbath new in Deep
+    # Cuts' and Rending Cuts' markers (93691, 93693); Measured Slam, Headsman's Due, Blood Price, Grim Resolve, Open
+    # Wounds and Bloodsworn Oath retired (their markers never worn).
+    (93691, CONDEMNED_ICON, [('Twin Gallows', 'Patient Blade', 'Bloodbath', 'Measured Slam', 'Cruel Strikes'),
                              ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due",
                               'Final Sentence'),
                              ('Blood Price', 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath')]),
@@ -3974,7 +3977,7 @@ STRIKER_SPELLS += [
     strike(93708, 'Sentence', CONDEMNED_ICON, PHYSICAL, VISUAL_SHOCKWAVE, modifiers=True),
     dot(93709, 'Bleeding Sentence', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(93710, 'Bleeding Sentence', 'Ability_Gouge', PHYSICAL),
-    heal(93711, 'Grim Resolve', 'Ability_Warrior_SecondWind', 'The Sentence mends you.'),
+    heal(93711, 'Grim Resolve', 'Ability_Warrior_SecondWind', 'The Sentence mends you.'),  # retired (2026-12-24)
     look(93712, 'Sentence', CONDEMNED_ICON, VISUAL_THUNDER_BURST, TARGET_UNIT_TARGET_ANY),
     # The Final Verdict.
     buff(93720, 'Rune of the Final Verdict', VERDICT_ICON,

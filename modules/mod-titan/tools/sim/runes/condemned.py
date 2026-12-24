@@ -13,8 +13,8 @@ numbers there). The options need no other spells.
 
 Approximations: as crimson_tempo.py (Overpower: a dodge every 14 sec; health falls evenly over the fight: below 20%
 for its last 20%, below 35% for its last 35%). The pack: 5 enemies close together; Public Execution's 8 yards all 4
-others. Headsman's Due not modelled (the Condemned lives the whole fight). Cruel Strikes' crits as an expected count.
-Grim Resolve is a heal (no damage). The
+others, Twin Gallows' 10 yards 2 of them; Bloodbath on the Whirlwind and Cleave the rotation plays (both hit the
+Condemned). Cruel Strikes' crits as an expected count. The
 Sentence's axe, a Physical rune strike (a Lightning Bolt copy: never misses, cannot crit, through armor), has the
 Hero's Physical bonuses (the Wounds' among them) in it. Rotation: Rend when the Condemned mark has a global cooldown
 left; the Sentence as soon as the Wounds are there; Mortal Strike, Overpower, Whirlwind, then Slam.
@@ -23,10 +23,11 @@ left; the Sentence as soon as the Wounds are there; Mortal Strike, Overpower, Wh
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 58, 'Condemned', 'damage', 'striker'
+# Three choices a slot (2026-12-24): the pack, one enemy, the build's play.
 SLOTS = [
-    ['Deep Cuts', 'Patient Blade', 'Rending Cuts', 'Measured Slam', 'Cruel Strikes'],
-    ['Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due", "Final Sentence"],
-    ["Blood Price", 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath'],
+    ['Public Execution', 'Twin Gallows', 'Bloodbath'],
+    ['Heavy Sentence', 'Bleeding Sentence', 'Final Sentence'],
+    ['Patient Blade', 'Wrathful Oath', 'Cruel Strikes'],
 ]
 
 # ---- the rune's numbers (the doc) ----------------------------------------------------------------------------------
@@ -37,23 +38,18 @@ SENTENCE_AP = 0.70               # the axe: of attack power, a Wound spent
 MS_WOUNDS = 2
 REND_TICKS_A_WOUND = 2          # every other tick of Rend on the Condemned
 EXECUTE_RANGE_WOUNDS = 3        # interaction: below 20% health the Sentence needs 3
-# Slot 1
-DEEP_CUTS = 0.05
-PATIENT_WOUNDS, PATIENT_RANGE_WOUNDS = 7, 5
-RENDING_CUTS = 0.15             # Rend on the Condemned, a Wound
-SLAM_WOUNDS = 2
-CRUEL_WOUNDS, CRUEL_RAGE = 1, 5.0  # Cruel Strikes: a critical Mortal Strike or Slam on the Condemned
-# Slot 2
+# Slot 1: the pack
+PUBLIC_SHARE, PUBLIC_TARGETS, PUBLIC_MORE = 0.12, 1000, 0.10
+TWIN_GALLOWS_SHARE, TWIN_GALLOWS_TARGETS = 0.30, 2     # the 2 enemies nearest the Condemned (10 yards)
+BLOODBATH_WOUNDS, BLOODBATH_PER_WOUND = 1, 0.60        # Whirlwind and Cleave hitting the Condemned; the others
+# Slot 2: one enemy
 HEAVY_SENTENCE = 0.30
-PUBLIC_SHARE, PUBLIC_TARGETS, PUBLIC_MORE = 0.25, 1000, 0.10
-BLEEDING_SHARE, BLEEDING_S = 0.15, 6.0
-REACH_BELOW, REACH_MORE = 0.35, 0.60
-# Slot 3
-DUE_RAGE = 20
-GRIM_RESOLVE_PCT = 4.0
-OPEN_WOUNDS = 1
-BLOODSWORN_WOUNDS, BLOODSWORN_RAGE, BLOODSWORN_EVERY = 2, 10, 15.0
+BLEEDING_SHARE, BLEEDING_S = 0.20, 6.0
+REACH_BELOW, REACH_MORE = 0.35, 0.80
+# Slot 3: the play
+PATIENT_WOUNDS, PATIENT_RANGE_WOUNDS = 7, 5
 WRATH_MS_WOUNDS, WRATH_S = 3, 8.0
+CRUEL_WOUNDS, CRUEL_RAGE = 2, 5.0  # Cruel Strikes: a critical Mortal Strike or Slam on the Condemned
 
 # ---- the kit (crimson_tempo.py's) ----------------------------------------------------------------------------------
 MS, WW, SLAM, OP, EXECUTE = D.rank_at(12294), D.rank_at(1680), D.rank_at(1464), D.rank_at(7384), D.rank_at(5308)
@@ -76,10 +72,10 @@ def simulate(sim, picks):
     ap = p.attack_power
     st = sim.state
     st.update(condemned=-1.0, wounds=0, op_until=-1.0, queued=None, swing_at=0.0, rend_until=-1.0, wrath_until=-1.0,
-              bleed_tick=0.0, bleed_until=-1.0, casting=False, rend_ticks=0, oath_at=-BLOODSWORN_EVERY, cruel=0.0)
+              bleed_tick=0.0, bleed_until=-1.0, casting=False, rend_ticks=0, cruel=0.0)
     sim.resource('rage', 0, 100, 0)
-    most = PATIENT_WOUNDS if pick(0, 'Patient Blade') else WOUNDS
-    per_wound = DEEP_CUTS if pick(0, 'Deep Cuts') else WOUND_PHYSICAL
+    most = PATIENT_WOUNDS if pick(2, 'Patient Blade') else WOUNDS
+    per_wound = WOUND_PHYSICAL
     health = (lambda: 1.0 - sim.t / sim.duration)                       # the target's, falling evenly
 
     def condemned():
@@ -92,10 +88,15 @@ def simulate(sim, picks):
         return m
 
     def deal(source, amount, kind='melee', targets=1, school='physical'):
-        """A Physical hit on the Condemned (and targets - 1 others, without its Wounds)."""
+        """A Physical hit on the Condemned (and targets - 1 others, without its Wounds). Bloodbath: Whirlwind and
+        Cleave strike the others more for each Wound on the Condemned, then carve one."""
+        bath = pick(0, 'Bloodbath') and source in ('Whirlwind', 'Cleave') and condemned()
         sim.hit(source, amount * mult(), school, kind)
         if targets > 1:
-            sim.hit(source, amount * mult(False), school, kind, targets=targets - 1)
+            others = 1.0 + (BLOODBATH_PER_WOUND * st['wounds'] if bath else 0.0)
+            sim.hit(source, amount * others * mult(False), school, kind, targets=targets - 1)
+        if bath:
+            carve(BLOODBATH_WOUNDS)
 
     def carve(count):
         if condemned():
@@ -103,7 +104,7 @@ def simulate(sim, picks):
 
     def cruel():
         """Cruel Strikes: the expected crit's Wound and Rage, carried until a whole one."""
-        if not (pick(0, 'Cruel Strikes') and condemned()):
+        if not (pick(2, 'Cruel Strikes') and condemned()):
             return 0
         st['cruel'] += min(1.0, p.melee_crit)
         if st['cruel'] < 1.0 - 1e-9:
@@ -114,7 +115,7 @@ def simulate(sim, picks):
 
     def sentence_needs():
         if health() < 0.2:
-            return PATIENT_RANGE_WOUNDS if pick(0, 'Patient Blade') else EXECUTE_RANGE_WOUNDS
+            return PATIENT_RANGE_WOUNDS if pick(2, 'Patient Blade') else EXECUTE_RANGE_WOUNDS
         return most
 
     def sentence_ready():
@@ -125,20 +126,21 @@ def simulate(sim, picks):
         amount = wounds * SENTENCE_AP * ap * mult()
         if pick(1, 'Heavy Sentence'):
             amount *= 1.0 + HEAVY_SENTENCE
-        if pick(1, 'Public Execution'):
+        if pick(0, 'Public Execution'):
             amount *= 1.0 + PUBLIC_MORE
         if pick(1, "Final Sentence") and health() < REACH_BELOW:
             amount *= 1.0 + REACH_MORE
         sim.hit('Sentence', amount, 'physical', 'spell', rune=True, landed=1.0, crit=0.0)
-        if pick(1, 'Public Execution') and n > 1:
+        if pick(0, 'Public Execution') and n > 1:
             sim.hit('Sentence (Public Execution)', amount * PUBLIC_SHARE, 'physical', 'spell',
                     targets=min(n - 1, PUBLIC_TARGETS), rune=True, landed=1.0, crit=0.0)
+        if pick(0, 'Twin Gallows') and n > 1:
+            sim.hit('Sentence (Twin Gallows)', amount * TWIN_GALLOWS_SHARE, 'physical', 'spell',
+                    targets=min(n - 1, TWIN_GALLOWS_TARGETS), rune=True, landed=1.0, crit=0.0)
         if pick(1, 'Bleeding Sentence'):
             bleed(amount * BLEEDING_SHARE)
-        if pick(2, "Blood Price"):
-            sim.gain('rage', DUE_RAGE)
         st['wrath_until'] = sim.t + WRATH_S
-        st['wounds'] = OPEN_WOUNDS if pick(2, 'Open Wounds') else 0
+        st['wounds'] = 0
 
     def bleed(total):
         left = st['bleed_tick'] * max(0, round(st['bleed_until'] - sim.t)) if sim.t < st['bleed_until'] else 0.0
@@ -162,7 +164,7 @@ def simulate(sim, picks):
     def slam(sim):
         deal('Slam', sim.weapon() + D.effect(SLAM, 0))
         st['swing_at'] = sim.t + sim.hasted(p.weapon[2])
-        carve((SLAM_WOUNDS if pick(0, 'Measured Slam') else 1) + cruel())
+        carve(1 + cruel())
 
     def overpower(sim):
         deal('Overpower', sim.normalized())
@@ -180,17 +182,12 @@ def simulate(sim, picks):
         st['rend_until'] = sim.t + REND_TICKS * REND_PERIOD
         if rune:
             st['condemned'] = sim.t + CONDEMNED_S
-            if pick(2, 'Bloodsworn Oath') and sim.t >= st['oath_at'] + BLOODSWORN_EVERY - 1e-9:
-                st['oath_at'] = sim.t
-                carve(BLOODSWORN_WOUNDS)
-                sim.gain('rage', BLOODSWORN_RAGE)
         until = st['rend_until']
         tick = D.effect(REND, 0) + REND_WEAPON * sim.weapon()
 
         def land(sim):
             if abs(st['rend_until'] - until) < 1e-6:
-                more = 1.0 + (RENDING_CUTS * st['wounds'] if pick(0, 'Rending Cuts') and condemned() else 0.0)
-                sim.hit('Rend', tick * more * mult(), 'bleed', 'dot')
+                sim.hit('Rend', tick * mult(), 'bleed', 'dot')
                 if condemned():
                     st['rend_ticks'] += 1
                     if st['rend_ticks'] >= REND_TICKS_A_WOUND:

@@ -748,7 +748,7 @@ namespace
         SPELL_CONDEMNED_AXE             = 93708,
         SPELL_BLEEDING_SENTENCE         = 93709,    // its tick 93710
         SPELL_BLEEDING_SENTENCE_TICK    = 93710,
-        SPELL_GRIM_RESOLVE              = 93711,
+        // 93711 (Grim Resolve's heal) retired with its option (2026-12-24).
         SPELL_SENTENCE_LOOK             = 93712,
         // The Final Verdict.
         SPELL_RUNE_FINAL_VERDICT        = 93720,
@@ -2136,14 +2136,21 @@ namespace
     constexpr int32 ACCELERANDO_SOONER_MS = 1500;
     constexpr uint32 LINGERING_EVERY_MS = 15000, ROLLING_THUNDER_MS = 1000, ACCELERANDO_MS = 6000;
 
-    // The Condemned's modifiers: slot (0 Cut, 1 Sentence, 2 Oath) x 5 + choice.
+    // The Condemned's modifiers: the Extended Options' index (slot x 5 + choice, its marker); its Layout lays them
+    // out three a slot (the pack, one enemy, the build's play). Twin Gallows and Bloodbath are new in Deep Cuts' and
+    // Rending Cuts' places.
     enum CondemnedModifier : uint8
     {
-        MOD_CONDEMNED_DEEP_CUTS, MOD_CONDEMNED_PATIENT, MOD_CONDEMNED_RENDING, MOD_CONDEMNED_MEASURED,
+        MOD_CONDEMNED_TWIN_GALLOWS, MOD_CONDEMNED_PATIENT, MOD_CONDEMNED_BLOODBATH,
+        MOD_CONDEMNED_MEASURED,         // retired
         MOD_CONDEMNED_CRUEL,
-        MOD_CONDEMNED_HEAVY, MOD_CONDEMNED_PUBLIC, MOD_CONDEMNED_BLEEDING, MOD_CONDEMNED_HEADSMAN,
+        MOD_CONDEMNED_HEAVY, MOD_CONDEMNED_PUBLIC, MOD_CONDEMNED_BLEEDING,
+        MOD_CONDEMNED_HEADSMAN,         // retired
         MOD_CONDEMNED_FINAL,
-        MOD_CONDEMNED_BLOOD_PRICE, MOD_CONDEMNED_GRIM, MOD_CONDEMNED_OPEN_WOUNDS, MOD_CONDEMNED_BLOODSWORN,
+        MOD_CONDEMNED_BLOOD_PRICE,      // retired
+        MOD_CONDEMNED_GRIM,             // retired
+        MOD_CONDEMNED_OPEN_WOUNDS,      // retired
+        MOD_CONDEMNED_BLOODSWORN,       // retired
         MOD_CONDEMNED_WRATHFUL,
     };
 
@@ -2153,22 +2160,20 @@ namespace
     // it, 70% of attack power a Wound spent, as Physical.
     constexpr int32 CONDEMNED_MS = 30000;
     constexpr uint8 CONDEMNED_WOUNDS = 5, PATIENT_WOUNDS = 7, EXECUTE_RANGE_LESS = 2, REND_TICKS_A_WOUND = 2;
-    constexpr float WOUND_PCT = 3.0f, DEEP_CUTS_PCT = 5.0f, AXE_AP = 0.7f, CONDEMNED_EXECUTE_PCT = 20.0f;
-    // Its options: Deep Cuts (5% a Wound), Patient Blade (7, 5 below 20%), Rending Cuts (Rend 15% harder a Wound),
-    // Measured Slam (Slam 2), Cruel Strikes (a critical Mortal Strike or Slam a Wound more and 5 Rage back); Heavy
-    // Sentence (30% more), Public Execution (10% more, 25% of it to the others within 8 yards), Bleeding Sentence (15%
-    // over 6 sec), Headsman's Due (a killing Sentence: the mark to the nearest enemy within 10 yards, 3 Wounds), Final
-    // Sentence (60% more below 35% health); Blood Price (20 Rage), Grim Resolve (4% of maximum health), Open Wounds (1
-    // Wound left), Bloodsworn Oath (Rend 2 Wounds and 10 Rage, once every 15 sec), Wrathful Oath (8 sec after a
-    // Sentence, Mortal Strike 3).
-    constexpr float RENDING_CUTS = 0.15f, HEAVY_SENTENCE = 1.3f, PUBLIC_EXECUTION = 1.1f, PUBLIC_SHARE = 0.25f;
-    constexpr float PUBLIC_RANGE = 8.0f, BLEEDING_SENTENCE_SHARE = 0.15f, FINAL_SENTENCE = 1.6f;
+    constexpr float WOUND_PCT = 3.0f, AXE_AP = 0.7f, CONDEMNED_EXECUTE_PCT = 20.0f;
+    // Its options, three a slot (2026-12-24). The pack: Public Execution (10% more, 12% of it to the others within 8
+    // yards), Twin Gallows (the axe on the 2 enemies nearest the Condemned within 10 yards, 30% each), Bloodbath
+    // (Whirlwind and Cleave carve a Wound, once a cast, and strike every other enemy 60% more a Wound on the
+    // Condemned). One enemy: Heavy Sentence (30% more), Bleeding Sentence (20% over 6 sec), Final Sentence (80% more
+    // below 35% health). The play: Patient Blade (7, 5 below 20%), Wrathful Oath (8 sec after a Sentence, Mortal
+    // Strike 3), Cruel Strikes (a critical Mortal Strike or Slam 2 Wounds more and 5 Rage back).
+    constexpr float HEAVY_SENTENCE = 1.3f, PUBLIC_EXECUTION = 1.1f, PUBLIC_SHARE = 0.12f;
+    constexpr float PUBLIC_RANGE = 8.0f, BLEEDING_SENTENCE_SHARE = 0.2f, FINAL_SENTENCE = 1.8f;
     constexpr float FINAL_BELOW_PCT = 35.0f;
-    constexpr float GRIM_RESOLVE_PCT = 4.0f * RUNE_THIRD;
-    constexpr float HEADSMAN_RANGE = 10.0f;
-    constexpr int32 BLEEDING_SENTENCE_MS = 6000, CRUEL_RAGE = 50, BLOOD_PRICE_RAGE = 200, BLOODSWORN_RAGE = 100;
-    constexpr uint32 BLOODSWORN_EVERY_MS = 15000, WRATHFUL_OATH_MS = 8000;
-    constexpr uint8 CRUEL_WOUNDS = 1, HEADSMAN_WOUNDS = 3, BLOODSWORN_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
+    constexpr float TWIN_GALLOWS_RANGE = 10.0f, TWIN_GALLOWS_SHARE = 0.3f, BLOODBATH_PER_WOUND = 0.6f;
+    constexpr int32 BLEEDING_SENTENCE_MS = 6000, CRUEL_RAGE = 50;
+    constexpr uint32 WRATHFUL_OATH_MS = 8000;
+    constexpr uint8 CRUEL_WOUNDS = 2, WRATHFUL_WOUNDS = 3, BLOODBATH_WOUNDS = 1, TWIN_GALLOWS_TARGETS = 2;
     constexpr std::size_t PUBLIC_TARGETS = UNCAPPED;
 
     // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice.
@@ -4661,9 +4666,12 @@ namespace
               { { SPELL_THROW_GLAIVE }, { SPELL_CHAOS_STRIKE } }, SPELL_RUNE_RETURNING_GLAIVE,
               SPELL_GLAIVE_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Rend condemns, Mortal Strike or Slam carves, Execute passes the Sentence.
-            { RUNE_CONDEMNED, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_REND }, { SPELL_EXECUTE }, { SPELL_MORTAL_STRIKE, SPELL_SLAM } }, SPELL_RUNE_CONDEMNED,
-              SPELL_CONDEMNED_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_CONDEMNED, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_REND }, { SPELL_EXECUTE }, { SPELL_MORTAL_STRIKE, SPELL_SLAM } }, SPELL_RUNE_CONDEMNED,
+                   SPELL_CONDEMNED_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_CONDEMNED_PUBLIC, MOD_CONDEMNED_TWIN_GALLOWS, MOD_CONDEMNED_BLOODBATH,
+                   MOD_CONDEMNED_HEAVY, MOD_CONDEMNED_BLEEDING, MOD_CONDEMNED_FINAL,
+                   MOD_CONDEMNED_PATIENT, MOD_CONDEMNED_WRATHFUL, MOD_CONDEMNED_CRUEL }),
             // Melee DPS: the Paladin's strikes build Zeal, Judgement calls the Verdict.
             Laid({ RUNE_FINAL_VERDICT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                    { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE },
@@ -4894,12 +4902,6 @@ namespace
             switch (modifier)
             {
                 case MOD_GLAIVE_BLURRED: return { { SPELL_BLUR } };
-                default: return {};
-            }
-        if (rune == RUNE_CONDEMNED)
-            switch (modifier)
-            {
-                case MOD_CONDEMNED_MEASURED: return { { SPELL_SLAM } };
                 default: return {};
             }
         if (rune == RUNE_FINAL_VERDICT)
@@ -5402,11 +5404,11 @@ namespace
         // The Crimson Tempo: the Tempo's end and its last ability (a first rank), what it has had (game ms).
         uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0, AccelerandoUntil = 0;
         bool TempoOverpowered = false, TempoWhirled = false;
-        // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence); its Rend's ticks; Bloodsworn
-        // Oath's last; Wrathful Oath's end (game ms).
+        // The Condemned: its enemy; the Wounds the Execute being cast took (its Sentence); its Rend's ticks; Wrathful
+        // Oath's end (game ms).
         ObjectGuid CondemnedTarget;
         uint8 SentenceWounds = 0, CondemnedRendTicks = 0;
-        uint32 CondemnedOathAt = 0, CondemnedWrathUntil = 0;
+        uint32 CondemnedWrathUntil = 0;
         // The Venomweaver: Poison Bomb's cloud (where, its map, its end in game ms (0: none), its second's timer, the
         // seconds it has struck).
         Position PoisonBombAt;
@@ -20428,27 +20430,6 @@ namespace
             && CondemnedWounds(player, target) >= WoundsNeeded(player, target);
     }
 
-    // Headsman's Due: the Condemned slain by its Sentence, the mark moves to the nearest enemy within 10 yards of it,
-    // carved 3 Wounds.
-    void CondemnedHeadsman(Player* player, Unit* slain)
-    {
-        if (!HasCondemnedMarker(player, MOD_CONDEMNED_HEADSMAN))
-            return;
-        Unit* next = nullptr;
-        float best = HEADSMAN_RANGE;
-        for (Unit* enemy : EnemiesAround(player, slain, HEADSMAN_RANGE))
-            if (enemy != slain && Valid(player, enemy) && enemy->GetExactDist2d(slain) <= best)
-            {
-                best = enemy->GetExactDist2d(slain);
-                next = enemy;
-            }
-        if (!next)
-            return;
-        CondemnedMark(player, next);
-        CondemnedCarve(player, next, HEADSMAN_WOUNDS);
-        Trace(player, "Headsman's Due");
-    }
-
     // The Sentence's axe as Execute lands: 70% of attack power a Wound, and its options.
     void CondemnedSentence(Player* player, Unit* target)
     {
@@ -20474,21 +20455,24 @@ namespace
                 if (enemy != target && struck++ < PUBLIC_TARGETS)
                     Strike(player, enemy, SPELL_CONDEMNED_AXE, amount * PUBLIC_SHARE);
         }
+        if (HasCondemnedMarker(player, MOD_CONDEMNED_TWIN_GALLOWS))
+        {
+            uint8 struck = 0;                       // EnemiesAround: the nearest first
+            for (Unit* enemy : EnemiesAround(player, target, TWIN_GALLOWS_RANGE))
+                if (enemy != target && struck < TWIN_GALLOWS_TARGETS)
+                {
+                    ++struck;
+                    player->CastSpell(enemy, SPELL_SENTENCE_LOOK, true);
+                    Strike(player, enemy, SPELL_CONDEMNED_AXE, amount * TWIN_GALLOWS_SHARE);
+                }
+        }
         if (HasCondemnedMarker(player, MOD_CONDEMNED_BLEEDING) && target->IsAlive())
             AddDot(player, target, SPELL_BLEEDING_SENTENCE, amount * BLEEDING_SENTENCE_SHARE, BLEEDING_SENTENCE_MS);
-        if (HasCondemnedMarker(player, MOD_CONDEMNED_BLOOD_PRICE))
-            player->ModifyPower(POWER_RAGE, BLOOD_PRICE_RAGE);
-        if (HasCondemnedMarker(player, MOD_CONDEMNED_GRIM))
-            Mend(player, player, SPELL_GRIM_RESOLVE, float(player->GetMaxHealth()) * GRIM_RESOLVE_PCT / 100.0f);
-        if (HasCondemnedMarker(player, MOD_CONDEMNED_OPEN_WOUNDS) && target->IsAlive())
-            CondemnedCarve(player, target, 1);
         Trace(player, Acore::StringFormat("Sentence: {} Wounds", wounds));
-        if (!target->IsAlive())
-            CondemnedHeadsman(player, target);
     }
 
-    // Execute cast: a Sentence whose Execute killed the Condemned before its axe could fall (Headsman's Due, Wrathful
-    // Oath's window), or one whose Execute never landed (its Wounds gone).
+    // Execute cast: a Sentence whose Execute killed the Condemned before its axe could fall (Wrathful Oath's window),
+    // or one whose Execute never landed (its Wounds gone).
     void CondemnedExecuted(Player* player)
     {
         State& state = StateOf(player);
@@ -20497,10 +20481,18 @@ namespace
         state.SentenceWounds = 0;
         Unit* condemned = state.CondemnedTarget ? ObjectAccessor::GetUnit(*player, state.CondemnedTarget) : nullptr;
         if (condemned && !condemned->IsAlive())
-        {
             state.CondemnedWrathUntil = Now() + WRATHFUL_OATH_MS;
-            CondemnedHeadsman(player, condemned);
-        }
+    }
+
+    // Bloodbath: Whirlwind and Cleave strike every enemy but the Condemned 60% more for each Wound on it (the Wounds
+    // as the cast's first hit found them; bath -1 until then).
+    float CondemnedBath(Player* player, Unit* target, int8& bath)
+    {
+        Unit* condemned = StateOf(player).CondemnedTarget
+            ? ObjectAccessor::GetUnit(*player, StateOf(player).CondemnedTarget) : nullptr;
+        if (bath < 0)
+            bath = int8(CondemnedWounds(player, condemned));
+        return target == condemned ? 1.0f : 1.0f + BLOODBATH_PER_WOUND * float(bath);
     }
 
     // Every other tick of the Hero's Rend on the Condemned carves a Wound.
@@ -20515,25 +20507,16 @@ namespace
         CondemnedCarve(player, target, 1);
     }
 
-    // Rend's mark (Bloodsworn Oath: 2 Wounds and 10 Rage, once every 15 sec).
+    // Rend's mark.
     void CondemnedRend(Player* player, Unit* target)
     {
         CondemnedMark(player, target);
-        State& state = StateOf(player);
-        if (HasCondemnedMarker(player, MOD_CONDEMNED_BLOODSWORN) && Ready(state.CondemnedOathAt, BLOODSWORN_EVERY_MS))
-        {
-            state.CondemnedOathAt = Now();
-            CondemnedCarve(player, target, BLOODSWORN_WOUNDS);
-            player->ModifyPower(POWER_RAGE, BLOODSWORN_RAGE);
-        }
     }
 
-    // The Wounds on the Hero's Physical damage to the Condemned: 3% each (Deep Cuts 5%).
+    // The Wounds on the Hero's Physical damage to the Condemned: 3% each.
     float WoundsMore(Player* player, Unit* target)
     {
-        uint8 wounds = CondemnedWounds(player, target);
-        float pct = HasCondemnedMarker(player, MOD_CONDEMNED_DEEP_CUTS) ? DEEP_CUTS_PCT : WOUND_PCT;
-        return 1.0f + pct * float(wounds) / 100.0f;
+        return 1.0f + WOUND_PCT * float(CondemnedWounds(player, target)) / 100.0f;
     }
 
     // ---- The Venomweaver ---------------------------------------------------------------------------------------
@@ -22705,6 +22688,7 @@ namespace
         bool Tailwind = false;                      // the Tempest of Steel: Tailwind made the cast free
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
         bool ZealChecked = false, ZealStorm = false;    // the Final Verdict: Storm of Zeal's Divine Storm, read once
+        int8 Bath = -1;                             // the Condemned: Bloodbath's Wounds, as the cast's first hit found
         uint8 Stormed = 0;                          // the Radiant Blade: the enemies a Divine Storm struck, their hits
         float Storm = 0.0f;
         uint8 Spun = 0;                             // the Crane's Teachings: the enemies a spin struck
@@ -22735,6 +22719,9 @@ namespace
             more *= GlaiveStrikeDamage(player, target);
         if (player->HasAura(SPELL_RUNE_FINAL_VERDICT) && original)
             more *= VerdictDamage(player, target, first, cast.ZealChecked, cast.ZealStorm);
+        if (player->HasAura(SPELL_RUNE_CONDEMNED) && (first == SPELL_WHIRLWIND || first == SPELL_CLEAVE)
+            && HasCondemnedMarker(player, MOD_CONDEMNED_BLOODBATH))
+            more *= CondemnedBath(player, target, cast.Bath);
         if (player->HasAura(SPELL_RUNE_RISING_DRAGON))
         {
             if (first == SPELL_RISING_SUN_KICK && original && !cast.Spent && DragonCoils(player) >= DRAGON_COILS)
@@ -22814,12 +22801,18 @@ namespace
                             && Now() < StateOf(player).CondemnedWrathUntil ? WRATHFUL_WOUNDS : 2;
                         break;
                     case SPELL_SLAM:
-                        wounds = HasCondemnedMarker(player, MOD_CONDEMNED_MEASURED) ? 2 : 1;
+                        wounds = 1;
+                        break;
+                    case SPELL_WHIRLWIND:
+                    case SPELL_CLEAVE:
+                        if (HasCondemnedMarker(player, MOD_CONDEMNED_BLOODBATH))
+                            wounds = BLOODBATH_WOUNDS;
                         break;
                     default:
                         break;
                 }
                 if (wounds && HasCondemnedMarker(player, MOD_CONDEMNED_CRUEL)
+                    && (first == SPELL_MORTAL_STRIKE || first == SPELL_SLAM)
                     && HitCrit(const_cast<Spell*>(spell), target))
                 {
                     wounds += CRUEL_WOUNDS;
@@ -29870,9 +29863,9 @@ class spell_titan_rune_death_pact : public SpellScript
     }
 };
 
-// The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it; Rending Cuts on Rend),
-// Ebon Plague (their Shadow), Rending Beat (Rend in the Tempo), Cruel Venom (their Nature, a Toxin's 1.5%). Their
-// ticks: Seeping Venom's Deadly Poison adds Toxin.
+// The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it), Ebon
+// Plague (their Shadow), Rending Beat (Rend in the Tempo), Cruel Venom (their Nature, a Toxin's 1.5%). Their ticks:
+// Seeping Venom's Deadly Poison adds Toxin.
 class titan_runes_striker_unit : public UnitScript
 {
 public:
@@ -29898,8 +29891,6 @@ public:
             if (HasTempoMarker(player, MOD_TEMPO_RENDING) && player->HasAura(SPELL_RUNE_CRIMSON_TEMPO)
                 && InTempo(player))
                 more *= RENDING_BEAT;
-            if (HasCondemnedMarker(player, MOD_CONDEMNED_RENDING) && player->HasAura(SPELL_RUNE_CONDEMNED))
-                more *= 1.0f + RENDING_CUTS * float(CondemnedWounds(player, target));
         }
         return more;
     }

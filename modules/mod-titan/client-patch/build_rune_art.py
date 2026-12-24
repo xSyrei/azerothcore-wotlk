@@ -2479,30 +2479,32 @@ BUILT.update({
                 '**Whirlwind** on it carve **Wounds** (up to **5**), each **3%** more Physical damage to it. At 5 '
                 'Wounds, **Execute** works at any health and passes the **Sentence**: an axe for **70%** of your '
                 'attack power per Wound.',
-        'slots': ['Cut', 'Sentence', 'Oath'],
-        'asks': ['How you carve Wounds', 'What the Sentence does', 'What the Sentence gives you'],
+        'slots': ['Gallows', 'Sentence', 'Oath'],
+        'asks': ['What the axe does to the pack', 'What the axe does to the Condemned', 'How the Wounds come'],
         'texts': [
-            'Each Wound makes your Physical damage to the Condemned 5% higher instead of 3%.',
-            'The Condemned holds up to 7 Wounds, and the Sentence needs 7 (5 if it is below 20% health).',
-            'Your Rend on the Condemned deals 15% more for each Wound on it.',
-            'Slam on the Condemned carves 2 Wounds instead of 1.',
-            'Heroic Strike and Cleave on the Condemned carve a Wound and give you back 5 Rage.',
+            'The axe deals 10% more, and also strikes every other enemy within 8 yards of the Condemned for 12% of '
+            'its damage.',
+            'The axe also falls on the 2 enemies nearest the Condemned, within 10 yards, for 30% of its damage each.',
+            'Whirlwind and Cleave that hit the Condemned carve 1 Wound into it, and strike every other enemy 60% '
+            'harder for each Wound on the Condemned.',
             "The Sentence's axe deals 30% more.",
-            'The axe deals 10% more, and also strikes every other enemy within 8 yards of the Condemned for 25% '
-            'of its damage.',
-            "The Sentence also makes the Condemned bleed for 15% of the axe's damage over 6 sec.",
-            'Each Bladestorm spin that hits the Condemned carves a Wound, and each Sentence takes 30 sec off '
-            "Bladestorm's cooldown.",
-            'The axe deals 60% more to an enemy below 35% health.',
-            'Each Sentence gives you 20 Rage.',
-            'Each Sentence heals you for 4% of your maximum health.',
-            'After a Sentence, 1 Wound stays on the Condemned.',
-            'Berserker Rage carves 2 Wounds into the Condemned, wherever it is, and gives you 10 Rage.',
-            'While Death Wish is on you, Mortal Strike carves 3 Wounds instead of 2. Each Sentence takes 10 sec off '
-            "Death Wish's cooldown.",
+            "The Sentence also makes the Condemned bleed for 20% of the axe's damage over 6 sec.",
+            'The axe deals 80% more to an enemy below 35% health.',
+            'The Condemned holds up to 7 Wounds, and the Sentence needs 7 (5 if it is below 20% health).',
+            'For 8 sec after a Sentence, Mortal Strike on the Condemned carves 3 Wounds instead of 2.',
+            'A critical Mortal Strike or Slam on the Condemned carves 2 more Wounds and gives you back 5 Rage.',
         ],
-        'abilities': ['Deeper', 'Seven', 'Rend', 'Slam', 'Heroic Strike', 'Heavier', 'Pack', 'Bleed', 'Bladestorm',
-                      'Below 35%', 'Rage', 'Heal', 'One left', 'Berserker Rage', 'Death Wish'],
+        'abilities': [
+            'Pack',
+            'Execute',
+            'Whirlwind',
+            'Heavier',
+            'Bleed',
+            'Below 35%',
+            'Seven',
+            'Death Wish',
+            'Heroic Strike',
+        ],
         'icons': [],
     },
     59: {
