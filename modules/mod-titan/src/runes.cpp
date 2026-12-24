@@ -4334,10 +4334,10 @@ namespace
     // of attack power as Fire on a random enemy within 10 yards of the Hero (its target among them, wherever it
     // stands; alone, all of them on it).
     constexpr int32 AUTO_PISTOL_PCT = 15;
-    constexpr float PISTOL_AP = 1.1f, PISTOL_RANGE = 20.0f;
+    constexpr float PISTOL_AP = 1.75f, PISTOL_RANGE = 20.0f;
     constexpr uint8 ROUNDS_MOST = 15;
     constexpr uint32 ROUNDS_IDLE_MS = 30000, CANNONBALL_SPACING_MS = 200;
-    constexpr float CANNONBALL_AP = 0.4f, CANNONBALL_REACH = 10.0f;
+    constexpr float CANNONBALL_AP = 0.6f, CANNONBALL_REACH = 10.0f;
     // Grapeshot: each cannonball also hits every other enemy within 4 yards of its target for 55% of it.
     // Scattershot: Pistol Shot in a cone as far as 10 yards past its target, every other enemy in it 40%. Powder Keg:
     // a volley's last cannonball bursts for 3 cannonballs on every enemy within 8 yards of where it lands (the

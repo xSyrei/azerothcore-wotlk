@@ -2,7 +2,7 @@
 (RoundsMost, SetRounds, LoadRounds, DuelistCoup, FirePistol, PistolTarget, DuelistTick, FireBroadside, TeachDuelist),
 the scripts spell_titan_rune_pistol_shot and spell_titan_rune_broadside, LegendaryRunes::FinisherSpent (from
 combo_points.cpp's ComboPoints::Spent); its constants after enum DuelistModifier in runes.cpp. Pistol Shot (Arcane
-Shot's place) is always ready: 40 Energy, no cooldown (client-patch/patch_runes.py PISTOL_SHOT), 110% of attack power
+Shot's place) is always ready: 40 Energy, no cooldown (client-patch/patch_runes.py PISTOL_SHOT), 175% of attack power
 and a combo point. Every combo point gained has a 15% chance (Quick Draw 25%) to fire it again on its own (its own
 point firing none). Every finisher loads a Round in the Chamber a point spent (15 at most; Quick Draw 8, Deep
 Magazine 25; Hair Trigger 1 more for 5 points). Broadside (Rapid Fire's place; no Energy, 10 sec, Deep Magazine 25:
@@ -48,9 +48,9 @@ TWO_HAND_NORMALIZED = 3.3
 
 # runes.cpp, the Duelist's tuning (after enum DuelistModifier)
 AUTO_PISTOL, QUICK_DRAW_CHANCE = 0.15, 0.25                     # AUTO_PISTOL_PCT, QUICK_DRAW_PCT
-PISTOL_AP, HEAVY_CALIBER = 1.1, 1.25                            # PISTOL_AP, HEAVY_CALIBER
+PISTOL_AP, HEAVY_CALIBER = 1.75, 1.25                            # PISTOL_AP, HEAVY_CALIBER
 ROUNDS_MOST, QUICK_DRAW_ROUNDS, DEEP_MAGAZINE_ROUNDS = 15, 8, 25
-CANNONBALL_AP, CANNONBALL_SPACING = 0.4, 0.2                    # CANNONBALL_AP, CANNONBALL_SPACING_MS
+CANNONBALL_AP, CANNONBALL_SPACING = 0.6, 0.2                    # CANNONBALL_AP, CANNONBALL_SPACING_MS
 BROADSIDE_COOLDOWN, DEEP_MAGAZINE_MORE = 10.0, 15.0             # patch_runes.py BROADSIDE; DEEP_MAGAZINE_MORE_MS
 DEEP_MAGAZINE_BALL = 1.3                                        # DEEP_MAGAZINE_BALL: its cannonballs more
 GRAPESHOT_SHARE, GRAPESHOT_NEAR = 0.55, 3                       # GRAPESHOT_SHARE (4 yards: 3 of the 4 others)

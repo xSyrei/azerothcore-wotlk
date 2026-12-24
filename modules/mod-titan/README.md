@@ -1498,14 +1498,14 @@ utility or a tradeoff) take one pick each, from three.
     retired.
   - **Duelist** (42; Melee; Arcane Shot and Rapid Fire; reworked 2026-12-24, three choices a slot): it feeds on any
     rune's combo points and finishers. The rune teaches Pistol Shot (91382, Arcane Shot's place: 40 Energy, no
-    cooldown, 20 yards; 110% AP as Physical, 91383, and a combo point) and Broadside (91371, Rapid Fire's place: no
+    cooldown, 20 yards; 175% AP as Physical, 91383, and a combo point) and Broadside (91371, Rapid Fire's place: no
     Energy, 10 sec, needs a Round: its `CasterAuraSpell`). Every combo point the Hero gains, whatever gave it
     (`DuelistTick` watches the count every update; none past 5), has a 15% chance to fire Pistol Shot on its own
     (`FirePistol`, automatic: free, the same shot, not as Arcane Shot for Trueshot); that shot's point fires none.
     Every finisher, any class's or rune's (`ComboPoints::Spent` calls `LegendaryRunes::FinisherSpent`, as
     Relentless Strikes and Energy Burst), loads a Round in the Chamber a point spent (`LoadRounds`, 15 at most;
     97050, a stack each, also the rune tracker's one value). They stay until fired; 30 sec out of combat they leave.
-    Broadside fires them all (`FireBroadside`): a cannonball (91372) every 0.2 sec, 40% AP as Fire on a random enemy
+    Broadside fires them all (`FireBroadside`): a cannonball (91372) every 0.2 sec, 60% AP as Fire on a random enemy
     within 10 yards of the Hero or the one targeted (alone: all on it). Sabre Slash (91370) is gone: taken back from
     those who have it, Sinister Strike's buttons with it (`TeachDuelist`); Opening Shot and the old options' spells
     (91381, 91399, 91835, 91836, 91839, 91841-91844) are retired.

@@ -1300,12 +1300,12 @@ EmberforgeRunesCatalog = {
       resource = "Rounds in the Chamber, up to 15",
       core = "While this rune is bound, Arcane Shot becomes Pistol Shot and Rapid Fire becomes Broadside; you get " ..
           "each only if you know the ability it replaces. Pistol Shot: 40 Energy, no cooldown, an enemy within 20 " ..
-          "yards, 110% of your attack power as Physical damage and 1 combo point. Every combo point you gain, from " ..
+          "yards, 175% of your attack power as Physical damage and 1 combo point. Every combo point you gain, from " ..
           "anything, has a 15% chance to fire a Pistol Shot on its own: free, the same shot, and its combo point " ..
           "can't fire another. Every finishing move you spend, any rune's, loads a Round in the Chamber for each " ..
           "combo point it spends, up to 15. They stay until fired; out of combat they leave after 30 sec. " ..
           "Broadside (no Energy, 10 sec cooldown, needs a Round) fires them all: a cannonball every 0.2 sec, each " ..
-          "dealing 40% of your attack power as Fire damage to a random enemy within 10 yards of you, or to your " ..
+          "dealing 60% of your attack power as Fire damage to a random enemy within 10 yards of you, or to your " ..
           "target. Alone, your target takes them all.",
       loop = "Pistol Shot to 5 combo points, a finishing move to load the chamber, Broadside when it is ready.",
       mods = {

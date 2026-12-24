@@ -10,10 +10,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   healing and how it plays for healers; many enemies, one big enemy and how it plays for tanks. Every rune's builds
   are rewritten.
 - **Your rune options are reset once** (Rune I and Rune II): your runes stay bound; choose your options again.
-- **The Duelist is reworked.** Pistol Shot (Arcane Shot's place) is always usable: 40 Energy, 110% of attack power
+- **The Duelist is reworked.** Pistol Shot (Arcane Shot's place) is always usable: 40 Energy, 175% of attack power
   and a combo point. Every combo point you gain has a 15% chance to fire a Pistol Shot on its own. Every finisher,
   any rune's, loads a Round in the Chamber per combo point, up to 15; Broadside (Rapid Fire's place, 10 sec) fires
-  them as cannonballs of 40% of attack power at nearby enemies, and is no longer a finisher. Sabre Slash and Opening
+  them as cannonballs of 60% of attack power at nearby enemies, and is no longer a finisher. Sabre Slash and Opening
   Shot are gone.
 - **The Sanctified Paragon is now a tank and healer rune.** Its aura always deals damage. Bulwark of the Paragon:
   each enemy in it makes you take 2% less Physical damage, up to 10%. Merciful Ground heals your party in it.
