@@ -812,8 +812,7 @@ namespace
         SPELL_TOXIN                     = 94016,    // on the enemy: a stack a Toxin
         SPELL_TOXIN_BURST               = 94017,    // Envenom's burst of the Toxin
         SPELL_VENOM_CLOUD               = 94018,    // the cloud's ground (its look)
-        SPELL_LEECHING_VENOM            = 94019,
-        SPELL_ENVENOMED_BLADES          = 94020,    // the poisons' chance to apply 15% higher
+        // 94019 (Leeching Venom's heal) and 94020 (Envenomed Blades): retired with their options
         SPELL_VENOM_BURST               = 94021,    // taught in Fan of Knives' place
         SPELL_VENOM_BURST_HIT           = 94022,    // Fan of Knives' family: its talents raise it
         SPELL_POISON_BOMB               = 94023,    // taught: thrown at a spot
@@ -2163,17 +2162,27 @@ namespace
     constexpr uint8 CRUEL_WOUNDS = 1, HEADSMAN_WOUNDS = 3, BLOODSWORN_WOUNDS = 2, WRATHFUL_WOUNDS = 3;
     constexpr std::size_t PUBLIC_TARGETS = UNCAPPED;
 
-    // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice.
+    // The Venomweaver's modifiers: slot (0 Venom, 1 Burst, 2 Recovery) x 5 + choice (each its marker; laid out in
+    // three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 where the Toxin comes
+    // from).
     enum VenomModifier : uint8
     {
-        MOD_VENOM_VIRULENT, MOD_VENOM_MUTILATING, MOD_VENOM_CONCENTRATED, MOD_VENOM_SEEPING, MOD_VENOM_CRUEL,
-        MOD_VENOM_LETHAL, MOD_VENOM_CLINGING, MOD_VENOM_PANDEMIC, MOD_VENOM_SPREADING, MOD_VENOM_HUNGERING,
-        MOD_VENOM_RUSH, MOD_VENOM_LEECHING, MOD_VENOM_RELENTLESS, MOD_VENOM_CYCLE, MOD_VENOM_BLADES,
+        MOD_VENOM_VIRULENT, MOD_VENOM_MUTILATING, MOD_VENOM_CONCENTRATED,
+        MOD_VENOM_RETIRED_3,                        // retired: Seeping Venom
+        MOD_VENOM_CRUEL,
+        MOD_VENOM_RETIRED_5,                        // retired: Lethal Dose
+        MOD_VENOM_CLINGING,
+        MOD_VENOM_RETIRED_7,                        // retired: Pandemic
+        MOD_VENOM_SPREADING, MOD_VENOM_HUNGERING, MOD_VENOM_RUSH,
+        MOD_VENOM_RETIRED_11,                       // retired: Leeching Venom
+        MOD_VENOM_RELENTLESS,
+        MOD_VENOM_RETIRED_13,                       // retired: Venom Cycle
+        MOD_VENOM_RETIRED_14,                       // retired: Envenomed Blades
     };
 
     // The Venomweaver's tuning: each poison of the Hero's landing on an enemy (an Instant Poison hit, a Deadly Poison
     // dose, a Wound Poison) and each Mutilate adds a Toxin to it, 12 at most (20 sec, renewed). Envenom bursts its
-    // target's (the Toxin Burst): 40% of attack power a Toxin as Nature, each Toxin 10% more for every one with it (12:
+    // target's (the Toxin Burst): 25% of attack power a Toxin as Nature, each Toxin 10% more for every one with it (12:
     // 120% more), 3 Energy back a Toxin; every other enemy within 8 yards of it has its own burst at 35%; a Venom Cloud
     // rises there for 3 sec and as it settles coats every other enemy within 8 yards of it with a dose of the Hero's
     // Deadly Poison. The Hero's Deadly Poison at 5 doses on the target bursts it 10% more.
@@ -2195,22 +2204,18 @@ namespace
     constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
     constexpr uint32 POISON_BOMB_MS = 6000, POISON_BOMB_TICK_MS = 1000;
     constexpr std::size_t VENOM_STRIKE_TARGETS = UNCAPPED, POISON_BOMB_TARGETS = UNCAPPED;
-    // Its options: Virulent Coating (a Deadly Poison dose 2), Mutilating Venom (Mutilate 2), Concentrated Dose (Lethal
-    // Dosage adds 3 before it doubles, its cooldown 30 sec: 15 off as it is used), Seeping Venom (Deadly Poison's ticks
-    // 1 each), Cruel Venom (1.5% more Nature damage from the Hero a Toxin); Lethal Dose (15% more), Clinging Cloud (the
-    // cloud coats its own target too), Pandemic (half the Toxin burst, rounded down, to every other enemy in the
-    // cloud), Spreading Venom (the others' burst at 60%), Hungering Venom (100% more in Assassin's Edge); Venom Rush (5
-    // Energy a Toxin), Leeching Venom (10% of the burst healed), Relentless Venom (a combo point a 6 Toxin), Venom
-    // Cycle (a burst 3 sec off Poison Bomb, 10 off Lethal Dosage), Envenomed Blades (the poisons 15% likelier for 6
-    // sec).
+    // Its options (three a slot). The pack: Relentless Venom (a combo point a 6 Toxin burst), Venom Rush (6 Energy a
+    // Toxin), Spreading Venom (the others' burst at 70%). One enemy: Cruel Venom (1.5% more Nature damage from the
+    // Hero a Toxin), Clinging Cloud (the cloud coats its own target too, 2 doses), Hungering Venom (125% more in
+    // Assassin's Edge). Where the Toxin comes from: Mutilating Venom (Mutilate 2), Virulent Coating (a Deadly Poison
+    // dose 2), Concentrated Dose (Lethal Dosage adds 3 before it doubles, its cooldown 25 sec: 20 off as it is used).
     constexpr uint8 VIRULENT_TOXIN = 2, MUTILATING_TOXIN = 2, CONCENTRATED_TOXIN = 3, RELENTLESS_TOXIN = 6;
-    constexpr float CRUEL_VENOM_PCT = 1.5f, LETHAL_DOSE = 1.15f, HUNGERING_VENOM = 2.0f;
-    constexpr float SPREADING_VENOM = 0.6f;
+    constexpr uint8 CLINGING_DOSES = 2;
+    constexpr float CRUEL_VENOM_PCT = 1.5f, HUNGERING_VENOM = 2.25f;
+    constexpr float SPREADING_VENOM = 0.7f;
     constexpr std::size_t EDGE_DISCHARGE_TARGETS = UNCAPPED;
-    constexpr float LEECHING_SHARE = 0.1f * RUNE_THIRD, VENOM_DAMAGE_POWER = 2.0f;     // the burst as dealt: x2
-    constexpr uint32 VENOM_RUSH_ENERGY = 5;
-    constexpr int32 CONCENTRATED_SOONER_MS = 15000, CYCLE_BOMB_SOONER_MS = 3000, CYCLE_DOSAGE_SOONER_MS = 10000;
-    constexpr int32 ENVENOMED_BLADES_MS = 6000;
+    constexpr uint32 VENOM_RUSH_ENERGY = 6;
+    constexpr int32 CONCENTRATED_SOONER_MS = 20000;
     constexpr std::size_t VENOM_CLOUD_TARGETS = UNCAPPED;
     // Deadly Poison's damage over time, by rank: the cloud's dose (the best for the Hero's level).
     constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
@@ -4771,9 +4776,12 @@ namespace
                   SPELL_EXORCISM, SPELL_HOLY_SHOCK, SPELL_ICY_TOUCH } }, SPELL_RUNE_SPELLBLADE,
               SPELL_SPELLBLADE_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: the poisons and Mutilate leave Toxin, Envenom bursts it.
-            { RUNE_VENOMWEAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_MUTILATE }, { SPELL_ENVENOM } }, SPELL_RUNE_VENOMWEAVER, SPELL_VENOM_MODIFIER_FIRST,
-              MAX_CHOICES },
+            Laid({ RUNE_VENOMWEAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_MUTILATE }, { SPELL_ENVENOM } }, SPELL_RUNE_VENOMWEAVER, SPELL_VENOM_MODIFIER_FIRST,
+                   MAX_CHOICES },
+                 { MOD_VENOM_RELENTLESS, MOD_VENOM_RUSH, MOD_VENOM_SPREADING,
+                   MOD_VENOM_CRUEL, MOD_VENOM_CLINGING, MOD_VENOM_HUNGERING,
+                   MOD_VENOM_MUTILATING, MOD_VENOM_VIRULENT, MOD_VENOM_CONCENTRATED }),
             // Melee DPS: every bleed on an enemy makes the others stronger; Bloody Dosage turns poisons into bleeds.
             { RUNE_SCARLET_CRAVING, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_SHADOW_DANCE } }, SPELL_RUNE_SCARLET_CRAVING, SPELL_CRAVING_MODIFIER_FIRST, MAX_CHOICES },
@@ -20454,7 +20462,7 @@ namespace
     }
 
     // The Venom Cloud where its target stood: 3 sec of green mist, and as it settles a dose of the Hero's Deadly
-    // Poison on every other enemy within 8 yards of it (Clinging Cloud: its target too); a dose adds Toxin as any.
+    // Poison on every other enemy within 8 yards of it (Clinging Cloud: 2 on its target too); a dose adds Toxin as any.
     void VenomCloud(Player* player, Unit* target)
     {
         Position at = target->GetPosition();
@@ -20467,8 +20475,11 @@ namespace
             bool clinging = HasVenomMarker(player, MOD_VENOM_CLINGING);
             uint32 poison = VenomDeadlyRank(player);
             for (Unit* enemy : EnemiesIn(player, Circle(at, VENOM_RANGE), VENOM_CLOUD_TARGETS))
-                if (clinging || enemy->GetGUID() != center)
+            {
+                bool own = enemy->GetGUID() == center;
+                for (uint8 dose = 0; dose < (own ? (clinging ? CLINGING_DOSES : 0) : 1); ++dose)
                     player->CastSpell(enemy, poison, true);
+            }
         }, Milliseconds(VENOM_CLOUD_MS));
     }
 
@@ -20478,16 +20489,14 @@ namespace
         return float(toxin) * (1.0f + TOXIN_RAMP * float(toxin));
     }
 
-    // Envenom's hit: its target's Toxin Burst (40% of attack power a Toxin as Nature, ramping, 3 Energy back a Toxin),
-    // every other enemy's within 8 yards at 35% (Spreading Venom 60%), the cloud, the options. dosed: 5 Deadly Poison
+    // Envenom's hit: its target's Toxin Burst (25% of attack power a Toxin as Nature, ramping, 3 Energy back a Toxin),
+    // every other enemy's within 8 yards at 35% (Spreading Venom 70%), the cloud, the options. dosed: 5 Deadly Poison
     // doses on the target as Envenom began (10% more).
     void ToxinBurst(Player* player, Unit* target, bool dosed)
     {
         ObjectGuid me = player->GetGUID();
         uint8 toxin = ToxinOn(player, target);
         float more = 1.0f;
-        if (HasVenomMarker(player, MOD_VENOM_LETHAL))
-            more *= LETHAL_DOSE;
         if (HasVenomMarker(player, MOD_VENOM_HUNGERING) && player->HasAura(SPELL_ASSASSINS_EDGE))
             more *= HUNGERING_VENOM;
         float per = AttackPower(player) * VENOM_BURST_AP * more;
@@ -20500,9 +20509,6 @@ namespace
             target->RemoveAurasDueToSpell(SPELL_TOXIN, me);
             uint32 energy = HasVenomMarker(player, MOD_VENOM_RUSH) ? VENOM_RUSH_ENERGY : VENOM_BURST_ENERGY;
             player->EnergizeBySpell(player, SPELL_TOXIN_BURST, energy * toxin, POWER_ENERGY);
-            if (HasVenomMarker(player, MOD_VENOM_LEECHING))
-                Mend(player, player, SPELL_LEECHING_VENOM, amount * VENOM_DAMAGE_POWER
-                    * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE) * LEECHING_SHARE);
             // Relentless Venom's points once Envenom has spent its own.
             if (uint8 points = HasVenomMarker(player, MOD_VENOM_RELENTLESS) ? toxin / RELENTLESS_TOXIN : 0)
             {
@@ -20517,7 +20523,6 @@ namespace
             }
         }
         float others = HasVenomMarker(player, MOD_VENOM_SPREADING) ? SPREADING_VENOM : VENOM_OTHERS;
-        uint8 jump = HasVenomMarker(player, MOD_VENOM_PANDEMIC) ? toxin / 2 : 0;
         for (Unit* enemy : EnemiesAround(player, target, VENOM_RANGE))
         {
             if (enemy == target)
@@ -20527,15 +20532,7 @@ namespace
                 Strike(player, enemy, SPELL_TOXIN_BURST, per * ToxinWorth(theirs) * others);
                 enemy->RemoveAurasDueToSpell(SPELL_TOXIN, me);
             }
-            VenomAdd(player, enemy, jump);
         }
-        if (HasVenomMarker(player, MOD_VENOM_CYCLE))
-        {
-            Sooner(player, SPELL_POISON_BOMB, CYCLE_BOMB_SOONER_MS);
-            Sooner(player, SPELL_LETHAL_DOSAGE, CYCLE_DOSAGE_SOONER_MS);
-        }
-        if (HasVenomMarker(player, MOD_VENOM_BLADES))
-            Lasting(player, player, SPELL_ENVENOMED_BLADES, ENVENOMED_BLADES_MS);
         VenomCloud(player, target);
         Trace(player, Acore::StringFormat("Toxin Burst: {} Toxin", toxin));
     }
@@ -20647,7 +20644,7 @@ namespace
         }
     }
 
-    // Lethal Dosage: its target's Toxin doubled (12 at most; Concentrated Dose: 3 more first, and 15 sec off its
+    // Lethal Dosage: its target's Toxin doubled (12 at most; Concentrated Dose: 3 more first, and 20 sec off its
     // cooldown), the Hero's Deadly Poison there at 5 doses (laid, the best rank they know for their level, if it was
     // not).
     void LethalDosage(Player* player, Unit* target)
@@ -29608,9 +29605,6 @@ public:
         if (!player || !target || !spellInfo || target == player)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        if (player->HasAura(SPELL_RUNE_VENOMWEAVER) && UnbloodiedPoison(first) == SPELL_DEADLY_POISON
-            && HasVenomMarker(player, MOD_VENOM_SEEPING))
-            VenomAdd(player, target, 1);
         if (first == SPELL_REND && player->HasAura(SPELL_RUNE_CONDEMNED))
             CondemnedRendTick(player, target);
     }

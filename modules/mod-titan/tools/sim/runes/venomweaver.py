@@ -2,12 +2,12 @@
 67_Venomweaver.sim.py there); src/runes.cpp's "Venomweaver" block (VENOM_* constants) holds the same numbers.
 
 The rune: each of the Hero's poisons landing on an enemy (Instant Poison's hit, a Deadly Poison dose, Wound Poison)
-and each Mutilate adds a Toxin to it (up to 12). Envenom bursts the Toxin on its target: a Toxin Burst of 31% of
-attack power for each Toxin as Nature damage (a rune strike: no miss, no crit, the Hero's Nature bonuses in it), 3
-Energy back for each, and a Venom Cloud rises where it stood for 3 sec: as it settles it coats every other enemy in
-it (8 yards) with a dose of the Hero's Deadly Poison (which adds Toxin as any dose does). Envenom also bursts the
-Toxin of every other enemy within 8 yards of its target, at 10%. The burst deals 10% more when the Hero's Deadly
-Poison was at 5 doses on its target as Envenom began.
+and each Mutilate adds a Toxin to it (up to 12). Envenom bursts the Toxin on its target: a Toxin Burst of 25% of
+attack power for each Toxin as Nature damage, each Toxin 10% more for every one with it (a rune strike: no miss, no
+crit, the Hero's Nature bonuses in it), 3 Energy back for each, and a Venom Cloud rises where it stood for 3 sec: as
+it settles it coats every other enemy in it (8 yards) with a dose of the Hero's Deadly Poison (which adds Toxin as
+any dose does). Envenom also bursts the Toxin of every other enemy within 8 yards of its target, at 35%. The burst
+deals 10% more when the Hero's Deadly Poison was at 5 doses on its target as Envenom began.
 
 Its abilities (runes.cpp VenomAbility / PoisonBombTick / LethalDosage / AssassinsEdge):
 - Venom Burst, in Fan of Knives' place (50 Energy, no cooldown): every enemy within 10 yards takes 10% of attack
@@ -20,7 +20,8 @@ Its abilities (runes.cpp VenomAbility / PoisonBombTick / LethalDosage / Assassin
   it set to 5 doses.
 - Assassin's Edge, in Hunger for Blood's place for a Hero who knows it (15 Energy, 60 sec): 10 sec in which each
   Rogue ability's hit on an enemy applies every poison (Instant, Deadly, Wound, Crippling, Mind-numbing), each
-  adding Toxin as a poison does (Virulent Coating's Deadly Poison 2). Hungering Venom: the burst 100% more in it.
+  adding Toxin as a poison does (Virulent Coating's Deadly Poison 2), then fills its Toxin to 12 and discharges 6%
+  of attack power a Toxin to every enemy within 8 yards. Hungering Venom: the burst 125% more in it.
 
 The Hero (level 60, Assassination): daggers in both hands (Mutilate needs them; spectral_blade.py's local copy of the
 profile's weapon at 1.8 sec), Instant Poison VI on the main hand, Deadly Poison V on the off hand (the Poisons
@@ -41,8 +42,8 @@ combo points and Energy deterministic. The pack: 5 enemies close together, the c
 find all; the Hero strikes the one target, so the others' Toxin comes from the cloud, Venom Burst and Poison Bomb.
 The rotation is the best of a few (how many Venom Bursts an Envenom; the baseline: Fan of Knives the same way).
 Options' spells (Hunger for Blood) only when picked, their own damage counted; Hunger for Blood
-known only with Hungering Venom, so Assassin's Edge is played with it alone. Leeching Venom (a heal) deals nothing.
-Mana not modelled.
+known only with Hungering Venom, so Assassin's Edge is played with it alone. Mana not modelled. Laid out in three
+choices a slot (2026-12-24): 1 the pack, 2 one enemy, 3 where the Toxin comes from.
 """
 
 import dataclasses
@@ -53,9 +54,9 @@ from profiles import MELEE
 
 RUNE, NAME, ROLE, PROFILE = 67, 'Venomweaver', 'damage', 'striker'
 SLOTS = [
-    ['Virulent Coating', 'Mutilating Venom', 'Concentrated Dose', 'Seeping Venom', 'Cruel Venom'],
-    ['Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'],
-    ['Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Venom Cycle', 'Envenomed Blades'],
+    ['Relentless Venom', 'Venom Rush', 'Spreading Venom'],
+    ['Cruel Venom', 'Clinging Cloud', 'Hungering Venom'],
+    ['Mutilating Venom', 'Virulent Coating', 'Concentrated Dose'],
 ]
 
 # Daggers: the profile's two-hander bare damage a second at 1.8 sec (spectral_blade.py's).
@@ -67,35 +68,32 @@ ROGUE_SHARE = 1.3
 
 # ---- the rune's numbers (the doc; runes.cpp's VENOM_* and the abilities') -------------------------------------------
 TOXIN_MOST = 12
-BURST_AP = 0.25                 # a Toxin burst: of attack power
+BURST_AP = 0.25                 # a Toxin burst: of attack power, each Toxin 10% more for every one with it
+TOXIN_RAMP = 0.1
 BURST_ENERGY = 3                # Energy back a Toxin
 CLOUD_S, CLOUD_EVERY = 3.0, 3.0      # the cloud: 3 sec, its coating as it settles (at 3)
-OTHERS_SHARE = 0.10             # the other enemies within 8 yards: their own Toxin burst at 10%
+OTHERS_SHARE = 0.35             # the other enemies within 8 yards: their own Toxin burst at 35%
 DOSED_AT, DOSED_MORE = 5, 0.10  # Deadly Poison at 5 doses on the target as Envenom begins: the burst 10% more
 # The abilities
 VENOM_BURST_AP, VENOM_BURST_TOXIN, VENOM_BURST_ENERGY = 0.10, 2, 50     # Fan of Knives' cost, no cooldown
 BOMB_AP, BOMB_TICKS, BOMB_TOXIN, BOMB_ENERGY, BOMB_COOLDOWN = 0.16, 6, 1, 35, 15.0
 DOSAGE_ENERGY, DOSAGE_COOLDOWN, DOSAGE_DOSES = 10, 45.0, 5
 EDGE_ENERGY, EDGE_COOLDOWN, EDGE_S = 15, 60.0, 10.0
-# Slot 1
+EDGE_DISCHARGE_AP = 0.06        # Assassin's Edge: a Rogue ability's hit fills its enemy's Toxin, 6% of AP a Toxin
 MUTILATE_TOXIN = 1              # a Mutilate's Toxin
-MUTILATING_TOXIN = 2            # Mutilating Venom: a Mutilate's (one for each hand)
-VIRULENT_TOXIN = 2               # Virulent Coating: a Deadly Poison dose's Toxin
-CONCENTRATED_TOXIN = 3          # Concentrated Dose: Lethal Dosage adds 3 before it doubles,
-CONCENTRATED_COOLDOWN = 30.0    # and its cooldown is 30 sec
-SEEPING_TOXIN = 1               # Seeping Venom: a Deadly Poison tick (every 3 sec)
+# Slot 1, the pack (2026-12-24: three choices a slot)
+RELENTLESS_EVERY = 6            # Relentless Venom: a combo point back for each 6 Toxin burst
+RUSH_ENERGY = 6                 # Venom Rush: Energy back a Toxin
+SPREADING_SHARE = 0.7           # Spreading Venom: the others' Toxin burst at 70%
+# Slot 2, one enemy
 CRUEL_PCT = 0.015               # Cruel Venom, a Toxin: the Hero's Nature damage to its enemy
-# Slot 2
-LETHAL_MORE = 0.15
-PANDEMIC_SHARE = 0.5            # Pandemic: half the Toxin burst jumps to every other enemy in the cloud
-SPREADING_SHARE = 0.25          # Spreading Venom: the others' Toxin burst at 25%
-HUNGER_MORE = 1.00              # Hungering Venom: the burst 100% more in Assassin's Edge
-# Slot 3
-RUSH_ENERGY = 5
-LEECH_PCT = 0.10
-RELENTLESS_EVERY = 6            # a combo point back for each 6 Toxin burst
-CYCLE_BOMB, CYCLE_DOSAGE = 3.0, 10.0    # Venom Cycle: a burst takes 3 sec off Poison Bomb, 10 off Lethal Dosage
-BLADES_S, BLADES_MORE = 6.0, 0.15   # Envenomed Blades: 15% more chance to apply poisons for 6 sec after a burst
+CLINGING_DOSES = 2              # Clinging Cloud: the cloud's doses on its own enemy
+HUNGER_MORE = 1.25              # Hungering Venom: the burst 125% more in Assassin's Edge
+# Slot 3, where the Toxin comes from
+MUTILATING_TOXIN = 2            # Mutilating Venom: a Mutilate's (one for each hand)
+VIRULENT_TOXIN = 2              # Virulent Coating: a Deadly Poison dose's Toxin
+CONCENTRATED_TOXIN = 3          # Concentrated Dose: Lethal Dosage adds 3 before it doubles,
+CONCENTRATED_COOLDOWN = 25.0    # and its cooldown is 25 sec
 
 # ---- the kit -------------------------------------------------------------------------------------------------------
 MUTILATE, ENVENOM, SND = D.rank_at(1329), 32645, D.rank_at(5171)
@@ -132,19 +130,23 @@ def play(sim, picks, policy):
     sim.p = ROGUE
     p = sim.p
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
-    edge_known = pick(1, 'Hungering Venom')         # the Hero who knows Hunger for Blood
+    chosen = {SLOTS[slot][choice] for slot, choice in enumerate(picks)} if rune else set()
+    pick = (lambda name: name in chosen)
+    edge_known = pick('Hungering Venom')         # the Hero who knows Hunger for Blood
     st = sim.state
     n = sim.target.count
     others = n - 1
     ap = p.attack_power
     st.update(last=None, cp=0, snd_until=-1.0, cloud_gen=0, doses=0.0, deadly_until=-1.0, toxin=0.0, other_toxin=0.0,
-              other_doses=0.0, other_deadly_until=-1.0, blades_until=-1.0, edge_until=-1.0, fillers=0)
+              other_doses=0.0, other_deadly_until=-1.0, edge_until=-1.0, fillers=0)
     sim.resource('energy', 100, 100, 10)
     most = TOXIN_MOST
 
+    def worth(toxin):
+        return toxin * (1.0 + TOXIN_RAMP * toxin)
+
     def nature_more(toxin):
-        return 1.0 + (CRUEL_PCT * toxin if pick(0, 'Cruel Venom') else 0.0)
+        return 1.0 + (CRUEL_PCT * toxin if pick('Cruel Venom') else 0.0)
 
     def add_toxin(count, main=True):
         if not rune:
@@ -153,7 +155,7 @@ def play(sim, picks, policy):
         st[key] = min(most, st[key] + count)
 
     def per_poison():
-        return VIRULENT_TOXIN if pick(0, 'Virulent Coating') else 1
+        return VIRULENT_TOXIN if pick('Virulent Coating') else 1
 
     def in_edge():
         return sim.t < st['edge_until']
@@ -177,11 +179,10 @@ def play(sim, picks, policy):
         add_toxin(chance * land, main)
 
     def poison_proc(sim, hand, speed, landed, main=True):
-        more = BLADES_MORE if sim.t < st['blades_until'] else 0.0       # a flat chance (SPELLMOD_CHANCE_OF_SUCCESS)
         if hand == 'main':
-            instant(sim, min(1.0, INSTANT_PPM * speed / 60.0 + more) * landed, main)
+            instant(sim, min(1.0, INSTANT_PPM * speed / 60.0) * landed, main)
         else:
-            deadly_dose(sim, min(1.0, DEADLY_CHANCE + more) * sim.spell_land() * landed, main)
+            deadly_dose(sim, DEADLY_CHANCE * sim.spell_land() * landed, main)
 
     def every_poison(sim, landed, main=True):
         """Assassin's Edge: each poison on the enemy (each target the ability struck), each its Toxin."""
@@ -194,21 +195,22 @@ def play(sim, picks, policy):
         add_toxin(3 * land, main)                       # Wound, Crippling and Mind-numbing Poison
 
     def struck(sim, landed, main=True):
-        """A Rogue ability's hit: Assassin's Edge's poisons."""
+        """A Rogue ability's hit: Assassin's Edge's poisons, then its discharge (the enemy's Toxin filled to 12, 6%
+        of attack power a Toxin to every enemy within 8 yards)."""
         if in_edge():
             every_poison(sim, landed, main)
+            key = 'toxin' if main else 'other_toxin'
+            st[key] = st[key] + (most - st[key]) * landed
+            sim.hit('Toxin Burst', EDGE_DISCHARGE_AP * ap * st[key] * landed * nature_more(st[key]), 'nature',
+                    'spell', targets=n if main else others * n, rune=True, landed=1.0, crit=0.0)
 
     def deadly_tick(sim):
         if st['deadly_until'] > sim.t and st['doses'] > 0:
-            if pick(0, 'Seeping Venom'):
-                add_toxin(SEEPING_TOXIN * min(1.0, st['doses']))
             sim.hit('Deadly Poison', (DEADLY_TICK + DEADLY_AP * ap) * st['doses'] * ROGUE_SHARE
                     * nature_more(st['toxin']), 'nature', 'dot')
         elif st['deadly_until'] <= sim.t:
             st['doses'] = 0.0
         if others and st['other_deadly_until'] > sim.t and st['other_doses'] > 0:
-            if pick(0, 'Seeping Venom'):
-                add_toxin(SEEPING_TOXIN * min(1.0, st['other_doses']), False)
             sim.hit('Deadly Poison', (DEADLY_TICK + DEADLY_AP * ap) * st['other_doses'] * ROGUE_SHARE
                     * nature_more(st['other_toxin']), 'nature', 'dot', targets=others)
         elif st['other_deadly_until'] <= sim.t:
@@ -231,8 +233,8 @@ def play(sim, picks, policy):
             return                                  # a newer cloud took its place
         if others:
             deadly_dose(sim, 1.0, False)
-        if pick(1, 'Clinging Cloud'):
-            deadly_dose(sim, 1.0, True)             # its own enemy coated too
+        if pick('Clinging Cloud'):
+            deadly_dose(sim, float(CLINGING_DOSES), True)       # its own enemy coated too, 2 doses
 
     def raise_cloud(sim):
         st['cloud_gen'] += 1
@@ -243,29 +245,18 @@ def play(sim, picks, policy):
     def burst(sim, dosed=False):
         toxin, st['toxin'] = st['toxin'], 0.0
         more = 1.0
-        if pick(1, 'Lethal Dose'):
-            more *= 1.0 + LETHAL_MORE
-        if pick(1, 'Hungering Venom') and in_edge():
+        if pick('Hungering Venom') and in_edge():
             more *= 1.0 + HUNGER_MORE
-        amount = BURST_AP * ap * toxin * more * nature_more(toxin) * (1.0 + DOSED_MORE if dosed else 1.0)
+        amount = BURST_AP * ap * worth(toxin) * more * nature_more(toxin) * (1.0 + DOSED_MORE if dosed else 1.0)
         sim.hit('Toxin Burst', amount, 'nature', 'spell', rune=True, landed=1.0, crit=0.0)
-        if pick(2, 'Leeching Venom'):
-            sim.heal('Leeching Venom', amount * 2.0 * LEECH_PCT, modifiers=False)
         if others:
             other, st['other_toxin'] = st['other_toxin'], 0.0
-            share_others = SPREADING_SHARE if pick(1, 'Spreading Venom') else OTHERS_SHARE
-            sim.hit('Toxin Burst', BURST_AP * ap * other * more * share_others * nature_more(other), 'nature',
+            share_others = SPREADING_SHARE if pick('Spreading Venom') else OTHERS_SHARE
+            sim.hit('Toxin Burst', BURST_AP * ap * worth(other) * more * share_others * nature_more(other), 'nature',
                     'spell', targets=others, rune=True, landed=1.0, crit=0.0)
-        sim.gain('energy', (RUSH_ENERGY if pick(2, 'Venom Rush') else BURST_ENERGY) * toxin)
-        if pick(2, 'Relentless Venom'):
+        sim.gain('energy', (RUSH_ENERGY if pick('Venom Rush') else BURST_ENERGY) * toxin)
+        if pick('Relentless Venom'):
             st['cp'] = min(5, st['cp'] + int(toxin // RELENTLESS_EVERY))
-        if pick(2, 'Venom Cycle'):
-            sim.reduce_cooldown('Poison Bomb', CYCLE_BOMB)
-            sim.reduce_cooldown('Lethal Dosage', CYCLE_DOSAGE)
-        if pick(2, 'Envenomed Blades'):
-            st['blades_until'] = sim.t + BLADES_S
-        if pick(1, 'Pandemic') and others:
-            add_toxin(toxin * PANDEMIC_SHARE, False)
         raise_cloud(sim)
 
     # ---- the kit -----------------------------------------------------------------------------------------------
@@ -280,7 +271,7 @@ def play(sim, picks, policy):
             sim.hit('Mutilate', (base + MUTILATE_HIT) * poisoned * ROGUE_SHARE, 'physical', 'melee')
             sim.hit('Mutilate', (base * 0.5 + MUTILATE_HIT) * poisoned * ROGUE_SHARE, 'physical', 'melee')
             land = sim.melee_land(True)
-            add_toxin((MUTILATING_TOXIN if pick(0, 'Mutilating Venom') else MUTILATE_TOXIN) * land)
+            add_toxin((MUTILATING_TOXIN if pick('Mutilating Venom') else MUTILATE_TOXIN) * land)
             poison_proc(sim, 'main', p.weapon[2], land)
             poison_proc(sim, 'off', p.offhand[2], land)
             struck(sim, land)
@@ -373,13 +364,13 @@ def play(sim, picks, policy):
 
         def go():
             sim.spend('energy', DOSAGE_ENERGY)
-            if pick(0, 'Concentrated Dose'):
+            if pick('Concentrated Dose'):
                 add_toxin(CONCENTRATED_TOXIN)
             st['toxin'] = min(most, st['toxin'] * 2.0)
             st['doses'] = float(DOSAGE_DOSES)
             st['deadly_until'] = sim.t + DEADLY_S
             struck(sim, sim.melee_land(True))
-            cooldown = CONCENTRATED_COOLDOWN if pick(0, 'Concentrated Dose') else DOSAGE_COOLDOWN
+            cooldown = CONCENTRATED_COOLDOWN if pick('Concentrated Dose') else DOSAGE_COOLDOWN
             sim.use('Lethal Dosage', cooldown=cooldown, gcd=1.0)
         return go
 

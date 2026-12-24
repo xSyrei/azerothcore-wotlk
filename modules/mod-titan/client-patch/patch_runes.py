@@ -4553,6 +4553,8 @@ SHADOW_AMBUSH['set'] = {**SHADOW_AMBUSH['set'], 'PowerType': POWER_ENERGY, 'Mana
                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 SHADOW_AMBUSH['tooltip'] = SHADOW_AMBUSH['description']
 BATCH2_MODIFIERS = [
+    # The Venomweaver, three a slot since 2026-12-24 (its Catalog Layout): Seeping Venom, Lethal Dose, Pandemic,
+    # Leeching Venom, Venom Cycle and Envenomed Blades retired (markers never worn).
     (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Concentrated Dose', 'Seeping Venom',
                           'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
@@ -4582,6 +4584,7 @@ BATCH2_SPELLS += [
     strike(94017, 'Toxin Burst', VENOM_ICON, NATURE, modifiers=True),
     {key: value for key, value in ground(94018, 'Venom Cloud', 'Ability_Poisons', None, DURATION_3S).items()
      if key != 'visual'},
+    # 94019 (Leeching Venom's heal), 94020 (Envenomed Blades): retired, kept defined, never cast
     heal(94019, 'Leeching Venom', 'Ability_Rogue_DualWeild', 'The burst mends you.'),
     family_mod(94020, 'Envenomed Blades', 'Ability_Poisons', 'Your poisons have a 15% higher chance to apply.',
                DURATION_6S, ROGUE_FAMILY, POISON_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CHANCE_OF_SUCCESS, 15),

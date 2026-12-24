@@ -3991,57 +3991,41 @@ EmberforgeRunesArt = {
                     "**Venom Cloud** then gives the enemies around a dose of your **Deadly " ..
                     "Poison**. Also: **Venom Burst**, **Poison Bomb**, **Lethal Dosage**.",
             asks = {
-                "What adds more Toxin",
-                "What makes the burst stronger",
-                "What the burst gives back",
+                "What the burst does to the pack",
+                "What strikes your target harder",
+                "Where your Toxin comes from",
             },
             abilities = {
-                "Deadly Poison",
-                "Mutilate",
-                "Lethal Dosage",
-                "Seeping",
-                "Nature",
-                "Stronger",
-                "Cloud",
-                "Pandemic",
-                "Pack",
-                "Assassin's Edge",
-                "Energy",
-                "Heal",
                 "Combo",
-                "Poison Bomb",
-                "Poisons",
+                "Energy",
+                "Pack",
+                "Nature",
+                "Cloud",
+                "Assassin's Edge",
+                "Mutilate",
+                "Deadly Poison",
+                "Lethal Dosage",
             },
             texts = {
-                "Each Deadly Poison dose adds 2 Toxin instead of 1.",
-                "Mutilate adds 2 Toxin instead of 1.",
-                "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 30 " ..
-                        "sec instead of 45.",
-                "Your Deadly Poison also adds 1 Toxin each time it deals damage over " ..
-                        "time (every 3 sec).",
+                "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin it " ..
+                        "burst.",
+                "The Toxin Burst gives 6 Energy back for each Toxin instead of 3.",
+                "Envenom bursts the Toxin on the other enemies within 8 yards at 70% " ..
+                        "instead of 35%.",
                 "Each Toxin on an enemy makes your Nature damage to it 1.5% higher (18% " ..
                         "at 12 Toxin).",
-                "The Toxin Burst deals 15% more.",
-                "The Venom Cloud also gives a dose of your Deadly Poison to the enemy " ..
+                "The Venom Cloud also gives 2 doses of your Deadly Poison to the enemy " ..
                         "you used Envenom on.",
-                "After a Toxin Burst, every other enemy within 8 yards gains half of " ..
-                        "the Toxin you burst (rounded down).",
-                "Envenom bursts the Toxin on the other enemies within 8 yards at 25% " ..
-                        "instead of 10%.",
-                "While Assassin's Edge is on you, the Toxin Burst deals 100% more.",
-                "The Toxin Burst gives 5 Energy back for each Toxin instead of 3.",
-                "The Toxin Burst heals you for 10% of the damage it deals.",
-                "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin " ..
-                        "it burst.",
-                "Each Envenom takes 3 sec off Poison Bomb's cooldown and 10 sec off " ..
-                        "Lethal Dosage's.",
-                "After each Envenom, your poisons have a 15% higher chance to apply for " ..
-                        "6 sec.",
+                "While Assassin's Edge is on you, the Toxin Burst deals 125% more.",
+                "Mutilate adds 2 Toxin instead of 1.",
+                "Each Deadly Poison dose adds 2 Toxin instead of 1.",
+                "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 25 sec " ..
+                        "instead of 45.",
             },
             slots = {
-                "Venom",
-                "Burst",
-                "Recovery",
+                "Pack",
+                "Target",
+                "Source",
             },
         },
         [68] = {
