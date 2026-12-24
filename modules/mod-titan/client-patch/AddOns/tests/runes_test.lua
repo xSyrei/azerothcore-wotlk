@@ -252,7 +252,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Searing Blast", "Twin Phoenix", "Long Rise" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
-    [38] = { "Steady Light", "Rising Star", "Final Benediction" },
+    [38] = { "Starburst Farewell", "Rising Star", "Steady Passage" },
     [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
     [30] = { "Swelling Choir", "Unison", "Last Word" },
     [32] = { "Executioner", "Fatal Opening", "Death Follows" },
@@ -267,19 +267,19 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [48] = { "Abyssal Plate", "Hollow Hunger", "Frequent Petition" },
     [23] = { "Ball Lightning", "Static Field", "Storm Lance" },
     [24] = { "Eye of the Storm", "Rumbling Heart", "Resounding Ward" },
-    [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
-    [29] = { "Mercy", "Dawnwave", "Steadfast" },
+    [25] = { "Tidal Shelter", "Deep Current", "Lasting Spring" },
+    [29] = { "Sunburst", "Mercy", "Steadfast" },
     [50] = { "Glacial Edge", "Sharpened Wind", "Shattering Sentence" },
     [51] = { "Steady Hand", "Perfect Shot", "Deadeye" },
-    [52] = { "Echoing Shock", "Reversion", "Crimson Tide" },
-    [53] = { "Deep Roots", "Far Seeking", "Verdant Swiftmend" },
+    [52] = { "Crimson Tide", "Echo Chamber", "Echoing Shock" },
+    [53] = { "Overgrowth", "Deep Roots", "Fourfold Grove" },
     [54] = { "Last Bastion", "Shielded Advance", "Immovable" },
-    [26] = { "Flowing Currents", "Comforting Veil", "Lingering Mist" },
+    [26] = { "Rippling Mist", "Vivacious Flow", "Surging Thread" },
     [60] = { "Many Hands", "Martyr's Resolve", "Heavy Oath" },
     [61] = { "Dry Tinder", "Cataclysm", "Smoldering Ash" },
-    [62] = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
+    [62] = { "Radiant Penance", "Tempered Ward", "Steadfast Vigil" },
     [64] = { "Volatile Souls", "Searing Harvest", "Ripened Souls" },
-    [66] = { "Searing Halo", "Wide Wings", "Blinding Flare" },
+    [66] = { "Wide Wings", "Afterglow", "Ascension" },
     [74] = { "Twin Summons", "Violent Implosion", "Demonic Pact" },
     [75] = { "Zealous Fire", "Wrath of the Light", "Searing Brand" },
     [79] = { "Bountiful Harvest", "Ravenous Reaping", "Gathered Souls" },
@@ -426,7 +426,7 @@ debug.browser.scripts.OnMouseWheel(debug.browser, -100)
 check(browse.offset == 67, "it stops at the end")
 local search = debug.search
 for query, expected in pairs({ ["warlock glaive"] = "21", ["soothing heal"] = "25,26", ["rogue"] = "32,42,92,67,68",
-    ["kill command"] = "33,90", ["prayer of mending"] = "38,52", ["icicle"] = "35" }) do
+    ["kill command"] = "33,90", ["prayer of mending"] = "38", ["icicle"] = "35" }) do
     search.text = query
     search.scripts.OnTextChanged(search)
     check(listed() == expected, "the search finds '" .. query .. "'")

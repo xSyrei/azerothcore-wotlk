@@ -45,6 +45,11 @@ Approximations:
 On Dixecups (1797 Holy spell damage, 1028 attack power: the power is 1797) the echoes are 67% of the Healer's
 (TITAN_SIM_DAWN_PROFILE=dixecups runs it so): best 3388 hps (x1.05 over its 3241 baseline, Mercy /
 Sunburst / Steadfast), worst 1579 (x0.49).
+
+Three choices a slot (2026-12-24), healer only: group healing (Sunburst, Dawnwave, Sacred Ground), the Doctrines
+that set the echo's heal (Mercy, Aegis, Communion) and how it plays (Steadfast, Searing Vow, Passing the Torch).
+Retribution, Sunfire, Dawnfire, Reaffirmation, Shared Pilgrimage and Lasting Dawn are cut. Passing the Torch moves
+the vow every 6 sec to whoever is hurt: each move heals.
 """
 
 import os
@@ -53,10 +58,11 @@ import data as D
 
 RUNE, NAME, ROLE = 29, 'Dawnbound Crusader', 'heal'
 PROFILE = os.environ.get('TITAN_SIM_DAWN_PROFILE', 'healer')
+# Three choices a slot (2026-12-24): 1 group healing, 2 the Doctrines (single target), 3 how the build plays.
 SLOTS = [
-    ['Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'],
-    ['Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'],
-    ['Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow'],
+    ['Sunburst', 'Dawnwave', 'Sacred Ground'],
+    ['Mercy', 'Aegis', 'Communion'],
+    ['Steadfast', 'Searing Vow', 'Passing the Torch'],
 ]
 
 _e = lambda k, v: float(os.environ.get(k, v))
@@ -64,26 +70,20 @@ _e = lambda k, v: float(os.environ.get(k, v))
 DAWN_POWER, DAWN_MARK, DAWN_EVERY = _e('DC_POWER', '1.4'), 10.0, 3.0
 DAWN_STRIKE = _e('DC_STRIKE', '0.15')              # the rework: every echo also strikes the mark for this much
 JUDGMENT_ECHO = os.environ.get('DC_JUDGE', '1') == '1'   # the rework: Judgment sends an echo too
-MERCY_POWER = _e('DC_MERCY', '1.55')
-RETRIBUTION_POWER, RETRIBUTION_HEAL = _e('DC_RETRI', '1.0'), _e('DC_RETRI_HEAL', '1.05')
-COMMUNION_HEAL, COMMUNION_STRIKE = _e('DC_COMM_HEAL', '1.55'), _e('DC_COMM_STRIKE', '1.0')
-COMMUNION_LOW = _e('DC_COMM_LOW', '0.9')
-FLAME_HEAL = _e('DC_FLAME_HEAL', '1.05')
-AEGIS_POWER, AEGIS_WARD = _e('DC_AEGIS', '1.2'), _e('DC_WARD', '0.25')
-SUNFIRE_POWER, SUNFIRE_BURN, SUNFIRE_S = _e('DC_FLAME', '0.8'), _e('DC_FIRE', '0.5'), 6
-DAWNWAVE_SHARE, SUNBURST_SHARE = _e('DC_WAVE', '0.7'), _e('DC_SUN', '0.25')
-SACRED_POWER, SACRED_S = _e('DC_SACRED', '0.1'), 4.0
-DAWN_GRACE_SHARE, PILGRIMAGE_SHARE = 0.4, 0.4
-STEADFAST_SHARE, TORCH_POWER = _e('DC_STEAD', '0.3'), _e('DC_TORCH', '0.3')
-DAWNFIRE_MORE = _e('DC_DAWNFIRE_MORE', '0.5')      # Dawnfire: the strike this much more (on top of it)
-DAWNFIRE_SHARE = _e('DC_DAWNFIRE', '1.0')          # and heals the most injured near the vow for this much of it
+MERCY_POWER = _e('DC_MERCY', '1.45')
+COMMUNION_HEAL, COMMUNION_STRIKE = _e('DC_COMM_HEAL', '1.6'), _e('DC_COMM_STRIKE', '1.0')
+COMMUNION_LOW = _e('DC_COMM_LOW', '1.3')
+AEGIS_POWER, AEGIS_WARD = _e('DC_AEGIS', '1.25'), _e('DC_WARD', '0.3')
+DAWNWAVE_SHARE, SUNBURST_SHARE = _e('DC_WAVE', '0.7'), _e('DC_SUN', '0.2')
+SACRED_POWER, SACRED_S = _e('DC_SACRED', '0.2'), 4.0
+STEADFAST_SHARE, TORCH_POWER = _e('DC_STEAD', '0.25'), _e('DC_TORCH', '0.4')
 TORCH_EVERY = 6.0                                  # Passing the Torch: Dawn Vow's cooldown, off the global cooldown
 DAWNWAVE_TARGETS, SUNBURST_TARGETS = 1000, 2
-AFTERIMAGE_S, LASTING_S, LASTING_MOST_S, DAWN_CHARGE_S, SEARING_EVERY = 6.0, 2.0, 6.0, 6.0, 6.0
+AFTERIMAGE_S, SEARING_EVERY = 6.0, 6.0
 
 ALLIES, TANK = 5, 0
 NEAR_VOW, DAWNWAVE_PATH = 3, 2
-BEACON_OTHERS, PILGRIM_EVERY, ES_EVERY, RENEW_EVERY = 0.6, 10.0, 3.0, 5.0
+BEACON_OTHERS, ES_EVERY, RENEW_EVERY = 0.6, 3.0, 5.0
 
 HOLY_SHOCK, HOLY_SHOCK_HEAL = D.rank_at(20473), D.rank_at(25914)
 HOLY_LIGHT, CHAIN_HEAL, EARTH_SHIELD, RENEW = D.rank_at(635), D.rank_at(1064), D.rank_at(974), D.rank_at(139)
@@ -104,13 +104,13 @@ def direct(sim, spell_id):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[s][picks[s]] for s in range(len(SLOTS))} if rune else set()
+    pick = (lambda slot, name: name in chosen)      # by name: an option's slot moved with the layout
     # DawnPower (runes.cpp:4552): Holy spell damage power or half the attack power, the higher.
     power = max(sim.p.spell_power, sim.p.attack_power / 2.0)
     st = sim.state
-    st.update(vowed=False, mark_until=-1.0, echo_at=-99.0, communion_strike=False, afterimage=-1.0, grace=-1.0,
-              pilgrim=False, sacred_gen=0, es_charges=0, renew_turn=0, mark_more=0.0, searing_at=-99.0,
-              sun_gen=0)
+    st.update(vowed=False, mark_until=-1.0, echo_at=-99.0, communion_strike=False, afterimage=-1.0,
+              sacred_gen=0, es_charges=0, renew_turn=0, searing_at=-99.0)
     strike_targets = sim.target.count
 
     def heal_beaconed(source, amount):
@@ -136,51 +136,29 @@ def simulate(sim, picks):
         the most injured near the vow, the strike on the mark within 20 yards of the vow)."""
         p = power * scale
         heal_part, strike_part = DAWN_POWER, DAWN_STRIKE
-        if pick(0, 'Mercy'):
+        if pick(1, 'Mercy'):
             heal_part = MERCY_POWER
-        elif pick(0, 'Retribution'):
-            heal_part, strike_part = RETRIBUTION_HEAL, RETRIBUTION_POWER
-        elif pick(0, 'Communion'):
+        elif pick(1, 'Communion'):
             striking = st['communion_strike']
             st['communion_strike'] = not striking
             heal_part, strike_part = (COMMUNION_LOW, COMMUNION_STRIKE) if striking else (COMMUNION_HEAL, DAWN_STRIKE)
-        elif pick(0, 'Aegis'):
+        elif pick(1, 'Aegis'):
             heal_part = AEGIS_POWER
             sim.shield('Radiant Ward', p * AEGIS_WARD, rune=True)
-        elif pick(0, 'Sunfire'):
-            heal_part, strike_part = FLAME_HEAL, SUNFIRE_POWER
         amount = p * heal_part
         heal = True
         size = NEAR_VOW
         count, share = 1, 1.0
-        if pick(1, 'Dawnwave'):
+        if pick(0, 'Dawnwave'):
             count, share = DAWNWAVE_PATH, DAWNWAVE_SHARE
             size = count                                    # the path's units are the targets now
         touch(amount * share, True, count)
         if sim.t < st['mark_until']:
             strike = p * strike_part
-            n = min(DAWNWAVE_TARGETS, strike_targets) if pick(1, 'Dawnwave') else 1
+            n = min(DAWNWAVE_TARGETS, strike_targets) if pick(0, 'Dawnwave') else 1
             for _ in range(n):
                 sim.hit('Dawn Echo (strike)', strike * (DAWNWAVE_SHARE if n > 1 else 1.0), 'holy', 'spell',
                         targets=1, rune=True)
-            if pick(0, 'Sunfire'):                          # the mark burns, renewed by each strike
-                st['sun_gen'] += 1
-                gen, tick = st['sun_gen'], power * SUNFIRE_BURN / SUNFIRE_S
-                for i in range(1, SUNFIRE_S + 1):
-                    sim.at(float(i), lambda s, g=gen: g == st['sun_gen'] and s.hit(
-                        'Sunfire', tick, 'fire', 'dot', targets=1, rune=True))
-            if pick(2, 'Lasting Dawn'):
-                more_s = min(LASTING_S, LASTING_MOST_S - st['mark_more'])
-                if more_s > 0:
-                    st['mark_more'] += more_s
-                    st['mark_until'] += more_s
-            if pick(1, 'Dawnfire'):
-                # the rework's Dawnfire: the strike deals DAWNFIRE_MORE more and heals for what it dealt
-                dealt = 0.0
-                for _ in range(n):
-                    dealt += sim.hit('Dawnfire', strike * (DAWNWAVE_SHARE if n > 1 else 1.0) * DAWNFIRE_MORE, 'holy',
-                                     'spell', targets=1, rune=True)
-                touch(dealt * DAWNFIRE_SHARE / 3.0, True)        # its heal: what it dealt (rune power x3 on it)
         nxt = count
 
         def more(part):
@@ -192,16 +170,10 @@ def simulate(sim, picks):
                 else:
                     sim.hit('Dawn Echo', amount * part, 'holy', 'spell', targets=1, rune=True)
 
-        if pick(1, 'Sunburst'):
+        if pick(0, 'Sunburst'):
             for _ in range(SUNBURST_TARGETS):
                 more(SUNBURST_SHARE)
-        if heal and st['grace'] > 0 and sim.t < st['grace']:
-            st['grace'] = -1.0
-            more(DAWN_GRACE_SHARE)
-        if st['pilgrim']:
-            st['pilgrim'] = False
-            more(PILGRIMAGE_SHARE)
-        if pick(1, 'Sacred Ground'):
+        if pick(0, 'Sacred Ground'):
             lay_sacred()
         if scale >= 1.0 and sim.t < st['afterimage']:
             st['afterimage'] = -1.0
@@ -230,13 +202,10 @@ def simulate(sim, picks):
         if searing:
             st['searing_at'] = sim.t
         st['mark_until'] = sim.t + DAWN_MARK
-        st['mark_more'] = 0.0
         if rune and JUDGMENT_ECHO:
             send_echo(searing)
 
     def vow(sim):
-        if st['vowed'] and pick(1, 'Reaffirmation'):       # sworn again on the vowed tank
-            st['grace'] = sim.t + DAWN_CHARGE_S
         st['vowed'] = True
         if pick(2, 'Passing the Torch'):
             sim.heal('Dawn Echo (Passing the Torch)', power * TORCH_POWER, rune=True, modifiers=False)
@@ -264,19 +233,13 @@ def simulate(sim, picks):
         for n in range(CHAIN_TARGETS):
             sim.heal('Chain Heal', primary * CHAIN_JUMP ** n)
 
-    def pilgrimage(sim):
-        st['pilgrim'] = True
-
     sim.every(ES_EVERY, es_tick)
-    if pick(2, 'Shared Pilgrimage'):
-        sim.every(PILGRIM_EVERY, pilgrimage)
 
     def rotation(sim):
         if not rune and not st['vowed']:
             st['vowed'] = True
             return lambda: sim.use('Beacon of Light', None)
-        if rune and (not st['vowed'] or ((pick(2, 'Passing the Torch') or pick(1, 'Reaffirmation'))
-                                         and sim.ready('Dawn Vow'))):
+        if rune and (not st['vowed'] or (pick(2, 'Passing the Torch') and sim.ready('Dawn Vow'))):
             vow(sim)                                        # off the global cooldown (90891: no GCD)
             sim.counts['Dawn Vow'] += 1
             sim.start_cooldown('Dawn Vow', TORCH_EVERY)

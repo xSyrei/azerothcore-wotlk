@@ -7,7 +7,11 @@ TIDE_MOST of spell power. As it fades or is planted again (or Totemic Recall tak
 Tide among the 6 most injured allies near it, the most injured healed most (shares n:n-1:...:1). The shares are the
 code's: rune power triples the surge (the card's numbers are three times these, as the Wellspring's). The healer's
 cut (rune_power.cpp HEALER_HEALING_POWER, the profile's healing_done here) applies to the surge (TT_SURGE_CUT=0: not,
-as the Wellspring's model leaves its release).
+as the Wellspring's model leaves its release). Three choices a slot (2026-12-24): group healing (Living Tide: the
+stream stores 400%; Rooted Spring: 25 sec; Breaking Wave: half the surge's overhealing as a shield), single target
+(Lingering Swell: 15% again; Wave Anchor: 540%; Swift Tide: a crit five times) and how it plays (Spring Tide, Tidal
+Recall: a recalled surge takes 5 sec off the cooldown, Deep Well). Overflow, Cresting Surge, Undertow, Wandering
+Spring, Cleansing Spring and Spring of Plenty are cut.
 
 The Hero heals a 5-ally group (0 the tank; 1-3 the others; 4 the Hero): Earth Shield kept on the tank, Riptide on
 cooldown on the tank, the Tidewell (without the rune: Healing Stream Totem, kept up) when ready, then Chain Heal and
@@ -15,21 +19,20 @@ Healing Wave in turn (TT_FILLER=chain: Chain Heal alone). Without the rune the s
 standing the whole fight.
 
 Approximations:
-- Allies near the totem: NEAR of the heals land within 30 yards of it (Wandering Spring: all, the totem following
-  the Hero). Wave Anchor: Healing Wave's own heals always count as near and store WAVE_ANCHOR_SHARE (the anchored
-  ally's other heals are not followed).
-- Overhealing (stored like any heal; Overflow at 50%; Breaking Wave's shield) is the effective view's: what a heal
+- Allies near the totem: NEAR of the heals land within 30 yards of it. Wave Anchor: Healing Wave's own heals always
+  count as near and store WAVE_ANCHOR_SHARE (the anchored ally's other heals are not followed).
+- Overhealing (stored like any heal; Breaking Wave's shield) is the effective view's: what a heal
   landed beyond its ally's missing health (engine.py's deficits; raw runs keep them too).
 - Earthliving: a fifth of the direct heals leave its heal over time (4 ticks, 3 sec apart) on their ally, rune or not.
-- Nature's Swiftness: every 2 min an instant Healing Wave. Swift Tide: a Healing Wave's crit stores three times as
+- Nature's Swiftness: every 2 min an instant Healing Wave. Swift Tide: a Healing Wave's crit stores five times as
   much, taken at its average (the profile's spell crit). Spring Tide: the totem's last 5 sec store twice as much.
 - Living Tide: the stream's own heals (every 2 sec on each ally) store LIVING_SHARE.
-- Lingering Swell: the 2 most injured the surge heals: 40% of their share again over 6 sec (6 ticks).
-- Tidal Recall: Totemic Recall (a global cooldown) 12 sec into each Tidewell: the surge 20% more and 10 sec off the
-  cooldown, so the next is planted at once.
-- Cresting Surge reaches nobody more in a 5-ally group (6 already reach them all); Cleansing Spring, Spring of Plenty
-  and the surge's mana (from a Tide at least 75% full) are mana and dispels (not scored).
-- Undertow's damage is scored as damage (a healer's score ignores it).
+- Lingering Swell: the 2 most injured the surge heals: 15% of their share again over 6 sec (6 ticks).
+- Tidal Recall: Totemic Recall (a global cooldown) 12 sec into each Tidewell: 5 sec off the cooldown, so the next is
+  planted 3 sec later.
+- The surge's mana (from a Tide at least 75% full) is not scored.
+- Effective healing: the group is mostly full when the surge lands, so a bigger Tide (Spring Tide, Deep Well) scores
+  little there; when it lands (Tidal Recall) scores most. Raw healing reads the other way.
 """
 
 import os
@@ -37,10 +40,11 @@ import os
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 87, 'Rising Tide', 'heal', 'healer'
+# Three choices a slot (2026-12-24): 1 group healing, 2 single-target healing, 3 how the build plays.
 SLOTS = [
-    ['Deep Well', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'],
-    ['Cresting Surge', 'Breaking Wave', 'Undertow', 'Lingering Swell', 'Tidal Recall'],
-    ['Rooted Spring', 'Wandering Spring', 'Spring Tide', 'Cleansing Spring', 'Spring of Plenty'],
+    ['Living Tide', 'Rooted Spring', 'Breaking Wave'],
+    ['Lingering Swell', 'Wave Anchor', 'Swift Tide'],
+    ['Spring Tide', 'Tidal Recall', 'Deep Well'],
 ]
 _e = lambda k, v: float(os.environ.get(k, v))
 
@@ -51,14 +55,16 @@ _e = lambda k, v: float(os.environ.get(k, v))
 SCALE = _e('TT_SCALE', '1.0')                 # every share at once (the tuning)
 TIDE_SHARE = 0.5 * SCALE                        # of every heal near the totem
 WAVE_SHARE = 1.0 * SCALE                        # Healing Wave's
-WAVE_ANCHOR_SHARE = 1.5 * SCALE
+WAVE_ANCHOR_SHARE = _e('TT_WA', '1.8') * SCALE
 TIDE_MOST = _e('TT_MOST', '12.0')              # of spell power
-DEEP_WELL_MOST = TIDE_MOST * 1.5
-OVERFLOW_SHARE, SWIFT_MORE, LIVING_SHARE, SPRING_TIDE_MORE, SPRING_TIDE_S = 1.0 * SCALE, 3.0, 1.0 * SCALE, 2.0, 5.0
-SWELL_SHARE, SWELL_TICKS, SWELL_ALLIES = 0.4, 6, 2
-UNDERTOW_SHARE, RECALL_MORE, RECALL_CUT = 0.3, 1.2, 10.0
-TIDEWELL_S, ROOTED_S, TIDEWELL_CD = 15.0, 20.0, 20.0
-SURGE_ALLIES, CRESTING_ALLIES = 6, 8
+DEEP_WELL_MOST = TIDE_MOST * _e('TT_DW', '1.5')
+SWIFT_MORE, SPRING_TIDE_MORE, SPRING_TIDE_S = _e('TT_SW', '5.0'), _e('TT_ST', '2.0'), _e('TT_STS', '5.0')
+LIVING_SHARE = _e('TT_LIV', '4.0') / 3.0 * SCALE   # the card's 400% (Healing Wave's 300% is WAVE_SHARE 1.0)
+SWELL_SHARE, SWELL_TICKS, SWELL_ALLIES = _e('TT_SWELL', '0.15'), 6, 2
+RECALL_MORE, RECALL_CUT = _e('TT_REC', '1.0'), _e('TT_CUT', '5.0')
+TIDEWELL_S, ROOTED_S, TIDEWELL_CD = 15.0, _e('TT_ROOT', '25.0'), 20.0
+SURGE_ALLIES = 6
+BREAKING_SHARE = _e('TT_BW', '0.5')            # Breaking Wave: this much of the surge's overhealing as a shield
 SURGE_CUT = os.environ.get('TT_SURGE_CUT', '1') == '1'
 
 ALLIES, TANK = 5, 0
@@ -89,12 +95,13 @@ def direct(sim, spell_id):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[s][picks[s]] for s in range(len(SLOTS))} if rune else set()
+    pick = (lambda slot, name: name in chosen)      # by name: an option's slot moved with the layout
     power = sim.p.healing_power          # WellPower: SpellBaseHealingBonusDone
     st = sim.state
-    most = power * (DEEP_WELL_MOST if pick(0, 'Deep Well') else TIDE_MOST)
-    lasts = ROOTED_S if pick(2, 'Rooted Spring') else TIDEWELL_S
-    near = 1.0 if pick(2, 'Wandering Spring') else NEAR
+    most = power * (DEEP_WELL_MOST if pick(2, 'Deep Well') else TIDE_MOST)
+    lasts = ROOTED_S if pick(0, 'Rooted Spring') else TIDEWELL_S
+    near = NEAR
     st.update(tide=0.0, totem_until=-1.0, totem_gen=0, es_charges=0, filler=0, hst_on=not rune)
 
     def standing():
@@ -110,11 +117,10 @@ def simulate(sim, picks):
         return got
 
     def fill(got, over, share, always=False):
-        """TideFill: share of the heal near the totem (overhealing too; Overflow at 50% at least)."""
+        """TideFill: share of the heal near the totem (overhealing too)."""
         if not rune or not standing() or got <= 0:
             return
-        over_share = max(share, OVERFLOW_SHARE) if pick(0, 'Overflow') else share
-        more = (got - over) * share + over * over_share
+        more = got * share
         if pick(2, 'Spring Tide') and st['totem_until'] - sim.t <= SPRING_TIDE_S + 1e-9:
             more *= SPRING_TIDE_MORE
         st['tide'] = min(most, st['tide'] + more * (1.0 if always else near))
@@ -132,34 +138,28 @@ def simulate(sim, picks):
         tide, st['tide'] = st['tide'], 0.0
         st['totem_until'] = -1.0
         st['totem_gen'] += 1
-        if recalled and pick(1, 'Tidal Recall'):
+        if recalled and pick(2, 'Tidal Recall'):
             tide *= RECALL_MORE
             sim.reduce_cooldown('Tidewell Totem', RECALL_CUT)
         if tide <= 0:
             return
         sim._bleed()
         order = sorted(range(ALLIES), key=lambda a: -sim.deficit[a])
-        order = order[:CRESTING_ALLIES if pick(1, 'Cresting Surge') else SURGE_ALLIES]
+        order = order[:SURGE_ALLIES]
         n = len(order)
         weights = n * (n + 1) / 2.0
-        landed_all = 0.0
         for i, ally in enumerate(order):
             give = tide * (n - i) / weights                # rune power triples it
             before = sim.effective['Tidal Surge']
             got = sim.heal('Tidal Surge', give, rune=True, modifiers=SURGE_CUT, can_crit=False, ally=ally)
-            landed_all += got
             over = max(0.0, got - (sim.effective['Tidal Surge'] - before))
-            if pick(1, 'Breaking Wave') and over > 0:
-                sim.shield('Breaking Wave', over / 3.0, rune=True)     # the overhealing as it landed
+            if pick(0, 'Breaking Wave') and over > 0:
+                sim.shield('Breaking Wave', over * BREAKING_SHARE / 3.0, rune=True)    # the overhealing as it landed
             if pick(1, 'Lingering Swell') and i < SWELL_ALLIES:
                 tick = give * SWELL_SHARE / SWELL_TICKS
                 for k in range(1, SWELL_TICKS + 1):
                     sim.at(float(k), lambda s, a=ally, t=tick: s.heal('Lingering Swell', t, rune=True,
                                                                       modifiers=False, can_crit=False, ally=a))
-        if pick(1, 'Undertow'):
-            count = sim.target.count                       # split among the enemies near the totem
-            sim.hit('Undertow', landed_all * UNDERTOW_SHARE / 2.0 / count, school='nature', targets=count,
-                    rune=True, can_crit=False, landed=1.0)
 
     def plant(sim):
         if standing():
@@ -168,7 +168,7 @@ def simulate(sim, picks):
         st['totem_gen'] += 1
         gen = st['totem_gen']
         sim.at(lasts, lambda s: gen == st['totem_gen'] and surge())
-        if pick(1, 'Tidal Recall'):
+        if pick(2, 'Tidal Recall'):
             sim.at(RECALL_AT, lambda s: gen == st['totem_gen'] and recall(s))
 
     def recall(sim):
@@ -215,9 +215,9 @@ def simulate(sim, picks):
             landed_heal('Chain Heal', primary * CHAIN_JUMP ** n, store=TIDE_SHARE)
 
     def healing_wave(sim):
-        anchor = pick(0, 'Wave Anchor')
+        anchor = pick(1, 'Wave Anchor')
         share = WAVE_ANCHOR_SHARE if anchor else WAVE_SHARE
-        if pick(0, 'Swift Tide'):                       # a crit stores three times as much (its average)
+        if pick(1, 'Swift Tide'):                       # a crit stores five times as much (its average)
             share *= 1.0 + sim.p.spell_crit * (SWIFT_MORE - 1.0)
         sim._bleed()
         ally = max(range(ALLIES), key=lambda a: sim.deficit[a])

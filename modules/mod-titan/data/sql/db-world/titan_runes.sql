@@ -871,27 +871,19 @@ DELETE FROM `spell_bonus_data` WHERE `entry` = 95462;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (95462, 0, 0, 0, 0, 'Stormbound Conduit - Aftershock tick');
 
--- Scarlet Benediction's redesign: Verdant Embrace, Reversion, Dream Breath and Spiritbloom (the abilities it teaches in
--- Binding Heal's or Divine Favor's, Renew's, Prayer of Healing's and Greater Heal's or Holy Light's places) and
--- Reversion's heal over time (its second tick below half health). Holy Light, Flash of Light and Prayer of Mending's
--- landing answer the rune too, as does Spiritbloom's heal (as Greater Heal or Holy Light: runes.cpp CountHitAs).
+-- Scarlet Benediction: Holy Light, Flash of Light and Prayer of Mending's landing answer the rune. The abilities it
+-- once taught (Verdant Embrace, Reversion, Dream Breath, Spiritbloom) are retired, their scripts with them (the three
+-- choices, 2026-12-24): their bindings and Spiritbloom's heals' (93397, 93422) are cleared.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_scarlet_ability',
     'spell_titan_rune_reversion_hot');
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (-635, -19750, 41635, 48110, 48111, 93397, 93422)
     AND `ScriptName` = 'spell_titan_rune_extended_hit';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(93389, 'spell_titan_rune_scarlet_ability'),
-(93391, 'spell_titan_rune_scarlet_ability'),
-(93393, 'spell_titan_rune_scarlet_ability'),
-(93396, 'spell_titan_rune_scarlet_ability'),
-(93392, 'spell_titan_rune_reversion_hot'),
 (-635, 'spell_titan_rune_extended_hit'),
 (-19750, 'spell_titan_rune_extended_hit'),
 (41635, 'spell_titan_rune_extended_hit'),
 (48110, 'spell_titan_rune_extended_hit'),
-(48111, 'spell_titan_rune_extended_hit'),
-(93397, 'spell_titan_rune_extended_hit'),
-(93422, 'spell_titan_rune_extended_hit');
+(48111, 'spell_titan_rune_extended_hit');
 
 -- The Sanctified Paragon's rework: Crusader Strike on an enemy in the aura doubles the aura's next tick on it.
 DELETE FROM `spell_script_names` WHERE `spell_id` = 35395 AND `ScriptName` = 'spell_titan_rune_extended_hit';

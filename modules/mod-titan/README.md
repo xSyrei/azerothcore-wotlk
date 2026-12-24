@@ -753,20 +753,27 @@ utility or a tradeoff) take one pick each, from three.
   of spell power; out of combat it runs dry). Chain Heal on the bearer heals them 20% more and releases it to the most
   injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3 (none: the bearer); the
   rest stays. Chain Heal keeps the bearer's Riptide (the core's would consume it); the mark's stacks show how full the
-  Wellspring is, in percent (`ShowWell`); a Riptide makes the next release within 8 sec 20% stronger. Its
-  options in `WellFill`, `ReleaseWell`, `WellHeal`, `WellTouch`, `WellTick`, all on its own Riptide, Chain Heal and
-  release: Bursting Spring (Riptide on a bearer over half full heals the most injured ally near them, 93193, once
-  every 8 sec), Undying Tide (Riptide's ticks fill it three times as much), Brimming Current (a release from 75% full
-  heals one more ally for 25%), Ebb and Flow (a release leaving it below 10% makes the next Chain Heal 50% faster,
-  93194), Spillway Shield (a release's overhealing shields for 40%, 93195). Earth Shield is no longer part of it.
+  Wellspring is, in percent (`ShowWell`); a Riptide makes the next release within 8 sec 20% stronger. Three choices
+  a slot (2026-12-24; options in `WellFill`, `ReleaseWell`, `WellHeal`, Chain Heal's script): group healing, Tidal
+  Shelter (25% of each release heal as a 4 sec shield), Renewing Current (25% again over 4 sec), Brimming Current (a
+  release from 75% full heals one more ally for 30%); single target, Deep Current (40% more below half health, else
+  10%), Concentrated Current (the first ally 50% more), Still Waters (Chain Heal on the bearer 100% more instead of
+  20%); how it plays, Lasting Spring (it holds 30% more), Ebb and Flow (a release that empties it heals 15% more and
+  the next Chain Heal is 50% faster, 93194), Overflow (70% of what does not fit heals the most injured other ally).
+  Flowing Waters, Widening Waters, Bursting Spring, Undying Tide, Split Tributary, Long Reach and Spillway Shield are
+  retired (93191-93193, 93195 with them). Earth Shield is no longer part of it.
 - **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist; reworked). Every heal of the Hero's on their
   Soothing Mist target while they channel it (its ticks, Vivify and Enveloping Mist woven into it, anything) spills
   over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from
   titan_runes_unit's heal hook; `MistHeal` its follow-ups), 15% more on an ally with the Hero's Enveloping Mist (once
-  Renew). No other class's heal is woven in any more: Clinging Mist (2 sec onto that Enveloping Mist, 6 at most),
-  Rippling Mist (every fifth Mist also heals one near it, 93140), Surging Thread (a Vivify doubles its Mist, once
-  every 6 sec), Deepening Channel (every fourth second on the same ally doubles its Mist), Enveloped Breath (60% more
-  on an Enveloping Mist instead of 15%); Lingering Mist is 93143.
+  Renew). No other class's heal is woven in any more. Three choices a slot (2026-12-24): group healing, Rippling Mist
+  (every fifth Mist also heals one near it for 125%, 93140), Drifting Mist (2 allies, 60% each), Jade Shelter (25% of
+  every Mist as a shield, 90814); single target, Vivacious Flow (a woven Vivify 15% more), Peaceful Focus (Soothing
+  Mist 75% more on an Enveloping Mist), Earthen Cocoon (a Mist below half health shields for 80%, 93142); how it
+  plays, Surging Thread (a woven Vivify's Mist 50% more, once every 8 sec), Deepening Channel (every third second on
+  the same ally doubles its Mist), Rolling Mist (a quick switch leaves 8 sec of ticks on the last ally, 90813, once
+  every 8 sec). Flowing Currents, Gathering Mists, Clinging Mist, Comforting Veil, Lingering Mist and Enveloped Breath
+  are retired (90812 and 93143 with them).
 - **The caster's opener** (`OpenerTick`, `TakeOpener`; `State::Primed`, one `OpenerFlag` bit a rune). After 3 sec out
   of combat and alive, every opener is readied; one not spent in the first 15 sec of combat is lost. Each is spent by
   its rune's first trigger in the pull: Penitent Flame, Holy Fire lights at full Fervor and absolves at once (the
@@ -789,14 +796,15 @@ utility or a tradeoff) take one pick each, from three.
   swing to each enemy in it (up to 6), the first 25% more, 0.6 sec later. Executioner's Cut, Whirling Steel, Raking
   Passage; Overpowering Echo, Bloodletting (30% of the hit a second for 4 sec, a bleed: no armor), Aftershock;
   Relentless, Battlefield Claim, Second Wind (1% health per enemy hit, 90865).
-- **The Rune of the Dawnbound Crusader** (rune 29; Healer or Melee DPS; reworked). Dawn Vow (90891) in Beacon of
-  Light's place; Judgment, Crusader Strike or Holy Shock marks its enemy (93290) and sends a **Dawn Echo** (3 sec
-  apart; Holy Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power)
-  and strikes the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`); Dawnfire (93292) took Frostfire
-  Dawn's place. Its options use only its own vow, echo and mark: Aegis (each echo shields the vowed ally too, a
-  smaller heal), Sunfire (strike 80%, heal 315%, and a Fire burn of 50% over 6 sec, 96004), Reaffirmation (Dawn Vow
-  again on the vowed ally: the next echo heals one more), Lasting Dawn (an echo's strike adds 2 sec to the mark),
-  Searing Vow (the first trigger on an unmarked enemy echoes past the 3 sec limit, once every 6 sec).
+- **The Rune of the Dawnbound Crusader** (rune 29; Healer; reworked). Dawn Vow (90891) in Beacon of Light's place;
+  Judgment, Crusader Strike or Holy Shock marks its enemy (93290) and sends a **Dawn Echo** (3 sec apart; Holy
+  Shock's heal echoes too). Every echo heals the most injured ally near the vow (90894: 140% of power) and strikes
+  the mark (90895: 15%), the Doctrine changing the mix (`DawnEcho`). Three choices a slot (2026-12-24), healer only:
+  group healing, Sunburst (2 more allies, 20% each), Dawnwave, Sacred Ground (20% a second); the Doctrines, Mercy
+  (heal 145%), Aegis (heal 125% and a shield of 30% on the vow), Communion (by turns 160% with the 15% strike, then
+  130% with a 100% strike: the damage it keeps); how it plays, Steadfast (25%), Searing Vow (the first trigger on an
+  unmarked enemy echoes past the 3 sec limit, once every 6 sec), Passing the Torch (a moved vow healed for 40%).
+  Retribution, Sunfire (96004), Dawnfire (93292), Reaffirmation, Shared Pilgrimage and Lasting Dawn are retired.
 - **The Rune of the Hollow Congregation** (rune 30; Ranged DPS; Mind Flay, Mind Blast, Shadow Word: Death; v2 "The
   Congregation Grows", 2026-12-13). Mind Flay raises a **Hollow Acolyte** (creature 910122, `RaiseAcolyte`) for 20 sec,
   6 at most: it follows the Hero and casts Hollow Bolt (90923) at their target every 1.5 sec in combat, 8% of Shadow
@@ -938,13 +946,13 @@ utility or a tradeoff) take one pick each, from three.
       94770, 150%) and stretches those mists 4 sec (up to twice their length). A kick spending a full 4 Teachings
       makes its gusts 30% stronger (Thunder Focus Tea and its 94774 no longer count; Chi-Ji is out), a gust renews a
       Renewing Mist with 3 sec or less left, and Spinning Crane Kick is a Crane Spin (96001: 40% to each injured ally
-      within 8 yards; a spin hitting 3 enemies gives a Teaching). Options (markers 94751-94765): Diligent Student
-      (Tiger Palm gives 2, 6 at most), Palm of the Crane (94771), Patient Lessons (every third Tiger Palm on one enemy
-      1 more), Sharp Lesson (a crit 1 more and the next gust 20%), Quickened Lesson (Rising Sun Kick gives 2; its old
-      instant-Vivify buff 94773 is retired); Twin Gusts, Sheltering Gust (94772), Renewing Gust, Risen Gust (40% on an
-      ally Rising Mist healed), Crane Wings; Deep Rising, Mist Burst, Rising Echo (40% again over 6 sec, 96002),
-      Cocooning Rise (below 35% a shield of the heal, 96003), Turning Wheel (an extra kick 1 sec off Rising Sun
-      Kick).
+      within 8 yards; a spin hitting 3 enemies gives a Teaching). Options (markers 94751-94765), three a slot
+      (2026-12-24): group healing, Twin Gusts (35%), Rising Echo (60% again over 6 sec, 96002), Mist Burst (12% an
+      ally, 60% at most); single target, Risen Gust (40% on an ally Rising Mist healed), Cocooning Rise (below 35% a
+      shield of 60% of the heal, 15 sec apart, 96003), Crane Wings (45%); how it plays, Diligent Student (every other
+      Tiger Palm gives 2, 6 at most), Quickened Lesson (Rising Sun Kick gives 1; its old instant-Vivify buff 94773 is
+      retired), Turning Wheel (an extra kick 3 sec off Rising Sun Kick). Palm of the Crane (94771), Patient Lessons,
+      Sharp Lesson, Sheltering Gust (94772), Renewing Gust and Deep Rising are retired.
     - **Rising Tide** (87; Healer; Healing Stream Totem and Healing Wave; `rising_tide.py`): Healing Stream Totem
       becomes the Tidewell Totem (94806, a plain summon 913870 wearing the Hero's Healing Stream Totem rank, 15
       sec, 20 sec cooldown; on the totem bar in Healing Stream's place, `totem_bar.cpp`). While it stands, heals
@@ -954,11 +962,13 @@ utility or a tradeoff) take one pick each, from three.
       replanted or recalled (Totemic Recall, full strength) the Tidal Surge (94808, ring 94809) splits the Tide
       among the 6 most injured allies within 30 yards, the lowest getting most; one from a Tide 75% full or more
       also gives each ally it heals 2% of their mana. The core's multi-cast Calls skip a concealed base totem
-      (`SpellEffects.cpp`). Options (94791-94805): Deep Well, Overflow, Wave Anchor (a Healing Wave target counts as
-      near the totem for 10 sec, its waves 450%), Swift Tide (a Healing Wave crit stores three times), Living Tide
-      (the totem's own heals store 300%); Cresting Surge, Breaking Wave (94811), Undertow (94812), Lingering Swell
-      (the 2 most injured healed 40% again over 6 sec, 96000), Tidal Recall; Rooted Spring, Wandering Spring, Spring
-      Tide (its last 5 sec store double), Cleansing Spring, Spring of Plenty (94814).
+      (`SpellEffects.cpp`). Options (94791-94805), three a slot (2026-12-24): group healing, Living Tide (the
+      totem's own heals store 400%), Rooted Spring (25 sec), Breaking Wave (half the surge's overhealing a shield,
+      94811); single target, Lingering Swell (the 2 most injured healed 15% again over 6 sec, 96000), Wave Anchor (a
+      Healing Wave target counts as near the totem for 10 sec, its waves 540%), Swift Tide (a Healing Wave crit
+      stores five times); how it plays, Spring Tide (its last 5 sec store double), Tidal Recall (a recalled surge 5
+      sec off the cooldown), Deep Well (5400%). Overflow, Cresting Surge, Undertow (94812), Wandering Spring,
+      Cleansing Spring and Spring of Plenty (94814) are retired.
     - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
       Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
       sec, 2% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
@@ -1080,11 +1090,14 @@ utility or a tradeoff) take one pick each, from three.
     Prayer of Mending places the Guiding Star (91281) instead of its prayer: a pulse every 2 sec (45% of a Prayer of
     Mending), 10% more a pulse on the same bearer up to 30% (kept by a new star on them: `GrownPulse`,
     `StarPulseNow`); only Greater Heal on another ally moves it (0.5 sec on the way, at most once every 3 sec,
-    shielding the new bearer: Guiding Ward 91711), and Greater Heal on the bearer heals 15% more. Its options use only
-    the star and Greater Heal: Desperate Light (40% more below 35%), Lingering Light (each pulse a glow of 20% over 4
-    sec, 91710), Trail of Light (a move heals 3 near the old bearer), Steady Passage (a move keeps the growth),
-    Starburst Farewell (the star's end heals all near the bearer), Greater Farewell (the end: 1.5 pulses and the next
-    Greater Heal instant and 30% more, 96104).
+    shielding the new bearer: Guiding Ward 91711), and Greater Heal on the bearer heals 15% more. Three choices a
+    slot (2026-12-24): group healing, Starburst Farewell (the star's end: 60% of the grown pulse on the bearer and all
+    injured near them), Shared Light (55%), Seeking Light (every other pulse 120% to the lowest near the bearer);
+    single target, Rising Star (growth up to 90%), Sheltering Light (35%), Steady Light (25%); how it plays, Steady
+    Passage (a move keeps the growth), Trail of Light (a move heals 3 near the old bearer for 35%), Quickened Light
+    (Greater Heal on the bearer 40% more and a pulse at once, every 4 sec). Desperate Light, Lingering Light (91710),
+    Final Benediction, Afterglow (91287), Parting Grace (91288-91289) and Greater Farewell (96104) are retired. Its
+    sim moves the star now: Greater Heal on the most injured other ally 6 sec after the star came.
   - **Elune's Guardian** (39; Ranged; Starfire): a Starfire hit calls a lunar owl (91301, 3 waiting at most) that
     dives 1 sec later for 30% of its damage (91302; Lunar Wound 91303). Starfire on its Moonlit Prey calls the owl
     back (Wrath, Moonfire and Hunter's Mark no longer play a part).
@@ -1262,13 +1275,21 @@ utility or a tradeoff) take one pick each, from three.
       Fervor, Storm Verdict and Hammer's Sentence (in place of the seal, Consecration and Avenging Wrath options);
       the Sworn Aegis's Many Hands, Returning Burden, Renewed Aegis, Oathbound (96402), Vow of Shelter and Humbling
       Aegis (93771; 93772 removed); the Ashen Pyre's Fanned Flames and Roaring Pyre (for the Searing Pain and Doom
-      options); the Silver Aegis's Layered, Shared and Passing Ward, Penitent Vigil, Last Vigil, Heart of the Nova and
-      Wide Nova; the Rising Dragon's Dragon's Spirit (96400, its serpent 96401; for the Storm, Earth, and Fire link);
+      options); the Silver Aegis's Passing Ward, Penitent Vigil and Heart of the Nova, in three choices a slot
+      (2026-12-24): group healing, Radiant Penance (35%), Passing Ward (30%), Mending Penance (70%); single target,
+      Tempered Ward (15%), Heart of the Nova (125% a Vigil, its own 800% cap), Hallowed Ward (45%); how it plays,
+      Steadfast Vigil, Swift Penance (8 sec, its bolts' Wards 100%), Penitent Vigil (Layered Ward, Shared Ward, Deep
+      Vigil, Echoing Vigil, Last Vigil and Wide Nova retired); the Rising Dragon's Dragon's Spirit (96400, its
+      serpent 96401; for the Storm, Earth, and Fire link);
       the Soul Reliquary's Death Harvest, Rekindled Souls, Thorned Harvest, Full Reliquary and Soul Shroud (93890; for
       the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain and Deep Flay (for the Vampiric Touch
-      and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering Feathers,
-      Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings, Lingering Flare
-      (96405) and Radiant Cascade, its Radiance now only from its own crits.
+      and Devouring Plague options); the Seraphic Form's Afterglow (96403), Ascending Light (96407-96408), Guardian's
+      Grace (96406), Blessed Echo (96404) and Radiant Cascade, its Radiance now only from its own crits. The Seraphic
+      Form in three choices a slot (2026-12-24): group healing, Wide Wings (every crit, 4 allies, 50%), Radiant
+      Presence, Guardian Flare (25% more); single target, Afterglow (10% over 3 sec, a quarter of a Radiance a
+      critical tick), Guardian's Grace (225%), Blessed Echo (180% again); how it plays, Ascension (60% more crit),
+      Radiant Cascade, Ascending Light (every 7 sec). Searing Halo (its Druid half 93959 taken off), Radiant Surge,
+      Gathering Feathers, Sheltering Wings, Blinding Flare and Lingering Flare (96405) are retired.
     - The Sworn Aegis, three choices a slot since 2026-12-24 (picks cleared by
       `titan_runes_zz_three_choices_tanks.sql`): the pack, Many Hands (0.3%, 1.2% a tick at most), Humbling Aegis (10%,
       14% from a heavy Burden), Returning Burden (4% an enemy, 12% at most); one big enemy, Martyr's Resolve (40%),
@@ -1321,30 +1342,33 @@ utility or a tradeoff) take one pick each, from three.
     _IronReckoning, and large/). Scarlet Benediction's redesign (The Firepit Ignites; the Preservation Evoker's Echo):
     the Echo 93386 (`AddEcho`, `TakeEcho`; the Hero's 4 in their state, oldest first), Benediction 93387
     (`GainBenediction`, `SpendBenediction`) and the Crimson Burst 93388 (`ScarletDirectHeal`, from `ScarletHit` in the
-    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches Reversion
-    93391 and Spiritbloom 93396 with their options (`TeachScarlet`, `spell_titan_rune_scarlet_ability`; Verdant
-    Embrace 93389 and Dream Breath 93393 are taken back since the own-kit rework); Spiritbloom's heal is 93397 (as
-    Greater Heal) or 93422 (as Holy Light), counted as its base (`MendAs`). Temporal Anomaly's bubble is 910157
+    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches nothing
+    since the three choices: `TeachScarlet` takes back Verdant Embrace 93389 and Dream Breath 93393 (the own-kit
+    rework), Reversion 93391 and Spiritbloom 93396 (their scripts and heals, 93392, 93423, 93397, 93422, are
+    retired). Temporal Anomaly's bubble is 910157
     (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and 93421 (one family each, kept in step by `SpendStasis`). Its
     looks are the Evoker's (spells/EVO_*, icons/spells/Ability_Evoker_*), recolored the rune's reds (patch_runes
     `SCARLET_CRIMSON`, `SCARLET_RED`, `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its shares are a third of
     what the game shows (`RUNE_THIRD`: rune healing x3). A direct heal's amount is the one cast (`_castHeal`, taken in
     the extended hit's OnHit): by AfterHit the core keeps only what it healed, nothing on a full ally, which spent no
-    Echo and built no Benediction. Scarlet Bloom is in the Echo slot and Echo Chamber in the Bloom slot, so Scarlet
-    Bloom goes with Reversion (the picks that were either cleared once by `titan_runes_zz_extended_reset9.sql`). Holy
-    Shock on an enemy places an Echo on the most injured ally within 15 yards. Its options play on its own Echo and
-    Benediction: Echoing Shock (Holy Shock on an ally heals 100% more and echoes one near, once every 12 sec; 96301),
-    Shielded Echo (a Power Word: Shield Echo released leaves a 30% absorb, 96302), Renewing Echo (a released Echo renews
-    Renew or Reversion), Vow of the Wounded (90% below 35%), Drifting Petals (the first release drifts to a new ally),
-    Crimson Tide (the Burst reaches 8 and echoes each); Verdant Embrace and Dream Breath are no longer its options. The
+    Echo and built no Benediction. Holy Shock on an enemy places an Echo on the most injured ally within 15 yards.
+    Its options, three a slot (2026-12-24): group healing, Crimson Tide (the Burst reaches 8 and Echoes 2 of them),
+    Crimson Absolution (the Burst 90% more and a cleanse), Temporal Anomaly; single target, Echo Chamber (one Echo
+    stays, once every 6 sec), Vow of the Wounded (175% below 35%), Renewing Echo (a released Echo renews Renew); how it
+    plays, Echoing Shock (Holy Shock on an ally 400% of spell power more and echoes one near, once every 8 sec; 96301),
+    Drifting Petals (the first release drifts on to 2 new allies, once every 7 sec), Stasis. Resonant Echo, Scarlet
+    Bloom, Shielded Echo (96302), Reversion, Lingering Light (93419) and Spiritbloom are retired. The
     Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, half again as much as the
     Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks taken
     in the extended hit's BeforeHit; it no longer seeks the injured: it grows where it is cast); Swiftmend
     sends a stack seeking. Lifebloom no longer plays a part (its bloom script is a
-    leftover the world database still binds). Its options: Tending Roots (30% below 50%), Barkwoven (6% less damage on
-    a full stack), Far Seeking (Swiftmend's seeking stack 30 yards, 20% more), Seed Drift (an expiring extra drifts on with 6 sec), Swift
-    Seeding (Swiftmend seeks twice), Blooming Ground (Swiftmend on a full stack, 96303), Verdant Surge (filling a
-    stack frees the next Rejuvenation for 2 stacks, 96304). Iron Reckoning's bulwark (93466)
+    leftover the world database still binds). Three choices a slot (2026-12-24): group healing, Overgrowth (Swiftmend
+    on a full stack heals 4 more for 50%, 93445), Evergreen (18 sec), Seed Drift (an expiring extra drifts on with 9
+    sec); single target, Deep Roots (the extras 15% more), Heartwood (their own 25% more an extra), Verdant Swiftmend
+    (60% an extra); how it plays, Fourfold Grove (4 deep, and Swiftmend on a full stack seeks twice), Verdant Surge
+    (filling a stack frees the next Rejuvenation for 2 stacks, 96304), Quickening Grove (Swiftmend on a full stack
+    keeps their own). Tending Roots, Barkwoven, Far Seeking, Swift Seeding, Grove Shelter and Blooming Ground are
+    retired (93444 and 96303 with them). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
     it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
     Hero's blocks (`IronBlocked`: 0.4% of maximum health mended in the bulwark, no limit); Commanding Force 93473.

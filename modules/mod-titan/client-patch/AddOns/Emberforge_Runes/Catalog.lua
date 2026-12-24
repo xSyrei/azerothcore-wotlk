@@ -222,7 +222,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_Wellspring",
       keywords = "shaman restoration water nature chain heal riptide renew holy shock soothing mist " ..
           "power word shield wellspring reservoir release",
-      slots = { "Spring", "Current", "Undertow" },
+      slots = { "Undertow", "Current", "Spring" },
       builtFrom = "Your heals on your Riptide's ally",
       spentWith = "Chain Heal on them",
       resource = "The Wellspring, up to 300% of your spell power",
@@ -236,51 +236,38 @@ EmberforgeRunesCatalog = {
           "next release within 8 sec 20% stronger. Out of combat the Wellspring empties.",
       loop = "Riptide the tank, heal the tank, then Chain Heal them to pour the Wellspring onto the group.",
       mods = {
-        { name = "Flowing Waters",
-          text = "In combat, every 6 sec the Wellspring heals the most injured ally within 8 yards of its bearer " ..
-              "(not the bearer) for 60% of your spell power." },
-        { name = "Lasting Spring",
-          text = "The Wellspring holds 30% more: up to 1170% of your spell power." },
-        { name = "Widening Waters",
-          text = "The release reaches 18 yards instead of 12.5, and each ally it heals is also healed for 30% of " ..
-              "your spell power over 6 sec." },
-        { name = "Bursting Spring",
-          text = "Riptide on the bearer while the Wellspring is over half full also heals the most injured ally " ..
-              "within 10 yards of them for 75% of your spell power, once every 8 sec." },
-        { name = "Undying Tide",
-          text = "Your Riptide's healing over time on the bearer fills the Wellspring three times as much (540% of " ..
-              "each tick)." },
+        { name = "Tidal Shelter",
+          text = "Each ally the release heals is also shielded for 25% of that heal for 4 sec." },
+        { name = "Renewing Current",
+          text = "Each ally the release heals is healed for 25% of that heal again over 4 sec." },
+        { name = "Brimming Current",
+          text = "A release made while the Wellspring is at least 75% full also heals one more ally, for 30% of the " ..
+              "release." },
         { name = "Deep Current",
           text = "The release heals 40% more on an ally below half health and 10% more on anyone else." },
-        { name = "Split Tributary",
-          text = "The release heals 30% more in total, but no single ally gets more than half of it." },
         { name = "Concentrated Current",
-          text = "The first ally the release reaches is healed 30% more." },
+          text = "The first ally the release reaches is healed 50% more." },
+        { name = "Still Waters",
+          text = "Chain Heal on the bearer heals them 100% more instead of 20%. The bigger heal fills the " ..
+              "Wellspring faster too." },
+        { name = "Lasting Spring",
+          text = "The Wellspring holds 30% more: up to 1170% of your spell power." },
+        { name = "Ebb and Flow",
+          text = "A release that empties the Wellspring heals 15% more and makes your next Chain Heal within 6 sec " ..
+              "cast 50% faster." },
         { name = "Overflow",
           text = "When a heal would overfill the Wellspring, 70% of what does not fit heals the most injured ally " ..
               "within 12.5 yards of the bearer at once." },
-        { name = "Brimming Current",
-          text = "A release made while the Wellspring is at least 75% full also heals one more ally, for 25% of " ..
-              "the release." },
-        { name = "Tidal Shelter",
-          text = "Each ally the release heals is also shielded for 25% of that heal for 4 sec." },
-        { name = "Long Reach",
-          text = "The release reaches 20 yards instead of 12.5 and heals 20% more." },
-        { name = "Renewing Current",
-          text = "Each ally the release heals is healed for 25% of that heal again over 4 sec." },
-        { name = "Ebb and Flow",
-          text = "A release that leaves the Wellspring below 10% full makes your next Chain Heal within 6 sec cast " ..
-              "50% faster." },
-        { name = "Spillway Shield",
-          text = "An ally the release heals to full health is shielded for 40% of the overhealing for 4 sec." },
       },
       builds = {
-        { name = "The Deep Well", mods = { "Lasting Spring", "Deep Current", "Tidal Shelter" },
+        { name = "The Deep Well", mods = { "Tidal Shelter", "Deep Current", "Lasting Spring" },
           text = "A bigger Wellspring that heals allies in danger harder and shields everyone it reaches." },
-        { name = "The Wide River", mods = { "Widening Waters", "Split Tributary", "Renewing Current" },
-          text = "The release reaches farther, spreads over more allies and keeps healing them over time." },
-        { name = "The Tidecaller", mods = { "Bursting Spring", "Overflow", "Long Reach" },
-          text = "Riptide and an overfilled Wellspring heal extra allies, and the release reaches 20 yards." },
+        { name = "The Still Pool", mods = { "Renewing Current", "Still Waters", "Overflow" },
+          text = "Big Chain Heals on the tank fill the Wellspring past the brim; what spills over and what it pours " ..
+              "keeps healing the group." },
+        { name = "The Tidecaller", mods = { "Brimming Current", "Concentrated Current", "Ebb and Flow" },
+          text = "Fill it to the brim and pour it all out: an extra ally healed, and the next Chain Heal comes " ..
+              "fast." },
       },
     },
     { id = 87,
@@ -290,7 +277,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_RisingTide",
       keywords = "shaman restoration water nature totem healing stream healing wave chain heal " ..
           "tidewell tide surge group",
-      slots = { "Tide", "Surge", "Totem" },
+      slots = { "Spring", "Wave", "Tide" },
       builtFrom = "Your heals on allies near your Tidewell Totem",
       spentWith = "The Tidal Surge as the totem fades",
       resource = "The Tide, up to 3600% of your spell power",
@@ -304,47 +291,34 @@ EmberforgeRunesCatalog = {
           "from a Tide at least 75% full also restores 2% of their mana to every ally it heals.",
       loop = "Plant the Tidewell where the group stands, heal through it, then let the surge land as damage peaks.",
       mods = {
-        { name = "Deep Well",
-          text = "The Tide holds up to 5400% of your spell power." },
-        { name = "Overflow",
-          text = "Overhealing near the totem is stored at 300%, whatever the heal." },
+        { name = "Living Tide",
+          text = "The Tidewell Totem's own healing stores Tide too, at 400% of each heal." },
+        { name = "Rooted Spring",
+          text = "The Tidewell Totem stands for 25 sec." },
+        { name = "Breaking Wave",
+          text = "Half of the surge's overhealing on each ally becomes a shield for 8 sec." },
+        { name = "Lingering Swell",
+          text = "The 2 most injured allies the surge heals are healed for 15% as much again over 6 sec." },
         { name = "Wave Anchor",
           text = "An ally you heal with Healing Wave counts as near the totem wherever they are for 10 sec, and " ..
-              "your Healing Waves on them store 450% instead of 300%." },
+              "your Healing Waves on them store 540% instead of 300%." },
         { name = "Swift Tide",
-          text = "A Healing Wave that crits stores three times as much." },
-        { name = "Living Tide",
-          text = "The Tidewell Totem's own healing stores Tide too, at 300% of each heal." },
-        { name = "Cresting Surge",
-          text = "The Tidal Surge reaches up to 8 allies." },
-        { name = "Breaking Wave",
-          text = "The surge's overhealing on each ally becomes a shield for 8 sec." },
-        { name = "Undertow",
-          text = "30% of what the surge heals is also dealt as Nature damage, split among the enemies within 10 " ..
-              "yards of the totem." },
-        { name = "Lingering Swell",
-          text = "The 2 most injured allies the surge heals are healed for 40% as much again over 6 sec." },
-        { name = "Tidal Recall",
-          text = "A surge released by Totemic Recall heals 20% more and takes 10 sec off the Tidewell Totem's " ..
-              "cooldown." },
-        { name = "Rooted Spring",
-          text = "The Tidewell Totem stands for 20 sec." },
-        { name = "Wandering Spring",
-          text = "The Tidewell Totem follows you, 4 yards behind." },
+          text = "A Healing Wave that crits stores five times as much." },
         { name = "Spring Tide",
           text = "For the last 5 sec before the Tidewell Totem fades, every heal near it stores twice as much." },
-        { name = "Cleansing Spring",
-          text = "Each surge removes one poison and one disease from every ally it heals." },
-        { name = "Spring of Plenty",
-          text = "Each surge restores 1% of your maximum mana for every ally it heals." },
+        { name = "Tidal Recall",
+          text = "A surge released by Totemic Recall takes 5 sec off the Tidewell Totem's cooldown." },
+        { name = "Deep Well",
+          text = "The Tide holds up to 5400% of your spell power." },
       },
       builds = {
-        { name = "The Reservoir", mods = { "Deep Well", "Cresting Surge", "Rooted Spring" },
-          text = "Fill longer, hold more, flood the whole raid every 20 sec." },
-        { name = "The Earthwarden", mods = { "Wave Anchor", "Breaking Wave", "Wandering Spring" },
-          text = "Tank healing fills the well wherever you go; the surge shields the group." },
-        { name = "The Tidecaller", mods = { "Swift Tide", "Tidal Recall", "Spring Tide" },
-          text = "Fill it in a rush at the end and recall the surge exactly when the damage lands." },
+        { name = "The Reservoir", mods = { "Rooted Spring", "Lingering Swell", "Deep Well" },
+          text = "Fill longer, hold more, and let the surge linger on the allies who need it most." },
+        { name = "The Earthwarden", mods = { "Breaking Wave", "Wave Anchor", "Tidal Recall" },
+          text = "Tank healing fills the well wherever you stand; recall the surge as the damage lands, and it " ..
+              "shields the group." },
+        { name = "The Tidecaller", mods = { "Living Tide", "Swift Tide", "Spring Tide" },
+          text = "The stream and your critical Healing Waves fill it in a rush at the end." },
       },
     },
     { id = 26,
@@ -364,53 +338,39 @@ EmberforgeRunesCatalog = {
           "channel. A Wandering Mist that lands on an ally with your Enveloping Mist heals 15% more.",
       loop = "Channel Soothing Mist on whoever needs it most and weave heals into it; the mist finds the next ally.",
       mods = {
-        { name = "Flowing Currents",
-          text = "Wandering Mist reaches 30 yards instead of 20, and each one also heals the next most injured ally " ..
-              "for 20% of its healing." },
+        { name = "Rippling Mist",
+          text = "Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for 125% " ..
+              "of it." },
         { name = "Drifting Mist",
           text = "Each Wandering Mist heals the 2 most injured allies instead of 1, for 60% as much each (108% of " ..
               "your heal)." },
-        { name = "Gathering Mists",
-          text = "Wandering Mist heals allies below half health for 60% more." },
-        { name = "Clinging Mist",
-          text = "A Wandering Mist on an ally with your Enveloping Mist makes that Enveloping Mist last 2 sec " ..
-              "longer (up to 6 sec more per Enveloping Mist), once every 3 sec." },
-        { name = "Rippling Mist",
-          text = "Every fifth Wandering Mist also heals the most injured ally within 8 yards of its target for " ..
-              "150% of it." },
-        { name = "Comforting Veil",
-          text = "Enveloping Mist cast on your Soothing Mist target also wraps the most injured ally within 20 " ..
-              "yards of them in a Lesser Enveloping Mist that heals 90% as much over 6 sec. One at a time." },
+        { name = "Jade Shelter",
+          text = "Every Wandering Mist also shields its ally for 25% of its healing for 4 sec." },
         { name = "Vivacious Flow",
           text = "Vivify cast on your Soothing Mist target while you channel heals 15% more." },
         { name = "Peaceful Focus",
-          text = "Soothing Mist heals 60% more on an ally who has your Enveloping Mist." },
+          text = "Soothing Mist heals 75% more on an ally who has your Enveloping Mist." },
+        { name = "Earthen Cocoon",
+          text = "A Wandering Mist on an ally below half health also shields them for 80% of its healing for 4 sec." },
         { name = "Surging Thread",
-          text = "Vivify cast on your Soothing Mist target makes its Wandering Mist heal twice as much, once every " ..
-              "6 sec." },
+          text = "Vivify cast on your Soothing Mist target makes its Wandering Mist heal 50% more, once every 8 " ..
+              "sec." },
         { name = "Deepening Channel",
-          text = "Every fourth second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as " ..
+          text = "Every third second you keep Soothing Mist on the same ally, its Wandering Mist heals twice as " ..
               "much." },
-        { name = "Lingering Mist",
-          text = "Each Wandering Mist also heals its ally for 15% of it again over 4 sec." },
         { name = "Rolling Mist",
           text = "Starting Soothing Mist on a new ally within 1 sec of ending it on the last one leaves that last " ..
-              "ally 4 more seconds of healing at three times Soothing Mist's rate, once every 12 sec." },
-        { name = "Jade Shelter",
-          text = "Every Wandering Mist also shields its ally for 15% of its healing for 4 sec." },
-        { name = "Enveloped Breath",
-          text = "A Wandering Mist on an ally with your Enveloping Mist heals 60% more instead of 15%." },
-        { name = "Earthen Cocoon",
-          text = "A Wandering Mist on an ally below half health also shields them for 60% of its healing for 4 sec." },
+              "ally 8 more seconds of healing at three times Soothing Mist's rate, once every 8 sec." },
       },
       builds = {
-        { name = "The Mistwalker", mods = { "Flowing Currents", "Vivacious Flow", "Rolling Mist" },
-          text = "Your mist reaches farther and jumps to extra allies, and switching targets leaves healing behind." },
-        { name = "The Jade Wall", mods = { "Gathering Mists", "Peaceful Focus", "Jade Shelter" },
-          text = "Pour extra healing into allies in danger and shield everyone the mist touches." },
-        { name = "The Gentle Rain", mods = { "Drifting Mist", "Comforting Veil", "Lingering Mist" },
-          text = "Each mist heals two allies, and lesser Enveloping Mists and healing over time spread across the " ..
-              "group." },
+        { name = "The Mistwalker", mods = { "Rippling Mist", "Vivacious Flow", "Rolling Mist" },
+          text = "Hop between allies: every switch leaves healing behind, and every fifth mist ripples on to one " ..
+              "more." },
+        { name = "The Jade Wall", mods = { "Jade Shelter", "Earthen Cocoon", "Deepening Channel" },
+          text = "Stay on one ally: the deepening mist shields everyone it touches, allies in danger most of all." },
+        { name = "The Gentle Rain", mods = { "Drifting Mist", "Peaceful Focus", "Surging Thread" },
+          text = "Weave Vivify into the channel: each mist heals two allies while Soothing Mist pours into your " ..
+              "Enveloping Mist's ally." },
       },
     },
     { id = 86,
@@ -420,7 +380,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_CranesTeachings",
       keywords = "monk mistweaver melee fistweaving tiger palm blackout kick rising sun kick gust mist renewing " ..
           "enveloping spinning crane kick spin crane heal",
-      slots = { "Teachings", "Gust", "Rising Mist" },
+      slots = { "Spread", "Focus", "Lessons" },
       builtFrom = "Tiger Palm (a Teaching each)",
       spentWith = "Blackout Kick (a kick and a Gust of Mist each)",
       resource = "Teachings, up to 4",
@@ -437,48 +397,35 @@ EmberforgeRunesCatalog = {
       loop = "Tiger Palm to learn, Blackout Kick to send the lessons out as healing gusts, and Rising Sun Kick to " ..
           "swell every Renewing Mist and Enveloping Mist you have laid.",
       mods = {
-        { name = "Diligent Student",
-          text = "Each Tiger Palm gives 2 Teachings instead of 1, and your Teachings stack up to 6 instead of 4." },
-        { name = "Palm of the Crane",
-          text = "Tiger Palm also heals your most injured ally within 30 yards for 75% of your spell power." },
-        { name = "Patient Lessons",
-          text = "Every third Tiger Palm in a row on the same enemy gives 1 more Teaching." },
-        { name = "Sharp Lesson",
-          text = "A Tiger Palm that crits gives 1 more Teaching and makes your next Gust of Mist heal 20% more." },
-        { name = "Quickened Lesson",
-          text = "Rising Sun Kick also gives you 2 Teachings." },
         { name = "Twin Gusts",
-          text = "Each Gust of Mist also heals your next most injured ally for 40% as much." },
-        { name = "Sheltering Gust",
-          text = "A Gust of Mist on an ally below 35% health also shields them for 5% of their maximum health for " ..
-              "6 sec." },
-        { name = "Renewing Gust",
-          text = "A Gust of Mist on an ally without your Renewing Mist gives them one for 6 sec. Needs Renewing " ..
-              "Mist." },
+          text = "Each Gust of Mist also heals your next most injured ally for 35% as much." },
+        { name = "Rising Echo",
+          text = "Each ally Rising Mist heals is healed again for 60% of it over 6 sec." },
+        { name = "Mist Burst",
+          text = "Rising Mist heals 12% more for each ally it reaches, up to 60% more." },
         { name = "Risen Gust",
           text = "A Gust of Mist on an ally your Rising Mist healed in the last 8 sec heals 40% more." },
-        { name = "Crane Wings",
-          text = "Each extra kick from a Teaching has a 25% chance to send a second Gust of Mist." },
-        { name = "Deep Rising",
-          text = "Rising Mist makes your mists last 6 sec longer instead of 4." },
-        { name = "Mist Burst",
-          text = "Rising Mist heals 5% more for each ally it reaches, up to 50% more." },
-        { name = "Rising Echo",
-          text = "Each ally Rising Mist heals is healed again for 40% of it over 6 sec." },
         { name = "Cocooning Rise",
-          text = "Rising Mist on an ally below 35% health also shields them for 100% of its heal for 6 sec, once " ..
-              "every 20 sec per ally." },
+          text = "Rising Mist on an ally below 35% health also shields them for 60% of its heal for 6 sec, once " ..
+              "every 15 sec per ally." },
+        { name = "Crane Wings",
+          text = "Each extra kick from a Teaching has a 45% chance to send a second Gust of Mist." },
+        { name = "Diligent Student",
+          text = "Every other Tiger Palm gives 2 Teachings instead of 1, and your Teachings stack up to 6 instead " ..
+              "of 4." },
+        { name = "Quickened Lesson",
+          text = "Rising Sun Kick also gives you a Teaching." },
         { name = "Turning Wheel",
-          text = "Each extra kick from a Teaching takes 1 sec off Rising Sun Kick's cooldown." },
+          text = "Each extra kick from a Teaching takes 3 sec off Rising Sun Kick's cooldown." },
       },
       builds = {
-        { name = "The Flurry", mods = { "Diligent Student", "Twin Gusts", "Mist Burst" },
-          text = "Long kick chains, two gusts a kick: the raid healer." },
-        { name = "The Weaver", mods = { "Palm of the Crane", "Renewing Gust", "Deep Rising" },
-          text = "Kicks plant Renewing Mists and Rising Sun Kick keeps them all up." },
-        { name = "The Red Crane", mods = { "Sharp Lesson", "Crane Wings", "Turning Wheel" },
-          text = "Every lesson a kick: crits teach more, and extra kicks send more gusts and bring Rising Sun " ..
-              "Kick back sooner." },
+        { name = "The Flurry", mods = { "Twin Gusts", "Crane Wings", "Diligent Student" },
+          text = "Long kick chains, two gusts a kick and often a third: the raid healer." },
+        { name = "The Weaver", mods = { "Rising Echo", "Risen Gust", "Quickened Lesson" },
+          text = "Rising Sun Kick teaches, its mists linger on everyone, and the gusts that follow heal harder." },
+        { name = "The Red Crane", mods = { "Mist Burst", "Cocooning Rise", "Turning Wheel" },
+          text = "Every extra kick brings Rising Sun Kick back sooner: a Rising Mist that swells with each ally and " ..
+              "shields those in danger." },
       },
     },
     { id = 28,
@@ -533,12 +480,12 @@ EmberforgeRunesCatalog = {
     },
     { id = 29,
       name = "Rune of the Dawnbound Crusader",
-      role = "Healer or Melee DPS (Crusader Strike, Holy Shock)",
-      roles = { "HEALER", "DAMAGER" },
+      role = "Healer (Crusader Strike, Holy Shock)",
+      roles = { "HEALER" },
       icon = "Ability_Rune_DawnboundCrusader",
-      keywords = "paladin retribution holy light crusader echo dawn vow beacon of light judgment mark echo aegis " ..
-          "sunfire dawnfire battle healer",
-      slots = { "Doctrine", "Dawn", "Pilgrimage" },
+      keywords = "paladin holy light crusader echo dawn vow beacon of light judgment mark echo aegis communion " ..
+          "battle healer",
+      slots = { "Dawn", "Doctrine", "Pilgrimage" },
       builtFrom = "Dawn Vow (Beacon of Light), Judgment",
       spentWith = "Judgment, Crusader Strike on your mark, Holy Shock",
       resource = "Your vow and your mark",
@@ -553,56 +500,40 @@ EmberforgeRunesCatalog = {
       loop = "Vow your tank, then Judgment, Crusader Strike or Holy Shock: each echo heals near them and strikes " ..
           "your mark.",
       mods = {
-        { name = "Mercy",
-          text = "The echo heals for 465% of your power instead of 420%. Its strike stays at 15%." },
-        { name = "Retribution",
-          text = "The echo strikes your marked enemy for 100% of your power instead of 15%, and heals for 315% " ..
-              "instead of 420%." },
-        { name = "Communion",
-          text = "Echoes take turns: one heals for 465% of your power and strikes for 15%, the next heals for 270% " ..
-              "and strikes for 100%." },
-        { name = "Aegis",
-          text = "Each echo also shields your vowed ally for 75% of your power for 4 sec, and heals for 360% of " ..
-              "your power instead of 420%. Its strike stays at 15%." },
-        { name = "Sunfire",
-          text = "The echo strikes your marked enemy for 80% of your power and heals for 315%. Each strike also " ..
-              "burns the marked enemy for 50% of your power as Fire damage over 6 sec." },
+        { name = "Sunburst",
+          text = "Each echo also heals up to 2 more allies near your vow for 20% of its heal each." },
         { name = "Dawnwave",
           text = "The echo runs in a line from your vowed ally to your marked enemy, healing up to 3 allies and " ..
               "striking every enemy along it for 70% each. A lone marked enemy takes the full strike." },
-        { name = "Sunburst",
-          text = "Each echo also heals up to 2 more allies near your vow for 25% of its heal each." },
         { name = "Sacred Ground",
           text = "Each echo leaves holy ground 4 yards around your vowed ally for 4 sec. Every second it heals the " ..
-              "most injured ally standing in it for 30% of your power." },
-        { name = "Dawnfire",
-          text = "The echo's strike deals 50% more as an extra Dawnfire hit, and the most injured ally near your " ..
-              "vow is healed for what that extra hit dealt." },
-        { name = "Reaffirmation",
-          text = "Casting Dawn Vow again on the ally already vowed makes your next echo within 6 sec heal one more " ..
-              "ally for 40% of its heal." },
+              "most injured ally standing in it for 60% of your power." },
+        { name = "Mercy",
+          text = "The echo heals for 435% of your power instead of 420%. Its strike stays at 15%." },
+        { name = "Aegis",
+          text = "Each echo also shields your vowed ally for 90% of your power for 4 sec, and heals for 375% of " ..
+              "your power instead of 420%. Its strike stays at 15%." },
+        { name = "Communion",
+          text = "Echoes take turns: one heals for 480% of your power and strikes for 15%, the next heals for 390% " ..
+              "and strikes for 100%." },
         { name = "Steadfast",
           text = "Holy Shock leaves an afterimage on your vowed ally for 6 sec: the next echo after it goes off a " ..
-              "second time at 30% strength." },
-        { name = "Passing the Torch",
-          text = "Moving your Dawn Vow to a different ally heals them for 90% of your power." },
-        { name = "Shared Pilgrimage",
-          text = "Once you or your vowed ally have moved 8 yards since the last echo, the next echo heals one more " ..
-              "ally for 40% of its heal (the most injured again if no one else is hurt)." },
-        { name = "Lasting Dawn",
-          text = "Every echo that strikes your marked enemy makes its Dawn Mark last 2 sec longer (up to 6 sec " ..
-              "more per mark)." },
+              "second time at 25% strength." },
         { name = "Searing Vow",
           text = "The first Judgment, Crusader Strike or Holy Shock on an enemy without your Dawn Mark sends an " ..
               "echo even within the 3 sec limit, once every 6 sec." },
+        { name = "Passing the Torch",
+          text = "Moving your Dawn Vow to a different ally heals them for 120% of your power." },
       },
       builds = {
-        { name = "The Merciful", mods = { "Mercy", "Sunburst", "Steadfast" },
+        { name = "The Merciful", mods = { "Sunburst", "Mercy", "Steadfast" },
           text = "Healing first: every echo heals more and reaches extra allies beside your vow." },
-        { name = "The Crusader", mods = { "Retribution", "Dawnwave", "Shared Pilgrimage" },
-          text = "Damage first: echoes strike hard and run a line of light from your vow to your mark." },
-        { name = "The Pilgrim", mods = { "Communion", "Sacred Ground", "Passing the Torch" },
-          text = "Echoes alternate a big heal and a big strike, leave healing ground, and moving your vow heals." },
+        { name = "The Crusader", mods = { "Dawnwave", "Communion", "Searing Vow" },
+          text = "A healer who hits back: echoes alternate a big heal and a big strike, run a line of light from " ..
+              "your vow to your mark, and every fresh mark echoes at once." },
+        { name = "The Pilgrim", mods = { "Sacred Ground", "Aegis", "Passing the Torch" },
+          text = "Your vow travels to whoever is taking the hits: moving it heals, each echo shields it, and holy " ..
+              "ground follows." },
       },
     },
     { id = 30,
@@ -1246,9 +1177,9 @@ EmberforgeRunesCatalog = {
       role = "Healer (Priest)",
       roles = { "HEALER" },
       icon = "Ability_Rune_GuidingLight",
-      keywords = "priest holy heal healer tank prayer of mending greater heal star shield glow trail desperate " ..
+      keywords = "priest holy heal healer tank prayer of mending greater heal star shield trail passage " ..
           "farewell starburst",
-      slots = { "Radiance", "Guidance", "Farewell" },
+      slots = { "Radiance", "Focus", "Passage" },
       builtFrom = "Prayer of Mending",
       spentWith = "Greater Heal",
       resource = "One Guiding Star, 12 sec",
@@ -1261,57 +1192,41 @@ EmberforgeRunesCatalog = {
           "bearer within 40 yards of you. Greater Heal on the star's bearer heals 15% more.",
       loop = "Prayer of Mending on the tank and let the star grow; Greater Heal someone else only to move it.",
       mods = {
-        { name = "Steady Light",
-          text = "Star heals heal 30% more." },
+        { name = "Starburst Farewell",
+          text = "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 " ..
+              "yards of them for 60% of a star heal each, at its grown size." },
         { name = "Shared Light",
-          text = "Each star heal also heals the most injured other ally within 10 yards of the bearer for 50% of " ..
+          text = "Each star heal also heals the most injured other ally within 10 yards of the bearer for 55% of " ..
               "it." },
-        { name = "Sheltering Light",
-          text = "Once the star's growth is at its maximum, each star heal also shields the bearer for 50% of that " ..
-              "heal for 6 sec." },
-        { name = "Desperate Light",
-          text = "Star heals on a bearer below 35% health heal 40% more." },
-        { name = "Lingering Light",
-          text = "Each star heal also leaves a glow on its bearer that heals 20% of it over 4 sec. The next star " ..
-              "heal refreshes the glow rather than stacking." },
-        { name = "Rising Star",
-          text = "The star's growth goes up to 60% instead of 30% (six heals in a row)." },
-        { name = "Quickened Light",
-          text = "Greater Heal on the star's current bearer makes the star heal them at once, without delaying " ..
-              "its next regular heal. Once every 4 sec." },
         { name = "Seeking Light",
-          text = "Every third star heal also heals the most injured ally within 15 yards of the bearer for the same " ..
-              "amount. If the bearer dies, the star moves to that ally instead of fading." },
-        { name = "Trail of Light",
-          text = "When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies " ..
-              "within 10 yards of the old bearer for 50% of a star heal." },
+          text = "Every other star heal also heals the most injured ally within 15 yards of the bearer for 120% of " ..
+              "it. If the bearer dies, the star moves to that ally instead of fading." },
+        { name = "Rising Star",
+          text = "The star's growth goes up to 90% instead of 30% (nine heals in a row)." },
+        { name = "Sheltering Light",
+          text = "Once the star's growth is at its maximum, each star heal also shields the bearer for 35% of that " ..
+              "heal for 6 sec." },
+        { name = "Steady Light",
+          text = "Star heals heal 25% more." },
         { name = "Steady Passage",
           text = "Moving the star keeps its growth instead of starting it over, and the move's shield is 25% " ..
               "stronger." },
-        { name = "Final Benediction",
-          text = "When the star's 12 sec run out, it heals its bearer at once for 2.5 star heals, at their grown " ..
-              "size." },
-        { name = "Afterglow",
-          text = "When the star's 12 sec run out, it leaves Afterglow on its bearer: 3.25 star heals, at their " ..
-              "grown size, spread over 8 sec." },
-        { name = "Parting Grace",
-          text = "When the star's 12 sec run out, it shields its bearer for 2.5 star heals, at their grown size, " ..
-              "for 6 sec, and they move 30% faster for 3 sec." },
-        { name = "Starburst Farewell",
-          text = "When the star's 12 sec run out, it bursts: it heals its bearer and every injured ally within 10 " ..
-              "yards of them for 1 star heal each, at its grown size." },
-        { name = "Greater Farewell",
-          text = "When the star's 12 sec run out, it heals its bearer for 1.5 star heals, at their grown size, and " ..
-              "your next Greater Heal within 8 sec is instant and heals 30% more." },
+        { name = "Trail of Light",
+          text = "When Greater Heal moves the star, it streaks to the new bearer and heals up to 3 injured allies " ..
+              "within 10 yards of the old bearer for 35% of a star heal." },
+        { name = "Quickened Light",
+          text = "Greater Heal on the star's bearer heals 40% more instead of 15%, and makes the star heal them at " ..
+              "once, without delaying its next regular heal (once every 4 sec)." },
       },
       builds = {
-        { name = "The Beacon", mods = { "Steady Light", "Rising Star", "Final Benediction" },
-          text = "Keep one ally under a star that grows twice as far and ends with a big heal." },
-        { name = "The Guardian", mods = { "Shared Light", "Trail of Light", "Afterglow" },
-          text = "The tank's star heals spill onto the group and end with a heal over time." },
-        { name = "The Seeker", mods = { "Sheltering Light", "Seeking Light", "Parting Grace" },
-          text = "A grown star shields the tank, every third heal finds the most hurt ally, and the end shields and " ..
-              "speeds the bearer." },
+        { name = "The Beacon", mods = { "Starburst Farewell", "Rising Star", "Quickened Light" },
+          text = "Keep the star on one ally, pour Greater Heals on them, and let it grow three times as far before " ..
+              "it bursts over the group." },
+        { name = "The Guardian", mods = { "Shared Light", "Steady Light", "Trail of Light" },
+          text = "The star's heals spill onto the group, and each move leaves healing behind." },
+        { name = "The Seeker", mods = { "Seeking Light", "Sheltering Light", "Steady Passage" },
+          text = "Move the star freely to whoever is hurt: it keeps its growth, shields once grown, and every other " ..
+              "heal finds the most hurt ally." },
       },
     },
     { id = 39,
@@ -2310,9 +2225,8 @@ EmberforgeRunesCatalog = {
       roles = { "HEALER" },
       icon = "Ability_Rune_ScarletBenediction",
       keywords = "priest paladin holy healer evoker preservation echo renew power word shield holy shock flash " ..
-          "heal greater heal holy light flash of light reversion spiritbloom temporal anomaly stasis crimson " ..
-          "tide scarlet",
-      slots = { "Echo", "Bloom", "Benediction" },
+          "heal greater heal holy light flash of light temporal anomaly stasis crimson tide scarlet",
+      slots = { "Burst", "Echo", "Rhythm" },
       builtFrom = "Holy Shock, Power Word: Shield or Renew (an Echo)",
       spentWith = "Holy Light, Flash of Light, Flash Heal or Greater Heal",
       resource = "Up to 4 Echoes; Benediction, up to 5",
@@ -2326,58 +2240,41 @@ EmberforgeRunesCatalog = {
       loop = "Echo up to 4 allies with your instants, then one big heal releases them; at 5 Benediction, a Crimson " ..
           "Burst.",
       mods = {
-        { name = "Echoing Shock",
-          text = "Holy Shock on an ally heals them for another 100% of your spell power and also places an Echo on " ..
-              "the most injured ally within 10 yards of them, once every 12 sec." },
-        { name = "Resonant Echo",
-          text = "Released Echoes heal for 60% of the releasing heal instead of 45%." },
-        { name = "Scarlet Bloom",
-          text = "Renew (or Reversion) also plants a Bloom on its ally for as long as it lasts. Your next Holy " ..
-              "Light, Flash of Light, Flash Heal or Greater Heal on that ally opens it: the most injured other ally " ..
-              "within 10 yards is healed for 100% of your spell power." },
-        { name = "Shielded Echo",
-          text = "When an Echo placed by Power Word: Shield is released, its ally also gets an absorb of 30% of " ..
-              "the releasing heal for 8 sec." },
-        { name = "Renewing Echo",
-          text = "Releasing an Echo on an ally with your Renew (or Reversion) renews it." },
-        { name = "Reversion",
-          text = "Renew becomes Reversion: it heals an ally for 25% of your spell power every 2 sec for 12 sec, " ..
-              "twice as often while they are below half health. It places an Echo, as Renew does." },
-        { name = "Echo Chamber",
-          text = "When you release your Echoes, one of them heals but stays in place to be released again, once " ..
-              "every 8 sec." },
-        { name = "Vow of the Wounded",
-          text = "A released Echo on an ally below 35% health heals for 90% of the releasing heal instead of 45%." },
-        { name = "Lingering Light",
-          text = "Each released Echo also heals its ally for another 20% of its heal over 4 sec." },
-        { name = "Drifting Petals",
-          text = "The first Echo you release each time drifts on: it places a new Echo on the most injured ally " ..
-              "within 10 yards of it who has none, once every 10 sec." },
         { name = "Crimson Tide",
-          text = "The Crimson Burst heals up to 8 allies instead of 5, and places an Echo on each ally it heals." },
-        { name = "Spiritbloom",
-          text = "Greater Heal or Holy Light becomes Spiritbloom: a 2.5 sec cast that heals an ally for 200% of " ..
-              "your spell power and the 3 most injured allies within 15 yards for half that. It counts as the heal " ..
-              "it replaces. With 5 Benediction, the 3 others get the full heal and the Crimson Burst still goes " ..
-              "off." },
+          text = "The Crimson Burst heals up to 8 allies instead of 5, and places an Echo on up to 2 of the allies " ..
+              "it heals." },
+        { name = "Crimson Absolution",
+          text = "The Crimson Burst heals 90% more and removes one harmful magic effect or disease from each ally " ..
+              "it heals." },
         { name = "Temporal Anomaly",
           text = "Reaching 5 Benediction sends a bubble drifting 20 yards ahead of you over 6 sec: each ally it " ..
               "touches gets an absorb of 20% of your spell power, and the first one gets an Echo." },
+        { name = "Echo Chamber",
+          text = "When you release your Echoes, one of them heals but stays in place to be released again, once " ..
+              "every 6 sec." },
+        { name = "Vow of the Wounded",
+          text = "A released Echo on an ally below 35% health heals for 175% of the releasing heal instead of 45%." },
+        { name = "Renewing Echo",
+          text = "Releasing an Echo on an ally with your Renew renews it." },
+        { name = "Echoing Shock",
+          text = "Holy Shock on an ally heals them for another 400% of your spell power and also places an Echo on " ..
+              "the most injured ally within 10 yards of them, once every 8 sec." },
+        { name = "Drifting Petals",
+          text = "The first Echo you release each time drifts on: it places new Echoes on the 2 most injured allies " ..
+              "within 10 yards of it who have none, once every 7 sec." },
         { name = "Stasis",
           text = "Reaching 5 Benediction makes your next 2 Holy Light, Flash of Light, Flash Heal or Greater Heal " ..
               "within 10 sec instant." },
-        { name = "Crimson Absolution",
-          text = "The Crimson Burst heals 25% more and removes one harmful magic effect or disease from each ally " ..
-              "it heals." },
       },
       builds = {
-        { name = "Holy Paladin", mods = { "Echoing Shock", "Vow of the Wounded", "Spiritbloom" },
-          text = "Holy Shock Echoes two allies at once, and the big heal saves the lowest at 90%." },
-        { name = "Holy Priest", mods = { "Shielded Echo", "Reversion", "Crimson Tide" },
-          text = "Shields leave absorbs behind as they release, and a Crimson Burst at 5 Benediction Echoes " ..
-              "everyone it heals." },
-        { name = "Preservation", mods = { "Scarlet Bloom", "Reversion", "Temporal Anomaly" },
-          text = "Reversion plants Blooms that heal a second ally, and a bubble shields the group at 5 Benediction." },
+        { name = "Holy Paladin", mods = { "Crimson Absolution", "Vow of the Wounded", "Echoing Shock" },
+          text = "Holy Shock Echoes two allies at once, the big heal saves the lowest at 175%, and the Burst " ..
+              "cleanses." },
+        { name = "Holy Priest", mods = { "Crimson Tide", "Renewing Echo", "Stasis" },
+          text = "Renews kept running by every release, and a Crimson Burst at 5 Benediction that Echoes again and " ..
+              "turns two big heals instant." },
+        { name = "Preservation", mods = { "Temporal Anomaly", "Echo Chamber", "Drifting Petals" },
+          text = "Echoes that stay and drift on, and a bubble that shields the group at 5 Benediction." },
       },
     },
     { id = 53,
@@ -2387,7 +2284,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_Evergrove",
       keywords = "druid restoration healer rejuvenation stack stacking smart heal over time hot swiftmend " ..
           "seeking heartwood evergreen seed drift blooming ground verdant surge grove",
-      slots = { "Grove", "Seeking", "Bloom" },
+      slots = { "Canopy", "Root", "Grove" },
       builtFrom = "Rejuvenation (stacking)",
       spentWith = "Swiftmend",
       resource = "Up to 3 Rejuvenations on each ally",
@@ -2399,49 +2296,36 @@ EmberforgeRunesCatalog = {
           "ally within 15 yards of its target who has your Rejuvenation and fewer than 3.",
       loop = "Stack Rejuvenation on whoever takes the hits, Swiftmend a full stack to spread a stack on.",
       mods = {
-        { name = "Deep Roots",
-          text = "Your extra Rejuvenations heal 20% more." },
-        { name = "Fourfold Grove",
-          text = "Rejuvenation stacks up to 4 times instead of 3 (a Fourth Rejuvenation)." },
-        { name = "Heartwood",
-          text = "Your own Rejuvenation heals 25% more for each extra Rejuvenation on its ally." },
-        { name = "Tending Roots",
-          text = "Your extra Rejuvenations heal 30% more on an ally below 50% health." },
-        { name = "Barkwoven",
-          text = "An ally with a full stack takes 6% less damage." },
-        { name = "Far Seeking",
-          text = "Swiftmend's seeking stack reaches allies within 30 yards of its target instead of 15, and heals " ..
-              "20% more." },
+        { name = "Overgrowth",
+          text = "Swiftmend on a full stack also heals up to 4 injured allies within 10 yards for 50% of its heal." },
         { name = "Evergreen",
           text = "Your Rejuvenations, your own and the extra ones, last 18 sec instead of 15." },
         { name = "Seed Drift",
           text = "When one of your extra Rejuvenations runs out, it drifts to the most injured ally within 20 yards " ..
-              "who has your Rejuvenation and fewer than 3, with 6 sec left." },
-        { name = "Swift Seeding",
-          text = "Swiftmend sends its seeking stack to 2 allies instead of 1." },
-        { name = "Quickening Grove",
-          text = "Swiftmend on a full stack does not use up your own Rejuvenation there." },
+              "who has your Rejuvenation and fewer than 3, with 9 sec left." },
+        { name = "Deep Roots",
+          text = "Your extra Rejuvenations heal 15% more." },
+        { name = "Heartwood",
+          text = "Your own Rejuvenation heals 25% more for each extra Rejuvenation on its ally." },
         { name = "Verdant Swiftmend",
-          text = "Swiftmend heals 40% more for each extra Rejuvenation instead of 20%." },
-        { name = "Overgrowth",
-          text = "Swiftmend on a full stack also heals up to 4 injured allies within 10 yards for 50% of its heal." },
-        { name = "Grove Shelter",
-          text = "When you fill an ally's stack or renew a full one, they get an absorb of 60% of your spell power " ..
-              "for 6 sec, once every 12 sec for each ally." },
-        { name = "Blooming Ground",
-          text = "Swiftmend on a full stack leaves blooms on the ground for 6 sec: each second, allies within 8 " ..
-              "yards are healed for 15% of your spell power." },
+          text = "Swiftmend heals 60% more for each extra Rejuvenation instead of 20%." },
+        { name = "Fourfold Grove",
+          text = "Rejuvenation stacks up to 4 times instead of 3 (a Fourth Rejuvenation), and Swiftmend on a full " ..
+              "stack sends its seeking stack to 2 allies instead of 1." },
         { name = "Verdant Surge",
           text = "When you fill an ally's stack, your next Rejuvenation within 10 sec costs no mana and adds 2 " ..
               "stacks, once every 12 sec." },
+        { name = "Quickening Grove",
+          text = "Swiftmend on a full stack does not use up your own Rejuvenation there." },
       },
       builds = {
-        { name = "The Deep Grove", mods = { "Fourfold Grove", "Evergreen", "Verdant Swiftmend" },
-          text = "Four Rejuvenations on each ally, lasting longer, then a big Swiftmend." },
-        { name = "The Wild Garden", mods = { "Deep Roots", "Swift Seeding", "Overgrowth" },
-          text = "Swiftmend spreads stacks to two allies and splashes healing on allies nearby." },
-        { name = "The Patient Root", mods = { "Heartwood", "Quickening Grove", "Grove Shelter" },
-          text = "Full stacks that heal more, survive Swiftmend and bring an absorb." },
+        { name = "The Deep Grove", mods = { "Evergreen", "Verdant Swiftmend", "Fourfold Grove" },
+          text = "Deeper, longer stacks and a Swiftmend that grows with every one of them." },
+        { name = "The Wild Garden", mods = { "Overgrowth", "Deep Roots", "Verdant Surge" },
+          text = "Fill stacks fast and Swiftmend them full: the grove overflows onto the group." },
+        { name = "The Patient Root", mods = { "Seed Drift", "Heartwood", "Quickening Grove" },
+          text = "Stacks that stay: Swiftmend keeps your own Rejuvenation, and the extra ones drift on as they " ..
+              "fade." },
       },
     },
     { id = 54,
@@ -3159,7 +3043,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_SilverAegis",
       keywords = "priest discipline healer absorb shield power word shield penance weakened soul ward vigil nova " ..
           "silver aegis",
-      slots = { "Ward", "Vigil", "Penance" },
+      slots = { "Nova", "Ward", "Vigil" },
       builtFrom = "Your shields breaking",
       spentWith = "Penance",
       resource = "Vigils, up to 10",
@@ -3174,49 +3058,37 @@ EmberforgeRunesCatalog = {
           "15 sec longer.",
       loop = "Shield anyone without Weakened Soul, save a Shield for an ally in danger, and Penance the tank.",
       mods = {
-        { name = "Tempered Ward",
-          text = "Every Silver Ward you give absorbs 40% more (still 400% of your spell power at most)." },
-        { name = "Hallowed Ward",
-          text = "A Silver Ward that breaks heals its ally for 30% of what it held." },
-        { name = "Layered Ward",
-          text = "Power Word: Shield on an ally who still has a Silver Ward gives a Ward 50% stronger." },
-        { name = "Shared Ward",
-          text = "Power Word: Shield also gives a Silver Ward of 30% of your spell power to the most injured ally " ..
-              "within 15 yards of its target." },
+        { name = "Radiant Penance",
+          text = "The Silver Nova's Wards are 35% stronger." },
         { name = "Passing Ward",
           text = "When one of your Silver Wards breaks, the nearest ally within 15 yards without a Ward gains one " ..
-              "of 40% of your spell power (not from the Nova's Wards, and this Ward does not pass on)." },
+              "of 30% of your spell power (not from the Nova's Wards, and this Ward does not pass on)." },
+        { name = "Mending Penance",
+          text = "The Silver Nova also heals each ally it shields for 70% of the Ward it gives." },
+        { name = "Tempered Ward",
+          text = "Every Silver Ward you give absorbs 15% more (still 400% of your spell power at most)." },
+        { name = "Heart of the Nova",
+          text = "The Silver Nova gives its Penance target a Ward of 125% of your spell power for each Vigil " ..
+              "instead of 50%, and that Ward can hold up to 800%." },
+        { name = "Hallowed Ward",
+          text = "A Silver Ward that breaks heals its ally for 45% of what it held." },
         { name = "Steadfast Vigil",
           text = "Your Power Word: Shields and Silver Wards also give a Vigil once they have absorbed half their " ..
               "amount (not the Nova's Wards)." },
-        { name = "Deep Vigil",
-          text = "The Silver Nova's Wards are 4% stronger for each Vigil it spends (40% at 10)." },
-        { name = "Echoing Vigil",
-          text = "The Silver Nova's Wards give half a Vigil each when they break." },
+        { name = "Swift Penance",
+          text = "Penance's cooldown is 4 sec shorter (8 sec instead of 12), and each of its bolts on an ally gives " ..
+              "a Silver Ward of 100% of your spell power instead of 20%." },
         { name = "Penitent Vigil",
           text = "Each bolt of your Penance on an ally gives you a Vigil before the Nova spends them." },
-        { name = "Last Vigil",
-          text = "The Power Word: Shield that fills your Vigils works once every 30 sec instead of 60, and on " ..
-              "allies below 50% health instead of 35%." },
-        { name = "Radiant Penance",
-          text = "The Silver Nova's Wards are 30% stronger." },
-        { name = "Swift Penance",
-          text = "Penance's cooldown is 4 sec shorter (8 sec instead of 12)." },
-        { name = "Mending Penance",
-          text = "The Silver Nova also heals each ally it shields for 25% of the Ward it gives." },
-        { name = "Heart of the Nova",
-          text = "The Silver Nova gives its Penance target a Ward of 100% of your spell power for each Vigil " ..
-              "instead of 50% (400% at most)." },
-        { name = "Wide Nova",
-          text = "The Silver Nova reaches the 6 allies nearest its target instead of 4." },
       },
       builds = {
-        { name = "The Bulwark", mods = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
+        { name = "The Bulwark", mods = { "Radiant Penance", "Tempered Ward", "Steadfast Vigil" },
           text = "Thicker Wards, Vigils from half-broken shields, and a stronger Nova from Penance." },
-        { name = "The Mending Choir", mods = { "Passing Ward", "Penitent Vigil", "Mending Penance" },
-          text = "Broken Wards pass on, Penance's bolts light Vigils, and the Nova heals as it shields." },
-        { name = "The Tank's Wall", mods = { "Layered Ward", "Steadfast Vigil", "Heart of the Nova" },
-          text = "Stack Wards on one ally and pour the Nova's heart into your Penance target." },
+        { name = "The Mending Choir", mods = { "Mending Penance", "Hallowed Ward", "Penitent Vigil" },
+          text = "Penance's bolts light Vigils, broken Wards heal, and the Nova heals as it shields." },
+        { name = "The Tank's Wall", mods = { "Passing Ward", "Heart of the Nova", "Swift Penance" },
+          text = "A faster Penance whose bolts shield the tank, the Nova's heart poured into them, and broken Wards " ..
+              "passed on." },
       },
     },
     { id = 64,
@@ -3392,7 +3264,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_SeraphicForm",
       keywords = "priest druid holy restoration healer seraph wings guardian spirit tree of life crit radiance " ..
           "flare seraphic form afterglow blessing",
-      slots = { "Radiance", "Wings", "Flare" },
+      slots = { "Wings", "Blessing", "Radiance" },
       builtFrom = "Your critical heals",
       spentWith = "Seraphic Flare",
       resource = "Radiance, up to 5",
@@ -3408,52 +3280,40 @@ EmberforgeRunesCatalog = {
       loop = "Heal as usual: your critical heals build Radiance; press Seraphic Flare at 5 Radiance to heal the " ..
           "group.",
       mods = {
-        { name = "Searing Halo",
-          text = "Your heals have 5% more critical strike chance." },
-        { name = "Radiant Surge",
-          text = "Your critical heals on an ally below 50% health give 2 Radiance instead of 1." },
-        { name = "Afterglow",
-          text = "Each critical heal also heals its target for 20% of it again over 6 sec. These ticks can be " ..
-              "critical, and each critical tick gives half a Radiance." },
-        { name = "Gathering Feathers",
-          text = "Every 3 allies Wings of the Light heals give you a Radiance." },
-        { name = "Ascending Light",
-          text = "Every 8 sec in combat, your next heal is a critical heal and gives 2 Radiance instead of 1." },
         { name = "Wide Wings",
-          text = "Wings of the Light comes with every critical heal instead of half of them, and reaches up to 4 " ..
-              "allies instead of 3." },
-        { name = "Guardian's Grace",
-          text = "Guardian's Blessing heals for 120% of the critical heal instead of 90%. On an ally below 35% " ..
-              "health it also shields them for 30% of it for 6 sec." },
-        { name = "Blessed Echo",
-          text = "Guardian's Blessing also heals its ally for 40% of its heal again over 6 sec." },
-        { name = "Sheltering Wings",
-          text = "Wings of the Light heals allies below 50% health for 90% of the critical heal instead of 30%." },
+          text = "Wings of the Light comes with every critical heal instead of half of them, reaches up to 4 allies " ..
+              "instead of 3, and heals for 50% of the critical heal instead of 30%." },
         { name = "Radiant Presence",
           text = "Divine Presence heals every 3 sec instead of 5, and its heals can be critical (50% more); every " ..
               "two critical heals give a Radiance." },
-        { name = "Blinding Flare",
-          text = "Seraphic Flare heals 40% more." },
-        { name = "Ascension",
-          text = "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 50%." },
         { name = "Guardian Flare",
-          text = "Each ally Seraphic Flare heals receives 40% more of your healing for 10 sec, and each Flare " ..
-              "takes 10 sec off Guardian Seraph's 5 min wait." },
-        { name = "Lingering Flare",
-          text = "Each ally Seraphic Flare heals is healed again for 30% of it over 9 sec." },
+          text = "Each ally Seraphic Flare heals receives 25% more of your healing for 10 sec, and each Flare takes " ..
+              "10 sec off Guardian Seraph's 5 min wait." },
+        { name = "Afterglow",
+          text = "Each critical heal also heals its target for 10% of it again over 3 sec. These ticks can be " ..
+              "critical, and each critical tick gives a quarter of a Radiance." },
+        { name = "Guardian's Grace",
+          text = "Guardian's Blessing heals for 225% of the critical heal instead of 90%. On an ally below 35% " ..
+              "health it also shields them for 30% of it for 6 sec." },
+        { name = "Blessed Echo",
+          text = "Guardian's Blessing also heals its ally for 180% of its heal again over 6 sec." },
+        { name = "Ascension",
+          text = "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 60%." },
         { name = "Radiant Cascade",
           text = "Seraphic Flare gives back 1 Radiance for each ally it heals who is below 50% health." },
+        { name = "Ascending Light",
+          text = "Every 7 sec in combat, your next heal is a critical heal and gives 2 Radiance instead of 1." },
       },
       builds = {
-        { name = "The Seraph", mods = { "Searing Halo", "Wide Wings", "Ascension" },
-          text = "More critical heals, Wings of the Light on every one, and a Seraphic Flare that is often " ..
-              "critical." },
-        { name = "The Grove Angel", mods = { "Afterglow", "Blessed Echo", "Lingering Flare" },
-          text = "Every critical heal, Blessing and Flare lingers as a heal over time, and the Afterglow's own " ..
-              "critical ticks build Radiance." },
-        { name = "The Ancestral Guardian", mods = { "Radiant Surge", "Guardian's Grace", "Guardian Flare" },
-          text = "Save allies in danger for double Radiance, Guardian's Blessing heals and shields them, and each " ..
-              "Flare brings Guardian Seraph back sooner." },
+        { name = "The Seraph", mods = { "Wide Wings", "Afterglow", "Ascension" },
+          text = "Wings of the Light on every critical heal, an afterglow whose critical ticks build Radiance, and " ..
+              "a Seraphic Flare that is often critical." },
+        { name = "The Grove Angel", mods = { "Radiant Presence", "Blessed Echo", "Radiant Cascade" },
+          text = "Divine Presence pulses faster and builds Radiance, every Blessing lingers, and a Flare on an " ..
+              "injured group gives Radiance back." },
+        { name = "The Ancestral Guardian", mods = { "Guardian Flare", "Guardian's Grace", "Ascending Light" },
+          text = "A critical heal you can count on, Guardian's Blessing heals and shields allies in danger, and " ..
+              "each Flare brings Guardian Seraph back sooner." },
       },
     },
     { id = 82,

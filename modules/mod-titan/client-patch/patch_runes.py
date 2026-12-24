@@ -59,8 +59,8 @@ The Rune of the Wandering Mist (the "Rune of the Wandering Mist" concept doc), 9
 
 - 90810 the rune; 90811 Wandering Mist: a ribbon of jade mist's heal (its amount set by the script), Vivify's
   splash look;
-- 90812 lesser Enveloping Mist (Comforting Veil): healing every sec for 6 sec, Enveloping Mist's look;
-- 90813 Rolling Mist: healing every sec for 4 sec;
+- 90812 lesser Enveloping Mist (Comforting Veil), retired;
+- 90813 Rolling Mist: healing every sec for 8 sec;
 - 90814 Jade Shelter: an absorb, 4 sec;
 - 90820-90828 its first nine markers, retired (its Extended Options' block: 93125-93139, hidden).
 
@@ -96,7 +96,7 @@ The five after them (their own concept docs), each with its markers 20 on from i
   Starburst 91265 and its look 91269, Star Field 91266-91267, Astral Charge 91661, its Stars 94940-94946, its Arcane
   Power 94947; Place Star 91268 kept only to take it back; 91264, 91660 and 91662-91666 retired), Guiding Light
   91280 (the star 91281, its pulse 91282 and arrival 91283, its flight's look 91284, Sheltering Light 91285, Gentle
-  Passage 91286, Afterglow 91287, Parting Grace 91288-91289).
+  Passage 91286; Afterglow 91287 and Parting Grace 91288-91289 retired).
 """
 
 import math
@@ -571,9 +571,9 @@ SPELLS += [
                         'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}},
         'clear': [2, 3],
     },
-    periodic_heal(90812, 'Enveloping Mist', 'Spell_Monk_EnvelopingMist', 'A lesser Enveloping Mist.', DURATION_6S,
-                  'EnvelopingMist'),
-    periodic_heal(90813, 'Rolling Mist', 'Ability_Monk_SoothingMists', 'A rolling mist.', DURATION_4S),
+    # 90812 (Comforting Veil's lesser Enveloping Mist): retired with its option by the three choices.
+    # Rolling Mist: 8 sec (SpellDuration 31) since the three choices.
+    periodic_heal(90813, 'Rolling Mist', 'Ability_Monk_SoothingMists', 'A rolling mist.', 31),
     absorb(90814, 'Jade Shelter', 'Ability_Monk_SoothingMists', DURATION_4S),
 ]
 # The Wellspring's and the Wandering Mist's markers: the Extended Options' blocks (93175, 93125, below); 90800-90808
@@ -1253,11 +1253,7 @@ SPELLS += [
     look(91284, 'Guiding Star', GUIDING_ICON, VISUAL_PRAYER_JUMP, target=TARGET_UNIT_TARGET_ANY),
     absorb(91285, 'Sheltering Light', 'Spell_Holy_PowerWordShield', DURATION_6S),
     heal(91286, 'Gentle Passage', 'Spell_Holy_FlashHeal', 'The star passes by.'),
-    periodic_heal(91287, 'Afterglow', 'Spell_Holy_Renew', 'Healing every second.', DURATION_8S),
-    absorb(91288, 'Parting Grace', 'Spell_Holy_DivineSpirit', DURATION_6S),
-    {**buff(91289, 'Parting Grace', 'Spell_Holy_DivineSpirit', 'Movement speed increased by 30%.', DURATION_3S,
-            {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
-     'set': {**SHOWN, 'DurationIndex': DURATION_3S, 'SpellVisual': VISUAL_DASH}},
+    # 91287 (Afterglow) and 91288-91289 (Parting Grace): retired with their options by the three choices.
 ]
 # Their Arcane Echo's and Clinging Embers' ticks, their strikes: no crits of their own.
 for _spell in SPELLS:
@@ -1993,9 +1989,13 @@ AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL = 71
 SCARLET_ICON, GROVE_ICON, IRON_ICON = ('Ability_Rune_ScarletBenediction', 'Ability_Rune_Evergrove',
                                        'Ability_Rune_IronReckoning')
 EXTENDED_MODIFIERS = [
+    # Three a slot (runes.cpp's Layout): Resonant Echo, Scarlet Bloom, Shielded Echo, Reversion, Lingering Light and
+    # Spiritbloom are retired.
     (93401, SCARLET_ICON, [('Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'),
                            ('Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'),
                            ('Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
+    # Three a slot (runes.cpp's Layout): Tending Roots, Barkwoven, Far Seeking, Swift Seeding, Grove Shelter and
+    # Blooming Ground are retired.
     (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Tending Roots', 'Barkwoven'),
                          ('Far Seeking', 'Evergreen', 'Seed Drift', 'Swift Seeding', 'Quickening Grove'),
                          ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Blooming Ground', 'Verdant Surge')]),
@@ -2017,6 +2017,8 @@ EXTENDED_MODIFIERS = [
                         ('Splitting Missiles', 'Arcane Ripple', 'Downward Spiral', 'Heavy Blast',
                          'Restful Missiles'),
                         ('Long Unbound', 'Perfect Echo', 'Unbidden Mind', 'Collapse', 'Mind Rush')]),
+    # Three a slot (runes.cpp's Layout): Desperate Light, Lingering Light, Final Benediction, Afterglow, Parting
+    # Grace and Greater Farewell are retired.
     (91695, GUIDING_ICON, [('Steady Light', 'Shared Light', 'Sheltering Light', 'Desperate Light',
                             'Lingering Light'),
                            ('Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'),
@@ -2073,6 +2075,8 @@ EXTENDED_MODIFIERS = [
                              'Hollow Hunger'),
                             ('Guardian Manifest', "Legion's Rebuke", 'Frequent Petition', 'Void Rebuke',
                              "Petitioner's Lash")]),
+    # Three a slot (runes.cpp's Layout): Flowing Currents, Gathering Mists, Clinging Mist, Comforting Veil, Lingering
+    # Mist and Enveloped Breath are retired.
     (93125, MIST_ICON, [('Flowing Currents', 'Drifting Mist', 'Gathering Mists', 'Clinging Mist', 'Rippling Mist'),
                         ('Comforting Veil', 'Vivacious Flow', 'Peaceful Focus', 'Surging Thread',
                          'Deepening Channel'),
@@ -2084,9 +2088,11 @@ EXTENDED_MODIFIERS = [
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'),
                         ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond')]),
+    # Three a slot (runes.cpp's Layout): Still Waters took Split Tributary's marker; Flowing Waters, Widening Waters,
+    # Bursting Spring, Undying Tide, Long Reach and Spillway Shield are retired.
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Bursting Spring',
                                 'Undying Tide'),
-                               ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow',
+                               ('Deep Current', 'Still Waters', 'Concentrated Current', 'Overflow',
                                 'Brimming Current'),
                                ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Ebb and Flow',
                                 'Spillway Shield')]),
@@ -2112,6 +2118,8 @@ EXTENDED_MODIFIERS = [
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
+    # Three a slot (runes.cpp's Layout), healer only: Retribution, Sunfire, Dawnfire, Reaffirmation, Shared
+    # Pilgrimage and Lasting Dawn are retired.
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
@@ -2207,14 +2215,9 @@ SPELLS += [
     # 91685-91690 (Arcane Mind's Mind Flow, Storm Conduit, Starfall Equation, Arcane Charge, Shocking Clarity):
     # retired by its third rework.
     # Guiding Light.
-    # Lingering Light's glow (91710, Guiding Trail's heal over time before the own-kit rework).
-    periodic_heal(91710, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_4S),
+    # 91710 (Lingering Light's glow) and 96104 (Greater Farewell's buff): retired with their options by the three
+    # choices.
     absorb(91711, 'Guiding Ward', 'Spell_Holy_PowerWordShield', DURATION_6S),
-    # Greater Farewell: the next Greater Heal instant and 30% more (a priest's modifiers, one charge).
-    {**buff(96104, 'Greater Farewell', 'Spell_Holy_GreaterHeal',
-            'Your next Greater Heal is instant and heals 30% more.', DURATION_8S,
-            {1: {**aura(AURA_ADD_PCT_MODIFIER, -100, SPELLMOD_CASTING_TIME), 'Mask': 0x1000},
-             2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DAMAGE), 'Mask': 0x1000}})},
     # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
     # its tick, retired by its own-kit rework).
     heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
@@ -2341,7 +2344,7 @@ SPELLS += [
     heal(93140, 'Rippling Mist', 'Spell_Nature_HealingWaveGreater', 'The mist ripples outward.'),
     heal(93141, 'Holy Thread', 'Spell_Holy_HolyBolt', 'A thread of holy light.'),
     absorb(93142, 'Earthen Cocoon', 'Spell_Nature_SkinofEarth', DURATION_4S),
-    periodic_heal(93143, 'Lingering Mist', 'Ability_Monk_SoothingMists', 'The mist lingers.', DURATION_4S),
+    # 93143 (Lingering Mist): retired with its option by the three choices.
     # The Wild Hunt (93165: Frostfang's strike, retired by its own-kit rework; 93166-93167, Spirit Bond's buff and
     # heal, retired with it: three choices a slot).
     # The Wellspring.
@@ -2349,12 +2352,10 @@ SPELLS += [
              "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
              "is, in percent.", DURATION_20S),
      'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 100}},
-    heal(93191, 'Flowing Waters', 'Spell_Nature_HealingWaveGreater', 'The waters flow on.'),
-    periodic_heal(93192, 'Widening Waters', 'Spell_Nature_Rejuvenation', 'Healing every second.', DURATION_6S),
-    heal(93193, 'Bursting Spring', 'Spell_Nature_HealingWaveGreater', 'The spring rises.'),
+    # 93191-93193 (Flowing Waters, Widening Waters, Bursting Spring) and 93195 (Spillway Shield): retired with their
+    # options by the three choices.
     family_mod(93194, 'Ebb and Flow', 'Spell_Nature_HealingWaveLesser', 'Your next Chain Heal casts 50% faster.',
                DURATION_6S, SHAMAN_FAMILY, (0x100, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50),
-    absorb(93195, 'Spillway Shield', 'Spell_Frost_SummonWaterElemental', DURATION_4S),
     # Echoing Thunder.
     ground(93215, 'Thunderfield', 'Spell_Nature_ThunderClap', 'Thunderfield', DURATION_10S),
     # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo. 93218-93221 (Grounding Echo and Heavy
@@ -2408,9 +2409,7 @@ SPELLS += [
     harmful(93290, 'Dawn Mark', 'Spell_Holy_SearingLight', 'Marked by the dawn.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     strike(93291, "Crusader's Flame", 'Spell_Fire_FlameShock', FIRE, VISUAL_FIRE_BLAST),   # retired
-    harmful(96004, 'Sunfire', 'Spell_Fire_FlameShock', 'Fire damage every second.', DURATION_6S,
-            {**aura(AURA_PERIODIC_DAMAGE, 0, 0), 'Amplitude': 1000}, FIRE),
-    strike(93292, 'Dawnfire', 'Spell_Holy_SearingLight', HOLY),
+    # 96004 (Sunfire) and 93292 (Dawnfire): retired with their options by the three choices.
     {**shown(93293, 'Dawn Afterimage', 'Spell_Holy_SearingLight', 'Your next Dawn Echo goes off again.',
              DURATION_6S, key='DawnAfterimage'), 'set': {**SHOWN, 'DurationIndex': DURATION_6S}},
     # The Hungering Rift.
@@ -2511,8 +2510,6 @@ next(spell for spell in SPELLS if spell['id'] == 91810)['set']['StackAmount'] = 
 # (8058) and is a root (mechanic 7).
 next(spell for spell in SPELLS if spell['id'] == 96100)['set']['SpellFamilyName'] = MAGE_FAMILY
 next(spell for spell in SPELLS if spell['id'] == 96101)['set'].update({'SpellVisual': 8058, 'SpellMechanic': 7})
-# Greater Farewell: a priest's modifiers (Greater Heal's family bit 0x1000), spent by the Greater Heal.
-next(spell for spell in SPELLS if spell['id'] == 96104)['set'].update({'SpellFamilyName': 6, 'ProcCharges': 1})
 # Trueshot in Aimed Shot's place: Steady Shot's windup (1.5 sec, hasted as Steady Shot is; 2.5 with Steady Aim),
 # Aimed Shot's cooldown, cost and family (its talents' cost and cooldown cuts); released, the script looses the
 # rune's shot (93382).
@@ -3281,10 +3278,10 @@ for _i, _length in enumerate(FIREPIT_LINES):
         EFFECTS[f'FirepitLineTimer{_ms}_{_length}'] = line_effect(
             f'FP_LineTimer{_ms}_{_length}', 8380 + _w * 33 + _i,
             line_layers(_length, 'timer', blend=2, tint=_timer, grow=(_ms, True)))
-# Scarlet Benediction's abilities in their bases' places (Verdant Embrace: Binding Heal or Divine Favor; Reversion:
-# Renew; Dream Breath: Prayer of Healing; Spiritbloom: Greater Heal or Holy Light), each its base's copy and cost, its
-# effect a dummy the script does (runes.cpp). Spiritbloom's heal twice over: as the Priest's Greater Heal and as the
-# Paladin's Holy Light (their family: the Hero's talents raise it), no spell power of its own (spell_bonus_data).
+# Scarlet Benediction's abilities once in their bases' places (Verdant Embrace: Binding Heal or Divine Favor;
+# Reversion: Renew; Dream Breath: Prayer of Healing; Spiritbloom: Greater Heal or Holy Light), each its base's copy and
+# cost: all retired (Reversion and Spiritbloom by the three choices), kept for the server to take them back.
+# Spiritbloom's heals (93397, 93422) are retired with it.
 PRIEST_FAMILY, PALADIN_FAMILY = 6, 10
 BINDING_HEAL_SPELL, RENEW_SPELL, PRAYER_OF_HEALING_SPELL, GREATER_HEAL_SPELL = 32546, 139, 596, 2060
 CAST_2S, CAST_2_5S = 5, 19
@@ -3311,11 +3308,6 @@ for _id, _copy, _name, _icon, _text, _set, _target in (
                                    'RealPointsPerLevel': 0.0, 'TargetA': _target, 'TargetB': 0}},
                    'clear': [2, 3]})
     SPELL_CLASSES[_id] = 'PRIEST'
-for _id, _family, _flags in ((93397, PRIEST_FAMILY, 0x1000), (93422, PALADIN_FAMILY, 0x80000000)):
-    _bloom = heal(_id, 'Spiritbloom', 'Ability_Evoker_Spiritbloom', '')
-    _bloom['set'] = {**_bloom['set'], 'SpellFamilyName': _family, 'SpellFamilyFlags0': _flags,
-                     'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'AttributesEx3': 0}
-    SPELLS.append({**_bloom, 'visual': 'SpiritbloomHeal'})
 ICONS += ['Ability_Evoker_VerdantEmbrace', 'Ability_Evoker_Reversion', 'Ability_Evoker_DreamBreath',
           'Ability_Evoker_Spiritbloom', 'Ability_Evoker_TemporalAnomaly', 'Spell_Holy_Restoration']
 # Their looks (the Evoker's, above): Verdant Embrace's green life on the hands and blooming on the embraced; Reversion's
@@ -3362,13 +3354,11 @@ SPELLS += [
          'Light, Flash Heal or Greater Heal releases every Echo, healing each Echoed ally for 45% of it. Each release '
          'gives a Benediction; at 5, your next of those heals sets off a Crimson '
          'Burst.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
-    {**shown(93416, 'Scarlet Bloom', SCARLET_ICON,
-             'Your next direct heal here opens the Bloom, healing the most injured ally nearby.', DURATION_15S),
-     'set': {**SHOWN, 'DurationIndex': DURATION_15S}},
+    # 93416 (Scarlet Bloom), 93419 (Lingering Light), 93399 (Scarlet Bloom's heal), 96302 (Shielded Echo), 93392 and
+    # 93423 (Reversion's heal over time): retired with their options by the three choices.
     heal(93417, 'Scarlet Echo', SCARLET_ICON, 'The Echo heals again.'),
     {**absorb(93418, 'Temporal Anomaly', 'Ability_Evoker_TemporalAnomaly', DURATION_8S),
      'visual': 'TemporalAnomalyShield'},
-    periodic_heal(93419, 'Lingering Light', 'Spell_Holy_Renew', 'Healing every second.', DURATION_6S),
     {**shown(93386, 'Scarlet Echo', SCARLET_ICON,
              "Your caster's next Holy Light, Flash of Light, Flash Heal or Greater Heal heals you again.",
              DURATION_15S), 'visual': 'ScarletEchoState'},
@@ -3377,20 +3367,13 @@ SPELLS += [
          DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
     heal(93388, 'Crimson Burst', 'Spell_Holy_Restoration', 'The Benediction released.'),
     heal(96301, 'Echoing Shock', SCARLET_ICON, 'The Holy Shock echoes.'),
-    absorb(96302, 'Shielded Echo', SCARLET_ICON, DURATION_8S),
     {**heal(93390, 'Verdant Embrace', 'Ability_Evoker_VerdantEmbrace', ''), 'visual': 'VerdantEmbraceHeal'},
-    {**periodic_heal(93392, 'Reversion', 'Ability_Evoker_Reversion',
-                     'Healing every 2 sec, twice below half health.', DURATION_15S, 'ReversionHot'),
-     'effects': {1: {'Effect': 6, 'Aura': AURA_PERIODIC_HEAL, 'Amplitude': 2000, 'BasePoints': 0, 'DieSides': 1,
-                     'RealPointsPerLevel': 0.0, 'TargetA': TARGET_UNIT_TARGET_ALLY, 'TargetB': 0}}},
     {**heal(93394, 'Dream Breath', 'Ability_Evoker_DreamBreath', ''), 'visual': 'DreamBreathHeal'},
     periodic_heal(93395, 'Dream Breath', 'Ability_Evoker_DreamBreath', 'Healing every second.', DURATION_6S,
                   'DreamBreathHot'),
-    heal(93399, 'Scarlet Bloom', SCARLET_ICON, 'The Bloom opens.'),
     {**look(93420, 'Temporal Anomaly', 'Ability_Evoker_TemporalAnomaly', 0), 'visual': 'TemporalAnomalyForm',
      'set': {**HIDDEN, 'DurationIndex': DURATION_INFINITE, 'RangeIndex': RANGE_VISION},
      'effects': {1: aura(AURA_DUMMY, 1, 0)}},
-    heal(93423, 'Reversion', 'Ability_Evoker_Reversion', ''),
     # Stasis: Holy Light, Flash of Light, Flash Heal and Greater Heal instant, 2 casts (the server keeps the two in
     # step).
     {**family_mod(93398, 'Stasis', 'Ability_Evoker_TemporalAnomaly',
@@ -3405,7 +3388,7 @@ SPELLS += [
 # for them raise them (Spiritual Healing, Improved Renew, Divine Providence...), with the Hero's healing bonuses as
 # the core applies them (the script's amounts are raw spell power).
 for _spell in SPELLS:
-    _flags = {93390: (0, 0x4, 0), 93392: (0x40, 0, 0x400), 93394: (0x200, 0, 0), 93395: (0x200, 0, 0)}.get(_spell['id'])
+    _flags = {93390: (0, 0x4, 0), 93394: (0x200, 0, 0), 93395: (0x200, 0, 0)}.get(_spell['id'])
     if _flags:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY, 'SpellFamilyFlags0': _flags[0],
                          'SpellFamilyFlags1': _flags[1], 'SpellFamilyFlags2': _flags[2], 'AttributesEx3': 0}
@@ -3420,9 +3403,8 @@ SPELLS += [
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
       for extra, name in enumerate(('Second', 'Third', 'Fourth'))],
-    absorb(93444, 'Grove Shelter', 'Spell_Nature_ProtectionformNature', DURATION_6S),
+    # 93444 (Grove Shelter) and 96303 (Blooming Ground): retired with their options by the three choices.
     heal(93445, 'Overgrowth', 'Ability_Druid_Flourish', 'The grove overflows.'),
-    heal(96303, 'Blooming Ground', 'Ability_Druid_Flourish', 'The ground blooms.'),
     # Verdant Surge: the next Rejuvenation free (1 charge; the server adds its second stack).
     family_mod(96304, 'Verdant Surge', 'Spell_Nature_Rejuvenation',
                'Your next Rejuvenation costs no mana and adds 2 stacks.', DURATION_10S, DRUID_FAMILY, (0x10, 0, 0),
@@ -3465,9 +3447,9 @@ AURA_SPLIT_DAMAGE_PCT, AURA_ABILITY_PERIODIC_CRIT, SPELLMOD_CRITICAL_CHANCE = 81
 DURATION_5MIN, DURATION_6S_SET = 5, 32
 PROC_TAKEN_HITS = 0x8 | 0x20 | 0x80 | 0x200 | 0x20000 | 0x80000   # swings, melee, ranged and harmful spells, ticks
 PROC_DONE_HEALS = 0x4000 | 0x40000                                 # helpful spells and their ticks
-# The heals the Seraphic Form's Searing Halo sharpens: the Priest's (Flash Heal, Greater Heal, Renew, Prayer of
-# Healing, Circle of Healing; Binding Heal, Prayer of Mending, Penance) and the Druid's (Rejuvenation, Healing Touch,
-# Regrowth; Lifebloom, Swiftmend, Nourish, Wild Growth).
+# The heals the Seraphic Form's Ascending Light makes critical: the Priest's (Flash Heal, Greater Heal, Renew, Prayer
+# of Healing, Circle of Healing; Binding Heal, Prayer of Mending, Penance) and the Druid's (Rejuvenation, Healing
+# Touch, Regrowth; Lifebloom, Swiftmend, Nourish, Wild Growth).
 PRIEST_HEALS = (0x10001A40, 0x800024, 0)
 DRUID_HEALS = (0x70, 0x6000012, 0)
 EXTENDED_MODIFIERS_REWORK = [
@@ -3479,6 +3461,8 @@ EXTENDED_MODIFIERS_REWORK = [
     (93781, PYRE_ICON, [('Dry Tinder', 'Deep Pyre', 'Fanned Flames', 'Smoldering Brand', 'Roaring Pyre'),
                         ('Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'),
                         ('Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand')]),
+    # Three a slot (runes.cpp's Layout): Layered Ward, Shared Ward, Deep Vigil, Echoing Vigil, Last Vigil and Wide
+    # Nova are retired.
     (93811, SILVER_ICON, [('Tempered Ward', 'Hallowed Ward', 'Layered Ward', 'Shared Ward', 'Passing Ward'),
                           ('Steadfast Vigil', 'Deep Vigil', 'Echoing Vigil', 'Penitent Vigil', 'Last Vigil'),
                           ('Radiant Penance', 'Swift Penance', 'Mending Penance', 'Heart of the Nova',
@@ -3496,6 +3480,8 @@ EXTENDED_MODIFIERS_REWORK = [
                             ('Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'),
                             ('Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence',
                              'Echoing Madness')]),
+    # Three a slot (runes.cpp's Layout): Searing Halo, Radiant Surge, Gathering Feathers, Sheltering Wings, Blinding
+    # Flare and Lingering Flare are retired.
     (93931, SERAPH_ICON, [('Searing Halo', 'Radiant Surge', 'Afterglow', 'Gathering Feathers',
                            'Ascending Light'),
                           ('Wide Wings', "Guardian's Grace", 'Blessed Echo', 'Sheltering Wings', 'Radiant Presence'),
@@ -3505,15 +3491,8 @@ SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1
                 hidden=True)
            for first, icon, modifiers in EXTENDED_MODIFIERS_REWORK
            for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
-# The markers that carry what they do to the class's own spells (their family: the client honours it too): Searing
-# Halo (the Priest's heals 5% more crit; the Druid's half, 93959).
-for _spell in SPELLS:
-    _effect = {93931: (PRIEST_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 5, PRIEST_HEALS)}
-    _effect = _effect.get(_spell['id'])
-    if _effect:
-        _family, _aura, _op, _value, _mask = _effect
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': _family}
-        _spell['effects'] = {1: {**aura(_aura, _value, _op), 'Mask': _mask}}
+# Searing Halo's marker (93931) once carried the Priest's heals' 5% more crit: retired with it by the three choices
+# (its Druid half, 93959, stays for the server to take off).
 
 
 def ally_buff(spell_id, name, icon, text, duration, effect):
@@ -3640,14 +3619,12 @@ SPELLS += [
          hidden=True),
     {**buff(93959, 'Searing Halo', SERAPH_ICON, '', DURATION_INFINITE,
             {1: {**aura(AURA_ADD_FLAT_MODIFIER, 5, SPELLMOD_CRITICAL_CHANCE), 'Mask': DRUID_HEALS}}, hidden=True)},
-    # Its options' own (96403 on): Afterglow, Blessed Echo and Lingering Flare (their ticks set by the script; the
-    # Flare's lasts 9 sec there), Guardian's Grace's shield, Ascending Light's next critical heal (the Priest's heals,
-    # the Druid's).
-    periodic_heal(96403, 'Afterglow', 'Spell_Holy_GuardianSpirit', 'The seraph\'s light lingers.', DURATION_6S),
+    # Its options' own (96403 on): Afterglow and Blessed Echo (their ticks set by the script), Guardian's Grace's
+    # shield, Ascending Light's next critical heal (the Priest's heals, the Druid's). 96405 (Lingering Flare): retired
+    # with its option by the three choices.
+    periodic_heal(96403, 'Afterglow', 'Spell_Holy_GuardianSpirit', 'The seraph\'s light lingers.', DURATION_3S),
     periodic_heal(96404, 'Blessed Echo', 'Spell_Shaman_AncestralAwakening', 'The seraph\'s blessing lingers.',
                   DURATION_6S),
-    periodic_heal(96405, 'Lingering Flare', 'Spell_Holy_CircleOfRenewal', 'The Seraphic Flare lingers.',
-                  DURATION_10S),
     absorb(96406, "Guardian's Grace", 'Spell_Holy_GuardianSpirit', DURATION_6S),
     buff(96407, 'Ascending Light', SERAPH_ICON, 'Your next heal is a critical heal.', DURATION_INFINITE,
          {1: {**aura(AURA_ADD_FLAT_MODIFIER, 100, SPELLMOD_CRITICAL_CHANCE), 'Mask': PRIEST_HEALS}}),
@@ -3747,8 +3724,7 @@ for _spell in BASTION_SPELLS:
     _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
 SPELLS += BASTION_SPELLS
 for _spell in SPELLS:
-    if _spell['id'] in (93015, 93065, 93117, 93216, 93217, 93219, 93220, 93291,
-                        93292):
+    if _spell['id'] in (93015, 93065, 93117, 93216, 93217, 93219, 93220, 93291):
         _spell['set'] = {**_spell['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
 for _spell in SPELLS:                               # the runes' procs (spell_proc has their rules)
     if 'procs' in _spell:
@@ -3765,8 +3741,7 @@ for _spell in SPELLS:
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {
     6: (91183, 91307, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
-    32: (90794, 90813, 93143, 93192),  # Rejuvenation: Nature heals over time
-    280: (91287, 91710),  # Renew: Holy heals over time
+    32: (90794, 90813),  # Rejuvenation: Nature heals over time
     68: (90736, 90777, 91184),  # Earthbind: slows
     128: (90895, 91176),  # Holy Shock: Holy hits
     143: (91173, 91248),  # Fire Blast: Fire hits
@@ -3809,7 +3784,7 @@ BORROWED_VISUALS.update({
 for _visual, _ids in ((3057, (93317, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
                       (12328, (93346, 93351)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
-                      (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
+                      (3077, (93417, 93445, 93472)), (11956, (93418, 93466, 93471)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):
     BORROWED_VISUALS[_visual] = tuple(BORROWED_VISUALS.get(_visual, ())) + _ids
 for _spell in SPELLS:
@@ -5229,9 +5204,11 @@ ICONS += [BASTION_ICON]
 # ---- The Rune of the Crane's Teachings (94750 on; runes.cpp's Crane's Teachings section) ---------------------------
 # Its modifier markers (94751 + slot x 5 + choice), the Teachings (a stack each, 20 sec), the extra kicks (Blackout
 # Kick's look; the Hero's own Blackout Kick in a share, not the rune's output: rune_power.py HEROS_OWN), the gusts and
-# their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, Palm of the Crane,
-# Sheltering Gust, the retired Quickened Lesson buff (a hidden dummy now: the option gives Teachings), the retired
-# Thunder Focus Tea lesson, the Crane Spin's heal (96001), Rising Echo (96002) and Cocooning Rise (96003).
+# their look (Chi-Ji's Crane's Gust, flying from the kicked enemy to the ally), Rising Mist, the retired Quickened
+# Lesson buff (a hidden dummy now: the option gives Teachings), the retired Thunder Focus Tea lesson, the Crane Spin's
+# heal (96001), Rising Echo (96002) and Cocooning Rise (96003). Three a slot (runes.cpp's Layout): Palm of the Crane,
+# Patient Lessons, Sharp Lesson, Sheltering Gust, Renewing Gust and Deep Rising are retired (94771 and 94772 with
+# them).
 # The heals and the shield are the script's amounts; the tooltips' numbers are as they land (rune power x3).
 CRANES_ICON = 'Ability_Rune_CranesTeachings'
 CRANE_MODIFIERS = [('Diligent Student', 'Palm of the Crane', 'Patient Lessons', 'Sharp Lesson', 'Quickened Lesson'),
@@ -5270,8 +5247,6 @@ CRANE_SPELLS += [
     crane_heal(94768, 'Gust of Mist', CRANES_ICON, 'A gust of healing mist.'),
     {**look(94769, 'Gust of Mist', CRANES_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'CranesGust'},
     crane_heal(94770, 'Rising Mist', 'Ability_Monk_RisingSunKick', 'Your mists rise.', 'EssenceFontBolt'),
-    crane_heal(94771, 'Palm of the Crane', 'Ability_Monk_TigerPalm', 'A lesson that heals.'),
-    absorb(94772, 'Sheltering Gust', CRANES_ICON, DURATION_6S),
     QUICKENED_LESSON,
     buff(94774, 'Focused Lesson', 'Ability_Monk_ThunderFocusTea', '', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),  # retired: nothing applies it
@@ -5300,9 +5275,11 @@ ICONS += [COILED_ICON, 'Ability_Hunter_Quickshot', 'Ability_Hunter_ChimeraShot2'
 
 # ---- The Rune of the Rising Tide (94790 on; runes.cpp's Rising Tide section) --------------------------------------
 # Its modifier markers (94791 + slot x 5 + choice), the Tidewell Totem in Healing Stream Totem's place (on the totem
-# bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield, Undertow and
+# bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield and
 # looks. Its icon: the user's painting of the rune; the button wears Healing Stream Totem's own.
 TIDE_ICON, TIDEWELL_ICON = 'Ability_Rune_RisingTide', 'INV_Spear_04'
+# Three a slot (runes.cpp's Layout): Overflow, Cresting Surge, Undertow, Wandering Spring, Cleansing Spring and
+# Spring of Plenty are retired.
 TIDE_MODIFIERS = [('Deep Well', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'),
                   ('Cresting Surge', 'Breaking Wave', 'Undertow', 'Lingering Swell', 'Tidal Recall'),
                   ('Rooted Spring', 'Wandering Spring', 'Spring Tide', 'Cleansing Spring', 'Spring of Plenty')]
@@ -5344,9 +5321,8 @@ TIDE_SPELLS += [
     look(94809, 'Tidal Surge', TIDE_ICON, VISUAL_WATER_NOVA),
     look(94810, 'Tidewell', TIDEWELL_ICON, VISUAL_GEYSER),
     absorb(94811, 'Breaking Wave', TIDE_ICON, DURATION_8S),
-    strike(94812, 'Undertow', TIDE_ICON, NATURE),
+    # 94812 (Undertow) and 94814 (Spring of Plenty): retired with their options by the three choices.
     look(94813, 'Tidal Surge', TIDE_ICON, 0),
-    look(94814, 'Spring of Plenty', 'Ability_Shaman_WaterShield', 0),
     periodic_heal(96000, 'Lingering Swell', TIDE_ICON, 'Healing over time.', DURATION_6S),
 ]
 for _spell in TIDE_SPELLS:
