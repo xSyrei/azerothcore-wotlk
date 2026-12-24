@@ -40,6 +40,13 @@ The options ride on the rune's own parts only (crits, Radiance, the Wings, the B
 health" reads the effective view's missing health (out of its 12,000) as the heal lands. Guardian's Grace's shield
 counts as absorbed whole (the model's incoming always eats it within 6 sec). Ascending Light's next heal is the next
 cast of the Hero's (every target of a Circle of Healing critical; its first gives 2 Radiance).
+
+Three choices a slot (2026-12-24): group healing (Wide Wings: 50%; Radiant Presence; Guardian Flare: 25%), single
+target (Afterglow: 10% over 3 sec, a quarter Radiance a critical tick; Guardian's Grace: 225%; Blessed Echo: 180%)
+and how it plays (Ascension: 60%; Radiant Cascade; Ascending Light: every 7 sec). Searing Halo, Radiant Surge,
+Gathering Feathers, Sheltering Wings, Blinding Flare and Lingering Flare are cut. Afterglow's Radiance comes from the
+number of its ticks, not its share (each critical tick a quarter), so its 3 sec is what holds it level: at 6 sec it
+led raw healing by 9 points.
 """
 
 import os
@@ -48,10 +55,11 @@ import data as D
 import engine
 
 RUNE, NAME, ROLE, PROFILE = 66, 'The Seraphic Form', 'heal', 'healer'
+# Three choices a slot (2026-12-24): 1 group healing, 2 single-target healing, 3 how the build plays.
 SLOTS = [
-    ['Searing Halo', 'Radiant Surge', 'Afterglow', 'Gathering Feathers', 'Ascending Light'],
-    ['Wide Wings', "Guardian's Grace", 'Blessed Echo', 'Sheltering Wings', 'Radiant Presence'],
-    ['Blinding Flare', 'Ascension', 'Guardian Flare', 'Lingering Flare', 'Radiant Cascade'],
+    ['Wide Wings', 'Radiant Presence', 'Guardian Flare'],
+    ['Afterglow', "Guardian's Grace", 'Blessed Echo'],
+    ['Ascension', 'Radiant Cascade', 'Ascending Light'],
 ]
 
 _e = lambda k, v: float(os.environ.get(k, v))
@@ -68,26 +76,22 @@ BLESSING_SHARE = _e('SF_BLESS', '0.30')
 RADIANCE_MOST = int(_e('SF_RMOST', '5'))
 FLARE_PER = _e('SF_FLARE', '0.30')        # of spell power, per Radiance, on each ally
 FLARE_ALLIES = 5
-# ---- slot 1: Radiance -----------------------------------------------------------------------------------------
-SEARING_CRIT = _e('SF_SEARING', '0.05')    # Searing Halo: heals' crit chance
-SURGE_BELOW = 0.5                          # Radiant Surge: a crit on an ally below 50% health gives 2
-AFTERGLOW_SHARE, AFTERGLOW_TICKS = _e('SF_GLOW', '0.2'), 6     # Afterglow: 20% of a crit again over 6 sec;
-AFTERGLOW_RADIANCE = 0.5                   # its ticks crit, half a Radiance each crit
-FEATHERS_PER = 1.0 / 3.0                   # Gathering Feathers: a Radiance every 3 allies the Wings heal
-ASCEND_EVERY = 8.0                         # Ascending Light: every 8 sec in combat, the next heal crits (2)
-# ---- slot 2: Wings --------------------------------------------------------------------------------------------
-WIDE_ALLIES = 4                            # Wide Wings: always (100%) and up to 4 allies
-GRACE_SHARE, GRACE_BELOW, GRACE_SHIELD = _e('SF_GRACE', '0.40'), 0.35, 0.3   # Guardian's Grace: the Blessing 40%,
-# and below 35% health a shield of 30% of it
-ECHO_SHARE, ECHO_TICKS = _e('SF_ECHO', '0.4'), 6    # Blessed Echo: 40% of the Blessing again over 6 sec
-SHELTER_WINGS, SHELTER_BELOW = _e('SF_SHELTER', '3.0'), 0.5   # Sheltering Wings: x3 on allies below 50% health
+# ---- slot 1: group healing ------------------------------------------------------------------------------------
+WIDE_ALLIES = 4                            # Wide Wings: always (100%) and up to 4 allies,
+WIDE_SHARE = _e('SF_WIDE', '0.5') / 3.0    # and the card's 50% (stored as a third, as WINGS_SHARE)
 RADIANT_EVERY = _e('SF_RPEVERY', '3')      # Radiant Presence: every 3 sec, and each pulse can crit (Radiance)
-# ---- slot 3: Flare --------------------------------------------------------------------------------------------
-BLINDING = _e('SF_BLINDING', '1.4')
-ASCENSION_CRIT = _e('SF_ASC', '0.5')       # Ascension: Seraphic Flare's crit chance +50%
-GUARDIAN_RECEIVED = _e('SF_GUARD', '0.4')  # Guardian Flare: each ally it heals takes 40% more of your healing
-LINGER_SHARE, LINGER_TICKS = _e('SF_LINGER', '0.3'), 9   # Lingering Flare: 30% of its heal again over 9 sec
+GUARDIAN_RECEIVED = _e('SF_GUARD', '0.25')  # Guardian Flare: each ally it heals takes 25% more of your healing
+# ---- slot 2: single-target healing ----------------------------------------------------------------------------
+AFTERGLOW_SHARE = _e('SF_GLOW', '0.1')    # Afterglow: 10% of a crit again over 3 sec;
+AFTERGLOW_TICKS = int(_e('SF_GLOW_T', '3'))
+AFTERGLOW_RADIANCE = _e('SF_GLOW_R', '0.25')   # its ticks crit, a quarter Radiance each crit (Decision 13)
+GRACE_SHARE, GRACE_BELOW, GRACE_SHIELD = _e('SF_GRACE', '0.75'), 0.35, 0.3   # Guardian's Grace: the Blessing 225%
+# (stored as a third), and below 35% health a shield of 30% of it
+ECHO_SHARE, ECHO_TICKS = _e('SF_ECHO', '1.8'), 6    # Blessed Echo: 180% of the Blessing again over 6 sec
+# ---- slot 3: how it plays -------------------------------------------------------------------------------------
+ASCENSION_CRIT = _e('SF_ASC', '0.6')       # Ascension: Seraphic Flare's crit chance +60%
 CASCADE_BELOW = 0.5                         # Radiant Cascade: a Radiance back for each ally below 50% health
+ASCEND_EVERY = _e('SF_ASCEND', '7.0')      # Ascending Light: every 7 sec in combat, the next heal crits (2)
 
 ALLIES = 5
 SPEND_AT = RADIANCE_MOST
@@ -124,10 +128,7 @@ def simulate(sim, picks):
     guarded = [-1.0] * ALLIES                                    # Guardian Spirit / Guardian Flare: until
 
     def crit_chance():
-        c = sim.p.spell_crit
-        if has('Searing Halo'):
-            c += SEARING_CRIT
-        return min(1.0, c)
+        return min(1.0, sim.p.spell_crit)
 
     def below(a, share):
         sim._bleed()
@@ -171,11 +172,10 @@ def simulate(sim, picks):
             c = 1.0
         for i, a in enumerate(allies):
             base = amount * seraphic * received(a)
-            low = below(a, SURGE_BELOW)
             sim.heal(source, base, crit=c, can_crit=can_crit, ally=a)
             if rune and procs and c > 0:
                 crit_size = base * sim.p.healing_done * 1.5          # the crit's heal
-                r = radiance * (2.0 if has('Radiant Surge') and low and radiance > 0 else 1.0)
+                r = radiance
                 if ascend and i == 0:
                     r = max(r, 2.0)
                 proc(a, crit_size, c, r, glow)
@@ -187,11 +187,8 @@ def simulate(sim, picks):
         n = WIDE_ALLIES if wide else WINGS_ALLIES
         near = most_injured(exclude=(a,))[:n]
         for b in near:
-            more = SHELTER_WINGS if has('Sheltering Wings') and below(b, SHELTER_BELOW) else 1.0
-            sim.heal('Wings of the Light', c * chance * WINGS_SHARE * crit_size * more, modifiers=False,
-                     can_crit=False, ally=b)
-        if has('Gathering Feathers'):
-            gain(c * chance * len(near) * FEATHERS_PER)
+            sim.heal('Wings of the Light', c * chance * (WIDE_SHARE if wide else WINGS_SHARE) * crit_size,
+                     modifiers=False, can_crit=False, ally=b)
         # Guardian's Blessing
         grace = has("Guardian's Grace")
         share = GRACE_SHARE if grace else BLESSING_SHARE
@@ -262,17 +259,12 @@ def simulate(sim, picks):
         return fn
 
     def flare_heal(target, n, source='Seraphic Flare'):
-        each = FLARE_PER * n * (BLINDING if has('Blinding Flare') else 1.0) * power / done
+        each = FLARE_PER * n * power / done
         allies = [target] + [a for a in most_injured(exclude=(target,))][:FLARE_ALLIES - 1]
         crit = min(1.0, crit_chance() + ASCENSION_CRIT) if has('Ascension') else None
         back = sum(1 for a in allies if below(a, CASCADE_BELOW)) if has('Radiant Cascade') else 0
         cast_heal(source, each, allies, radiance=0.0, crit=crit, direct=False, glow=False)
         gain(back)
-        if has('Lingering Flare'):
-            c = crit_chance() if crit is None else crit
-            for a in allies:
-                healed = each * seraphic * received(a) * sim.p.healing_done * (1.0 + c * 0.5)
-                over_time('Lingering Flare', healed * LINGER_SHARE, LINGER_TICKS, a)
         st['flares'] += 1
         st['spent'] += n
         if has('Guardian Flare'):

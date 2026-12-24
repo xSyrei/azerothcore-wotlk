@@ -3580,7 +3580,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_SeraphicForm",
       keywords = "priest druid holy restoration healer seraph wings guardian spirit tree of life crit radiance " ..
           "flare seraphic form afterglow blessing",
-      slots = { "Radiance", "Wings", "Flare" },
+      slots = { "Wings", "Blessing", "Radiance" },
       builtFrom = "Your critical heals",
       spentWith = "Seraphic Flare",
       resource = "Radiance, up to 5",
@@ -3596,52 +3596,40 @@ EmberforgeRunesCatalog = {
       loop = "Heal as usual: your critical heals build Radiance; press Seraphic Flare at 5 Radiance to heal the " ..
           "group.",
       mods = {
-        { name = "Searing Halo",
-          text = "Your heals have 5% more critical strike chance." },
-        { name = "Radiant Surge",
-          text = "Your critical heals on an ally below 50% health give 2 Radiance instead of 1." },
-        { name = "Afterglow",
-          text = "Each critical heal also heals its target for 20% of it again over 6 sec. These ticks can be " ..
-              "critical, and each critical tick gives half a Radiance." },
-        { name = "Gathering Feathers",
-          text = "Every 3 allies Wings of the Light heals give you a Radiance." },
-        { name = "Ascending Light",
-          text = "Every 8 sec in combat, your next heal is a critical heal and gives 2 Radiance instead of 1." },
         { name = "Wide Wings",
-          text = "Wings of the Light comes with every critical heal instead of half of them, and reaches up to 4 " ..
-              "allies instead of 3." },
-        { name = "Guardian's Grace",
-          text = "Guardian's Blessing heals for 120% of the critical heal instead of 90%. On an ally below 35% " ..
-              "health it also shields them for 30% of it for 6 sec." },
-        { name = "Blessed Echo",
-          text = "Guardian's Blessing also heals its ally for 40% of its heal again over 6 sec." },
-        { name = "Sheltering Wings",
-          text = "Wings of the Light heals allies below 50% health for 90% of the critical heal instead of 30%." },
+          text = "Wings of the Light comes with every critical heal instead of half of them, reaches up to 4 allies " ..
+              "instead of 3, and heals for 50% of the critical heal instead of 30%." },
         { name = "Radiant Presence",
           text = "Divine Presence heals every 3 sec instead of 5, and its heals can be critical (50% more); every " ..
               "two critical heals give a Radiance." },
-        { name = "Blinding Flare",
-          text = "Seraphic Flare heals 40% more." },
-        { name = "Ascension",
-          text = "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 50%." },
         { name = "Guardian Flare",
-          text = "Each ally Seraphic Flare heals receives 40% more of your healing for 10 sec, and each Flare " ..
-              "takes 10 sec off Guardian Seraph's 5 min wait." },
-        { name = "Lingering Flare",
-          text = "Each ally Seraphic Flare heals is healed again for 30% of it over 9 sec." },
+          text = "Each ally Seraphic Flare heals receives 25% more of your healing for 10 sec, and each Flare takes " ..
+              "10 sec off Guardian Seraph's 5 min wait." },
+        { name = "Afterglow",
+          text = "Each critical heal also heals its target for 10% of it again over 3 sec. These ticks can be " ..
+              "critical, and each critical tick gives a quarter of a Radiance." },
+        { name = "Guardian's Grace",
+          text = "Guardian's Blessing heals for 225% of the critical heal instead of 90%. On an ally below 35% " ..
+              "health it also shields them for 30% of it for 6 sec." },
+        { name = "Blessed Echo",
+          text = "Guardian's Blessing also heals its ally for 180% of its heal again over 6 sec." },
+        { name = "Ascension",
+          text = "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 60%." },
         { name = "Radiant Cascade",
           text = "Seraphic Flare gives back 1 Radiance for each ally it heals who is below 50% health." },
+        { name = "Ascending Light",
+          text = "Every 7 sec in combat, your next heal is a critical heal and gives 2 Radiance instead of 1." },
       },
       builds = {
-        { name = "The Seraph", mods = { "Searing Halo", "Wide Wings", "Ascension" },
-          text = "More critical heals, Wings of the Light on every one, and a Seraphic Flare that is often " ..
-              "critical." },
-        { name = "The Grove Angel", mods = { "Afterglow", "Blessed Echo", "Lingering Flare" },
-          text = "Every critical heal, Blessing and Flare lingers as a heal over time, and the Afterglow's own " ..
-              "critical ticks build Radiance." },
-        { name = "The Ancestral Guardian", mods = { "Radiant Surge", "Guardian's Grace", "Guardian Flare" },
-          text = "Save allies in danger for double Radiance, Guardian's Blessing heals and shields them, and each " ..
-              "Flare brings Guardian Seraph back sooner." },
+        { name = "The Seraph", mods = { "Wide Wings", "Afterglow", "Ascension" },
+          text = "Wings of the Light on every critical heal, an afterglow whose critical ticks build Radiance, and " ..
+              "a Seraphic Flare that is often critical." },
+        { name = "The Grove Angel", mods = { "Radiant Presence", "Blessed Echo", "Radiant Cascade" },
+          text = "Divine Presence pulses faster and builds Radiance, every Blessing lingers, and a Flare on an " ..
+              "injured group gives Radiance back." },
+        { name = "The Ancestral Guardian", mods = { "Guardian Flare", "Guardian's Grace", "Ascending Light" },
+          text = "A critical heal you can count on, Guardian's Blessing heals and shields allies in danger, and " ..
+              "each Flare brings Guardian Seraph back sooner." },
       },
     },
     { id = 82,

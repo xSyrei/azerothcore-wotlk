@@ -2780,46 +2780,34 @@ BUILT.update({
                 "spill onto nearby allies (**Wings of the Light**) and heal the most injured ally (**Guardian's "
                 'Blessing**). **Seraphic Flare** spends Radiance to heal 5 allies. Every **5 sec** **Divine '
                 'Presence** heals the party, and **Guardian Seraph** saves a dying ally once every **5 min**.',
-        'slots': ['Radiance', 'Wings', 'Flare'],
-        'asks': ['What gives more Radiance', 'What your crits and Divine Presence do', 'What Seraphic Flare does'],
+        'slots': ['Wings', 'Blessing', 'Radiance'],
+        'asks': ['How your crits heal the group', 'How your crits heal one ally', 'How you build and spend Radiance'],
         'texts': [
-            'Your heals have 5% more critical strike chance.',
-            'Your critical heals on an ally below 50% health give 2 Radiance instead of 1.',
-            'Each critical heal also heals its target for 20% of it again over 6 sec. These ticks can be critical, '
-            'and each critical tick gives half a Radiance.',
-            'Every 3 allies Wings of the Light heals give you a Radiance.',
-            'Every 8 sec in combat, your next heal is a critical heal and gives 2 Radiance instead of 1.',
-            'Wings of the Light comes with every critical heal instead of half of them, and reaches up to 4 allies '
-            'instead of 3.',
-            "Guardian's Blessing heals for 120% of the critical heal instead of 90%. On an ally below 35% health it "
-            'also shields them for 30% of it for 6 sec.',
-            "Guardian's Blessing also heals its ally for 40% of its heal again over 6 sec.",
-            'Wings of the Light heals allies below 50% health for 90% of the critical heal instead of 30%.',
+            'Wings of the Light comes with every critical heal instead of half of them, reaches up to 4 allies '
+            'instead of 3, and heals for 50% of the critical heal instead of 30%.',
             'Divine Presence heals every 3 sec instead of 5, and its heals can be critical (50% more); every two '
             'critical heals give a Radiance.',
-            'Seraphic Flare heals 40% more.',
-            "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 50%.",
-            "Each ally Seraphic Flare heals receives 40% more of your healing for 10 sec, and each Flare takes 10 sec "
+            'Each ally Seraphic Flare heals receives 25% more of your healing for 10 sec, and each Flare takes 10 sec '
             "off Guardian Seraph's 5 min wait.",
-            'Each ally Seraphic Flare heals is healed again for 30% of it over 9 sec.',
+            'Each critical heal also heals its target for 10% of it again over 3 sec. These ticks can be critical, '
+            'and each critical tick gives a quarter of a Radiance.',
+            "Guardian's Blessing heals for 225% of the critical heal instead of 90%. On an ally below 35% health it "
+            'also shields them for 30% of it for 6 sec.',
+            "Guardian's Blessing also heals its ally for 180% of its heal again over 6 sec.",
+            "Seraphic Flare's chance to be a critical heal is your Holy critical chance plus 60%.",
             'Seraphic Flare gives back 1 Radiance for each ally it heals who is below 50% health.',
+            'Every 7 sec in combat, your next heal is a critical heal and gives 2 Radiance instead of 1.',
         ],
         'abilities': [
-            'Crit',
-            'Surge',
-            'Afterglow',
-            'Feathers',
-            'Ascending',
             'Wider',
+            'Faster',
+            'Guardian',
+            'Afterglow',
             'Grace',
             'Echo',
-            'Shelter',
-            'Faster',
-            'Stronger',
             'Crit',
-            'Guardian',
-            'Lingering',
             'Cascade',
+            'Ascending',
         ],
         'icons': [],
     },

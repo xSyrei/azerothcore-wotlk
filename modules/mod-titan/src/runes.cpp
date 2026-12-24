@@ -979,10 +979,10 @@ namespace
         SPELL_GUARDIAN_SERAPH           = 93956,    // the save's heal
         SPELL_SERAPH_WINGS              = 93957,    // the wings of light (a look)
         SPELL_SERAPH_TREE               = 93958,    // the Tree of Life's look
-        SPELL_SEARING_HALO_DRUID        = 93959,    // Searing Halo's crit on the Druid's heals
-        SPELL_SERAPH_AFTERGLOW          = 96403,    // a critical heal's 20% again over 6 sec (its ticks crit here)
-        SPELL_BLESSED_ECHO              = 96404,    // the Blessing's 40% again over 6 sec
-        SPELL_LINGERING_FLARE           = 96405,    // the Flare's 30% again over 9 sec
+        SPELL_SEARING_HALO_DRUID        = 93959,    // once Searing Halo's crit on the Druid's heals: only to take off
+        SPELL_SERAPH_AFTERGLOW          = 96403,    // a critical heal's 10% again over 3 sec (its ticks crit here)
+        SPELL_BLESSED_ECHO              = 96404,    // the Blessing's 180% again over 6 sec
+        // 96405 (Lingering Flare): retired with its option by the three choices (2026-12-24).
         SPELL_GUARDIANS_GRACE           = 96406,    // the Blessing's shield on an ally below 35% health
         SPELL_ASCENDING_LIGHT           = 96407,    // the next heal a critical one: the Priest's heals
         SPELL_ASCENDING_LIGHT_DRUID     = 96408,    // the Druid's heals
@@ -2894,12 +2894,21 @@ namespace
     constexpr int32 RISING_PER_ENEMY_MS = 500, RISING_MOST_MS = 2500;
     constexpr Milliseconds ECHOING_MADNESS_DELAY = 2s;
 
-    // The Seraphic Form's modifiers: slot (0 Radiance, 1 Wings, 2 Flare) x 5 + choice.
+    // The Seraphic Form's modifiers (its Extended Options' indices: their markers), laid out three a slot
+    // (2026-12-24); the retired ones' markers are never reused.
     enum SeraphModifier : uint8
     {
-        MOD_SEARING_HALO, MOD_RADIANT_SURGE, MOD_SERAPH_AFTERGLOW, MOD_GATHERING_FEATHERS, MOD_ASCENDING_LIGHT,
-        MOD_WIDE_WINGS, MOD_GUARDIANS_GRACE, MOD_BLESSED_ECHO, MOD_SHELTERING_WINGS, MOD_RADIANT_PRESENCE,
-        MOD_BLINDING_FLARE, MOD_ASCENSION, MOD_GUARDIAN_FLARE, MOD_LINGERING_FLARE, MOD_RADIANT_CASCADE,
+        MOD_SEARING_HALO,           // retired
+        MOD_RADIANT_SURGE,          // retired
+        MOD_SERAPH_AFTERGLOW,
+        MOD_GATHERING_FEATHERS,     // retired
+        MOD_ASCENDING_LIGHT, MOD_WIDE_WINGS, MOD_GUARDIANS_GRACE, MOD_BLESSED_ECHO,
+        MOD_SHELTERING_WINGS,       // retired
+        MOD_RADIANT_PRESENCE,
+        MOD_BLINDING_FLARE,         // retired
+        MOD_ASCENSION, MOD_GUARDIAN_FLARE,
+        MOD_LINGERING_FLARE,        // retired
+        MOD_RADIANT_CASCADE,
     };
 
     // The Seraphic Form's tuning (66_SeraphicForm.md, the user's five effects as written, and the loop). The form: the
@@ -2918,26 +2927,24 @@ namespace
     constexpr uint8 RADIANCE_MOST = 5;
     constexpr std::size_t WINGS_ALLIES = 3, FLARE_ALLIES = 5;
     constexpr uint32 PRESENCE_EVERY_MS = 5000;
-    // Its options: Searing Halo (heals 5% more crit), Radiant Surge (a crit on an ally below 50% health 2), Afterglow
-    // (each crit 20% of it again over 6 sec, its ticks critical at the Hero's Holy crit chance, half a Radiance a
-    // crit), Gathering Feathers (a Radiance every 3 allies the Wings heal), Ascending Light (every 8 sec in combat the
-    // next heal critical, and 2); Wide Wings (always, 4 allies), Guardian's Grace (the Blessing 40% of it; an ally
-    // below 35% health also shielded for 30% of the Blessing, 6 sec), Blessed Echo (the Blessing 40% of its heal again
-    // over 6 sec), Sheltering Wings (30% on allies below 50% health), Radiant Presence (every 3 sec, can crit, half a
-    // Radiance a crit); Blinding Flare (40% more), Ascension (50% more crit), Guardian Flare (every ally it heals takes
-    // 40% more of their healing for 10 sec, 10 sec off Guardian Seraph), Lingering Flare (each ally it heals 30% of it
-    // again over 9 sec), Radiant Cascade (a Radiance back for each ally it heals below 50% health).
-    constexpr float RADIANT_SURGE_BELOW_PCT = 50.0f, SERAPH_AFTERGLOW_SHARE = 0.2f * RUNE_THIRD;
-    constexpr float AFTERGLOW_RADIANCE = 0.5f;
-    constexpr float FEATHERS_PER_ALLY = 1.0f / 3.0f, SERAPH_GRACE_SHARE = 0.40f * RUNE_THIRD, GRACE_BELOW_PCT = 35.0f;
-    constexpr float GRACE_SHIELD = 0.3f, BLESSED_ECHO_SHARE = 0.4f, SHELTERING_WINGS_SHARE = 0.30f * RUNE_THIRD;
-    constexpr float SHELTERING_BELOW_PCT = 50.0f, RADIANT_PRESENCE = 0.5f, BLINDING_FLARE = 1.4f;
-    constexpr float ASCENSION_CRIT = 50.0f, GUARDIAN_FLARE_MORE = 1.4f, LINGERING_FLARE_SHARE = 0.3f;
+    // Its options, three a slot. Group healing: Wide Wings (always, 4 allies, 50% of the crit: the card's numbers,
+    // Wings of the Light's 30% being WINGS_SHARE's 10%), Radiant Presence (every 3 sec, can crit, half a Radiance a
+    // crit), Guardian Flare (every ally it heals takes 25% more of their healing for 10 sec, 10 sec off Guardian
+    // Seraph). Single target: Afterglow (each crit 10% of it again over 3 sec, its ticks critical at the Hero's Holy
+    // crit chance, a quarter of a Radiance a crit), Guardian's Grace (the Blessing 225% of it, as the card reads its
+    // 90%; an ally below 35% health also shielded for 30% of the Blessing, 6 sec), Blessed Echo (the Blessing 180% of
+    // its heal again over 6 sec). How it plays: Ascension (60% more crit), Radiant Cascade (a Radiance back for each
+    // ally it heals below 50% health), Ascending Light (every 7 sec in combat the next heal critical, and 2).
+    constexpr float SERAPH_AFTERGLOW_SHARE = 0.1f * RUNE_THIRD, AFTERGLOW_RADIANCE = 0.25f;
+    constexpr float WIDE_WINGS_SHARE = 0.5f / 3.0f * RUNE_THIRD;
+    constexpr float SERAPH_GRACE_SHARE = 0.75f * RUNE_THIRD, GRACE_BELOW_PCT = 35.0f;
+    constexpr float GRACE_SHIELD = 0.3f, BLESSED_ECHO_SHARE = 1.8f, RADIANT_PRESENCE = 0.5f;
+    constexpr float ASCENSION_CRIT = 60.0f, GUARDIAN_FLARE_MORE = 1.25f;
     constexpr float CASCADE_BELOW_PCT = 50.0f, ASCENDING_RADIANCE = 2.0f;
     constexpr std::size_t WIDE_WINGS_ALLIES = 4;
-    constexpr uint32 RADIANT_PRESENCE_EVERY_MS = 3000, ASCENDING_EVERY_MS = 8000;
-    constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000, LINGERING_FLARE_MS = 9000;
-    constexpr int32 SERAPH_AFTERGLOW_MS = 6000, BLESSED_ECHO_MS = 6000;
+    constexpr uint32 RADIANT_PRESENCE_EVERY_MS = 3000, ASCENDING_EVERY_MS = 7000;
+    constexpr int32 GUARDIAN_FLARE_MS = 10000, GUARDIAN_FLARE_SOONER_MS = 10000;
+    constexpr int32 SERAPH_AFTERGLOW_MS = 3000, BLESSED_ECHO_MS = 6000;
     constexpr uint32 TREE_OF_LIFE_DISPLAY = 864;    // SpellShapeshiftForm.dbc: Tree of Life Form's model
 
     // The Magma Heart's modifiers: slot (0 Overload, 1 Eruption, 2 Pool) x 5 + choice.
@@ -4674,9 +4681,10 @@ namespace
               { { SPELL_SHADOW_WORD_PAIN }, { SPELL_MIND_BLAST } }, SPELL_RUNE_THOUSAND_WHISPERS,
               SPELL_WHISPER_MODIFIER_FIRST, MAX_CHOICES },
             // Healer: the seraph's form in Guardian Spirit's or Tree of Life's place; crits light the wings.
-            { RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+            Laid({ RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
+            { 5, 9, 12,  2, 6, 7,  11, 14, 4 }),
             // Melee DPS: the Windwalker's AoE strikes call the spirits of Fire, Storm and Earth; the third, the Triad.
             { RUNE_SPIRIT_TRIAD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_FISTS_OF_FURY }, { SPELL_SPINNING_CRANE_KICK }, { SPELL_WHIRLING_DRAGON_PUNCH } },
@@ -13823,32 +13831,21 @@ namespace
         Lasting(player, ally, spellId, ms, &tick);
     }
 
-    // The ally's health before a heal of amount landed on them (percent).
-    float HealthBefore(Unit* ally, float amount)
-    {
-        float before = std::max(0.0f, float(ally->GetHealth()) - amount);
-        return ally->GetMaxHealth() ? before * 100.0f / float(ally->GetMaxHealth()) : 100.0f;
-    }
-
-    // A critical heal of the Hero's (heal: what it healed as cast) on the ally: Wings of the Light (Sheltering Wings
-    // 30% on those below 50% health; Gathering Feathers a third of a Radiance each), Guardian's Blessing (Guardian's
-    // Grace 40% and its shield, Blessed Echo), Afterglow (not of the Flare's crits) and the Radiance it gives.
+    // A critical heal of the Hero's (heal: what it healed as cast) on the ally: Wings of the Light (Wide Wings: every
+    // crit, 4 allies, more), Guardian's Blessing (Guardian's Grace and its shield, Blessed Echo), Afterglow (not of
+    // the Flare's crits) and the Radiance it gives.
     void SeraphCrit(Player* player, Unit* ally, float heal, float radiance, bool afterglow = true)
     {
         bool wide = HasSeraphMarker(player, MOD_WIDE_WINGS);
         if (wide || roll_chance_f(WINGS_CHANCE))
         {
             std::size_t most = wide ? WIDE_WINGS_ALLIES : WINGS_ALLIES, count = 0;
-            bool sheltering = HasSeraphMarker(player, MOD_SHELTERING_WINGS);
             for (Unit* other : InjuredAllies(player, ally, WINGS_RANGE, ally))
                 if (count < most)
                 {
                     ++count;
-                    Mend(player, other, SPELL_WINGS_OF_THE_LIGHT, heal * (sheltering
-                        && other->GetHealthPct() < SHELTERING_BELOW_PCT ? SHELTERING_WINGS_SHARE : WINGS_SHARE));
+                    Mend(player, other, SPELL_WINGS_OF_THE_LIGHT, heal * (wide ? WIDE_WINGS_SHARE : WINGS_SHARE));
                 }
-            if (HasSeraphMarker(player, MOD_GATHERING_FEATHERS))
-                radiance += FEATHERS_PER_ALLY * float(count);
         }
         std::vector<Unit*> lowest = MostInjured(player, BLESSING_RANGE);
         if (!lowest.empty())
@@ -13868,21 +13865,18 @@ namespace
         GainRadiance(player, radiance);
     }
 
-    // Seraphic Flare: its target and the 4 injured allies nearest it healed for 30% of spell power a Radiance
-    // (Blinding Flare 40% more); a crit (Ascension: 50% more chance) brings the Wings and the Blessing, never a
-    // Radiance. Guardian Flare, Lingering Flare, Radiant Cascade (a Radiance back for each below 50% health as healed).
+    // Seraphic Flare: its target and the 4 injured allies nearest it healed for 30% of spell power a Radiance; a crit
+    // (Ascension: 60% more chance) brings the Wings and the Blessing, never a Radiance. Guardian Flare, Radiant
+    // Cascade (a Radiance back for each below 50% health as healed).
     void SeraphFlare(Player* player, Unit* target, float radiance)
     {
         float each = RuneHealing(player, SPELL_SCHOOL_MASK_HOLY) * FLARE_PER_RADIANCE * radiance;
-        if (HasSeraphMarker(player, MOD_BLINDING_FLARE))
-            each *= BLINDING_FLARE;
         float crit = SchoolCrit(player, SPELL_SCHOOL_HOLY)
             + (HasSeraphMarker(player, MOD_ASCENSION) ? ASCENSION_CRIT : 0.0f);
         std::vector<Unit*> allies = { target };
         for (Unit* ally : PartyNear(player, target, FLARE_RANGE))
             if (ally != target && allies.size() < FLARE_ALLIES)
                 allies.push_back(ally);
-        bool lingering = HasSeraphMarker(player, MOD_LINGERING_FLARE);
         bool cascade = HasSeraphMarker(player, MOD_RADIANT_CASCADE);
         float back = 0.0f;
         target->CastSpell(target, SPELL_SERAPHIC_FLARE_LOOK, true);
@@ -13895,8 +13889,6 @@ namespace
             Mend(player, ally, SPELL_SERAPHIC_FLARE_HEAL, heal);
             if (critical)
                 SeraphCrit(player, ally, heal * RUNE_HEALING_TIMES, 0.0f, false);
-            if (lingering && ally->IsAlive())
-                SeraphHot(player, ally, SPELL_LINGERING_FLARE, heal * LINGERING_FLARE_SHARE, LINGERING_FLARE_MS);
         }
         GainRadiance(player, back);
         if (HasSeraphMarker(player, MOD_GUARDIAN_FLARE))
@@ -13935,7 +13927,7 @@ namespace
 
     // Divine Presence: every 5 sec (Radiant Presence 3, its pulses critical at the Hero's Holy crit chance, half a
     // Radiance each) each party member within 40 yards healed for 2% of their maximum health. Ascending Light: after
-    // 8 sec in combat without it, the buff.
+    // 7 sec in combat without it, the buff.
     void SeraphTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -13967,17 +13959,15 @@ namespace
         }
     }
 
-    // A critical heal of the Hero's landing (the rune aura's proc; heal raw, effective what it filled): its Radiance
-    // (Radiant Surge 2 on an ally below 50% health before it; Ascending Light's 2, its buff spent), the Wings and the
-    // Blessing. The rune's own heals are left out (nothing chains); Afterglow's own crits (ModifyHealReceived) too.
-    void SeraphHealCrit(Player* player, Unit* ally, SpellInfo const* spell, float heal, float effective)
+    // A critical heal of the Hero's landing (the rune aura's proc; heal raw): its Radiance (Ascending Light's 2, its
+    // buff spent), the Wings and the Blessing. The rune's own heals are left out (nothing chains); Afterglow's own
+    // crits (ModifyHealReceived) too.
+    void SeraphHealCrit(Player* player, Unit* ally, SpellInfo const* spell, float heal, float /*effective*/)
     {
         if ((spell->Id >= SPELL_RUNE_SERAPHIC_FORM && spell->Id <= SPELL_SEARING_HALO_DRUID)
             || (spell->Id >= SPELL_SERAPH_AFTERGLOW && spell->Id <= SPELL_ASCENDING_LIGHT_DRUID))
             return;
         float radiance = 1.0f;
-        if (HasSeraphMarker(player, MOD_RADIANT_SURGE) && HealthBefore(ally, effective) < RADIANT_SURGE_BELOW_PCT)
-            radiance = 2.0f;
         if (player->HasAura(AscendingSpell(player)))
         {
             player->RemoveAurasDueToSpell(AscendingSpell(player));
@@ -13986,7 +13976,7 @@ namespace
         SeraphCrit(player, ally, heal, radiance);
     }
 
-    // Afterglow's tick (the ally's heal received, as it lands): critical at the Hero's Holy crit chance, half a
+    // Afterglow's tick (the ally's heal received, as it lands): critical at the Hero's Holy crit chance, a quarter of a
     // Radiance then.
     void AfterglowTick(Player* player, uint32& heal)
     {
@@ -14019,8 +14009,8 @@ namespace
     }
 
     // The form's buttons (Seraphic Flare in Guardian Spirit's place, its look in Tree of Life's; a Hero with neither
-    // still gets the Flare), its look on the Hero (the wings, the Tree of Life's, none) and Searing Halo's half on the
-    // Druid's heals, while it is bound.
+    // still gets the Flare) and its look on the Hero (the wings, the Tree of Life's, none), while it is bound. Searing
+    // Halo's half on the Druid's heals (retired) comes off.
     void TeachSeraph(Player* player, bool bound)
     {
         bool neither = !KnownRank(player, SPELL_GUARDIAN_SPIRIT) && !KnownRank(player, SPELL_TREE_OF_LIFE);
@@ -14042,7 +14032,7 @@ namespace
         };
         wear(SPELL_SERAPH_WINGS, bound && look == 0);
         wear(SPELL_SERAPH_TREE, bound && look == 1);
-        wear(SPELL_SEARING_HALO_DRUID, bound && HasSeraphMarker(player, MOD_SEARING_HALO));
+        wear(SPELL_SEARING_HALO_DRUID, false);
         if (!bound || !HasSeraphMarker(player, MOD_ASCENDING_LIGHT))
         {
             wear(SPELL_ASCENDING_LIGHT, false);
@@ -28013,7 +28003,7 @@ public:
             player && target && spellInfo && heal && StateOf(player).Tidewell == healer->GetGUID()
             && HasTideMarker(player, MOD_TIDE_LIVING) && player->HasAura(SPELL_RUNE_RISING_TIDE))
             TideFill(player, target, spellInfo, heal, true);
-        // Guardian Flare: every ally the Flare heals takes 40% more of the Seraphic Hero's healing.
+        // Guardian Flare: every ally the Flare heals takes 25% more of the Seraphic Hero's healing.
         if (target && healer && heal && target->HasAura(SPELL_GUARDIAN_FLARE, healer->GetGUID()))
             heal = uint32(float(heal) * GUARDIAN_FLARE_MORE);
         // The Seraphic Form's Afterglow: its ticks can be critical.

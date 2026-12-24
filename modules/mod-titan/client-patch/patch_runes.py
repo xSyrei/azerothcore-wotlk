@@ -3459,9 +3459,9 @@ AURA_SPLIT_DAMAGE_PCT, AURA_ABILITY_PERIODIC_CRIT, SPELLMOD_CRITICAL_CHANCE = 81
 DURATION_5MIN, DURATION_6S_SET = 5, 32
 PROC_TAKEN_HITS = 0x8 | 0x20 | 0x80 | 0x200 | 0x20000 | 0x80000   # swings, melee, ranged and harmful spells, ticks
 PROC_DONE_HEALS = 0x4000 | 0x40000                                 # helpful spells and their ticks
-# The heals the Seraphic Form's Searing Halo sharpens: the Priest's (Flash Heal, Greater Heal, Renew, Prayer of
-# Healing, Circle of Healing; Binding Heal, Prayer of Mending, Penance) and the Druid's (Rejuvenation, Healing Touch,
-# Regrowth; Lifebloom, Swiftmend, Nourish, Wild Growth).
+# The heals the Seraphic Form's Ascending Light makes critical: the Priest's (Flash Heal, Greater Heal, Renew, Prayer
+# of Healing, Circle of Healing; Binding Heal, Prayer of Mending, Penance) and the Druid's (Rejuvenation, Healing
+# Touch, Regrowth; Lifebloom, Swiftmend, Nourish, Wild Growth).
 PRIEST_HEALS = (0x10001A40, 0x800024, 0)
 DRUID_HEALS = (0x70, 0x6000012, 0)
 EXTENDED_MODIFIERS_REWORK = [
@@ -3487,6 +3487,8 @@ EXTENDED_MODIFIERS_REWORK = [
                             ('Crashing Tide', 'Rising Tide', 'Tide of Pain', 'Undertow', 'Wide Tide'),
                             ('Contagion', 'Lingering Madness', 'Shadowy Apparitions', 'Deathly Silence',
                              'Echoing Madness')]),
+    # Three a slot (runes.cpp's Layout): Searing Halo, Radiant Surge, Gathering Feathers, Sheltering Wings, Blinding
+    # Flare and Lingering Flare are retired.
     (93931, SERAPH_ICON, [('Searing Halo', 'Radiant Surge', 'Afterglow', 'Gathering Feathers',
                            'Ascending Light'),
                           ('Wide Wings', "Guardian's Grace", 'Blessed Echo', 'Sheltering Wings', 'Radiant Presence'),
@@ -3496,15 +3498,8 @@ SPELLS += [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1
                 hidden=True)
            for first, icon, modifiers in EXTENDED_MODIFIERS_REWORK
            for slot, names in enumerate(modifiers) for choice, name in enumerate(names)]
-# The markers that carry what they do to the class's own spells (their family: the client honours it too): Searing
-# Halo (the Priest's heals 5% more crit; the Druid's half, 93959).
-for _spell in SPELLS:
-    _effect = {93931: (PRIEST_FAMILY, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CRITICAL_CHANCE, 5, PRIEST_HEALS)}
-    _effect = _effect.get(_spell['id'])
-    if _effect:
-        _family, _aura, _op, _value, _mask = _effect
-        _spell['set'] = {**_spell['set'], 'SpellFamilyName': _family}
-        _spell['effects'] = {1: {**aura(_aura, _value, _op), 'Mask': _mask}}
+# Searing Halo's marker (93931) once carried the Priest's heals' 5% more crit: retired with it by the three choices
+# (its Druid half, 93959, stays for the server to take off).
 
 
 def ally_buff(spell_id, name, icon, text, duration, effect):
@@ -3631,14 +3626,12 @@ SPELLS += [
          hidden=True),
     {**buff(93959, 'Searing Halo', SERAPH_ICON, '', DURATION_INFINITE,
             {1: {**aura(AURA_ADD_FLAT_MODIFIER, 5, SPELLMOD_CRITICAL_CHANCE), 'Mask': DRUID_HEALS}}, hidden=True)},
-    # Its options' own (96403 on): Afterglow, Blessed Echo and Lingering Flare (their ticks set by the script; the
-    # Flare's lasts 9 sec there), Guardian's Grace's shield, Ascending Light's next critical heal (the Priest's heals,
-    # the Druid's).
-    periodic_heal(96403, 'Afterglow', 'Spell_Holy_GuardianSpirit', 'The seraph\'s light lingers.', DURATION_6S),
+    # Its options' own (96403 on): Afterglow and Blessed Echo (their ticks set by the script), Guardian's Grace's
+    # shield, Ascending Light's next critical heal (the Priest's heals, the Druid's). 96405 (Lingering Flare): retired
+    # with its option by the three choices.
+    periodic_heal(96403, 'Afterglow', 'Spell_Holy_GuardianSpirit', 'The seraph\'s light lingers.', DURATION_3S),
     periodic_heal(96404, 'Blessed Echo', 'Spell_Shaman_AncestralAwakening', 'The seraph\'s blessing lingers.',
                   DURATION_6S),
-    periodic_heal(96405, 'Lingering Flare', 'Spell_Holy_CircleOfRenewal', 'The Seraphic Flare lingers.',
-                  DURATION_10S),
     absorb(96406, "Guardian's Grace", 'Spell_Holy_GuardianSpirit', DURATION_6S),
     buff(96407, 'Ascending Light', SERAPH_ICON, 'Your next heal is a critical heal.', DURATION_INFINITE,
          {1: {**aura(AURA_ADD_FLAT_MODIFIER, 100, SPELLMOD_CRITICAL_CHANCE), 'Mask': PRIEST_HEALS}}),

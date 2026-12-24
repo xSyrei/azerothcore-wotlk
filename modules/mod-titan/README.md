@@ -1256,9 +1256,13 @@ utility or a tradeoff) take one pick each, from three.
       Wide Nova; the Rising Dragon's Dragon's Spirit (96400, its serpent 96401; for the Storm, Earth, and Fire link);
       the Soul Reliquary's Death Harvest, Rekindled Souls, Thorned Harvest, Full Reliquary and Soul Shroud (93890; for
       the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain and Deep Flay (for the Vampiric Touch
-      and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering Feathers,
-      Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings, Lingering Flare
-      (96405) and Radiant Cascade, its Radiance now only from its own crits.
+      and Devouring Plague options); the Seraphic Form's Afterglow (96403), Ascending Light (96407-96408), Guardian's
+      Grace (96406), Blessed Echo (96404) and Radiant Cascade, its Radiance now only from its own crits. The Seraphic
+      Form in three choices a slot (2026-12-24): group healing, Wide Wings (every crit, 4 allies, 50%), Radiant
+      Presence, Guardian Flare (25% more); single target, Afterglow (10% over 3 sec, a quarter of a Radiance a
+      critical tick), Guardian's Grace (225%), Blessed Echo (180% again); how it plays, Ascension (60% more crit),
+      Radiant Cascade, Ascending Light (every 7 sec). Searing Halo (its Druid half 93959 taken off), Radiant Surge,
+      Gathering Feathers, Sheltering Wings, Blinding Flare and Lingering Flare (96405) are retired.
   - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
     **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the
     Hero's stacks, `AddMagma`) for each Flame Shocked enemy they strike; Lava Burst on a Flame Shocked enemy erupts
