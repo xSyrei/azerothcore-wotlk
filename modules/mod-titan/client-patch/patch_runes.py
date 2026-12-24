@@ -4946,7 +4946,10 @@ ICONS += ['INV_Misc_Bomb_05', 'Spell_Nature_Cyclone', 'Spell_DeathKnight_BloodBo
 # the Raptors' red glow (Enrage's), Alpha Leap's stun, Feeding Frenzy's heal and Circling Pack's ward (96600: group
 # 6's own-kit range). The Raptors are creature 913900.
 RAPTOR_ICON = 'Ability_Rune_RaptorPack'
-RAPTOR_MODIFIERS = [('Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'),
+# Laid out in three choices (2026-12-24): Deep Rend, Blood Frenzy, Blood Scent, Feeding Frenzy (94933), Circling Pack
+# (96600), Bloodlust and Alpha Leap's stun (94932) retired (their markers never worn again); Savage Rakes takes Wide
+# Rake's marker (94911).
+RAPTOR_MODIFIERS = [('Savage Rakes', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'),
                     ('Matriarch', 'Long Hunt', 'Pack Tactics', 'Pack Pounce', 'Marked Prey'),
                     ('Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Circling Pack', 'Bloodlust')]
 RAPTOR_SPELLS = [buff(94911 + slot * 5 + choice, name, RAPTOR_ICON, '', DURATION_INFINITE,

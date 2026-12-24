@@ -987,12 +987,15 @@ utility or a tradeoff) take one pick each, from three.
       Hero's guardian, 10 sec, 5 at most) for every 2. Every 1.5 sec each leaps to a bleeding enemy within 15
       yards and rakes it and every enemy within 4 yards (94930, 16% of attack power), renewing the bleed. With the
       Wildfire Trapper bound too, Mongoose Bite throws the bombs only below 2 Ferocity. Wing Clip, Counterattack,
-      Explosive Trap and Disengage no longer feed the pack. Options (94911-94925): Wide Rake, Deep Rend, Blood
-      Frenzy, Torn Flesh (2 Ferocity an enemy already bleeding), Blood Scent (a dodge or parry 1, once every 2 sec);
-      Matriarch (scale 1.6), Long Hunt, Pack Tactics, Pack Pounce (Mongoose Bite sends every Raptor at its target),
-      Marked Prey (Raptors leap first to the last Raptor Strike target, 30% harder); Feeding Frenzy (94933), Primal
-      Bond, Alpha Leap (94932), Circling Pack (3 or more out: 10% less damage, 96600), Bloodlust (an enemy dying
-      bleeding gives 2).
+      Explosive Trap and Disengage no longer feed the pack. Options, three a slot (2026-12-24; slots Call, Pack,
+      Hunt; markers 94911-94925 by their Extended Options' index): Matriarch (scale 1.6, her rakes 60% more), Pack
+      Pounce (Mongoose Bite sends every Raptor at its target, those rakes double), Alpha Leap (Mongoose Bite calls
+      Raptors only at 10 Ferocity, leaping the Hero to its target; those Raptors rake 70% harder); Pack Tactics (a
+      leap every 1.2 sec), Savage Rakes (new, Wide Rake's marker 94911: rakes 20% more), Marked Prey (Raptors leap
+      first to the last Raptor Strike target, 50% harder); Torn Flesh (2 Ferocity an enemy already bleeding), Primal
+      Bond, Long Hunt (18 sec). Cut: Wide Rake, Deep Rend, Blood Frenzy, Blood Scent, Feeding Frenzy (94933),
+      Circling Pack (96600), Bloodlust; Alpha Leap's stun (94932) is gone. The rune aura's script
+      (`spell_titan_rune_raptor_pack_aura`) stays, proccing nothing, while the world database names it.
   - **Radiant Blade** (91; Melee, Paladin; Crusader Strike, Judgements, Divine Storm and Holy Shock; 2026-12-16;
     `radiant_blade.py`, art `build_radiant_blade_art.py`, `spells/PAL_RadiantBlade/`): Crusader Strike and
     Judgements give 2 Divine Guidance (95486, 10 at most, 20 sec; look 95487 at 5 or more), any other melee ability

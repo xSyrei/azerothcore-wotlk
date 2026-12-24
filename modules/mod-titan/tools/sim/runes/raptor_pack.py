@@ -6,7 +6,7 @@ Profile 'striker', the Wildfire Trapper's Hunter (runes/wildfire_trapper.py): it
 a 2.8 sec bow for the shots.
 
 The design:
-- Raptor Strike that lands rakes every other enemy within 5 yards in front of the Hero (Wide Rake: around) for
+- Raptor Strike that lands rakes every other enemy within 5 yards in front of the Hero for
   RAKE_SHARE of its hit (94929: the hit's armor already in it, never critting again: MITIGATED_SHARES). Every enemy
   it hit bleeds (Raptor Rend, 94927: REND_AP of attack power over REND_SEC, its ticks 94928 ignoring armor:
   BLEED_TICKS) and gives a Ferocity (FEROCITY_MOST at most, 20 sec).
@@ -24,16 +24,19 @@ CasterAuraState is 0 in Spell.dbc, so the baseline plays it too).
 Data (data.py, the patched Spell.dbc at 60): Raptor Strike 14266 (weapon + 140, 6 sec, next swing), Mongoose Bite
 14271 (115 + 20% of attack power, 5 sec); the rest as runes/wildfire_trapper.py.
 
+The options, three a slot (2026-12-24): Burst (Matriarch, Pack Pounce, Alpha Leap), Sustained (Pack Tactics, Savage
+Rakes, Marked Prey), How it plays (Torn Flesh, Primal Bond, Long Hunt). Cut: Wide Rake, Deep Rend, Blood Frenzy,
+Blood Scent, Feeding Frenzy, Circling Pack, Bloodlust.
+
 Approximations: expected values. The pack: 5 enemies close together; Raptor Strike's cone (120 degrees, 5 yards)
-finds CONE_OTHERS of the other 4, Wide Rake (5 yards about the Hero) finds all 4, a Raptor's rake (4 yards about its
-prey) finds RAKE_NEAR_OTHERS of them. A Raptor always finds bleeding prey (Raptor Strike opens the fight); its rake
-lands as it leaps (the leap's 0.3 sec flight not counted). Raptor Rend renewed keeps ticking (the aura's timer runs
-on: a renewed Rend loses nothing). The Hero fights from behind and is not attacked: Blood Scent (dodges and parries)
-and Circling Pack (damage taken) give nothing here; the dummies never die, so Bloodlust gives nothing; Alpha Leap's
-leap and stun and Feeding Frenzy's heal deal nothing. Torn Flesh: an enemy Raptor Strike hits that still bleeds from
-Raptor Rend gives a second Ferocity. Pack Pounce: Mongoose Bite sends every Raptor out leaping at once (each then
-leaps its leap interval later), before the new ones are called. Marked Prey: Raptor Strike's target is the prey the
-Raptors leap to first, their rake on it 30% harder (the others in its reach as before).
+finds CONE_OTHERS of the other 4, a Raptor's rake (4 yards about its prey) finds RAKE_NEAR_OTHERS of them. A Raptor
+always finds bleeding prey (Raptor Strike opens the fight); its rake lands as it leaps (the leap's 0.3 sec flight not
+counted). Raptor Rend renewed keeps ticking (the aura's timer runs on: a renewed Rend loses nothing). Torn Flesh: an
+enemy Raptor Strike hits that still bleeds from Raptor Rend gives a second Ferocity. Pack Pounce: Mongoose Bite
+sends every Raptor out leaping at once (each then leaps its leap interval later), those rakes POUNCE_MORE, before the
+new ones are called. Alpha Leap: Mongoose Bite calls Raptors only with 10 Ferocity (a Bite short of it calls none),
+those Raptors' rakes ALPHA_MORE; its leap deals nothing. Marked Prey: Raptor Strike's target is the prey the Raptors
+leap to first, their rake on it harder (the others in its reach as before).
 """
 
 import dataclasses
@@ -43,10 +46,10 @@ from engine import Sim
 from profiles import MELEE as STRIKER
 
 RUNE, NAME, ROLE, PROFILE = 90, 'Raptor Pack', 'damage', 'striker'
-SLOTS = [
-    ['Wide Rake', 'Deep Rend', 'Blood Frenzy', 'Torn Flesh', 'Blood Scent'],
-    ['Matriarch', 'Long Hunt', 'Pack Tactics', 'Pack Pounce', 'Marked Prey'],
-    ['Feeding Frenzy', 'Primal Bond', 'Alpha Leap', 'Circling Pack', 'Bloodlust'],
+SLOTS = [                                       # three choices (2026-12-24): burst, sustained, how it plays
+    ['Matriarch', 'Pack Pounce', 'Alpha Leap'],
+    ['Pack Tactics', 'Savage Rakes', 'Marked Prey'],
+    ['Torn Flesh', 'Primal Bond', 'Long Hunt'],
 ]
 
 # ---- the core (src/runes.cpp, the Raptor Pack's tuning) ---------------------------------------------------------
@@ -57,12 +60,13 @@ RAPTOR_SEC, RAPTOR_LEAP, RAPTOR_FIRST_LEAP = 10.0, 1.5, 0.3     # RAPTOR_MS, RAP
 RAKE_SHARE = 0.5                                    # RAKE_SHARE
 RAPTOR_RAKE_AP = 0.16                               # RAPTOR_RAKE_AP (the dossier's 0.12)
 # ---- the options ------------------------------------------------------------------------------------------------
-DEEP_REND_AP, DEEP_REND_SEC = 0.25, 8.0             # DEEP_REND_AP, DEEP_REND_MS
-FRENZY_MOST, FRENZY_PER = 14, 0.02                  # FRENZY_FEROCITY_MOST, BLOOD_FRENZY_PER
-MATRIARCH_MORE = 2.0                                # MATRIARCH_MORE
-LONG_HUNT_SEC = 15.0                                # RAPTOR_LONG_HUNT_MS
-PACK_TACTICS_LEAP = 1.0                             # PACK_TACTICS_LEAP_MS
-MARKED_PREY_MORE = 1.3                              # MARKED_PREY_MORE
+MATRIARCH_MORE = 1.6                                # MATRIARCH_MORE
+POUNCE_MORE = 2.0                                   # POUNCE_MORE
+ALPHA_FEROCITY, ALPHA_MORE = 10, 1.7                # ALPHA_LEAP_FEROCITY, ALPHA_LEAP_MORE
+LONG_HUNT_SEC = 18.0                                # RAPTOR_LONG_HUNT_MS
+PACK_TACTICS_LEAP = 1.2                             # PACK_TACTICS_LEAP_MS
+SAVAGE_MORE = 1.2                                   # SAVAGE_RAKES_MORE
+MARKED_PREY_MORE = 1.5                              # MARKED_PREY_MORE
 # ---- the pack ---------------------------------------------------------------------------------------------------
 CONE_OTHERS, RAKE_NEAR_OTHERS = 3, 3
 TRAP_SPRING = 2.0
@@ -102,13 +106,13 @@ def play(sim, picks, policy):
     has = names.__contains__
     n = sim.target.count
     st = sim.state
-    # rend[i]: when enemy i's Raptor Rend ends (0 the target); raptors: [until, matriarch] of each out.
+    # rend[i]: when enemy i's Raptor Rend ends (0 the target); raptors: {until, more, gen} of each out.
     st.update(sting=-1.0, arrow=-1.0, raptor_queued=False, ferocity=0, ferocity_until=-1.0, rend=[-1.0] * n,
               raptors=[], gen=0)
     bow = (p.ranged[0] + p.ranged[1]) / 2.0
-    most = FRENZY_MOST if has('Blood Frenzy') else FEROCITY_MOST
-    rend_ap, rend_sec = (DEEP_REND_AP, DEEP_REND_SEC) if has('Deep Rend') else (REND_AP, REND_SEC)
-    rend_tick = ap * rend_ap / rend_sec
+    most = FEROCITY_MOST
+    rend_sec = REND_SEC
+    rend_tick = ap * REND_AP / rend_sec
     raptor_sec = LONG_HUNT_SEC if has('Long Hunt') else RAPTOR_SEC
     leap_every = PACK_TACTICS_LEAP if has('Pack Tactics') else RAPTOR_LEAP
     near = min(n - 1, RAKE_NEAR_OTHERS)
@@ -149,13 +153,11 @@ def play(sim, picks, policy):
 
     def raptor_strike(sim):
         amount = sim.weapon() + raptor_bonus
-        if has('Blood Frenzy'):
-            amount *= 1.0 + FRENZY_PER * ferocity()
         each = deal('Raptor Strike', amount, 'physical', 'melee')      # landed, crits and armor in it
         if not rune:
             return
         landed = sim.melee_land(True)
-        others = min(n - 1, 4 if has('Wide Rake') else CONE_OTHERS)
+        others = min(n - 1, CONE_OTHERS)
         if others:
             # 94929: a share of the hit as it landed (armor and crit in it already), rune power's.
             per = each / max(1e-9, landed) / 1.3 * RAKE_SHARE
@@ -167,8 +169,8 @@ def play(sim, picks, policy):
         gain(round((1 + others + torn) * landed, 3))
 
     # ---- the Raptors ---------------------------------------------------------------------------------------
-    def rake(sim, matriarch):
-        amount = ap * RAPTOR_RAKE_AP * (MATRIARCH_MORE if matriarch else 1.0)
+    def rake(sim, more):
+        amount = ap * RAPTOR_RAKE_AP * more * (SAVAGE_MORE if has('Savage Rakes') else 1.0)
         main, others = amount * (MARKED_PREY_MORE if has('Marked Prey') else 1.0), amount
         # 94930: a melee blow of the rune's (always lands, melee crit, armor), rune power's.
         deal('Raptor Rake', main, 'physical', 'melee', rune_hit=True, landed=1.0)
@@ -176,10 +178,10 @@ def play(sim, picks, policy):
             deal('Raptor Rake', others, 'physical', 'melee', targets=near, rune_hit=True, landed=1.0)
         rend(range(1 + near))
 
-    def leap(sim, raptor):
+    def leap(sim, raptor, pounced=False):
         if raptor not in st['raptors'] or sim.t >= raptor['until'] - 1e-6:
             return
-        rake(sim, raptor['matriarch'])
+        rake(sim, raptor['more'] * (POUNCE_MORE if pounced else 1.0))
         raptor['gen'] += 1
         gen = raptor['gen']
         sim.at(leap_every, lambda s: raptor['gen'] == gen and leap(s, raptor))
@@ -190,11 +192,12 @@ def play(sim, picks, policy):
             if has('Primal Bond'):
                 gain(1)
 
-    def call(sim, count):
+    def call(sim, count, more):
         for i in range(count):
             while len(st['raptors']) >= RAPTORS_MOST:
                 left(sim, st['raptors'][0])
-            raptor = {'until': sim.t + raptor_sec, 'matriarch': has('Matriarch') and i == 0, 'gen': 0}
+            big = MATRIARCH_MORE if has('Matriarch') and i == 0 else 1.0
+            raptor = {'until': sim.t + raptor_sec, 'more': more * big, 'gen': 0}
             st['raptors'].append(raptor)
             sim.counts['Raptor'] += 1
             sim.at(RAPTOR_FIRST_LEAP + 0.1 * i, lambda s, r=raptor: leap(s, r))
@@ -208,15 +211,18 @@ def play(sim, picks, policy):
             if has('Pack Pounce'):
                 pounce(sim)
             count = min(RAPTORS_A_CALL, int(ferocity() + 1e-6) // FEROCITY_PER_RAPTOR)
+            alpha = has('Alpha Leap')
+            if alpha and ferocity() < ALPHA_FEROCITY - 1e-6:
+                count = 0
             if count:
                 st['ferocity'] -= count * FEROCITY_PER_RAPTOR
-                call(sim, count)
+                call(sim, count, ALPHA_MORE if alpha else 1.0)
 
     def pounce(sim):
-        """Pack Pounce: every Raptor out leaps at once (its next leap its interval on)."""
+        """Pack Pounce: every Raptor out leaps at once (its next leap its interval on), its rake doubled."""
         for raptor in list(st['raptors']):
             raptor['gen'] += 1
-            leap(sim, raptor)
+            leap(sim, raptor, True)
 
     # ---- melee: autos and Raptor Strike (on the next swing) -----------------------------------------------------
     def swing(sim):
