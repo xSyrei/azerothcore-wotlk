@@ -274,62 +274,43 @@ EmberforgeRunesArt = {
                     "it out: up to **450%** of your spell power each to the **3** most " ..
                     "injured allies within 12.5 yards.",
             asks = {
-                "What the Wellspring does as it fills",
-                "Where the release flows",
-                "What the release leaves behind",
+                "What the release leaves the group",
+                "How hard the tank is healed",
+                "How full you run the Wellspring",
             },
             abilities = {
-                "Every 6 sec",
-                "30% more",
-                "18 yards",
-                "Half full",
-                "Riptide ticks",
-                "Low health",
-                "Split",
-                "First ally",
-                "Overflow",
-                "75% full",
                 "Shield",
-                "20 yards",
                 "Over time",
-                "Below 10%",
-                "Overhealing",
+                "75% full",
+                "Low health",
+                "First ally",
+                "Chain Heal",
+                "30% more",
+                "Empties",
+                "Overflow",
             },
             texts = {
-                "In combat, every 6 sec the Wellspring heals the most injured ally " ..
-                        "within 8 yards of its bearer (not the bearer) for 60% of your spell " ..
-                        "power.",
-                "The Wellspring holds 30% more: up to 1170% of your spell power.",
-                "The release reaches 18 yards instead of 12.5, and each ally it heals " ..
-                        "is also healed for 30% of your spell power over 6 sec.",
-                "Riptide on the bearer while the Wellspring is over half full also " ..
-                        "heals the most injured ally within 10 yards of them for 75% of your " ..
-                        "spell power, once every 8 sec.",
-                "Your Riptide's healing over time on the bearer fills the Wellspring " ..
-                        "three times as much (540% of each tick).",
-                "The release heals 40% more on an ally below half health and 10% more " ..
-                        "on anyone else.",
-                "The release heals 30% more in total, but no single ally gets more than " ..
-                        "half of it.",
-                "The first ally the release reaches is healed 30% more.",
-                "When a heal would overfill the Wellspring, 70% of what does not fit " ..
-                        "heals the most injured ally within 12.5 yards of the bearer at once.",
-                "A release made while the Wellspring is at least 75% full also heals " ..
-                        "one more ally, for 25% of the release.",
                 "Each ally the release heals is also shielded for 25% of that heal for " ..
                         "4 sec.",
-                "The release reaches 20 yards instead of 12.5 and heals 20% more.",
                 "Each ally the release heals is healed for 25% of that heal again over " ..
                         "4 sec.",
-                "A release that leaves the Wellspring below 10% full makes your next " ..
-                        "Chain Heal within 6 sec cast 50% faster.",
-                "An ally the release heals to full health is shielded for 40% of the " ..
-                        "overhealing for 4 sec.",
+                "A release made while the Wellspring is at least 75% full also heals " ..
+                        "one more ally, for 30% of the release.",
+                "The release heals 40% more on an ally below half health and 10% more " ..
+                        "on anyone else.",
+                "The first ally the release reaches is healed 50% more.",
+                "Chain Heal on the bearer heals them 100% more instead of 20%. The " ..
+                        "bigger heal fills the Wellspring faster too.",
+                "The Wellspring holds 30% more: up to 1170% of your spell power.",
+                "A release that empties the Wellspring heals 15% more and makes your " ..
+                        "next Chain Heal within 6 sec cast 50% faster.",
+                "When a heal would overfill the Wellspring, 70% of what does not fit " ..
+                        "heals the most injured ally within 12.5 yards of the bearer at once.",
             },
             slots = {
-                "Spring",
-                "Current",
                 "Undertow",
+                "Current",
+                "Spring",
             },
         },
         [87] = {

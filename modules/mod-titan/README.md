@@ -751,12 +751,15 @@ utility or a tradeoff) take one pick each, from three.
   of spell power; out of combat it runs dry). Chain Heal on the bearer heals them 20% more and releases it to the most
   injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3 (none: the bearer); the
   rest stays. Chain Heal keeps the bearer's Riptide (the core's would consume it); the mark's stacks show how full the
-  Wellspring is, in percent (`ShowWell`); a Riptide makes the next release within 8 sec 20% stronger. Its
-  options in `WellFill`, `ReleaseWell`, `WellHeal`, `WellTouch`, `WellTick`, all on its own Riptide, Chain Heal and
-  release: Bursting Spring (Riptide on a bearer over half full heals the most injured ally near them, 93193, once
-  every 8 sec), Undying Tide (Riptide's ticks fill it three times as much), Brimming Current (a release from 75% full
-  heals one more ally for 25%), Ebb and Flow (a release leaving it below 10% makes the next Chain Heal 50% faster,
-  93194), Spillway Shield (a release's overhealing shields for 40%, 93195). Earth Shield is no longer part of it.
+  Wellspring is, in percent (`ShowWell`); a Riptide makes the next release within 8 sec 20% stronger. Three choices
+  a slot (2026-12-24; options in `WellFill`, `ReleaseWell`, `WellHeal`, Chain Heal's script): group healing, Tidal
+  Shelter (25% of each release heal as a 4 sec shield), Renewing Current (25% again over 4 sec), Brimming Current (a
+  release from 75% full heals one more ally for 30%); single target, Deep Current (40% more below half health, else
+  10%), Concentrated Current (the first ally 50% more), Still Waters (Chain Heal on the bearer 100% more instead of
+  20%); how it plays, Lasting Spring (it holds 30% more), Ebb and Flow (a release that empties it heals 15% more and
+  the next Chain Heal is 50% faster, 93194), Overflow (70% of what does not fit heals the most injured other ally).
+  Flowing Waters, Widening Waters, Bursting Spring, Undying Tide, Split Tributary, Long Reach and Spillway Shield are
+  retired (93191-93193, 93195 with them). Earth Shield is no longer part of it.
 - **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist; reworked). Every heal of the Hero's on their
   Soothing Mist target while they channel it (its ticks, Vivify and Enveloping Mist woven into it, anything) spills
   over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from

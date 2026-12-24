@@ -258,7 +258,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_Wellspring",
       keywords = "shaman restoration water nature chain heal riptide renew holy shock soothing mist " ..
           "power word shield wellspring reservoir release",
-      slots = { "Spring", "Current", "Undertow" },
+      slots = { "Undertow", "Current", "Spring" },
       builtFrom = "Your heals on your Riptide's ally",
       spentWith = "Chain Heal on them",
       resource = "The Wellspring, up to 300% of your spell power",
@@ -272,51 +272,38 @@ EmberforgeRunesCatalog = {
           "next release within 8 sec 20% stronger. Out of combat the Wellspring empties.",
       loop = "Riptide the tank, heal the tank, then Chain Heal them to pour the Wellspring onto the group.",
       mods = {
-        { name = "Flowing Waters",
-          text = "In combat, every 6 sec the Wellspring heals the most injured ally within 8 yards of its bearer " ..
-              "(not the bearer) for 60% of your spell power." },
-        { name = "Lasting Spring",
-          text = "The Wellspring holds 30% more: up to 1170% of your spell power." },
-        { name = "Widening Waters",
-          text = "The release reaches 18 yards instead of 12.5, and each ally it heals is also healed for 30% of " ..
-              "your spell power over 6 sec." },
-        { name = "Bursting Spring",
-          text = "Riptide on the bearer while the Wellspring is over half full also heals the most injured ally " ..
-              "within 10 yards of them for 75% of your spell power, once every 8 sec." },
-        { name = "Undying Tide",
-          text = "Your Riptide's healing over time on the bearer fills the Wellspring three times as much (540% of " ..
-              "each tick)." },
+        { name = "Tidal Shelter",
+          text = "Each ally the release heals is also shielded for 25% of that heal for 4 sec." },
+        { name = "Renewing Current",
+          text = "Each ally the release heals is healed for 25% of that heal again over 4 sec." },
+        { name = "Brimming Current",
+          text = "A release made while the Wellspring is at least 75% full also heals one more ally, for 30% of the " ..
+              "release." },
         { name = "Deep Current",
           text = "The release heals 40% more on an ally below half health and 10% more on anyone else." },
-        { name = "Split Tributary",
-          text = "The release heals 30% more in total, but no single ally gets more than half of it." },
         { name = "Concentrated Current",
-          text = "The first ally the release reaches is healed 30% more." },
+          text = "The first ally the release reaches is healed 50% more." },
+        { name = "Still Waters",
+          text = "Chain Heal on the bearer heals them 100% more instead of 20%. The bigger heal fills the " ..
+              "Wellspring faster too." },
+        { name = "Lasting Spring",
+          text = "The Wellspring holds 30% more: up to 1170% of your spell power." },
+        { name = "Ebb and Flow",
+          text = "A release that empties the Wellspring heals 15% more and makes your next Chain Heal within 6 sec " ..
+              "cast 50% faster." },
         { name = "Overflow",
           text = "When a heal would overfill the Wellspring, 70% of what does not fit heals the most injured ally " ..
               "within 12.5 yards of the bearer at once." },
-        { name = "Brimming Current",
-          text = "A release made while the Wellspring is at least 75% full also heals one more ally, for 25% of " ..
-              "the release." },
-        { name = "Tidal Shelter",
-          text = "Each ally the release heals is also shielded for 25% of that heal for 4 sec." },
-        { name = "Long Reach",
-          text = "The release reaches 20 yards instead of 12.5 and heals 20% more." },
-        { name = "Renewing Current",
-          text = "Each ally the release heals is healed for 25% of that heal again over 4 sec." },
-        { name = "Ebb and Flow",
-          text = "A release that leaves the Wellspring below 10% full makes your next Chain Heal within 6 sec cast " ..
-              "50% faster." },
-        { name = "Spillway Shield",
-          text = "An ally the release heals to full health is shielded for 40% of the overhealing for 4 sec." },
       },
       builds = {
-        { name = "The Deep Well", mods = { "Lasting Spring", "Deep Current", "Tidal Shelter" },
+        { name = "The Deep Well", mods = { "Tidal Shelter", "Deep Current", "Lasting Spring" },
           text = "A bigger Wellspring that heals allies in danger harder and shields everyone it reaches." },
-        { name = "The Wide River", mods = { "Widening Waters", "Split Tributary", "Renewing Current" },
-          text = "The release reaches farther, spreads over more allies and keeps healing them over time." },
-        { name = "The Tidecaller", mods = { "Bursting Spring", "Overflow", "Long Reach" },
-          text = "Riptide and an overfilled Wellspring heal extra allies, and the release reaches 20 yards." },
+        { name = "The Still Pool", mods = { "Renewing Current", "Still Waters", "Overflow" },
+          text = "Big Chain Heals on the tank fill the Wellspring past the brim; what spills over and what it pours " ..
+              "keeps healing the group." },
+        { name = "The Tidecaller", mods = { "Brimming Current", "Concentrated Current", "Ebb and Flow" },
+          text = "Fill it to the brim and pour it all out: an extra ally healed, and the next Chain Heal comes " ..
+              "fast." },
       },
     },
     { id = 87,

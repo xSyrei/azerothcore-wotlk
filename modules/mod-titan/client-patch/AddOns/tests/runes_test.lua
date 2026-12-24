@@ -269,7 +269,7 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [48] = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
     [23] = { "Ball Lightning", "Static Field", "Storm Lance" },
     [24] = { "Storm Reflexes", "Reverberating Impact", "Commanding Thunder" },
-    [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
+    [25] = { "Tidal Shelter", "Deep Current", "Lasting Spring" },
     [29] = { "Mercy", "Dawnwave", "Steadfast" },
     [31] = { "Kindling Dawn", "Deep Dusk", "Long Eclipse" },
     [49] = { "Devouring Maw", "Lingering Rift", "Lingering Torment" },
@@ -298,10 +298,13 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [77] = { "Hungering Dead", "Long Ricochet", "Bitter Frost" },
     [78] = { "Moonthorn", "Raging Storm", "Festering Thorns" },
     [33] = { "Alpha Predator", "Fixed Prey", "Final Pounce" } }) do
+    -- Laid out three a slot (9 options), or still its 15.
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
-    check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]
-        and rune.mods[6].name == firsts[2] and rune.mods[11].name == firsts[3],
-        rune.name .. ": its 15 Extended Options, by slot")
+    local count = #rune.mods == 9 and 9 or 15
+    local per = count / 3
+    check(#rune.mods == count and #entry.texts == count and #entry.abilities == count
+        and rune.mods[1].name == firsts[1] and rune.mods[per + 1].name == firsts[2]
+        and rune.mods[2 * per + 1].name == firsts[3], rune.name .. ": its " .. count .. " options, by slot")
     for _, build in ipairs(rune.builds) do
         for _, mod in ipairs(build.mods) do
             local found = false

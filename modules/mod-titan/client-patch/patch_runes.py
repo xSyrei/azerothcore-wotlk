@@ -2080,9 +2080,11 @@ EXTENDED_MODIFIERS = [
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'),
                         ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond')]),
+    # Three a slot (runes.cpp's Layout): Still Waters took Split Tributary's marker; Flowing Waters, Widening Waters,
+    # Bursting Spring, Undying Tide, Long Reach and Spillway Shield are retired.
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Bursting Spring',
                                 'Undying Tide'),
-                               ('Deep Current', 'Split Tributary', 'Concentrated Current', 'Overflow',
+                               ('Deep Current', 'Still Waters', 'Concentrated Current', 'Overflow',
                                 'Brimming Current'),
                                ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Ebb and Flow',
                                 'Spillway Shield')]),
@@ -2352,12 +2354,10 @@ SPELLS += [
              "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
              "is, in percent.", DURATION_20S),
      'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 100}},
-    heal(93191, 'Flowing Waters', 'Spell_Nature_HealingWaveGreater', 'The waters flow on.'),
-    periodic_heal(93192, 'Widening Waters', 'Spell_Nature_Rejuvenation', 'Healing every second.', DURATION_6S),
-    heal(93193, 'Bursting Spring', 'Spell_Nature_HealingWaveGreater', 'The spring rises.'),
+    # 93191-93193 (Flowing Waters, Widening Waters, Bursting Spring) and 93195 (Spillway Shield): retired with their
+    # options by the three choices.
     family_mod(93194, 'Ebb and Flow', 'Spell_Nature_HealingWaveLesser', 'Your next Chain Heal casts 50% faster.',
                DURATION_6S, SHAMAN_FAMILY, (0x100, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50),
-    absorb(93195, 'Spillway Shield', 'Spell_Frost_SummonWaterElemental', DURATION_4S),
     # Echoing Thunder.
     ground(93215, 'Thunderfield', 'Spell_Nature_ThunderClap', 'Thunderfield', DURATION_10S),
     # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo.
@@ -3764,7 +3764,7 @@ for _spell in SPELLS:
 # hits by school, damage and healing over time, slows, marks on enemies and buffs on the Hero.
 BORROWED_VISUALS = {
     6: (91183, 91307, 91408, 91427, 91446, 91508, 91841),  # Sprint: speed
-    32: (90794, 90813, 93143, 93192),  # Rejuvenation: Nature heals over time
+    32: (90794, 90813, 93143),  # Rejuvenation: Nature heals over time
     280: (91287, 91710),  # Renew: Holy heals over time
     68: (90736, 90777, 91184),  # Earthbind: slows
     128: (90895, 91176),  # Holy Shock: Holy hits
