@@ -1413,69 +1413,46 @@ BUILT = {
                 'spell power (**90%** to every other enemy near it) and leaves **Moonlight**. **Wrath** on Moonlight '
                 '**flares** for **40%** of your Nature spell power (**75%** to every other enemy near it) and leaves '
                 'Sunlight again.',
-        'slots': ['Collision', 'Alignment', 'Flare'],
-        'asks': ['What the collision does', 'What changes between your casts', 'What the flare does'],
+        'slots': ['Collision', 'Flare', 'Cycle'],
+        'asks': ['How hard the collision lands', 'What the flare and the collision leave', 'How you run the cycle'],
         'texts': [
-            'The collision deals 40% more: 140% of your Arcane spell power.',
+            'The collision deals 30% more: 130% of your Arcane spell power.',
             "The collision's and the flare's hits on nearby enemies deal 30% more and reach 12 yards instead of 8.",
-            'Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit over 6 '
-            "sec. A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the rupture's "
-            'next second of damage at once.',
-            'A collision that crits also fires 3 shards at random enemies within 12 yards, each for 20% of the '
-            "collision's damage.",
             '2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% of the '
             "collision's damage.",
-            'Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds 5% to '
-            'the collision on it, up to 25%.',
+            'Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 10% of your '
+            'Arcane spell power. Up to 4 fields can be out at once.',
+            'Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit over 6 sec. '
+            "A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the rupture's next "
+            'second of damage at once.',
+            'The flare deals 100% more: 80% of your Nature spell power.',
             "The collision leaves Moonlight for 6 sec on the nearby enemies it hits that carry no mark. Your flare's "
             'hit on a nearby enemy with Moonlight deals 80% more and uses up that Moonlight.',
-            'Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster.',
-            'When Wrath leaves Sunlight, it also lays Sunlight for 9 sec on the nearest unmarked enemy within 8 '
-            'yards, once every 6 sec. It still counts toward the 5-mark cap.',
-            'When an enemy with your Sunlight or Moonlight dies, its mark jumps, with the time it had left, to the '
-            'nearest unmarked enemy within 10 yards.',
-            'The flare deals 80% more: 72% of your Nature spell power.',
-            'Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana.',
-            'Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 12% of your '
-            'Arcane spell power. Up to 4 fields can be out at once.',
-            "Each flare scorches its target for 50% of the flare's damage as Nature damage over 6 sec. A new scorch "
-            'adds to what is left of the last.',
-            'Every third flare also sets off a collision on its target (nearby hits included), without using up or '
-            'leaving Sunlight or Moonlight.',
+            'Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds 5% to '
+            'the collision on it, up to 25%.',
+            'Each flare makes your next Wrath or Starfire within 5 sec cast 50% faster.',
         ],
         'abilities': [
             'Align',
             'Skies',
-            'Rupture',
-            'Shards',
             'Aftershock',
-            'Twilight',
-            'Crossed',
-            'Orbit',
-            'Chorus',
-            'Shared',
-            'Return',
-            'Dominance',
             'Eventide',
-            'Scorch',
-            'Eclipse',
+            'Rupture',
+            'Return',
+            'Crossed',
+            'Twilight',
+            'Orbit',
         ],
         'icons': [
             'M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3',
             'M5 5h.01M19 5h.01M12 12h.01M5 19h.01M19 19h.01M5 5l7 7 7-7M5 19l7-7 7 7',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11ZM12 21v-6',
             'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 12m-6 0a6 6 0 1 0 12 0M12 12m-10 0a10 10 0 1 0 20 0',
-            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
-            'M2 12h20M16 7l5 5-5 5',
-            'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 3a9 9 0 0 1 9 9',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M9 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9ZM18 4a4 4 0 1 0 2 6',
-            'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v3M12 19v3M2 12h3M19 12h3',
-            'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z',
             'M3 17c3-3 6-3 9 0s6 3 9 0M12 4v8',
-            'M6 8h.01M12 5h.01M18 8h.01M8 14h.01M16 14h.01M12 19h.01',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M15 5a8 8 0 0 1 0 14',
+            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
+            'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v3M12 19v3M2 12h3M19 12h3',
+            'M2 12h20M16 7l5 5-5 5',
+            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
+            'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 3a9 9 0 0 1 9 9',
         ],
     },
     41: {

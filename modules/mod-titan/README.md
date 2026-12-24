@@ -1092,13 +1092,13 @@ utility or a tradeoff) take one pick each, from three.
     (91330-91338 retired; the old three stay first in each slot, so saved picks keep their meaning), new spells 91615
     (Starfall Shards' shard, once Flame Eclipse) and 91619 (Lunar Aftershock; 91616-91618, Frozen Eclipse, Insect
     Renewal's haste and Astral Ward, retired with the rework, Lunar Aftershock and Total Eclipse in their slots).
-    Eventide's fields overlap (`EventideField`, 4 at most); Total Eclipse counts flares (`ConvergenceFlares`). It no
-    longer reads Moonfire, Insect Swarm, Lightning Bolt, Flame Shock or Frostbolt: a collision with no other enemy
-    within 8 yards deals 30% more instead. Own-kit options: Starfall Shards (a collision crit fires 3 shards at 20%),
-    Dawn Chorus (Sunlight also on the nearest unmarked enemy, once every 6 sec), Shared Light (a dying enemy's mark
-    jumps), Solar Scorch (a flare scorches for 50% over 6 sec, 96200, its tick 96201); its set is The Wildfire (was
-    The Swarm). Astral Rupture: a flare deals the rupture's next tick at once and shortens it a tick. Steady Orbit
-    makes the next Wrath or Starfire 40% faster (91327).
+    Eventide's fields overlap (`EventideField`, 4 at most). It no longer reads Moonfire, Insect Swarm, Lightning Bolt,
+    Flame Shock or Frostbolt: a collision with no other enemy within 8 yards deals 30% more instead. Three a slot
+    (2026-12-24, its Catalog entry `Laid`): burst Perfect Alignment (30% more), Converging Skies, Lunar Aftershock;
+    sustained Eventide (10% a second), Astral Rupture (a flare deals the rupture's next tick at once and shortens it a
+    tick), Solar Return (100% more); how it plays Crossed Horizons, Long Twilight, Steady Orbit (the next Wrath or
+    Starfire 50% faster, 91327). Starfall Shards (91615), Dawn Chorus, Shared Light (its unit hook gone), Lunar
+    Dominance (91328), Solar Scorch (96200, 96201) and Total Eclipse are cut, their markers retired.
   - **Extended Options, Arcane Mind, Phoenix Wake, Astral Horizon, Guiding Light**: markers 91670
     (Mind), 91620 (Phoenix), 91645 (Horizon), 91695 (Guiding), each + slot * 5 + choice (their first nine blocks
     retired), and their new spells after them (25 ids a rune). The rule: cores take the document's numbers where they

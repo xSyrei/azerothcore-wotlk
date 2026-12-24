@@ -241,19 +241,19 @@ check(thunder.built and thunder.slots[3] == "Resonance" and #thunder.texts == 15
 local storm = EmberforgeRunesArt.runes[23]
 check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 15 and #ById(23).mods == 15,
     "Art.lua has the Stormbound Conduit's slots (Bolt, Shield, Release) and its words")
--- Astral Convergence, the first rune with its Extended Options: 15 options (5 a slot), the old three first in each.
+-- Astral Convergence, the first rune with its Extended Options, now three a slot (9 options, by slot).
 local convergence, convergenceArt = ById(40), EmberforgeRunesArt.runes[40]
-check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceArt.abilities == 15
-    and convergence.mods[1].name == "Perfect Alignment" and convergence.mods[4].name == "Starfall Shards"
-    and convergence.mods[6].name == "Long Twilight" and convergence.mods[11].name == "Solar Return"
-    and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
+check(#convergence.mods == 9 and #convergenceArt.texts == 9 and #convergenceArt.abilities == 9
+    and convergence.mods[1].name == "Perfect Alignment" and convergence.mods[3].name == "Lunar Aftershock"
+    and convergence.mods[4].name == "Eventide" and convergence.mods[6].name == "Solar Return"
+    and convergence.mods[9].name == "Steady Orbit", "Astral Convergence: its 9 options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
 -- builds naming real options.
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Twin Phoenix", "Searing Talon", "Ember Heart" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
     [38] = { "Steady Light", "Rising Star", "Final Benediction" },
-    [40] = { "Perfect Alignment", "Long Twilight", "Solar Return" },
+    [40] = { "Perfect Alignment", "Eventide", "Crossed Horizons" },
     [30] = { "Swelling Choir", "Unison", "Last Word" },
     [32] = { "Executioner", "Second Shadow", "Cutthroat Tempo" },
     [39] = { "Moonpiercer", "Twin Moons", "Swift Judgment" },

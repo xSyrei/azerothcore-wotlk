@@ -1478,8 +1478,9 @@ SPELLS += [
     strike(91324, 'Solar Flare', 'Ability_Druid_EclipseOrange', NATURE, VISUAL_SOLAR_ECLIPSE),
     dot(91325, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91326, 'Astral Rupture', 'Ability_Druid_Eclipse', ARCANE),
-    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire casts 40% faster.', DURATION_5S,
-              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 40)], charges=1),
+    druid_mod(91327, 'Steady Orbit', CONVERGENCE_ICON, 'Your next Wrath or Starfire casts 50% faster.', DURATION_5S,
+              WRATH_FLAG | STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 50)], charges=1),
+    # Lunar Dominance's (91328): retired with it (2026-12-24).
     druid_mod(91328, 'Lunar Dominance', CONVERGENCE_ICON,
               'Your next Starfire casts 50% faster and costs 20% less mana.', DURATION_5S, STARFIRE_FLAG,
               [(SPELLMOD_CASTING_TIME, 50), (SPELLMOD_COST, 20)], charges=1),
@@ -2008,6 +2009,8 @@ EXTENDED_MODIFIERS = [
                         ('Retaliation', 'Shaking Ground', 'Stored Force', 'Echoing Slam', 'Rending Impact'),
                         ('Fortified Bulwark', 'Shielded Advance', 'Commanding Force', 'Last Bastion',
                          'Wall of Iron')]),
+    # Astral Convergence, three a slot (2026-12-24): Starfall Shards, Dawn Chorus, Shared Light, Lunar Dominance, Solar
+    # Scorch and Total Eclipse retired (their hidden markers kept, never reused).
     (91600, CONVERGENCE_ICON, [('Perfect Alignment', 'Converging Skies', 'Astral Rupture', 'Starfall Shards',
                                 'Lunar Aftershock'),
                                ('Long Twilight', 'Crossed Horizons', 'Steady Orbit', 'Dawn Chorus', 'Shared Light'),
@@ -2140,11 +2143,12 @@ _volley['effects'] = {**_volley['effects'],
                       2: {**aura(AURA_ADD_FLAT_MODIFIER, 20, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
 SPELLS += [
-    # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, now Starfall Shards').
+    # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, then Starfall Shards'; retired with it
+    # 2026-12-24).
     strike(91615, 'Starfall Shards', 'Spell_Nature_StarFall', ARCANE, VISUAL_STARFALL_STAR),
     # 91616-91618 (Frozen Eclipse's buff, Insect Renewal's haste, Astral Ward's absorb): retired by the rework.
     strike(91619, 'Lunar Aftershock', 'Spell_Arcane_StarFire', ARCANE, VISUAL_LUNAR_ECLIPSE),
-    # Solar Scorch (the own-kit pass): its burn, and its tick.
+    # Solar Scorch (the own-kit pass): its burn, and its tick (retired with it, 2026-12-24).
     dot(96200, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE, DURATION_6S, 'Nature damage every second.'),
     strike(96201, 'Solar Scorch', 'Ability_Druid_EclipseOrange', NATURE),
     # Phoenix Wake: Blazing Talon's burn (v4).

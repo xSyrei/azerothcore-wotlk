@@ -432,11 +432,11 @@ namespace
         SPELL_SOLAR_FLARE               = 91324,
         SPELL_ASTRAL_RUPTURE            = 91325,
         SPELL_ASTRAL_RUPTURE_TICK       = 91326,
-        SPELL_STEADY_ORBIT              = 91327,    // the next Wrath or Starfire 40% faster
-        SPELL_LUNAR_DOMINANCE           = 91328,    // the next Starfire 50% faster and cheaper
+        SPELL_STEADY_ORBIT              = 91327,    // the next Wrath or Starfire 50% faster
+        SPELL_LUNAR_DOMINANCE           = 91328,    // Lunar Dominance's: retired with it (2026-12-24)
         SPELL_EVENTIDE                  = 91329,
         SPELL_EVENTIDE_TICK             = 91339,    // (91330-91338: its first 9 markers, retired)
-        SPELL_SOLAR_SCORCH              = 96200,    // Solar Scorch's burn (the own-kit pass), its tick 96201
+        SPELL_SOLAR_SCORCH              = 96200,    // Solar Scorch's burn, its tick 96201: retired (2026-12-24)
         SPELL_SOLAR_SCORCH_TICK         = 96201,
 
         SPELL_RUNE_URSOCS_CHAMPION      = 91340,
@@ -449,7 +449,7 @@ namespace
         // The Extended Options (91600 on: 15 markers a rune, + slot * 5 + choice; then its new spells; Astral
         // Convergence 20 ids, the others 25).
         SPELL_CONVERGENCE_MODIFIER_FIRST = 91600,
-        SPELL_STARFALL_SHARDS           = 91615,    // Starfall Shards' shard (Flame Eclipse's strike before)
+        SPELL_STARFALL_SHARDS           = 91615,    // Starfall Shards' shard: retired with it (2026-12-24)
         // 91616-91618: Frozen Eclipse's buff, Insect Renewal's haste and Astral Ward's absorb, retired
         SPELL_LUNAR_AFTERSHOCK          = 91619,    // its strike
         SPELL_PHOENIX_MODIFIER_FIRST    = 91620,
@@ -4148,7 +4148,8 @@ namespace
     // each slot's first three are the ones it had, so earlier picks keep their meaning (the rework's Lunar
     // Aftershock and Total Eclipse took Frozen Eclipse's and Astral Ward's places; the own-kit pass's Starfall
     // Shards, Dawn Chorus, Shared Light and Solar Scorch took Flame Eclipse's, Tidal Flare's, Twin Moons' and Insect
-    // Renewal's).
+    // Renewal's). Laid out in three a slot by its Catalog entry; retired (2026-12-24): Starfall Shards, Dawn Chorus,
+    // Shared Light, Lunar Dominance, Solar Scorch, Total Eclipse.
     enum ConvergenceModifier : uint8
     {
         MOD_PERFECT_ALIGNMENT, MOD_CONVERGING_SKIES, MOD_ASTRAL_RUPTURE, MOD_STARFALL_SHARDS, MOD_LUNAR_AFTERSHOCK,
@@ -4161,20 +4162,23 @@ namespace
     // yards, and leaves Moonlight (18 sec); Wrath on Moonlight flares for 40% of their Nature spell power, and 75% of
     // that on the others within 8 yards, and leaves fresh Sunlight. 5 enemies marked at most. A collision with no
     // other enemy within 8 yards of its target deals 30% more to it.
+    // Its options, three a slot (2026-12-24). Burst: Perfect Alignment (the collision 30% more), Converging Skies
+    // (both splashes 30% more, 12 yards), Lunar Aftershock (2 sec on, 30% of the collision about its target).
+    // Sustained: Eventide (a flare's field, 10% a second for 4 sec, 4 at most), Astral Rupture (the collision 150%
+    // over 6 sec instead), Solar Return (the flare 100% more). How it plays: Crossed Horizons (the collision's
+    // Moonlight on the splashed, the flare 80% more on it), Long Twilight (22 sec; 5% a second of Sunlight on the
+    // collision, 25% at most), Steady Orbit (a flare: the next Wrath or Starfire 50% faster, a spell mod).
     constexpr int32 MARK_MS = 18000, LONG_TWILIGHT_MS = 22000, RUPTURE_MS = 6000, CROSSED_MOON_MS = 6000;
-    constexpr int32 DAWN_CHORUS_MS = 9000, SCORCH_MS = 6000;
-    constexpr uint32 EVENTIDE_MS = 4000, EVENTIDE_TICK_MS = 1000, TWILIGHT_STEP_MS = 1000;
-    constexpr uint32 LUNAR_SHOCK_MS = 2000, TOTAL_ECLIPSE_EVERY = 3, DAWN_CHORUS_EVERY_MS = 6000;
-    constexpr float COLLISION_POWER = 1.0f, FLARE_POWER = 0.4f, PERFECT_ALIGNMENT = 1.4f, SPLASH_SHARE = 0.9f;
+    constexpr uint32 EVENTIDE_MS = 4000, EVENTIDE_TICK_MS = 1000, TWILIGHT_STEP_MS = 1000, LUNAR_SHOCK_MS = 2000;
+    constexpr float COLLISION_POWER = 1.0f, FLARE_POWER = 0.4f, PERFECT_ALIGNMENT = 1.3f, SPLASH_SHARE = 0.9f;
     constexpr float FLARE_SPLASH = 0.75f, CONVERGING_SKIES = 1.3f, RUPTURE_SHARE = 1.5f, TWILIGHT_STEP = 0.05f;
-    constexpr float TWILIGHT_MOST = 0.25f, CROSSED_HORIZONS = 1.8f, SOLAR_RETURN = 1.8f, EVENTIDE_POWER = 0.12f;
-    constexpr float LONE_COLLISION = 1.3f, SHARD_SHARE = 0.2f, SCORCH_SHARE = 0.5f, LUNAR_SHOCK_SHARE = 0.3f;
+    constexpr float TWILIGHT_MOST = 0.25f, CROSSED_HORIZONS = 1.8f, SOLAR_RETURN = 2.0f, EVENTIDE_POWER = 0.1f;
+    constexpr float LONE_COLLISION = 1.3f, LUNAR_SHOCK_SHARE = 0.3f;
     constexpr float SPLASH_RADIUS = 8.0f, CONVERGING_RADIUS = 12.0f, EVENTIDE_RADIUS = 6.0f, LONE_RANGE = 8.0f;
-    constexpr float LUNAR_SHOCK_RADIUS = 8.0f, SHARD_RADIUS = 12.0f, DAWN_CHORUS_RANGE = 8.0f;
-    constexpr float SHARED_LIGHT_RANGE = 10.0f;
+    constexpr float LUNAR_SHOCK_RADIUS = 8.0f;
     constexpr std::size_t MAX_MARKED = 5, SPLASH_TARGETS = UNCAPPED, EVENTIDE_TARGETS = UNCAPPED;
     constexpr std::size_t LUNAR_SHOCK_TARGETS = UNCAPPED;
-    constexpr std::size_t MAX_EVENTIDES = 4, SHARD_COUNT = 3;
+    constexpr std::size_t MAX_EVENTIDES = 4;
 
     // Ursoc's Champion's modifiers (its Extended Options, a redesign): slot (0 Impact, 1 Guard, 2 Resolve) x 5 +
     // choice; its picks reset (titan_runes_zz_extended_reset3.sql). Rolling Guard took Long Guard's place; the
@@ -4550,9 +4554,11 @@ namespace
                 { MOD_MOONPIERCER, MOD_OWL_TALONS_OF_NIGHT, MOD_OWL_GATHERING_FLIGHT,  MOD_OWL_TWIN_MOONS,
                   MOD_LUNAR_WOUND, MOD_LUNAR_FLOCK,  MOD_SWIFT_JUDGMENT, MOD_PATIENT_VIGIL, MOD_GUIDING_WINGS }),
             // Ranged DPS: Wrath and Starfire in turn.
-            { RUNE_ASTRAL_CONVERGENCE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_WRATH }, { SPELL_STARFIRE } }, SPELL_RUNE_ASTRAL_CONVERGENCE,
-              SPELL_CONVERGENCE_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_ASTRAL_CONVERGENCE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                  { { SPELL_WRATH }, { SPELL_STARFIRE } }, SPELL_RUNE_ASTRAL_CONVERGENCE,
+                  SPELL_CONVERGENCE_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_PERFECT_ALIGNMENT, MOD_CONVERGING_SKIES, MOD_LUNAR_AFTERSHOCK,  MOD_EVENTIDE, MOD_ASTRAL_RUPTURE,
+                  MOD_SOLAR_RETURN,  MOD_CROSSED_HORIZONS, MOD_LONG_TWILIGHT, MOD_STEADY_ORBIT }),
             // Tanks: Barkskin in Bear Form raises the guard, Maul releases it (without Maul: the guard's end).
             { RUNE_URSOCS_CHAMPION, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_BEAR_FORM, SPELL_DIRE_BEAR_FORM }, { SPELL_BARKSKIN } },
@@ -5653,8 +5659,6 @@ namespace
         // Astral Convergence.
         std::vector<ObjectGuid> Marked;             // enemies in the Hero's Sunlight or Moonlight, oldest first
         std::vector<EventideField> Eventides;       // Eventide's fields (they overlap), oldest first
-        uint32 DawnChorusAt = 0;                    // Dawn Chorus's last Sunlight on a neighbour (game ms)
-        uint32 ConvergenceFlares = 0;               // Total Eclipse: flares since its last collision
 
         // Ursoc's Champion.
         int32 GuardShield = 0;                      // the guard's absorb as raised (0: none up)
@@ -17498,17 +17502,6 @@ namespace
         return RunePower(player, school, SPELL_STARFIRE, withBonuses);
     }
 
-    // The nearest other enemy within range of the target that carries none of the Hero's Sunlight or Moonlight
-    // (nullptr none).
-    Unit* UnmarkedEnemy(Player* player, Unit* target, float range)
-    {
-        ObjectGuid me = player->GetGUID();
-        for (Unit* other : EnemiesAround(player, target, range))
-            if (other != target && !other->HasAura(SPELL_SUNLIGHT, me) && !other->HasAura(SPELL_MOONLIGHT, me))
-                return other;
-        return nullptr;
-    }
-
     // A collision alone: no other enemy within 8 yards of its target.
     bool LoneCollision(Player* player, Unit* target)
     {
@@ -17584,18 +17577,14 @@ namespace
 
     // The collision's damage: on its target (30% more with no other enemy within 8 yards of it), and 90% of the
     // collision on the splash (Astral Rupture: 150% of each over 6 sec instead); Crossed Horizons leaves 6 sec of
-    // Moonlight on the splashed (unmarked ones). Starfall Shards: a collision that crits (the Hero's Arcane spell
-    // crit chance) fires 3 shards at random enemies within 12 yards of its target, 20% of its hit there each; Lunar
-    // Aftershock, 30% of it to every enemy about the target 2 sec later.
+    // Moonlight on the splashed (unmarked ones). Lunar Aftershock: 30% of it to every enemy about the target 2 sec
+    // later.
     void Collide(Player* player, Unit* enemy, float collision)
     {
         ObjectGuid me = player->GetGUID();
         std::vector<Unit*> splashed = ConvergenceSplash(player, enemy);
         float splash = collision * SPLASH_SHARE * SplashScale(player);
         float main = collision * (LoneCollision(player, enemy) ? LONE_COLLISION : 1.0f);
-        bool shards = HasConvergenceMarker(player, MOD_STARFALL_SHARDS)
-            && roll_chance_f(SchoolCrit(player, SPELL_SCHOOL_ARCANE));
-        std::vector<Unit*> shardTargets = shards ? EnemiesAround(player, enemy, SHARD_RADIUS) : std::vector<Unit*>();
         Position at = enemy->GetPosition();
         if (HasConvergenceMarker(player, MOD_ASTRAL_RUPTURE))
         {
@@ -17615,13 +17604,6 @@ namespace
             for (Unit* other : splashed)
                 if (other->IsAlive() && !other->HasAura(SPELL_SUNLIGHT, me) && !other->HasAura(SPELL_MOONLIGHT, me))
                     Mark(player, other, SPELL_MOONLIGHT, CROSSED_MOON_MS);
-        if (shards && !shardTargets.empty())
-            for (std::size_t n = 0; n < SHARD_COUNT; ++n)
-            {
-                Unit* struck = shardTargets[urand(0, uint32(shardTargets.size() - 1))];
-                if (struck->IsInWorld() && struck->IsAlive())
-                    Strike(player, struck, SPELL_STARFALL_SHARDS, main * SHARD_SHARE);
-            }
         if (HasConvergenceMarker(player, MOD_LUNAR_AFTERSHOCK))
         {
             ObjectGuid guid = enemy->GetGUID();
@@ -17639,7 +17621,7 @@ namespace
         }
     }
 
-    // The collision's whole, without the marks: 100% of the Hero's Arcane spell power (Perfect Alignment 40% more),
+    // The collision's whole, without the marks: 100% of the Hero's Arcane spell power (Perfect Alignment 30% more),
     // times bonus.
     float CollisionDamage(Player* player, float bonus)
     {
@@ -17648,21 +17630,16 @@ namespace
     }
 
     // The flare on an enemy in the Hero's Moonlight (the mark spent): 40% of their Nature spell power (Solar Return
-    // 80% more), and 75% of it on the splash (Crossed Horizons: 80% more on a Moonlit one, its Moonlight spent),
-    // ending the sequence. Total Eclipse: every third collides there too, marks untouched. Solar Scorch burns its
-    // target for half the flare over 6 sec (added to what is left). Astral Rupture's next tick now; Lunar
-    // Dominance, Steady Orbit; Eventide's field (they overlap).
+    // 100% more), and 75% of it on the splash (Crossed Horizons: 80% more on a Moonlit one, its Moonlight spent),
+    // ending the sequence. Astral Rupture's next tick now; Steady Orbit; Eventide's field (they overlap).
     void SolarFlare(Player* player, Unit* enemy)
     {
         ObjectGuid me = player->GetGUID();
-        State& state = StateOf(player);
         enemy->RemoveAurasDueToSpell(SPELL_MOONLIGHT, me);
         float flare = ConvergencePower(player, SPELL_SCHOOL_MASK_NATURE) * FLARE_POWER
             * (HasConvergenceMarker(player, MOD_SOLAR_RETURN) ? SOLAR_RETURN : 1.0f);
         std::vector<Unit*> splashed = ConvergenceSplash(player, enemy);
         Strike(player, enemy, SPELL_SOLAR_FLARE, flare);
-        if (HasConvergenceMarker(player, MOD_SOLAR_SCORCH) && enemy->IsAlive())
-            AddDot(player, enemy, SPELL_SOLAR_SCORCH, flare * SCORCH_SHARE, SCORCH_MS);
         Trace(player, Acore::StringFormat("Solar Flare for {}", int32(flare)));
         bool crossed = HasConvergenceMarker(player, MOD_CROSSED_HORIZONS);
         for (Unit* other : splashed)
@@ -17675,19 +17652,12 @@ namespace
             }
             Strike(player, other, SPELL_SOLAR_FLARE, hit);
         }
-        if (HasConvergenceMarker(player, MOD_TOTAL_ECLIPSE) && ++state.ConvergenceFlares >= TOTAL_ECLIPSE_EVERY)
-        {
-            state.ConvergenceFlares = 0;
-            if (enemy->IsAlive())
-                Collide(player, enemy, CollisionDamage(player, 1.0f));
-        }
         AdvanceRupture(player, enemy);
-        if (HasConvergenceMarker(player, MOD_LUNAR_DOMINANCE))
-            Renew(player, SPELL_LUNAR_DOMINANCE);
         if (HasConvergenceMarker(player, MOD_STEADY_ORBIT))
             Renew(player, SPELL_STEADY_ORBIT);
         if (HasConvergenceMarker(player, MOD_EVENTIDE))
         {
+            State& state = StateOf(player);
             if (state.Eventides.size() >= MAX_EVENTIDES)
                 state.Eventides.erase(state.Eventides.begin());
             Position at = enemy->GetPosition();
@@ -17700,34 +17670,13 @@ namespace
     }
 
     // Wrath: on Moonlight (moonlit: it wore it as the Wrath struck; a Wrath that killed it still flares about it),
-    // the flare; then (or else) it leaves Sunlight. Dawn Chorus: 9 sec of Sunlight on the nearest unmarked enemy
-    // within 8 yards too, once every 6 sec (it counts toward the 5 marked).
+    // the flare; then (or else) it leaves Sunlight.
     void ConvergenceWrath(Player* player, Unit* enemy, bool moonlit)
     {
         if (moonlit)
             SolarFlare(player, enemy);
-        if (!enemy->IsAlive())
-            return;
-        Mark(player, enemy, SPELL_SUNLIGHT);
-        State& state = StateOf(player);
-        if (!HasConvergenceMarker(player, MOD_DAWN_CHORUS) || !Ready(state.DawnChorusAt, DAWN_CHORUS_EVERY_MS))
-            return;
-        if (Unit* other = UnmarkedEnemy(player, enemy, DAWN_CHORUS_RANGE))
-        {
-            state.DawnChorusAt = Now();
-            Mark(player, other, SPELL_SUNLIGHT, DAWN_CHORUS_MS);
-        }
-    }
-
-    // Shared Light: an enemy fallen with the Hero's Sunlight or Moonlight (ms left of it) passes the mark to the
-    // nearest unmarked enemy within 10 yards of it, for that time.
-    void ConvergenceSharedLight(Player* player, Unit* fallen, uint32 spellId, int32 ms)
-    {
-        if (ms <= 0 || !player->HasAura(SPELL_RUNE_ASTRAL_CONVERGENCE)
-            || !HasConvergenceMarker(player, MOD_CONV_SHARED_LIGHT))
-            return;
-        if (Unit* other = UnmarkedEnemy(player, fallen, SHARED_LIGHT_RANGE))
-            Mark(player, other, spellId, ms);
+        if (enemy->IsAlive())
+            Mark(player, enemy, SPELL_SUNLIGHT);
     }
 
     // Starfire on Sunlight: the collision (Long Twilight 5% more for each second the Sunlight was on, up to 25%),
@@ -17752,7 +17701,7 @@ namespace
             Mark(player, enemy, SPELL_MOONLIGHT);
     }
 
-    // Eventide's fields (they overlap): 12% of the Hero's Arcane spell power every second to every enemy within
+    // Eventide's fields (they overlap): 10% of the Hero's Arcane spell power every second to every enemy within
     // 6 yards, 4 sec each: its ticks timed from when it was laid, the one on its last moment still landing (4 in
     // all).
     void EventideTick(Player* player, uint32 /*diff*/)
@@ -18095,8 +18044,6 @@ namespace
                 unit->RemoveAurasDueToSpell(SPELL_MOONLIGHT, player->GetGUID());
             }
         state.Marked.clear();
-        state.DawnChorusAt = 0;
-        state.ConvergenceFlares = 0;
         state.Eventides.clear();
         player->RemoveDynObject(SPELL_EVENTIDE);
         EndGuard(player);
@@ -28972,36 +28919,6 @@ class spell_titan_rune_wrath : public SpellScript
     bool _moonlit = false;
 };
 
-// The own-kit pass's runes' aura ends: Astral Convergence's Shared Light (a mark on a fallen enemy jumps on).
-class titan_runes_own_kit_unit : public UnitScript
-{
-public:
-    titan_runes_own_kit_unit() : UnitScript("titan_runes_own_kit_unit", true, { UNITHOOK_ON_AURA_REMOVE }) { }
-
-    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode mode) override
-    {
-        if (!unit || !aurApp || mode != AURA_REMOVE_BY_DEATH)
-            return;
-        Aura const* aura = aurApp->GetBase();
-        uint32 id = aura->GetId();
-        if (id != SPELL_SUNLIGHT && id != SPELL_MOONLIGHT)
-            return;
-        Player* player = ObjectAccessor::FindPlayer(aura->GetCasterGUID());
-        if (!player || !player->IsInWorld() || player->GetMap() != unit->GetMap())
-            return;
-        // Once the enemy's death is done with its auras.
-        ObjectGuid fallen = unit->GetGUID(), me = player->GetGUID();
-        int32 left = aura->GetDuration();
-        player->m_Events.AddEventAtOffset([player, me, fallen, id, left]()
-        {
-            if (!player->IsInWorld() || player->GetGUID() != me)
-                return;
-            if (Unit* corpse = ObjectAccessor::GetUnit(*player, fallen))
-                ConvergenceSharedLight(player, corpse, id, left);
-        }, 0ms);
-    }
-};
-
 // The Extended Options' other abilities (every rank): their direct hits and heals, to the runes that answer them.
 // Lightning Bolt (Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather),
 // Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
@@ -31910,5 +31827,4 @@ void AddSC_runes()
     RegisterCreatureAI(npc_titan_rune_flier);
     new titan_runes_player();
     new titan_runes_unit();
-    new titan_runes_own_kit_unit();
 }

@@ -1410,8 +1410,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_AstralConvergence",
       keywords = "druid balance moonkin wrath starfire sun moon eclipse sunlight moonlight splash aftershock " ..
-          "shards scorch",
-      slots = { "Collision", "Alignment", "Flare" },
+          "rupture eventide",
+      slots = { "Collision", "Flare", "Cycle" },
       builtFrom = "Wrath",
       spentWith = "Starfire, then Wrath",
       resource = "Sunlight and Moonlight, 5 enemies",
@@ -1428,57 +1428,38 @@ EmberforgeRunesCatalog = {
       loop = "Wrath, then Starfire, then Wrath on the same enemy; that last Wrath starts the cycle again.",
       mods = {
         { name = "Perfect Alignment",
-          text = "The collision deals 40% more: 140% of your Arcane spell power." },
+          text = "The collision deals 30% more: 130% of your Arcane spell power." },
         { name = "Converging Skies",
           text = "The collision's and the flare's hits on nearby enemies deal 30% more and reach 12 yards instead " ..
               "of 8." },
+        { name = "Lunar Aftershock",
+          text = "2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% of " ..
+              "the collision's damage." },
+        { name = "Eventide",
+          text = "Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 10% of " ..
+              "your Arcane spell power. Up to 4 fields can be out at once." },
         { name = "Astral Rupture",
           text = "Instead of hitting at once, the collision ruptures each enemy it strikes for 150% of that hit " ..
               "over 6 sec. A new rupture adds to what is left of the last. A flare on a ruptured enemy deals the " ..
               "rupture's next second of damage at once." },
-        { name = "Starfall Shards",
-          text = "A collision that crits also fires 3 shards at random enemies within 12 yards, each for 20% of " ..
-              "the collision's damage." },
-        { name = "Lunar Aftershock",
-          text = "2 sec after a collision, an aftershock hits every enemy within 8 yards of its target for 30% " ..
-              "of the collision's damage." },
-        { name = "Long Twilight",
-          text = "Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds " ..
-              "5% to the collision on it, up to 25%." },
+        { name = "Solar Return",
+          text = "The flare deals 100% more: 80% of your Nature spell power." },
         { name = "Crossed Horizons",
           text = "The collision leaves Moonlight for 6 sec on the nearby enemies it hits that carry no mark. Your " ..
               "flare's hit on a nearby enemy with Moonlight deals 80% more and uses up that Moonlight." },
+        { name = "Long Twilight",
+          text = "Sunlight and Moonlight last 22 sec instead of 18. Each full second Sunlight was on an enemy adds " ..
+              "5% to the collision on it, up to 25%." },
         { name = "Steady Orbit",
-          text = "Each flare makes your next Wrath or Starfire within 5 sec cast 40% faster." },
-        { name = "Dawn Chorus",
-          text = "When Wrath leaves Sunlight, it also lays Sunlight for 9 sec on the nearest unmarked enemy " ..
-              "within 8 yards, once every 6 sec. It still counts toward the 5-mark cap." },
-        { name = "Shared Light",
-          text = "When an enemy with your Sunlight or Moonlight dies, its mark jumps, with the time it had left, " ..
-              "to the nearest unmarked enemy within 10 yards." },
-        { name = "Solar Return",
-          text = "The flare deals 80% more: 72% of your Nature spell power." },
-        { name = "Lunar Dominance",
-          text = "Each flare makes your next Starfire within 5 sec cast 50% faster and cost 20% less mana." },
-        { name = "Eventide",
-          text = "Each flare leaves a field for 4 sec: each second, every enemy within 6 yards of it takes 12% " ..
-              "of your Arcane spell power. Up to 4 fields can be out at once." },
-        { name = "Solar Scorch",
-          text = "Each flare scorches its target for 50% of the flare's damage as Nature damage over 6 sec. A new " ..
-              "scorch adds to what is left of the last." },
-        { name = "Total Eclipse",
-          text = "Every third flare also sets off a collision on its target (nearby hits included), without using " ..
-              "up or leaving Sunlight or Moonlight." },
+          text = "Each flare makes your next Wrath or Starfire within 5 sec cast 50% faster." },
       },
       builds = {
-        { name = "The Eclipse", mods = { "Perfect Alignment", "Long Twilight", "Solar Return" },
+        { name = "The Eclipse", mods = { "Perfect Alignment", "Solar Return", "Long Twilight" },
           text = "Slower cycles that make each collision and flare hit much harder." },
-        { name = "The Constellation", mods = { "Converging Skies", "Crossed Horizons", "Lunar Dominance" },
-          text = "Spread Moonlight across the pack so your flares hit every marked enemy harder." },
-        { name = "The Wanderer", mods = { "Astral Rupture", "Steady Orbit", "Eventide" },
-          text = "Collisions that burn over time, faster casts, and fields of damage where you flare." },
-        { name = "The Wildfire", mods = { "Astral Rupture", "Shared Light", "Solar Scorch" },
-          text = "Collisions and flares that burn over time while your marks jump from the fallen to the pack." },
+        { name = "The Constellation", mods = { "Converging Skies", "Eventide", "Crossed Horizons" },
+          text = "Spread Moonlight across the pack, wide splashes and fields of damage where you flare." },
+        { name = "The Wanderer", mods = { "Lunar Aftershock", "Astral Rupture", "Steady Orbit" },
+          text = "Collisions that burn over time and echo, and faster casts after every flare." },
       },
     },
     { id = 41,
