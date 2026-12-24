@@ -2029,6 +2029,8 @@ EXTENDED_MODIFIERS = [
                            ('Rising Star', 'Quickened Light', 'Seeking Light', 'Trail of Light', 'Steady Passage'),
                            ('Final Benediction', 'Afterglow', 'Parting Grace', 'Starburst Farewell',
                             'Greater Farewell')]),
+    # The Spectral Blade, three a slot (2026-12-24): Shadow Cleave, Shadow Twin, Fatal Opening, Death Follows,
+    # Vanishing Act and Blood Price retired (their hidden markers kept, never reused).
     (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
                          ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
                          ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
@@ -2217,12 +2219,12 @@ SPELLS += [
              2: {**aura(AURA_ADD_PCT_MODIFIER, 30, SPELLMOD_DAMAGE), 'Mask': 0x1000}})},
     # The Spectral Blade (91735-91740: Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and
     # its tick, retired by its own-kit rework).
-    heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),
+    heal(91741, 'Blood Price', 'Spell_Shadow_LifeDrain02', 'The phantom restores you.'),   # retired with it
     family_mod(91742, 'Phantom Opening', BLADE_ICON, 'Your next combo point builder costs 10 less Energy.',
                DURATION_6S, ROGUE_FAMILY, BUILDER_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -10),
     family_mod(91743, 'Lingering Edge', 'Ability_Rogue_Eviscerate',
-               'Your next Eviscerate deals 20% more damage, and so its phantom too.', DURATION_6S, ROGUE_FAMILY,
-               EVISCERATE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
+               'Your next Eviscerate deals 15% more damage, and so its phantom too.', DURATION_INFINITE, ROGUE_FAMILY,
+               EVISCERATE_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 15),
     buff(91744, 'Cutthroat Tempo', 'Ability_Rogue_SliceDice',
          'Your next ability that gives a combo point gives 1 more.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Elune's Guardian.

@@ -333,7 +333,7 @@ namespace
         SPELL_PHANTOM_STRIKE            = 90981,    // cannot crit
         SPELL_OPEN_WOUND                = 90983,
         SPELL_OPEN_WOUND_TICK           = 90984,
-        SPELL_VANISHING_ACT             = 90985,
+        SPELL_VANISHING_ACT             = 90985,    // retired with it (2026-12-24)
         SPELL_MARKED_FOR_MURDER         = 90986,
         SPELL_PHANTOM_FORM              = 90988,    // on the phantom: Shadow Dance's wisps, a shadow at its feet
         SPELL_PHANTOM_VANISH            = 90989,    // the phantom arriving and leaving: Vanish's puff
@@ -472,9 +472,9 @@ namespace
         SPELL_BLADE_MODIFIER_FIRST      = 91720,
         // 91735-91740 (Phantom Wound and its tick, Frost Phantom, Flame Phantom, Corrupted Blade and its tick):
         // retired by its own-kit rework.
-        SPELL_PHANTOM_BLOOD_PRICE       = 91741,    // Blood Price's heal
+        SPELL_PHANTOM_BLOOD_PRICE       = 91741,    // Blood Price's heal: retired with it (2026-12-24)
         SPELL_PHANTOM_OPENING           = 91742,    // the next combo point builder 10 Energy cheaper
-        SPELL_LINGERING_EDGE            = 91743,    // the next Eviscerate 20% more
+        SPELL_LINGERING_EDGE            = 91743,    // the next Eviscerate 15% more
         SPELL_CUTTHROAT_TEMPO           = 91744,    // the next combo point builder a point more
         SPELL_OWL_MODIFIER_FIRST        = 91745,
         SPELL_MOONLIT_PREY              = 91760,
@@ -3828,6 +3828,9 @@ namespace
     // choice; each slot's first three are the ones it had (Quick Death is Fatal Opening now, Patient Killer Perfect
     // Ambush; Marked for Murder raises the 5-combo-point mark). Every option plays with the phantom, Eviscerate and
     // the combo points only.
+    // Its modifiers: the Extended Options' index (slot x 5 + choice, their markers); laid out in three a slot by its
+    // Catalog entry. Retired (2026-12-24): Shadow Cleave, Shadow Twin, Fatal Opening, Death Follows, Vanishing Act,
+    // Blood Price.
     enum BladeModifier : uint8
     {
         MOD_EXECUTIONER, MOD_THOUSAND_CUTS, MOD_SHADOW_CLEAVE, MOD_BLADE_SHADOW_TWIN, MOD_BLADE_COUP_DE_GRACE,
@@ -3837,31 +3840,29 @@ namespace
 
     // The Spectral Blade's tuning: Eviscerate's phantom strikes for 70% of its damage as dealt (its Rogue 300% in it:
     // 360% of it before that was far too much), 0.6 sec later; it cannot crit and triggers nothing (a spell of its
-    // own). Its strike sweeps every other enemy within 8 yards for 15% of it (Shadow Cleave: 20%; 40% made it the top
-    // of every pack meter). No Energy of its
-    // own any more (Phantom Rush, twice as fast for 8 sec, made the rune a must for every Energy build: Vitality gives
-    // 60% instead, hero_resources.cpp).
-    constexpr float PHANTOM_SHARE = 0.7f, EXECUTIONER = 1.3f, THOUSAND_CUTS = 1.15f, CLEAVE_SHARE = 0.2f;
-    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.2f, SWEEP_SHARE = 0.15f;
-    constexpr float CLEAVE_RADIUS = 8.0f, FOLLOW_RANGE = 10.0f;
-    constexpr uint32 PHANTOM_DELAY_MS = 600, QUICK_DEATH_MS = 100, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
+    // own). Its strike sweeps every other enemy within 8 yards for 15% of it (40% once made it the top of every pack
+    // meter). No Energy of its own any more (Phantom Rush, twice as fast for 8 sec, made the rune a must for every
+    // Energy build: Vitality gives 60% instead, hero_resources.cpp).
+    constexpr float PHANTOM_SHARE = 0.7f, EXECUTIONER = 1.25f, THOUSAND_CUTS = 1.25f;
+    constexpr float PATIENT_KILLER = 1.3f, OPEN_WOUND = 1.35f, SWEEP_SHARE = 0.15f;
+    constexpr float SWEEP_RADIUS = 8.0f;
+    constexpr uint32 PHANTOM_DELAY_MS = 600, PATIENT_KILLER_MS = 2000, CUT_SPACING_MS = 200;
     constexpr uint32 CUTS = 3;
-    constexpr int32 OPEN_WOUND_MS = 4000, OPEN_WOUND_TICKS = 4, VANISHING_ACT_MS = 3000;
-    constexpr std::size_t CLEAVE_TARGETS = UNCAPPED, SWEEP_TARGETS = UNCAPPED;
+    constexpr int32 OPEN_WOUND_MS = 4000, OPEN_WOUND_TICKS = 4;
+    constexpr std::size_t SWEEP_TARGETS = UNCAPPED;
     // Its interactions: reaching 5 combo points marks the combo target for 6 sec, the phantom spending it for 25%
-    // more (Marked for Murder: 40%, 10 sec); the phantom's hit makes the next combo point builder 10 Energy cheaper
-    // (Phantom Opening, 6 sec). New options: Shadow Twin (a 5-point Eviscerate: a second phantom at another enemy
-    // within 10 yards, 60% of the first's strike, sweeping too), Coup de Grace (50% more below 35% health), Second
-    // Shadow (3 sec later, 40% of the strike again on its target, no sweep), Cutthroat Tempo (the next builder within
-    // 6 sec gives a point more), Blood Price (3% of maximum health healed an enemy hit, 12% at most, 6 sec apart),
-    // Lingering Edge (the next Eviscerate within 6 sec 20% more: a spell mod).
+    // more; the phantom's hit makes the next combo point builder 10 Energy cheaper (Phantom Opening, 6 sec). Its
+    // options, three a slot (2026-12-24). Burst: Executioner (the phantom 25% more), Marked for Murder (the mark 50%,
+    // 10 sec), Coup de Grace (50% more below 35% health). Sustained: Second Shadow (3 sec later, 40% of the strike
+    // again on its target, no sweep), Lingering Edge (the next Eviscerate 15% more, no time limit: a spell mod),
+    // Thousand Cuts (3 cuts 0.2 sec apart, 25% more in all; with Executioner, both). How it plays: Cutthroat Tempo
+    // (the next builder within 6 sec gives a point more), Perfect Ambush (2 sec, 30% more), Open Wound (a bleed of
+    // 135% over 4 sec instead of the strike, refreshed).
     constexpr int32 FULL_MARK_MS = 6000, MURDER_MARK_MS = 10000;
     constexpr uint8 FULL_COMBO = 5;
-    constexpr float FULL_MARK = 1.25f, MARKED_FOR_MURDER = 1.4f;
-    constexpr float SHADOW_TWIN_SHARE = 0.6f, SHADOW_TWIN_RANGE = 10.0f, COUP_DE_GRACE = 1.5f;
-    constexpr float COUP_DE_GRACE_BELOW = 35.0f, SECOND_SHADOW_SHARE = 0.4f;
-    constexpr uint32 SECOND_SHADOW_MS = 3000, BLOOD_PRICE_EVERY_MS = 6000;
-    constexpr float BLOOD_PRICE_PCT = 3.0f, BLOOD_PRICE_MOST_PCT = 12.0f;
+    constexpr float FULL_MARK = 1.25f, MARKED_FOR_MURDER = 1.5f;
+    constexpr float COUP_DE_GRACE = 1.5f, COUP_DE_GRACE_BELOW = 35.0f, SECOND_SHADOW_SHARE = 0.4f;
+    constexpr uint32 SECOND_SHADOW_MS = 3000;
 
     // The Wild Hunt's modifiers: slot (0 Spectral Beast, 1 Hunting Behavior, 2 Final Attack) x 5 + choice.
     enum HuntModifier : uint8
@@ -4523,8 +4524,11 @@ namespace
               { { SPELL_FIREBALL }, { SPELL_FROSTBOLT } }, SPELL_RUNE_SHATTERED_SUN,
               SPELL_SUN_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Eviscerate's phantom.
-            { RUNE_SPECTRAL_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_EVISCERATE } }, SPELL_RUNE_SPECTRAL_BLADE, SPELL_BLADE_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_SPECTRAL_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                  { { SPELL_EVISCERATE } }, SPELL_RUNE_SPECTRAL_BLADE, SPELL_BLADE_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_EXECUTIONER, MOD_MARKED_FOR_MURDER, MOD_BLADE_COUP_DE_GRACE,  MOD_BLADE_SECOND_SHADOW,
+                  MOD_BLADE_LINGERING_EDGE, MOD_THOUSAND_CUTS,  MOD_BLADE_CUTTHROAT_TEMPO, MOD_PERFECT_AMBUSH,
+                  MOD_OPEN_WOUND }),
             // DPS: Kill Command, Bestial Wrath or Multi-Shot (with a pet) unleashes the beasts.
             { RUNE_WILD_HUNT,
               uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
@@ -5601,7 +5605,6 @@ namespace
         bool Debug = false;                         // .runedebug: the newest runes' steps told in chat
 
         // The Spectral Blade.
-        uint32 BloodPriceAt = 0;                    // Blood Price's last (game ms)
         uint8 BladeCombo = 0;                       // the combo points last seen (the mark at 5, Cutthroat Tempo)
         bool SabreSteel = false;                    // the Sabre Slash landing spent Loaded Steel
         uint32 EfficientAt = 0, RiposteAt = 0, RiposteUntil = 0;    // game ms (Riposte Draw: given, its window)
@@ -10968,40 +10971,28 @@ namespace
             player->CastCustomSpell(enemy, SPELL_PHANTOM_STRIKE, &points, nullptr, nullptr, true);
     }
 
-    // The phantom's sweep: every other enemy within 8 yards of its victim for 30% of its strike (Shadow Cleave:
-    // 40%), struck or (Open Wound) bleeding as the victim does. How many it reached.
-    std::size_t PhantomSweep(Player* player, Unit* victim, float amount)
+    // The phantom's sweep: every other enemy within 8 yards of its victim for 15% of its strike, struck or (Open
+    // Wound) bleeding as the victim does.
+    void PhantomSweep(Player* player, Unit* victim, float amount)
     {
-        bool cleave = HasBladeMarker(player, MOD_SHADOW_CLEAVE);
-        std::size_t most = cleave ? CLEAVE_TARGETS : SWEEP_TARGETS, count = 0;
-        float sweep = amount * (cleave ? CLEAVE_SHARE : SWEEP_SHARE);
-        for (Unit* enemy : EnemiesAround(player, victim, CLEAVE_RADIUS))
-            if (enemy != victim && count < most)
+        std::size_t count = 0;
+        for (Unit* enemy : EnemiesAround(player, victim, SWEEP_RADIUS))
+            if (enemy != victim && count < SWEEP_TARGETS)
             {
                 ++count;
-                PhantomBlow(player, enemy, sweep);
+                PhantomBlow(player, enemy, amount * SWEEP_SHARE);
             }
-        return count;
     }
 
-    // After the phantom's hit (hit: the enemies it reached): the next combo point builder 10 Energy cheaper
-    // (Phantom Opening); Cutthroat Tempo, Blood Price, Lingering Edge.
-    void PhantomAftermath(Player* player, std::size_t hit)
+    // After the phantom's hit: the next combo point builder 10 Energy cheaper (Phantom Opening); Cutthroat Tempo,
+    // Lingering Edge.
+    void PhantomAftermath(Player* player)
     {
         Renew(player, SPELL_PHANTOM_OPENING);
         if (HasBladeMarker(player, MOD_BLADE_CUTTHROAT_TEMPO))
             Renew(player, SPELL_CUTTHROAT_TEMPO);
         if (HasBladeMarker(player, MOD_BLADE_LINGERING_EDGE))
             Renew(player, SPELL_LINGERING_EDGE);
-        State& state = StateOf(player);
-        if (HasBladeMarker(player, MOD_BLADE_BLOOD_PRICE) && hit && Ready(state.BloodPriceAt, BLOOD_PRICE_EVERY_MS))
-        {
-            state.BloodPriceAt = Now();
-            float pct = std::min(BLOOD_PRICE_MOST_PCT, BLOOD_PRICE_PCT * float(hit));
-            int32 heal = std::max<int32>(1, int32(player->CountPctFromMaxHealth(int32(pct))));
-            Report(player, SPELL_PHANTOM_BLOOD_PRICE, 'H', heal);
-            player->CastCustomSpell(player, SPELL_PHANTOM_BLOOD_PRICE, &heal, nullptr, nullptr, true);
-        }
     }
 
     // The combo points watched (every update): reaching 5 marks the combo target for 6 sec (Marked for Murder: 10),
@@ -11029,46 +11020,25 @@ namespace
                 HasBladeMarker(player, MOD_MARKED_FOR_MURDER) ? MURDER_MARK_MS : FULL_MARK_MS);
     }
 
-    // The phantom arriving: on its victim (Death Follows: the nearest enemy within 10 yards if it died first, once),
-    // all of it at once (Executioner 30% more) or in 3 quick cuts (Thousand Cuts, 15% more, each sweeping a third;
-    // one bleed with Open Wound), with its sweep (of the strike before the option). Second Shadow: 3 sec later, 40%
-    // of the strike again on its target, no sweep. Then the aftermath. A Shadow Twin (twin) is a phantom too, but
-    // spends no mark and leaves no aftermath.
-    void Phantom(Player* player, ObjectGuid victimGuid, Position at, float amount, bool twin = false)
+    // The phantom arriving on its victim: all of it at once or in 3 quick cuts (Thousand Cuts, 25% more, each
+    // sweeping a third; one bleed with Open Wound), Executioner's 25% on either, with its sweep (of the strike before
+    // the options). Second Shadow: 3 sec later, 40% of the strike again on its target, no sweep. Then the aftermath.
+    void Phantom(Player* player, ObjectGuid victimGuid, float amount)
     {
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
         if (!Valid(player, victim))
-        {
-            victim = nullptr;
-            if (HasBladeMarker(player, MOD_DEATH_FOLLOWS))
-            {
-                float best = FOLLOW_RANGE;
-                for (Unit* enemy : EnemiesAround(player, player, FOLLOW_RANGE * 3.0f))
-                    if (float dist = enemy->GetExactDist(at); dist <= best)
-                    {
-                        best = dist;
-                        victim = enemy;
-                    }
-            }
-            if (!victim)
-                return;
-        }
-        // The 5-combo-point mark, spent: 25% more (Marked for Murder: 40%).
-        if (!twin && victim->HasAura(SPELL_MARKED_FOR_MURDER, player->GetGUID()))
+            return;
+        // The 5-combo-point mark, spent: 25% more (Marked for Murder: 50%).
+        if (victim->HasAura(SPELL_MARKED_FOR_MURDER, player->GetGUID()))
         {
             victim->RemoveAurasDueToSpell(SPELL_MARKED_FOR_MURDER, player->GetGUID());
             amount *= HasBladeMarker(player, MOD_MARKED_FOR_MURDER) ? MARKED_FOR_MURDER : FULL_MARK;
         }
-        float strike = amount;
-        std::size_t hit = 1;
-        if (HasBladeMarker(player, MOD_EXECUTIONER))
+        bool cuts = HasBladeMarker(player, MOD_THOUSAND_CUTS);
+        float strike = amount * (HasBladeMarker(player, MOD_EXECUTIONER) ? EXECUTIONER : 1.0f)
+            * (cuts ? THOUSAND_CUTS : 1.0f);
+        if (cuts && !HasBladeMarker(player, MOD_OPEN_WOUND))
         {
-            strike = amount * EXECUTIONER;
-            PhantomBlow(player, victim, strike);
-        }
-        else if (HasBladeMarker(player, MOD_THOUSAND_CUTS) && !HasBladeMarker(player, MOD_OPEN_WOUND))
-        {
-            strike = amount * THOUSAND_CUTS;
             float cut = strike / CUTS, swept = amount / CUTS;
             ObjectGuid target = victim->GetGUID();
             for (uint32 i = 0; i < CUTS; ++i)
@@ -11080,18 +11050,12 @@ namespace
                     PhantomBlow(player, unit, cut);
                     PhantomSweep(player, unit, swept);
                 }, Milliseconds(i * CUT_SPACING_MS));
-            for (Unit* enemy : EnemiesAround(player, victim, CLEAVE_RADIUS))
-                hit += enemy != victim ? 1 : 0;
-        }
-        else if (HasBladeMarker(player, MOD_THOUSAND_CUTS))
-        {
-            strike = amount * THOUSAND_CUTS;
-            PhantomBlow(player, victim, strike);
         }
         else
-            PhantomBlow(player, victim, amount);
-        if (!HasBladeMarker(player, MOD_THOUSAND_CUTS) || HasBladeMarker(player, MOD_OPEN_WOUND))
-            hit += PhantomSweep(player, victim, amount);
+        {
+            PhantomBlow(player, victim, strike);
+            PhantomSweep(player, victim, amount);
+        }
         if (HasBladeMarker(player, MOD_BLADE_SECOND_SHADOW))
         {
             ObjectGuid target = victim->GetGUID();
@@ -11104,19 +11068,14 @@ namespace
                 PhantomBlow(player, unit, again);
             }, Milliseconds(SECOND_SHADOW_MS));
         }
-        if (twin)
-            return;
-        if (HasBladeMarker(player, MOD_VANISHING_ACT))
-            Lasting(player, player, SPELL_VANISHING_ACT, VANISHING_ACT_MS);
-        PhantomAftermath(player, hit);
+        PhantomAftermath(player);
     }
 
     // A phantom's look, out of a puff behind the victim (away from the Hero), its blow when the strike lands
     // (delay), gone again a moment after (npc_titan_rune_phantom_assassin); then its strike.
-    void SendPhantom(Player* player, Unit* victim, float amount, uint32 delay, bool twin)
+    void SendPhantom(Player* player, Unit* victim, float amount, uint32 delay)
     {
         ObjectGuid target = victim->GetGUID();
-        Position at = victim->GetPosition();
         ObjectGuid ghostGuid;
         float angle = player->GetAngle(victim);
         Position behind(victim->GetPositionX() + PHANTOM_BEHIND * std::cos(angle),
@@ -11127,7 +11086,7 @@ namespace
             ghost->SetFacingToObject(victim);
             ghostGuid = ghost->GetGUID();
         }
-        player->m_Events.AddEventAtOffset([player, target, at, amount, ghostGuid, twin]()
+        player->m_Events.AddEventAtOffset([player, target, amount, ghostGuid]()
         {
             if (!player->IsInWorld() || !player->IsAlive() || !player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
                 return;
@@ -11139,37 +11098,26 @@ namespace
                 ghost->m_Events.AddEventAtOffset([ghost]() { ghost->CastSpell(ghost, SPELL_PHANTOM_VANISH, true); },
                     Milliseconds(PHANTOM_LINGER_MS - 200));
             }
-            Phantom(player, target, at, amount, twin);
+            Phantom(player, target, amount);
         }, Milliseconds(delay));
     }
 
-    // Eviscerate's hit (points: its combo points): the phantom, 290% of it, 0.6 sec later (0.1 with Fatal Opening;
-    // 2 sec and 30% more with Perfect Ambush; 20% more as Open Wound's bleed). Shadow Twin, at 5 points: a second
-    // phantom at another enemy within 10 yards, 60% of the first's strike, 0.6 sec later.
-    void QueuePhantom(Player* player, Unit* victim, float damage, uint8 points)
+    // Eviscerate's hit: the phantom, 70% of it, 0.6 sec later (2 sec and 30% more with Perfect Ambush; 35% more as
+    // Open Wound's bleed).
+    void QueuePhantom(Player* player, Unit* victim, float damage)
     {
         if (damage <= 0.0f)
             return;
         float amount = damage * PHANTOM_SHARE;
         uint32 delay = PHANTOM_DELAY_MS;
-        if (HasBladeMarker(player, MOD_FATAL_OPENING))
-            delay = QUICK_DEATH_MS;
-        else if (HasBladeMarker(player, MOD_PERFECT_AMBUSH))
+        if (HasBladeMarker(player, MOD_PERFECT_AMBUSH))
         {
             delay = PATIENT_KILLER_MS;
             amount *= PATIENT_KILLER;
         }
         else if (HasBladeMarker(player, MOD_OPEN_WOUND))
             amount *= OPEN_WOUND;
-        SendPhantom(player, victim, amount, delay, false);
-        if (points < FULL_COMBO || !HasBladeMarker(player, MOD_BLADE_SHADOW_TWIN))
-            return;
-        for (Unit* enemy : EnemiesAround(player, victim, SHADOW_TWIN_RANGE))
-            if (enemy != victim)
-            {
-                SendPhantom(player, enemy, amount * SHADOW_TWIN_SHARE, PHANTOM_DELAY_MS, true);
-                break;
-            }
+        SendPhantom(player, victim, amount, delay);
     }
 
     // ---- The Wild Hunt -----------------------------------------------------------------------------------------
@@ -31762,8 +31710,7 @@ class spell_titan_rune_eviscerate : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
         if (player && target && player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
-            QueuePhantom(player, target, HitDamage(this) * HeroTuning::ROGUE_ABILITY_BOOST,     // as dealt
-                player->GetComboPoints(target));
+            QueuePhantom(player, target, HitDamage(this) * HeroTuning::ROGUE_ABILITY_BOOST);     // as dealt
     }
 
     void Register() override

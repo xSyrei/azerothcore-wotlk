@@ -823,15 +823,14 @@ utility or a tradeoff) take one pick each, from three.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 70% of Eviscerate's damage as dealt (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 15% of it
-  (`PhantomSweep`); no Energy of its own (Phantom Rush is gone: Vitality gives more instead). Executioner (30% more), Thousand
-  Cuts (3 cuts, 15% more in all, each sweeping a third), Shadow Cleave (the sweep at 20%), Shadow Twin (a 5-point
-  Eviscerate calls a second phantom at another enemy for 60%), Coup de Grace (50% more below 35%); Fatal Opening
-  (0.1 sec), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 20%
-  more over 4 sec, 90983, the swept too), Second Shadow (a strike again 3 sec on for 40%), Cutthroat Tempo (the next
-  builder a combo point more, 91744); Death Follows (the nearest enemy within 10 yards if the victim died), Vanishing
-  Act (30% speed, 3 sec, 90985), Marked for Murder (the 5-point mark 40% instead of 25%, 10 sec, 90986), Blood Price
-  (3% health an enemy hit, 12% at most, once every 6 sec, 91741), Lingering Edge (the next Eviscerate 20% more,
-  91743). It plays on combo points, Eviscerate and the phantom only.
+  (`PhantomSweep`); no Energy of its own (Phantom Rush is gone: Vitality gives more instead). Three a slot
+  (2026-12-24, its Catalog entry `Laid`). Burst: Executioner (25% more), Marked for Murder (the 5-point mark 50% instead
+  of 25%, 10 sec, 90986), Coup de Grace (50% more below 35%). Sustained: Second Shadow (a strike again 3 sec on for
+  40%), Lingering Edge (the next Eviscerate 15% more, no time limit, 91743), Thousand Cuts (3 cuts, 25% more in all,
+  each sweeping a third; with Executioner both count). How it plays: Cutthroat Tempo (the next builder a combo point
+  more, 91744), Perfect Ambush (2 sec, 30% more), Open Wound (a refreshing bleed instead, 35% more over 4 sec, 90983,
+  the swept too). Shadow Cleave, Shadow Twin, Fatal Opening, Death Follows, Vanishing Act (90985) and Blood Price
+  (91741) are cut, their markers retired. It plays on combo points, Eviscerate and the phantom only.
 - **The Rune of the Wild Hunt** (rune 33; DPS with a pet; Kill Command, Bestial Wrath or Multi-Shot). Kill Command
   keeps its effect and unleashes a **Spectral Beast** (910123: the pet's look, Ghost Visual, no threat) on the pet's
   target (else the Hero's) for 10 sec, and Multi-Shot one at each enemy it hits (`HuntMultiShot`); each bites every
@@ -1121,7 +1120,7 @@ utility or a tradeoff) take one pick each, from three.
     `db-characters/titan_runes_zz_extended_reset.sql` (Hollow's Congregation and Command slots; Elune's Moonlit
     Pursuit). The helpers they share with the later sections are declared before the Hollow section.
     - Spectral Blade: reaching 5 combo points marks the target (6 sec; Backstab no longer does, and
-      `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 40%); after the
+      `spell_titan_rune_marked_strike` is gone), the phantom spends it for 25% (Marked for Murder 50%); after the
       phantom, Phantom Opening 91742 (the next combo point builder -10 Energy). 91735-91740 (Phantom Wound, Frost and
       Flame Phantom, Corrupted Blade) are retired; 91743 is Lingering Edge now. Patient Killer is Perfect Ambush.
     - Elune's Guardian (its rework): owls 50% of the Starfire (75% until 2026-12-22), every strike cleaving 12% to every

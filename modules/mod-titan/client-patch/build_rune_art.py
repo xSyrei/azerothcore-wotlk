@@ -951,64 +951,43 @@ BUILT = {
                 "Eviscerate's damage and sweeps every other enemy within 8 yards for 30% of that. Each strike makes "
                 'your **Energy** regenerate **100%** faster for 8 sec and your next **combo point** ability cheaper. '
                 'Reaching **5 combo points** marks your target so the phantom deals **25%** more.',
-        'slots': ['Execution Style', 'Timing', 'Aftermath'],
-        'asks': ['How the phantom strikes', 'When the phantom strikes', 'What follows its strike'],
+        'slots': ['Kill', 'Edge', 'Timing'],
+        'asks': ['How hard the phantom lands', 'What keeps the phantom cutting', 'When and how the phantom strikes'],
         'texts': [
-            "The phantom deals 30% more damage: 377% of Eviscerate's damage.",
-            "The phantom strikes 3 times, 0.2 sec apart, for 334% of Eviscerate's damage in all. Each cut sweeps "
-            'nearby enemies too.',
-            "The phantom's sweep hits the other enemies for 40% of its strike (116% of Eviscerate's damage each) "
-            'instead of 30%.',
-            'A 5-combo-point Eviscerate calls a second phantom at another enemy within 10 yards. It strikes 0.6 sec '
-            "later for 60% of the first phantom's strike and sweeps too.",
+            "The phantom deals 25% more damage: 88% of Eviscerate's damage.",
+            'Your 5-combo-point mark makes the phantom deal 50% more instead of 25%, and lasts 10 sec instead of 6.',
             'The phantom deals 50% more to an enemy below 35% health.',
-            'The phantom strikes 0.1 sec after Eviscerate instead of 0.6, and its Energy surge lasts 12 sec instead '
-            'of 8.',
-            "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 377% of Eviscerate's damage.",
-            "Instead of striking, the phantom opens a bleed: 348% of Eviscerate's damage over 4 sec, on its sweep "
-            'targets too. A new bleed refreshes the old one rather than stacking.',
-            '3 sec after its strike, the phantom strikes its target once more for 40% of its first strike, without '
-            'the sweep.',
+            '3 sec after its strike, the phantom strikes its target once more for 40% of its first strike, without the '
+            'sweep.',
+            'A phantom strike makes your next Eviscerate deal 15% more, and so its phantom too. It waits until you use '
+            'it.',
+            'The phantom strikes 3 times, 0.2 sec apart, for 25% more in all. Each cut sweeps nearby enemies too. With '
+            'Executioner, both count.',
             'A phantom strike makes your next ability that gives a combo point within 6 sec give 1 more.',
-            'If its target dies before the phantom strikes, it strikes the nearest enemy within 10 yards instead.',
-            'Each phantom strike gives you 30% more movement speed for 3 sec.',
-            'Your 5-combo-point mark makes the phantom deal 40% more instead of 25%, and lasts 10 sec instead of 6.',
-            'A phantom strike heals you for 3% of your maximum health for each enemy it hits, 12% at most. Once '
-            'every 6 sec.',
-            'A phantom strike makes your next Eviscerate within 6 sec deal 20% more, and so its phantom too.',
+            "The phantom waits 2 sec instead of 0.6, then strikes 30% harder: 91% of Eviscerate's damage.",
+            "Instead of striking, the phantom opens a bleed: 95% of Eviscerate's damage over 4 sec, on its sweep "
+            'targets too. A new bleed refreshes the old one rather than stacking.',
         ],
         'abilities': [
             'Execute',
-            'Cuts',
-            'Cleave',
-            'Twin',
+            '5 points',
             'Low health',
-            'Fatal',
+            'Again',
+            'Eviscerate',
+            'Cuts',
+            'Tempo',
             'Ambush',
             'Bleed',
-            'Again',
-            'Tempo',
-            'Follow',
-            'Speed',
-            '5 points',
-            'Heal',
-            'Eviscerate',
         ],
         'icons': [
             'M4 20 20 4M14 4h6v6',
-            'M5 19 9 15M9 19l4-4M13 19l4-4',
-            'M4 20 15 9M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
             'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 7v5l3 2',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M4 12h10M10 6l6 6-6 6M18 6v12',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
+            'M5 19 9 15M9 19l4-4M13 19l4-4',
             'M4 20 20 4M14 4h6v6',
             'M4 12h10M10 6l6 6-6 6M18 6v12',
-            'M3 12h4M5 8h6M5 16h6M13 12h8',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 7v5l3 2',
             'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
         ],
     },
