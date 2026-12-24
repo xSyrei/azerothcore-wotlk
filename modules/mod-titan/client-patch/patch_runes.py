@@ -4864,6 +4864,8 @@ WILD_MODIFIERS = [
     (94121, TEMPEST_ICON, [('Hurricane', 'Gaze of the Tempest', 'Twin Dance', 'Storm Chaser', 'Eye of Chaos'),
                            ('Raging Winds', 'Wide Gale', 'Dancing Winds', 'Searing Winds', 'Fel Surge'),
                            ('Fel Brand', 'Eye in the Storm', 'Dancing Tempest', 'Fel Scar', 'Gathering Storm')]),
+    # The Plaguefield laid out in three choices (2026-12-24): Unending Decay, Mass Grave, Chain Eruption, Heartrot,
+    # Grave Hunger and Shifting Grave retired (their markers never worn again).
     (94151, PLAGUEFIELD_ICON, [('Virulent Ground', 'Desecration', 'Festering Ground', 'Unending Decay', 'Mass Grave'),
                                ('Boiling Ground', 'Chain Eruption', 'Heartrot', 'Seething Eruption',
                                 'Bursting Rot'),
@@ -4911,8 +4913,8 @@ WILD_SPELLS += [
     strike(94168, 'Eruption', 'Spell_DeathKnight_BloodBoil', SHADOW),
     dot(94169, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(94170, 'Seething Eruption', 'Spell_Shadow_CreepingPlague', SHADOW),
-    harmful(94171, 'Desecration', 'Spell_Shadow_UnholyStrength', 'Takes 8% more damage from the Death Knight.',
-            DURATION_2S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 8, ALL_SCHOOLS), SHADOW),
+    harmful(94171, 'Desecration', 'Spell_Shadow_UnholyStrength', 'Takes 13% more damage from the Death Knight.',
+            DURATION_2S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 13, ALL_SCHOOLS), SHADOW),
     harmful(94172, 'Rot', PLAGUEFIELD_ICON, 'Rot gathers here: Blood Boil or Heart Strike erupts it. Ripe at 10.',
             DURATION_2S, aura(AURA_DUMMY, 1, 0), SHADOW),
 ]

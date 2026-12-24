@@ -32,43 +32,37 @@ Shadow a disease), Icy Touch 45477, Plague Strike 49917, Frost Fever 55095 / Blo
 Approximations: expected values; runes and Rage deterministic. The pack: 5 enemies close together, all in the field,
 Blood Boil's 10 yards and Death and Decay's ground. The field is laid under the enemies (where the Hero fights).
 The model has no Rot stacks (the rot and eruptions at their grown rate), so Lingering Rot's head start gives nothing
-here. Chain Eruption: an eruption on fewer than the whole pack (Heart Strike's) finds the rest within 5 yards of a
-ripe enemy (at 50%). Plague Burst: the enemies an eruption spent ripen again RIPE_SEC later (Virulent Ground
-RIPE_VIRULENT_SEC; the first time after the field is laid) and burst at 50% unless erupted again before.
-Shifting Grave: a Death and Decay with the field still up erupts it first.
+here (unscored). Plague Burst: the enemies an eruption spent ripen again RIPE_SEC later (Virulent Ground
+RIPE_VIRULENT_SEC; the first time after the field is laid) and burst at 35% unless erupted again before.
+Three choices (2026-12-24): Unending Decay, Mass Grave, Heartrot, Chain Eruption, Grave Hunger and Shifting Grave cut.
 """
 
 import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 72, 'Plaguefield', 'damage', 'striker'
-SLOTS = [
-    ['Virulent Ground', 'Desecration', 'Festering Ground', 'Unending Decay', 'Mass Grave'],
-    ['Boiling Ground', 'Chain Eruption', 'Heartrot', 'Seething Eruption', 'Bursting Rot'],
-    ['Lingering Rot', 'Rotting Blades', 'Plague Burst', 'Grave Hunger', 'Shifting Grave'],
+SLOTS = [                                         # three choices (2026-12-24): burst, sustained, how it plays
+    ['Bursting Rot', 'Boiling Ground', 'Seething Eruption'],
+    ['Virulent Ground', 'Festering Ground', 'Desecration'],
+    ['Plague Burst', 'Rotting Blades', 'Lingering Rot'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
 FIELD_SEC = 30.0
 ROT_AP = 0.036                                   # a disease, a second
 ERUPT_AP, ERUPT_PER_DISEASE = 0.12, 0.08
-# ---- slot 1: Ground -------------------------------------------------------------------------------------------
-VIRULENT_DISEASES = 3                            # the rot counts a third disease
-DESECRATION_MORE = 1.08
-FESTERING_PER, FESTERING_EVERY, FESTERING_MOST = 0.10, 5.0, 0.40   # the rot grows as the field stands
-MASS_GRAVE_PER, MASS_GRAVE_MOST = 0.08, 0.32     # the rot 5% more an enemy in the field past the first
-# ---- slot 2: Eruption -----------------------------------------------------------------------------------------
-BOILING_MORE = 1.40
-CHAIN_SHARE = 0.50                               # CHAIN_ERUPTION_SHARE
-HEARTROT_MORE = 1.60                             # Heart Strike's eruption
-SEETHING_SHARE, SEETHING_SEC = 0.40, 6.0
-BURSTING_SECONDS = 1.5                             # an eruption rots at once: 3 seconds of rot
-# ---- slot 3: Harvest ------------------------------------------------------------------------------------------
-ROTTING_MORE = 1.30                              # Rotting Blades: Heart Strike's eruption, every enemy in the field
-PLAGUE_BURST = 0.50                              # PLAGUE_BURST_SHARE
+# ---- slot 1: Burst ---------------------------------------------------------------------------------------------
+BURSTING_SECONDS = 1.5                           # Bursting Rot: an eruption rots at once, 1.5 seconds of rot
+BOILING_MORE = 1.40                              # Boiling Ground
+SEETHING_SHARE, SEETHING_SEC = 0.40, 6.0         # Seething Eruption
+# ---- slot 2: Sustained -----------------------------------------------------------------------------------------
+VIRULENT_DISEASES = 3                            # Virulent Ground: the rot counts a third disease
+FESTERING_PER, FESTERING_EVERY, FESTERING_MOST = 0.20, 5.0, 1.00   # Festering Ground: the rot grows as it stands
+DESECRATION_MORE = 1.13                          # Desecration
+# ---- slot 3: How it plays --------------------------------------------------------------------------------------
+PLAGUE_BURST = 0.35                              # PLAGUE_BURST_SHARE
+ROTTING_MORE = 1.45                              # Rotting Blades: Heart Strike's eruption, every enemy in the field
 RIPE_SEC, RIPE_VIRULENT_SEC = 5.0, 4.0           # 10 Rot at 2 a second (Virulent Ground 3)
-GRAVE_HUNGER_MORE = 0.30                         # an enemy below 35% health: the rot 30% more
-GRAVE_HUNGER_BELOW = 0.35
 
 HEART, BOIL, DND, SCOURGE = D.rank_at(55050), D.rank_at(48721), D.rank_at(43265), D.rank_at(55090)
 ICY_TOUCH, PLAGUE_STRIKE, DEATH_COIL, PESTILENCE = (D.rank_at(45477), D.rank_at(45462), D.rank_at(47541),
@@ -162,12 +156,8 @@ def play(sim, picks, policy):
 
     def rot_amount(d):
         amount = ap * ROT_AP * counted(d, True)
-        if has('Mass Grave'):
-            amount *= 1.0 + min(MASS_GRAVE_MOST, MASS_GRAVE_PER * (n - 1))
         if has('Festering Ground'):
             amount *= 1.0 + min(FESTERING_MOST, FESTERING_PER * int((sim.t - st['laid']) / FESTERING_EVERY + 1e-9))
-        if has('Grave Hunger') and sim.t >= sim.duration * (1 - GRAVE_HUNGER_BELOW):
-            amount *= 1.0 + GRAVE_HUNGER_MORE
         return amount
 
     def rot(sim, seconds=1):
@@ -185,15 +175,13 @@ def play(sim, picks, policy):
         gen = st['ripen']
         sim.at(seconds, lambda s: st['ripen'] == gen and erupt(s, PLAGUE_BURST, targets, spend=False))
 
-    def erupt(sim, share=1.0, targets=None, spend=True, chained=False):
+    def erupt(sim, share=1.0, targets=None, spend=True):
         """The rot erupts under `targets` enemies in the field (every one: Blood Boil)."""
         if not in_field():
             return
         targets = n if targets is None else min(n, targets)
         if spend:
             ripen(sim, targets, RIPE_VIRULENT_SEC if has('Virulent Ground') else RIPE_SEC)
-        if has('Chain Eruption') and not chained and targets < n:
-            erupt(sim, CHAIN_SHARE, n - targets, spend=False, chained=True)
         amount = ap * (ERUPT_AP + ERUPT_PER_DISEASE * counted(2)) * share
         if has('Boiling Ground'):
             amount *= BOILING_MORE
@@ -253,7 +241,7 @@ def play(sim, picks, policy):
         if others:
             deal('Heart Strike', hit * 0.5 * (1.0 + HEART_PER_DISEASE * pack_diseases()), 'physical', 'melee',
                  targets=others)
-        share = (HEARTROT_MORE if has('Heartrot') else 1.0) * (ROTTING_MORE if has('Rotting Blades') else 1.0)
+        share = ROTTING_MORE if has('Rotting Blades') else 1.0
         erupt(sim, share, targets=n if has('Rotting Blades') else 1 + others)
 
     def blood_boil(sim):
@@ -277,13 +265,11 @@ def play(sim, picks, policy):
         deal('Death Coil', D.effect(DEATH_COIL, 0) + DEATH_COIL_AP * ap, 'shadow', 'spell')
 
     def death_and_decay(sim):
-        if has('Shifting Grave'):
-            erupt(sim)
         if rune:
             st['field'] = sim.t + FIELD_SEC
             st['laid'] = sim.t
             ripen(sim, n, RIPE_VIRULENT_SEC if has('Virulent Ground') else RIPE_SEC)
-        decay = FIELD_SEC if has('Unending Decay') else D.duration(DND)
+        decay = D.duration(DND)
         st['decay'] = sim.t + decay
         tick = (D.effect(DND, 0) + D.coefficient(DND_TICK, 'ap') * ap) * DND_HERO
         until = st['decay']

@@ -3217,7 +3217,7 @@ namespace
         SPELL_FIELD_ERUPTION            = 94168,
         SPELL_SEETHING_ERUPTION         = 94169,    // its tick 94170
         SPELL_SEETHING_ERUPTION_TICK    = 94170,
-        SPELL_FIELD_DESECRATION         = 94171,    // on the enemy: 8% more damage from the Hero
+        SPELL_FIELD_DESECRATION         = 94171,    // on the enemy: 13% more damage from the Hero
         SPELL_FIELD_ROTTING             = 94172,    // on each enemy in the field: Plague Cloud's fumes
         // The Hunter's (first ranks): what loads and throws the Bombs.
         SPELL_TRAPPER_RAPTOR_STRIKE     = 2973,
@@ -3234,7 +3234,6 @@ namespace
         SPELL_FEL_TEMPEST_BLADE_DANCE       = 90102,
         // The Death Knight's.
         SPELL_FIELD_HEART_STRIKE        = 55050,
-        SPELL_FIELD_DECAY_DAMAGE        = 52212,    // Death and Decay's tick (Unending Decay's, past its 10 sec)
     };
 
     constexpr uint32 NPC_FEL_STORM = 913710;    // 913000 + 71 x 10: the Tornado's model, Fel Fire's flames on it
@@ -3706,13 +3705,22 @@ namespace
     constexpr float LAST_WORDS_SHARE = 0.5f, PILLAR_POWER = 0.1f, PILLAR_RADIUS = 4.0f, DRAGON_TONGUE_SHARE = 0.6f, SMALL_WORD_RADIUS = 5.0f;
     constexpr float SEARING_BRAND_SHARE = 0.5f;
 
-    // The Plaguefield's modifiers: slot (0 Ground, 1 Eruption, 2 Harvest) x 5 + choice.
+    // The Plaguefield's modifiers: their Extended Options' index, slot (0 Ground, 1 Eruption, 2 Harvest) x 5 +
+    // choice, the marker's. Laid out in three choices (2026-12-24, Catalog): Burst (Bursting Rot, Boiling Ground,
+    // Seething Eruption), Sustained (Virulent Ground, Festering Ground, Desecration), How it plays (Plague Burst,
+    // Rotting Blades, Lingering Rot).
     enum FieldModifier : uint8
     {
-        MOD_FIELD_VIRULENT, MOD_FIELD_DESECRATION, MOD_FIELD_FESTERING, MOD_FIELD_UNENDING, MOD_FIELD_MASS_GRAVE,
-        MOD_FIELD_BOILING, MOD_FIELD_CHAIN_ERUPTION, MOD_FIELD_HEARTROT, MOD_FIELD_SEETHING, MOD_FIELD_BURSTING,
-        MOD_FIELD_LINGERING_ROT, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_PLAGUE_BURST, MOD_FIELD_GRAVE_HUNGER,
-        MOD_FIELD_SHIFTING_GRAVE,
+        MOD_FIELD_VIRULENT, MOD_FIELD_DESECRATION, MOD_FIELD_FESTERING,
+        MOD_FIELD_UNENDING,             // retired (three choices)
+        MOD_FIELD_MASS_GRAVE,           // retired
+        MOD_FIELD_BOILING,
+        MOD_FIELD_CHAIN_ERUPTION,       // retired
+        MOD_FIELD_HEARTROT,             // retired
+        MOD_FIELD_SEETHING, MOD_FIELD_BURSTING, MOD_FIELD_LINGERING_ROT, MOD_FIELD_ROTTING_BLADES,
+        MOD_FIELD_PLAGUE_BURST,
+        MOD_FIELD_GRAVE_HUNGER,         // retired
+        MOD_FIELD_SHIFTING_GRAVE,       // retired
     };
 
     // The Plaguefield's tuning (72_Plaguefield.md; reworked: it had no choice in it, Death and Decay then Blood Boil
@@ -3721,27 +3729,23 @@ namespace
     // for each disease of the Hero's on them (Virulent Ground: 3 with both), 10 at most (ripe), shown on the enemy.
     // The rot deals 0.9% of attack power as Shadow a stack each second. Blood Boil erupts every enemy in the field,
     // Heart Strike the ones it strikes there: 5% of attack power a stack, 30% more ripe, and the Rot is spent (the
-    // part eruptions, Chain Eruption's and Plague Burst's, leave it). Erupting early wastes it; waiting past ripe
+    // part eruption, Plague Burst's, leaves it). Erupting early wastes it; waiting past ripe
     // wastes the growth.
     constexpr float FIELD_RADIUS = 10.0f, ROT_AP = 0.009f, FIELD_ERUPTION_AP = 0.05f, RIPE_MORE = 1.3f;
     constexpr uint8 ROT_MOST = 10;
     constexpr uint32 FIELD_MS = 30000, FIELD_TICK_MS = 1000;
     constexpr int32 FIELD_AURA_MS = 2000;
-    // Its options: Virulent Ground (Rot gathers as from a third disease on those with both), Desecration (8% more
-    // damage from the Hero in it), Festering Ground (the rot 10% more every 5 sec the field has stood, 40% at most),
-    // Unending Decay (Death and Decay's own damage for the field's 30 sec), Mass Grave (the rot 8% more for each other
-    // enemy in it, 32% at most); Boiling Ground (eruptions 40% more), Chain Eruption (an eruption on a ripe enemy
-    // erupts every other enemy within 5 yards of it at 50%), Heartrot (Heart Strike's eruption 60% more), Seething
-    // Eruption (40% of an eruption again over 6 sec), Bursting Rot (an eruption deals 1.5 sec of the rot at once);
-    // Lingering Rot (an eruption leaves 3 Rot), Rotting Blades (Heart Strike's eruption every enemy in it, 30%
-    // stronger), Plague Burst (Rot turning ripe erupts at 50%, not spent), Grave Hunger (the rot 30% more below 35%
-    // health), Shifting Grave (Death and Decay moving the field erupts the old one first).
+    // Its options (three choices): Bursting Rot (an eruption deals 1.5 sec of the rot at once), Boiling Ground
+    // (eruptions 40% more), Seething Eruption (40% of an eruption again over 6 sec); Virulent Ground (Rot gathers as
+    // from a third disease on those with both), Festering Ground (the rot 20% more every 5 sec the field has stood,
+    // 100% at most), Desecration (13% more damage from the Hero in it: its aura's); Plague Burst (Rot turning ripe
+    // erupts at 35%, not spent), Rotting Blades (Heart Strike's eruption every enemy in it, 45% stronger), Lingering
+    // Rot (an eruption leaves 3 Rot). Cut: Unending Decay, Mass Grave, Chain Eruption, Heartrot, Grave Hunger,
+    // Shifting Grave.
     constexpr uint32 VIRULENT_ROT = 3, LINGERING_ROT = 3;
-    constexpr float FESTERING_PER = 0.1f, FESTERING_MOST = 0.4f;
-    constexpr float MASS_GRAVE_PER = 0.08f, MASS_GRAVE_MOST = 0.32f, BOILING_MORE = 1.4f, CHAIN_ERUPTION_SHARE = 0.5f;
-    constexpr float HEARTROT_MORE = 1.6f, SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f;
-    constexpr float ROTTING_BLADES_MORE = 1.3f, PLAGUE_BURST_SHARE = 0.5f, GRAVE_HUNGER_MORE = 1.3f;
-    constexpr float GRAVE_HUNGER_BELOW = 35.0f, CHAIN_ERUPTION_RANGE = 5.0f;
+    constexpr float FESTERING_PER = 0.2f, FESTERING_MOST = 1.0f, BOILING_MORE = 1.4f;
+    constexpr float SEETHING_SHARE = 0.4f, BURSTING_ROT_SECONDS = 1.5f;
+    constexpr float ROTTING_BLADES_MORE = 1.45f, PLAGUE_BURST_SHARE = 0.35f;
     constexpr uint32 FESTERING_EVERY_MS = 5000;
     constexpr int32 SEETHING_MS = 6000;
 
@@ -4792,9 +4796,12 @@ namespace
               { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
               SPELL_FEL_TEMPEST_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Death and Decay rots the ground, Blood Boil and Heart Strike erupt it.
-            { RUNE_PLAGUEFIELD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_DEATH_AND_DECAY }, { TankRunes::SPELL_BLOOD_BOIL, SPELL_FIELD_HEART_STRIKE } },
-              SPELL_RUNE_PLAGUEFIELD, SPELL_FIELD_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_PLAGUEFIELD, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                     { { SPELL_DEATH_AND_DECAY }, { TankRunes::SPELL_BLOOD_BOIL, SPELL_FIELD_HEART_STRIKE } },
+                     SPELL_RUNE_PLAGUEFIELD, SPELL_FIELD_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_FIELD_BURSTING, MOD_FIELD_BOILING, MOD_FIELD_SEETHING,
+                   MOD_FIELD_VIRULENT, MOD_FIELD_FESTERING, MOD_FIELD_DESECRATION,
+                   MOD_FIELD_PLAGUE_BURST, MOD_FIELD_ROTTING_BLADES, MOD_FIELD_LINGERING_ROT }),
         };
         return runes;
     }
@@ -5035,7 +5042,7 @@ namespace
         if (rune == RUNE_PLAGUEFIELD)
             switch (modifier)
             {
-                case MOD_FIELD_HEARTROT: case MOD_FIELD_ROTTING_BLADES: return { { SPELL_FIELD_HEART_STRIKE } };
+                case MOD_FIELD_ROTTING_BLADES: return { { SPELL_FIELD_HEART_STRIKE } };
                 default: return {};
             }
         if (rune == RUNE_TRUESHOT)
@@ -25466,13 +25473,10 @@ namespace
             + uint8(enemy->HasAura(SPELL_BLOOD_PLAGUE, player->GetGUID()));
     }
 
-    // The rot's grounds for more on all: Mass Grave (8% an enemy in it past the first, 32% at most), Festering
-    // Ground (10% every 5 sec the field has stood, 40% at most).
-    float RotMore(Player* player, std::size_t enemies)
+    // The rot's grounds for more on all: Festering Ground (20% every 5 sec the field has stood, 100% at most).
+    float RotMore(Player* player)
     {
         float more = 1.0f;
-        if (HasFieldMarker(player, MOD_FIELD_MASS_GRAVE) && enemies > 1)
-            more *= 1.0f + std::min(MASS_GRAVE_MOST, MASS_GRAVE_PER * float(enemies - 1));
         if (HasFieldMarker(player, MOD_FIELD_FESTERING))
             more *= 1.0f + std::min(FESTERING_MOST,
                 FESTERING_PER * float((Now() - StateOf(player).PlagueLaid) / FESTERING_EVERY_MS));
@@ -25486,15 +25490,11 @@ namespace
         return rotting ? rotting->GetStackAmount() : 0;
     }
 
-    // A second of the rot on the enemy: 0.9% of attack power a stack of Rot, the Shadow bonuses in it; Grave Hunger
-    // below 35% health.
+    // A second of the rot on the enemy: 0.9% of attack power a stack of Rot, the Shadow bonuses in it.
     float RotOn(Player* player, Unit* enemy, float more)
     {
-        float amount = AttackPower(player) * ROT_AP * float(RotStacks(player, enemy)) * more
+        return AttackPower(player) * ROT_AP * float(RotStacks(player, enemy)) * more
             * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
-        if (HasFieldMarker(player, MOD_FIELD_GRAVE_HUNGER) && enemy->GetHealthPct() < GRAVE_HUNGER_BELOW)
-            amount *= GRAVE_HUNGER_MORE;
-        return amount;
     }
 
     void CloseField(Player* player)
@@ -25520,8 +25520,8 @@ namespace
     // The rot erupting under enemies in the field (only: those given, if in it; none: every enemy in it): 5% of
     // attack power a stack of Rot on each (30% more ripe), the Shadow bonuses in it, share of it, the Rot spent (a
     // part eruption, share under 1, leaves it; Lingering Rot: 3 left); Boiling Ground, Seething Eruption, Bursting
-    // Rot; Chain Eruption (not from a chained one): every other enemy within 5 yards of a ripe one after, at 50%.
-    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {}, bool chained = false)
+    // Rot.
+    void FieldErupt(Player* player, float share, std::vector<Unit*> const& only = {})
     {
         if (!FieldUp(player))
             return;
@@ -25529,12 +25529,10 @@ namespace
         std::vector<Unit*> enemies = only.empty() ? all : only;
         float more = share * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW)
             * (HasFieldMarker(player, MOD_FIELD_BOILING) ? BOILING_MORE : 1.0f);
-        float rotMore = RotMore(player, all.size());
+        float rotMore = RotMore(player);
         bool seething = HasFieldMarker(player, MOD_FIELD_SEETHING);
         bool bursting = HasFieldMarker(player, MOD_FIELD_BURSTING);
-        bool chain = !chained && HasFieldMarker(player, MOD_FIELD_CHAIN_ERUPTION);
         uint32 left = HasFieldMarker(player, MOD_FIELD_LINGERING_ROT) ? LINGERING_ROT : 0;
-        std::vector<Unit*> ripe;
         for (Unit* enemy : enemies)
         {
             if (!Valid(player, enemy) || !InField(player, enemy))
@@ -25547,8 +25545,6 @@ namespace
             float burst = bursting ? RotOn(player, enemy, rotMore) * BURSTING_ROT_SECONDS : 0.0f;
             if (share >= 1.0f)
                 SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, std::min<uint32>(left, rot));
-            if (chain && rot >= ROT_MOST)
-                ripe.push_back(enemy);
             Strike(player, enemy, SPELL_FIELD_ERUPTION, amount);
             if (!enemy->IsAlive())
                 continue;
@@ -25558,24 +25554,10 @@ namespace
                 Strike(player, enemy, SPELL_FIELD_ROT, burst);
         }
         Trace(player, Acore::StringFormat("Plaguefield erupts at {:.0f}%", share * 100.0f));
-        // Chain Eruption: the enemies near the ripe ones, those this eruption did not already reach.
-        std::vector<Unit*> chainedTo;
-        for (Unit* center : ripe)
-        {
-            if (!center->IsInWorld() || !center->IsInMap(player))
-                continue;
-            for (Unit* enemy : EnemiesAround(player, center, CHAIN_ERUPTION_RANGE))
-                if (enemy != center && std::find(enemies.begin(), enemies.end(), enemy) == enemies.end()
-                    && std::find(chainedTo.begin(), chainedTo.end(), enemy) == chainedTo.end())
-                    chainedTo.push_back(enemy);
-        }
-        if (!chainedTo.empty())
-            FieldErupt(player, CHAIN_ERUPTION_SHARE, chainedTo, true);
     }
 
     // The field's second: every enemy in it catches the Hero's diseases it lacks, gathers Rot (the Rotting's stacks, a
-    // disease a second; it fades 2 sec after leaving), wears Desecration, and rots; Unending Decay's Death and Decay
-    // tick once its own ground is gone.
+    // disease a second; it fades 2 sec after leaving), wears Desecration, and rots.
     void FieldTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -25590,9 +25572,7 @@ namespace
             return;
         state.PlagueTimer -= FIELD_TICK_MS;
         std::vector<Unit*> enemies = FieldEnemies(player);
-        float more = RotMore(player, enemies.size());
-        uint32 decay = HasFieldMarker(player, MOD_FIELD_UNENDING) ? KnownRank(player, SPELL_DEATH_AND_DECAY) : 0;
-        SpellInfo const* decayInfo = decay && !player->GetDynObject(decay) ? sSpellMgr->GetSpellInfo(decay) : nullptr;
+        float more = RotMore(player);
         bool desecration = HasFieldMarker(player, MOD_FIELD_DESECRATION);
         bool burstRipe = HasFieldMarker(player, MOD_FIELD_PLAGUE_BURST);
         for (Unit* enemy : enemies)
@@ -25605,7 +25585,7 @@ namespace
             uint8 before = RotStacks(player, enemy);
             SetHeroStacks(player, enemy, SPELL_FIELD_ROTTING, std::min<uint32>(ROT_MOST, before + gather),
                 FIELD_AURA_MS);
-            // Plague Burst: Rot just turned ripe erupts at 50%, not spent.
+            // Plague Burst: Rot just turned ripe erupts at 35%, not spent.
             if (burstRipe && before < ROT_MOST && RotStacks(player, enemy) >= ROT_MOST)
                 FieldErupt(player, PLAGUE_BURST_SHARE, { enemy });
             if (!enemy->IsAlive())
@@ -25615,23 +25595,16 @@ namespace
             float rot = RotOn(player, enemy, more);
             if (rot >= 1.0f)
                 Strike(player, enemy, SPELL_FIELD_ROT, rot);
-            if (decayInfo && enemy->IsAlive())
-            {
-                int32 points = std::max(1, decayInfo->Effects[EFFECT_0].CalcValue(player));
-                player->CastCustomSpell(enemy, SPELL_FIELD_DECAY_DAMAGE, &points, nullptr, nullptr, true);
-            }
         }
     }
 
     // A spell of the Death Knight's with the Plaguefield (its first rank): Death and Decay lays the field (dest: its
-    // spot; Shifting Grave: the old one erupts first); Blood Boil erupts it.
+    // spot); Blood Boil erupts it.
     void FieldCast(Player* player, uint32 first, WorldLocation const* dest)
     {
         switch (first)
         {
             case SPELL_DEATH_AND_DECAY:
-                if (HasFieldMarker(player, MOD_FIELD_SHIFTING_GRAVE))
-                    FieldErupt(player, 1.0f);
                 FieldLay(player, dest ? Position(*dest) : player->GetPosition());
                 break;
             case TankRunes::SPELL_BLOOD_BOIL:
@@ -25643,19 +25616,18 @@ namespace
     }
 
     // A strike of the Death Knight's landing in the Plaguefield (first: its first rank; erupted: Rotting Blades'
-    // whole-field eruption already made by this Heart Strike): Heart Strike erupts the rot under the enemy (Heartrot
-    // 60% more; Rotting Blades: every enemy in the field, 30% stronger, once a cast).
+    // whole-field eruption already made by this Heart Strike): Heart Strike erupts the rot under the enemy (Rotting
+    // Blades: every enemy in the field, 45% stronger, once a cast).
     void FieldHit(Player* player, Unit* target, uint32 first, bool& erupted)
     {
         if (first != SPELL_FIELD_HEART_STRIKE || !InField(player, target))
             return;
-        float share = HasFieldMarker(player, MOD_FIELD_HEARTROT) ? HEARTROT_MORE : 1.0f;
         if (!HasFieldMarker(player, MOD_FIELD_ROTTING_BLADES))
-            FieldErupt(player, share, { target });
+            FieldErupt(player, 1.0f, { target });
         else if (!erupted)
         {
             erupted = true;
-            FieldErupt(player, share * ROTTING_BLADES_MORE);
+            FieldErupt(player, ROTTING_BLADES_MORE);
         }
     }
 
