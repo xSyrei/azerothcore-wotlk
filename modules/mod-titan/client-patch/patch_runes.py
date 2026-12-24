@@ -5673,6 +5673,9 @@ VEIL_ICON = 'Ability_Rune_Veilblade'
 SECRET_TECHNIQUE_ICON = 'Ability_Rogue_SecretTechnique'
 SHADOW_STALKER_ICON = 'Ability_Rogue_ShadowStalker'
 CRIMSON_TEMPEST_ICON = 'Ability_Rogue_CrimsonTempest'
+# Throat Slit, Crimson Crescendo, Fan of Blades, Severance, Veil of Blood and Final Performance: retired (three choices
+# a slot, 2026-12-24), their markers kept defined, never laid out; Crimson Crescendo's bleed, Veil of Blood's and Final
+# Performance's strikes kept defined, never cast.
 VEIL_MODIFIERS = [('Crimson Opening', 'Sweeping Shadows', "Predator's Opportunity", 'Quickened Veil', 'Throat Slit'),
                   ('Crimson Tempest', 'Crimson Crescendo', 'Fan of Blades', 'Relentless Tempo', 'Severance'),
                   ('Death from Every Direction', 'Lingering Shadows', 'Veiled Mark', 'Veil of Blood',
@@ -5703,15 +5706,15 @@ SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'Recove
 SHADOW_STALKER['stances'] = 1                               # Cat Form too (as Secret Technique and Crimson Tempest)
 CRIMSON_TEMPEST = {
     'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
-    # Per combo point, as Envenom lists its doses: what a finisher's stacks bleed over their time (4 sec + 2 a point,
-    # a tick every 2 sec of 20% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP), and Crimson Haste's time
-    # (6 sec + 3 a point).
+    # Per combo point, as Envenom lists its doses: what a finisher's stacks bleed over their time on its own target
+    # (4 sec + 2 a point, a tick every 2 sec of 2% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP times
+    # TEMPEST_OWN_SHARE; 4% on the enemies ahead, TEMPEST_SPREAD_SHARE), and Crimson Haste's time (6 sec + 3 a point).
     'description': 'Finishing move that slashes your target and increases your attack speed by 30%. Every finisher '
                    'you use, this one too, leaves a Crimson Tempest on its target: 1 stack a combo point (10 at '
-                   'most, each enemy its own), each stack bleeding it for 20% of your attack power every 2 sec. '
+                   'most, each enemy its own), each stack bleeding it for 2% of your attack power every 2 sec. '
                    'Another finisher adds stacks and renews it. During Secret Technique it also lands on up to 5 '
-                   'more enemies in front of you, at full stacks. Lasts longer per combo point:'
-                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.2*{n}*{2 + n}}} bleed damage over '
+                   'more enemies in front of you, each stack there bleeding for 4%. Lasts longer per combo point:'
+                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.02*{n}*{2 + n}}} bleed damage over '
                              f'{4 + 2 * n} sec, {6 + 3 * n} sec attack speed' for n in range(1, 6)),
     'tooltip': '',
     'set': {'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'ManaCost': 35,
@@ -5749,6 +5752,7 @@ VEIL_SPELLS += [
     veil_tick(95531, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL),
     dot(95532, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     veil_tick(95533, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL),
+    # 95534, 95535 (Crimson Crescendo): retired, kept defined, never cast
     dot(95534, 'Crimson Crescendo', 'Ability_Rogue_Eviscerate', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     veil_tick(95535, 'Crimson Crescendo', 'Ability_Rogue_Eviscerate', PHYSICAL),
     CRIMSON_TEMPEST,
@@ -5756,8 +5760,9 @@ VEIL_SPELLS += [
     veil_tick(95538, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL),
     shown(95539, 'Crimson Haste', 'Ability_Rogue_SliceDice', 'Attack speed increased by 30%.', VEIL_DURATION_30S,
           effects={1: aura(AURA_MOD_MELEE_HASTE, 30, 0)}),
-    harmful(95540, 'Veiled Mark', 'Ability_Rogue_FindWeakness', "Taking 20% more damage from the Rogue.",
-            VEIL_DURATION_15S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 20, ALL_SCHOOLS), PHYSICAL),
+    harmful(95540, 'Veiled Mark', 'Ability_Rogue_FindWeakness', "Taking 35% more damage from the Rogue.",
+            VEIL_DURATION_15S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 35, ALL_SCHOOLS), PHYSICAL),
+    # 95541 (Veil of Blood), 95542 (Final Performance): retired, kept defined, never cast
     veil_tick(95541, 'Veil of Blood', 'Spell_Shadow_RitualOfSacrifice', SHADOW),
     veil_tick(95542, 'Final Performance', SHADOW_STALKER_ICON, SHADOW),
 ]

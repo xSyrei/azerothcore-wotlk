@@ -1,21 +1,19 @@
 """Rune of the Veilblade (92), a new rune (.agents/plans/veilblade/veilblade.PLAN.md): Rogue melee DPS. src/runes.cpp:
-the Veilblade's section (VeilCast, VeilHit, CrimsonTempest, StalkerBegin, StalkerEnd; its constants VEIL_*).
+the Veilblade's section (VeilCast, VeilHit, CrimsonTempest, StalkerBegin; its constants VEIL_*).
 
 The design:
 - Blade Flurry becomes Secret Technique (2 min, 30 sec): generators give 5 combo points; damaging finishers also
   strike up to VEIL_CLEAVE_MOST more enemies ahead for VEIL_CLEAVE_SHARE of their hit (no crit: a rune strike); Rupture
   leaves them a Veiled Rupture of the same share; finishers cost 20% less Energy (refunded); no positional rules.
 - Vanish becomes Shadow Stalker (90 sec, 15 sec): 15% more damage; Ambush, Garrote and Premeditation without Stealth.
-- Each combo point spent takes 1 sec off both cooldowns.
+- Each combo point spent takes 1 sec off both cooldowns (Quickened Veil 1.5).
 
 The Hero (level 60): scarlet_craving.py's daggers, from behind (positions are not modelled). Backstab (1 point; 5 in
 Secret Technique), Ambush in Predator's Fury (2; 5), Eviscerate at 5 points, Slice and Dice kept up (Crimson Tempest in its
 place when picked), every Rogue spell 30% more (ROGUE_SHARE). Energy 10 a second.
 
-Approximations: expected values; the pack: 5 enemies, all ahead of the Hero within 10 yards. The enemy's health falls
-evenly over the fight (below 35% the last 35%). Severance: an enemy dies every 30 sec of a pack fight (none alone).
-Veil of Blood: once a second at most, on an enemy bleeding (Rupture is kept up only with a bleed pick). Final
-Performance: the finishers' direct hits on the target during the Stalker, shared by the pack.
+Approximations: expected values; the pack: 5 enemies, all ahead of the Hero within 10 yards. Laid out in three
+choices a slot (2026-12-24): 1 the pack, 2 one enemy, 3 how often the windows come and how long.
 """
 
 import data as D
@@ -25,9 +23,9 @@ ROGUE_SHARE = 1.3 * 4.0     # hero_tuning.h: every Rogue spell 30% more, then 30
 
 RUNE, NAME, ROLE, PROFILE = 92, 'Veilblade', 'damage', 'striker'
 SLOTS = [
-    ['Crimson Opening', 'Sweeping Shadows', "Predator's Opportunity", 'Quickened Veil', 'Throat Slit'],
-    ['Crimson Tempest', 'Crimson Crescendo', 'Fan of Blades', 'Relentless Tempo', 'Severance'],
-    ['Death from Every Direction', 'Lingering Shadows', 'Veiled Mark', 'Veil of Blood', 'Final Performance'],
+    ['Crimson Tempest', 'Death from Every Direction', 'Sweeping Shadows'],
+    ["Predator's Opportunity", 'Veiled Mark', 'Crimson Opening'],
+    ['Relentless Tempo', 'Lingering Shadows', 'Quickened Veil'],
 ]
 
 # ---- the core (src/runes.cpp, the Veilblade's tuning) --------------------------------------------------------------
@@ -37,24 +35,25 @@ POINT_SOONER = 1.0                      # VEIL_POINT_SOONER_MS
 CLEAVE_MOST, CLEAVE_SHARE = 5, 0.5      # VEIL_CLEAVE_MOST, VEIL_CLEAVE_SHARE
 SPENDER_REFUND = 0.2                    # VEIL_SPENDER_REFUND
 BLEED_S = 6.0                           # VEIL_BLEED_MS
-# ---- the options ----------------------------------------------------------------------------------------------------
-CRIMSON_OPENING_SHARE = 0.4
-SWEEP_MOST = 3
-OPPORTUNITY_REFUND, OPPORTUNITY_MORE = 0.3, 1.2
-QUICKENED_SOONER = 2.0
-THROAT_MORE, THROAT_BELOW, THROAT_SOONER = 1.5, 0.35, 1.0
-TEMPEST_STACKS, TEMPEST_S, TEMPEST_AP, TEMPEST_TICK = 10, 10.0, 0.2, 2.0
+# ---- slot 1: the pack ------------------------------------------------------------------------------------------------
+# Crimson Tempest (Slice and Dice's place): every finisher lays a stack a point on its target (10 at most) for 4 sec +
+# 2 a point, a tick every 2 sec of TEMPEST_AP of attack power a stack; on its own target only TEMPEST_OWN of that
+# (small: Decision 11), during Secret Technique copies on up to 5 enemies ahead at TEMPEST_SPREAD (the AoE).
+TEMPEST_STACKS, TEMPEST_BASE_S, TEMPEST_POINT_S, TEMPEST_AP, TEMPEST_TICK = 10, 4.0, 2.0, 0.2, 2.0
+TEMPEST_OWN, TEMPEST_SPREAD = 0.1, 0.2
 TEMPEST_ENERGY, HASTE_BASE, HASTE_POINT, TEMPEST_HASTE = 35, 6.0, 3.0, 0.30
-CRESCENDO_SHARE = 0.5
-FAN_MOST, FAN_SHARE = 8, 0.6
-SWEEP_SHARE = 0.3      # VEIL_SWEEP_SHARE: the generators' strikes on others
-TEMPO_ENERGY = 15
-SEVERANCE_SOONER, SEVERANCE_EVERY = 5.0, 30.0
+SWEEP_SHARE = 0.4     # VEIL_SWEEP_SHARE: Death from Every Direction's strikes on others
+SWEEPING_SHARE = 0.6   # Sweeping Shadows' share
+SWEEP_MOST = 3
 DIRECTION_MOST = 3
-LINGERING_S, LINGERING_MOST = 1.0, 8.0
-MARK_MORE = 1.2
-BLOOD_SHARE = 0.2
-FINALE_SHARE, FINALE_MOST = 0.4, 6
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------------
+OPPORTUNITY_REFUND, OPPORTUNITY_MORE = 0.2, 1.12
+MARK_MORE = 1.35                        # the Veiled Mark aura (95540): 35%
+CRIMSON_OPENING_SHARE = 0.6
+# ---- slot 3: how often the windows come, and how long -----------------------------------------------------------
+TEMPO_ENERGY = 10
+LINGERING_S, LINGERING_MOST = 2.0, 12.0
+QUICKENED_POINT_SOONER = 1.5            # Quickened Veil: each combo point spent 1.5 sec off both
 
 # ---- the kit ----------------------------------------------------------------------------------------------------------
 BS, AMBUSH, EVIS, SND, RUPTURE = (D.rank_at(53), D.rank_at(8676), D.rank_at(2098), D.rank_at(5171),
@@ -73,25 +72,23 @@ def simulate(sim, picks):
     sim.p = ROGUE
     p = sim.p
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[slot][choice] for slot, choice in enumerate(picks)} if rune else set()
+    pick = (lambda name: name in chosen)
     st = sim.state
     n = sim.target.count
     ap = p.attack_power
     st.update(cp=0, snd_until=-1.0, technique_until=-1.0, stalker_until=-1.0, lingered=0.0, marked_until=-1.0,
-              tempest=0, tempest_until=-1.0, haste_until=-1.0, rupture_until=-1.0, blood_at=-1.0, finale=0.0,
+              tempest=0, tempest_until=-1.0, ahead=0, ahead_until=-1.0, haste_until=-1.0, rupture_until=-1.0,
               stealth=True)
     sim.resource('energy', 100, 100, 10)
-    cleave_most, cleave_share = (FAN_MOST, FAN_SHARE) if pick(1, 'Fan of Blades') else (CLEAVE_MOST, CLEAVE_SHARE)
-    bleeding = pick(0, 'Crimson Opening') or pick(1, 'Crimson Tempest') or pick(1, 'Crimson Crescendo')
+    cleave_most, cleave_share = CLEAVE_MOST, CLEAVE_SHARE
+    point_sooner = QUICKENED_POINT_SOONER if pick('Quickened Veil') else POINT_SOONER
 
     def technique():
         return st['technique_until'] > sim.t + 1e-9
 
     def stalker():
         return st['stalker_until'] > sim.t + 1e-9
-
-    def low():
-        return 1.0 - sim.t / sim.duration < THROAT_BELOW
 
     def more():
         m = STALKER_MORE if stalker() else 1.0
@@ -107,12 +104,6 @@ def simulate(sim, picks):
         for i in range(1, int(BLEED_S) + 1):
             sim.at(float(i), lambda s, a=total / BLEED_S: s.hit(source, a, 'physical', 'dot', targets=targets,
                                                                  rune=True))
-
-    def blood(dealt):
-        if pick(2, 'Veil of Blood') and stalker() and (bleeding or st['rupture_until'] > sim.t) \
-                and sim.t >= st['blood_at'] + 1.0:
-            st['blood_at'] = sim.t
-            strike('Veil of Blood', dealt * BLOOD_SHARE, 'shadow')
 
     def sooner(seconds, both=True):
         sim.reduce_cooldown('Secret Technique', seconds)
@@ -130,9 +121,30 @@ def simulate(sim, picks):
     sim.at(0.0, swing, 'main')
     sim.at(0.2, swing, 'off')
 
-    if pick(1, 'Severance') and n > 1:
-        sim.every(SEVERANCE_EVERY, lambda s: (sooner(SEVERANCE_SOONER, False),
-                                              st.update(cp=5) if technique() else None))
+    # ---- Crimson Tempest's bleed: its tick every 2 sec, on the target and on the copies ahead ----------------------
+    def tempest_tick(s):
+        if s.t <= st['tempest_until'] + 1e-9 and st['tempest']:
+            s.hit('Crimson Tempest', TEMPEST_AP * ap * st['tempest'] * TEMPEST_OWN * more(), 'physical', 'dot',
+                  rune=True)
+        if n > 1 and s.t <= st['ahead_until'] + 1e-9 and st['ahead']:
+            s.hit('Crimson Tempest', TEMPEST_AP * ap * st['ahead'] * TEMPEST_SPREAD * more(), 'physical', 'dot',
+                  targets=min(CLEAVE_MOST, n - 1), rune=True)
+        s.at(TEMPEST_TICK, tempest_tick)
+
+    if pick('Crimson Tempest'):
+        sim.at(TEMPEST_TICK, tempest_tick)
+
+    def crimson_bleed(cp):
+        lasts = TEMPEST_BASE_S + TEMPEST_POINT_S * cp
+        if st['tempest_until'] <= sim.t:
+            st['tempest'] = 0
+        st['tempest'] = min(TEMPEST_STACKS, st['tempest'] + cp)
+        st['tempest_until'] = sim.t + lasts
+        if technique():
+            if st['ahead_until'] <= sim.t:
+                st['ahead'] = 0
+            st['ahead'] = min(TEMPEST_STACKS, st['ahead'] + cp)
+            st['ahead_until'] = sim.t + lasts
 
     # ---- generators -------------------------------------------------------------------------------------------------
     def dagger():
@@ -140,7 +152,7 @@ def simulate(sim, picks):
 
     def generator(name):
         cost = ENERGY[name]
-        opportunity = pick(0, "Predator's Opportunity") and stalker()
+        opportunity = pick("Predator's Opportunity") and stalker()
         if opportunity:
             cost *= 1.0 - OPPORTUNITY_REFUND
         if not sim.has('energy', cost):
@@ -158,20 +170,14 @@ def simulate(sim, picks):
             amount *= ROGUE_SHARE * more()
             if opportunity:
                 amount *= OPPORTUNITY_MORE
-            if pick(0, 'Throat Slit') and low():
-                amount *= THROAT_MORE
-                sooner(THROAT_SOONER, False)
             dealt = sim.hit(name, amount, 'physical', 'melee')
             st['cp'] = 5 if technique() else min(5, st['cp'] + points)
-            if pick(0, 'Quickened Veil'):
-                sooner(QUICKENED_SOONER * p.melee_crit)         # the expected value of a crit's 2 sec
-            if technique() and pick(0, 'Crimson Opening'):
+            if technique() and pick('Crimson Opening'):
                 bleed('Crimson Opening', dealt * CRIMSON_OPENING_SHARE)
-            if technique() and pick(0, 'Sweeping Shadows') and n > 1:
-                strike('Sweeping Shadows', dealt * SWEEP_SHARE, targets=min(SWEEP_MOST, n - 1))
-            if stalker() and pick(2, 'Death from Every Direction') and n > 1:
+            if technique() and pick('Sweeping Shadows') and n > 1:
+                strike('Sweeping Shadows', dealt * SWEEPING_SHARE, targets=min(SWEEP_MOST, n - 1))
+            if stalker() and pick('Death from Every Direction') and n > 1:
                 strike('Death from Every Direction', dealt * SWEEP_SHARE, targets=min(DIRECTION_MOST, n - 1))
-            blood(dealt)
             sim.use(name, gcd=1.0)
         return go
 
@@ -186,13 +192,15 @@ def simulate(sim, picks):
             cp, st['cp'] = st['cp'], 0
             if technique():
                 sim.gain('energy', cost * SPENDER_REFUND)
-            if cp >= 5 and pick(1, 'Relentless Tempo'):
+            if cp >= 5 and pick('Relentless Tempo'):
                 sim.gain('energy', TEMPO_ENERGY)
-            if cp >= 5 and stalker() and pick(2, 'Lingering Shadows') and st['lingered'] < LINGERING_MOST:
+            if cp >= 5 and stalker() and pick('Lingering Shadows') and st['lingered'] < LINGERING_MOST:
                 st['lingered'] += LINGERING_S
                 st['stalker_until'] += LINGERING_S
             if rune:
-                sooner(POINT_SOONER * cp)
+                sooner(point_sooner * cp)
+            if pick('Crimson Tempest') and cp:
+                crimson_bleed(cp)
             dealt = 0.0
             if name == 'Eviscerate':
                 amount = (D.effect(EVIS, 0) + EVIS_PER_POINT * cp + EVIS_AP * ap * cp) * ROGUE_SHARE * more()
@@ -207,31 +215,10 @@ def simulate(sim, picks):
                     bleed('Veiled Rupture', total * cleave_share, targets=min(cleave_most, n - 1))
             elif name == 'Slice and Dice':
                 st['snd_until'] = sim.t + 6.0 + (21.0 - 6.0) * cp / 5.0
-            else:                                           # Crimson Tempest
+            else:                                           # Crimson Tempest: the haste (its bleed above)
                 st['haste_until'] = sim.t + HASTE_BASE + HASTE_POINT * cp
-                if st['tempest_until'] <= sim.t:
-                    st['tempest'] = 0
-                st['tempest'] = min(TEMPEST_STACKS, st['tempest'] + cp)
-                st['tempest_until'] = sim.t + TEMPEST_S
-                stacks = st['tempest']
-                for i in range(1, int(TEMPEST_S / TEMPEST_TICK) + 1):
-                    def tick(s, k=stacks, spread=technique()):
-                        if s.t <= st['tempest_until'] + 1e-9 and st['tempest'] == k:
-                            each = TEMPEST_AP * ap * k * more()
-                            s.hit('Crimson Tempest', each, 'physical', 'dot', rune=True)
-                            if spread and n > 1:
-                                s.hit('Crimson Tempest', each * CLEAVE_SHARE, 'physical', 'dot',
-                                      targets=min(CLEAVE_MOST, n - 1), rune=True)
-                    sim.at(TEMPEST_TICK * i, tick)
-            if dealt:
-                if technique() and n > 1:
-                    strike('Secret Technique', dealt * cleave_share, targets=min(cleave_most, n - 1))
-                if technique() and pick(1, 'Crimson Crescendo'):
-                    bleed('Crimson Crescendo', dealt * CRESCENDO_SHARE,
-                          targets=1 + (min(cleave_most, n - 1) * cleave_share if n > 1 else 0))
-                if stalker() and pick(2, 'Final Performance'):
-                    st['finale'] += dealt
-                blood(dealt)
+            if dealt and technique() and n > 1:
+                strike('Secret Technique', dealt * cleave_share, targets=min(cleave_most, n - 1))
             sim.use(name, gcd=1.0)
         return go
 
@@ -241,26 +228,13 @@ def simulate(sim, picks):
         st['technique_until'] = sim.t + TECHNIQUE_S
         sim.use('Secret Technique', gcd=1.0)
 
-    def end_stalker(s):
-        if st['finale'] > 0.0:
-            strike('Final Performance', st['finale'] * FINALE_SHARE / min(FINALE_MOST, n), 'shadow',
-                   targets=min(FINALE_MOST, n))
-        st['finale'] = 0.0
-
     def shadow_stalker():
         sim.start_cooldown('Shadow Stalker', STALKER_CD)
-        st.update(stalker_until=sim.t + STALKER_S, lingered=0.0, finale=0.0)
-        if pick(2, 'Veiled Mark'):
+        st.update(stalker_until=sim.t + STALKER_S, lingered=0.0)
+        if pick('Veiled Mark'):
             st['marked_until'] = sim.t + 15.0
         sim.use('Shadow Stalker', gcd=0.0)
         sim.busy_until = sim.t
-
-        def check(s):
-            if s.t + 1e-9 >= st['stalker_until']:
-                end_stalker(s)
-            else:
-                s.at(st['stalker_until'] - s.t, check)
-        sim.at(STALKER_S, check)
 
     def rotation(sim):
         t = sim.t
@@ -271,13 +245,12 @@ def simulate(sim, picks):
         if rune and sim.ready('Secret Technique'):
             return secret_technique
         if st['cp'] >= 5:
-            haste_out = (st['haste_until'] if pick(1, 'Crimson Tempest') else st['snd_until']) <= t + 2.0
-            if pick(1, 'Crimson Tempest') and (haste_out or st['tempest'] < TEMPEST_STACKS
-                                               or st['tempest_until'] <= t + 3.0):
+            haste_out = (st['haste_until'] if pick('Crimson Tempest') else st['snd_until']) <= t + 2.0
+            if pick('Crimson Tempest') and haste_out:
                 return finisher('Crimson Tempest')
-            if not pick(1, 'Crimson Tempest') and haste_out:
+            if not pick('Crimson Tempest') and haste_out:
                 return finisher('Slice and Dice')
-            if (pick(2, 'Veil of Blood') or (technique() and n > 1)) and st['rupture_until'] <= t + 1.0:
+            if technique() and n > 1 and st['rupture_until'] <= t + 1.0:
                 return finisher('Rupture')
             return finisher('Eviscerate')
         if rune and stalker():

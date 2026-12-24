@@ -4836,70 +4836,50 @@ EmberforgeRunesArt = {
                     "sec**): **15%** more damage. Each combo point spent takes **1 sec** " ..
                     "off both.",
             asks = {
-                "What your generators do",
-                "What your finishers do",
-                "What Predator's Fury does",
+                "What carves through the pack",
+                "What strikes your target harder",
+                "How often the windows come, and how long",
             },
             abilities = {
-                "Crimson",
+                "Tempest",
+                "Every Direction",
                 "Sweeping",
                 "Opportunity",
-                "Quickened",
-                "Throat Slit",
-                "Tempest",
-                "Crescendo",
-                "Fan",
-                "Tempo",
-                "Severance",
-                "Every Direction",
-                "Lingering",
                 "Mark",
-                "Blood",
-                "Finale",
+                "Crimson",
+                "Tempo",
+                "Lingering",
+                "Quickened",
             },
             texts = {
-                "During Secret Technique, your generators make their target bleed for " ..
-                        "40% of the damage they dealt over 6 sec, added to what is left of it.",
+                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 30% attack " ..
+                        "speed for 9 sec at 1 combo point up to 21 sec at 5. Every finisher you " ..
+                        "use, Crimson Tempest too, leaves a bleed on its target: 1 stack a combo " ..
+                        "point (10 at most, each enemy its own, renewed by each finisher), each " ..
+                        "stack bleeding it for 2% of your attack power every 2 sec, for 6 sec at " ..
+                        "1 point up to 14 sec at 5. During Secret Technique it also lands on up " ..
+                        "to 5 more enemies in front of you, each stack there bleeding for 4%.",
+                "During Predator's Fury, your generators also strike up to 3 more enemies " ..
+                        "within 8 yards of their target for 40% of their hit.",
                 "During Secret Technique, your generators also strike up to 3 more " ..
-                        "enemies within 10 yards in front of you for 50% of their hit.",
-                "During Predator's Fury, your generators cost 30% less Energy and deal " ..
-                        "20% more damage.",
-                "A generator's critical strike takes 2 more sec off Secret Technique " ..
-                        "and Predator's Fury.",
-                "Your generators deal 50% more damage to enemies below 35% health, and " ..
-                        "each one there takes 1 more sec off Secret Technique.",
-                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a " ..
-                        "combo point on its target (10 at most, each enemy its own, 10 sec, " ..
-                        "renewed as you add more), each stack bleeding it for 3% of your attack " ..
-                        "power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo " ..
-                        "point. During Secret Technique it also lands on up to 5 more enemies " ..
-                        "in front of you, at 50% a stack.",
-                "During Secret Technique, your damaging finishers make each enemy they " ..
-                        "strike bleed for 30% of the damage it took over 6 sec, added to what " ..
-                        "is left of it.",
-                "Secret Technique strikes up to 8 more enemies instead of 5, for 60% of " ..
-                        "the hit instead of 50%.",
-                "A finisher of 5 combo points gives you 15 Energy back.",
-                "A damaging finisher that kills its target gives you 5 combo points on " ..
-                        "the nearest enemy within 10 yards and takes 5 sec off Secret " ..
-                        "Technique.",
-                "During Predator's Fury, your generators also strike up to 3 more " ..
-                        "enemies within 8 yards of their target for 50% of their hit.",
-                "During Predator's Fury, each finisher of 5 combo points makes it last " ..
-                        "1 sec longer (8 sec more at most).",
-                "Predator's Fury marks your target for 15 sec: it takes 20% more damage " ..
+                        "enemies within 10 yards in front of you for 60% of their hit.",
+                "During Predator's Fury, your generators cost 20% less Energy and deal " ..
+                        "12% more damage.",
+                "Predator's Fury marks your target for 15 sec: it takes 35% more damage " ..
                         "from you. If it dies, the mark passes to your next hostile target for " ..
                         "the time left.",
-                "During Predator's Fury, your abilities that hit an enemy bleeding from " ..
-                        "you deal 20% more as Shadow damage (once a sec).",
-                "As Predator's Fury ends, up to 6 enemies within 10 yards in front of " ..
-                        "you share 40% of the direct damage your finishers dealt their targets " ..
-                        "during it, as Shadow damage.",
+                "During Secret Technique, your generators make their target bleed for 60% " ..
+                        "of the damage they dealt over 6 sec, added to what is left of it.",
+                "A finisher of 5 combo points gives you 10 Energy back.",
+                "During Predator's Fury, each finisher of 5 combo points makes it last 2 " ..
+                        "sec longer (12 sec more at most).",
+                "Each combo point you spend takes 1.5 sec off Secret Technique and " ..
+                        "Predator's Fury instead of 1.",
             },
             slots = {
-                "Opening",
-                "Technique",
-                "Fury",
+                "Pack",
+                "Target",
+                "Windows",
             },
         },
     },

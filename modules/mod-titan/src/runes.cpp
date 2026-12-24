@@ -3380,15 +3380,13 @@ namespace
         SPELL_VEILED_RUPTURE_TICK       = 95531,
         SPELL_CRIMSON_OPENING           = 95532,
         SPELL_CRIMSON_OPENING_TICK      = 95533,
-        SPELL_CRIMSON_CRESCENDO         = 95534,
-        SPELL_CRIMSON_CRESCENDO_TICK    = 95535,
+        // 95534, 95535 (Crimson Crescendo, its tick), 95541 (Veil of Blood) and 95542 (Final Performance): retired
+        // with their options (three choices a slot)
         SPELL_CRIMSON_TEMPEST           = 95536,    // in Slice and Dice's place (the option's)
         SPELL_CRIMSON_TEMPEST_BLEED     = 95537,    // its stacks the enemy's own
         SPELL_CRIMSON_TEMPEST_TICK      = 95538,
         SPELL_CRIMSON_HASTE             = 95539,
         SPELL_VEILED_MARK               = 95540,
-        SPELL_VEIL_OF_BLOOD             = 95541,
-        SPELL_FINAL_PERFORMANCE         = 95542,
         SPELL_BLADE_FLURRY              = 13877,    // the abilities it plays on (first ranks)
         SPELL_SLICE_AND_DICE            = 5171,
         SPELL_RUPTURE                   = 1943,
@@ -3406,12 +3404,21 @@ namespace
         SPELL_VEIL_POUNCE               = 9005,
     };
 
-    // The Veilblade's modifiers: slot (0 Opening, 1 Technique, 2 Fury) x 5 + choice.
+    // The Veilblade's modifiers: slot (0 Opening, 1 Technique, 2 Fury) x 5 + choice (each its marker; laid out in
+    // three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 how often the windows
+    // come and how long).
     enum VeilModifier : uint8
     {
-        MOD_VEIL_CRIMSON_OPENING, MOD_VEIL_SWEEPING, MOD_VEIL_OPPORTUNITY, MOD_VEIL_QUICKENED, MOD_VEIL_THROAT,
-        MOD_VEIL_TEMPEST, MOD_VEIL_CRESCENDO, MOD_VEIL_FAN, MOD_VEIL_TEMPO, MOD_VEIL_SEVERANCE,
-        MOD_VEIL_EVERY_DIRECTION, MOD_VEIL_LINGERING, MOD_VEIL_MARK, MOD_VEIL_BLOOD, MOD_VEIL_FINALE,
+        MOD_VEIL_CRIMSON_OPENING, MOD_VEIL_SWEEPING, MOD_VEIL_OPPORTUNITY, MOD_VEIL_QUICKENED,
+        MOD_VEIL_RETIRED_4,                         // retired: Throat Slit
+        MOD_VEIL_TEMPEST,
+        MOD_VEIL_RETIRED_6,                         // retired: Crimson Crescendo
+        MOD_VEIL_RETIRED_7,                         // retired: Fan of Blades
+        MOD_VEIL_TEMPO,
+        MOD_VEIL_RETIRED_9,                         // retired: Severance
+        MOD_VEIL_EVERY_DIRECTION, MOD_VEIL_LINGERING, MOD_VEIL_MARK,
+        MOD_VEIL_RETIRED_13,                        // retired: Veil of Blood
+        MOD_VEIL_RETIRED_14,                        // retired: Final Performance
     };
 
     // The Veilblade's tuning (Syrei's compendium, revised with her: shares 50% rather than 75%, every combo point
@@ -3422,40 +3429,37 @@ namespace
     // 15 sec; Shadow Stalker once): 15% more damage (its aura), no positional rule (the stealth abilities out of
     // Stealth no more).
     constexpr uint8 VEIL_POINTS = 5;
-    constexpr std::size_t VEIL_CLEAVE_MOST = 5, VEIL_FAN_MOST = 8, VEIL_SWEEP_MOST = 3, VEIL_FINALE_MOST = 6;
+    constexpr std::size_t VEIL_CLEAVE_MOST = 5, VEIL_SWEEP_MOST = 3;
     constexpr int32 VEIL_POINT_SOONER_MS = 1000;
-    constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 0.5f, VEIL_FAN_SHARE = 0.6f, VEIL_SPENDER_REFUND = 0.2f;
-    // Its options. Opening: Crimson Opening (generators bleed 40% of their hit over 6 sec, during Secret Technique),
-    // Sweeping Shadows (generators strike 3 more ahead for 50%, during it), Predator's Opportunity (generators 30% less
-    // Energy and 20% more, during Predator's Fury), Quickened Veil (a generator's crit 2 sec off both), Throat Slit
-    // (generators 50% more below 35% health, 1 sec off Secret Technique each there). Technique: Crimson Tempest (Slice
-    // and Dice's place), Crimson Crescendo (spenders bleed each enemy they strike 30% over 6 sec, during Secret
-    // Technique), Fan of Blades (8 more enemies, 60%), Relentless Tempo (a spender of 5 points 15 Energy back),
-    // Severance (a spender's kill: 5 points on the nearest enemy within 10 yards, 5 sec off Secret Technique).
-    // Fury: Death from Every Direction (generators strike 3 more within 8 yards of their target for 50%),
-    // Lingering Shadows (a spender of 5 points 1 sec more Predator's Fury, 8 at most), Veiled Mark (its target 20%
-    // more from the Hero 15 sec, passed on as it dies), Veil of Blood (hits on an enemy with the Hero's bleed 20% more
-    // as Shadow, once a sec), Final Performance (as it ends, 40% of its spenders' direct damage shared by up to 6
-    // enemies ahead).
+    constexpr float VEIL_REACH = 10.0f, VEIL_CLEAVE_SHARE = 0.5f, VEIL_SPENDER_REFUND = 0.2f;
+    // Its options (three a slot). The pack: Crimson Tempest (Slice and Dice's place; its bleed below), Death from
+    // Every Direction (generators strike 3 more within 8 yards of their target for 40%, during Predator's Fury),
+    // Sweeping Shadows (generators strike 3 more ahead for 60%, during Secret Technique). One enemy: Predator's
+    // Opportunity (generators 20% less Energy and 12% more, during Predator's Fury), Veiled Mark (its target 35% more
+    // from the Hero 15 sec, passed on as it dies: its aura's), Crimson Opening (generators bleed 60% of their hit over
+    // 6 sec, during Secret Technique). How often the windows come and how long: Relentless Tempo (a spender of 5
+    // points 10 Energy back), Lingering Shadows (a spender of 5 points 2 sec more Predator's Fury, 12 at most),
+    // Quickened Veil (each combo point spent 1.5 sec off both, not 1).
     constexpr int32 VEIL_BLEED_MS = 6000, VEILED_MARK_MS = 15000;
     // Crimson Tempest's bleed: 4 sec + 2 a combo point spent (6 to 14 sec), renewed to that by every cast.
     constexpr int32 CRIMSON_TEMPEST_BASE_MS = 4000, CRIMSON_TEMPEST_POINT_MS = 2000;
-    constexpr int32 QUICKENED_SOONER_MS = 2000, THROAT_SOONER_MS = 1000, SEVERANCE_SOONER_MS = 5000;
-    constexpr int32 VEIL_LINGERING_MS = 1000, LINGERING_MOST_MS = 8000, VEIL_BLOOD_EVERY_MS = 1000;
+    constexpr int32 QUICKENED_POINT_SOONER_MS = 1500;
+    constexpr int32 VEIL_LINGERING_MS = 2000, LINGERING_MOST_MS = 12000;
     constexpr uint32 CRIMSON_HASTE_BASE_MS = 6000, CRIMSON_HASTE_POINT_MS = 3000;
-    constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 15;
-    constexpr float CRIMSON_OPENING_SHARE = 0.4f, CRIMSON_CRESCENDO_SHARE = 0.5f, OPPORTUNITY_REFUND = 0.3f;
-    constexpr float OPPORTUNITY_MORE = 1.2f, THROAT_MORE = 1.5f, THROAT_BELOW = 35.0f, EVERY_DIRECTION_REACH = 8.0f;
-    constexpr float CRIMSON_TEMPEST_AP = 0.2f, VEIL_BLOOD_SHARE = 0.2f, FINALE_SHARE = 0.4f;
+    constexpr uint8 CRIMSON_TEMPEST_STACKS = 10, RELENTLESS_ENERGY = 10;
+    constexpr float CRIMSON_OPENING_SHARE = 0.6f, OPPORTUNITY_REFUND = 0.2f;
+    constexpr float OPPORTUNITY_MORE = 1.12f, EVERY_DIRECTION_REACH = 8.0f;
+    constexpr float CRIMSON_TEMPEST_AP = 0.2f;
     // Its shares are of a Rogue ability's hit as dealt, its 300% in it (HitDamage takes that out for every rune, so
     // VEIL_HIT_BOOST puts it back; Rupture's bleed, read off its aura, has none of the Rogue tuning). Secret
-    // Technique's strikes half the hit (Fan of Blades 60%; the whole hit made it the top of every pack meter),
-    // Crimson Tempest 20% of attack power a stack (every finisher lays it now, so it stays at 10 stacks: 60% and 100%
-    // were for Crimson Tempest's own stacks alone; 5% was 2% of a meter) and its stacks on the enemies ahead during Secret Technique whole,
-    // Crimson Crescendo 50%; the generators' strikes on others (Sweeping Shadows, Death from Every Direction) 30%.
+    // Technique's strikes half the hit (the whole hit made it the top of every pack meter). Crimson Tempest's stacks
+    // 20% of attack power each, every finisher laying them: on its own target a tenth of that (2% a stack: small, its
+    // pick is for the pack), on the enemies ahead during Secret Technique a fifth (4% a stack: the AoE). The
+    // generators' strikes on others: Sweeping Shadows 60%, Death from Every Direction 40%.
     constexpr float VEIL_ROGUE_TUNING = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
     constexpr float VEIL_HIT_BOOST = HeroTuning::ROGUE_ABILITY_BOOST;
-    constexpr float TEMPEST_SPREAD_SHARE = 1.0f, VEIL_SWEEP_SHARE = 0.3f;
+    constexpr float TEMPEST_OWN_SHARE = 0.1f, TEMPEST_SPREAD_SHARE = 0.2f, VEIL_SWEEP_SHARE = 0.6f;
+    constexpr float EVERY_DIRECTION_SHARE = 0.4f;
     // The talents of the abilities it replaces. Vanish's: Elusiveness (whatever takes time off Vanish's 3 min) the
     // same share off Predator's Fury's 90 sec; Master of Subtlety and Overkill as from Stealth (6 and 20 sec past
     // it). Slice and Dice's: Improved Slice and Dice, its glyph and set bonuses on Crimson Haste's time; Cut to the
@@ -4814,9 +4818,12 @@ namespace
               SPELL_RADIANT_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: Blade Flurry becomes Secret Technique (5 combo points a generator, spenders cleave ahead),
             // Vanish becomes Predator's Fury (15% more damage); each point spent hastens both.
-            { RUNE_VEILBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_BLADE_FLURRY }, { SPELL_VANISH } }, SPELL_RUNE_VEILBLADE, SPELL_VEIL_MODIFIER_FIRST,
-              MAX_CHOICES },
+            Laid({ RUNE_VEILBLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_BLADE_FLURRY }, { SPELL_VANISH } }, SPELL_RUNE_VEILBLADE, SPELL_VEIL_MODIFIER_FIRST,
+                   MAX_CHOICES },
+                 { MOD_VEIL_TEMPEST, MOD_VEIL_EVERY_DIRECTION, MOD_VEIL_SWEEPING,
+                   MOD_VEIL_OPPORTUNITY, MOD_VEIL_MARK, MOD_VEIL_CRIMSON_OPENING,
+                   MOD_VEIL_TEMPO, MOD_VEIL_LINGERING, MOD_VEIL_QUICKENED }),
             // Melee DPS: Blade Dance and Eye Beam spin up fel storms that whirl through the pack.
             { RUNE_FEL_TEMPEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
@@ -5764,9 +5771,8 @@ namespace
         // The Veilblade: Lingering Shadows' time added to this Predator's Fury (ms); Final Performance's direct damage
         // of its spenders; the Veiled Mark's enemy and end (game ms); Veil of Blood's last strike.
         int32 VeilLingered = 0;
-        float VeilPerformance = 0.0f;
         ObjectGuid VeilMarked;
-        uint32 VeilMarkUntil = 0, VeilBloodAt = 0;
+        uint32 VeilMarkUntil = 0;
         // The Fel Tempest's storms (oldest first): each its creature, its enemies struck, the one it is on.
         struct FelStorm
         {
@@ -7671,7 +7677,6 @@ namespace
             case SPELL_WAKE_BLEED: return SPELL_WAKE_BLEED_TICK;
             case SPELL_VEILED_RUPTURE: return SPELL_VEILED_RUPTURE_TICK;
             case SPELL_CRIMSON_OPENING: return SPELL_CRIMSON_OPENING_TICK;
-            case SPELL_CRIMSON_CRESCENDO: return SPELL_CRIMSON_CRESCENDO_TICK;
             case SPELL_CRIMSON_TEMPEST_BLEED: return SPELL_CRIMSON_TEMPEST_TICK;
             case SPELL_HOLLOW_FLAY: return SPELL_HOLLOW_FLAY_TICK;
             case SPELL_OPEN_WOUND: return SPELL_OPEN_WOUND_TICK;
@@ -23815,21 +23820,6 @@ namespace
         return ahead;
     }
 
-    // Whether the enemy bleeds from one of the Hero's (Rupture, Garrote, Crimson Tempest, the rune's own...).
-    bool BleedsFrom(Player* player, Unit* enemy)
-    {
-        for (auto const& [id, application] : enemy->GetAppliedAuras())
-        {
-            Aura const* aura = application->GetBase();
-            if (aura->GetCasterGUID() != player->GetGUID())
-                continue;
-            SpellInfo const* info = aura->GetSpellInfo();
-            if (info->Mechanic == MECHANIC_BLEED || (info->GetAllEffectsMechanicMask() & (1 << MECHANIC_BLEED)))
-                return true;
-        }
-        return false;
-    }
-
     // A bleed of the rune's own: fresh damage over 6 sec added to what is left of it.
     void VeilBleed(Player* player, Unit* enemy, uint32 spellId, float fresh)
     {
@@ -23837,22 +23827,15 @@ namespace
             AddDot(player, enemy, spellId, fresh, VEIL_BLEED_MS, DotLeft(player, enemy, spellId) + fresh);
     }
 
-    // A generator's or spender's hit made more (OnHit): Predator's Opportunity during Predator's Fury, Throat Slit
-    // below 35% health.
-    float VeilDamage(Player* player, Unit* target, uint32 first)
+    // A generator's hit made more (OnHit): Predator's Opportunity during Predator's Fury.
+    float VeilDamage(Player* player, Unit* /*target*/, uint32 first)
     {
-        if (!IsVeilGenerator(first))
-            return 1.0f;
-        float more = 1.0f;
-        if (InStalker(player) && HasVeilMarker(player, MOD_VEIL_OPPORTUNITY))
-            more *= OPPORTUNITY_MORE;
-        if (HasVeilMarker(player, MOD_VEIL_THROAT) && target->HealthBelowPct(int32(THROAT_BELOW)))
-            more *= THROAT_MORE;
-        return more;
+        return IsVeilGenerator(first) && InStalker(player) && HasVeilMarker(player, MOD_VEIL_OPPORTUNITY)
+            ? OPPORTUNITY_MORE : 1.0f;
     }
 
-    // Crimson Tempest on one enemy: points stacks more (10 at most) for 4 sec + 2 a point, its tick 60% of attack
-    // power a stack (share of it on the enemies ahead), the tick timer running on.
+    // Crimson Tempest on one enemy: points stacks more (10 at most) for 4 sec + 2 a point, its tick 20% of attack
+    // power a stack times share (its own target's a tenth, the enemies ahead a fifth), the tick timer running on.
     void TempestOn(Player* player, Unit* enemy, uint8 points, float share)
     {
         if (!enemy->IsAlive())
@@ -23884,8 +23867,8 @@ namespace
     }
 
     // The Crimson Tempest option: a finisher that spent points (Crimson Tempest's own too) lays a stack a point on its
-    // enemy (a self-cast one, Slice and Dice's or Savage Roar's, on the Hero's target), for 4 sec + 2 a point, and
-    // during Secret Technique on up to 5 more enemies ahead.
+    // enemy (a self-cast one, Slice and Dice's or Savage Roar's, on the Hero's target), for 4 sec + 2 a point, small
+    // there, and during Secret Technique on up to 5 more enemies ahead, where it carries the AoE.
     void CrimsonBleed(Player* player, Spell const* spell, uint8 points)
     {
         Unit* target = spell->m_targets.GetUnitTarget();
@@ -23893,7 +23876,7 @@ namespace
             target = player->GetSelectedUnit();
         if (!target || !player->IsValidAttackTarget(target))
             return;
-        TempestOn(player, target, points, 1.0f);
+        TempestOn(player, target, points, TEMPEST_OWN_SHARE);
         if (InTechnique(player))
             for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, VEIL_CLEAVE_MOST))
                 TempestOn(player, enemy, points, TEMPEST_SPREAD_SHARE);
@@ -23912,7 +23895,8 @@ namespace
         State& state = StateOf(player);
         if (info->NeedsComboPoints() && points)
         {
-            VeilSooner(player, VEIL_POINT_SOONER_MS * int32(points));
+            VeilSooner(player, (HasVeilMarker(player, MOD_VEIL_QUICKENED) ? QUICKENED_POINT_SOONER_MS
+                : VEIL_POINT_SOONER_MS) * int32(points));
             if (HasVeilMarker(player, MOD_VEIL_TEMPEST))
                 CrimsonBleed(player, spell, points);
             if (InTechnique(player) && cost > 0)
@@ -23962,17 +23946,9 @@ namespace
         if ((!LegendaryRunes::IsOriginal(spell) && !mutilated) || target == player
             || !player->IsValidAttackTarget(target))
             return;
-        State& state = StateOf(player);
         bool technique = InTechnique(player), stalker = InStalker(player);
         if (HeroTuning::RogueBoosted(info))
             damage *= VEIL_HIT_BOOST;
-        // Veil of Blood: an ability's hit on an enemy bleeding from the Hero, 20% more as Shadow (once a sec).
-        if (damage > 0.0f && stalker && HasVeilMarker(player, MOD_VEIL_BLOOD)
-            && Ready(state.VeilBloodAt, VEIL_BLOOD_EVERY_MS) && BleedsFrom(player, target))
-        {
-            state.VeilBloodAt = Now();
-            Strike(player, target, SPELL_VEIL_OF_BLOOD, damage * VEIL_BLOOD_SHARE);
-        }
         if (IsVeilGenerator(first))
         {
             // Secret Technique: 5 combo points (Mutilate's own cast lands them; its hits only strike).
@@ -23980,10 +23956,6 @@ namespace
                 player->AddComboPoints(target, int8(VEIL_POINTS));
             if (damage <= 0.0f)
                 return;
-            if (crit && HasVeilMarker(player, MOD_VEIL_QUICKENED))
-                VeilSooner(player, QUICKENED_SOONER_MS);
-            if (HasVeilMarker(player, MOD_VEIL_THROAT) && target->HealthBelowPct(int32(THROAT_BELOW)))
-                Sooner(player, SPELL_SECRET_TECHNIQUE, THROAT_SOONER_MS);
             if (technique && HasVeilMarker(player, MOD_VEIL_CRIMSON_OPENING))
                 VeilBleed(player, target, SPELL_CRIMSON_OPENING, damage * CRIMSON_OPENING_SHARE);
             if (technique && HasVeilMarker(player, MOD_VEIL_SWEEPING))
@@ -23996,7 +23968,7 @@ namespace
                     if (enemy != target && struck < VEIL_SWEEP_MOST)
                     {
                         ++struck;
-                        Strike(player, enemy, SPELL_VEIL_SWEEP, damage * VEIL_SWEEP_SHARE);
+                        Strike(player, enemy, SPELL_VEIL_SWEEP, damage * EVERY_DIRECTION_SHARE);
                     }
             }
             return;
@@ -24008,13 +23980,7 @@ namespace
         bool rupture = first == SPELL_RUPTURE;
         if (damage <= 0.0f && !rupture)
             return;
-        bool fan = HasVeilMarker(player, MOD_VEIL_FAN);
-        float share = fan ? VEIL_FAN_SHARE : VEIL_CLEAVE_SHARE;
-        bool crescendo = technique && HasVeilMarker(player, MOD_VEIL_CRESCENDO);
-        if (stalker && damage > 0.0f && HasVeilMarker(player, MOD_VEIL_FINALE))
-            state.VeilPerformance += damage;
-        if (crescendo && damage > 0.0f)
-            VeilBleed(player, target, SPELL_CRIMSON_CRESCENDO, damage * CRIMSON_CRESCENDO_SHARE);
+        float share = VEIL_CLEAVE_SHARE;
         if (technique)
         {
             // Rupture: its bleed's share (what it will deal over its time) on each enemy ahead, as long.
@@ -24029,14 +23995,10 @@ namespace
                             * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL)
                             * (HeroTuning::RogueBoosted(own->GetSpellInfo()) ? VEIL_ROGUE_TUNING : 1.0f);
                     }
-            for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, fan ? VEIL_FAN_MOST : VEIL_CLEAVE_MOST))
+            for (Unit* enemy : EnemiesAhead(player, target, VEIL_REACH, VEIL_CLEAVE_MOST))
             {
                 if (damage > 0.0f)
-                {
                     Strike(player, enemy, SPELL_VEIL_CLEAVE, damage * share);
-                    if (crescendo)
-                        VeilBleed(player, enemy, SPELL_CRIMSON_CRESCENDO, damage * share * CRIMSON_CRESCENDO_SHARE);
-                }
                 if (bled >= 1.0f && bleedMs > 0)
                 {
                     int32 tick = std::max<int32>(1, int32(bled * share / float(std::max(1, bleedMs
@@ -24044,24 +24006,6 @@ namespace
                     Lasting(player, enemy, SPELL_VEILED_RUPTURE, bleedMs, &tick);
                 }
             }
-        }
-        // Severance: the spender's kill, 5 points on the nearest enemy within 10 yards (once the cast has spent its
-        // own) and 5 sec off Secret Technique.
-        if (damage > 0.0f && !target->IsAlive() && HasVeilMarker(player, MOD_VEIL_SEVERANCE))
-        {
-            Sooner(player, SPELL_SECRET_TECHNIQUE, SEVERANCE_SOONER_MS);
-            ObjectGuid fallen = target->GetGUID();
-            AfterProcs(player, [fallen](Player* hero)
-            {
-                if (!hero->IsInWorld() || !hero->HasAura(SPELL_RUNE_VEILBLADE))
-                    return;
-                for (Unit* enemy : EnemiesAround(hero, hero, VEIL_REACH))
-                    if (enemy->GetGUID() != fallen)
-                    {
-                        hero->AddComboPoints(enemy, int8(VEIL_POINTS));
-                        break;
-                    }
-            });
         }
     }
 
@@ -24096,13 +24040,11 @@ namespace
             buff(SPELL_OVERKILL_ENERGY, OVERKILL_PAST_MS, nullptr);
     }
 
-    // Predator's Fury began: Lingering Shadows' count anew, Final Performance's tally anew, the Veiled Mark on the
-    // Hero's hostile target.
+    // Predator's Fury began: Lingering Shadows' count anew, the Veiled Mark on the Hero's hostile target.
     void StalkerBegin(Player* player)
     {
         State& state = StateOf(player);
         state.VeilLingered = 0;
-        state.VeilPerformance = 0.0f;
         state.VeilMarkUntil = 0;
         StalkerTalents(player);
         if (!HasVeilMarker(player, MOD_VEIL_MARK))
@@ -24115,20 +24057,6 @@ namespace
         state.VeilMarked = target->GetGUID();
         state.VeilMarkUntil = Now() + VEILED_MARK_MS;
         Lasting(player, target, SPELL_VEILED_MARK, VEILED_MARK_MS);
-    }
-
-    // Predator's Fury ended: Final Performance, 40% of its spenders' direct damage shared by up to 6 enemies ahead.
-    void StalkerEnd(Player* player)
-    {
-        State& state = StateOf(player);
-        float total = state.VeilPerformance * FINALE_SHARE;
-        state.VeilPerformance = 0.0f;
-        if (total < 1.0f || !HasVeilMarker(player, MOD_VEIL_FINALE) || !player->IsAlive())
-            return;
-        std::vector<Unit*> enemies = EnemiesAhead(player, nullptr, VEIL_REACH, VEIL_FINALE_MOST);
-        for (Unit* enemy : enemies)
-            Strike(player, enemy, SPELL_FINAL_PERFORMANCE, total / float(enemies.size()));
-        Trace(player, Acore::StringFormat("Final Performance: {} over {} enemies", total, enemies.size()));
     }
 
     // Blade Flurry becomes Secret Technique, Vanish Predator's Fury, and with its option Slice and Dice Crimson
@@ -28950,7 +28878,7 @@ class spell_titan_rune_crimson_tempest : public SpellScript
     uint8 _points = 0;
 };
 
-// Predator's Fury (the Veilblade's, in Vanish's place): its Veiled Mark as it begins, Final Performance as it ends.
+// Predator's Fury (the Veilblade's, in Vanish's place): its Veiled Mark as it begins.
 class spell_titan_rune_predators_fury : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_predators_fury);
@@ -28961,17 +28889,9 @@ class spell_titan_rune_predators_fury : public AuraScript
             StalkerBegin(player);
     }
 
-    void End(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        if (Player* player = GetTarget()->ToPlayer(); player && player->HasAura(SPELL_RUNE_VEILBLADE))
-            StalkerEnd(player);
-    }
-
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_titan_rune_predators_fury::Begin, EFFECT_0,
-            SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_predators_fury::End, EFFECT_0,
             SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
     }
 };

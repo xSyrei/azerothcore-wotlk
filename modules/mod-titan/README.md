@@ -1015,18 +1015,16 @@ utility or a tradeoff) take one pick each, from three.
     own), in Cat Form Claw, Rake, Shred, Mangle (Cat), Ravage and Pounce; spenders: Eviscerate, Envenom, Rupture, Deadly
     Throw, Slice and Dice, Kidney Shot, Expose Armor and Crimson Tempest, in Cat Form Rip, Ferocious Bite, Maim and
     Savage Roar (`spell_titan_rune_veilblade`, titan_veilblade.sql). All three abilities work in Cat Form. Options
-    (markers 95511-95525): Crimson Opening (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 30%),
-    Predator's Opportunity (30% Energy back, 20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more
-    below 35%, 1 sec off Secret Technique); Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: Crimson Haste
-    95539, 30% attack speed for 6 sec + 3 a point; and every finisher, its own too, lays a stack a point on its target,
-    10 at most, 4 sec + 2 a point, 20% of attack power a stack every 2 sec, 95537/95538, `CrimsonBleed`; during Secret
-    Technique 5 more enemies ahead at full stacks), Crimson
-    Crescendo (95534/95535, 50% over 6 sec on each struck), Fan of Blades (8 enemies, 60%), Relentless Tempo (15 Energy
-    at 5 points), Severance (a kill: 5 points on the nearest enemy, 5 sec off Secret Technique); Death from Every
-    Direction (3 within 8 yards, 50%), Lingering Shadows (1 sec more a 5-point finisher, 8 at most), Veiled Mark (95540,
-    20% more from the Hero for 15 sec, passed on at death to the next hostile target), Veil of Blood (95541, 20% as
-    Shadow on a bleeding enemy, once a second), Final Performance (95542, 40% of the finishers' direct damage during it,
-    shared by up to 6 enemies ahead as it ends). Its shares are of the hit as dealt, the Rogue tuning in it
+    (markers 95511-95525, three a slot since 2026-12-24): the pack: Crimson Tempest (95536 in Slice and Dice's place, 35
+    Energy: Crimson Haste 95539, 30% attack speed for 6 sec + 3 a point; and every finisher, its own too, lays a stack a
+    point on its target, 10 at most, 4 sec + 2 a point, every 2 sec 2% of attack power a stack there, small,
+    95537/95538, `CrimsonBleed`; during Secret Technique on 5 more enemies ahead at 4% a stack, which carries the AoE),
+    Death from Every Direction (3 within 8 yards, 40%), Sweeping Shadows (95529, 3 enemies, 60%); one enemy: Predator's
+    Opportunity (20% Energy back, 12% more), Veiled Mark (95540, 35% more from the Hero for 15 sec, passed on at death
+    to the next hostile target), Crimson Opening (95532/95533, 60% over 6 sec); the windows: Relentless Tempo (10 Energy
+    at 5 points), Lingering Shadows (2 sec more a 5-point finisher, 12 at most), Quickened Veil (each point spent 1.5
+    sec off both, not 1). Retired: Throat Slit, Crimson Crescendo (95534/95535), Fan of Blades, Severance, Veil of Blood
+    (95541), Final Performance (95542). Its shares are of the hit as dealt, the Rogue tuning in it
     (`VEIL_ROGUE_TUNING`). The replaced abilities' talents carry over: Elusiveness (whatever cuts Vanish's 3 min) the
     same share off Shadow Stalker's 90 sec, Master of Subtlety and Overkill as from Stealth (`StalkerTalents`); Improved
     Slice and Dice, its glyph and set bonuses on Crimson Haste's time, Cut to the Chase renewing it (`CrimsonHasteMs`).
