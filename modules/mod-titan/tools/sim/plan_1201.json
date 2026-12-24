@@ -1,8 +1,8 @@
 {
  "Arcane Mind": {
   "role": "damage",
-  "rune_scale": 0.68,
-  "amplify": 0.94,
+  "rune_scale": 0.326,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Arcane Barrage",
@@ -12,11 +12,22 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Arctic Ascension": {
+  "role": "damage",
+  "rune_scale": 0.379,
+  "amplify": 0.73,
+  "kit_bonus": 1.5,
+  "amplified": [
+   "Frostbolt"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
  "The Ashen Pyre": {
   "role": "damage",
-  "rune_scale": 0.748,
-  "amplify": 0.774,
-  "kit_bonus": 1.052,
+  "rune_scale": 0.49,
+  "amplify": 0.7,
+  "kit_bonus": 1.0,
   "amplified": [
    "Conflagrate",
    "Conflagrate (over time)",
@@ -28,9 +39,9 @@
  },
  "Astral Convergence": {
   "role": "damage",
-  "rune_scale": 0.6,
-  "amplify": 1.36,
-  "kit_bonus": 1.06,
+  "rune_scale": 0.44,
+  "amplify": 1.12,
+  "kit_bonus": 1.04,
   "amplified": [
    "Starfire"
   ],
@@ -39,8 +50,8 @@
  },
  "Astral Horizon": {
   "role": "damage",
-  "rune_scale": 0.758,
-  "amplify": 1.051,
+  "rune_scale": 0.606,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Arcane Barrage",
@@ -52,16 +63,31 @@
  },
  "Black Covenant": {
   "role": "tank",
-  "rune_scale": 0.797,
+  "rune_scale": 0.796,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false
  },
+ "Coiled Serpent": {
+  "role": "damage",
+  "rune_scale": 0.69,
+  "amplify": 1.14,
+  "kit_bonus": 1.02,
+  "amplified": [
+   "Arcane Shot",
+   "Chimera Shot",
+   "Chimera Shot (sting)",
+   "Serpent Sting",
+   "Steady Shot"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
  "Condemned": {
   "role": "damage",
-  "rune_scale": 0.666,
+  "rune_scale": 0.686,
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
@@ -73,11 +99,28 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Crane's Teachings": {
+  "role": "heal",
+  "rune_scale": 0.435,
+  "amplify": 2.0,
+  "kit_bonus": 1.0,
+  "amplified": [
+   "Enveloping Mist",
+   "Holy Shock",
+   "Renew",
+   "Renewing Mist",
+   "Riptide",
+   "Vivify",
+   "Vivify (splash)"
+  ],
+  "replacements": [],
+  "whole_kit": true
+ },
  "Crimson Tempo": {
   "role": "damage",
-  "rune_scale": 0.937,
-  "amplify": 0.995,
-  "kit_bonus": 1.999,
+  "rune_scale": 1.014,
+  "amplify": 2.5,
+  "kit_bonus": 2.0,
   "amplified": [
    "Mortal Strike"
   ],
@@ -86,7 +129,7 @@
  },
  "Dawnbound Crusader": {
   "role": "heal",
-  "rune_scale": 0.58,
+  "rune_scale": 0.66,
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
@@ -98,21 +141,20 @@
  },
  "The Deathcaller": {
   "role": "damage",
-  "rune_scale": 1.0,
-  "amplify": 1.0,
+  "rune_scale": 1.44,
+  "amplify": 2.36,
   "kit_bonus": 1.0,
   "amplified": [
    "Death Coil"
   ],
   "replacements": [],
-  "whole_kit": false,
-  "redesigned": true
+  "whole_kit": false
  },
  "Duelist": {
   "role": "damage",
-  "rune_scale": 0.799,
-  "amplify": 2.499,
-  "kit_bonus": 1.999,
+  "rune_scale": 0.92,
+  "amplify": 2.26,
+  "kit_bonus": 1.38,
   "amplified": [
    "Arcane Shot",
    "Eviscerate",
@@ -124,7 +166,7 @@
  },
  "Echoing Thunder": {
   "role": "tank",
-  "rune_scale": 0.4,
+  "rune_scale": 0.398,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
@@ -133,8 +175,8 @@
  },
  "Elune's Guardian": {
   "role": "damage",
-  "rune_scale": 0.57,
-  "amplify": 0.9,
+  "rune_scale": 0.558,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Starfire"
@@ -144,7 +186,7 @@
  },
  "Ember's Wrath": {
   "role": "damage",
-  "rune_scale": 0.43,
+  "rune_scale": 0.37,
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
@@ -155,9 +197,9 @@
  },
  "Evergrove": {
   "role": "heal",
-  "rune_scale": 0.748,
-  "amplify": 0.732,
-  "kit_bonus": 1.0,
+  "rune_scale": 0.879,
+  "amplify": 1.115,
+  "kit_bonus": 1.049,
   "amplified": [
    "Rejuvenation",
    "Swiftmend"
@@ -167,9 +209,9 @@
  },
  "The Exorcist": {
   "role": "damage",
-  "rune_scale": 0.461,
-  "amplify": 1.925,
-  "kit_bonus": 1.433,
+  "rune_scale": 0.35,
+  "amplify": 1.5,
+  "kit_bonus": 1.12,
   "amplified": [
    "Exorcism",
    "Holy Shock",
@@ -180,9 +222,9 @@
  },
  "Fel Barrage": {
   "role": "damage",
-  "rune_scale": 0.91,
-  "amplify": 0.76,
-  "kit_bonus": 1.0,
+  "rune_scale": 1.12,
+  "amplify": 0.73,
+  "kit_bonus": 1.02,
   "amplified": [
    "Blade Dance",
    "Chaos Strike"
@@ -192,8 +234,8 @@
  },
  "Fel Tempest": {
   "role": "damage",
-  "rune_scale": 0.55,
-  "amplify": 1.0,
+  "rune_scale": 0.44,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Blade Dance"
@@ -203,10 +245,11 @@
  },
  "Festering Host": {
   "role": "damage",
-  "rune_scale": 0.673,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.528,
+  "amplify": 0.999,
+  "kit_bonus": 1.225,
   "amplified": [
+   "Blood Boil",
    "Death Coil",
    "Scourge Strike",
    "Scourge Strike (Shadow)"
@@ -216,9 +259,9 @@
  },
  "Final Verdict": {
   "role": "damage",
-  "rune_scale": 1.2,
-  "amplify": 1.28,
-  "kit_bonus": 1.08,
+  "rune_scale": 1.443,
+  "amplify": 1.017,
+  "kit_bonus": 1.0,
   "amplified": [
    "Crusader Strike",
    "Divine Storm",
@@ -229,9 +272,23 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Flame Speaker": {
+  "role": "damage",
+  "rune_scale": 0.49,
+  "amplify": 0.7,
+  "kit_bonus": 1.0,
+  "amplified": [
+   "Blast Wave",
+   "Fire Blast",
+   "Fireball",
+   "Flamestrike"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
  "Guiding Light": {
   "role": "heal",
-  "rune_scale": 0.66,
+  "rune_scale": 0.92,
   "amplify": 1.34,
   "kit_bonus": 1.0,
   "amplified": [
@@ -247,42 +304,36 @@
  },
  "Hollow Congregation": {
   "role": "damage",
-  "rune_scale": 1.0,
-  "amplify": 1.0,
+  "rune_scale": 0.512,
+  "amplify": 0.779,
   "kit_bonus": 1.0,
   "amplified": [
    "Mind Blast",
-   "Mind Flay"
+   "Mind Flay",
+   "Shadow Word: Death",
+   "Shadow Word: Pain"
   ],
   "replacements": [],
   "whole_kit": false
  },
  "Howling North": {
   "role": "damage",
-  "rune_scale": 0.905,
+  "rune_scale": 0.53,
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
    "Frost Fever",
    "Frost Strike",
    "Howling Blast",
+   "Icy Touch",
    "Obliterate"
   ],
   "replacements": [],
   "whole_kit": false
  },
- "Infernal Bastion": {
-  "role": "tank",
-  "rune_scale": 1.0,
-  "amplify": 1.0,
-  "kit_bonus": 1.0,
-  "amplified": [],
-  "replacements": [],
-  "whole_kit": false
- },
  "The Hungering Rift": {
   "role": "damage",
-  "rune_scale": 0.788,
+  "rune_scale": 0.534,
   "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
@@ -295,11 +346,20 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Infernal Bastion": {
+  "role": "tank",
+  "rune_scale": 1.135,
+  "amplify": 1.0,
+  "kit_bonus": 1.0,
+  "amplified": [],
+  "replacements": [],
+  "whole_kit": false
+ },
  "The Infernal Legion": {
   "role": "damage",
-  "rune_scale": 0.558,
-  "amplify": 1.032,
-  "kit_bonus": 1.052,
+  "rune_scale": 0.414,
+  "amplify": 0.7,
+  "kit_bonus": 1.02,
   "amplified": [
    "Shadow Bolt"
   ],
@@ -308,7 +368,7 @@
  },
  "Iron Reckoning": {
   "role": "tank",
-  "rune_scale": 1.175,
+  "rune_scale": 1.244,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
@@ -317,8 +377,8 @@
  },
  "The Magma Heart": {
   "role": "damage",
-  "rune_scale": 0.72,
-  "amplify": 1.02,
+  "rune_scale": 0.65,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Chain Lightning",
@@ -329,24 +389,10 @@
   "replacements": [],
   "whole_kit": false
  },
- "Scarlet Craving": {
-  "role": "damage",
-  "rune_scale": 0.5,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
-  "amplified": [
-   "Rupture",
-   "Bloody Deadly Poison",
-   "Bloody Instant Poison",
-   "Bloody Wound Poison"
-  ],
-  "replacements": [],
-  "whole_kit": false
- },
  "The Penitent Flame": {
   "role": "damage",
-  "rune_scale": 0.47,
-  "amplify": 0.98,
+  "rune_scale": 0.36,
+  "amplify": 0.72,
   "kit_bonus": 1.0,
   "amplified": [
    "Holy Fire",
@@ -357,20 +403,21 @@
  },
  "Phoenix Wake": {
   "role": "damage",
-  "rune_scale": 0.6,
-  "amplify": 1.75,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.406,
+  "amplify": 1.019,
+  "kit_bonus": 1.0,
   "amplified": [
-   "Fire Blast"
+   "Fire Blast",
+   "Fireball"
   ],
   "replacements": [],
   "whole_kit": false
  },
  "Plaguefield": {
   "role": "damage",
-  "rune_scale": 1.062,
-  "amplify": 1.227,
-  "kit_bonus": 1.5,
+  "rune_scale": 1.329,
+  "amplify": 1.422,
+  "kit_bonus": 1.225,
   "amplified": [
    "Blood Boil",
    "Death Coil",
@@ -382,16 +429,40 @@
  },
  "Primal Worldwarden": {
   "role": "tank",
-  "rune_scale": 1.022,
+  "rune_scale": 1.093,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false
  },
+ "Radiant Blade": {
+  "role": "damage",
+  "rune_scale": 0.89,
+  "amplify": 1.62,
+  "kit_bonus": 1.5,
+  "amplified": [
+   "Crusader Strike",
+   "Divine Storm"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
+ "Raptor Pack": {
+  "role": "damage",
+  "rune_scale": 0.43,
+  "amplify": 0.7,
+  "kit_bonus": 1.15,
+  "amplified": [
+   "Mongoose Bite",
+   "Raptor Strike"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
  "Red Communion": {
   "role": "tank",
-  "rune_scale": 1.115,
+  "rune_scale": 1.058,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
@@ -400,9 +471,9 @@
  },
  "Returning Glaive": {
   "role": "damage",
-  "rune_scale": 0.64,
-  "amplify": 0.74,
-  "kit_bonus": 1.0,
+  "rune_scale": 0.545,
+  "amplify": 0.7,
+  "kit_bonus": 1.03,
   "amplified": [
    "Blade Dance",
    "Chaos Strike"
@@ -421,27 +492,45 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Rising Tide": {
+  "role": "heal",
+  "rune_scale": 0.663,
+  "amplify": 1.03,
+  "kit_bonus": 1.01,
+  "amplified": [
+   "Healing Stream Totem",
+   "Healing Wave"
+  ],
+  "replacements": [],
+  "whole_kit": false
+ },
  "Sanctified Paragon": {
-  "role": "damage",
-  "rune_scale": 0.69,
-  "amplify": 1.24,
+  "role": "heal",
+  "rune_scale": 1.954,
+  "amplify": 1.026,
   "kit_bonus": 1.0,
   "amplified": [
-   "Consecration",
-   "Crusader Strike",
-   "Divine Storm",
-   "Exorcism",
-   "Judgement of Righteousness",
-   "Seal of Righteousness"
+   "Beacon of Light",
+   "Holy Light",
+   "Holy Shock"
   ],
   "replacements": [],
   "whole_kit": true
  },
+ "Sanctified Paragon (tank)": {
+  "role": "tank",
+  "rune_scale": 0.248,
+  "amplify": 1.0,
+  "kit_bonus": 1.0,
+  "amplified": [],
+  "replacements": [],
+  "whole_kit": false
+ },
  "Scarlet Benediction": {
   "role": "heal",
-  "rune_scale": 0.624,
-  "amplify": 1.1,
-  "kit_bonus": 1.022,
+  "rune_scale": 0.341,
+  "amplify": 0.82,
+  "kit_bonus": 1.0,
   "amplified": [
    "Holy Light",
    "Holy Shock",
@@ -451,10 +540,24 @@
   "replacements": [],
   "whole_kit": false
  },
+ "Scarlet Craving": {
+  "role": "damage",
+  "rune_scale": 1.833,
+  "amplify": 0.748,
+  "kit_bonus": 1.03,
+  "amplified": [
+   "Backstab",
+   "Deadly Poison",
+   "Instant Poison",
+   "Rupture"
+  ],
+  "replacements": [],
+  "whole_kit": true
+ },
  "The Seraphic Form": {
   "role": "heal",
-  "rune_scale": 1.029,
-  "amplify": 0.796,
+  "rune_scale": 0.815,
+  "amplify": 0.814,
   "kit_bonus": 1.0,
   "amplified": [
    "Circle of Healing",
@@ -469,8 +572,8 @@
  },
  "Shattered Sun": {
   "role": "damage",
-  "rune_scale": 0.505,
-  "amplify": 1.3,
+  "rune_scale": 0.528,
+  "amplify": 0.837,
   "kit_bonus": 1.0,
   "amplified": [
    "Fireball"
@@ -480,9 +583,9 @@
  },
  "The Silver Aegis": {
   "role": "heal",
-  "rune_scale": 0.327,
-  "amplify": 0.985,
-  "kit_bonus": 1.025,
+  "rune_scale": 0.41,
+  "amplify": 0.77,
+  "kit_bonus": 1.0,
   "amplified": [
    "Penance"
   ],
@@ -491,8 +594,8 @@
  },
  "Soul Harvest": {
   "role": "damage",
-  "rune_scale": 0.619,
-  "amplify": 0.75,
+  "rune_scale": 0.87,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Corruption",
@@ -504,7 +607,7 @@
  },
  "Soul Reliquary": {
   "role": "tank",
-  "rune_scale": 1.042,
+  "rune_scale": 1.098,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
@@ -513,9 +616,9 @@
  },
  "Spectral Blade": {
   "role": "damage",
-  "rune_scale": 0.349,
-  "amplify": 2.0,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.96,
+  "amplify": 0.94,
+  "kit_bonus": 1.0,
   "amplified": [
    "Eviscerate"
   ],
@@ -524,19 +627,23 @@
  },
  "Spellblade": {
   "role": "damage",
-  "rune_scale": 1.0,
-  "amplify": 1.0,
-  "kit_bonus": 1.0,
-  "amplified": [],
+  "rune_scale": 0.812,
+  "amplify": 1.183,
+  "kit_bonus": 1.225,
+  "amplified": [
+   "Crusader Strike",
+   "Fireball",
+   "Mortal Strike",
+   "Whirlwind"
+  ],
   "replacements": [],
-  "whole_kit": false,
-  "redesigned": true
+  "whole_kit": true
  },
  "Spirit Triad": {
   "role": "damage",
-  "rune_scale": 1.998,
-  "amplify": 0.714,
-  "kit_bonus": 1.009,
+  "rune_scale": 1.778,
+  "amplify": 0.7,
+  "kit_bonus": 1.0,
   "amplified": [
    "Fists of Fury",
    "Spinning Crane Kick",
@@ -547,9 +654,9 @@
  },
  "Splintered Crown": {
   "role": "damage",
-  "rune_scale": 0.52,
-  "amplify": 1.188,
-  "kit_bonus": 1.0,
+  "rune_scale": 0.2,
+  "amplify": 0.729,
+  "kit_bonus": 1.03,
   "amplified": [
    "Frostbolt"
   ],
@@ -558,8 +665,8 @@
  },
  "Stormbound Conduit": {
   "role": "damage",
-  "rune_scale": 0.448,
-  "amplify": 0.956,
+  "rune_scale": 0.37,
+  "amplify": 0.8,
   "kit_bonus": 1.0,
   "amplified": [
    "Chain Lightning",
@@ -571,9 +678,9 @@
  },
  "Stormreaver": {
   "role": "damage",
-  "rune_scale": 0.56,
-  "amplify": 0.7,
-  "kit_bonus": 1.5,
+  "rune_scale": 0.36,
+  "amplify": 1.72,
+  "kit_bonus": 1.22,
   "amplified": [
    "Lava Lash",
    "Stormstrike"
@@ -583,7 +690,7 @@
  },
  "Sworn Aegis": {
   "role": "tank",
-  "rune_scale": 0.755,
+  "rune_scale": 0.969,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
@@ -592,9 +699,9 @@
  },
  "Tempest of Steel": {
   "role": "damage",
-  "rune_scale": 0.866,
-  "amplify": 2.499,
-  "kit_bonus": 1.999,
+  "rune_scale": 2.297,
+  "amplify": 2.5,
+  "kit_bonus": 2.0,
   "amplified": [
    "Whirlwind"
   ],
@@ -603,8 +710,8 @@
  },
  "The Thornstorm": {
   "role": "damage",
-  "rune_scale": 0.47,
-  "amplify": 1.32,
+  "rune_scale": 0.564,
+  "amplify": 1.256,
   "kit_bonus": 1.0,
   "amplified": [
    "Hurricane",
@@ -617,11 +724,12 @@
  },
  "The Thousand Whispers": {
   "role": "damage",
-  "rune_scale": 1.0,
-  "amplify": 1.0,
+  "rune_scale": 0.39,
+  "amplify": 0.7,
   "kit_bonus": 1.0,
   "amplified": [
    "Mind Blast",
+   "Mind Flay",
    "Mind Sear",
    "Shadow Word: Death",
    "Shadow Word: Pain"
@@ -631,9 +739,9 @@
  },
  "Trueshot": {
   "role": "damage",
-  "rune_scale": 4.224,
-  "amplify": 6.171,
-  "kit_bonus": 4.666,
+  "rune_scale": 1.66,
+  "amplify": 1.46,
+  "kit_bonus": 1.04,
   "amplified": [
    "Aimed Shot",
    "Arcane Shot",
@@ -642,36 +750,32 @@
   "replacements": [],
   "whole_kit": false
  },
- "Coiled Serpent": {
-  "role": "damage",
-  "rune_scale": 3.6,
-  "amplify": 4.4,
-  "kit_bonus": 1.0,
-  "amplified": [
-   "Arcane Shot",
-   "Chimera Shot",
-   "Chimera Shot (sting)",
-   "Kill Shot",
-   "Serpent Sting",
-   "Steady Shot"
-  ],
-  "replacements": [],
-  "whole_kit": false
- },
  "Ursoc's Champion": {
   "role": "tank",
-  "rune_scale": 0.71,
+  "rune_scale": 0.624,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false
  },
+ "Veilblade": {
+  "role": "damage",
+  "rune_scale": 2.0,
+  "amplify": 0.843,
+  "kit_bonus": 1.5,
+  "amplified": [
+   "Ambush",
+   "Backstab"
+  ],
+  "replacements": [],
+  "whole_kit": true
+ },
  "Venomweaver": {
   "role": "damage",
-  "rune_scale": 0.735,
-  "amplify": 1.904,
-  "kit_bonus": 1.325,
+  "rune_scale": 0.41,
+  "amplify": 1.723,
+  "kit_bonus": 1.386,
   "amplified": [
    "Envenom",
    "Mutilate"
@@ -681,9 +785,9 @@
  },
  "Void Knight": {
   "role": "damage",
-  "rune_scale": 0.48,
-  "amplify": 0.885,
-  "kit_bonus": 1.169,
+  "rune_scale": 0.5,
+  "amplify": 0.9,
+  "kit_bonus": 1.04,
   "amplified": [
    "Mind Blast",
    "Shadow Word: Death",
@@ -694,9 +798,9 @@
  },
  "Wandering Mist": {
   "role": "heal",
-  "rune_scale": 0.58,
+  "rune_scale": 0.6,
   "amplify": 0.86,
-  "kit_bonus": 1.042,
+  "kit_bonus": 1.04,
   "amplified": [
    "Enveloping Mist",
    "Vivify",
@@ -707,9 +811,9 @@
  },
  "Wellspring": {
   "role": "heal",
-  "rune_scale": 0.605,
-  "amplify": 0.825,
-  "kit_bonus": 1.035,
+  "rune_scale": 0.635,
+  "amplify": 0.758,
+  "kit_bonus": 1.03,
   "amplified": [
    "Chain Heal",
    "Riptide"
@@ -719,7 +823,7 @@
  },
  "Whitefang": {
   "role": "damage",
-  "rune_scale": 0.51,
+  "rune_scale": 0.66,
   "amplify": 2.0,
   "kit_bonus": 1.5,
   "amplified": [
@@ -732,9 +836,9 @@
  },
  "Wild Hunt": {
   "role": "damage",
-  "rune_scale": 2.808,
-  "amplify": 4.8,
-  "kit_bonus": 3.36,
+  "rune_scale": 1.1,
+  "amplify": 2.0,
+  "kit_bonus": 1.02,
   "amplified": [
    "Multi-Shot"
   ],
@@ -743,7 +847,7 @@
  },
  "Wildfire Trapper": {
   "role": "damage",
-  "rune_scale": 0.96,
+  "rune_scale": 0.98,
   "amplify": 2.0,
   "kit_bonus": 1.18,
   "amplified": [

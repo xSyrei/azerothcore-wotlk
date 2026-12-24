@@ -58,23 +58,24 @@ EmberforgeRunesArt = {
                 "Mana",
             },
             texts = {
-                "Tank: each enemy in the aura makes you take 2% less Physical damage, up " ..
-                        "to 10% with 5. The aura's damage causes 100% more threat, and twice that " ..
-                        "on an enemy in it that is not attacking you.",
+                "Tank: each enemy in the aura makes you take 2% less Physical damage, " ..
+                        "up to 10% with 5. The aura's damage causes 100% more threat, and twice " ..
+                        "that on an enemy in it that is not attacking you.",
                 "Healing: every second the aura heals you and each injured party member " ..
-                        "in it for 60% of the damage it deals one enemy, plus 9.6% of your spell " ..
-                        "power. It keeps dealing its damage.",
+                        "in it for 60% of the damage it deals one enemy, plus 9.6% of your " ..
+                        "spell power. It keeps dealing its damage.",
                 "Healing: cast Consecration with a party member selected to place the " ..
-                        "aura on them for up to 20 sec (once every 60 sec; cast again to bring it " ..
-                        "back sooner). It heals as Merciful Ground does, 25% less, wherever it " ..
-                        "is, and keeps dealing its damage.",
-                "The aura reaches 12 yards instead of 8, and each other enemy in it adds " ..
-                        "8% more to its damage, healing and damage reduction instead of 5%.",
+                        "aura on them for up to 20 sec (once every 60 sec; cast again to bring " ..
+                        "it back sooner). It heals as Merciful Ground does, 25% less, wherever " ..
+                        "it is, and keeps dealing its damage.",
+                "The aura reaches 12 yards instead of 8, and each other enemy in it " ..
+                        "adds 8% more to its damage, healing and damage reduction instead of " ..
+                        "5%.",
                 "Every 5 sec the aura shields the most injured party member in it (you " ..
                         "included) for 6 sec, absorbing one and a half times its damage to one " ..
                         "enemy plus 24% of your spell power. One shield at a time.",
-                "Standing still for 3 sec raises the aura's damage, healing, shields and " ..
-                        "damage reduction by 20% until you move.",
+                "Standing still for 3 sec raises the aura's damage, healing, shields " ..
+                        "and damage reduction by 20% until you move.",
                 "The aura costs 0.5% of your base mana a second instead of 1%. Leave it " ..
                         "on.",
                 "Turning the aura on costs no mana and makes it 60% stronger for its " ..
@@ -619,11 +620,12 @@ EmberforgeRunesArt = {
                 "Ice Lance",
             },
             texts = {
-                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% " ..
-                        "of your spell power as Frost damage each second to every enemy in it.",
-                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire " ..
-                        "Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one at its " ..
-                        "target for 32% of your spell power.",
+                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing " ..
+                        "12% of your spell power as Frost damage each second to every enemy in " ..
+                        "it.",
+                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, " ..
+                        "Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one " ..
+                        "at its target for 32% of your spell power.",
                 "Every third shatter deals 250% more damage.",
                 "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal " ..
                         "6% more, up to 30%.",
@@ -1298,23 +1300,23 @@ EmberforgeRunesArt = {
                         "hit by Stormstrike, and Stormbringer resets it.",
                 "Lava Lash becomes Magma Breaker: 110% of your weapon damage as Fire " ..
                         "damage to every enemy in a 10-yard cone in front of you. Molten Charge " ..
-                        "and Eruption apply to every enemy it hits that you hit with Stormstrike " ..
-                        "in the last 8 sec.",
+                        "and Eruption apply to every enemy it hits that you hit with " ..
+                        "Stormstrike in the last 8 sec.",
                 "Stormstrike unleashes 2 discharges on its target at once, outside the " ..
                         "once-a-second limit.",
                 "Each time you follow Stormstrike with Lava Lash, or Lava Lash with " ..
-                        "Stormstrike, you gain a stack of Tempo for 10 sec: 5% more damage each, " ..
-                        "up to 5 stacks.",
-                "Lava Lash burns its target for 240% of your attack power as Fire damage " ..
-                        "over 6 sec, and each other enemy its Eruption hits for a quarter of " ..
-                        "that. A new burn adds to what is left of the last.",
+                        "Stormstrike, you gain a stack of Tempo for 10 sec: 5% more damage " ..
+                        "each, up to 5 stacks.",
+                "Lava Lash burns its target for 240% of your attack power as Fire " ..
+                        "damage over 6 sec, and each other enemy its Eruption hits for a " ..
+                        "quarter of that. A new burn adds to what is left of the last.",
                 "Stormbringer's chance is 40% instead of 20%.",
                 "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this " ..
                         "way deals 80% more.",
                 "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, " ..
                         "you gain a Thunderhead. At 3, your next Stormstrike or Lava Lash also " ..
-                        "blasts every enemy within 8 yards for 85% of your attack power as Nature " ..
-                        "damage.",
+                        "blasts every enemy within 8 yards for 85% of your attack power as " ..
+                        "Nature damage.",
             },
             slots = {
                 "Tempest",
@@ -1410,12 +1412,12 @@ EmberforgeRunesArt = {
                 "Brittle",
             },
             texts = {
-                "The shatter also hits every other enemy within 8 yards of its target for " ..
-                        "12% of its damage.",
-                "A shatter also readies your next Swipe (whichever of Claw or Swipe comes " ..
-                        "first): it becomes Glacial Burst, 40% of your attack power as Frost " ..
-                        "damage to every enemy within 8 yards, each slowed by 50% for 4 sec. It " ..
-                        "does not shatter Frozen Prey.",
+                "The shatter also hits every other enemy within 8 yards of its target " ..
+                        "for 12% of its damage.",
+                "A shatter also readies your next Swipe (whichever of Claw or Swipe " ..
+                        "comes first): it becomes Glacial Burst, 40% of your attack power as " ..
+                        "Frost damage to every enemy within 8 yards, each slowed by 50% for 4 " ..
+                        "sec. It does not shatter Frozen Prey.",
                 "When a shatter uses up Frozen Prey, the nearest other enemy within 8 " ..
                         "yards gets Frozen Prey for 8 sec, once every 6 sec.",
                 "3 sec after a shatter, a second shatter hits the same enemy for 25% of " ..
@@ -1423,12 +1425,12 @@ EmberforgeRunesArt = {
                 "Frozen Wound deals 160% more damage: 65% of your attack power over 6 " ..
                         "sec.",
                 "The shatter deals 70% more to an enemy below 35% health.",
-                "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on " ..
-                        "its enemy adds 5% to its shatter (up to 20%).",
+                "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays " ..
+                        "on its enemy adds 5% to its shatter (up to 20%).",
                 "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or " ..
                         "Mangle within 6 sec costs 5 less Energy.",
-                "A shatter uses up your Frost Fever on its enemy and deals all the damage " ..
-                        "it had left at once, plus 50%.",
+                "A shatter uses up your Frost Fever on its enemy and deals all the " ..
+                        "damage it had left at once, plus 50%.",
             },
             slots = {
                 "Pack",
@@ -2309,17 +2311,18 @@ EmberforgeRunesArt = {
             },
             texts = {
                 "For 8 sec after Rising Dragon, your Windwalker strikes deal 10% more, " ..
-                        "and each one that lands looses a jade serpent at its target for 7.5% of " ..
-                        "your attack power as Nature damage.",
+                        "and each one that lands looses a jade serpent at its target for 7.5% " ..
+                        "of your attack power as Nature damage.",
                 "Rising Dragon finishes Whirling Dragon Punch's cooldown, and your next " ..
                         "Whirling Dragon Punch within 10 sec deals 175% more.",
                 "The dragon also breathes on every enemy within 8 yards of its target, " ..
                         "the target included, for 50% of its damage.",
-                "The dragon wraps around its target and every enemy within 8 yards of it, " ..
-                        "dealing 15% of its damage again over 6 sec to each.",
+                "The dragon wraps around its target and every enemy within 8 yards of " ..
+                        "it, dealing 15% of its damage again over 6 sec to each.",
                 "Each Coil makes your Windwalker strikes deal 7% more instead of 2%.",
                 "Rising Dragon restores 50 Energy and gives you 3 combo points.",
-                "Repeating a strike adds a Coil too. You don't have to vary your strikes.",
+                "Repeating a strike adds a Coil too. You don't have to vary your " ..
+                        "strikes.",
                 "Tiger Palm adds 2 Coils instead of 1.",
                 "Each hit of Fists of Fury also adds a Coil (4 per channel), even when " ..
                         "Fists of Fury repeats your last strike.",
@@ -2416,8 +2419,8 @@ EmberforgeRunesArt = {
                 "The collapse hits the other enemies for 65% of its damage instead of " ..
                         "30%.",
                 "A collapse rains ash where the Pyre's enemy stood for 6 sec: each " ..
-                        "second, every enemy within 8 yards takes 10% of your Fire spell power as " ..
-                        "Fire damage.",
+                        "second, every enemy within 8 yards takes 10% of your Fire spell power " ..
+                        "as Fire damage.",
                 "Every enemy the collapse hits also burns for 70% of the damage it took " ..
                         "over 6 sec.",
                 "The collapse deals 35% more to the Pyre's enemy.",
@@ -2797,14 +2800,14 @@ EmberforgeRunesArt = {
                 "Weave",
             },
             texts = {
-                "If Void Rend's target has your Devouring Plague, Void Rend spreads it to " ..
-                        "the other enemies it hits.",
+                "If Void Rend's target has your Devouring Plague, Void Rend spreads it " ..
+                        "to the other enemies it hits.",
                 "Void Rend hits the other enemies within 8 yards for 45% of its damage " ..
                         "instead of 15%.",
-                "Void Rend renews your Shadow Word: Pain and Corruption on its target and " ..
-                        "every enemy it hits, and your Shadow Word: Pain deals 50% more.",
-                "Void Rend's target takes 40% of its damage again as Shadow damage over 6 " ..
-                        "sec.",
+                "Void Rend renews your Shadow Word: Pain and Corruption on its target " ..
+                        "and every enemy it hits, and your Shadow Word: Pain deals 50% more.",
+                "Void Rend's target takes 40% of its damage again as Shadow damage over " ..
+                        "6 sec.",
                 "Void Rend deals 30% more.",
                 "For 8 sec after a Void Rend, your Shadow Word: Pain deals 150% more to " ..
                         "its target.",
@@ -2956,11 +2959,11 @@ EmberforgeRunesArt = {
             texts = {
                 "The absolution hits the other enemies for 50% of its damage instead of " ..
                         "25%.",
-                "Every enemy the absolution hits also burns for 55% of that damage over 6 " ..
-                        "sec.",
+                "Every enemy the absolution hits also burns for 55% of that damage over " ..
+                        "6 sec.",
                 "An absolution leaves holy embers where its enemy stood for 6 sec: each " ..
-                        "second, every enemy within 8 yards takes 8% of your Holy spell power as " ..
-                        "Holy damage.",
+                        "second, every enemy within 8 yards takes 8% of your Holy spell power " ..
+                        "as Holy damage.",
                 "Smite and Holy Fire deal 18% more to the Penitent enemy.",
                 "The absolution deals 45% more to the Penitent enemy.",
                 "An absolution marks its target: it takes 12% more Holy damage from you " ..
@@ -3173,8 +3176,8 @@ EmberforgeRunesArt = {
                 "Lethal Dosage",
             },
             texts = {
-                "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin it " ..
-                        "burst.",
+                "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin " ..
+                        "it burst.",
                 "The Toxin Burst gives 6 Energy back for each Toxin instead of 3.",
                 "Envenom bursts the Toxin on the other enemies within 8 yards at 70% " ..
                         "instead of 35%.",
@@ -3185,8 +3188,8 @@ EmberforgeRunesArt = {
                 "While Assassin's Edge is on you, the Toxin Burst deals 125% more.",
                 "Mutilate adds 2 Toxin instead of 1.",
                 "Each Deadly Poison dose adds 2 Toxin instead of 1.",
-                "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 25 sec " ..
-                        "instead of 45.",
+                "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 25 " ..
+                        "sec instead of 45.",
             },
             slots = {
                 "Pack",
@@ -3273,15 +3276,17 @@ EmberforgeRunesArt = {
             texts = {
                 "Cyclones cut enemies within 8 yards instead of 5.",
                 "Cyclones spin 10 sec instead of 8.",
-                "Each cut deals 8% more for every other enemy it hits (24% more with 4).",
+                "Each cut deals 8% more for every other enemy it hits (24% more with " ..
+                        "4).",
                 "Each whip takes 1 sec off Whirlwind's cooldown.",
-                "Whirlwind sets two cyclones spinning, but each cuts for 60% of the usual " ..
-                        "damage.",
-                "Each cut makes that cyclone's next cut 8% stronger, up to 48% stronger.",
-                "Every 25 sec in combat, your next Whirlwind makes all your cyclones cut " ..
-                        "twice a second for 4 sec.",
-                "Each cyclone that fades makes your next Heroic Strike or Cleave cost no " ..
-                        "Rage and whip every cyclone twice. Once every 5 sec.",
+                "Whirlwind sets two cyclones spinning, but each cuts for 60% of the " ..
+                        "usual damage.",
+                "Each cut makes that cyclone's next cut 8% stronger, up to 48% " ..
+                        "stronger.",
+                "Every 25 sec in combat, your next Whirlwind makes all your cyclones " ..
+                        "cut twice a second for 4 sec.",
+                "Each cyclone that fades makes your next Heroic Strike or Cleave cost " ..
+                        "no Rage and whip every cyclone twice. Once every 5 sec.",
                 "Heroic Strike and Cleave put 2 whips on each cyclone instead of 1, and " ..
                         "each cyclone holds up to 4 whips.",
             },
@@ -3323,9 +3328,10 @@ EmberforgeRunesArt = {
             texts = {
                 "Exorcism also hits every other enemy in the Hallowed Ground for 25% of " ..
                         "its damage.",
-                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts each " ..
-                        "Sanctity 3 times instead of 1.5.",
-                "Every enemy the detonation hits burns for 40% of that damage over 6 sec.",
+                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts " ..
+                        "each Sanctity 3 times instead of 1.5.",
+                "Every enemy the detonation hits burns for 40% of that damage over 6 " ..
+                        "sec.",
                 "The Judgement's target takes 140% more from the detonation instead of " ..
                         "50%.",
                 "Enemies the detonation hits take 18% more Holy damage from you for 8 " ..
@@ -3484,8 +3490,8 @@ EmberforgeRunesArt = {
                 "Each Bomb also hits every other enemy within 8 yards of its target for " ..
                         "18% of its damage.",
                 "Each volley sets the ground under its target on fire for 6 sec: every " ..
-                        "second, every enemy within 6 yards takes 4% of your attack power as Fire " ..
-                        "damage.",
+                        "second, every enemy within 6 yards takes 4% of your attack power as " ..
+                        "Fire damage.",
                 "Bombs deal 50% more to an enemy burning from your Immolation Trap, and " ..
                         "each volley lays your Immolation Trap's burn on its target and every " ..
                         "other enemy within 8 yards for 6 sec.",
@@ -3591,7 +3597,8 @@ EmberforgeRunesArt = {
                 "Each eruption also deals 1.5 sec worth of the Rot's damage at once to " ..
                         "every enemy it hits.",
                 "Eruptions deal 40% more.",
-                "Every enemy an eruption hits takes 40% of that damage again over 6 sec.",
+                "Every enemy an eruption hits takes 40% of that damage again over 6 " ..
+                        "sec.",
                 "Enemies with both your Frost Fever and Blood Plague gather 3 Rot a " ..
                         "second instead of 2.",
                 "The Rot deals 20% more for every 5 sec the field has stood, up to 100% " ..
@@ -3600,8 +3607,8 @@ EmberforgeRunesArt = {
                 "When an enemy's Rot turns ripe, it erupts at 35% strength without " ..
                         "spending the Rot. Payoffs come by themselves.",
                 "Heart Strike's eruption hits every enemy in the field instead of only " ..
-                        "the ones it strikes, and deals 45% more. Heart Strike becomes the pack's " ..
-                        "spender too.",
+                        "the ones it strikes, and deals 45% more. Heart Strike becomes the " ..
+                        "pack's spender too.",
                 "An eruption leaves 3 Rot behind instead of starting over at 0. Erupt " ..
                         "more often, for less each time.",
             },
@@ -3643,19 +3650,20 @@ EmberforgeRunesArt = {
                 "Longer",
             },
             texts = {
-                "The first Raptor of each call is a Matriarch, larger than the rest, and " ..
-                        "her rakes deal 60% more.",
+                "The first Raptor of each call is a Matriarch, larger than the rest, " ..
+                        "and her rakes deal 60% more.",
                 "Mongoose Bite sends every Raptor already out leaping at once at its " ..
                         "target, and those rakes deal double.",
-                "Mongoose Bite calls Raptors only when you hold 10 Ferocity: it leaps you " ..
-                        "to its target, and the Raptors it calls rake 70% harder. Hold your " ..
+                "Mongoose Bite calls Raptors only when you hold 10 Ferocity: it leaps " ..
+                        "you to its target, and the Raptors it calls rake 70% harder. Hold your " ..
                         "Ferocity for one big call.",
                 "Raptors leap every 1.2 sec instead of every 1.5 sec.",
                 "Your Raptors' rakes deal 20% more.",
-                "Raptors leap first to the enemy you last hit with Raptor Strike and rake " ..
-                        "it 50% harder.",
-                "Raptor Strike gives 2 Ferocity instead of 1 for each enemy it hits that " ..
-                        "is already bleeding from Raptor Rend. Keep bleeds up for faster calls.",
+                "Raptors leap first to the enemy you last hit with Raptor Strike and " ..
+                        "rake it 50% harder.",
+                "Raptor Strike gives 2 Ferocity instead of 1 for each enemy it hits " ..
+                        "that is already bleeding from Raptor Rend. Keep bleeds up for faster " ..
+                        "calls.",
                 "Each Raptor that leaves gives you a Ferocity. Calls feed calls.",
                 "Raptors stay 18 sec instead of 10. Fewer calls, each lasting longer.",
             },
@@ -3750,8 +3758,8 @@ EmberforgeRunesArt = {
             texts = {
                 "As the Sermon ends, every Word erupts twice.",
                 "Eruptions deal 50% more damage.",
-                "An eruption leaves a pillar of flame for 3 sec: 15% of your spell power " ..
-                        "every second to every enemy within 4 yards.",
+                "An eruption leaves a pillar of flame for 3 sec: 15% of your spell " ..
+                        "power every second to every enemy within 4 yards.",
                 "Up to 4 Words of Flame at once instead of 3.",
                 "A Word that a new one takes the place of erupts as it goes, for 40% of " ..
                         "an eruption.",
@@ -3759,8 +3767,8 @@ EmberforgeRunesArt = {
                         "200%.",
                 "Blast Wave's cooldown is 20% shorter. More eruptions, more often.",
                 "The Inferno Sermon lasts 18 sec instead of 10. A longer window.",
-                "Blast Wave's cooldown is 50% longer, and eruptions deal 80% more. Fewer, " ..
-                        "bigger eruptions.",
+                "Blast Wave's cooldown is 50% longer, and eruptions deal 80% more. " ..
+                        "Fewer, bigger eruptions.",
             },
             slots = {
                 "Eruption",
@@ -3801,23 +3809,24 @@ EmberforgeRunesArt = {
                 "Patient",
             },
             texts = {
-                "0.5 sec after the Echo, a second Echo sweeps out for 60% of its damage.",
+                "0.5 sec after the Echo, a second Echo sweeps out for 60% of its " ..
+                        "damage.",
                 "The Echo Sears every enemy it strikes, and Light Sear also sends a " ..
-                        "Searing Lance for 50% at every other Seared enemy within 8 yards of its " ..
-                        "target, spending their marks.",
-                "Light Sear leaves the ground burning for 6 sec: each second it deals 4% " ..
-                        "of the Lance's damage to every enemy within 8 yards.",
-                "Enemies the Echo strikes take 20% more damage from the Echo, Light Sear, " ..
-                        "the Blades and Scorched Ground for 6 sec.",
+                        "Searing Lance for 50% at every other Seared enemy within 8 yards of " ..
+                        "its target, spending their marks.",
+                "Light Sear leaves the ground burning for 6 sec: each second it deals " ..
+                        "4% of the Lance's damage to every enemy within 8 yards.",
+                "Enemies the Echo strikes take 20% more damage from the Echo, Light " ..
+                        "Sear, the Blades and Scorched Ground for 6 sec.",
                 "The Searing Lance deals 40% more.",
-                "Light Sear spends up to 5 Guidance for 42% more damage each, instead of " ..
-                        "4% for each held.",
+                "Light Sear spends up to 5 Guidance for 42% more damage each, instead " ..
+                        "of 4% for each held.",
                 "You hold up to 15 Guidance, and each Guidance Divine Storm spends adds " ..
                         "35% to the Echo instead of 15%. Hoard longer for bigger Echoes.",
                 "Crusader Strike gives 3 Guidance, and calls a Radiant Blade from 4 " ..
                         "Guidance instead of 5. Blades come sooner.",
-                "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it all, " ..
-                        "and you start again from 2.",
+                "Divine Storm keeps 2 of the Guidance it spends: the Echo counts it " ..
+                        "all, and you start again from 2.",
             },
             slots = {
                 "Pack",
@@ -3855,15 +3864,16 @@ EmberforgeRunesArt = {
                 "Quickened",
             },
             texts = {
-                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 30% attack " ..
-                        "speed for 9 sec at 1 combo point up to 21 sec at 5. Every finisher you " ..
-                        "use, Crimson Tempest too, leaves a bleed on its target: 1 stack a combo " ..
-                        "point (10 at most, each enemy its own, renewed by each finisher), each " ..
-                        "stack bleeding it for 2% of your attack power every 2 sec, for 6 sec at " ..
-                        "1 point up to 14 sec at 5. During Secret Technique it also lands on up " ..
-                        "to 5 more enemies in front of you, each stack there bleeding for 4%.",
-                "During Predator's Fury, your generators also strike up to 3 more enemies " ..
-                        "within 8 yards of their target for 40% of their hit.",
+                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 30% " ..
+                        "attack speed for 9 sec at 1 combo point up to 21 sec at 5. Every " ..
+                        "finisher you use, Crimson Tempest too, leaves a bleed on its target: 1 " ..
+                        "stack a combo point (10 at most, each enemy its own, renewed by each " ..
+                        "finisher), each stack bleeding it for 2% of your attack power every 2 " ..
+                        "sec, for 6 sec at 1 point up to 14 sec at 5. During Secret Technique " ..
+                        "it also lands on up to 5 more enemies in front of you, each stack " ..
+                        "there bleeding for 4%.",
+                "During Predator's Fury, your generators also strike up to 3 more " ..
+                        "enemies within 8 yards of their target for 40% of their hit.",
                 "During Secret Technique, your generators also strike up to 3 more " ..
                         "enemies within 10 yards in front of you for 60% of their hit.",
                 "During Predator's Fury, your generators cost 20% less Energy and deal " ..
@@ -3871,11 +3881,11 @@ EmberforgeRunesArt = {
                 "Predator's Fury marks your target for 15 sec: it takes 35% more damage " ..
                         "from you. If it dies, the mark passes to your next hostile target for " ..
                         "the time left.",
-                "During Secret Technique, your generators make their target bleed for 60% " ..
-                        "of the damage they dealt over 6 sec, added to what is left of it.",
+                "During Secret Technique, your generators make their target bleed for " ..
+                        "60% of the damage they dealt over 6 sec, added to what is left of it.",
                 "A finisher of 5 combo points gives you 10 Energy back.",
-                "During Predator's Fury, each finisher of 5 combo points makes it last 2 " ..
-                        "sec longer (12 sec more at most).",
+                "During Predator's Fury, each finisher of 5 combo points makes it last " ..
+                        "2 sec longer (12 sec more at most).",
                 "Each combo point you spend takes 1.5 sec off Secret Technique and " ..
                         "Predator's Fury instead of 1.",
             },

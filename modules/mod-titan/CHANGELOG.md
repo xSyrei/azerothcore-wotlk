@@ -2,6 +2,31 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-24: Legendary Runes, three choices a slot
+
+- **Every Legendary Rune now offers three options a slot** (was five): the strongest three of each, reworked where
+  needed and tuned so a slot's three are close. Each slot has one job: packs, a single enemy and how the rune plays
+  for runes that do both; burst, sustained and how it plays for single-target runes; group healing, single-target
+  healing and how it plays for healers; many enemies, one big enemy and how it plays for tanks. Every rune's builds
+  are rewritten.
+- **Your rune options are reset once** (Rune I and Rune II): your runes stay bound; choose your options again.
+- **The Duelist is reworked.** Pistol Shot (Arcane Shot's place) is always usable: 40 Energy, 110% of attack power
+  and a combo point. Every combo point you gain has a 15% chance to fire a Pistol Shot on its own. Every finisher,
+  any rune's, loads a Round in the Chamber per combo point, up to 15; Broadside (Rapid Fire's place, 30 sec) fires
+  them as cannonballs of 40% of attack power at nearby enemies, and is no longer a finisher. Sabre Slash and Opening
+  Shot are gone.
+- **The Sanctified Paragon is now a tank and healer rune.** Its aura always deals damage. Bulwark of the Paragon:
+  each enemy in it makes you take 2% less Physical damage, up to 10%. Merciful Ground heals your party in it.
+  Paragon's Mercy: Consecration on a party member places the aura on them for up to 20 sec (once a minute), healing
+  everyone around them 25% less.
+- **Dawnbound Crusader** is healer only. **Radiant Blade** does both packs and single target (the Lance build in its
+  single-target slot). **Ember's Wrath:** the kindled Claw also lays a Cinder Wound 50% stronger than a fresh one.
+  **Astral Horizon:** Focused Barrage is back. **Fel Tempest:** each Fel Storm strike deals 9.75% of attack power
+  again (was 2.44%). **Festering Host:** the feast's disease volley only infects enemies without your diseases.
+  **Red Communion** gains Blood Chain, **Sworn Aegis** Shared Aegis. **Veilblade:** Crimson Tempest's bleed on its
+  own target is smaller; Secret Technique's copies carry the area damage.
+- **Every rune is rebalanced** against the others.
+
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
 - **Dawn Vow no longer stays on you forever.** It leaves once its Dawnbound Crusader logs out, swears another vow
