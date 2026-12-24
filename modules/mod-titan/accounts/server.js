@@ -844,7 +844,11 @@ function start() {
   }, 3600_000).unref();
   removeNonStaffAvatars();
   if (NEWS_WEBHOOK) {
-    const check = () => announceNews().catch((e) => console.error('news:', e.message));
+    // Its table (data/sql/db-auth/titan_news_announced.sql) made here too: the announcer needn't wait for the
+    // database update to have run.
+    const ready = db.query('CREATE TABLE IF NOT EXISTS titan_news_announced (slug VARCHAR(120) NOT NULL, ' +
+      'announced_at INT UNSIGNED NOT NULL, PRIMARY KEY (slug)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    const check = () => ready.then(announceNews).catch((e) => console.error('news:', e.message));
     setInterval(check, 300_000).unref();
     check();
   }
