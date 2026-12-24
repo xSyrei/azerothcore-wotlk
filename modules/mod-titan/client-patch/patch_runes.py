@@ -3853,6 +3853,8 @@ STRIKER_MODIFIERS = [
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
                         ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Restless Legion')]),
+    # The Returning Glaive's, three a slot since 2026-12-24 (runes.cpp's Layout): Searing Anchor, Dancing Anchor,
+    # Hungering Glaive, Glaive Momentum, Blurred Catch and Glaive Frenzy retired (their markers never worn).
     (93661, GLAIVE_ICON, [('Deep Anchor', 'Twin Glaives', 'Searing Anchor', 'Dancing Anchor', 'Barbed Anchor'),
                           ('Wide Recall', 'Rending Recall', 'Ricochet Recall', 'Shattering Recall', 'Whetted Edge'),
                           ('Hungering Glaive', 'Glaive Momentum', 'Blurred Catch', 'Rebound Throw',
@@ -3955,6 +3957,8 @@ STRIKER_SPELLS += [
     harmful(93677, 'Anchored', GLAIVE_ICON, "A glaive is buried here; each stack a Charge of its recall.",
             DURATION_10S, aura(AURA_DUMMY, 1, 0), SHADOW),
     melee_strike(93678, 'Recall Glaive', GLAIVE_ICON, SHADOW),
+    # 93679, 93682 and 96309 (Searing Anchor, Shattering Recall's stun, Glaive Frenzy): retired with their options
+    # (2026-12-24), kept defined; Shattering Recall's shatter is the recall's own cut (93678).
     strike(93679, 'Searing Anchor', 'Spell_Fire_FelFireNova', SHADOW),
     dot(93680, 'Rending Recall', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every 2 sec.'),
     strike(93681, 'Rending Recall', 'Ability_Gouge', PHYSICAL),

@@ -734,12 +734,11 @@ namespace
         SPELL_RECALL_GLAIVE             = 93676,    // in Throw Glaive's place while a glaive is buried
         SPELL_ANCHORED                  = 93677,    // on the enemy: a stack a Charge
         SPELL_GLAIVE_RECALL             = 93678,
-        SPELL_SEARING_ANCHOR            = 93679,
+        // 93679 (Searing Anchor's burn), 93682 (Shattering Recall's stun) and 96309 (Glaive Frenzy's speed) retired
+        // with their options (2026-12-24).
         SPELL_RENDING_RECALL            = 93680,    // its tick 93681
         SPELL_RENDING_RECALL_TICK       = 93681,
-        SPELL_SHATTERING_RECALL         = 93682,    // the recall's stun
         SPELL_WHETTED_EDGE              = 96308,    // the recall's crit, on the Hero for its cuts only
-        SPELL_GLAIVE_FRENZY             = 96309,    // the catch's attack speed
         // The Condemned.
         SPELL_RUNE_CONDEMNED            = 93690,
         SPELL_CONDEMNED_MODIFIER_FIRST  = 93691,
@@ -2357,12 +2356,20 @@ namespace
     constexpr uint8 HORDE_HUSKS = 2, ENDLESS_FRENZY_HUSKS = 3, PLAGUE_VOLLEY_HUSKS = 2;
     constexpr std::size_t HOST_RUNE_BACK_AT = 3, GRAVE_FEAST_MOST = 5;
 
-    // The Returning Glaive's modifiers: slot (0 Anchor, 1 Recall, 2 Fury) x 5 + choice.
+    // The Returning Glaive's modifiers: the Extended Options' index (slot x 5 + choice, its marker); its Layout lays
+    // them out three a slot (the pack, one enemy, the build's play).
     enum GlaiveModifier : uint8
     {
-        MOD_GLAIVE_DEEP_ANCHOR, MOD_GLAIVE_TWIN, MOD_GLAIVE_SEARING, MOD_GLAIVE_DANCING, MOD_GLAIVE_BARBED,
+        MOD_GLAIVE_DEEP_ANCHOR, MOD_GLAIVE_TWIN,
+        MOD_GLAIVE_SEARING,             // retired
+        MOD_GLAIVE_DANCING,             // retired
+        MOD_GLAIVE_BARBED,
         MOD_GLAIVE_WIDE, MOD_GLAIVE_RENDING, MOD_GLAIVE_RICOCHET, MOD_GLAIVE_SHATTERING, MOD_GLAIVE_WHETTED,
-        MOD_GLAIVE_HUNGERING, MOD_GLAIVE_MOMENTUM, MOD_GLAIVE_BLURRED, MOD_GLAIVE_REBOUND, MOD_GLAIVE_FRENZY,
+        MOD_GLAIVE_HUNGERING,           // retired
+        MOD_GLAIVE_MOMENTUM,            // retired
+        MOD_GLAIVE_BLURRED,             // retired
+        MOD_GLAIVE_REBOUND,
+        MOD_GLAIVE_FRENZY,              // retired
     };
 
     // The Returning Glaive's tuning: Throw Glaive buries the glaive in its first target for 10 sec (Anchored), Recall
@@ -2371,27 +2378,24 @@ namespace
     // every enemy on the line between them and the Hero (1.5 yards either side) for 120% of attack power plus 15% a
     // Charge as Shadow, the Anchored 50% more.
     constexpr int32 ANCHOR_MS = 10000, DEEP_ANCHOR_MS = 15000;
-    constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, FULL_CATCH = 5, CRIT_CHARGES = 2;
+    constexpr uint8 GLAIVE_CHARGES = 5, DEEP_CHARGES = 7, CRIT_CHARGES = 2;
     constexpr float GLAIVE_STRIKE_MORE = 0.15f, RECALL_AP = 1.20f, RECALL_CHARGE_AP = 0.15f, RECALL_ANCHORED = 1.5f;
     constexpr float RECALL_HALF_WIDTH = 1.5f;
     constexpr uint32 DANCE_CHARGE_MS = 1500, FEL_RUSH_DASH_MS = 200;    // the dash: the Fel Tempest's too
-    // Its options: Deep Anchor (15 sec, 7 Charges), Twin Glaives (a second in the ricochet target: its Charges the
-    // first's, 30% of its recall), Searing Anchor (4% of attack power as Shadow a second), Dancing Anchor (Blade Dance
-    // 2 a dance), Barbed Anchor (buried with 2); Wide Recall (3 yards), Rending Recall (20% of the hit over 6 sec),
-    // Ricochet Recall (a bounce to the nearest enemy within 10 yards of the Anchored and back, 50% along each line),
-    // Shattering Recall (5 or more: its cut stuns 1 sec, the Anchored 2), Whetted Edge (4% crit chance a Charge);
-    // Hungering Glaive (5 Rage a Charge), Glaive Momentum (5 or more: 4 sec off Throw Glaive), Blurred Catch (5 or
-    // more: Blur for 4 sec, Chaos Strike 25% more while it lasts), Rebound Throw (5 or more: thrown again at the
-    // nearest enemy with 2 Charges, once every 15 sec), Glaive Frenzy (3% attack speed a Charge for 8 sec).
-    constexpr float TWIN_SHARE = 0.3f, SEARING_AP = 0.04f, GLAIVE_WIDE_HALF_WIDTH = 3.0f, RENDING_RECALL_SHARE = 0.2f;
-    constexpr float BLURRED_MORE = 1.25f, RICOCHET_RANGE = 10.0f, RICOCHET_SHARE = 0.5f, REBOUND_RANGE = 30.0f;
-    constexpr int32 RENDING_RECALL_MS = 6000, SHATTER_STUN_MS = 1000, SHATTER_ANCHORED_MS = 2000;
-    constexpr int32 HUNGERING_RAGE = 50, MOMENTUM_SOONER_MS = 4000, GLAIVE_BLURRED_MS = 4000, GLAIVE_FRENZY_MS = 8000;
-    constexpr int32 WHETTED_CRIT = 4, GLAIVE_FRENZY_HASTE = 3;
-    constexpr uint32 SEARING_EVERY_MS = 1000, REBOUND_EVERY_MS = 15000;
-    constexpr uint8 DANCING_CHARGES = 2, BARBED_CHARGES = 2, REBOUND_CHARGES = 2;
+    // Its options, three a slot (2026-12-24). The pack: Wide Recall (2.5 yards), Ricochet Recall (a bounce to the
+    // nearest enemy within 10 yards of the Anchored and back, 60% along each line), Shattering Recall (4 or more: every
+    // other enemy within 8 yards of the Anchored 55% of the recall). One enemy: Rending Recall (25% of the hit over 6
+    // sec), Twin Glaives (a second in the ricochet target: its Charges the first's, 30% of its recall), Whetted Edge
+    // (8% crit chance a Charge). The play: Barbed Anchor (buried with 1), Deep Anchor (15 sec, 7 Charges, 28% of
+    // attack power a Charge), Rebound Throw (3 or more: thrown again at the nearest enemy with 2 Charges, once every
+    // 14 sec).
+    constexpr float TWIN_SHARE = 0.3f, GLAIVE_WIDE_HALF_WIDTH = 2.5f, RENDING_RECALL_SHARE = 0.25f;
+    constexpr float RICOCHET_RANGE = 10.0f, RICOCHET_SHARE = 0.6f, REBOUND_RANGE = 30.0f;
+    constexpr float RECALL_SHATTER_RANGE = 8.0f, RECALL_SHATTER_SHARE = 0.55f, DEEP_CHARGE_AP = 0.28f;
+    constexpr int32 RENDING_RECALL_MS = 6000, WHETTED_CRIT = 8;
+    constexpr uint32 REBOUND_EVERY_MS = 14000;
+    constexpr uint8 BARBED_CHARGES = 1, REBOUND_CHARGES = 2, RECALL_SHATTER_AT = 4, REBOUND_AT = 3;
 
-    // The Final Verdict's modifiers: slot (0 Zeal, 1 Verdict, 2 Sentence) x 5 + choice.
     // The Final Verdict's modifiers: the Extended Options' index (slot x 5 + choice, its marker); its Layout lays them
     // out three a slot (the pack, one enemy, the Zeal's play). Consecrated Verdict is new in Sentence's place.
     enum VerdictModifier : uint8
@@ -4661,10 +4665,13 @@ namespace
               SPELL_RUNE_FESTERING_HOST,
               SPELL_HOST_MODIFIER_FIRST, MAX_CHOICES },
             // DPS: Throw Glaive buries the glaive, Chaos Strike charges it (the recall needs no melee).
-            { RUNE_RETURNING_GLAIVE,
-              uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_THROW_GLAIVE }, { SPELL_CHAOS_STRIKE } }, SPELL_RUNE_RETURNING_GLAIVE,
-              SPELL_GLAIVE_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_RETURNING_GLAIVE,
+                   uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_THROW_GLAIVE }, { SPELL_CHAOS_STRIKE } }, SPELL_RUNE_RETURNING_GLAIVE,
+                   SPELL_GLAIVE_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_GLAIVE_WIDE, MOD_GLAIVE_RICOCHET, MOD_GLAIVE_SHATTERING,
+                   MOD_GLAIVE_RENDING, MOD_GLAIVE_TWIN, MOD_GLAIVE_WHETTED,
+                   MOD_GLAIVE_BARBED, MOD_GLAIVE_DEEP_ANCHOR, MOD_GLAIVE_REBOUND }),
             // Melee DPS: Rend condemns, Mortal Strike or Slam carves, Execute passes the Sentence.
             Laid({ RUNE_CONDEMNED, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                    { { SPELL_REND }, { SPELL_EXECUTE }, { SPELL_MORTAL_STRIKE, SPELL_SLAM } }, SPELL_RUNE_CONDEMNED,
@@ -4896,12 +4903,6 @@ namespace
             {
                 case MOD_HOST_HORDE: return { { SPELL_SCOURGE_STRIKE } };
                 case MOD_HOST_RESTLESS_LEGION: return { { SPELL_ARMY_OF_THE_DEAD } };
-                default: return {};
-            }
-        if (rune == RUNE_RETURNING_GLAIVE)
-            switch (modifier)
-            {
-                case MOD_GLAIVE_BLURRED: return { { SPELL_BLUR } };
                 default: return {};
             }
         if (rune == RUNE_FINAL_VERDICT)
@@ -5458,7 +5459,7 @@ namespace
         Position GlaiveAt;
         uint8 GlaiveCharges = 0;
         bool GlaiveRecalling = false;
-        uint32 GlaiveDanceAt = 0, GlaiveSearAt = 0, GlaiveBlurUntil = 0, GlaiveReboundAt = 0;
+        uint32 GlaiveDanceAt = 0, GlaiveReboundAt = 0;
         // The Final Verdict: Storm Verdict's enemies the Hero's Divine Storm hit (game ms); Hammer's Sentence's
         // enemy and its end (game ms).
         std::unordered_map<ObjectGuid, uint32> VerdictStormed;
@@ -21759,7 +21760,7 @@ namespace
     }
 
     // Throw Glaive's first target: the glaive buried there for 10 sec (Deep Anchor 15), Recall Glaive in its place;
-    // charges already in it (Barbed Anchor 2, Rebound Throw 2).
+    // charges already in it (Barbed Anchor 1, Rebound Throw 2).
     void GlaiveAnchor(Player* player, Unit* target, uint8 charges = 0)
     {
         ClearGlaive(player);
@@ -21798,7 +21799,7 @@ namespace
         ShowCharges(player);
     }
 
-    // One glaive's cut from `from` to `to`: every enemy within 1.5 yards of the line (Wide Recall 3), its own enemy
+    // One glaive's cut from `from` to `to`: every enemy within 1.5 yards of the line (Wide Recall 2.5), its own enemy
     // 50% more; `skip` spared.
     void GlaiveCut(Player* player, Position const& from, Position const& to, Unit* host, float hit,
         std::vector<Unit*>* cut = nullptr, Unit* skip = nullptr)
@@ -21839,8 +21840,8 @@ namespace
     }
 
     // The recall, along the line from the Hero to where the glaive lies (its enemy fallen: where it fell): 120% of
-    // attack power plus 15% a Charge, the Hero's Shadow bonuses in it (Whetted Edge: 4% crit a Charge); Ricochet
-    // Recall's bounce first; Shattering Recall's stuns; the catch's options; Throw Glaive back (Rebound Throw: thrown
+    // attack power plus 15% a Charge (Deep Anchor 28%), the Hero's Shadow bonuses in it (Whetted Edge: 8% crit a
+    // Charge); Ricochet Recall's bounce first; Shattering Recall's shatter; Throw Glaive back (Rebound Throw: thrown
     // again).
     void GlaiveRecall(Player* player)
     {
@@ -21852,7 +21853,8 @@ namespace
         if (host && host->IsInMap(player))
             state.GlaiveAt = host->GetPosition();
         uint8 charges = state.GlaiveCharges;
-        float hit = AttackPower(player) * (RECALL_AP + RECALL_CHARGE_AP * float(charges))
+        float perCharge = HasGlaiveMarker(player, MOD_GLAIVE_DEEP_ANCHOR) ? DEEP_CHARGE_AP : RECALL_CHARGE_AP;
+        float hit = AttackPower(player) * (RECALL_AP + perCharge * float(charges))
             * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW);
         Position from = player->GetPosition();
         int32 whetted = HasGlaiveMarker(player, MOD_GLAIVE_WHETTED) ? WHETTED_CRIT * int32(charges) : 0;
@@ -21876,29 +21878,18 @@ namespace
         }
         if (whetted)
             player->RemoveAurasDueToSpell(SPELL_WHETTED_EDGE);
-        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_SHATTERING))
-            for (Unit* enemy : cut)
-                if (enemy->IsAlive())
-                    Lasting(player, enemy, SPELL_SHATTERING_RECALL, enemy == host ? SHATTER_ANCHORED_MS
-                        : SHATTER_STUN_MS);
-        if (charges && HasGlaiveMarker(player, MOD_GLAIVE_FRENZY))
+        // Shattering Recall: the glaive shatters where it lay, every other enemy within 8 yards of it.
+        if (charges >= RECALL_SHATTER_AT && HasGlaiveMarker(player, MOD_GLAIVE_SHATTERING))
         {
-            int32 haste = GLAIVE_FRENZY_HASTE * int32(charges);
-            Lasting(player, player, SPELL_GLAIVE_FRENZY, GLAIVE_FRENZY_MS, &haste);
-        }
-        if (HasGlaiveMarker(player, MOD_GLAIVE_HUNGERING))
-            player->ModifyPower(POWER_RAGE, HUNGERING_RAGE * int32(charges));
-        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_MOMENTUM))
-            player->ModifySpellCooldown(SPELL_THROW_GLAIVE, -MOMENTUM_SOONER_MS);
-        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_BLURRED))
-        {
-            Lasting(player, player, SPELL_BLUR, GLAIVE_BLURRED_MS);
-            state.GlaiveBlurUntil = Now() + GLAIVE_BLURRED_MS;
+            float reach = state.GlaiveAt.GetExactDist2d(player) + RECALL_SHATTER_RANGE;
+            for (Unit* enemy : EnemiesAround(player, player, reach))
+                if (enemy != host && enemy->GetExactDist2d(&state.GlaiveAt) <= RECALL_SHATTER_RANGE)
+                    Strike(player, enemy, SPELL_GLAIVE_RECALL, hit * RECALL_SHATTER_SHARE);
         }
         state.GlaiveRecalling = false;
         ClearGlaive(player);
         Trace(player, Acore::StringFormat("Glaive recalled: {} Charges", charges));
-        if (charges >= FULL_CATCH && HasGlaiveMarker(player, MOD_GLAIVE_REBOUND)
+        if (charges >= REBOUND_AT && HasGlaiveMarker(player, MOD_GLAIVE_REBOUND)
             && Ready(state.GlaiveReboundAt, REBOUND_EVERY_MS))
             if (Unit* next = GlaiveNearest(player, player->GetPosition(), REBOUND_RANGE, host))
             {
@@ -21908,20 +21899,17 @@ namespace
             }
     }
 
-    // Chaos Strike: 15% more a Charge on the Anchored enemy (Blurred Catch: 25% more on any while it lasts).
+    // Chaos Strike: 15% more a Charge on the Anchored enemy.
     float GlaiveStrikeDamage(Player* player, Unit* target)
     {
         State& state = StateOf(player);
         float more = 1.0f;
         if (state.GlaiveTarget && target->GetGUID() == state.GlaiveTarget)
             more += GLAIVE_STRIKE_MORE * float(state.GlaiveCharges);
-        if (state.GlaiveBlurUntil && Now() < state.GlaiveBlurUntil)
-            more *= BLURRED_MORE;
         return more;
     }
 
-    // The Demon Hunter's hits on the Anchored enemy: Chaos Strike (1; a critical one 2), Blade Dance (1 a dance;
-    // Dancing Anchor 2).
+    // The Demon Hunter's hits on the Anchored enemy: Chaos Strike (1; a critical one 2), Blade Dance (1 a dance).
     void GlaiveHit(Player* player, Unit* target, uint32 first, bool original, bool crit)
     {
         State& state = StateOf(player);
@@ -21938,7 +21926,7 @@ namespace
                 if (Ready(state.GlaiveDanceAt, DANCE_CHARGE_MS))
                 {
                     state.GlaiveDanceAt = Now();
-                    GlaiveCharge(player, target, HasGlaiveMarker(player, MOD_GLAIVE_DANCING) ? DANCING_CHARGES : 1);
+                    GlaiveCharge(player, target, 1);
                 }
                 break;
             default:
@@ -21946,24 +21934,16 @@ namespace
         }
     }
 
-    // Searing Anchor's burn (4% of attack power as Shadow a second); a glaive whose enemy is gone comes back.
+    // A glaive whose enemy is gone comes back; where it lies follows its enemy.
     void GlaiveTick(Player* player)
     {
-        State& state = StateOf(player);
         Unit* host = GlaiveHost(player);
         if (!host || !host->IsInMap(player))
         {
             GlaiveRecall(player);
             return;
         }
-        state.GlaiveAt = host->GetPosition();
-        if (HasGlaiveMarker(player, MOD_GLAIVE_SEARING) && Valid(player, host)
-            && Ready(state.GlaiveSearAt, SEARING_EVERY_MS))
-        {
-            state.GlaiveSearAt = Now();
-            Strike(player, host, SPELL_SEARING_ANCHOR, AttackPower(player) * SEARING_AP
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW));
-        }
+        StateOf(player).GlaiveAt = host->GetPosition();
     }
 
     // ---- The Final Verdict -------------------------------------------------------------------------------------

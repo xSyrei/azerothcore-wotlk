@@ -2735,57 +2735,46 @@ EmberforgeRunesArt = {
                     "every enemy on the line takes **120%** of your attack power plus " ..
                     "**15%** per Charge as Shadow damage, the Anchored enemy **50%** more.",
             asks = {
-                "How the glaive gains Charges",
-                "How the glaive comes back",
-                "What catching the glaive gives you",
+                "What the recall does to the pack",
+                "What the recall does to its target",
+                "How the glaive plays",
             },
             abilities = {
-                "Longer",
-                "Two",
-                "Burn",
-                "Metamorphosis",
-                "Felblade",
                 "Wider",
-                "Bleed",
                 "Fel Rush",
-                "Chaos Nova",
+                "Recall Glaive",
+                "Bleed",
+                "Two",
                 "Eye Beam",
-                "Rage",
-                "Throw Glaive",
-                "Blur",
+                "Felblade",
+                "Longer",
                 "Vengeful Retreat",
-                "Fel Barrage",
             },
             texts = {
-                "The glaive stays buried 15 sec instead of 10 and holds up to 7 " ..
-                        "Charges.",
+                "The recall hits enemies within 2.5 yards of its line instead of 1.5.",
+                "The recall bounces once to the nearest enemy within 10 yards of the " ..
+                        "Anchored enemy and back, hitting enemies along both lines for 60% of " ..
+                        "its damage.",
+                "A recall with 4 or more Charges shatters where the glaive lay: every " ..
+                        "other enemy within 8 yards of it takes 55% of the recall's damage.",
+                "Enemies the recall hits also bleed for 25% of its damage over 6 sec.",
                 "Throw Glaive also buries a second glaive in the enemy it bounces to " ..
                         "(the same enemy if none). It shares the first glaive's Charges, and " ..
                         "its recall deals 30% of the first's.",
-                "The Anchored enemy takes 4% of your attack power as Shadow damage " ..
-                        "every second.",
-                "During Metamorphosis, Chaos Strike adds 2 Charges instead of 1.",
-                "Felblade on the Anchored enemy adds 3 Charges.",
-                "The recall hits enemies within 3 yards of its line instead of 1.5.",
-                "Enemies the recall hits also bleed for 20% of its damage over 6 sec.",
-                "Fel Rush through the Anchored enemy recalls the glaive at full " ..
-                        "strength instead of 60%.",
-                "Chaos Nova within 8 yards of the Anchored enemy adds 3 Charges, then " ..
-                        "recalls the glaive, stunning every enemy it hits for 1 sec.",
-                "Eye Beam adds a Charge every 0.2 sec instead of every 0.5 sec.",
-                "Catching the glaive gives you 5 Rage for each Charge it held.",
-                "Catching the glaive with 5 or more Charges takes 4 sec off Throw " ..
-                        "Glaive's cooldown.",
-                "Catching the glaive with 5 or more Charges gives you Blur for 4 sec, " ..
-                        "and your Chaos Strikes deal 25% more while it lasts.",
-                "Vengeful Retreat recalls the glaive at full strength as you leap away.",
-                "Fel Barrage within 8 yards of the Anchored enemy adds a Charge every " ..
-                        "0.25 sec.",
+                "Each Charge raises the recall's critical strike chance by 8%.",
+                "Throw Glaive buries the glaive with 1 Charge already in it: quick, " ..
+                        "frequent recalls.",
+                "The glaive stays buried 15 sec instead of 10 and holds up to 7 " ..
+                        "Charges, and each Charge adds 28% of your attack power to the recall " ..
+                        "instead of 15%: slow, huge recalls.",
+                "Catching the glaive with 3 or more Charges throws it again at once at " ..
+                        "the nearest enemy, burying it with 2 Charges. This can happen once " ..
+                        "every 14 sec.",
             },
             slots = {
-                "Anchor",
                 "Recall",
-                "Fury",
+                "Edge",
+                "Anchor",
             },
         },
         [58] = {
