@@ -80,15 +80,20 @@ class RuneDot:
             s[3] = False
 
 
-def best_of(sim, strategies, play):
+def best_of(sim, strategies, play, planned=False):
     """A good player's pick: each strategy played on a trial fight like this one, the best (by damage) played on
-    sim. play(sim, strategy) sets up and runs the fight."""
+    sim. play(sim, strategy) sets up and runs the fight. planned: the trial fights carry sim's balancing plan (its
+    rune scale, kit bonus and amplified abilities) too; without it they are judged unscaled, and a plan that halves
+    the rune's own strikes can pick a strategy that loses (the Shattered Sun's Dusk, 2026-12-24)."""
     if len(strategies) == 1:
         play(sim, strategies[0])
         return strategies[0]
     best, value = None, -1.0
     for strategy in strategies:
         trial = Sim(sim.p, sim.target, sim.duration)
+        if planned:
+            trial.kit_sources, trial.rune_scale = sim.kit_sources, sim.rune_scale
+            trial.kit_bonus, trial.amplify = sim.kit_bonus, sim.amplify
         play(trial, strategy)
         dps = trial.result()['dps']
         if dps > value:

@@ -764,59 +764,44 @@ EmberforgeRunesArt = {
                     "in the **Eclipse** **shatters** the sun (**90%** of spell power around " ..
                     "its target) and its school picks the next half.",
             asks = {
-                "What Dawn gives",
-                "What Dusk gives",
-                "What the Eclipse brings",
+                "What the shatter leaves",
+                "What a half gives",
+                "How the sun turns",
             },
             abilities = {
+                "Burning Ice",
+                "Shards",
+                "Total",
                 "Kindle",
-                "Fireball",
                 "Wildfire",
-                "Warmth",
-                "Midsummer",
-                "Deep Dusk",
-                "Ice Lance",
-                "Shatter",
-                "Ward",
                 "Midwinter",
                 "Long",
-                "Burning Ice",
-                "Total",
-                "Shards",
-                "Frostfire Bolt",
+                "Fireball",
+                "Ice Lance",
             },
             texts = {
+                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% " ..
+                        "of your spell power as Frost damage each second to every enemy in it.",
+                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire " ..
+                        "Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one at its " ..
+                        "target for 32% of your spell power.",
+                "Every third shatter deals 250% more damage.",
                 "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal " ..
                         "6% more, up to 30%.",
-                "Your first Fireball each Dawn is instant.",
-                "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 " ..
+                "Dawn sears harder and wider: 21% of the hit, to every enemy within 10 " ..
                         "yards of the target.",
-                "Dawn mends you for 1% of your maximum health every second.",
-                "Your Fire spells deal 35% more at Dawn instead of 25%.",
-                "Moonfrost strikes for 45% of the hit instead of 30%.",
-                "Your first Ice Lance each Dusk also strikes every other enemy within 8 " ..
-                        "yards of its target for its full damage.",
-                "Moonfrost also bursts on every other enemy within 8 yards of its " ..
-                        "target for 25% of its damage.",
-                "Dusk shields you for 10% of your maximum health for 8 sec as it " ..
-                        "begins.",
                 "Your Frost spells deal 50% more at Dusk instead of 25%.",
                 "The Eclipse lasts 3 sec and keeps both halves' 25% through it, and the " ..
-                        "first two spells you cast in it each shatter the sun.",
-                "The shatter leaves burning ice 8 yards around it for 4 sec, dealing " ..
-                        "12% of your spell power as Frost damage each second to every enemy in " ..
-                        "it.",
-                "Every third shatter deals 100% more damage.",
-                "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, " ..
-                        "Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt that hits sends one " ..
-                        "at its target for 40% of your spell power.",
-                "Frostfire Bolt deals 30% more, and when it shatters the sun the " ..
-                        "shatter deals 50% more.",
+                        "first two spells you cast in it each shatter the sun, the second for " ..
+                        "double damage.",
+                "Your first Fireball each Dawn is instant.",
+                "Your first Ice Lance each Dusk also strikes every other enemy within 8 " ..
+                        "yards of its target for its full damage. Swing to Dusk even on a pack.",
             },
             slots = {
-                "Dawn",
-                "Dusk",
-                "Eclipse",
+                "Shatter",
+                "Halves",
+                "Turning",
             },
         },
         [32] = {

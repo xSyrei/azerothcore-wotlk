@@ -717,7 +717,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_ShatteredSun",
       keywords = "mage fire frost sun dawn dusk eclipse shatter sear moonfrost fireball frostbolt fire blast ice " ..
           "lance frostfire bolt flamestrike blizzard rhythm cycle day night",
-      slots = { "Dawn", "Dusk", "Eclipse" },
+      slots = { "Shatter", "Halves", "Turning" },
       builtFrom = "Time: the sun turns on its own",
       spentWith = "Your first Fire or Frost spell in each Eclipse",
       resource = "The sun: Dawn, Dusk and the Eclipse between them",
@@ -734,51 +734,39 @@ EmberforgeRunesCatalog = {
       loop = "Fire on a pack at Dawn, Frost on a boss at Dusk; at each Eclipse, the school you cast picks the next " ..
           "half. Stay in the one you like, or swing between them.",
       mods = {
+        { name = "Burning Ice",
+          text = "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% of your spell power as " ..
+              "Frost damage each second to every enemy in it." },
+        { name = "Orbiting Shards",
+          text = "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire Blast, Frostbolt, Ice " ..
+              "Lance or Frostfire Bolt that hits sends one at its target for 32% of your spell power." },
+        { name = "Total Eclipse",
+          text = "Every third shatter deals 250% more damage." },
         { name = "Kindling Dawn",
           text = "Each Fireball you cast at Dawn makes your next Fireball that Dawn deal 6% more, up to 30%." },
-        { name = "Blazing Dawn",
-          text = "Your first Fireball each Dawn is instant." },
         { name = "Wildfire Dawn",
-          text = "Dawn sears harder and wider: 18% of the hit, to every enemy within 10 yards of the target." },
-        { name = "Warm Dawn",
-          text = "Dawn mends you for 1% of your maximum health every second." },
-        { name = "Midsummer",
-          text = "Your Fire spells deal 35% more at Dawn instead of 25%." },
-        { name = "Deep Dusk",
-          text = "Moonfrost strikes for 60% of the hit instead of 40%." },
-        { name = "Howling Dusk",
-          text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
-              "for its full damage." },
-        { name = "Shattering Dusk",
-          text = "Moonfrost also bursts on every other enemy within 8 yards of its target for 25% of its damage." },
-        { name = "Twilight Ward",
-          text = "Dusk shields you for 10% of your maximum health for 8 sec as it begins." },
+          text = "Dawn sears harder and wider: 21% of the hit, to every enemy within 10 yards of the target." },
         { name = "Midwinter",
           text = "Your Frost spells deal 50% more at Dusk instead of 25%." },
         { name = "Long Eclipse",
           text = "The Eclipse lasts 3 sec and keeps both halves' 25% through it, and the first two spells you " ..
-              "cast in it each shatter the sun." },
-        { name = "Burning Ice",
-          text = "The shatter leaves burning ice 8 yards around it for 4 sec, dealing 12% of your spell power as " ..
-              "Frost damage each second to every enemy in it." },
-        { name = "Total Eclipse",
-          text = "Every third shatter deals 100% more damage." },
-        { name = "Orbiting Shards",
-          text = "The shatter leaves 3 shards orbiting you for 10 sec: each Fireball, Fire Blast, Frostbolt, Ice " ..
-              "Lance or Frostfire Bolt that hits sends one at its target for 40% of your spell power." },
-        { name = "Frostfire Eclipse",
-          text = "Frostfire Bolt deals 30% more, and when it shatters the sun the shatter deals 50% more." },
+              "cast in it each shatter the sun, the second for double damage." },
+        { name = "Blazing Dawn",
+          text = "Your first Fireball each Dawn is instant." },
+        { name = "Howling Dusk",
+          text = "Your first Ice Lance each Dusk also strikes every other enemy within 8 yards of its target " ..
+              "for its full damage. Swing to Dusk even on a pack." },
       },
       builds = {
-        { name = "The Long Night", mods = { "Midsummer", "Deep Dusk", "Orbiting Shards" },
-          text = "For one enemy: live at Dusk, where every Frostbolt strikes twice, and each shatter leaves shards " ..
-              "for your next hits." },
-        { name = "The Wildfire", mods = { "Wildfire Dawn", "Shattering Dusk", "Burning Ice" },
-          text = "For a pack: Dawn sears everything near your target, Moonfrost bursts through them at Dusk, and " ..
+        { name = "The Long Night", mods = { "Orbiting Shards", "Midwinter", "Long Eclipse" },
+          text = "For one enemy: live at Dusk, where your Frost spells hit 50% harder, and each shatter leaves " ..
+              "shards for your next hits." },
+        { name = "The Wildfire", mods = { "Burning Ice", "Wildfire Dawn", "Blazing Dawn" },
+          text = "For a pack: Dawn sears everything near your target, an instant Fireball opens each Dawn, and " ..
               "each shatter leaves burning ice." },
-        { name = "The Frostfire Mage", mods = { "Blazing Dawn", "Midwinter", "Frostfire Eclipse" },
-          text = "Frostfire Bolt is always in season: shatter with it for 50% more, an instant Fireball each " ..
-              "Dawn, and a hard Dusk." },
+        { name = "The Turning Sun", mods = { "Total Eclipse", "Kindling Dawn", "Howling Dusk" },
+          text = "Swing between the halves: Fireballs build at Dawn, Ice Lance howls through the pack at Dusk, and " ..
+              "every third shatter lands 250% harder." },
       },
     },
     { id = 32,

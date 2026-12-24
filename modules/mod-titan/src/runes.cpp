@@ -323,9 +323,9 @@ namespace
         SPELL_BURNING_ICE_TICK          = 93267,
         SPELL_ORBITING_SHARD            = 93268,
         SPELL_BLAZING_DAWN              = 93269,    // the Dawn's first Fireball instant
-        SPELL_TWILIGHT_WARD             = 93270,
+        SPELL_TWILIGHT_WARD             = 93270,    // retired with Twilight Ward (three choices)
         SPELL_KINDLING                  = 93271,    // Kindling Dawn's stacks
-        SPELL_WARM_DAWN                 = 93272,
+        SPELL_WARM_DAWN                 = 93272,    // retired with Warm Dawn (three choices)
         SPELL_ORBITING_SHARDS           = 93273,    // their stacks
         SPELL_FROSTFIRE_BOLT            = 44614,    // first rank (a Hero's from 55)
 
@@ -3781,12 +3781,22 @@ namespace
     constexpr float UNISON_MORE = 1.25f, ACCUSATION_SHARE = 0.8f, SCREAM_WIDTH = 2.0f, LITANY_MORE = 1.3f;
     constexpr float LAST_WORD_SHARE = 0.5f, MARTYRDOM_HEALTH = 0.05f, DETONATION_RANGE = 12.0f;
 
-    // The Shattered Sun's modifiers (its third rework): slot (0 Dawn, 1 Dusk, 2 Eclipse) x 5 + choice.
+    // The Shattered Sun's modifiers (its third rework): its Extended Options' index, slot (0 Dawn, 1 Dusk, 2 Eclipse)
+    // x 5 + choice, the marker's. Laid out in three choices (2026-12-24, Catalog): Burst (Burning Ice, Orbiting
+    // Shards, Total Eclipse), Sustained (Kindling Dawn, Wildfire Dawn, Midwinter), How it plays (Long Eclipse,
+    // Blazing Dawn, Howling Dusk).
     enum SunModifier : uint8
     {
-        MOD_KINDLING_DAWN, MOD_BLAZING_DAWN, MOD_WILDFIRE_DAWN, MOD_WARM_DAWN, MOD_MIDSUMMER,
-        MOD_DEEP_DUSK, MOD_HOWLING_DUSK, MOD_SHATTERING_DUSK, MOD_TWILIGHT_WARD, MOD_MIDWINTER,
-        MOD_LONG_ECLIPSE, MOD_BURNING_ICE, MOD_SUN_TOTAL_ECLIPSE, MOD_ORBITING_SHARDS, MOD_FROSTFIRE_ECLIPSE,
+        MOD_KINDLING_DAWN, MOD_BLAZING_DAWN, MOD_WILDFIRE_DAWN,
+        MOD_WARM_DAWN,                  // retired (three choices)
+        MOD_MIDSUMMER,                  // retired
+        MOD_DEEP_DUSK,                  // retired
+        MOD_HOWLING_DUSK,
+        MOD_SHATTERING_DUSK,            // retired
+        MOD_TWILIGHT_WARD,              // retired
+        MOD_MIDWINTER,
+        MOD_LONG_ECLIPSE, MOD_BURNING_ICE, MOD_SUN_TOTAL_ECLIPSE, MOD_ORBITING_SHARDS,
+        MOD_FROSTFIRE_ECLIPSE,          // retired
     };
 
     // The sun's turn (State::SunPhase): down (none; the Hero's first Fire or Frost spell raises it), Dawn, Dusk, the
@@ -3808,24 +3818,20 @@ namespace
     constexpr uint32 SUN_PUSHES = 1;
     constexpr float SUN_HALF_MORE = 1.25f, SEAR_SHARE = 0.15f, SEAR_RADIUS = 8.0f, MOONFROST_SHARE = 0.4f;
     constexpr float SUN_SHATTER_POWER = 0.45f, SUN_SHATTER_RADIUS = 10.0f;
-    // Its options: Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most), Blazing Dawn (the Dawn's
-    // first Fireball instant), Wildfire Dawn (Sear 18%, 10 yards), Warm Dawn (1% of maximum health a second at Dawn),
-    // Midsummer (Fire 35% more at Dawn); Deep Dusk (Moonfrost 60%), Howling Dusk (the Dusk's first Ice Lance strikes
-    // every other enemy within 8 yards of its target as Moonfrost for 100% of its hit), Shattering Dusk (Moonfrost
-    // bursts on every other enemy within 8 yards for 25% of it), Twilight Ward (Dusk shields 10% of maximum health, 8
-    // sec), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25% held in it, two spells shatter
-    // it), Burning Ice (the shatter's ground: 12% of spell power a second for 4 sec), Total Eclipse (every third
-    // shatter 100% more), Orbiting Shards (the shatter leaves 3: each Sear or Moonfrost spell's hit sends one, 40% of
-    // spell power, 10 sec), Frostfire Eclipse (Frostfire Bolt 30% more, its shatter 50% more).
+    // Its options (three choices): Burning Ice (the shatter's ground: 12% of spell power a second for 4 sec), Orbiting
+    // Shards (the shatter leaves 3: each Sear or Moonfrost spell's hit sends one, 32% of spell power, 10 sec), Total
+    // Eclipse (every third shatter 250% more); Kindling Dawn (each Fireball at Dawn the next 6% stronger, 5 at most),
+    // Wildfire Dawn (Sear 21%, 10 yards), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves' 25%
+    // held in it, two spells shatter it, the second for double), Blazing Dawn (the Dawn's first Fireball instant),
+    // Howling Dusk (the Dusk's first Ice Lance strikes every other enemy within 8 yards of its target as Moonfrost for
+    // 100% of its hit). Cut: Warm Dawn, Midsummer, Deep Dusk, Shattering Dusk, Twilight Ward, Frostfire Eclipse.
     // The Dawn's three were cut 2026-12-13 (Midsummer 50%, Kindling 10% a Fireball, Wildfire 22% at 12 yards: every
     // Fire hit and tick of a Fire kit took them, Dawn held four fifths of the time). Ignite takes no more of its own
     // (SUN_UNBOOSTED): it is a share of hits that took it already.
-    constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.18f, WILDFIRE_RADIUS = 10.0f, WARM_DAWN_PCT = 1.0f;
-    constexpr float SUN_MIDSUMMER = 1.35f, SUN_MIDWINTER = 1.5f, DEEP_DUSK_SHARE = 0.6f, SHATTERING_DUSK = 0.25f;
-    constexpr float HOWLING_DUSK_RADIUS = 8.0f;
-    constexpr float SHATTERING_DUSK_RADIUS = 8.0f, TWILIGHT_WARD_PCT = 10.0f, BURNING_ICE_POWER = 0.12f;
-    constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 2.0f, ORBITING_SHARD_POWER = 0.4f;
-    constexpr float FROSTFIRE_ECLIPSE = 1.3f, FROSTFIRE_SHATTER = 1.5f;
+    constexpr float KINDLING_STEP = 0.06f, WILDFIRE_SHARE = 0.21f, WILDFIRE_RADIUS = 10.0f;
+    constexpr float SUN_MIDWINTER = 1.5f, HOWLING_DUSK_RADIUS = 8.0f, BURNING_ICE_POWER = 0.12f;
+    constexpr float BURNING_ICE_RADIUS = 8.0f, SUN_TOTAL_MORE = 3.5f, ORBITING_SHARD_POWER = 0.32f;
+    constexpr float LONG_ECLIPSE_SECOND = 2.0f;
     constexpr uint32 SUN_UNBOOSTED = 12654;             // Ignite's tick
     constexpr uint32 KINDLING_MOST = 5, LONG_ECLIPSE_MS = 3000, LONG_ECLIPSE_SHATTERS = 2, BURNING_ICE_MS = 4000;
     constexpr uint32 SUN_TOTAL_EVERY = 3, ORBITING_SHARDS = 3, ORBITING_SHARDS_MS = 10000;
@@ -4533,9 +4539,12 @@ namespace
               { { SPELL_MIND_FLAY }, { SPELL_MIND_BLAST } }, SPELL_RUNE_HOLLOW_CONGREGATION,
               SPELL_HOLLOW_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: a fire spell embeds and collapses, a frost spell fractures.
-            { RUNE_SHATTERED_SUN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_FIREBALL }, { SPELL_FROSTBOLT } }, SPELL_RUNE_SHATTERED_SUN,
-              SPELL_SUN_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_SHATTERED_SUN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                     { { SPELL_FIREBALL }, { SPELL_FROSTBOLT } }, SPELL_RUNE_SHATTERED_SUN,
+                     SPELL_SUN_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_BURNING_ICE, MOD_ORBITING_SHARDS, MOD_SUN_TOTAL_ECLIPSE,
+                   MOD_KINDLING_DAWN, MOD_WILDFIRE_DAWN, MOD_MIDWINTER,
+                   MOD_LONG_ECLIPSE, MOD_BLAZING_DAWN, MOD_HOWLING_DUSK }),
             // Melee DPS: Eviscerate's phantom.
             { RUNE_SPECTRAL_BLADE, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_EVISCERATE } }, SPELL_RUNE_SPECTRAL_BLADE, SPELL_BLADE_MODIFIER_FIRST, MAX_CHOICES },
@@ -5040,12 +5049,6 @@ namespace
             switch (modifier)
             {
                 case MOD_COILED_VENOM_SPLASH: return { { SPELL_ARCANE_SHOT } };
-                default: break;
-            }
-        if (rune == RUNE_SHATTERED_SUN)
-            switch (modifier)
-            {
-                case MOD_FROSTFIRE_ECLIPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
         if (rune == RUNE_STORMBOUND_CONDUIT)
@@ -5606,7 +5609,7 @@ namespace
         // its Eclipse turns to; the half's pushes, the Eclipse's shatters, every shatter (Total Eclipse); Burning
         // Ice's ground.
         uint8 SunPhase = 0, SunLast = 2, SunNext = 1;
-        uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0, WarmTimer = 0;
+        uint32 SunEnds = 0, SunPushes = 0, SunShattered = 0, SunShatters = 0, SunIdle = 0;
         bool SunHowled = false;                         // Howling Dusk's Ice Lance, spent this Dusk
         Position BurnAt;
         uint32 BurnMap = 0, BurnUntil = 0, BurnTimer = 0;
@@ -8484,14 +8487,13 @@ namespace
             player->RemoveAurasDueToSpell(spell);
     }
 
-    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Fireball, Howling Dusk's Ice Lance, Twilight Ward's
-    // shield), or the Eclipse (2 sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
+    // The sun's turn begins: Dawn or Dusk (8 sec; Blazing Dawn's Fireball, Howling Dusk's Ice Lance), or the Eclipse (2
+    // sec, Long Eclipse 3), which turns to the other half unless a shatter picks one.
     void SunBegin(Player* player, uint8 turn)
     {
         State& state = StateOf(player);
         SunClearAuras(player);
         state.SunPhase = turn;
-        state.WarmTimer = 0;
         if (turn == SUN_ECLIPSE)
         {
             uint32 ms = HasSunMarker(player, MOD_LONG_ECLIPSE) ? LONG_ECLIPSE_MS : SUN_ECLIPSE_MS;
@@ -8508,12 +8510,6 @@ namespace
         Lasting(player, player, turn == SUN_DAWN ? SPELL_DAWN : SPELL_DUSK, int32(SUN_HALF_MS));
         if (turn == SUN_DAWN && HasSunMarker(player, MOD_BLAZING_DAWN))
             Lasting(player, player, SPELL_BLAZING_DAWN, int32(SUN_HALF_MS));
-        if (turn == SUN_DUSK && HasSunMarker(player, MOD_TWILIGHT_WARD))
-        {
-            int32 shield = std::max<int32>(1, int32(player->GetMaxHealth() * TWILIGHT_WARD_PCT / 100.0f));
-            player->RemoveAurasDueToSpell(SPELL_TWILIGHT_WARD);
-            player->CastCustomSpell(player, SPELL_TWILIGHT_WARD, &shield, nullptr, nullptr, true);
-        }
     }
 
     // The sun sets: no turn, its auras and Burning Ice gone.
@@ -8552,8 +8548,8 @@ namespace
         ++state.SunShatters;
         if (HasSunMarker(player, MOD_SUN_TOTAL_ECLIPSE) && state.SunShatters % SUN_TOTAL_EVERY == 0)
             more *= SUN_TOTAL_MORE;
-        if (fire && frost && HasSunMarker(player, MOD_FROSTFIRE_ECLIPSE))
-            more *= FROSTFIRE_SHATTER;
+        if (state.SunPhase == SUN_ECLIPSE && state.SunShattered && HasSunMarker(player, MOD_LONG_ECLIPSE))
+            more *= LONG_ECLIPSE_SECOND;        // its second shatter
         float power = SunPower(player);
         std::vector<Unit*> hit = EnemiesIn(player, Circle(center, SUN_SHATTER_RADIUS), UNCAPPED);
         Unit* look = Valid(player, target) ? target : hit.empty() ? nullptr : hit.front();
@@ -8624,9 +8620,9 @@ namespace
         }
     }
 
-    // Dawn's and Dusk's more (Midsummer, Midwinter; Kindling Dawn's Fireball), Long Eclipse's
-    // in the Eclipse, Frostfire Eclipse's Frostfire Bolt: on every Fire or Frost hit and tick of the Hero's own
-    // spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took it again on hits that carried it).
+    // Dawn's and Dusk's more (Midwinter; Kindling Dawn's Fireball), Long Eclipse's in the Eclipse: on every Fire or
+    // Frost hit and tick of the Hero's own spells, never a rune's (two runes bound, Phoenix Wake's dive and Wake took
+    // it again on hits that carried it).
     void SunMore(Unit* attacker, float& damage, SpellInfo const* spellInfo)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -8640,7 +8636,7 @@ namespace
         float more = 1.0f;
         if (state.SunPhase == SUN_DAWN && (mask & SPELL_SCHOOL_MASK_FIRE))
         {
-            more = HasSunMarker(player, MOD_MIDSUMMER) ? SUN_MIDSUMMER : SUN_HALF_MORE;
+            more = SUN_HALF_MORE;
             if (first == SPELL_FIREBALL)
                 if (Aura* kindling = player->GetAura(SPELL_KINDLING))
                     more *= 1.0f + KINDLING_STEP * kindling->GetStackAmount();
@@ -8652,13 +8648,11 @@ namespace
         else if (state.SunPhase == SUN_ECLIPSE && (mask & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST))
             && HasSunMarker(player, MOD_LONG_ECLIPSE))
             more = SUN_HALF_MORE;
-        if (first == SPELL_FROSTFIRE_BOLT && HasSunMarker(player, MOD_FROSTFIRE_ECLIPSE))
-            more *= FROSTFIRE_ECLIPSE;
         damage *= more;
     }
 
     // Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt struck (dealt: its hit): Sear at Dawn (and
-    // Kindling Dawn's stack), Moonfrost at Dusk (Shattering Dusk; Howling Dusk's Ice Lance), an Orbiting Shard.
+    // Kindling Dawn's stack), Moonfrost at Dusk (Howling Dusk's Ice Lance), an Orbiting Shard.
     void SunHit(Player* player, Unit* target, uint32 firstRank, float dealt)
     {
         State& state = StateOf(player);
@@ -8681,16 +8675,11 @@ namespace
         }
         if (state.SunPhase == SUN_DUSK && frost && dealt > 0.0f)
         {
-            float echo = dealt * (HasSunMarker(player, MOD_DEEP_DUSK) ? DEEP_DUSK_SHARE : MOONFROST_SHARE);
-            if (target->IsAlive())                  // fallen to the hit: Shattering Dusk still breaks about it
+            if (target->IsAlive())
             {
                 target->CastSpell(target, SPELL_SHATTER_LOOK, true);
-                Strike(player, target, SPELL_MOONFROST, echo);
+                Strike(player, target, SPELL_MOONFROST, dealt * MOONFROST_SHARE);
             }
-            if (HasSunMarker(player, MOD_SHATTERING_DUSK))
-                for (Unit* enemy : EnemiesAround(player, target, SHATTERING_DUSK_RADIUS))
-                    if (enemy != target)
-                        Strike(player, enemy, SPELL_MOONFROST, echo * SHATTERING_DUSK);
         }
         if (state.SunPhase == SUN_DUSK && firstRank == SPELL_ICE_LANCE && dealt > 0.0f && !state.SunHowled
             && HasSunMarker(player, MOD_HOWLING_DUSK))
@@ -8710,7 +8699,7 @@ namespace
         }
     }
 
-    // The sun's turning (and its setting, 6 sec out of combat); Warm Dawn; Burning Ice's ticks.
+    // The sun's turning (and its setting, 6 sec out of combat); Burning Ice's ticks.
     void SunTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -8745,12 +8734,6 @@ namespace
         }
         if (Now() >= state.SunEnds)
             SunBegin(player, state.SunPhase == SUN_ECLIPSE ? state.SunNext : SUN_ECLIPSE);
-        if (state.SunPhase == SUN_DAWN && HasSunMarker(player, MOD_WARM_DAWN) && (state.WarmTimer += diff) >= 1000)
-        {
-            state.WarmTimer = 0;
-            int32 heal = std::max<int32>(1, int32(player->GetMaxHealth() * WARM_DAWN_PCT / 100.0f));
-            player->CastCustomSpell(player, SPELL_WARM_DAWN, &heal, nullptr, nullptr, true);
-        }
     }
 
     // ---- The Hungering Rift ------------------------------------------------------------------------------------

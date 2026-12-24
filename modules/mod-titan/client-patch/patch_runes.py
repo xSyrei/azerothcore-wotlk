@@ -2094,6 +2094,8 @@ EXTENDED_MODIFIERS = [
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
+    # The Shattered Sun laid out in three choices (2026-12-24): Warm Dawn, Midsummer, Deep Dusk, Shattering Dusk,
+    # Twilight Ward and Frostfire Eclipse retired (their markers never worn again).
     (93250, SUN_ICON, [('Kindling Dawn', 'Blazing Dawn', 'Wildfire Dawn', 'Warm Dawn', 'Midsummer'),
                        ('Deep Dusk', 'Howling Dusk', 'Shattering Dusk', 'Twilight Ward', 'Midwinter'),
                        ('Long Eclipse', 'Burning Ice', 'Total Eclipse', 'Orbiting Shards', 'Frostfire Eclipse')]),
@@ -2399,10 +2401,10 @@ SPELLS += [
     strike(93268, 'Orbiting Shard', 'Spell_Frost_IceShard', FROST, VISUAL_ICE_LANCE),
     quickening(93269, 'Blazing Dawn', 'Spell_Fire_SelfDestruct', 'Your next Fireball is instant.',
                DURATION_10S, FIREBALL_FLAG, 100, charges=1),
-    absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),
+    absorb(93270, 'Twilight Ward', 'Spell_Frost_FrostArmor', DURATION_8S),     # retired (three choices)
     buff(93271, 'Kindling', 'Spell_Fire_Fireball02', 'Your Fireball deals 6% more for each application.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
-    heal(93272, 'Warm Dawn', 'Spell_Fire_SoulBurn', 'The dawn mends you.'),
+    heal(93272, 'Warm Dawn', 'Spell_Fire_SoulBurn', 'The dawn mends you.'),     # retired (three choices)
     buff(93273, 'Orbiting Shards', 'Spell_Frost_IceShard',
          'Your next Fireball, Fire Blast, Frostbolt, Ice Lance or Frostfire Bolt sends a shard at its target.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),

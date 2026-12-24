@@ -815,11 +815,13 @@ utility or a tradeoff) take one pick each, from three.
   Frostbolt 20% quicker, Frostbolt and Ice Lance strike again as Moonfrost (93266) for 30% (`SunHit`). The first
   Fire or Frost cast in the Eclipse (`SunCast`, the PlayerScript's spell cast hook) shatters it (`SunShatter`: 90%
   of spell power, 90953, every enemy within 10 yards of its target) and its school picks the next half. Fire Blast
-  and Ice Lance push a half 3 sec on, once a half. Options: Kindling Dawn (93271), Blazing Dawn (93269), Wildfire
-  Dawn, Warm Dawn (93272), Midsummer; Deep Dusk, Howling Dusk, Shattering Dusk, Twilight Ward (93270), Midwinter;
-  Long Eclipse, Burning Ice (90957, 93267), Total Eclipse, Orbiting Shards (93273, 93268), Frostfire Eclipse. The
-  Dawn's damage options cut 2026-12-13 (Kindling 6% a Fireball, 30% at most; Wildfire 18%, 10 yards; Midsummer 35%),
-  and Ignite (12654, a share of hits that took Dawn's more already) takes none of its own.
+  and Ice Lance push a half 3 sec on, once a half. Options, three a slot (2026-12-24; slots Shatter, Halves,
+  Turning): Burning Ice (90957, 93267: 12% of spell power a second for 4 sec), Orbiting Shards (93273, 93268: 32% of
+  spell power each), Total Eclipse (every third shatter 250% more); Kindling Dawn (93271: 6% a Fireball, 30% at
+  most), Wildfire Dawn (Sear 21%, 10 yards), Midwinter (Frost 50% more at Dusk); Long Eclipse (3 sec, both halves'
+  25% in it, two shatters, the second double), Blazing Dawn (93269), Howling Dusk. Cut: Warm Dawn (93272), Midsummer,
+  Deep Dusk, Shattering Dusk, Twilight Ward (93270), Frostfire Eclipse (their markers retired). Ignite (12654, a
+  share of hits that took Dawn's more already) takes none of its own.
 - **The Rune of the Spectral Blade** (rune 32, doc "Phantom Edge"; Melee DPS; Eviscerate). Eviscerate keeps its place
   and calls a phantom behind its victim: 0.6 sec later it strikes for 70% of Eviscerate's damage as dealt (Phantom Strike
   90981: Shadow, cannot crit, triggers no poisons), sweeping every other enemy within 8 yards for 15% of it
