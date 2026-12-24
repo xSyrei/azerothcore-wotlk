@@ -102,8 +102,9 @@ L = {
     'text_size': 11, 'title_size': 9, 'summary_size': 10, 'summary_h': SUMMARY_H, 'breakdown_w': 340,
     'breakdown_h': TITLE_H + SUMMARY_H + PAD * 2 + BREAKDOWN_ROWS * ROW_H + (BREAKDOWN_ROWS - 1) * ROW_GAP + 2,
     'back': (0.03, 0.028, 0.028, 0.72), 'edge': (0.16, 0.155, 0.15, 0.9), 'title_back': (0.012, 0.011, 0.011, 0.88),
-    'title_line': (1, 1, 1, 0.05), 'row_back': (1, 1, 1, 0.022), 'bar_alpha': 0.92, 'shadow_alpha': 0.6,
-    'white': (0.93, 0.92, 0.89), 'muted': (0.55, 0.53, 0.50), 'muted_code': (0x8c / 255, 0x87 / 255, 0x80 / 255),
+    'title_line': (1, 1, 1, 0.05), 'row_back': (1, 1, 1, 0.022), 'bar_alpha': 0.92, 'shadow_alpha': 0.9,
+    'white': (0.93, 0.92, 0.89), 'muted': (0.55, 0.53, 0.50), 'muted_code': (0xc4 / 255, 0xc0 / 255, 0xb8 / 255),
+    'title_muted': (0x8c / 255, 0x87 / 255, 0x80 / 255),
     'soft_gold': (0.90, 0.75, 0.45), 'glyph': (0.8, 0.8, 0.8, 0.6),
     'tip_back': (0.03, 0.028, 0.028, 0.94), 'tip_edge': (0.20, 0.19, 0.18, 1), 'tip_label': (0.60, 0.58, 0.55),
 }
@@ -193,7 +194,7 @@ class Canvas:
         tw, th = max(1, box[2]) + k, round(size * k * 1.6)
         layer = Image.new('RGBA', (tw + k, th + k), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
-        # A thin shadow: offset (1, -1) in game pixels at 60%.
+        # A thin shadow: offset (1, -1) in game pixels at 90%.
         ld.text((k, th // 2 + k), s, font=f, fill=(0, 0, 0, int(255 * L['shadow_alpha'])), anchor='lm')
         ld.text((0, th // 2), s, font=f, fill=rgba(color), anchor='lm')
         return layer.resize((max(1, round(layer.width * narrow)), layer.height), Image.LANCZOS), th
@@ -282,7 +283,7 @@ def mock_main(out_dir, scale):
     c = Canvas(W + margin * 2, H + margin * 2, scale)
     x0, y0 = margin, margin
     window_back(c, x0, y0, W, H)
-    title_bar(c, x0, y0, W, [('Damage Done  ', L['soft_gold']), ('Current fight 1:42', L['muted_code'])],
+    title_bar(c, x0, y0, W, [('Damage Done  ', L['soft_gold']), ('Current fight 1:42', L['title_muted'])],
               ['Close', 'Reset', 'Report', 'Segment', 'Mode'])
     heroes = [('Syrei', 1312000, 98, True, 32, 'P'), ('Kaelith', 1104500, 101, False, 4, 'B'),
               ('Brannoc', 968200, 96, False, 1, 'M'), ('Mirelle', 802900, 99, False, 16, 'F'),
@@ -306,7 +307,7 @@ def mock_breakdown(out_dir, scale):
     c = Canvas(W + 8 + tip_w + margin * 2, H + margin * 2, scale)
     x0, y0 = margin, margin
     window_back(c, x0, y0, W, H)
-    title_bar(c, x0, y0, W, [('Syrei  ', L['soft_gold']), ('Damage Done, Current fight', L['muted_code'])],
+    title_bar(c, x0, y0, W, [('Syrei  ', L['soft_gold']), ('Damage Done, Current fight', L['title_muted'])],
               ['Close'])
     c.text(x0 + 7, y0 + L['title_h'] + 4 + 6,
            'Total 1.31M   ·   13.4K per sec   ·   active 1:38   ·   fight 1:42', L['summary_size'], L['muted'])

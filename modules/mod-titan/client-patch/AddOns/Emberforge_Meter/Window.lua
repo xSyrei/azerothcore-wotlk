@@ -25,10 +25,11 @@ local TITLE_BACK = { 0.012, 0.011, 0.011, 0.88 } -- darker than the body
 local TITLE_LINE = { 1, 1, 1, 0.05 }
 local ROW_BACK = { 1, 1, 1, 0.022 }             -- the unfilled track
 local BAR_ALPHA = 0.92
-local SHADOW_ALPHA = 0.6
+local SHADOW_ALPHA = 0.9
 local WHITE = { 0.93, 0.92, 0.89 }
 local MUTED = { 0.55, 0.53, 0.50 }
-local MUTED_CODE = "|cff8c8780"
+local MUTED_CODE = "|cffc4c0b8"                 -- rank and brackets: dimmer than the total, readable on a bar
+local TITLE_MUTED_CODE = "|cff8c8780"           -- the fight in the title bar (dark under it)
 local SOFT_GOLD = { 0.90, 0.75, 0.45 }
 local GLYPH, GLYPH_HOVER = { 0.8, 0.8, 0.8, 0.6 }, { 1, 1, 1, 1 }
 local TIP_BACK, TIP_EDGE = { 0.03, 0.028, 0.028, 0.94 }, { 0.20, 0.19, 0.18, 1 }
@@ -557,7 +558,7 @@ local function RefreshBreakdown()
     local mode = M.MODES[view.mode]
     local actor = segment and segment.actors[detail.guid]
     detail.actor = actor
-    bTitle:SetText((actor and actor.name or detail.name or "?") .. "  " .. MUTED_CODE .. mode.name .. ", "
+    bTitle:SetText((actor and actor.name or detail.name or "?") .. "  " .. TITLE_MUTED_CODE .. mode.name .. ", "
         .. M.SegmentName(view.segment) .. "|r")
     M.Abilities(actor, mode, detail.list)
     detail.offset = math.min(detail.offset, math.max(0, #detail.list - detail.visible))
@@ -623,7 +624,7 @@ function Refresh()
     if segment then
         segmentText = segmentText .. " " .. M.Clock(M.Duration(segment))
     end
-    title:SetText(mode.name .. "  " .. MUTED_CODE .. segmentText .. "|r")
+    title:SetText(mode.name .. "  " .. TITLE_MUTED_CODE .. segmentText .. "|r")
     view.sum = M.Rank(segment, mode, view.ranked)
     local ranked = view.ranked
     view.offset = math.min(view.offset, math.max(0, #ranked - view.visible))
