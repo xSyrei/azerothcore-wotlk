@@ -1387,67 +1387,46 @@ BUILT = {
         'core': 'Each **Starfire** that hits calls a **lunar owl**: 1 sec later it dives on that enemy for **75%** '
                 "of the Starfire's damage, hits **every** other enemy near it for 30% of that, and leaves **Moonlit "
                 'Prey**. **Starfire** on Moonlit Prey calls the owl back for **30%** of your Arcane spell power.',
-        'slots': ['Guardian', 'Descent', 'Blessing'],
-        'asks': ['What kind of owl comes', 'When and where the owls strike', 'What the owls give you'],
+        'slots': ['Dive', 'Moonlight', 'Flight'],
+        'asks': ['How hard each dive lands', 'What the owls leave behind', 'When the owls take flight'],
         'texts': [
-            "Owls deal 20% more to the enemy they dive on: 90% of the Starfire's damage. Their hits on nearby "
-            'enemies are unchanged.',
-            'Each dive strikes the other enemies within 6 yards for 35% of its damage instead of 30%.',
-            'Each owl strikes 3 times, 1 sec apart, for 40% of its damage each (120% in all). Every strike hits '
-            'nearby enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 sec cost '
-            '20% less mana.',
-            'Every fourth Starfire calls a Sentinel instead of an owl: it strikes that enemy at once, after 3 sec '
-            "and after 6 sec, each for 45% of an owl's damage, following it.",
-            'An owl whose target dies before it dives does not fade: it dives on the nearest enemy within 10 yards '
-            'instead, 20% harder.',
-            'Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec cast '
-            '10% faster.',
-            'Owls wait 3 sec instead of 1, then dive for 20% more damage.',
-            'Your owls hold until 3 are waiting, or 4 sec after the first, then dive together, each 20% harder.',
-            "An owl's dive deals 40% more to an enemy below 35% health.",
-            'The return strike also deals 15% of your Nature spell power to every other enemy within 6 yards.',
-            'Each owl strike wounds its target for 60% of that strike again over 6 sec. A new wound adds to what is '
+            "Owls deal 20% more to the enemy they dive on: 60% of the Starfire's damage. Their hits on nearby enemies "
+            'are unchanged.',
+            "An owl's dive deals 50% more to an enemy below 35% health.",
+            'Your owls hold until 3 are waiting, or 4 sec after the first, then dive together, each 35% harder.',
+            "The return strike also calls an owl that dives on that enemy for 20% of the Starfire's damage, and makes "
+            'your next Starfire on it within 5 sec deal 10% more.',
+            'Each owl strike wounds its target for 80% of that strike again over 6 sec. A new wound adds to what is '
             'left of the last.',
-            'Every third owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
-            "The return strike also calls an owl that dives on that enemy for 50% of the Starfire's damage, and "
-            'makes your next Starfire on it within 5 sec deal 15% more.',
-            'Moonlit Prey also makes its enemy take 10% more damage from your Starfire and your owls until it is '
-            'used up.',
-            'Every second owl dives twice: a second full dive 0.5 sec after the first.',
+            'Each owl strikes 3 times, 1 sec apart, for 50% of its damage each (150% in all). Every strike hits nearby '
+            'enemies; only the first lays Moonlit Prey. The last makes your next Starfire within 5 sec cost 20% less '
+            'mana.',
+            'Owls dive 0.1 sec after Starfire instead of 1 sec. Each owl makes your next Starfire within 5 sec cast '
+            '15% faster.',
+            'Owls wait 3 sec instead of 1, then dive for 30% more damage.',
+            'Every fourth owl makes your next Starfire within 5 sec instant, and you move 20% faster for 5 sec.',
         ],
         'abilities': [
             'Pierce',
-            'Wings',
+            'Talons',
+            'Gather',
+            'Twin Moons',
+            'Wound',
             'Flock',
-            'Sentinel',
-            'Watchful',
             'Swift',
             'Vigil',
-            'Gather',
-            'Talons',
-            'Sun',
-            'Wound',
             'Guide',
-            'Twin Moons',
-            'Hunted',
-            'Chosen',
         ],
         'icons': [
             'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-            'M2 12c5-6 15-6 20 0M2 12c5 6 15 6 20 0',
+            'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5',
+            'M4 12h14M14 7l5 5-5 5',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
+            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
             'M5 19 9 15M9 19l4-4M13 19l4-4',
             'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
             'M4 12h14M14 7l5 5-5 5',
-            'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5',
-            'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
-            'M4 12h14M14 7l5 5-5 5',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
-            'M12 7v5l3 3M12 3a9 9 0 1 0 0 18',
-            'M3 9c3-4 7-4 9 0 2-4 6-4 9 0M3 17c3-4 7-4 9 0 2-4 6-4 9 0',
         ],
     },
     40: {

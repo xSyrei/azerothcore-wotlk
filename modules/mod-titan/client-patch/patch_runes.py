@@ -1453,8 +1453,8 @@ SPELLS += [
     strike(91301, 'Lunar Owl', 'Ability_Hunter_Pet_Owl', ARCANE, VISUAL_STARFALL_STAR),
     dot(91302, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE, DURATION_6S, 'Arcane damage every second.'),
     strike(91303, 'Lunar Wound', 'Spell_Nature_Moonglow', ARCANE),
-    druid_mod(91304, 'Swift Judgment', ELUNE_ICON, 'Your next Starfire casts 10% faster.', DURATION_5S,
-              STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 10)], charges=1),
+    druid_mod(91304, 'Swift Judgment', ELUNE_ICON, 'Your next Starfire casts 15% faster.', DURATION_5S,
+              STARFIRE_FLAG, [(SPELLMOD_CASTING_TIME, 15)], charges=1),
     druid_mod(91305, 'Lunar Flock', ELUNE_ICON, 'Your next Starfire costs 20% less mana.', DURATION_5S,
               STARFIRE_FLAG, [(SPELLMOD_COST, 20)], charges=1),
     druid_mod(91306, 'Guiding Wings', ELUNE_ICON, 'Your next Starfire is instant.', DURATION_5S, STARFIRE_FLAG,
@@ -1463,7 +1463,7 @@ SPELLS += [
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_5S}},
     harmful(91308, 'Twin Moons', 'Ability_Druid_TwilightsWrath',
-            'Your next Starfire on this target deals 15% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
+            'Your next Starfire on this target deals 10% more damage.', DURATION_5S, aura(AURA_DUMMY, 1, 0), ARCANE),
     # Astral Convergence.
     buff(91320, 'Rune of Astral Convergence', CONVERGENCE_ICON,
          'Wrath leaves Sunlight. Starfire on Sunlight collides for 100% of your Arcane spell power, and 90% of that '
@@ -2032,6 +2032,8 @@ EXTENDED_MODIFIERS = [
     (91720, BLADE_ICON, [('Executioner', 'Thousand Cuts', 'Shadow Cleave', 'Shadow Twin', 'Coup de Grace'),
                          ('Fatal Opening', 'Perfect Ambush', 'Open Wound', 'Second Shadow', 'Cutthroat Tempo'),
                          ('Death Follows', 'Vanishing Act', 'Marked for Murder', 'Blood Price', 'Lingering Edge')]),
+    # Elune's Guardian, three a slot (2026-12-24): Silver Wings, Elder Sentinel, Watchful Owl, Sun and Moon, Hunted by
+    # Moonlight and Elune's Chosen retired (their hidden markers kept, never reused).
     (91745, ELUNE_ICON, [('Moonpiercer', 'Silver Wings', 'Lunar Flock', 'Elder Sentinel', 'Watchful Owl'),
                          ('Swift Judgment', 'Patient Vigil', 'Gathering Flight', 'Talons of Night', 'Sun and Moon'),
                          ('Lunar Wound', 'Guiding Wings', 'Twin Moons', 'Hunted by Moonlight', "Elune's Chosen")]),

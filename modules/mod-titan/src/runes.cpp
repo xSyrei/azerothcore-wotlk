@@ -418,11 +418,11 @@ namespace
         SPELL_OWL_DIVE                  = 91301,
         SPELL_LUNAR_WOUND               = 91302,
         SPELL_LUNAR_WOUND_TICK          = 91303,
-        SPELL_SWIFT_JUDGMENT            = 91304,    // the next Starfire 10% faster
+        SPELL_SWIFT_JUDGMENT            = 91304,    // the next Starfire 15% faster
         SPELL_WATCHFUL_FLIGHT           = 91305,    // the next Starfire 20% cheaper
         SPELL_GUIDING_WINGS             = 91306,    // the next Starfire instant
         SPELL_GUIDING_WINGS_SPEED       = 91307,
-        SPELL_TWIN_MOONS                = 91308,    // Twin Moons on the return strike's enemy: the next Starfire 15%
+        SPELL_TWIN_MOONS                = 91308,    // Twin Moons on the return strike's enemy: the next Starfire 10%
         // 91310-91318: its first 9 markers, retired (the Extended Options' block, below)
 
         SPELL_RUNE_ASTRAL_CONVERGENCE   = 91320,
@@ -4119,9 +4119,9 @@ namespace
     // sec).
     constexpr float GUIDING_WARD_SHARE = 0.75f;
 
-    // Elune's Guardian's modifiers (its Extended Options): slot (0 Guardian, 1 Descent, 2 Blessing) x 5 + choice;
-    // each slot's first three are the ones it had (Watchful Flight is Lunar Flock now; the rework's Elune's Chosen
-    // took Winter's Blessing's place; the own-kit rework made the others the owls' and Starfire's own).
+    // Elune's Guardian's modifiers (its Extended Options): the index (slot x 5 + choice, their markers); laid out in
+    // three a slot by its Catalog entry. Retired (2026-12-24): Silver Wings, Elder Sentinel, Watchful Owl, Sun and
+    // Moon, Hunted by Moonlight, Elune's Chosen.
     enum OwlModifier : uint8
     {
         MOD_MOONPIERCER, MOD_SILVER_WINGS, MOD_LUNAR_FLOCK, MOD_OWL_ELDER_SENTINEL, MOD_OWL_WATCHFUL,
@@ -4131,32 +4131,28 @@ namespace
 
     // Elune's Guardian's tuning: a direct Starfire hit calls a lunar owl (3 waiting at most) that dives 1 sec later
     // for 50% of that Starfire's damage (75% until 2026-12-22), each strike also at every other enemy within 6 yards
-    // for 12% of it (the core's cleave; Silver Wings' 16% instead, the first strike; 30% and 35% once, then 15% and
-    // 20%: the owls tore through every pack).
-    constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 3, CHOSEN_EVERY = 2, SENTINEL_EVERY = 4;
-    constexpr uint32 OWL_DELAY_MS = 1000, SWIFT_DELAY_MS = 100, VIGIL_DELAY_MS = 3000, WATCHFUL_SPACING_MS = 1000;
-    constexpr uint32 WATCHFUL_ATTACKS = 3, CHOSEN_DELAY_MS = 500, GATHERING_MS = 4000;
-    constexpr float OWL_SHARE = 0.5f, MOONPIERCER = 1.2f, SILVER_WINGS_SHARE = 0.16f, WATCHFUL_SHARE = 0.4f;
-    constexpr float PATIENT_VIGIL = 1.2f, LUNAR_WOUND_SHARE = 0.6f;
-    constexpr float SILVER_WINGS_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.12f;
+    // for 12% of it (the core's cleave; 30% once, then 15%: the owls tore through every pack).
+    constexpr uint8 MAX_OWLS = 3, GUIDING_EVERY = 4;
+    constexpr uint32 OWL_DELAY_MS = 1000, SWIFT_DELAY_MS = 100, VIGIL_DELAY_MS = 3000, FLOCK_SPACING_MS = 1000;
+    constexpr uint32 FLOCK_ATTACKS = 3, GATHERING_MS = 4000;
+    constexpr float OWL_SHARE = 0.5f, MOONPIERCER = 1.2f, FLOCK_SHARE = 0.5f;
+    constexpr float PATIENT_VIGIL = 1.3f, LUNAR_WOUND_SHARE = 0.8f;
+    constexpr float OWL_CLEAVE_RADIUS = 6.0f, OWL_CLEAVE_SHARE = 0.12f;
     constexpr int32 LUNAR_WOUND_MS = 6000;
-    constexpr std::size_t SILVER_WINGS_TARGETS = UNCAPPED, OWL_CLEAVE_TARGETS = UNCAPPED;
+    constexpr std::size_t OWL_CLEAVE_TARGETS = UNCAPPED;
     // Its interactions: the dive leaves Moonlit Prey (8 sec); a direct Starfire on it calls the owl back through it,
-    // 30% of Arcane spell power (the return strike), the Prey spent (its own owl lays it again). Options (the
-    // own-kit rework's): Elder Sentinel (every fourth Starfire a Sentinel instead of an owl, striking its enemy at
-    // once, at 3 and at 6 sec, 45% of the owl each, following it), Watchful Owl (an owl whose enemy fell before it
-    // dived dives the nearest enemy within 10 yards of it instead, 20% harder), Gathering Flight (the owls hold
-    // until 3 wait, or 4 sec after the first, then dive together, 20% harder each), Talons of Night (a dive 40% more
-    // on an enemy below 35% health), Sun and Moon (the return strike also 15% of Nature spell power to all within 6
-    // yards), Twin Moons (the return strike also calls an owl for 35% of the Starfire, and the next Starfire there
-    // within 5 sec 15% more), Hunted by Moonlight (Moonlit Prey: Starfire and the owls 10% more on it), Elune's
-    // Chosen (every second owl dives twice, 0.5 sec apart).
+    // 30% of Arcane spell power (the return strike), the Prey spent (its own owl lays it again). Its options, three a
+    // slot (2026-12-24). Burst: Moonpiercer (an owl 20% more on its own victim), Talons of Night (a dive 50% more on
+    // an enemy below 35% health), Gathering Flight (the owls hold until 3 wait, or 4 sec after the first, then dive
+    // together, 35% harder each; the hold decides when they dive, Swift Judgment's and Patient Vigil's delays
+    // aside). Sustained: Twin Moons (the return strike also calls an owl for 20% of the Starfire, and the next
+    // Starfire there within 5 sec 10% more), Lunar Wound (each strike wounds for 80% of it again over 6 sec), Lunar
+    // Flock (3 strikes 1 sec apart, 50% each, the last making the next Starfire 20% cheaper). How it plays: Swift
+    // Judgment (owls 0.1 sec; the next Starfire 15% faster), Patient Vigil (owls 3 sec, 30% more), Guiding Wings
+    // (every fourth owl: the next Starfire instant, 20% speed).
     constexpr int32 MOONLIT_PREY_MS = 8000, TWIN_MOONS_MS = 5000, TALONS_BELOW = 35;
-    constexpr uint32 SENTINEL_EVERY_MS = 3000, SENTINEL_ATTACKS = 3;
-    constexpr float RETURN_POWER = 0.3f, SENTINEL_SHARE = 0.45f, WATCHFUL_OWL = 1.2f, WATCHFUL_RADIUS = 10.0f;
-    constexpr float GATHERING_FLIGHT = 1.2f, TALONS_OF_NIGHT = 1.4f, TWIN_MOONS_OWL = 0.35f, TWIN_MOONS = 1.15f;
-    constexpr float HUNTED_BY_MOONLIGHT = 1.1f, SUN_AND_MOON_POWER = 0.15f, SUN_AND_MOON_RADIUS = 6.0f;
-    constexpr std::size_t SUN_AND_MOON_TARGETS = UNCAPPED;
+    constexpr float RETURN_POWER = 0.3f;
+    constexpr float GATHERING_FLIGHT = 1.35f, TALONS_OF_NIGHT = 1.5f, TWIN_MOONS_OWL = 0.2f, TWIN_MOONS = 1.1f;
 
     // Astral Convergence's modifiers (its Extended Options): slot (0 Collision, 1 Alignment, 2 Flare) x 5 + choice;
     // each slot's first three are the ones it had, so earlier picks keep their meaning (the rework's Lunar
@@ -4556,8 +4552,10 @@ namespace
               { { SPELL_PRAYER_OF_MENDING }, { SPELL_FLASH_HEAL, SPELL_GREATER_HEAL } }, SPELL_RUNE_GUIDING_LIGHT,
               SPELL_GUIDING_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Starfire calls the owls.
-            { RUNE_ELUNES_GUARDIAN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_STARFIRE } }, SPELL_RUNE_ELUNES_GUARDIAN, SPELL_OWL_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_ELUNES_GUARDIAN, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                  { { SPELL_STARFIRE } }, SPELL_RUNE_ELUNES_GUARDIAN, SPELL_OWL_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_MOONPIERCER, MOD_OWL_TALONS_OF_NIGHT, MOD_OWL_GATHERING_FLIGHT,  MOD_OWL_TWIN_MOONS,
+                  MOD_LUNAR_WOUND, MOD_LUNAR_FLOCK,  MOD_SWIFT_JUDGMENT, MOD_PATIENT_VIGIL, MOD_GUIDING_WINGS }),
             // Ranged DPS: Wrath and Starfire in turn.
             { RUNE_ASTRAL_CONVERGENCE, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_WRATH }, { SPELL_STARFIRE } }, SPELL_RUNE_ASTRAL_CONVERGENCE,
@@ -5660,9 +5658,6 @@ namespace
 
         // Elune's Guardian.
         uint8 Owls = 0, OwlCount = 0;               // owls waiting to dive; owls since Guiding Wings' last
-        uint8 ChosenCount = 0;                      // Elune's Chosen: owls since its last double dive
-        uint32 SentinelGen = 0;                     // the Sentinel out (a new one's number ends the last)
-        uint8 OwlStarfires = 0;                     // Elder Sentinel: Starfires since its last
         std::vector<std::pair<ObjectGuid, float>> Gathering;    // Gathering Flight: the owls held (victim, owl)
         uint32 GatheringGen = 0;                    // a release's number (ends the last one's 4 sec)
 
@@ -17528,34 +17523,23 @@ namespace
     }
 
     // One owl strike from the sky on its victim (pierce: Moonpiercer's, on the victim alone; strikes: how many its
-    // owl makes, Lunar Flock's 3). Hunted by Moonlight: 10% more on an enemy wearing the Hero's Moonlit Prey (as the
-    // strike comes, before it lays it again); Talons of Night: the victim's 40% more below 35% health. Every strike
-    // cleaves (unpierced): 30% to the others within 6 yards, or Silver Wings' 35% on the first; its first (a
-    // summon's) lays Moonlit Prey. Lunar Wound: 60% of what the victim took again over 6 sec, an old wound kept up
-    // to twice the owl's whole.
+    // owl makes, Lunar Flock's 3). Talons of Night: the victim's 50% more below 35% health. Every strike cleaves
+    // (unpierced): 12% to the others within 6 yards; its first (a summon's) lays Moonlit Prey. Lunar Wound: 80% of
+    // what the victim took again over 6 sec, an old wound kept up to twice the owl's whole.
     void OwlStrike(Player* player, Unit* victim, float amount, bool first, float pierce = 1.0f, uint32 strikes = 1)
     {
-        ObjectGuid me = player->GetGUID();
-        bool hunted = HasOwlMarker(player, MOD_OWL_HUNTED_BY_MOONLIGHT);
-        if (hunted && victim->HasAura(SPELL_MOONLIT_PREY, me))
-            amount *= HUNTED_BY_MOONLIGHT;
         float own = amount * pierce;
         if (HasOwlMarker(player, MOD_OWL_TALONS_OF_NIGHT) && victim->HealthBelowPct(TALONS_BELOW))
             own *= TALONS_OF_NIGHT;
         Strike(player, victim, SPELL_OWL_DIVE, own);
-        bool wings = HasOwlMarker(player, MOD_SILVER_WINGS);
-        if (!wings || first)
-        {
-            std::size_t count = wings ? SILVER_WINGS_TARGETS : OWL_CLEAVE_TARGETS;
-            float cleave = amount * (wings ? SILVER_WINGS_SHARE : OWL_CLEAVE_SHARE);
-            for (Unit* enemy : EnemiesAround(player, victim, SILVER_WINGS_RADIUS))
-                if (enemy != victim && count)
-                {
-                    Strike(player, enemy, SPELL_OWL_DIVE,
-                        hunted && enemy->HasAura(SPELL_MOONLIT_PREY, me) ? cleave * HUNTED_BY_MOONLIGHT : cleave);
-                    --count;
-                }
-        }
+        std::size_t count = OWL_CLEAVE_TARGETS;
+        float cleave = amount * OWL_CLEAVE_SHARE;
+        for (Unit* enemy : EnemiesAround(player, victim, OWL_CLEAVE_RADIUS))
+            if (enemy != victim && count)
+            {
+                Strike(player, enemy, SPELL_OWL_DIVE, cleave);
+                --count;
+            }
         if (!victim->IsAlive())
             return;
         if (first)
@@ -17565,8 +17549,8 @@ namespace
                 2.0f * own * LUNAR_WOUND_SHARE * float(strikes));
     }
 
-    // A summon's own effects as it strikes: Swift Judgment, the next Starfire 10% faster; Guiding Wings, every
-    // third owl, the next Starfire instant and 20% speed.
+    // A summon's own effects as it strikes: Swift Judgment, the next Starfire 15% faster; Guiding Wings, every
+    // fourth owl, the next Starfire instant and 20% speed.
     void OwlSummoned(Player* player)
     {
         State& state = StateOf(player);
@@ -17580,10 +17564,9 @@ namespace
         }
     }
 
-    // An owl's dive on its victim (fallen: it still cleaves about it, or with Watchful Owl dives the nearest enemy
-    // within 10 yards of it instead, 20% harder; gone: it fades). Lunar Flock: 3 strikes 1 sec apart, 40% each, the
-    // last making the next Starfire 20% cheaper; Moonpiercer 20% more on its own victim (not the cleave's others);
-    // Elune's Chosen: every second owl dives again, whole, 0.5 sec later.
+    // An owl's dive on its victim (fallen: it still cleaves about it; gone: it fades). Lunar Flock: 3 strikes 1 sec
+    // apart, 50% each, the last making the next Starfire 20% cheaper; Moonpiercer 20% more on its own victim (not the
+    // cleave's others).
     void OwlDive(Player* player, ObjectGuid victimGuid, float owl)
     {
         State& state = StateOf(player);
@@ -17592,49 +17575,26 @@ namespace
         Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
         if (!player->IsAlive() || !Hostile(player, victim))
             return;
-        if (!victim->IsAlive() && HasOwlMarker(player, MOD_OWL_WATCHFUL))
-        {
-            Unit* nearest = nullptr;
-            for (Unit* enemy : EnemiesAround(player, victim, WATCHFUL_RADIUS))
-                if (enemy != victim && enemy->IsAlive()
-                    && (!nearest || victim->GetExactDist(enemy) < victim->GetExactDist(nearest)))
-                    nearest = enemy;
-            if (nearest)
-            {
-                victim = nearest;
-                victimGuid = nearest->GetGUID();
-                owl *= WATCHFUL_OWL;
-            }
-        }
         float pierce = HasOwlMarker(player, MOD_MOONPIERCER) ? MOONPIERCER : 1.0f;
         if (HasOwlMarker(player, MOD_LUNAR_FLOCK))
-            for (uint32 i = 0; i < WATCHFUL_ATTACKS; ++i)
+            for (uint32 i = 0; i < FLOCK_ATTACKS; ++i)
                 player->m_Events.AddEventAtOffset([player, victimGuid, owl, pierce, i]()
                 {
                     Unit* target = ObjectAccessor::GetUnit(*player, victimGuid);
                     if (!player->IsInWorld() || !player->IsAlive() || !Hostile(player, target))
                         return;
-                    OwlStrike(player, target, owl * WATCHFUL_SHARE, i == 0, pierce, WATCHFUL_ATTACKS);
-                    if (i + 1 == WATCHFUL_ATTACKS)
+                    OwlStrike(player, target, owl * FLOCK_SHARE, i == 0, pierce, FLOCK_ATTACKS);
+                    if (i + 1 == FLOCK_ATTACKS)
                         Renew(player, SPELL_WATCHFUL_FLIGHT);
-                }, Milliseconds(i * WATCHFUL_SPACING_MS));
+                }, Milliseconds(i * FLOCK_SPACING_MS));
         else
             OwlStrike(player, victim, owl, true, pierce);
-        if (HasOwlMarker(player, MOD_ELUNES_CHOSEN) && ++state.ChosenCount >= CHOSEN_EVERY)
-        {
-            state.ChosenCount = 0;
-            player->m_Events.AddEventAtOffset([player, victimGuid, owl, pierce]()
-            {
-                Unit* target = ObjectAccessor::GetUnit(*player, victimGuid);
-                if (player->IsInWorld() && player->IsAlive() && Hostile(player, target))
-                    OwlStrike(player, target, owl, true, pierce);
-            }, Milliseconds(CHOSEN_DELAY_MS));
-        }
         OwlSummoned(player);
     }
 
-    // Gathering Flight: the held owls dive together, 20% harder each (gen: the release a 4 sec wait was for; a
-    // release since makes it nothing).
+    // Gathering Flight: the held owls dive together, 35% harder each (gen: the release a 4 sec wait was for; a
+    // release since makes it nothing). The hold decides when they dive: Swift Judgment's and Patient Vigil's delays
+    // are not added (Vigil's 30% and Swift's faster Starfire still are).
     void ReleaseGathering(Player* player, uint32 gen)
     {
         State& state = StateOf(player);
@@ -17648,41 +17608,15 @@ namespace
             OwlDive(player, guid, owl * GATHERING_FLIGHT);
     }
 
-    // Elder Sentinel: its attack (of 3) on the enemy it follows, 45% of an owl each, the first laying Moonlit Prey.
-    void SentinelAttack(Player* player, uint32 gen, ObjectGuid victimGuid, float owl, uint32 attack)
-    {
-        State& state = StateOf(player);
-        if (!player->IsInWorld() || !player->IsAlive() || state.SentinelGen != gen)
-            return;
-        Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
-        if (!Valid(player, victim))
-            return;
-        OwlStrike(player, victim, owl * SENTINEL_SHARE, attack == 0);
-        if (attack + 1 >= SENTINEL_ATTACKS)
-            return;
-        player->m_Events.AddEventAtOffset([player, gen, victimGuid, owl, attack]()
-        {
-            SentinelAttack(player, gen, victimGuid, owl, attack + 1);
-        }, Milliseconds(SENTINEL_EVERY_MS));
-    }
-
     // An owl called (3 waiting at most): 50% of the Starfire's damage, diving 1 sec later (Swift Judgment 0.1;
-    // Patient Vigil 3, 20% more; Gathering Flight: held until 3 wait or 4 sec after the first). starfire: a direct
-    // Starfire's hit (its opener, Elder Sentinel's every fourth: a Sentinel instead, at once); else Twin Moons'.
+    // Patient Vigil 3, 30% more; Gathering Flight: held until 3 wait or 4 sec after the first). starfire: a direct
+    // Starfire's hit (its opener's: 3 owls); else Twin Moons'.
     void CallOwl(Player* player, Unit* victim, float starfire, bool byStarfire = true)
     {
         State& state = StateOf(player);
         if (starfire <= 0.0f)
             return;
         float owl = starfire * OWL_SHARE * (HasOwlMarker(player, MOD_PATIENT_VIGIL) ? PATIENT_VIGIL : 1.0f);
-        if (byStarfire && HasOwlMarker(player, MOD_OWL_ELDER_SENTINEL) && ++state.OwlStarfires >= SENTINEL_EVERY)
-        {
-            state.OwlStarfires = 0;
-            uint32 gen = ++state.SentinelGen;
-            OwlSummoned(player);
-            SentinelAttack(player, gen, victim->GetGUID(), owl, 0);
-            return;
-        }
         if (state.Owls >= MAX_OWLS)
             return;
         uint8 calls = byStarfire && TakeOpener(player, OPENER_OWLS) ? MAX_OWLS : 1;
@@ -17721,8 +17655,8 @@ namespace
 
     // A direct Starfire on the Hero's Moonlit Prey (prey: it wore it as the Starfire struck; one the Starfire killed
     // lost its auras with it, the strikes about it still made): the owl's return strike, 30% of their Arcane spell
-    // power, the Prey spent (Sun and Moon, 15% of Nature spell power to all within 6 yards); Twin Moons, an owl
-    // called for 50% of the Starfire's damage, and the next Starfire there within 5 sec 15% more.
+    // power, the Prey spent; Twin Moons, an owl called for 20% of the Starfire's damage, and the next Starfire there
+    // within 5 sec 10% more.
     void OwlReturn(Player* player, Unit* enemy, float starfire, bool prey)
     {
         if (!prey)
@@ -17730,17 +17664,6 @@ namespace
         enemy->RemoveAurasDueToSpell(SPELL_MOONLIT_PREY, player->GetGUID());
         Strike(player, enemy, SPELL_OWL_RETURN,
             RunePower(player, SPELL_SCHOOL_MASK_ARCANE, SPELL_STARFIRE) * RETURN_POWER);
-        if (HasOwlMarker(player, MOD_SUN_AND_MOON))
-        {
-            float sun = RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_STARFIRE) * SUN_AND_MOON_POWER;
-            std::size_t count = SUN_AND_MOON_TARGETS;
-            for (Unit* other : EnemiesAround(player, enemy, SUN_AND_MOON_RADIUS))
-                if (other != enemy && count)
-                {
-                    Strike(player, other, SPELL_OWL_RETURN, sun);
-                    --count;
-                }
-        }
         if (HasOwlMarker(player, MOD_OWL_TWIN_MOONS) && enemy->IsAlive())
         {
             CallOwl(player, enemy, starfire * TWIN_MOONS_OWL / OWL_SHARE, false);
@@ -18345,9 +18268,6 @@ namespace
         State& state = StateOf(player);
         state.Owls = 0;
         state.OwlCount = 0;
-        state.ChosenCount = 0;
-        ++state.SentinelGen;                        // ends a Sentinel's attacks
-        state.OwlStarfires = 0;
         state.Gathering.clear();
         ++state.GatheringGen;
         for (uint32 spell : { SPELL_SWIFT_JUDGMENT, SPELL_WATCHFUL_FLIGHT, SPELL_GUIDING_WINGS,
@@ -29226,8 +29146,8 @@ struct npc_titan_rune_flier : public ScriptedAI
     void UpdateAI(uint32 /*diff*/) override { }
 };
 
-// Starfire (every rank, direct hits): Elune's Guardian's return strike on Moonlit Prey and owl (Twin Moons' 15%
-// and Hunted by Moonlight's 10% first, the owl taking the bigger hit), Astral Convergence's collision.
+// Starfire (every rank, direct hits): Elune's Guardian's return strike on Moonlit Prey and owl (Twin Moons' 10%
+// first, the owl taking the bigger hit), Astral Convergence's collision.
 class spell_titan_rune_starfire : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_starfire);
@@ -29240,16 +29160,11 @@ class spell_titan_rune_starfire : public SpellScript
             return;
         ObjectGuid me = player->GetGUID();
         _prey = target->HasAura(SPELL_MOONLIT_PREY, me);
-        float more = 1.0f;
-        if (_prey && HasOwlMarker(player, MOD_OWL_HUNTED_BY_MOONLIGHT))
-            more *= HUNTED_BY_MOONLIGHT;
         if (target->HasAura(SPELL_TWIN_MOONS, me))
         {
             target->RemoveAurasDueToSpell(SPELL_TWIN_MOONS, me);
-            more *= TWIN_MOONS;
+            SetHitDamage(int32(GetHitDamage() * TWIN_MOONS));
         }
-        if (more != 1.0f)
-            SetHitDamage(int32(GetHitDamage() * more));
     }
 
     void Hit()
