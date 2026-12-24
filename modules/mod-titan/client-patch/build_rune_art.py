@@ -2292,32 +2292,34 @@ BUILT.update({
                 'Boil** each consume up to **5** Ghouls, **25%** more damage apiece (**Death Coil** also **60%** of '
                 'your attack power a Ghoul). **Ghoul Frenzy** speeds them up; **Army of the Dead** raises 10 '
                 'Ghouls, 5 Liches and 5 Gargoyles and makes Death Coil a volley of 3.',
-        'slots': ['Horde', 'Feast', 'Legion'],
-        'asks': ['How your Ghouls rise and fight', 'What a feast gives', 'Ghoul Frenzy and the Army'],
+        'slots': ['Feast', 'Horde', 'Legion'],
+        'asks': ['What a full feast unleashes', 'How your Ghouls rise and fight', 'How you raise and feed the horde'],
         'texts': [
-            "Your Ghouls' attacks deal 40% more damage.",
-            'Scourge Strike on an enemy with your Frost Fever or Blood Plague raises 2 Ghouls instead of 1, and '
-            'Blood Strike on one raises 2 as well.',
-            'Ghouls stay 25 sec instead of 15.',
+            'The coils of a full feast deal 20% more, and each raises a Ghoul beside its enemy.',
+            'Each Ghoul consumed bursts on its enemy for 20% of your attack power as Shadow damage, and 40% of that to '
+            'other enemies within 6 yards, giving them both diseases.',
+            "Your Ghouls' frenzy lasts 12 sec instead of 5, and starting it raises 8 Ghouls beside your target.",
+            'Every hit of your Frost Fever or Blood Plague raises a Ghoul, not every 2nd, but those Ghouls stay 5 sec '
+            'instead of 15.',
             'Each Ghoul attack adds 1 sec to your Frost Fever and Blood Plague on its enemy (never past their full '
-            'duration).',
-            'Every hit of your Frost Fever or Blood Plague raises a Ghoul, not every 2nd.',
-            'Death Coil and Blood Boil consume up to 8 Ghouls instead of 5.',
-            'Each Ghoul consumed has a 20% chance to raise a new Ghoul beside its enemy.',
-            'Each Ghoul consumed bursts on its enemy for 25% of your attack power as Shadow damage, and 40% of that '
-            'to other enemies within 6 yards, giving them both diseases.',
+            'duration) and brings the next frenzy 0.1 sec sooner.',
+            "Your Ghouls' attacks deal 50% more damage.",
+            'Scourge Strike on an enemy with your Frost Fever or Blood Plague raises 3 Ghouls instead of 1, and they '
+            'attack at once.',
             'Consuming 3 or more Ghouls at once makes your rune closest to ready usable at once.',
-            'While Bone Shield is up, each Ghoul consumed restores one of its charges (up to 3 every 20 sec).',
-            'Ghoul Frenzy lasts 10 sec instead of 5 and raises 3 Ghouls beside your target.',
-            'While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%, and Death Coil 90% of '
-            'your attack power a Ghoul instead of 60%.',
-            'Your Army stands 40 sec instead of 30, and its Liches and Gargoyles deal 30% more.',
-            'Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from you '
-            'for 8 sec.',
-            "Army of the Dead's cooldown is reduced to 4 min (2 min with Night of the Dead).",
+            'Each Ghoul consumed has a 10% chance to raise a new Ghoul beside its enemy.',
         ],
-        'abilities': ['Stronger', 'Two', 'Longer', 'Diseases', 'Every tick', 'Eight', 'Echo', 'Burst', 'Rune',
-                      'Bone Shield', 'Ghoul Frenzy', 'Frenzy', 'Army of the Dead', 'Shadow', 'Cooldown'],
+        'abilities': [
+            'Army of the Dead',
+            'Burst',
+            'Ghoul Frenzy',
+            'Every tick',
+            'Diseases',
+            'Stronger',
+            'Two',
+            'Rune',
+            'Echo',
+        ],
         'icons': [],
     },
     57: {

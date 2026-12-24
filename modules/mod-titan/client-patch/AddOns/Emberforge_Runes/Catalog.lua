@@ -2626,70 +2626,54 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_FesteringHost",
       keywords = "death knight unholy death coil blood boil ghoul husk feast consume frenzy full feast volley " ..
-          "army of the dead cooldown disease plague frost fever blood plague rotting plague scourge strike",
-      slots = { "Horde", "Feast", "Legion" },
+          "disease plague frost fever blood plague rotting plague scourge strike",
+      slots = { "Feast", "Horde", "Legion" },
       builtFrom = "Your diseases' ticks and Scourge Strike on them (a Ghoul)",
       spentWith = "Death Coil and Blood Boil (consume up to 5)",
       resource = "Festering Ghouls, up to 25",
       core = "Your Frost Fever and Blood Plague raise Festering Ghouls: every 2nd time they deal damage, a Ghoul " ..
-          "rises beside that enemy, and Scourge Strike on an enemy with either disease raises one too. You can " ..
-          "have up to 25; a new one replaces the oldest. A Ghoul stays 15 sec and attacks its enemy every 2 sec " ..
-          "for 10.8% of your " ..
-          "attack power as Shadow damage; when that enemy dies it turns on your target or the nearest enemy in the " ..
-          "fight. Death Coil consumes up to 5 Ghouls (the nearest its target): for each, it deals 25% more damage " ..
-          "and 60% of your attack power more as Shadow damage, so eating a Ghoul is worth more than its last bites; " ..
-          "Blood Boil consumes up to 5 (the nearest you) the same way. Whenever you have 8 or more Ghouls out, " ..
-          "they frenzy, attacking 150% faster for 5 sec, once every 30 sec. A Death Coil that consumes 5 Ghouls is " ..
-          "a full feast: it flies as a volley of 3 coils, at your target and up to 2 enemies near it, each giving " ..
-          "a different disease: Frost Fever, Blood Plague and Rotting Plague.",
+          "rises beside that enemy, and Scourge Strike on an enemy with either disease raises one too. You can have " ..
+          "up to 25; a new one replaces the oldest. A Ghoul stays 15 sec and attacks its enemy every 2 sec for " ..
+          "10.8% of your attack power as Shadow damage; when that enemy dies it turns on your target or the nearest " ..
+          "enemy in the fight. Death Coil consumes up to 5 Ghouls (the nearest its target): for each, it deals 25% " ..
+          "more damage and 60% of your attack power more as Shadow damage, so eating a Ghoul is worth more than its " ..
+          "last bites; Blood Boil consumes up to 5 (the nearest you) the same way. Whenever you have 8 or more " ..
+          "Ghouls out, they frenzy, attacking 150% faster for 5 sec, once every 30 sec. A Death Coil that consumes " ..
+          "5 Ghouls is a full feast: it flies as a volley of 3 coils, at your target and up to 2 enemies near it, " ..
+          "each giving a different disease (Frost Fever, Blood Plague and Rotting Plague) to an enemy that has none " ..
+          "of yours.",
       loop = "Keep your diseases up so Ghouls pile up, then Death Coil or Blood Boil to feast on 5 at a time.",
       mods = {
-        { name = "Swollen Ghouls",
-          text = "Your Ghouls' attacks deal 40% more damage." },
-        { name = "Shambling Horde",
-          text = "Scourge Strike on an enemy with your Frost Fever or Blood Plague raises 2 Ghouls instead of 1, " ..
-              "and they attack at once." },
-        { name = "Enduring Ghouls",
-          text = "Ghouls stay 25 sec instead of 15." },
+        { name = "Plague Volley",
+          text = "The coils of a full feast deal 20% more, and each raises a Ghoul beside its enemy." },
+        { name = "Bursting Feast",
+          text = "Each Ghoul consumed bursts on its enemy for 20% of your attack power as Shadow damage, and 40% of " ..
+              "that to other enemies within 6 yards, giving them both diseases." },
+        { name = "Endless Frenzy",
+          text = "Your Ghouls' frenzy lasts 12 sec instead of 5, and starting it raises 8 Ghouls beside your target." },
+        { name = "Plagueborn",
+          text = "Every hit of your Frost Fever or Blood Plague raises a Ghoul, not every 2nd, but those Ghouls " ..
+              "stay 5 sec instead of 15." },
         { name = "Gnawing Ghouls",
           text = "Each Ghoul attack adds 1 sec to your Frost Fever and Blood Plague on its enemy (never past their " ..
-              "full duration)." },
-        { name = "Plagueborn",
-          text = "Every hit of your Frost Fever or Blood Plague raises a Ghoul, not every 2nd." },
-        { name = "Gluttonous Feast",
-          text = "Death Coil and Blood Boil consume up to 8 Ghouls instead of 5." },
-        { name = "Corpse Echo",
-          text = "Each Ghoul consumed has a 20% chance to raise a new Ghoul beside its enemy." },
-        { name = "Bursting Feast",
-          text = "Each Ghoul consumed bursts on its enemy for 25% of your attack power as Shadow damage, and 40% of " ..
-              "that to other enemies within 6 yards, giving them both diseases." },
+              "full duration) and brings the next frenzy 0.1 sec sooner." },
+        { name = "Swollen Ghouls",
+          text = "Your Ghouls' attacks deal 50% more damage." },
+        { name = "Shambling Horde",
+          text = "Scourge Strike on an enemy with your Frost Fever or Blood Plague raises 3 Ghouls instead of 1, " ..
+              "and they attack at once." },
         { name = "Runic Feast",
           text = "Consuming 3 or more Ghouls at once makes your rune closest to ready usable at once." },
-        { name = "Grave Feast",
-          text = "Each Ghoul consumed heals you for 1% of your maximum health (up to 5% for each Death Coil or " ..
-              "Blood Boil)." },
-        { name = "Endless Frenzy",
-          text = "Your Ghouls' frenzy lasts 10 sec instead of 5, and starting it raises 3 Ghouls beside your " ..
-              "target." },
-        { name = "Frenzied Feast",
-          text = "While your Ghouls are frenzied, each one consumed adds 40% damage instead of 25%, and Death " ..
-              "Coil's extra damage is 90% of your attack power a Ghoul instead of 60%." },
-        { name = "Plague Volley",
-          text = "The coils of a full feast deal 30% more, and each raises 2 Ghouls beside its enemy." },
-        { name = "Ebon Plague",
-          text = "Enemies hit by a Death Coil or Blood Boil that consumed Ghouls take 15% more Shadow damage from " ..
-              "you for 8 sec." },
-        { name = "Restless Legion",
-          text = "Army of the Dead's cooldown is reduced to 4 min. With Night of the Dead it is 3 min (rank 1) or " ..
-              "2 min (rank 2)." },
+        { name = "Corpse Echo",
+          text = "Each Ghoul consumed has a 10% chance to raise a new Ghoul beside its enemy." },
       },
       builds = {
-        { name = "The Glutton", mods = { "Plagueborn", "Gluttonous Feast", "Ebon Plague" },
-          text = "Ghouls on every disease tick, and Death Coils that eat 8 of them." },
-        { name = "The Necromancer", mods = { "Enduring Ghouls", "Bursting Feast", "Plague Volley" },
-          text = "A long-lived horde, bursting as you feast, and full feasts that raise more." },
-        { name = "The Frenzied", mods = { "Swollen Ghouls", "Runic Feast", "Frenzied Feast" },
-          text = "Frenzy the horde, then feast for 40% a Ghoul with runes coming back." },
+        { name = "The Glutton", mods = { "Bursting Feast", "Plagueborn", "Corpse Echo" },
+          text = "Ghouls on every disease tick, bursting on the pack as you feast, and some rising again." },
+        { name = "The Necromancer", mods = { "Plague Volley", "Gnawing Ghouls", "Runic Feast" },
+          text = "Full feasts that raise more, Ghouls that keep your diseases and frenzies coming, and runes back." },
+        { name = "The Frenzied", mods = { "Endless Frenzy", "Swollen Ghouls", "Shambling Horde" },
+          text = "A long frenzy of hard-hitting Ghouls, with Scourge Strike raising three at a time." },
       },
     },
     { id = 57,

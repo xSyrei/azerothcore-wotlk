@@ -3864,6 +3864,8 @@ STRIKER_MODIFIERS = [
                          ('Thundering Crescendo', 'Bloodied Crescendo', "Executioner's Crescendo",
                           'Rolling Thunder', 'Overpowering Crescendo'),
                          ('Battle Trance', 'Second Wind', 'Lingering Tempo', 'Accelerando', 'Victorious Cadence')]),
+    # The Festering Host, three a slot (2026-12-24): Enduring Ghouls, Gluttonous Feast, Grave Feast, Frenzied Feast,
+    # Ebon Plague and Restless Legion retired (their hidden markers kept, never reused).
     (93631, HOST_ICON, [('Swollen Ghouls', 'Shambling Horde', 'Enduring Ghouls', 'Gnawing Ghouls', 'Plagueborn'),
                         ('Gluttonous Feast', 'Corpse Echo', 'Bursting Feast', 'Runic Feast', 'Grave Feast'),
                         ('Endless Frenzy', 'Frenzied Feast', 'Plague Volley', 'Ebon Plague', 'Restless Legion')]),
@@ -3932,7 +3934,8 @@ STRIKER_SPELLS += [
          'Every 2nd hit of your Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a '
          'Festering Ghoul that attacks that enemy, up to 25. Death Coil and Blood Boil each consume up to 5 '
          'Ghouls for 25% more damage apiece (Death Coil also 60% of attack power a Ghoul). With 8 or more out, they '
-         'frenzy; a Death Coil that consumes 5 flies as a volley of 3.',
+         'frenzy; a Death Coil that consumes 5 flies as a volley of 3, each coil diseasing an enemy that has none of '
+         'your diseases.',
          DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93646, 'Festering Ghoul', HOST_ICON, SHADOW, modifiers=True),
@@ -3941,6 +3944,7 @@ STRIKER_SPELLS += [
     look(93649, 'Ghoul Consumed', HOST_ICON, 0, TARGET_UNIT_TARGET_ANY),
     dot(93650, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW, DURATION_10S, 'Shadow damage every second.'),
     strike(93651, 'Blighted Burst', 'Spell_Shadow_PlagueCloud', SHADOW),
+    # 93652: Ebon Plague's, retired with it (2026-12-24).
     harmful(93652, 'Ebon Plague', 'Spell_Shadow_UnholyStrength', 'Shadow damage taken from the Death Knight increased '
             'by 15%.', DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
     buff(93653, 'Festering Ghouls', HOST_ICON, 'A Festering Ghoul a stack. Death Coil and Blood Boil consume up to 5.',
@@ -3953,7 +3957,7 @@ STRIKER_SPELLS += [
     strike(93657, 'Gargoyle Strike', HOST_ICON, NATURE, modifiers=True),
     buff(93658, 'Frenzied Host', 'Spell_Shadow_UnholyFrenzy', 'Your Festering Ghouls attack 150% faster.',
          DURATION_5S, {1: aura(AURA_DUMMY, 1, 0)}),
-    heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),
+    heal(96307, 'Grave Feast', HOST_ICON, 'The feast mends you.'),    # retired with it (2026-12-24)
     # The Returning Glaive.
     buff(93660, 'Rune of the Returning Glaive', GLAIVE_ICON,
          'Throw Glaive buries your glaive in its target; Chaos Strike and Blade Dance on that enemy add Charges. '

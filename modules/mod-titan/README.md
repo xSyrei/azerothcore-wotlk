@@ -1214,10 +1214,15 @@ utility or a tradeoff) take one pick each, from three.
     Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo Wave over the pack),
     **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise Festering Ghouls, 25 at
     most, creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 25: a new one replaces the oldest), that Death Coil and Blood
-    Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (90% with Frenzied Feast; 2026-12-17, its
+    Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (2026-12-17, its
     Ghouls' swings 16% to 12% AP, 10.8% on 2026-12-21) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their own (150%
     faster for 5 sec, once every 30 sec), and a Death Coil eating 5 is a full feast, a 3-coil disease volley
-    (`HostVolleyHit`). Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
+    (`HostVolleyHit`; since 2026-12-24 a coil diseases only an enemy with none of the Hero's diseases). Three a slot
+    (2026-12-24): burst Plague Volley (20%, a Ghoul a coil), Bursting Feast (20% AP), Endless Frenzy (12 sec, 8
+    Ghouls); sustained Plagueborn (its Ghouls 5 sec), Gnawing Ghouls (also 0.1 sec off the frenzy's wait a swing),
+    Swollen Ghouls (50%); how it plays Shambling Horde (3), Runic Feast, Corpse Echo (10%). Enduring Ghouls,
+    Gluttonous Feast, Grave Feast, Frenzied Feast, Ebon Plague and Restless Legion (its cooldown script with it) are
+    cut. Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
     `titan_runes_restless_legion` are gone; `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again
     2026-12-07, picks cleared by `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw
     Glaive anchors, Chaos Strike charges, Recall Glaive tears back through the line), **Condemned** (58; Warrior; Rend
@@ -1238,9 +1243,8 @@ utility or a tradeoff) take one pick each, from three.
     heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
     - Their own-kit options (no other class's spells; spells 96300-96309, 96400-96408): Crimson Tempo's Rolling
       Thunder (a second Crescendo at 50%; Accelerando cut with its three a slot, 2026-12-24); the Festering
-      Host's Grave Feast (1% health a Ghoul eaten, 96307), Plague Volley (the feast's coils 30% more, 2 Ghouls each)
-      and Restless Legion (Army of the Dead's cooldown 4 min, 3 / 2 min with Night of the Dead rank 1 / 2, in Ghoul
-      Brute's place); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
+      Host's Plague Volley (the feast's coils 20% more, a Ghoul each; Grave Feast, 96307, and Restless Legion cut
+      2026-12-24); the Returning Glaive's Dancing Anchor, Barbed Anchor, Ricochet
       Recall, Shattering Recall (a stun at 5 Charges), Whetted Edge (4% crit a Charge, 96308), Rebound Throw and Glaive
       Frenzy (3% attack speed a Charge, 96309), with a crit Chaos Strike adding 2 Charges and a full recall when the
       Anchored enemy dies (Eye Beam and Fel Rush out); the Condemned's Headsman's Due, Bloodsworn Oath and Wrathful

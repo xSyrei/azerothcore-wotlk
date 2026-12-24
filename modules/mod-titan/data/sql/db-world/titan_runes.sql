@@ -955,15 +955,14 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (913562, 0, 7534, 0.8, 1, 0);
 
 -- Ghoul Frenzy (no pet target needed: spell_titan_rune_ghoul_frenzy puts it on the ghoul) and Army of the Dead (the
--- Festering Host's Army, at once: spell_titan_rune_extended_hit; Restless Legion's cooldown:
--- spell_titan_rune_restless_legion).
+-- Festering Host's Army, at once: spell_titan_rune_extended_hit; Restless Legion's cooldown script retired with it,
+-- 2026-12-24: its binding still deleted here).
 DELETE FROM `spell_script_names` WHERE `spell_id` = 63560 AND `ScriptName` = 'spell_titan_rune_ghoul_frenzy';
 DELETE FROM `spell_script_names` WHERE `spell_id` = 42650 AND `ScriptName` IN ('spell_titan_rune_extended_hit',
     'spell_titan_rune_restless_legion');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (63560, 'spell_titan_rune_ghoul_frenzy'),
-(42650, 'spell_titan_rune_extended_hit'),
-(42650, 'spell_titan_rune_restless_legion');
+(42650, 'spell_titan_rune_extended_hit');
 
 -- Their abilities' hits and casts: the Warrior's (the Tempo's Beats, the Condemned's Wounds and Sentence), the Death
 -- Knight's (the Husks), the Demon Hunter's (the glaive's Charges and recalls), the Paladin's (Zeal, the Verdict) and
