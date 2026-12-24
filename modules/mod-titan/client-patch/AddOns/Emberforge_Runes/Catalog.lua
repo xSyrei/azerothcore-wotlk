@@ -110,8 +110,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_StormboundConduit",
       keywords = "shaman lightning nature electric elemental enhancement lightning bolt chain lightning earth shock " ..
-          "lightning shield maelstrom weapon fulmination charges caster hybrid ball lightning storm lance",
-      slots = { "Bolt", "Shield", "Release" },
+          "lightning shield maelstrom weapon fulmination charges caster hybrid ball lightning",
+      slots = { "Storm", "Shield", "Release" },
       builtFrom = "Lightning Bolt, Chain Lightning",
       spentWith = "Earth Shock",
       resource = "Lightning Shield charges, up to 9",
@@ -125,60 +125,42 @@ EmberforgeRunesCatalog = {
           "Lightning Bolt also arcs 20% of its damage to another enemy within 10 yards of its target.",
       loop = "Lightning Bolt and Chain Lightning charge your shield; Earth Shock releases every charge above 3.",
       mods = {
-        { name = "Ball Lightning",
-          text = "Lightning Bolt becomes Ball Lightning, a slow orb that zaps the nearest enemy within 8 yards " ..
-              "every 0.5 sec for 10% of your power. On reaching its target it bursts for 38% of your power, half " ..
-              "that to others within 8 yards. Adds 2 charges." },
-        { name = "Overload",
-          text = "Lightning Bolt has a 25% chance to strike its target again for half its damage and add 1 more " ..
-              "charge." },
         { name = "Forked Conduit",
-          text = "Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 40% of its " ..
+          text = "Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 35% of its " ..
               "damage each, instead of one for 20%." },
-        { name = "Supercharge",
-          text = "Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2." },
+        { name = "Chain Fulmination",
+          text = "Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for 35% " ..
+              "of its damage each." },
+        { name = "Ball Lightning",
+          text = "Every second Lightning Bolt you cast also looses Ball Lightning, a slow orb to its target that " ..
+              "zaps the nearest enemy within 8 yards every 0.5 sec for 10% of your power. On arrival it bursts for " ..
+              "100% of your power on every other enemy within 8 yards. A lone target takes only the zaps." },
+        { name = "Overflow",
+          text = "Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination " ..
+              "deals 65% more instead of 50%." },
         { name = "Maelstrom Conduit",
           text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits " ..
               "adds 1 more." },
-        { name = "Static Field",
-          text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
-              "every 2 sec for 30% of your power. It uses up no charges." },
-        { name = "Reflux",
-          text = "Each charge you gain while your shield is already full strikes your target at once for 40% of " ..
-              "your power instead of being lost." },
-        { name = "Lightning Rod",
-          text = "Earth Shock (or Storm Lance) marks its target with a Lightning Rod for 6 sec: your Lightning " ..
-              "Bolts at it add 1 more charge (2 if cast instantly)." },
         { name = "Galvanize",
           text = "You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9)." },
-        { name = "Storm Battery",
-          text = "While you are in combat, your shield gains a charge every 3 sec." },
-        { name = "Storm Lance",
-          text = "Earth Shock becomes Storm Lance, a 30-yard line of lightning. It strikes its target for 20% of " ..
-              "your power plus 10% for each charge you hold, and every other enemy in the line for a quarter of " ..
-              "that. It uses up no charges." },
-        { name = "Chain Fulmination",
-          text = "Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for " ..
-              "30% of its damage each." },
-        { name = "Aftershock",
-          text = "Fulmination also burns its target for 40% of its damage again as Nature damage over 6 sec." },
-        { name = "Overflow",
-          text = "Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination " ..
-              "deals 75% more instead of 50%." },
         { name = "Static Surge",
           text = "Releasing 5 or more charges with Fulmination makes your next Lightning Bolt instant, so it adds 2 " ..
-              "charges." },
+              "charges. Spend often, in short, fast cycles." },
+        { name = "Static Field",
+          text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
+              "every 2 sec for 30% of your power. It uses up no charges: bank them." },
+        { name = "Reflux",
+          text = "Each charge you gain while your shield is already full strikes your target at once for 50% of " ..
+              "your power instead of being lost. Build past full, spend when you like." },
       },
       builds = {
-        { name = "The Storm Caller", mods = { "Ball Lightning", "Static Field", "Storm Lance" },
-          text = "Ball Lightning and a zapping shield hit everything near you, and Storm Lance strikes without " ..
-              "spending charges." },
-        { name = "The Battery", mods = { "Overload", "Galvanize", "Static Surge" },
-          text = "Fill the shield fast with Overload, hit harder while it is full, and get an instant bolt after " ..
-              "each big release." },
-        { name = "The Stormblade", mods = { "Maelstrom Conduit", "Storm Battery", "Chain Fulmination" },
-          text = "For melee shamans: every Lightning Bolt and time in combat fill the shield, and Fulmination arcs " ..
-              "to more enemies." },
+        { name = "The Storm Caller", mods = { "Ball Lightning", "Galvanize", "Static Field" },
+          text = "Orbs bursting through the pack and a zapping shield, all of it harder the more charges you bank." },
+        { name = "The Battery", mods = { "Chain Fulmination", "Overflow", "Static Surge" },
+          text = "Twelve charges released in one great arcing Fulmination, then an instant bolt to start again." },
+        { name = "The Stormblade", mods = { "Forked Conduit", "Maelstrom Conduit", "Reflux" },
+          text = "For melee shamans: every Lightning Bolt forks and fills the shield, and every charge past full " ..
+              "strikes at once." },
       },
     },
     { id = 24,

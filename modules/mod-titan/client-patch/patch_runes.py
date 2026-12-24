@@ -2099,6 +2099,9 @@ EXTENDED_MODIFIERS = [
                            ('Reverberating Impact', 'Focused Peal', 'Deafening Peal', 'Grounding Echo', 'Heavy Peal'),
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
                             'Revenge of the Storm', 'Resounding Ward')]),
+    # The Stormbound Conduit's, three a slot since 2026-12-24 (runes.cpp's Layout): Overload, Supercharge, Lightning
+    # Rod, Storm Battery, Storm Lance and Aftershock retired (their markers never worn); Ball Lightning rides Lightning
+    # Bolt now (its marker kept).
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
                          ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
@@ -2381,7 +2384,8 @@ SPELLS += [
     harmful(93221, 'Heavy Peal', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), NATURE),
     # 93222 (Tidal Shield's absorb) went with the echo: Tidal Shield charges Thunder.
-    # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it teaches, below).
+    # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it taught, below; retired on
+    # 2026-12-24, as Storm Lance's lance 93245: Ball Lightning's orb (93242-93243) rides Lightning Bolt now).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
     strike(93242, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
     strike(93243, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST, modifiers=True),
@@ -2394,7 +2398,8 @@ SPELLS += [
     buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 3% a stack.',
          DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, NATURE)}, stacks=12),
     # 93249: Thunderstorm Release's slow, retired by the rework; its new spells, 95460 on (the block was full):
-    # Lightning Rod's mark, Aftershock's damage over time and its tick.
+    # Lightning Rod's mark, Aftershock's damage over time and its tick (all three retired with their options on
+    # 2026-12-24, kept defined).
     harmful(95460, 'Lightning Rod', 'Spell_Nature_Lightning',
             'Lightning Bolts at this target add 1 more charge to their caster\'s Lightning Shield.', DURATION_6S,
             aura(AURA_DUMMY, 1, 0), NATURE),
@@ -2607,8 +2612,9 @@ for _spell in COILED_SPELLS:
 SPELLS += COILED_SPELLS
 SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light's place, the Paladin's tab
 # The Stormreaver's and the Stormbound Conduit's abilities in their bases' places (Thunderbomb, Magma Breaker; Ball
-# Lightning, Storm Lance): each its base's copy, cost, cooldown and Shaman family (so the Hero's talents and the
-# runes' own modifiers, Stormbringer, Full Charge, Static Surge, touch it), its effect a dummy the script does.
+# Lightning, Storm Lance, the Conduit's retired on 2026-12-24 and kept defined): each its base's copy, cost,
+# cooldown and Shaman family (so the Hero's talents and the runes' own modifiers, Stormbringer, Full Charge, Static
+# Surge, touch it), its effect a dummy the script does.
 STORMSTRIKE_SPELL, LAVA_LASH_SPELL, EARTH_SHOCK_SPELL = 17364, 60103, 8042
 for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
         (93091, STORMSTRIKE_SPELL, 'Thunderbomb', THUNDERBOMB_ICON,

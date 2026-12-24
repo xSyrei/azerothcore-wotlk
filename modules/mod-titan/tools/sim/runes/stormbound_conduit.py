@@ -1,68 +1,63 @@
-"""Rune of the Stormbound Conduit (23), REWORK PROTOTYPE (rune-rework/23_StormboundConduit.md): the shaman's
-single-target caster rune, "charge, then dump".
+"""Rune of the Stormbound Conduit (23), its rework (rune-rework/23_StormboundConduit.md): the shaman's
+single-target caster rune, "charge, then dump"; three choices a slot since 2026-12-24.
 
-Today's code: src/runes.cpp ConduitPower, AddCharges, ConduitCast, ConduitBolt, Fulminate, LoosenBall / BallTick,
-ConduitTick, ConduitHit (runes.cpp:10000-10290; constants at runes.cpp:882-922). This module plays the design in the
-doc: constants that differ from runes.cpp are proposals (NEW / CHANGED).
+The code: src/runes.cpp ConduitPower, AddCharges, ConduitCast, ConduitBolt, Fulminate, LoosenBall / BallTick,
+ConduitTick, ConduitHit; constants at the StormModifier enum (the numbers here are the server's).
 
 Profile 'healer' (2681 spell power, 23.27% crit, 16% haste), forced: the module's own profile is dixecups.
 
 The Hero: Lightning Shield up, Chain Lightning on cooldown, Earth Shock (6 sec) held for a number of charges (each
-threshold tried, the best played), Lightning Bolt as filler. Storm Lance (Earth Shock's place) is cast on cooldown:
-it holds the charges.
+threshold tried, the best played), Lightning Bolt as filler.
 
-The rework:
-- Fulmination: each charge above 3 released strikes for FULM_POWER of power (25% today), and the whole strike is
-  FULM_STEP more for each charge released (NEW: a big dump beats small ones). At full charge (Full Charge) the next
-  Earth Shock is free and its Fulmination 25% stronger (NEW).
-- Storm Lance (CHANGED): spends no charges; its lance is LANCE_BASE + LANCE_A_CHARGE for each charge held.
+The rune:
+- Fulmination: each charge above 3 released strikes for FULM_POWER of power, and the whole strike is FULM_STEP more
+  for each charge released (a big dump beats small ones). At full charge (Full Charge) the next Earth Shock is free
+  and its Fulmination 50% stronger.
 
 Approximations:
-- Charges are expected values (fractions: Overload's chance, a miss), 3 (Lightning Shield's own) to 9 (12).
+- Charges are expected values (fractions: a miss, Maelstrom Conduit's crit), 3 (Lightning Shield's own) to 9 (12).
 - The shield is never struck. Earth Shock's release always lands (ConduitHit on a landed hit: scaled by the chance).
-- Pack: 5 clumped; Storm Lance's line through 3; Ball Lightning from 20 yards: zaps at 1.5 and 2.0 sec, bursts at
-  2.14 sec. Chain Fulmination's arcs reach 2 more.
-- Rune power: Fulmination, Ball Lightning, the arc, Overload, Static Field, Storm Lance, Aftershock, Reflux: rune
-  strikes (doubled, crit, always hit). The Hero's own spells 1.3 (engine).
+- Pack: 5 clumped; Ball Lightning from 20 yards: zaps at 1.5 and 2.0 sec (the nearest enemy, the target alone
+  too), bursts at 2.14 sec on the others. Chain Fulmination's arcs reach every other.
+- Rune power: Fulmination, Ball Lightning, the arc, Static Field, Reflux: rune strikes (doubled, crit, always hit).
+  The Hero's own spells 1.3 (engine).
 """
 
 import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 23, 'Stormbound Conduit', 'damage', 'dixecups'
+# Three choices a slot (2026-12-24): the pack, one enemy, the build's play (when to spend).
 SLOTS = [
-    ['Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'],
-    ['Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'],
-    ['Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge'],
+    ['Forked Conduit', 'Chain Fulmination', 'Ball Lightning'],
+    ['Overflow', 'Maelstrom Conduit', 'Galvanize'],
+    ['Static Surge', 'Static Field', 'Reflux'],
 ]
 
-CONDUIT_KEPT, CONDUIT_MOST, OVERFLOW_MOST = 3, 9, 12          # runes.cpp:897
-CONDUIT_ARC = 0.2                                              # CHANGED (30% today, runes.cpp:898)
-CL_CHARGES = 2                                                 # CHANGED: Chain Lightning 2 (one an enemy today)
-FULM_POWER, FULM_STEP, FULL_CHARGE = 0.25, 0.08, 1.5            # CHANGED (25%, none, none today)
-BALL_ZAP, BALL_BURST, BALL_CHARGES = 0.1, 0.38, 2              # CHANGED burst (60% today); runes.cpp:910, 918
-BALL_OTHERS = 0.5                                              # CHANGED: the burst's others half of it (all today)
-OVERFLOW_FULL = 1.75                                           # CHANGED: Overflow, Full Charge's 50% (25%)
-LANCE_OTHERS = 0.25                                            # CHANGED: Storm Lance's others in the line, 25%
-OVERLOAD_CHANCE, OVERLOAD_SHARE = 0.25, 0.5                    # runes.cpp:911
-FORKED_ARC, FORKED_BOLT = 0.4, 1.2                             # CHANGED: Forked Conduit, Lightning Bolt 10% more
-SUPERCHARGE_CHARGES = 1                                        # CHANGED: Supercharge, 1 more an enemy hit
-MAELSTROM_BOLT_CHARGES = 2                                     # CHANGED: Maelstrom Conduit, a bolt adds 2
-MAELSTROM_CRIT_CHARGES = 1                                     # own-kit: and 1 more when it crits (no stacks)
-STATIC_FIELD_POWER, STATIC_FIELD_EVERY, STATIC_FIELD_CHARGES = 0.3, 2.0, 6   # runes.cpp:912, 917, 918
-REFLUX_POWER = 0.4                                             # CHANGED: a charge past full, released at once
-ROD_SEC, ROD_CHARGES = 6.0, 1                                  # NEW: Lightning Rod
-GALVANIZE_PCT = 0.03                                           # CHANGED (2% today)
-BATTERY_EVERY = 3.0                                            # NEW: Storm Battery, a charge every 3 sec
-LANCE_BASE, LANCE_A_CHARGE, LANCE_HITS = 0.2, 0.1, 3           # CHANGED (30% + 10% of it a charge today)
-CHAIN_FULMINATION_SHARE, CHAIN_FULMINATION_ARCS, CHAIN_BONUS = 0.3, 1000, 1.2    # CHANGED: 20% more on its target
-AFTERSHOCK_SHARE, AFTERSHOCK_SEC = 0.4, 6.0                    # NEW (replaces Thunderstorm Release)
-STATIC_SURGE_CHARGES, STATIC_SURGE_SECONDS = 5, 10.0           # runes.cpp:918; 93247's duration
+CONDUIT_KEPT, CONDUIT_MOST, OVERFLOW_MOST = 3, 9, 12
+CONDUIT_ARC = 0.2                                              # Lightning Bolt's arc to another enemy
+CL_CHARGES = 2                                                 # Chain Lightning, 2 a cast
+FULM_POWER, FULM_STEP, FULL_CHARGE = 0.25, 0.08, 1.5
+# Slot 1, the pack: Forked Conduit (Lightning Bolt 20% more, arcs 40% to every other); Chain Fulmination (20% more,
+# 30% of it to every other within 10 yards); Ball Lightning (every 3rd Lightning Bolt also looses an orb: zaps of
+# 10% of power every 0.5 sec, bursting on every other enemy within 8 yards for 65%).
+FORKED_ARC, FORKED_BOLT = 0.35, 1.2
+CHAIN_FULMINATION_SHARE, CHAIN_FULMINATION_ARCS, CHAIN_BONUS = 0.35, 1000, 1.2
+BALL_EVERY, BALL_ZAP, BALL_BURST = 2, 0.1, 1.0
+# Slot 2, one enemy: Overflow (12 charges, Full Charge 65% more); Maelstrom Conduit (a bolt 2 charges, a crit one
+# more); Galvanize (3% more Nature damage a charge over 3).
+OVERFLOW_FULL = 1.65
+MAELSTROM_BOLT_CHARGES, MAELSTROM_CRIT_CHARGES = 2, 1
+GALVANIZE_PCT = 0.03
+# Slot 3, the play: Static Surge (5 or more released: the next Lightning Bolt instant); Static Field (6 charges or
+# more: a 30% zap every 2 sec); Reflux (a charge past full released at once, 50%).
+STATIC_SURGE_CHARGES, STATIC_SURGE_SECONDS = 5, 10.0           # 93247's duration
+STATIC_FIELD_POWER, STATIC_FIELD_EVERY, STATIC_FIELD_CHARGES = 0.3, 2.0, 6
+REFLUX_POWER = 0.5
 BALL_ZAPS_AT, BALL_BURST_AT = (1.5, 2.0), 2.14
 
 LIGHTNING_BOLT, CHAIN_LIGHTNING = D.rank_at(403), D.rank_at(421)
 EARTH_SHOCK, LIGHTNING_SHIELD = D.rank_at(8042), D.rank_at(324)
-BALL_LIGHTNING, STORM_LANCE = 93241, 93244
 THRESHOLDS = (0, 4, 6, 7, 8, 9, 10, 12)
 
 
@@ -76,7 +71,7 @@ def _play(sim, picks, threshold):
     most = OVERFLOW_MOST if has('Overflow') else CONDUIT_MOST
     land = sim.spell_land()
     st = sim.state
-    st.update(charges=0.0, field_at=-99.0, full=False)
+    st.update(charges=0.0, field_at=-99.0, full=False, bolts=0)
 
     def strike(source, amount, targets=1):
         if amount > 0 and targets > 0:
@@ -110,8 +105,6 @@ def _play(sim, picks, threshold):
 
     def bolt_charges(instant):
         c = MAELSTROM_BOLT_CHARGES if has('Maelstrom Conduit') else 1
-        if sim.aura('Lightning Rod'):
-            c += ROD_CHARGES
         return c * (2 if instant else 1)
 
     def bolt(sim, instant):
@@ -128,23 +121,16 @@ def _play(sim, picks, threshold):
             forked = has('Forked Conduit')
             strike('Stormbound Arc', hit * (FORKED_ARC if forked else CONDUIT_ARC),
                    targets=min(n - 1, 1000 if forked else 1))
-        if has('Overload'):
-            strike('Overload', hit * OVERLOAD_SHARE * OVERLOAD_CHANCE)
-            add(OVERLOAD_CHANCE)
 
-    def ball(sim, instant):
-        add(BALL_CHARGES * (2 if instant else 1) + (ROD_CHARGES * (2 if instant else 1) if sim.aura('Lightning Rod')
-                                                    else 0))
+    def ball():
+        """Ball Lightning: every 3rd Lightning Bolt cast also looses the orb (no charges of its own)."""
+        st['bolts'] += 1
+        if st['bolts'] % BALL_EVERY:
+            return
         orb = max(power, D.effect(LIGHTNING_BOLT, 0))
         for at in BALL_ZAPS_AT:
             sim.at(at, lambda s: strike('Ball Lightning (zap)', orb * BALL_ZAP * galvanize()))
-
-        def burst(s):
-            main = strike('Ball Lightning', orb * BALL_BURST * galvanize())
-            strike('Ball Lightning', orb * BALL_BURST * BALL_OTHERS * galvanize(), targets=n - 1)
-            if n > 1:
-                strike('Stormbound Arc', main * CONDUIT_ARC)
-        sim.at(BALL_BURST_AT, burst)
+        sim.at(BALL_BURST_AT, lambda s: strike('Ball Lightning', orb * BALL_BURST * galvanize(), targets=n - 1))
 
     def chain(sim):
         hits = min(n, D.row(CHAIN_LIGHTNING)[D.E['ChainTarget']])
@@ -152,7 +138,7 @@ def _play(sim, picks, threshold):
         base = (D.effect(CHAIN_LIGHTNING, 0) + D.coefficient(CHAIN_LIGHTNING) * sp) * galvanize()
         for i in range(hits):
             sim.hit('Chain Lightning', base * mult ** i, 'nature', 'spell')
-        add((CL_CHARGES + (hits * SUPERCHARGE_CHARGES if has('Supercharge') else 0)) * land)
+        add(CL_CHARGES * land)
 
     def fulminate(sim):
         released = max(0.0, st['charges'] - CONDUIT_KEPT)
@@ -164,15 +150,10 @@ def _play(sim, picks, threshold):
         hit *= galvanize() * land
         if has('Chain Fulmination'):
             hit *= CHAIN_BONUS
-        dealt = strike('Fulmination', hit)
+        strike('Fulmination', hit)
         st['charges'], st['full'] = float(CONDUIT_KEPT), False
         if has('Chain Fulmination') and n > 1:
             strike('Chain Fulmination', hit * CHAIN_FULMINATION_SHARE, targets=min(n - 1, CHAIN_FULMINATION_ARCS))
-        if has('Aftershock'):
-            # 40% of the Fulmination's damage again over 6 sec (a rune dot: what is left kept, AddDot)
-            per = dealt * AFTERSHOCK_SHARE / AFTERSHOCK_SEC / 2.0       # dealt has rune power in it: halve it back
-            for i in range(1, int(AFTERSHOCK_SEC) + 1):
-                sim.at(float(i), lambda s, a=per: s.hit('Aftershock', a, 'nature', 'dot', rune=True))
         if has('Static Surge') and released >= STATIC_SURGE_CHARGES - 1e-9:
             sim.apply('Static Surge', STATIC_SURGE_SECONDS)
 
@@ -180,22 +161,10 @@ def _play(sim, picks, threshold):
         sim.hit('Earth Shock', (D.effect(EARTH_SHOCK, 1) + D.coefficient(EARTH_SHOCK) * sp) * galvanize(),
                 'nature', 'spell')
         if rune:
-            if has('Lightning Rod'):
-                sim.apply('Lightning Rod', ROD_SEC)
             fulminate(sim)
-
-    def lance(sim):
-        held = st['charges']
-        hit = power * (LANCE_BASE + LANCE_A_CHARGE * held) * galvanize()
-        strike('Storm Lance', hit)
-        strike('Storm Lance', hit * LANCE_OTHERS, targets=min(n, LANCE_HITS) - 1)
-        if has('Lightning Rod'):
-            sim.apply('Lightning Rod', ROD_SEC)
 
     if has('Static Field'):
         sim.every(0.5, field)
-    if has('Storm Battery'):
-        sim.every(BATTERY_EVERY, lambda s: add(1.0))
 
     shock_cd = D.cooldown(EARTH_SHOCK)
     cl_cd = D.cooldown(CHAIN_LIGHTNING)
@@ -206,17 +175,18 @@ def _play(sim, picks, threshold):
             return lambda: sim.use('Lightning Shield', shield)
         if sim.ready('Chain Lightning'):
             return lambda: sim.use('Chain Lightning', chain, cast=D.cast_time(CHAIN_LIGHTNING), cooldown=cl_cd)
-        if has('Storm Lance') and sim.ready('Earth Shock'):
-            return lambda: sim.use('Storm Lance', lance, cooldown=D.cooldown(STORM_LANCE))
-        if sim.ready('Earth Shock') and not has('Storm Lance') and \
-                (not rune or st['charges'] >= min(threshold, most) - 1e-9):
+        if sim.ready('Earth Shock') and (not rune or st['charges'] >= min(threshold, most) - 1e-9):
             return lambda: sim.use('Earth Shock', earth_shock, cooldown=shock_cd)
         instant = rune and sim.aura('Static Surge') is not None
         if instant:
             sim.remove('Static Surge')
-        name, fn = ('Ball Lightning', ball) if has('Ball Lightning') else ('Lightning Bolt', bolt)
-        cast = 0.0 if instant else D.cast_time(BALL_LIGHTNING if fn is ball else LIGHTNING_BOLT)
-        return lambda: sim.use(name, lambda s: fn(s, instant), cast=cast)
+        cast = 0.0 if instant else D.cast_time(LIGHTNING_BOLT)
+
+        def cast_bolt(s):
+            bolt(s, instant)
+            if has('Ball Lightning'):
+                ball()
+        return lambda: sim.use('Lightning Bolt', cast_bolt, cast=cast)
 
     sim.run(rotation)
 

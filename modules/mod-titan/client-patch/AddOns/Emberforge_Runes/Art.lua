@@ -125,66 +125,49 @@ EmberforgeRunesArt = {
                     "At 9, your next Earth Shock is free and deals **50% more**. Lightning " ..
                     "Bolt arcs **20%** of its damage to another enemy.",
             asks = {
-                "How your spells charge the shield",
-                "What a charged shield does",
-                "How Earth Shock releases it",
+                "What your lightning does to the pack",
+                "What lands on your target",
+                "When you release it",
             },
             abilities = {
-                "Replaces",
-                "25%",
-                "2 arcs",
-                "Chain Lightning",
+                "All arcs",
+                "Arcs",
+                "Every 2nd",
+                "12 charges",
                 "Crits",
+                "Nature",
+                "Instant",
                 "6 charges",
                 "Full",
-                "Rod",
-                "Nature",
-                "Battery",
-                "Replaces",
-                "2 more",
-                "Aftershock",
-                "12 charges",
-                "Instant",
             },
             texts = {
-                "Lightning Bolt becomes Ball Lightning, a slow orb that zaps the " ..
-                        "nearest enemy within 8 yards every 0.5 sec for 10% of your power. On " ..
-                        "reaching its target it bursts for 38% of your power, half that to " ..
-                        "others within 8 yards. Adds 2 charges.",
-                "Lightning Bolt has a 25% chance to strike its target again for half " ..
-                        "its damage and add 1 more charge.",
                 "Lightning Bolt deals 20% more, and its arc hits every other enemy " ..
-                        "within 10 yards for 40% of its damage each, instead of one for 20%.",
-                "Chain Lightning adds 1 more charge for each enemy it hits, on top of " ..
-                        "its 2.",
+                        "within 10 yards for 35% of its damage each, instead of one for 20%.",
+                "Fulmination deals 20% more, and arcs to every other enemy within 10 " ..
+                        "yards of its target for 35% of its damage each.",
+                "Every second Lightning Bolt you cast also looses Ball Lightning, a " ..
+                        "slow orb to its target that zaps the nearest enemy within 8 yards " ..
+                        "every 0.5 sec for 10% of your power. On arrival it bursts for 100% of " ..
+                        "your power on every other enemy within 8 yards. A lone target takes " ..
+                        "only the zaps.",
+                "Your shield holds up to 12 charges instead of 9. Full Charge then " ..
+                        "needs 12, and its Fulmination deals 65% more instead of 50%.",
                 "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A " ..
                         "Lightning Bolt that crits adds 1 more.",
-                "While you hold 6 charges or more in combat, your shield zaps an enemy " ..
-                        "within 10 yards of you every 2 sec for 30% of your power. It uses up " ..
-                        "no charges.",
-                "Each charge you gain while your shield is already full strikes your " ..
-                        "target at once for 40% of your power instead of being lost.",
-                "Earth Shock (or Storm Lance) marks its target with a Lightning Rod for " ..
-                        "6 sec: your Lightning Bolts at it add 1 more charge (2 if cast " ..
-                        "instantly).",
                 "You deal 3% more Nature damage for each charge above 3 your shield " ..
                         "holds (18% more at 9).",
-                "While you are in combat, your shield gains a charge every 3 sec.",
-                "Earth Shock becomes Storm Lance, a 30-yard line of lightning. It " ..
-                        "strikes its target for 20% of your power plus 10% for each charge you " ..
-                        "hold, and every other enemy in the line for a quarter of that. It uses " ..
-                        "up no charges.",
-                "Fulmination deals 20% more, and arcs to every other enemy within 10 " ..
-                        "yards of its target for 30% of its damage each.",
-                "Fulmination also burns its target for 40% of its damage again as " ..
-                        "Nature damage over 6 sec.",
-                "Your shield holds up to 12 charges instead of 9. Full Charge then " ..
-                        "needs 12, and its Fulmination deals 75% more instead of 50%.",
                 "Releasing 5 or more charges with Fulmination makes your next Lightning " ..
-                        "Bolt instant, so it adds 2 charges.",
+                        "Bolt instant, so it adds 2 charges. Spend often, in short, fast " ..
+                        "cycles.",
+                "While you hold 6 charges or more in combat, your shield zaps an enemy " ..
+                        "within 10 yards of you every 2 sec for 30% of your power. It uses up " ..
+                        "no charges: bank them.",
+                "Each charge you gain while your shield is already full strikes your " ..
+                        "target at once for 50% of your power instead of being lost. Build past " ..
+                        "full, spend when you like.",
             },
             slots = {
-                "Bolt",
+                "Storm",
                 "Shield",
                 "Release",
             },

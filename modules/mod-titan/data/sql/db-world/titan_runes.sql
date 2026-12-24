@@ -666,8 +666,8 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- The Duelist (Sinister Strike readies Opening Shot; the rune teaches Pistol Shot) and the Stormreaver
 -- (Stormstrike Stormstrikes its target, its hits counted; Lava Lash erupts; its aura's procs discharge Lightning
--- Shield; Thunderbomb and Magma Breaker, the abilities it teaches). The Stormbound Conduit's: Ball Lightning and
--- Storm Lance.
+-- Shield; Thunderbomb and Magma Breaker, the abilities it teaches). The Stormbound Conduit's Ball Lightning and
+-- Storm Lance (their own spells) retired on 2026-12-24: their names stay in the DELETE to clear them.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinister_strike',
     'spell_titan_rune_flintlock_shot', 'spell_titan_rune_pistol_shot', 'spell_titan_rune_stormstrike',
     'spell_titan_rune_lava_lash', 'spell_titan_rune_stormreaver', 'spell_titan_rune_stormstrike_hit',
@@ -682,9 +682,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (60103, 'spell_titan_rune_lava_lash'),
 (91400, 'spell_titan_rune_stormreaver'),
 (93091, 'spell_titan_rune_thunderbomb'),
-(93093, 'spell_titan_rune_magma_breaker'),
-(93241, 'spell_titan_rune_ball_lightning'),
-(93244, 'spell_titan_rune_storm_lance');
+(93093, 'spell_titan_rune_magma_breaker');
 
 -- Their damage over time: Serrated Edge, White-Hot Conductor.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91384, 91405) AND `ScriptName` = 'spell_titan_rune_dot';
@@ -870,14 +868,10 @@ DELETE FROM `spell_script_names` WHERE `spell_id` = -27285 AND `ScriptName` = 's
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-27285, 'spell_titan_rune_seed_detonation');
 
--- The Stormbound Conduit's rework: Aftershock, Fulmination's damage over time (95461; its tick 95462, a share of
--- the Fulmination, no bonuses of its own).
+-- The Stormbound Conduit's rework: Aftershock, Fulmination's damage over time (95461; its tick 95462), retired with
+-- its option on 2026-12-24: cleared.
 DELETE FROM `spell_script_names` WHERE `spell_id` = 95461 AND `ScriptName` = 'spell_titan_rune_dot';
-INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(95461, 'spell_titan_rune_dot');
 DELETE FROM `spell_bonus_data` WHERE `entry` = 95462;
-INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(95462, 0, 0, 0, 0, 'Stormbound Conduit - Aftershock tick');
 
 -- Scarlet Benediction's redesign: Verdant Embrace, Reversion, Dream Breath and Spiritbloom (the abilities it teaches in
 -- Binding Heal's or Divine Favor's, Renew's, Prayer of Healing's and Greater Heal's or Holy Light's places) and

@@ -239,8 +239,8 @@ local thunder = EmberforgeRunesArt.runes[24]
 check(thunder.built and thunder.slots[3] == "Resonance" and #thunder.texts == 15
     and ById(24).roles[1] == "TANK", "Art.lua has Echoing Thunder's slots and words; a tank's rune")
 local storm = EmberforgeRunesArt.runes[23]
-check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 15 and #ById(23).mods == 15,
-    "Art.lua has the Stormbound Conduit's slots (Bolt, Shield, Release) and its words")
+check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 9 and #ById(23).mods == 9,
+    "Art.lua has the Stormbound Conduit's slots (Storm, Shield, Release) and its words")
 -- Astral Convergence, the first rune with its Extended Options: 15 options (5 a slot), the old three first in each.
 local convergence, convergenceArt = ById(40), EmberforgeRunesArt.runes[40]
 check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceArt.abilities == 15
@@ -267,7 +267,7 @@ for id, firsts in pairs({ [34] = { "Arcane Ripple", "Heavy Blast", "Overdraw" },
     [46] = { "Sovereign Bond", "Crimson Feast", "Coagulated Throne" },
     [47] = { "Earthen Command", "Deepstone Heart", "Resonant Strikes" },
     [48] = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
-    [23] = { "Ball Lightning", "Static Field", "Storm Lance" },
+    [23] = { "Forked Conduit", "Overflow", "Static Surge" },
     [24] = { "Storm Reflexes", "Reverberating Impact", "Commanding Thunder" },
     [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
     [29] = { "Mercy", "Dawnwave", "Steadfast" },
@@ -516,7 +516,7 @@ frame:Hide()
 server("R,23,-")
 server("S,10,10,3,23,0,0,0,23,0")
 EmberforgeRunes_Open()
-check(build.nodes[2].label.text == "S H I E L D" and options[1].name.text == "Ball Lightning",
+check(build.nodes[2].label.text == "S H I E L D" and options[1].name.text == "Forked Conduit",
     "the Stormbound Conduit's slots and modifiers")
 frame:Hide()
 

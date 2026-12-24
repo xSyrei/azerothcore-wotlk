@@ -214,18 +214,18 @@ namespace
         SPELL_STORM_MODIFIER_FIRST      = 93225,    // + slot * 5 + choice (90760-90768 retired)
         // Its second redesign (93240 on; Conductive, Starbound Circuit and Shocking Surge, retired, had 93240-93242).
         SPELL_FULMINATION               = 93240,    // Earth Shock releasing the shield's charges
-        SPELL_BALL_LIGHTNING            = 93241,    // Lightning Bolt's place with Ball Lightning
+        SPELL_BALL_LIGHTNING            = 93241,    // Ball Lightning's old Lightning Bolt (retired): only untaught
         SPELL_BALL_LIGHTNING_ZAP        = 93242,
         SPELL_BALL_LIGHTNING_BURST      = 93243,
-        SPELL_STORM_LANCE               = 93244,    // Earth Shock's place with Storm Lance
-        SPELL_STORM_LANCE_HIT           = 93245,
+        SPELL_STORM_LANCE               = 93244,    // Storm Lance's Earth Shock (retired with it): only untaught
+        SPELL_STORM_LANCE_HIT           = 93245,    // retired with Storm Lance (2026-12-24)
         SPELL_FULL_CHARGE               = 93246,    // the next Earth Shock free
         SPELL_STATIC_SURGE              = 93247,    // the next Lightning Bolt instant
         SPELL_GALVANIZE                 = 93248,    // a stack a charge over 3: 3% more Nature damage each
         // 93249: Thunderstorm Release's slow, retired (Aftershock in its place). Its rework's own (95460 on: the
         // Conduit's block was full):
-        SPELL_LIGHTNING_ROD             = 95460,    // Earth Shock's or Storm Lance's mark: bolts at it charge more
-        SPELL_CONDUIT_AFTERSHOCK        = 95461,    // Fulmination's damage over time
+        SPELL_LIGHTNING_ROD             = 95460,    // Lightning Rod's mark: retired with it (2026-12-24)
+        SPELL_CONDUIT_AFTERSHOCK        = 95461,    // Aftershock's damage over time: retired with it (2026-12-24)
         SPELL_CONDUIT_AFTERSHOCK_TICK   = 95462,
         SPELL_MAELSTROM_WEAPON          = 53817,
 
@@ -1384,13 +1384,24 @@ namespace
     constexpr float TITHE_UPKEEP = 0.5f, RADIANT_PULSE = 2.0f, MERCY_SHARE = 0.75f, MERCY_BELOW_PCT = 35.0f;
     constexpr float MERCY_TICKS = 3.0f, BASTION_LOOSE_THREAT = 1.0f, DAWNWARD_TICKS = 2.0f, AEGIS_PCT = 2.0f;
 
-    // The Stormbound Conduit's modifiers (its second redesign): slot (0 the Bolt, 1 the Shield, 2 the Release) x 5 +
-    // choice; its picks reset (titan_runes_zz_extended_reset7.sql).
+    // The Stormbound Conduit's modifiers (its second redesign): the Extended Options' index (slot x 5 + choice, its
+    // marker); its picks reset (titan_runes_zz_extended_reset7.sql). Its Layout lays them out three a slot since
+    // 2026-12-24 (the pack, one enemy, when to spend).
     enum StormModifier : uint8
     {
-        MOD_BALL_LIGHTNING, MOD_OVERLOAD, MOD_FORKED_CONDUIT, MOD_SUPERCHARGE, MOD_MAELSTROM_CONDUIT,
-        MOD_STATIC_FIELD, MOD_REFLUX, MOD_LIGHTNING_ROD, MOD_GALVANIZE, MOD_STORM_BATTERY,
-        MOD_STORM_LANCE, MOD_CHAIN_FULMINATION, MOD_CONDUIT_AFTERSHOCK, MOD_OVERFLOW, MOD_STATIC_SURGE,
+        MOD_BALL_LIGHTNING,
+        MOD_OVERLOAD,                   // retired
+        MOD_FORKED_CONDUIT,
+        MOD_SUPERCHARGE,                // retired
+        MOD_MAELSTROM_CONDUIT,
+        MOD_STATIC_FIELD, MOD_REFLUX,
+        MOD_LIGHTNING_ROD,              // retired
+        MOD_GALVANIZE,
+        MOD_STORM_BATTERY,              // retired
+        MOD_STORM_LANCE,                // retired
+        MOD_CHAIN_FULMINATION,
+        MOD_CONDUIT_AFTERSHOCK,         // retired
+        MOD_OVERFLOW, MOD_STATIC_SURGE,
     };
 
     // The Stormbound Conduit's tuning (its rework: charge, then dump): a caster's rune, a hybrid's through
@@ -1401,36 +1412,29 @@ namespace
     // Earth Shock is free and its Fulmination 50% stronger. Conduit: Lightning Bolt arcs 20% of its hit to another
     // enemy within 10 yards.
     constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12, CHAIN_CHARGES = 2;
-    constexpr float FULMINATION_POWER = 0.25f, FULMINATION_STEP = 0.08f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.75f;
+    constexpr float FULMINATION_POWER = 0.25f, FULMINATION_STEP = 0.08f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.65f;
     constexpr float ARC_RANGE = 10.0f, CONDUIT_ARC = 0.2f;
-    // Its options. The Bolt: Ball Lightning (Lightning Bolt's place: a slow orb, zapping the nearest enemy within 8
-    // yards for 10% of power every 0.5 sec on its way, then bursting for 38% on its target and half that on the
-    // others within 8 yards; 2 charges), Overload (25%: the bolt again at half, a charge more), Forked Conduit
-    // (Lightning Bolt 20% more; 2 arcs, 40% each), Supercharge (Chain Lightning 1 more charge an enemy it hits),
-    // Maelstrom Conduit (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits). The Shield:
+    // Its options, three a slot (2026-12-24). The pack: Forked Conduit (Lightning Bolt 20% more; arcs to every other
+    // enemy within 10 yards, 35% each), Chain Fulmination (20% more, and 35% of it to every other within 10 yards),
+    // Ball Lightning (every 2nd Lightning Bolt cast also looses a slow orb at its target, zapping the nearest enemy
+    // within 8 yards for 10% of power every 0.5 sec on its way, then bursting on every other enemy within 8 yards
+    // for 100%; no charges of its own). One enemy: Overflow (12 charges; Full Charge 65% more), Maelstrom Conduit
+    // (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits), Galvanize (3% more Nature damage a
+    // charge over 3). When to spend: Static Surge (5 charges or more released: the next Lightning Bolt instant),
     // Static Field (6 charges or more: a zap at an enemy within 10 yards every 2 sec in combat, 30% of power,
-    // nothing spent), Reflux (each charge gained past full released at once at the Hero's target, 40% of power),
-    // Lightning Rod (Earth Shock or Storm Lance marks its target 6 sec: Lightning Bolts at it 1 charge more),
-    // Galvanize (3% more Nature damage a charge over 3), Storm Battery (a charge every 3 sec in combat). The
-    // Release: Storm Lance (Earth Shock's place: a lance 30 yards long, 20% of power and 10% more of power a charge
-    // held on its target, a quarter of that to the others in its line; no charges spent), Chain Fulmination (20%
-    // more, and 30% of it to 2 more within 10 yards), Aftershock (40% of the Fulmination again over 6 sec), Overflow
-    // (12 charges; Full Charge 75% more), Static Surge (5 charges or more released: the next Lightning Bolt instant).
-    constexpr float BALL_ZAP = 0.1f, BALL_BURST = 0.38f, BALL_OTHERS = 0.5f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f;
-    constexpr float BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f, OVERLOAD_CHANCE = 25.0f, OVERLOAD_SHARE = 0.5f;
-    constexpr float FORKED_ARC = 0.4f, FORKED_BOLT = 1.2f, STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f;
-    constexpr float REFLUX_POWER = 0.4f, REFLUX_RANGE = 40.0f, LANCE_POWER = 0.2f;
-    constexpr float LANCE_A_CHARGE = 0.1f;
-    constexpr float LANCE_OTHERS = 0.25f, LANCE_LENGTH = 30.0f, STORM_LANCE_HALF_WIDTH = 2.0f;
-    constexpr float CHAIN_FULMINATION = 1.2f, CHAIN_FULMINATION_SHARE = 0.3f, CONDUIT_AFTERSHOCK_SHARE = 0.4f;
-    constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000, STORM_BATTERY_MS = 3000;
-    constexpr int32 LIGHTNING_ROD_MS = 6000, CONDUIT_AFTERSHOCK_MS = 6000;
-    constexpr uint8 BALL_CHARGES = 2, SUPERCHARGE_CHARGES = 1, MAELSTROM_CONDUIT_CHARGES = 2, LIGHTNING_ROD_CHARGES = 1;
+    // nothing spent), Reflux (each charge gained past full released at once at the Hero's target, 50% of power).
+    constexpr float BALL_ZAP = 0.1f, BALL_BURST = 1.0f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f;
+    constexpr float BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f;
+    constexpr float FORKED_ARC = 0.35f, FORKED_BOLT = 1.2f, STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f;
+    constexpr float REFLUX_POWER = 0.5f, REFLUX_RANGE = 40.0f;
+    constexpr float CHAIN_FULMINATION = 1.2f, CHAIN_FULMINATION_SHARE = 0.35f;
+    constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000;
+    constexpr uint8 BALL_EVERY = 2, MAELSTROM_CONDUIT_CHARGES = 2;
     constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5, MAELSTROM_CONDUIT_CRIT_CHARGES = 1;
     // The runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
     constexpr std::size_t UNCAPPED = 1000;
     constexpr std::size_t FORKED_ARCS = UNCAPPED;
-    constexpr std::size_t BALL_TARGETS = UNCAPPED, STORM_LANCE_TARGETS = UNCAPPED, CHAIN_FULMINATION_ARCS = UNCAPPED;
+    constexpr std::size_t BALL_TARGETS = UNCAPPED, CHAIN_FULMINATION_ARCS = UNCAPPED;
     constexpr uint32 NPC_BALL_LIGHTNING = 910128;
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
     constexpr uint32 LIGHTNING_SHIELD_FAMILY_FLAG = 0x400;      // SpellFamilyFlags0
@@ -4526,11 +4530,13 @@ namespace
                   | Wildcard::RoleMask(Wildcard::ROLE_HEALER) | Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_CONSECRATION } }, SPELL_RUNE_SANCTIFIED_PARAGON, SPELL_PARAGON_MODIFIER_FIRST, MAX_CHOICES },
             // DPS only: Lightning Bolt charges Lightning Shield, Earth Shock releases it.
-            { RUNE_STORMBOUND_CONDUIT,
-              uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_LIGHTNING_BOLT }, { SPELL_LIGHTNING_SHIELD }, { TankRunes::SPELL_EARTH_SHOCK } },
-              SPELL_RUNE_STORMBOUND_CONDUIT,
-              SPELL_STORM_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_STORMBOUND_CONDUIT,
+                   uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_LIGHTNING_BOLT }, { SPELL_LIGHTNING_SHIELD }, { TankRunes::SPELL_EARTH_SHOCK } },
+                   SPELL_RUNE_STORMBOUND_CONDUIT, SPELL_STORM_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_FORKED_CONDUIT, MOD_CHAIN_FULMINATION, MOD_BALL_LIGHTNING,
+                   MOD_OVERFLOW, MOD_MAELSTROM_CONDUIT, MOD_GALVANIZE,
+                   MOD_STATIC_SURGE, MOD_STATIC_FIELD, MOD_REFLUX }),
             // Tanks: avoidance charges Thunder, Revenge and Thunder Clap release it (Thunder Clap also lays the field
             // it holds more in).
             { RUNE_ECHOING_THUNDER, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
@@ -5092,12 +5098,6 @@ namespace
                 case MOD_FROSTFIRE_ECLIPSE: return { { SPELL_FROSTFIRE_BOLT } };
                 default: break;
             }
-        if (rune == RUNE_STORMBOUND_CONDUIT)
-            switch (modifier)
-            {
-                case MOD_SUPERCHARGE: return { { SPELL_CHAIN_LIGHTNING } };
-                default: break;
-            }
         if (rune == RUNE_ECHOING_THUNDER)
             switch (modifier)
             {
@@ -5276,8 +5276,9 @@ namespace
         std::vector<std::pair<Position, uint32>> Trail;             // footsteps: where, when
         std::unordered_map<ObjectGuid, uint8> Weighed;              // enemy -> damaging ticks in a row
 
-        // The Stormbound Conduit: Static Field's timer; its orbs.
-        uint32 StaticFieldTimer = 0, BatteryTimer = 0;  // Static Field's zap, Storm Battery's charge
+        // The Stormbound Conduit: Static Field's timer; Lightning Bolts cast (Ball Lightning's every 2nd); its orbs.
+        uint32 StaticFieldTimer = 0;
+        uint32 ConduitBolts = 0;
         struct Ball
         {
             ObjectGuid Orb, Victim;
@@ -7718,7 +7719,6 @@ namespace
             case SPELL_LUNAR_WOUND: return SPELL_LUNAR_WOUND_TICK;
             case SPELL_ASTRAL_RUPTURE: return SPELL_ASTRAL_RUPTURE_TICK;
             case SPELL_SOLAR_SCORCH: return SPELL_SOLAR_SCORCH_TICK;
-            case SPELL_CONDUIT_AFTERSHOCK: return SPELL_CONDUIT_AFTERSHOCK_TICK;
             case SPELL_PHOENIX_BURN: return SPELL_PHOENIX_BURN_TICK;
             case SPELL_DRAGON_TONGUE: return SPELL_DRAGON_TONGUE_TICK;
             case SPELL_GROUNDING_ECHO: return SPELL_GROUNDING_ECHO_TICK;
@@ -18663,7 +18663,7 @@ namespace
     }
 
     // Charges onto the Hero's Lightning Shield, up to 9 (Overflow 12); full, the next Earth Shock is free. Reflux:
-    // each charge gained past full, 40% of their power at their target at once.
+    // each charge gained past full, 50% of their power at their target at once.
     void AddCharges(Player* player, uint8 count)
     {
         AuraEffect* shield = Shield(player);
@@ -18696,24 +18696,26 @@ namespace
         Strike(player, enemy, spellId, damage);
     }
 
-    // Lightning Bolt cast (or Ball Lightning): its charges (Maelstrom Conduit: a Lightning Bolt's 2; Lightning Rod:
-    // one more at a rodded target), twice as many cast instantly.
+    void LoosenBall(Player* player, Unit* victim);
+
+    // Lightning Bolt cast: its charge (Maelstrom Conduit: 2), twice as many cast instantly; Ball Lightning, every 2nd
+    // one looses an orb at its target.
     void ConduitCast(Player* player, Spell const* spell, uint8 charges)
     {
-        if (HasStormMarker(player, MOD_MAELSTROM_CONDUIT)
-            && spell->GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
+        if (HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
             charges = MAELSTROM_CONDUIT_CHARGES;
-        Unit* target = spell->m_targets.GetUnitTarget();
-        if (target && HasStormMarker(player, MOD_LIGHTNING_ROD)
-            && target->HasAura(SPELL_LIGHTNING_ROD, player->GetGUID()))
-            charges += LIGHTNING_ROD_CHARGES;
         if (!spell->GetCastTime())
             charges *= 2;
         AddCharges(player, charges);
+        if (!HasStormMarker(player, MOD_BALL_LIGHTNING) || ++StateOf(player).ConduitBolts % BALL_EVERY)
+            return;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (target && Hostile(player, target))
+            LoosenBall(player, target);
     }
 
-    // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: all at 40%),
-    // Overload; Maelstrom Conduit, a charge more for a critical bolt.
+    // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: all at 35%);
+    // Maelstrom Conduit, a charge more for a critical bolt.
     void ConduitBolt(Player* player, Unit* target, float hit, bool crit)
     {
         if (crit && HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
@@ -18726,49 +18728,18 @@ namespace
                 ArcTo(player, target, enemy, SPELL_STORMBOUND_ARC, hit * (forked ? FORKED_ARC : CONDUIT_ARC));
                 --count;
             }
-        if (HasStormMarker(player, MOD_OVERLOAD) && target->IsAlive() && roll_chance_f(OVERLOAD_CHANCE))
-        {
-            ArcTo(player, player, target, SPELL_STORMBOUND_ARC, hit * OVERLOAD_SHARE);
-            AddCharges(player, 1);
-        }
-    }
-
-    // Lightning Rod: Earth Shock's or Storm Lance's target marked for 6 sec.
-    void LightningRod(Player* player, Unit* target)
-    {
-        if (HasStormMarker(player, MOD_LIGHTNING_ROD) && target->IsAlive())
-            Lasting(player, target, SPELL_LIGHTNING_ROD, LIGHTNING_ROD_MS);
     }
 
     // Fulmination: Earth Shock releases every charge over 3 at its target, 25% of the Hero's power each, the strike
-    // 8% stronger for each charge released; from a full shield (Full Charge) 50% more (Overflow 75%). Chain
-    // Fulmination: 20% more, and 30% of it to 2 more within 10 yards; Aftershock: 40% of it again over 6 sec on its
-    // target; Static Surge. Storm Lance (lance) holds the charges: 20% of power and 10% of power a charge held on
-    // its target, a quarter of that to the others in its line (up to 4), nothing released.
-    void Fulminate(Player* player, Unit* target, bool lance)
+    // 8% stronger for each charge released; from a full shield (Full Charge) 50% more (Overflow 65%). Chain
+    // Fulmination: 20% more, and 35% of it to every other within 10 yards; Static Surge.
+    void Fulminate(Player* player, Unit* target)
     {
         if (!target)
             return;
         AuraEffect* shield = Shield(player);
         uint8 held = shield ? shield->GetBase()->GetCharges() : 0;
         float power = ConduitPower(player, false);
-        if (lance)
-        {
-            float hit = power * (LANCE_POWER + LANCE_A_CHARGE * float(held));
-            Shape line;
-            line.From = player->GetPosition();
-            line.To = Toward(line.From, player->GetAngle(target), LANCE_LENGTH);
-            line.HalfWidth = STORM_LANCE_HALF_WIDTH;
-            std::vector<Unit*> struck = EnemiesIn(player, line, STORM_LANCE_TARGETS);
-            struck.erase(std::remove(struck.begin(), struck.end(), target), struck.end());
-            if (struck.size() >= STORM_LANCE_TARGETS)
-                struck.pop_back();
-            StrikeAs(player, target, SPELL_STORM_LANCE_HIT, hit, TankRunes::SPELL_EARTH_SHOCK);
-            for (Unit* enemy : struck)
-                Strike(player, enemy, SPELL_STORM_LANCE_HIT, hit * LANCE_OTHERS);
-            LightningRod(player, target);
-            return;
-        }
         uint8 released = held > CONDUIT_KEPT ? held - CONDUIT_KEPT : 0;
         if (!released)
             return;
@@ -18792,8 +18763,6 @@ namespace
                     --count;
                 }
         }
-        if (HasStormMarker(player, MOD_CONDUIT_AFTERSHOCK) && target->IsAlive())
-            AddDot(player, target, SPELL_CONDUIT_AFTERSHOCK, hit * CONDUIT_AFTERSHOCK_SHARE, CONDUIT_AFTERSHOCK_MS);
         if (HasStormMarker(player, MOD_STATIC_SURGE) && released >= STATIC_SURGE_CHARGES)
             Renew(player, SPELL_STATIC_SURGE);
     }
@@ -18826,7 +18795,7 @@ namespace
     }
 
     // Each orb: a zap every 0.5 sec at the nearest enemy within 8 yards of it; reaching its victim (or its time up,
-    // or the victim gone), it bursts on it and, for half, on every other enemy within 8 yards.
+    // or the victim gone), it bursts on every other enemy within 8 yards (a lone target has only the zaps).
     void BallTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -18844,16 +18813,9 @@ namespace
             if (lost || Now() >= itr->Until
                 || orb->GetExactDist2d(victim) <= BALL_REACHED + victim->GetCombatReach())
             {
-                // Its main hit (on its victim, else the first it bursts on) counts as Lightning Bolt.
-                std::vector<Unit*> struck = EnemiesIn(player, Circle(orb->GetPosition(), BALL_RADIUS), BALL_TARGETS);
-                Unit* main = std::find(struck.begin(), struck.end(), victim) != struck.end() ? victim
-                    : struck.empty() ? nullptr : struck.front();
-                for (Unit* enemy : struck)
-                    if (enemy == main)
-                        StrikeAs(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST,
-                            SPELL_LIGHTNING_BOLT);
-                    else
-                        Strike(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST * BALL_OTHERS);
+                for (Unit* enemy : EnemiesIn(player, Circle(orb->GetPosition(), BALL_RADIUS), BALL_TARGETS))
+                    if (enemy != victim)
+                        Strike(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST);
                 Dismiss(player, itr->Orb);
                 itr = state.Balls.erase(itr);
                 continue;
@@ -18871,21 +18833,11 @@ namespace
         }
     }
 
-    // Every update with the rune: Galvanize kept to the charges; Storm Battery's charge every 3 sec in combat;
-    // Static Field's zap.
+    // Every update with the rune: Galvanize kept to the charges; Static Field's zap.
     void ConduitTick(Player* player, uint32 diff)
     {
         Galvanize(player);
         State& state = StateOf(player);
-        if (HasStormMarker(player, MOD_STORM_BATTERY))
-        {
-            state.BatteryTimer = player->IsInCombat() ? state.BatteryTimer + diff : 0;
-            if (state.BatteryTimer >= STORM_BATTERY_MS)
-            {
-                state.BatteryTimer -= STORM_BATTERY_MS;
-                AddCharges(player, 1);
-            }
-        }
         if (!HasStormMarker(player, MOD_STATIC_FIELD))
             return;
         state.StaticFieldTimer += diff;
@@ -18900,34 +18852,33 @@ namespace
         }
     }
 
-    // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Chain Lightning (Supercharge, a charge
-    // an enemy it hits; its own 2 come as it is cast), Earth Shock (Lightning Rod, Fulmination). A hit that killed
-    // its target counts: the arcs and the chain go on from the body.
+    // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Earth Shock (Fulmination); Chain
+    // Lightning's 2 charges come as it is cast. A hit that killed its target counts: the arcs and the chain go on
+    // from the body.
     void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage, bool crit)
     {
         if (!Hostile(player, target))
             return;
         if (firstRank == SPELL_LIGHTNING_BOLT && damage > 0.0f)
             ConduitBolt(player, target, damage, crit);
-        else if (firstRank == SPELL_CHAIN_LIGHTNING && HasStormMarker(player, MOD_SUPERCHARGE))
-            AddCharges(player, SUPERCHARGE_CHARGES);
         else if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
         {
-            LightningRod(player, target);
             // Fallen: released only where Chain Fulmination carries it on to another (else the charges kept).
             if (target->IsAlive() || (HasStormMarker(player, MOD_CHAIN_FULMINATION)
                 && !EnemiesAround(player, target, ARC_RANGE).empty()))
-                Fulminate(player, target, false);
+                Fulminate(player, target);
         }
     }
 
-    // Ball Lightning and Storm Lance in Lightning Bolt's and Earth Shock's places while the rune is bound with them.
-    void TeachConduit(Player* player, bool bound)
+    // The Conduit teaches nothing since 2026-12-24 (Ball Lightning rides Lightning Bolt, Storm Lance retired): the
+    // old Ball Lightning and Storm Lance untaught from any Hero who still has them, their buttons given back.
+    void TeachConduit(Player* player, bool /*bound*/)
     {
-        LegendaryRunes::ReplaceAbility(player, SPELL_BALL_LIGHTNING, { SPELL_LIGHTNING_BOLT },
-            bound && HasStormMarker(player, MOD_BALL_LIGHTNING));
-        LegendaryRunes::ReplaceAbility(player, SPELL_STORM_LANCE, { TankRunes::SPELL_EARTH_SHOCK },
-            bound && HasStormMarker(player, MOD_STORM_LANCE));
+        LegendaryRunes::ReplaceAbility(player, SPELL_BALL_LIGHTNING, { SPELL_LIGHTNING_BOLT }, false);
+        LegendaryRunes::ReplaceAbility(player, SPELL_STORM_LANCE, { TankRunes::SPELL_EARTH_SHOCK }, false);
+        for (uint32 spell : { SPELL_BALL_LIGHTNING, SPELL_STORM_LANCE })
+            if (player->HasSpell(spell))
+                player->removeSpell(spell, SPEC_MASK_ALL, false);
     }
 
     // ---- The Stormreaver --------------------------------------------------------------------------------------
@@ -29419,10 +29370,7 @@ class spell_titan_rune_extended_hit : public SpellScript
             ThunderAbility(player, target, first);
         if (first == SPELL_RIPTIDE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTouch(player, target, first);
-        // Ball Lightning's burst on its victim is Lightning Bolt's hit (its arcs and Overload); Storm Lance's
-        // Fulmination is in its own hit.
-        if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT)
-            && (!GetSpell()->IsTriggered() || GetSpellInfo()->Id == SPELL_BALL_LIGHTNING_BURST))
+        if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && !GetSpell()->IsTriggered())
             ConduitHit(player, target, first, HitDamage(this), HitCrit(GetSpell(), target));
         bool hostile = player->IsValidAttackTarget(target);
         if (hostile && GetHitDamage() > 0 && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HUNGERING_RIFT))
@@ -31718,51 +31666,6 @@ class spell_titan_rune_magma_breaker : public SpellScript
     }
 };
 
-// Ball Lightning (Lightning Bolt's place): its charges as it is cast, its orb loosed (LoosenBall).
-class spell_titan_rune_ball_lightning : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_ball_lightning);
-
-    void Loose(SpellEffIndex /*effIndex*/)
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            LoosenBall(player, target);
-    }
-
-    void Charge()
-    {
-        if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            ConduitCast(player, GetSpell(), BALL_CHARGES);
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_ball_lightning::Loose, EFFECT_0, SPELL_EFFECT_DUMMY);
-        AfterCast += SpellCastFn(spell_titan_rune_ball_lightning::Charge);
-    }
-};
-
-// Storm Lance (Earth Shock's place): the lance and the release in it (Fulminate).
-class spell_titan_rune_storm_lance : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_storm_lance);
-
-    void Lance(SpellEffIndex /*effIndex*/)
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
-            Fulminate(player, target, true);
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_storm_lance::Lance, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
 // Seed of Corruption's detonation (every rank) with the Hungering Rift, the Hero's own: their Corruption on every
 // enemy it strikes that lacks it, and, once every hit is in, a Rift on the seeded enemy (RiftSeed).
 class spell_titan_rune_seed_detonation : public SpellScript
@@ -32134,8 +32037,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_scarlet_ability);
     RegisterSpellScript(spell_titan_rune_reversion_hot);
     RegisterSpellScript(spell_titan_rune_magma_breaker);
-    RegisterSpellScript(spell_titan_rune_ball_lightning);
-    RegisterSpellScript(spell_titan_rune_storm_lance);
     RegisterSpellScript(spell_titan_rune_seed_detonation);
     RegisterSpellScript(spell_titan_rune_lifebloom_bloom);
     RegisterSpellScript(spell_titan_rune_iron_bulwark);

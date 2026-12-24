@@ -404,70 +404,49 @@ BUILT = {
                 'Shield**, up to **9**. **Earth Shock** releases every charge above 3 as **Fulmination**: **25%** of '
                 'your power each as Nature damage, **8% stronger** for each charge released. At 9, your next Earth '
                 'Shock is free and deals **50% more**. Lightning Bolt arcs **20%** of its damage to another enemy.',
-        'slots': ['Bolt', 'Shield', 'Release'],
-        'asks': ['How your spells charge the shield', 'What a charged shield does', 'How Earth Shock releases it'],
+        'slots': ['Storm', 'Shield', 'Release'],
+        'asks': ['What your lightning does to the pack', 'What lands on your target', 'When you release it'],
         'texts': [
-            'Lightning Bolt becomes Ball Lightning, a slow orb that zaps the nearest enemy within 8 yards every 0.5 '
-            'sec for 10% of your power. On reaching its target it bursts for 38% of your power, half that to others '
-            'within 8 yards. Adds 2 charges.',
-            'Lightning Bolt has a 25% chance to strike its target again for half its damage and add 1 more charge.',
-            'Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 40% of its damage '
+            'Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 35% of its damage '
             'each, instead of one for 20%.',
-            'Chain Lightning adds 1 more charge for each enemy it hits, on top of its 2.',
+            'Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for 35% of its '
+            'damage each.',
+            'Every second Lightning Bolt you cast also looses Ball Lightning, a slow orb to its target that zaps the '
+            'nearest enemy within 8 yards every 0.5 sec for 10% of your power. On arrival it bursts for 100% of your '
+            'power on every other enemy within 8 yards. A lone target takes only the zaps.',
+            'Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination deals '
+            '65% more instead of 50%.',
             'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits adds 1 '
             'more.',
-            'While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you every 2 sec '
-            'for 30% of your power. It uses up no charges.',
-            'Each charge you gain while your shield is already full strikes your target at once for 40% of your power '
-            'instead of being lost.',
-            'Earth Shock (or Storm Lance) marks its target with a Lightning Rod for 6 sec: your Lightning Bolts at it '
-            'add 1 more charge (2 if cast instantly).',
             'You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9).',
-            'While you are in combat, your shield gains a charge every 3 sec.',
-            'Earth Shock becomes Storm Lance, a 30-yard line of lightning. It strikes its target for 20% of your '
-            'power plus 10% for each charge you hold, and every other enemy in the line for a quarter of that. It '
-            'uses up no charges.',
-            'Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for 30% of its '
-            'damage each.',
-            'Fulmination also burns its target for 40% of its damage again as Nature damage over 6 sec.',
-            'Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination deals '
-            '75% more instead of 50%.',
             'Releasing 5 or more charges with Fulmination makes your next Lightning Bolt instant, so it adds 2 '
-            'charges.',
+            'charges. Spend often, in short, fast cycles.',
+            'While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you every 2 sec '
+            'for 30% of your power. It uses up no charges: bank them.',
+            'Each charge you gain while your shield is already full strikes your target at once for 50% of your power '
+            'instead of being lost. Build past full, spend when you like.',
         ],
         'abilities': [
-            'Replaces',
-            '25%',
-            '2 arcs',
-            'Chain Lightning',
+            'All arcs',
+            'Arcs',
+            'Every 2nd',
+            '12 charges',
             'Crits',
+            'Nature',
+            'Instant',
             '6 charges',
             'Full',
-            'Rod',
-            'Nature',
-            'Battery',
-            'Replaces',
-            '2 more',
-            'Aftershock',
-            '12 charges',
-            'Instant',
         ],
         'icons': [
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 3v8M12 11 5 21M12 11l7 10',
-            'M4 12c3-6 5-6 8 0s5 6 8 0',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
+            'M12 3v8M12 11 5 21M12 11l7 10',
             'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
             'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
-            'M12 2v14M9 5h6M12 16l-4 6M12 16l4 6',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M11 11h.01',
-            'M7 4h10v17H7ZM10 2h4M10 11l3-3v3l-3 3',
-            'M4 12h14M14 7l5 5-5 5',
-            'M12 3v8M12 11 5 21M12 11l7 10',
-            'M3 18c3-4 5-4 9 0s6 4 9 0M7 12l2-4 2 4 2-4 2 4',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
         ],
     },
     24: {
