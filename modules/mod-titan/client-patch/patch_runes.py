@@ -5169,9 +5169,11 @@ VISUALS.update({
 # it, the rune teaches it), its Words, eruptions, pillars and burns. Its icons: the user's paintings of the hooded
 # Flame Speaker (the rune) and the burning book (the Sermon).
 SPEAKER_ICON, SERMON_ICON = 'Ability_Rune_FlameSpeaker', 'Ability_Mage_InfernoSermon'
+# Laid out in three choices (2026-12-24): Wide Words, Searing Ground, Chain Eruption, Searing Brand, Dragon Tongue and
+# Ashen Litany retired (their markers never worn again); Measured Speech takes Sermon of Ash's marker (94665).
 SPEAKER_MODIFIERS = [('Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'),
                      ('Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Searing Brand', 'Pillar of Flame'),
-                     ('Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Sermon of Ash')]
+                     ('Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Measured Speech')]
 VISUAL_DRAGONS_BREATH, VISUAL_FLAMESTRIKE = 7860, 10383
 SPEAKER_SPELLS = [buff(94651 + slot * 5 + choice, name, SPEAKER_ICON, '', DURATION_INFINITE,
                        {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
@@ -5191,7 +5193,7 @@ SPEAKER_SPELLS += [
          {1: aura(AURA_DUMMY, 1, 0)}),
     INFERNO_SERMON,
     {**quickening(94667, 'Inferno Sermon', SERMON_ICON,
-                  'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_15S,
+                  'Flamestrike is instant and your Words of Flame burn twice as fast.', DURATION_18S,
                   FLAMESTRIKE_FLAG, 100),
      'visual': None},
     ground(94668, 'Word of Flame', SPEAKER_ICON, 'ScaldingGround', DURATION_30S),
@@ -5200,6 +5202,8 @@ SPEAKER_SPELLS += [
     strike(94671, 'Inferno Sermon', SERMON_ICON, FIRE, VISUAL_FIRE_BLAST),
     ground(94672, 'Pillar of Flame', 'Spell_Fire_SelfDestruct', 'ScaldingGround', DURATION_3S),
     strike(94673, 'Pillar of Flame', 'Spell_Fire_SelfDestruct', FIRE),
+    # 94674-94676 (Searing Ground's slow, Dragon Tongue's burn and tick) and 96102 (Searing Brand): retired by
+    # three choices.
     harmful(94674, 'Searing Ground', SPEAKER_ICON, 'Movement speed reduced by 40%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -40, 0), FIRE),
     dot(94675, 'Dragon Tongue', SERMON_ICON, FIRE, DURATION_6S, 'Fire damage every second.'),

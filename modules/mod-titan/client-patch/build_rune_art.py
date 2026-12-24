@@ -3670,30 +3670,31 @@ BUILT.update({
                 'power every second to every enemy in it. **Blast Wave** makes every Word **erupt** (**60%**) and '
                 "grow. **Dragon's Breath** becomes the **Inferno Sermon**: a cone, a Word, and **10 sec** of instant "
                 'Flamestrikes and Words burning twice as fast.',
-        'slots': ['Word', 'Eruption', 'Sermon'],
-        'asks': ['What your Words do', 'How they erupt', 'What the Sermon does'],
+        'slots': ['Eruption', 'Word', 'Sermon'],
+        'asks': ['What an eruption brings', 'How the Words burn', 'How you speak'],
         'texts': [
-            'Your Words of Flame are 11 yards across instead of 8.',
-            'A Word that a new one takes the place of erupts as it goes, for half an eruption.',
-            'Up to 4 Words of Flame at once instead of 3.',
-            'Enemies in your Words of Flame move 40% slower.',
-            'A Word of Flame burns 6% harder for each second it has burned, up to 60%.',
-            'An erupting Word sets off another Word within 10 yards of it once more, for half.',
-            'Eruptions deal 30% more damage.',
-            "Blast Wave's cooldown is 30% shorter.",
-            'An eruption brands the healthiest enemy in the Word: it burns for 50% of the eruption over 6 sec. A new '
-            'brand refreshes the old one rather than stacking.',
-            'An eruption leaves a pillar of flame for 3 sec: 10% of your spell power every second to every enemy '
-            'within 4 yards.',
-            'The Inferno Sermon lasts 15 sec instead of 10.',
-            "The Sermon's cone sets its enemies burning for 60% of its hit more over 6 sec.",
-            'During the Sermon, each enemy that dies in one of your Words lays a small Word under it (5 yards, 6 '
-            'sec) that does not count toward your limit.',
             'As the Sermon ends, every Word erupts twice.',
-            'The Inferno Sermon makes Blast Wave ready again.',
+            'Eruptions deal 50% more damage.',
+            'An eruption leaves a pillar of flame for 3 sec: 15% of your spell power every second to every enemy '
+            'within 4 yards.',
+            'Up to 4 Words of Flame at once instead of 3.',
+            'A Word that a new one takes the place of erupts as it goes, for 40% of an eruption.',
+            'A Word of Flame burns 20% harder for each second it has burned, up to 200%.',
+            "Blast Wave's cooldown is 20% shorter. More eruptions, more often.",
+            'The Inferno Sermon lasts 18 sec instead of 10. A longer window.',
+            "Blast Wave's cooldown is 50% longer, and eruptions deal 80% more. Fewer, bigger eruptions.",
         ],
-        'abilities': ['Wider', 'Last Words', 'Four', 'Searing', 'Kindled', 'Chain', 'Molten', 'Echo', 'Brand',
-                      'Pillar', 'Longer', 'Tongue', 'Ashen', 'Final Word', 'Ash'],
+        'abilities': [
+            'Final Word',
+            'Molten',
+            'Pillar',
+            'Four',
+            'Last Words',
+            'Kindled',
+            'Echo',
+            'Longer',
+            'Measured',
+        ],
         'icons': [],
     },
 })

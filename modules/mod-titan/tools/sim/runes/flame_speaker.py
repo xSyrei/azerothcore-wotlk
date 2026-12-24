@@ -1,6 +1,6 @@
 """Rune of the Flame Speaker (85), ranged spell damage, the Fire AoE rune (.agents/plans/phoenix-flame-speaker):
-src/runes.cpp LayWord, Erupt, SpeakWords, SpeakerFlamestrike, SearingBrand, AshenLitany, InfernoSermon, EndSermon,
-WordBurn, PillarTick, BrandTick, SpeakerTick; spell scripts spell_titan_rune_speaker_word and
+src/runes.cpp LayWord, Erupt, SpeakWords, SpeakerFlamestrike, InfernoSermon, EndSermon, WordBurn, PillarTick,
+SpeakerTick; spell scripts spell_titan_rune_speaker_word and
 spell_titan_rune_inferno_sermon. Constants at the SpeakerModifier enum.
 
 Profile 'healer' (2681 spell power, 23.27% spell crit, 16% haste at 60). Level 60.
@@ -25,19 +25,19 @@ mana than a Hero has). Without the rune, in a pack: Flamestrike kept
 burning, Blast Wave and Dragon's Breath on cooldown.
 
 Approximations: expected values. The pack: 5 enemies close together, every one in each Word, cone and eruption
-(Wide Words and the Words' growth add reach the sim does not need); a small Word (Ashen Litany's) and a pillar
-find 3. Ashen Litany: in a pack the enemies die one by one, evenly over the fight, each in a Word; the brand always
-on the same enemy (the healthiest).
+(the Words' growth adds reach the sim does not need); a pillar finds 3.
+Three choices (2026-12-24): Wide Words, Searing Ground, Chain Eruption, Searing Brand, Dragon Tongue, Ashen Litany
+and Sermon of Ash cut; Measured Speech new (Blast Wave's cooldown 50% longer, eruptions 80% more).
 """
 
 import data as D
-from runes._batch_d_caster import RuneDot, core, flamestrike, periodic, power, rune
+from runes._batch_d_caster import core, flamestrike, periodic, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 85, 'Flame Speaker', 'damage', 'healer'
-SLOTS = [
-    ['Wide Words', 'Last Words', 'Fourth Word', 'Searing Ground', 'Kindled Ground'],
-    ['Chain Eruption', 'Molten Burst', 'Echoing Speech', 'Searing Brand', 'Pillar of Flame'],
-    ['Long Sermon', 'Dragon Tongue', 'Ashen Litany', 'Final Word', 'Sermon of Ash'],
+SLOTS = [                                       # three choices (2026-12-24): burst, sustained, how it plays
+    ['Final Word', 'Molten Burst', 'Pillar of Flame'],
+    ['Fourth Word', 'Last Words', 'Kindled Ground'],
+    ['Echoing Speech', 'Long Sermon', 'Measured Speech'],
 ]
 
 # ---- the core (runes.cpp, the Flame Speaker's tuning) --------------------------------------------------------------
@@ -45,11 +45,10 @@ WORD_S, WORDS_MOST, WORD_POWER, ERUPT_POWER = 12.0, 3, 0.045, 0.6
 BOMBS_MOST, SERMON_S, SERMON_POWER, SERMON_COOLDOWN, SERMON_SPEED = 6, 10.0, 1.0, 90.0, 2.0
 STEP_S = 0.25
 # ---- the options --------------------------------------------------------------------------------------------------
-LAST_WORDS_SHARE, FOURTH_WORDS_MOST, KINDLED_PER_SECOND, KINDLED_MOST = 0.5, 4, 0.06, 0.6
-CHAIN_SHARE, MOLTEN_MORE, ECHOING_CUT, PILLAR_S, PILLAR_POWER = 0.5, 1.3, 0.3, 3, 0.1
-LONG_SERMON_S, DRAGON_TONGUE_SHARE, DRAGON_TONGUE_S, SMALL_WORD_S, SMALL_WORDS_MOST = 15.0, 0.6, 6, 6.0, 6
-SMALL_FINDS = 3
-BRAND_SHARE, BRAND_S = 0.5, 6
+LAST_WORDS_SHARE, FOURTH_WORDS_MOST, KINDLED_PER_SECOND, KINDLED_MOST = 0.4, 4, 0.2, 2.0
+MOLTEN_MORE, ECHOING_CUT, PILLAR_S, PILLAR_POWER, PILLAR_FINDS = 1.5, 0.2, 3, 0.15, 3
+LONG_SERMON_S = 18.0
+MEASURED_MORE, MEASURED_LONGER = 1.8, 1.5       # Measured Speech: eruptions 80% more, Blast Wave's cooldown 50% longer
 
 FIREBALL, FIRE_BLAST, FLAMESTRIKE = D.rank_at(133), D.rank_at(2136), D.rank_at(2120)
 BLAST_WAVE, DRAGONS_BREATH, LIVING_BOMB = D.rank_at(11113), D.rank_at(31661), D.rank_at(44457)
@@ -67,39 +66,35 @@ def play(sim, picks):
     sp = sim.p.spell_power
     st = sim.state
     word_s = WORD_S
-    most = FOURTH_WORDS_MOST if pick(0, 'Fourth Word') else WORDS_MOST
-    erupt_more = MOLTEN_MORE if pick(1, 'Molten Burst') else 1.0
-    wave_cooldown = D.cooldown(BLAST_WAVE) * ((1.0 - ECHOING_CUT) if pick(1, 'Echoing Speech') else 1.0)
+    most = FOURTH_WORDS_MOST if pick(1, 'Fourth Word') else WORDS_MOST
+    erupt_more = (MOLTEN_MORE if pick(0, 'Molten Burst') else 1.0) \
+        * (MEASURED_MORE if pick(2, 'Measured Speech') else 1.0)
+    wave_cooldown = D.cooldown(BLAST_WAVE) * ((1.0 - ECHOING_CUT) if pick(2, 'Echoing Speech') else 1.0) \
+        * (MEASURED_LONGER if pick(2, 'Measured Speech') else 1.0)
     sermon_s = LONG_SERMON_S if pick(2, 'Long Sermon') else SERMON_S
     st.update(words=[], sermon_until=0.0, bombs=[0.0] * n, fs=0.0)
-    tongue = RuneDot(sim, 'Dragon Tongue', 'fire', can_crit=False)
-    brand = RuneDot(sim, 'Searing Brand', 'fire', can_crit=False)
 
     def sermon():
         return st['sermon_until'] > sim.t + 1e-9
 
-    def words(small=None):
+    def words():
         st['words'] = [w for w in st['words'] if w['until'] > sim.t + 1e-9]
-        return [w for w in st['words'] if small is None or w['small'] == small]
-
-    def finds(word):
-        return min(n, SMALL_FINDS) if word['small'] else n
+        return st['words']
 
     # ---- the Words -------------------------------------------------------------------------------------------------
-    def lay_word(small=False):
-        kind = words(small)
-        if len(kind) >= (SMALL_WORDS_MOST if small else most):
-            if not small and pick(0, 'Last Words'):
+    def lay_word():
+        kind = words()
+        if len(kind) >= most:
+            if pick(1, 'Last Words'):
                 erupt(kind[0], LAST_WORDS_SHARE)
             st['words'].remove(kind[0])
-        st['words'].append({'laid': sim.t, 'until': sim.t + (SMALL_WORD_S if small else word_s), 'small': small,
-                            'timer': 0.0})
+        st['words'].append({'laid': sim.t, 'until': sim.t + word_s, 'timer': 0.0})
 
     def burn(sim, word):
         more = 1.0
-        if pick(0, 'Kindled Ground'):
+        if pick(1, 'Kindled Ground'):
             more += min(KINDLED_MOST, KINDLED_PER_SECOND * int(sim.t - word['laid'] + 1e-6))
-        rune(sim, 'Word of Flame', sp * WORD_POWER * more, 'fire', targets=finds(word), can_crit=False)
+        rune(sim, 'Word of Flame', sp * WORD_POWER * more, 'fire', targets=n, can_crit=False)
 
     def step(sim):
         speed = SERMON_SPEED if sermon() else 1.0
@@ -113,28 +108,17 @@ def play(sim, picks):
     def pillar(sim):
         for i in range(1, PILLAR_S + 1):
             sim.at(float(i), lambda s: rune(s, 'Pillar of Flame', sp * PILLAR_POWER, 'fire',
-                                            targets=min(n, SMALL_FINDS), can_crit=False))
+                                            targets=min(n, PILLAR_FINDS), can_crit=False))
 
     def erupt(word, share):
         hit = sp * ERUPT_POWER * share * erupt_more
-        rune(sim, 'Eruption', hit, 'fire', targets=finds(word))
-        if pick(1, 'Searing Brand'):
-            brand.set('A', hit * BRAND_SHARE / BRAND_S, BRAND_S)
-        if pick(1, 'Pillar of Flame'):
+        rune(sim, 'Eruption', hit, 'fire', targets=n)
+        if pick(0, 'Pillar of Flame'):
             pillar(sim)
 
     def speak():
-        spoken = words()
-        chained = set()
-        for i, word in enumerate(spoken):
+        for word in list(words()):
             erupt(word, 1.0)
-            if not pick(1, 'Chain Eruption'):
-                continue
-            for j in range(len(spoken)):
-                if j != i and j not in chained:
-                    chained.add(j)
-                    erupt(spoken[j], CHAIN_SHARE)
-                    break
 
     # ---- Living Bomb -------------------------------------------------------------------------------------------------
     def bombs_up():
@@ -152,28 +136,19 @@ def play(sim, picks):
         blast = power(sim, D.effect(44461, 0), D.coefficient(44461))
         core(sim, 'Living Bomb (blast)', blast, 'fire', targets=n)
 
-    # ---- Ashen Litany: an enemy dying in a Word in the Sermon lays a small one --------------------------------------
-    def dies(sim):
-        if sermon() and words():
-            lay_word(True)
-
     # ---- the Sermon --------------------------------------------------------------------------------------------------
     def inferno_sermon(sim):
         hit = sp * SERMON_POWER
         rune(sim, 'Inferno Sermon', hit, 'fire', targets=n)
-        if pick(2, 'Dragon Tongue'):
-            tongue.add('A', hit * DRAGON_TONGUE_SHARE, DRAGON_TONGUE_S, targets=n)
         lay_word()
         st['sermon_until'] = sim.t + sermon_s
         sim.at(sermon_s, end_sermon)
-        if pick(2, 'Sermon of Ash'):
-            sim.cooldowns['Blast Wave'] = sim.t
 
     def end_sermon(sim):
         if st['sermon_until'] > sim.t + 1e-6:
             return
         st['sermon_until'] = 0.0
-        if pick(2, 'Final Word'):
+        if pick(0, 'Final Word'):
             for _ in range(2):
                 for word in words():
                     erupt(word, 1.0)
@@ -200,7 +175,7 @@ def play(sim, picks):
              'fire', targets=n)
 
     def wants_word():
-        up = words(False)
+        up = words()
         return len(up) < most or up[0]['until'] - sim.t < 3.0
 
     def rotation(sim):
@@ -228,7 +203,4 @@ def play(sim, picks):
 
     if rune_on:
         sim.at(STEP_S, step)
-    if pick(2, 'Ashen Litany') and pack:
-        for k in range(1, n + 1):
-            sim.at(sim.duration * k / (n + 1), dies)
     sim.run(rotation)

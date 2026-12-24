@@ -918,11 +918,13 @@ utility or a tradeoff) take one pick each, from three.
     no longer the rune's (`SpeakerBomb` and `spell_titan_rune_speaker_bomb` are gone). Dragon's Breath becomes the
     Inferno Sermon (94666, `TeachSpeaker`, 1.5 min; `spell_titan_rune_inferno_sermon`): a 12 yard cone (94671, 100%), a
     Word under the enemies struck; for 10 sec (94667, a Flamestrike cast-time modifier: instant) the Words burn twice as
-    fast (`SpeakerTick`). Tracker: Words. Options (markers 94651-94665): Wide Words, Last Words (a Word replaced erupts
-    for half), Fourth Word, Searing Ground (94674), Kindled Ground; Chain Eruption, Molten Burst, Echoing Speech,
-    Searing Brand (an eruption brands the healthiest enemy in the Word, 50% of it over 6 sec, 96102), Pillar of Flame
-    (94672-94673); Long Sermon, Dragon Tongue (94675-94676), Ashen Litany (in the Sermon a dying enemy in a Word lays
-    a small Word, beyond the limit), Final Word, Sermon of Ash. Its set is The Ashbringer (was The Bombardier).
+    fast (`SpeakerTick`). Tracker: Words. Options, three a slot (2026-12-24; slots Eruption, Word, Sermon; markers
+    94651-94665 by their Extended Options' index): Final Word (as the Sermon ends every Word erupts twice), Molten
+    Burst (eruptions 50% more), Pillar of Flame (94672-94673, 15% a second); Fourth Word, Last Words (a Word replaced
+    erupts for 40%), Kindled Ground (20% a second it has burned, 200% at most); Echoing Speech (Blast Wave 20%
+    sooner), Long Sermon (18 sec), Measured Speech (new, Sermon of Ash's marker 94665: Blast Wave's cooldown 50%
+    longer, eruptions 80% more). Cut: Wide Words, Searing Ground (94674), Chain Eruption, Searing Brand (96102),
+    Dragon Tongue (94675-94676), Ashen Litany, Sermon of Ash. Its set is The Ashbringer (was The Bombardier).
   - **Runes 86-90** (the 86-90 dossiers, 2026-12-14; each its own section in `runes.cpp` beside its sibling rune,
     its sim in `tools/sim/runes/`). Heal and shield amounts are stored before rune power's tripling
     (`rune_power.h`), so the cards show three times the constants:
