@@ -4354,6 +4354,8 @@ BATCH2_MODIFIERS = [
                                 'Searing Gaze'),
                                ('Lasting Overcharge', 'Chaos Gaze', 'Gaze Glaives', 'Overcharged Afterglow',
                                 'Burning Gaze')]),
+    # The Spellblade, three a slot (2026-12-24): Bound Rush, Rebind, Spellcleave, Elemental Rhythm, Warding Steel and
+    # Siphoning Edge retired (their hidden markers kept, never reused).
     (94421, SPELLBLADE_ICON, [('Critical Edge', 'Flurry', 'Bound Rush', 'Tempered Store', 'Lingering Charge'),
                               ('Steelcaster', 'Spell Echo', 'Rebind', 'Spellcleave', 'Spellweaver'),
                               ('Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel',
@@ -4430,9 +4432,9 @@ BATCH2_SPELLS += [
         (94515, 'Unleashed', ((NATURE, 'Spell_Nature_StormReach', 173), (SHADOW, 'Spell_Shadow_ShadowFury', 3057),
                               (HOLY, 'Spell_Holy_HolyNova', 7250))))
       for i, (school, icon, visual) in enumerate(schools)],
-    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 20%.', DURATION_6S,
-         {1: aura(AURA_MOD_MELEE_HASTE, 20, 0)}),
-    absorb(94446, 'Warding Steel', 'Spell_Arcane_ArcaneResilience', DURATION_10S),
+    buff(94445, 'Battle Tempo', 'Ability_Warrior_InnerRage', 'Attack speed increased by 50%.', DURATION_6S,
+         {1: aura(AURA_MOD_MELEE_HASTE, 50, 0)}),
+    absorb(94446, 'Warding Steel', 'Spell_Arcane_ArcaneResilience', DURATION_10S),        # retired with it
     buff(94447, 'Spellsurge', 'Spell_Arcane_FocusedPower', 'Your Spellstrikes deal 4% more a stack.', DURATION_10S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
     dot(94448, 'Blade Burn', 'Spell_Fire_Immolation', FIRE, DURATION_4S, 'Fire damage every second.'),
@@ -4444,7 +4446,7 @@ BATCH2_SPELLS += [
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
     heal(94534, 'Shadow Mend', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),
     heal(94535, 'Holy Mend', 'Spell_Holy_FlashHeal', 'Heals the Spellblade.'),
-    heal(94536, 'Siphoning Edge', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),
+    heal(94536, 'Siphoning Edge', 'Spell_Shadow_LifeDrain02', 'Heals the Spellblade.'),   # retired with it
     look(94537, 'Spell Sigil', 'Spell_Arcane_MindMastery', 268, TARGET_UNIT_TARGET_ANY),
     look(94538, 'Spellcatch', 'Spell_Frost_IceShock', 7962),
     look(94539, 'Unleashed', 'Spell_Arcane_ArcanePotency', 965),

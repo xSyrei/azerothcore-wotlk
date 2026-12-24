@@ -4114,7 +4114,7 @@ EmberforgeRunesCatalog = {
           "casting attuned spellsteel unleashed spell sigil sigil of chains frost nova death grip spellcatch " ..
           "interrupt spellstorm whirlwind blade dance divine storm mirror image twin bind fused fire frost arcane " ..
           "nature shadow holy",
-      slots = { "Steel", "Spell", "Bond" },
+      slots = { "Spell", "Bond", "Steel" },
       builtFrom = "Your melee abilities",
       spentWith = "Your Bound Spell",
       resource = "Spellbound stacks, up to 15",
@@ -4148,54 +4148,37 @@ EmberforgeRunesCatalog = {
       loop = "Bind a spell; land melee abilities for stacks; spend them on the Bound Spell, or hold 15 for " ..
           "Unleashed.",
       mods = {
+        { name = "Steelcaster",
+          text = "A Bound Spell that spends stacks deals extra damage equal to 100% of your attack power (140% for " ..
+              "an instant spell's spend, 200% when Unleashed)." },
+        { name = "Spellweaver",
+          text = "A Bound Spell that spends stacks deals damage as if your spell power were 60% higher (140% of " ..
+              "that bonus for an instant spell's spend, 200% when Unleashed)." },
+        { name = "Spell Echo",
+          text = "A Bound Spell that spends stacks is cast again at the same target 1 sec later, for 50% of its " ..
+              "damage (60% when Unleashed)." },
+        { name = "Spellsurge",
+          text = "Each stack your Bound Spell spends makes your Spellstrikes 4% stronger for 10 sec, up to 40%." },
+        { name = "Battle Tempo",
+          text = "Each time your Bound Spell spends stacks, your attack speed rises by 50% for 6 sec." },
+        { name = "Flurry",
+          text = "Each auto attack that lands has a 15% chance to add a Spellbound stack." },
         { name = "Critical Edge",
           text = "A melee ability that lands as a critical hit adds 2 Spellbound stacks instead of 1." },
-        { name = "Flurry",
-          text = "Each auto attack that lands has a 30% chance to add a Spellbound stack." },
-        { name = "Bound Rush",
-          text = "The first melee ability that lands on a new target adds 3 Spellbound stacks. This can happen " ..
-              "once every 15 sec." },
         { name = "Tempered Store",
           text = "Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec instead of 0.75 at 10 or more " ..
               "stacks)." },
         { name = "Lingering Charge",
-          text = "Your Spellbound stacks last 40 sec instead of 20, and Unleashed leaves you 3 stacks instead of " ..
-              "none." },
-        { name = "Steelcaster",
-          text = "A Bound Spell that spends stacks deals extra damage equal to 100% of your attack power (140% for " ..
-              "an instant spell's spend, 200% when Unleashed)." },
-        { name = "Spell Echo",
-          text = "Unleashed casts your Bound Spell again at the same target 1 sec later, for 50% of its damage." },
-        { name = "Rebind",
-          text = "Unleashed resets Bind Spell School's cooldown, and binding a spell of a different school gives " ..
-              "you 2 Spellbound stacks." },
-        { name = "Spellcleave",
-          text = "Your Spellstrikes also hit every other enemy within 8 yards of the target for 20% of their " ..
-              "damage." },
-        { name = "Spellweaver",
-          text = "A Bound Spell that spends stacks deals damage as if your spell power were 75% higher (140% of " ..
-              "that bonus for an instant spell's spend, 200% when Unleashed)." },
-        { name = "Battle Tempo",
-          text = "Each time your Bound Spell spends stacks, your attack speed rises by 20% for 6 sec." },
-        { name = "Spellsurge",
-          text = "Each stack your Bound Spell spends makes your Spellstrikes 4% stronger for 10 sec, up to 40%." },
-        { name = "Elemental Rhythm",
-          text = "Unleashed deals 30% more when your Bound Spell is of a different school than at your last " ..
-              "Unleashed." },
-        { name = "Warding Steel",
-          text = "Unleashed shields you for 45% of the damage it deals (the spell and the weapon burst) for 10 sec." },
-        { name = "Siphoning Edge",
-          text = "Your Spellstrikes heal you for 15% of the damage they deal." },
+          text = "Your Spellbound stacks last 40 sec instead of 20, and Unleashed deals 125% more instead of 100% " ..
+              "and leaves you 10 stacks." },
       },
       builds = {
-        { name = "The Weaver", mods = { "Critical Edge", "Steelcaster", "Battle Tempo" },
-          text = "Spend stacks often on quick Bound Spells, with critical hits filling the store and faster swings " ..
-              "after each spend." },
-        { name = "The Reservoir", mods = { "Lingering Charge", "Spell Echo", "Warding Steel" },
-          text = "Hold your stacks to 15 for Unleashed, which casts twice and shields you." },
-        { name = "The Spellsword", mods = { "Tempered Store", "Spellweaver", "Elemental Rhythm" },
-          text = "For high spell power: long casts made instant, and Unleashed in a new school each time for 30% " ..
-              "more." },
+        { name = "The Weaver", mods = { "Spellweaver", "Flurry", "Tempered Store" },
+          text = "For high spell power: long casts made instant by a deep store, fed by your swings." },
+        { name = "The Reservoir", mods = { "Steelcaster", "Spellsurge", "Lingering Charge" },
+          text = "Hold your stacks for Unleashed, which comes back quickly and charges your Spellstrikes." },
+        { name = "The Battlemage", mods = { "Spell Echo", "Battle Tempo", "Critical Edge" },
+          text = "Spend stacks often: critical hits fill the store, each spend echoes and speeds up your swings." },
       },
     },
     { id = 67,

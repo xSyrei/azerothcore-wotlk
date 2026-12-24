@@ -3887,64 +3887,47 @@ EmberforgeRunesArt = {
                     "free, **100% more**. Your Bound Spell deals **25% more** to an enemy " ..
                     "you struck in melee in the last **5 sec**.",
             asks = {
-                "What adds more stacks",
-                "How your Bound Spell hits",
-                "What spending stacks gives you",
+                "How hard a spend hits",
+                "What keeps the blade going",
+                "How you fill and spend the store",
             },
             abilities = {
-                "Crits",
+                "Attack power",
+                "Spell power",
+                "Echo",
+                "Spellstrikes",
+                "Swing speed",
                 "Auto attacks",
-                "New target",
+                "Crits",
                 "Stored time",
                 "Long hold",
-                "Attack power",
-                "Unleashed",
-                "Rebind",
-                "Pack",
-                "Spell power",
-                "Swing speed",
-                "Spellstrikes",
-                "Alternate",
-                "Shield",
-                "Healing",
             },
             texts = {
-                "A melee ability that lands as a critical hit adds 2 Spellbound stacks " ..
-                        "instead of 1.",
-                "Each auto attack that lands has a 30% chance to add a Spellbound " ..
-                        "stack.",
-                "The first melee ability that lands on a new target adds 3 Spellbound " ..
-                        "stacks. This can happen once every 15 sec.",
-                "Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec " ..
-                        "instead of 0.75 at 10 or more stacks).",
-                "Your Spellbound stacks last 40 sec instead of 20, and Unleashed leaves " ..
-                        "you 3 stacks instead of none.",
                 "A Bound Spell that spends stacks deals extra damage equal to 100% of " ..
                         "your attack power (140% for an instant spell's spend, 200% when " ..
                         "Unleashed).",
-                "Unleashed casts your Bound Spell again at the same target 1 sec later, " ..
-                        "for 50% of its damage.",
-                "Unleashed resets Bind Spell School's cooldown, and binding a spell of " ..
-                        "a different school gives you 2 Spellbound stacks.",
-                "Your Spellstrikes also hit every other enemy within 8 yards of the " ..
-                        "target for 20% of their damage.",
                 "A Bound Spell that spends stacks deals damage as if your spell power " ..
-                        "were 75% higher (140% of that bonus for an instant spell's spend, 200% " ..
+                        "were 60% higher (140% of that bonus for an instant spell's spend, 200% " ..
                         "when Unleashed).",
-                "Each time your Bound Spell spends stacks, your attack speed rises by " ..
-                        "20% for 6 sec.",
+                "A Bound Spell that spends stacks is cast again at the same target 1 " ..
+                        "sec later, for 50% of its damage (60% when Unleashed).",
                 "Each stack your Bound Spell spends makes your Spellstrikes 4% stronger " ..
                         "for 10 sec, up to 40%.",
-                "Unleashed deals 30% more when your Bound Spell is of a different " ..
-                        "school than at your last Unleashed.",
-                "Unleashed shields you for 45% of the damage it deals (the spell and " ..
-                        "the weapon burst) for 10 sec.",
-                "Your Spellstrikes heal you for 15% of the damage they deal.",
+                "Each time your Bound Spell spends stacks, your attack speed rises by " ..
+                        "50% for 6 sec.",
+                "Each auto attack that lands has a 15% chance to add a Spellbound " ..
+                        "stack.",
+                "A melee ability that lands as a critical hit adds 2 Spellbound stacks " ..
+                        "instead of 1.",
+                "Each stack stores 1 sec of casting instead of 0.5 sec (1.25 sec " ..
+                        "instead of 0.75 at 10 or more stacks).",
+                "Your Spellbound stacks last 40 sec instead of 20, and Unleashed deals " ..
+                        "125% more instead of 100% and leaves you 10 stacks.",
             },
             slots = {
-                "Steel",
                 "Spell",
                 "Bond",
+                "Steel",
             },
         },
         [67] = {

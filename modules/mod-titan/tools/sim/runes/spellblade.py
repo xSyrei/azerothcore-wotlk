@@ -24,23 +24,24 @@ The rune:
 Policies: 'any' (cast the Bound Spell whenever nothing melee is ready, with what is stored), 'instant' (only once it
 is instant), 'hold' (hold for Unleashed); the best is played.
 
-Not in the 125 combinations (measured on their own, plan): Spell Sigil, the Frost Nova and Death Grip marks,
-Spellcatch, Spellblade Images. Warding Steel and Siphoning Edge (a shield, a heal) are not scored.
+Not in the 27 combinations (measured on their own, plan): Spell Sigil, the Frost Nova and Death Grip marks,
+Spellcatch, Spellblade Images.
 
 Approximations: expected values; swings land as the engine (from behind); the pack: 5 enemies within 8 yards;
-mana not modelled; Bound Rush: once at the pull alone, every 15 sec in the pack (a new target each time it is
-ready); Elemental Rhythm: every Unleashed alternates its school (a rebind before each, Bind Spell School's
-30 sec fits between them).
+mana not modelled; the stacks never fade (Lingering Charge's 40 sec not modelled). Spell Echo: the Bound Spell cast
+again 1 sec later, its own damage at ECHO_SHARE (UNLEASHED_ECHO when Unleashed): the recast carries no stored power,
+no Steelcaster or Spellweaver and no burst (CastBoundLater's tag holds its more alone).
 """
 
 import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 81, 'Spellblade', 'damage', 'equal'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Critical Edge', 'Flurry', 'Bound Rush', 'Tempered Store', 'Lingering Charge'],
-    ['Steelcaster', 'Spell Echo', 'Rebind', 'Spellcleave', 'Spellweaver'],
-    ['Battle Tempo', 'Spellsurge', 'Elemental Rhythm', 'Warding Steel', 'Siphoning Edge'],
+    ['Steelcaster', 'Spellweaver', 'Spell Echo'],
+    ['Spellsurge', 'Battle Tempo', 'Flurry'],
+    ['Critical Edge', 'Tempered Store', 'Lingering Charge'],
 ]
 
 # ---- the core (src/runes.cpp) ----------------------------------------------------------------------------------
@@ -52,19 +53,18 @@ STACK_SEC, STEEL_STACK_SEC, INSTANT_COST = 0.5, 0.75, 2
 BURN_SHARE, ARC_SHARE = 0.3, 0.5
 STORM_MORE, STORM_STACKS, STORM_ENEMIES = 1.5, 2, 3
 STRUCK_MORE = 1.25
-# ---- slot 1: Steel ---------------------------------------------------------------------------------------------
-CRITICAL_EDGE_STACKS, FLURRY_CHANCE, BOUND_RUSH_STACKS, BOUND_RUSH_SEC = 2, 0.30, 3, 15.0
-TEMPERED_SEC, TEMPERED_STEEL_SEC, LINGERING_LEFT = 1.0, 1.25, 3
-# ---- slot 2: Spell ---------------------------------------------------------------------------------------------
-ECHO_SHARE, ECHO_SEC, REBIND_STACKS, CLEAVE_SHARE, CLEAVE_TARGETS = 0.5, 1.0, 2, 0.2, 1000
+# ---- slot 1: burst -----------------------------------------------------------------------------------------------
 # Steelcaster: a Bound Spell that spends stacks, STEELCASTER_AP of attack power more; Spellweaver: as if the Hero's
-# spell power were SPELLWEAVER_SP more (its coefficient of it). Both by the cast's multipliers.
-STEELCASTER_AP = float(__import__('os').environ.get('SB_AP', '1.5'))
-SPELLWEAVER_SP = float(__import__('os').environ.get('SB_SP', '0.5'))
-# ---- slot 3: Bond ----------------------------------------------------------------------------------------------
-TEMPO_FASTER, TEMPO_SEC = 0.20, 6.0
+# spell power were SPELLWEAVER_SP more (its coefficient of it). Both by the cast's multipliers (runes.cpp's).
+STEELCASTER_AP, SPELLWEAVER_SP = 1.0, 0.6
+ECHO_SHARE, UNLEASHED_ECHO, ECHO_SEC = 0.5, 0.6, 1.0
+# ---- slot 2: sustained -------------------------------------------------------------------------------------------
 SURGE_PER, SURGE_MOST, SURGE_SEC = 0.04, 0.40, 10.0
-RHYTHM_MORE = 1.3
+TEMPO_FASTER, TEMPO_SEC = 0.50, 6.0
+FLURRY_CHANCE = 0.15
+# ---- slot 3: how it plays ----------------------------------------------------------------------------------------
+CRITICAL_EDGE_STACKS = 2
+TEMPERED_SEC, TEMPERED_STEEL_SEC, LINGERING_LEFT, LINGERING_MORE = 1.0, 1.25, 10, 2.25
 
 MORTAL_STRIKE, CRUSADER_STRIKE, WHIRLWIND = D.rank_at(12294), D.rank_at(35395), D.rank_at(1680)
 FROSTBOLT, FIREBALL, LIGHTNING_BOLT, FIRE_BLAST = D.rank_at(116), D.rank_at(133), D.rank_at(403), D.rank_at(2136)
@@ -83,11 +83,20 @@ def candidates(picks):
     return [{'bound': b, 'spend': s} for b in BOUND for s in ('any', 'instant', 'hold')]
 
 
+def trial(sim):
+    """A fresh Sim as the one given, with its balancing plan (the policy is chosen as it is scored)."""
+    fresh = Sim(sim.p, sim.target, sim.duration)
+    for name in ('kit_sources', 'rune_scale', 'kit_bonus', 'amplify'):
+        if hasattr(sim, name):
+            setattr(fresh, name, getattr(sim, name))
+    return fresh
+
+
 def simulate(sim, picks):
     options = candidates(picks)
     best = options[0]
     if len(options) > 1:
-        best = max(options, key=lambda pol: play(Sim(sim.p, sim.target, sim.duration), picks, pol).result()['dps'])
+        best = max(options, key=lambda pol: play(trial(sim), picks, pol).result()['dps'])
     play(sim, picks, best)
     sim.state['policy'] = best
 
@@ -102,7 +111,7 @@ def play(sim, picks, policy):
     struck = STRUCK_MORE if rune else 1.0           # the Bound Spell on an enemy struck in melee
     n = sim.target.count
     bound_id, school = BOUND[policy['bound']]
-    st = {'stacks': 0.0, 'cast_until': 0.0, 'tempo': -1.0, 'surge': 0.0, 'surge_until': -1.0, 'rush_at': None}
+    st = {'stacks': 0.0, 'cast_until': 0.0, 'tempo': -1.0, 'surge': 0.0, 'surge_until': -1.0}
     land = sim.melee_land(True)
     swing_land = sim.melee_land(False)
 
@@ -126,9 +135,6 @@ def play(sim, picks, policy):
         if st['surge_until'] > sim.t + 1e-9:
             amount *= 1.0 + st['surge']
         sim.hit('Spellstrike', amount, s_school, 'spell', rune=True, landed=1.0)
-        if has('Spellcleave') and n > 1:
-            sim.hit('Spellcleave', amount * CLEAVE_SHARE, s_school, 'spell', targets=min(CLEAVE_TARGETS, n - 1),
-                    rune=True, landed=1.0)
         if st['stacks'] >= ATTUNED - 1e-6:
             if s_school == 'fire':
                 sim.hit('Blade Burn', amount * BURN_SHARE, 'fire', 'dot', rune=True)
@@ -160,9 +166,6 @@ def play(sim, picks, policy):
             k = STORM_STACKS if storm and hit >= STORM_ENEMIES else 1
             if has('Critical Edge'):
                 k += p.melee_crit * (CRITICAL_EDGE_STACKS - 1)
-            if has('Bound Rush') and (st['rush_at'] is None or (n > 1 and s.t - st['rush_at'] >= BOUND_RUSH_SEC)):
-                st['rush_at'] = s.t
-                k += BOUND_RUSH_STACKS
             gain(k * land)
         return fn
 
@@ -197,6 +200,10 @@ def play(sim, picks, policy):
         if has('Battle Tempo') and spent > 0:
             st['tempo'] = sim.t + TEMPO_SEC
 
+    def echo(spell_id, sch, name, share):
+        if has('Spell Echo'):
+            sim.at(ECHO_SEC, lambda s: s.hit('Spell Echo', base_hit(spell_id) * share * struck, sch, 'spell'))
+
     def cast_bound(spell_id, sch, name):
         cast = bound_cast(spell_id)
         more = 1.0
@@ -206,6 +213,7 @@ def play(sim, picks, policy):
                 spend(INSTANT_COST)
                 more = INSTANT_MORE
                 stored = power * STORED_POWER * INSTANT_COST + option_bonus(spell_id) * more
+                echo(spell_id, sch, name, ECHO_SHARE)
             sim.use(name, lambda s: s.hit(name, (base_hit(spell_id) * more + stored) * struck, sch, 'spell'),
                     cooldown=D.cooldown(spell_id))
             return
@@ -216,6 +224,8 @@ def play(sim, picks, policy):
             left = max(0.0, cast - used * per_stack())
             spend(used)
             stored = power * STORED_POWER * used + (option_bonus(spell_id) * more if used > 0 else 0.0)
+            if used > 0:
+                echo(spell_id, sch, name, ECHO_SHARE)
         st['cast_until'] = sim.t + sim.hasted(left)
         sim.use(name, lambda s: s.hit(name, (base_hit(spell_id) * more + stored) * struck, sch, 'spell'),
                 cast=left, cooldown=D.cooldown(spell_id))
@@ -224,24 +234,18 @@ def play(sim, picks, policy):
 
     def unleash():
         spells = [(bound_id, school, policy['bound'])]
-        more = UNLEASHED_MORE
-        if has('Elemental Rhythm'):
-            more *= RHYTHM_MORE
+        more = LINGERING_MORE if has('Lingering Charge') else UNLEASHED_MORE
         burst_school = school
 
-        def fire(s, share=1.0):
+        def fire(s):
             for spell_id, sch, name in spells:
-                s.hit('Unleashed ' + name, (base_hit(spell_id) + option_bonus(spell_id)) * more * share * struck,
-                      sch, 'spell')
-            s.hit('Unleashed burst', power * BURST * share, burst_school, 'spell', rune=True, landed=1.0)
+                s.hit('Unleashed ' + name, (base_hit(spell_id) + option_bonus(spell_id)) * more * struck, sch, 'spell')
+            s.hit('Unleashed burst', power * BURST, burst_school, 'spell', rune=True, landed=1.0)
         sim.use('Unleashed', fire)
-        if has('Spell Echo'):
-            sim.at(ECHO_SEC, lambda s: fire(s, ECHO_SHARE))
+        echo(bound_id, school, policy['bound'], UNLEASHED_ECHO)
         spend(MOST)
         if has('Lingering Charge'):
             gain(LINGERING_LEFT)
-        if has('Rebind'):
-            gain(REBIND_STACKS)
 
     def rotation(sim):
         if rune and st['stacks'] >= MOST - 1e-6:
