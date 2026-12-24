@@ -59,6 +59,8 @@ OWN_KIT = {
     96408: 'Seraphic Form',
     96500: 'Spirit Triad', 96501: 'Infernal Legion',
     96600: 'Raptor Pack',
+    # Three choices a slot (2026-12-24), hybrid batch A's new spells (97000-97049).
+    97000: 'Final Verdict', 97001: 'Final Verdict',
 }
 
 

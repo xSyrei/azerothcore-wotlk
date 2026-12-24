@@ -757,11 +757,12 @@ namespace
         SPELL_VERDICT                   = 93737,
         SPELL_CRUSADER_VERDICT_HIT      = 93738,
         SPELL_CRUSADER_VERDICT          = 93739,    // the next Crusader Strike's rider
-        SPELL_VERDICT_SENTENCE          = 93740,
-        SPELL_BURNING_SENTENCE          = 93741,    // its tick 93744
-        SPELL_ZEALOUS_MOMENTUM          = 93742,
+        // 93740-93742 and 93744: Sentence's mark, Burning Sentence's burn and tick, Zealous Momentum, retired with
+        // their options (2026-12-24).
         SPELL_EXORCIST_VERDICT          = 93743,    // the next Exorcism instant
-        SPELL_BURNING_SENTENCE_TICK     = 93744,
+        // Consecrated Verdict (three choices, 2026-12-24): its hallowed ground (a look), its tick.
+        SPELL_CONSECRATED_VERDICT       = 97000,
+        SPELL_CONSECRATED_VERDICT_TICK  = 97001,
         // The Rising Dragon.
         SPELL_RUNE_RISING_DRAGON        = 93840,
         SPELL_DRAGON_MODIFIER_FIRST     = 93841,
@@ -2386,11 +2387,20 @@ namespace
     constexpr uint8 DANCING_CHARGES = 2, BARBED_CHARGES = 2, REBOUND_CHARGES = 2;
 
     // The Final Verdict's modifiers: slot (0 Zeal, 1 Verdict, 2 Sentence) x 5 + choice.
+    // The Final Verdict's modifiers: the Extended Options' index (slot x 5 + choice, its marker); its Layout lays them
+    // out three a slot (the pack, one enemy, the Zeal's play). Consecrated Verdict is new in Sentence's place.
     enum VerdictModifier : uint8
     {
-        MOD_VERDICT_FERVENT, MOD_VERDICT_EXORCIST_ZEAL, MOD_VERDICT_HAMMERS_FERVOR, MOD_VERDICT_STORM,
-        MOD_VERDICT_SWIFT, MOD_VERDICT_HEAVY, MOD_VERDICT_ECHOING, MOD_VERDICT_STORM_VERDICT, MOD_VERDICT_EXORCIST,
-        MOD_VERDICT_CRUSADER, MOD_VERDICT_SENTENCE, MOD_VERDICT_FINAL, MOD_VERDICT_BURNING, MOD_VERDICT_MOMENTUM,
+        MOD_VERDICT_FERVENT,
+        MOD_VERDICT_EXORCIST_ZEAL,      // retired
+        MOD_VERDICT_HAMMERS_FERVOR,     // retired
+        MOD_VERDICT_STORM, MOD_VERDICT_SWIFT,
+        MOD_VERDICT_HEAVY,              // retired
+        MOD_VERDICT_ECHOING, MOD_VERDICT_STORM_VERDICT, MOD_VERDICT_EXORCIST, MOD_VERDICT_CRUSADER,
+        MOD_VERDICT_CONSECRATED,
+        MOD_VERDICT_FINAL,              // retired
+        MOD_VERDICT_BURNING,            // retired
+        MOD_VERDICT_MOMENTUM,           // retired
         MOD_VERDICT_HAMMERS_SENTENCE,
     };
 
@@ -2398,25 +2408,25 @@ namespace
     // most, 20 sec, renewed). Judgement spends it all on the Verdict: 40% of the Hero's power plus 45% a Zeal, Holy, a
     // melee strike (it crits); power: the higher of Holy spell power and half the attack power. A critical Crusader
     // Strike grants one more; on an enemy below 20% the Verdict readies Hammer of Wrath.
-    constexpr uint8 ZEAL_MOST = 5, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2, MOMENTUM_ZEAL = 4;
+    constexpr uint8 ZEAL_MOST = 5, STORM_ZEAL_MOST = 3, STORM_ZEAL_LONE = 2;
     constexpr int32 ZEAL_MS = 20000;
     constexpr float VERDICT_POWER = 0.4f, VERDICT_ZEAL = 0.45f, VERDICT_HAMMER_PCT = 20.0f;
-    // Its options: Fervent Strikes (Crusader Strike 2), Exorcist Zeal (Exorcism 2, cast 50% faster: its marker's spell
-    // modifier), Hammer's Fervor (Hammer of Wrath 3; a Verdict readying Hammer of Wrath one), Storm of Zeal (Divine
-    // Storm one an enemy, 3 at most, 2 on a lone one), Swift Judgement (8 sec: its marker's); Heavy Hammer (25% more),
-    // Echoing Verdict (30% again 1.5 sec later), Storm Verdict (the others within 8 yards of its target 25%, 40% if
-    // the Hero's Divine Storm hit them in the last 6 sec), Exorcist Verdict (Exorcism ready and instant; Exorcism a
-    // lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike ready, and its next hit 80% of power
-    // more as Holy); Sentence (15% more Holy damage from them for 10 sec), Final Judgement (60% more below 35%),
-    // Burning Sentence (25% over 6 sec), Zealous Momentum (4 or more: 25% faster for 6 sec), Hammer's Sentence (5
-    // spent: Hammer of Wrath ready, and on its target at any health for 8 sec: LegendaryRunes::FreesHammerOfWrath).
-    constexpr uint8 HAMMERS_FERVOR_ZEAL = 3, HAMMERS_SENTENCE_ZEAL = 5;
-    constexpr float HEAVY_HAMMER = 1.25f, ECHOING_VERDICT_SHARE = 0.3f;
-    constexpr float STORM_VERDICT_REACH = 8.0f, STORM_VERDICT_SHARE = 0.25f, STORM_VERDICT_STORMED_SHARE = 0.4f;
+    // Its options, three a slot (2026-12-24). The pack: Storm Verdict (the others within 8 yards of its target 20%,
+    // 30% if the Hero's Divine Storm hit them in the last 6 sec), Consecrated Verdict (its target's ground hallowed
+    // for 6 sec: every other enemy within 8 yards of it 4% of the Verdict each second; one ground at a time),
+    // Storm of Zeal (Divine Storm one an enemy, 3 at most, 2 on a lone one; a Verdict spending 5 finishes Divine
+    // Storm's cooldown and the next Divine Storm strikes 120% more). One enemy: Exorcist Verdict (Exorcism ready and
+    // instant; Exorcism a lesser Verdict at 50%, spending none), Crusader Verdict (Crusader Strike ready, and its next
+    // hit 80% of power more as Holy), Echoing Verdict (30% again 1.5 sec later). The Zeal's play: Swift Judgement (8
+    // sec: its marker's), Fervent Strikes (Crusader Strike 2), Hammer's Sentence (5 spent: Hammer of Wrath ready, and
+    // on its target at any health for 8 sec, LegendaryRunes::FreesHammerOfWrath; that Hammer of Wrath 100% more).
+    constexpr uint8 HAMMERS_SENTENCE_ZEAL = 5, STORM_OF_ZEAL_AT = 5;
+    constexpr float ECHOING_VERDICT_SHARE = 0.3f, STORM_OF_ZEAL_MORE = 2.2f, HAMMERS_SENTENCE_MORE = 2.0f;
+    constexpr float STORM_VERDICT_REACH = 8.0f, STORM_VERDICT_SHARE = 0.2f, STORM_VERDICT_STORMED_SHARE = 0.3f;
     constexpr uint32 STORM_VERDICT_STORMED_MS = 6000, HAMMERS_SENTENCE_MS = 8000;
-    constexpr float EXORCIST_SHARE = 0.5f, CRUSADER_VERDICT_POWER = 0.8f, VERDICT_SENTENCE_PCT = 15.0f;
-    constexpr float FINAL_JUDGEMENT = 1.6f, FINAL_JUDGEMENT_BELOW_PCT = 35.0f, BURNING_SENTENCE_SHARE = 0.25f;
-    constexpr int32 VERDICT_SENTENCE_MS = 10000, BURNING_SENTENCE_MS = 6000, ZEALOUS_MOMENTUM_MS = 6000;
+    constexpr float EXORCIST_SHARE = 0.5f, CRUSADER_VERDICT_POWER = 0.8f;
+    constexpr float CONSECRATED_VERDICT_SHARE = 0.04f, CONSECRATED_VERDICT_RADIUS = 8.0f;
+    constexpr uint32 CONSECRATED_VERDICT_MS = 6000, CONSECRATED_VERDICT_TICK_MS = 1000;
     constexpr int32 CRUSADER_VERDICT_MS = 10000;
     constexpr uint32 ECHOING_VERDICT_MS = 1500;
 
@@ -4655,10 +4665,13 @@ namespace
               { { SPELL_REND }, { SPELL_EXECUTE }, { SPELL_MORTAL_STRIKE, SPELL_SLAM } }, SPELL_RUNE_CONDEMNED,
               SPELL_CONDEMNED_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: the Paladin's strikes build Zeal, Judgement calls the Verdict.
-            { RUNE_FINAL_VERDICT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE },
-                { SPELL_CRUSADER_STRIKE, SPELL_DIVINE_STORM, SPELL_EXORCISM, SPELL_HAMMER_OF_WRATH } },
-              SPELL_RUNE_FINAL_VERDICT, SPELL_VERDICT_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_FINAL_VERDICT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE },
+                     { SPELL_CRUSADER_STRIKE, SPELL_DIVINE_STORM, SPELL_EXORCISM, SPELL_HAMMER_OF_WRATH } },
+                   SPELL_RUNE_FINAL_VERDICT, SPELL_VERDICT_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_VERDICT_STORM_VERDICT, MOD_VERDICT_CONSECRATED, MOD_VERDICT_STORM,
+                   MOD_VERDICT_EXORCIST, MOD_VERDICT_CRUSADER, MOD_VERDICT_ECHOING,
+                   MOD_VERDICT_SWIFT, MOD_VERDICT_FERVENT, MOD_VERDICT_HAMMERS_SENTENCE }),
             // Melee DPS: every new Windwalker strike coils the dragon, Rising Sun Kick sets it loose.
             { RUNE_RISING_DRAGON, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_RISING_SUN_KICK }, { SPELL_TIGER_PALM, SPELL_BLACKOUT_KICK } }, SPELL_RUNE_RISING_DRAGON,
@@ -4893,9 +4906,8 @@ namespace
             switch (modifier)
             {
                 case MOD_VERDICT_FERVENT: case MOD_VERDICT_CRUSADER: return { { SPELL_CRUSADER_STRIKE } };
-                case MOD_VERDICT_EXORCIST_ZEAL: case MOD_VERDICT_EXORCIST: return { { SPELL_EXORCISM } };
-                case MOD_VERDICT_HAMMERS_FERVOR: case MOD_VERDICT_HAMMERS_SENTENCE:
-                    return { { SPELL_HAMMER_OF_WRATH } };
+                case MOD_VERDICT_EXORCIST: return { { SPELL_EXORCISM } };
+                case MOD_VERDICT_HAMMERS_SENTENCE: return { { SPELL_HAMMER_OF_WRATH } };
                 case MOD_VERDICT_STORM: case MOD_VERDICT_STORM_VERDICT: return { { SPELL_DIVINE_STORM } };
                 default: return {};
             }
@@ -5450,6 +5462,13 @@ namespace
         std::unordered_map<ObjectGuid, uint32> VerdictStormed;
         ObjectGuid VerdictHammerTarget;
         uint32 VerdictHammerUntil = 0;
+        // Storm of Zeal's next Divine Storm readied; Consecrated Verdict's ground (where, its map, its end and clock
+        // in game ms, the Verdict's target it spares, a tick's damage).
+        bool VerdictStormReady = false;
+        Position VerdictGroundAt;
+        uint32 VerdictGroundMap = 0, VerdictGroundUntil = 0, VerdictGroundTimer = 0;
+        ObjectGuid VerdictGroundSpares;
+        float VerdictGroundTick = 0.0f;
         // The Rising Dragon: the last Windwalker strike (a first rank); Serpent's Wake's spin (game ms).
         uint32 DragonLast = 0, SerpentUntil = 0;
         // The Spirit Triad: Dragon's Summons' and Crane's Call's last (game ms); a Spinning Crane Kick under Triad
@@ -7696,7 +7715,6 @@ namespace
             case SPELL_BLIGHTED_BURST: return SPELL_BLIGHTED_BURST_TICK;
             case SPELL_RENDING_RECALL: return SPELL_RENDING_RECALL_TICK;
             case SPELL_BLEEDING_SENTENCE: return SPELL_BLEEDING_SENTENCE_TICK;
-            case SPELL_BURNING_SENTENCE: return SPELL_BURNING_SENTENCE_TICK;
             case SPELL_COILING_DRAGON: return SPELL_COILING_DRAGON_TICK;
             case SPELL_SMOLDERING_ASH: return SPELL_SMOLDERING_ASH_TICK;
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
@@ -21989,20 +22007,14 @@ namespace
             SetStacks(player, player, SPELL_ZEAL, std::min<uint8>(ZEAL_MOST, HeroZeal(player) + count), ZEAL_MS);
     }
 
-    // A Verdict of zeal on the enemy: 40% of power plus 45% a Zeal, the Holy bonuses, and the options raising it
-    // (Heavy Hammer, Final Judgement).
-    float VerdictAmount(Player* player, Unit* target, uint8 zeal)
+    // A Verdict of zeal: 40% of power plus 45% a Zeal, with the Holy bonuses.
+    float VerdictAmount(Player* player, uint8 zeal)
     {
-        float amount = VerdictPower(player) * (VERDICT_POWER + VERDICT_ZEAL * float(zeal))
+        return VerdictPower(player) * (VERDICT_POWER + VERDICT_ZEAL * float(zeal))
             * SchoolBonus(player, SPELL_SCHOOL_MASK_HOLY);
-        if (HasVerdictMarker(player, MOD_VERDICT_HEAVY))
-            amount *= HEAVY_HAMMER;
-        if (HasVerdictMarker(player, MOD_VERDICT_FINAL) && target->GetHealthPct() < FINAL_JUDGEMENT_BELOW_PCT)
-            amount *= FINAL_JUDGEMENT;
-        return amount;
     }
 
-    // Storm Verdict: every other enemy within 8 yards of the Verdict's target struck for 25% of it, 40% if the Hero's
+    // Storm Verdict: every other enemy within 8 yards of the Verdict's target struck for 20% of it, 30% if the Hero's
     // Divine Storm hit it in the last 6 sec (the stale ones forgotten).
     void VerdictStorm(Player* player, Unit* target, float amount)
     {
@@ -22019,17 +22031,55 @@ namespace
         }
     }
 
+    // Consecrated Verdict: the Verdict's target's ground hallowed for 6 sec (a new Verdict's replaces it).
+    void VerdictHallow(Player* player, Unit* target, float amount)
+    {
+        State& state = StateOf(player);
+        state.VerdictGroundAt = target->GetPosition();
+        state.VerdictGroundMap = player->GetMapId();
+        state.VerdictGroundUntil = Now() + CONSECRATED_VERDICT_MS;
+        state.VerdictGroundTimer = 0;
+        state.VerdictGroundSpares = target->GetGUID();
+        state.VerdictGroundTick = amount * CONSECRATED_VERDICT_SHARE;
+        PlaceDecals(player, SPELL_CONSECRATED_VERDICT, { state.VerdictGroundAt });
+    }
+
+    // The hallowed ground's seconds: every enemy in it but the Verdict's target, 4% of the Verdict.
+    void VerdictGroundTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (Now() >= state.VerdictGroundUntil || state.VerdictGroundMap != player->GetMapId()
+            || !player->HasAura(SPELL_RUNE_FINAL_VERDICT))
+        {
+            state.VerdictGroundUntil = 0;
+            player->RemoveDynObject(SPELL_CONSECRATED_VERDICT);
+            return;
+        }
+        state.VerdictGroundTimer += diff;
+        if (state.VerdictGroundTimer < CONSECRATED_VERDICT_TICK_MS)
+            return;
+        state.VerdictGroundTimer -= CONSECRATED_VERDICT_TICK_MS;
+        for (Unit* enemy : EnemiesIn(player, Circle(state.VerdictGroundAt, CONSECRATED_VERDICT_RADIUS), UNCAPPED))
+            if (enemy->GetGUID() != state.VerdictGroundSpares)
+                Strike(player, enemy, SPELL_CONSECRATED_VERDICT_TICK, state.VerdictGroundTick);
+    }
+
     // Judgement landing on an enemy: all the Zeal spent on the Verdict, its options.
     void VerdictJudged(Player* player, Unit* target)
     {
         uint8 zeal = HeroZeal(player);
         player->RemoveAurasDueToSpell(SPELL_ZEAL);
-        float amount = VerdictAmount(player, target, zeal);
-        if (HasVerdictMarker(player, MOD_VERDICT_SENTENCE))
-            Lasting(player, target, SPELL_VERDICT_SENTENCE, VERDICT_SENTENCE_MS);    // the Verdict in its 15% too
+        float amount = VerdictAmount(player, zeal);
         Strike(player, target, SPELL_VERDICT, amount);
         if (HasVerdictMarker(player, MOD_VERDICT_STORM_VERDICT))
             VerdictStorm(player, target, amount);
+        if (HasVerdictMarker(player, MOD_VERDICT_CONSECRATED) && target->IsInMap(player))
+            VerdictHallow(player, target, amount);
+        if (HasVerdictMarker(player, MOD_VERDICT_STORM) && zeal >= STORM_OF_ZEAL_AT)
+        {
+            StateOf(player).VerdictStormReady = true;
+            Sooner(player, SPELL_DIVINE_STORM, 0);
+        }
         bool hammer = target->IsAlive() && target->GetHealthPct() < VERDICT_HAMMER_PCT;
         if (HasVerdictMarker(player, MOD_VERDICT_HAMMERS_SENTENCE) && zeal >= HAMMERS_SENTENCE_ZEAL
             && target->IsAlive())
@@ -22040,11 +22090,7 @@ namespace
             hammer = true;
         }
         if (hammer)
-        {
             Sooner(player, SPELL_HAMMER_OF_WRATH, 0);
-            if (HasVerdictMarker(player, MOD_VERDICT_HAMMERS_FERVOR))
-                GainZeal(player, 1);
-        }
         if (HasVerdictMarker(player, MOD_VERDICT_ECHOING))
         {
             ObjectGuid guid = player->GetGUID(), victim = target->GetGUID();
@@ -22067,16 +22113,12 @@ namespace
             Sooner(player, SPELL_CRUSADER_STRIKE, 0);
             Lasting(player, player, SPELL_CRUSADER_VERDICT, CRUSADER_VERDICT_MS);
         }
-        if (HasVerdictMarker(player, MOD_VERDICT_BURNING) && target->IsAlive())
-            AddDot(player, target, SPELL_BURNING_SENTENCE, amount * BURNING_SENTENCE_SHARE, BURNING_SENTENCE_MS);
-        if (HasVerdictMarker(player, MOD_VERDICT_MOMENTUM) && zeal >= MOMENTUM_ZEAL)
-            Lasting(player, player, SPELL_ZEALOUS_MOMENTUM, ZEALOUS_MOMENTUM_MS);
         Trace(player, Acore::StringFormat("Verdict: {} Zeal", zeal));
     }
 
     // The Zeal sources cast (struck: the enemies a Divine Storm struck): Crusader Strike (Fervent Strikes 2; a crit's
     // one more is VerdictHit's), Divine Storm (Storm of Zeal: one an enemy, 3 at most, 2 on a lone one), Exorcism
-    // (Exorcist Zeal 2; Exorcist Verdict's lesser Verdict), Hammer of Wrath (Hammer's Fervor 3).
+    // (Exorcist Verdict's lesser Verdict), Hammer of Wrath.
     void VerdictZeal(Player* player, uint32 first, Unit* target, uint8 struck)
     {
         switch (first)
@@ -22089,13 +22131,12 @@ namespace
                     : std::min(struck, STORM_ZEAL_MOST));
                 break;
             case SPELL_EXORCISM:
-                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_EXORCIST_ZEAL) ? 2 : 1);
+                GainZeal(player, 1);
                 if (HasVerdictMarker(player, MOD_VERDICT_EXORCIST) && Valid(player, target))
-                    Strike(player, target, SPELL_VERDICT, VerdictAmount(player, target, HeroZeal(player))
-                        * EXORCIST_SHARE);
+                    Strike(player, target, SPELL_VERDICT, VerdictAmount(player, HeroZeal(player)) * EXORCIST_SHARE);
                 break;
             case SPELL_HAMMER_OF_WRATH:
-                GainZeal(player, HasVerdictMarker(player, MOD_VERDICT_HAMMERS_FERVOR) ? HAMMERS_FERVOR_ZEAL : 1);
+                GainZeal(player, 1);
                 break;
             default:
                 break;
@@ -22116,6 +22157,30 @@ namespace
         }
         if (first == SPELL_DIVINE_STORM && original && HasVerdictMarker(player, MOD_VERDICT_STORM_VERDICT))
             StateOf(player).VerdictStormed[target->GetGUID()] = Now();
+    }
+
+    // A hit about to land (StrikerDamage): Storm of Zeal's readied Divine Storm 120% more (every hit of the cast, the
+    // readying spent on its first), Hammer's Sentence's Hammer of Wrath on its enemy 100% more (its window spent).
+    float VerdictDamage(Player* player, Unit* target, uint32 first, bool& stormChecked, bool& stormed)
+    {
+        State& state = StateOf(player);
+        if (first == SPELL_DIVINE_STORM)
+        {
+            if (!stormChecked)
+            {
+                stormChecked = true;
+                stormed = state.VerdictStormReady;
+                state.VerdictStormReady = false;
+            }
+            return stormed ? STORM_OF_ZEAL_MORE : 1.0f;
+        }
+        if (first == SPELL_HAMMER_OF_WRATH && HasVerdictMarker(player, MOD_VERDICT_HAMMERS_SENTENCE)
+            && target->GetGUID() == state.VerdictHammerTarget && Now() < state.VerdictHammerUntil)
+        {
+            state.VerdictHammerUntil = 0;
+            return HAMMERS_SENTENCE_MORE;
+        }
+        return 1.0f;
     }
 
     // Hammer's Sentence: Hammer of Wrath on the enemy at any health while its 8 sec last (no enemy: any such enemy).
@@ -22639,6 +22704,7 @@ namespace
         bool Whipped = false;                       // the Tempest of Steel: the cast has whipped the cyclones
         bool Tailwind = false;                      // the Tempest of Steel: Tailwind made the cast free
         uint8 Struck = 0;                           // the enemies a Divine Storm struck
+        bool ZealChecked = false, ZealStorm = false;    // the Final Verdict: Storm of Zeal's Divine Storm, read once
         uint8 Stormed = 0;                          // the Radiant Blade: the enemies a Divine Storm struck, their hits
         float Storm = 0.0f;
         uint8 Spun = 0;                             // the Crane's Teachings: the enemies a spin struck
@@ -22667,6 +22733,8 @@ namespace
         }
         if (player->HasAura(SPELL_RUNE_RETURNING_GLAIVE) && first == SPELL_CHAOS_STRIKE && original)
             more *= GlaiveStrikeDamage(player, target);
+        if (player->HasAura(SPELL_RUNE_FINAL_VERDICT) && original)
+            more *= VerdictDamage(player, target, first, cast.ZealChecked, cast.ZealStorm);
         if (player->HasAura(SPELL_RUNE_RISING_DRAGON))
         {
             if (first == SPELL_RISING_SUN_KICK && original && !cast.Spent && DragonCoils(player) >= DRAGON_COILS)
@@ -22984,6 +23052,9 @@ namespace
         state.VerdictStormed.clear();
         state.VerdictHammerTarget.Clear();
         state.VerdictHammerUntil = 0;
+        state.VerdictStormReady = false;
+        state.VerdictGroundUntil = 0;
+        player->RemoveDynObject(SPELL_CONSECRATED_VERDICT);
     }
 
     // ---- The Wildfire Trapper ----------------------------------------------------------------------------------
@@ -28140,6 +28211,8 @@ public:
             RiftTick(player, diff);
         if (player->HasAura(SPELL_RUNE_HOWLING_NORTH) || StateOf(player).NorthFieldUntil)
             NorthTick(player, diff);
+        if (StateOf(player).VerdictGroundUntil)
+            VerdictGroundTick(player, diff);
         if (player->HasAura(SPELL_RUNE_WILD_HUNT))
             WrathTick(player, diff);
         if (player->HasAura(SPELL_RUNE_SPECTRAL_BLADE))
@@ -29798,8 +29871,8 @@ class spell_titan_rune_death_pact : public SpellScript
 };
 
 // The striker runes on the Hero's damage: the Condemned's Wounds (their Physical damage to it; Rending Cuts on Rend),
-// Ebon Plague (their Shadow), the Final Verdict's Sentence (their Holy), Rending Beat (Rend in the Tempo), Cruel
-// Venom (their Nature, a Toxin's 1.5%). Their ticks: Seeping Venom's Deadly Poison adds Toxin.
+// Ebon Plague (their Shadow), Rending Beat (Rend in the Tempo), Cruel Venom (their Nature, a Toxin's 1.5%). Their
+// ticks: Seeping Venom's Deadly Poison adds Toxin.
 class titan_runes_striker_unit : public UnitScript
 {
 public:
@@ -29817,8 +29890,6 @@ public:
             more *= WoundsMore(player, target);
         if ((school & SPELL_SCHOOL_MASK_SHADOW) && target->HasAura(SPELL_EBON_PLAGUE, me))
             more *= 1.0f + EBON_PLAGUE_PCT / 100.0f;
-        if ((school & SPELL_SCHOOL_MASK_HOLY) && target->HasAura(SPELL_VERDICT_SENTENCE, me))
-            more *= 1.0f + VERDICT_SENTENCE_PCT / 100.0f;
         if ((school & SPELL_SCHOOL_MASK_NATURE) && HasVenomMarker(player, MOD_VENOM_CRUEL)
             && player->HasAura(SPELL_RUNE_VENOMWEAVER))
             more *= 1.0f + CRUEL_VENOM_PCT * float(ToxinOn(player, target)) / 100.0f;

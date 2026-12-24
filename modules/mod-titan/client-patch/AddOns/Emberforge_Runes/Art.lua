@@ -2868,62 +2868,50 @@ EmberforgeRunesArt = {
                     "plus **45%** per Zeal as Holy damage. Your power is your Holy spell " ..
                     "power or half your attack power, whichever is higher.",
             asks = {
-                "How you gain Zeal",
-                "What makes the Verdict stronger",
-                "What the Verdict leaves behind",
+                "What the Verdict does to the pack",
+                "What the Verdict does to its target",
+                "How you build the Zeal",
             },
             abilities = {
-                "Crusader Strike",
-                "Exorcism",
-                "Hammer of Wrath",
                 "Divine Storm",
-                "Judgement",
-                "Heavier",
+                "Consecration",
+                "Divine Storm",
+                "Exorcism",
+                "Crusader Strike",
                 "Echo",
-                "Divine Storm",
-                "Exorcism",
+                "Judgement",
                 "Crusader Strike",
-                "Holy",
-                "Below 35%",
-                "Burn",
-                "Haste",
                 "Hammer of Wrath",
             },
             texts = {
-                "Crusader Strike gives 2 Zeal instead of 1.",
-                "Exorcism gives 2 Zeal instead of 1, and casts 50% faster.",
-                "Hammer of Wrath gives 3 Zeal instead of 1. A Verdict that finishes " ..
-                        "Hammer of Wrath's cooldown also gives you 1 Zeal.",
-                "Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it " ..
-                        "hits only one).",
-                "Judgement's cooldown is 8 sec instead of 10: more Verdicts, each with " ..
-                        "less Zeal.",
-                "The Verdict deals 25% more.",
-                "1.5 sec after the Verdict, a second hammer falls on the same enemy for " ..
-                        "30% of its damage.",
                 "The Verdict also strikes every other enemy within 8 yards of its " ..
-                        "target for 25% of its damage, 40% if your Divine Storm hit them in the " ..
+                        "target for 20% of its damage, 30% if your Divine Storm hit them in the " ..
                         "last 6 sec.",
+                "The Verdict hallows the ground around its target for 6 sec: every " ..
+                        "other enemy within 8 yards of it takes 4% of the Verdict's damage each " ..
+                        "second. A new Verdict hallows anew.",
+                "Divine Storm gives 1 Zeal for each enemy it hits, up to 3 (2 if it " ..
+                        "hits only one). A Verdict that spends 5 Zeal finishes Divine Storm's " ..
+                        "cooldown, and your next Divine Storm deals 120% more.",
                 "The Verdict finishes Exorcism's cooldown and makes your next Exorcism " ..
                         "instant. Exorcism also calls a lesser Verdict at 50% strength for the " ..
                         "Zeal you hold, without spending it.",
                 "The Verdict finishes Crusader Strike's cooldown, and your next " ..
                         "Crusader Strike within 10 sec also deals 80% of your power as Holy " ..
                         "damage.",
-                "The Verdict marks its target for 10 sec: your Holy damage to it is 15% " ..
-                        "higher, the Verdict itself included.",
-                "The Verdict deals 60% more to an enemy below 35% health.",
-                "The Verdict's target also burns for 25% of the Verdict's damage over 6 " ..
-                        "sec.",
-                "A Verdict that spends 4 or more Zeal gives you 25% attack and casting " ..
-                        "speed for 6 sec.",
+                "1.5 sec after the Verdict, a second hammer falls on the same enemy for " ..
+                        "30% of its damage.",
+                "Judgement's cooldown is 8 sec instead of 10: more Verdicts, each with " ..
+                        "less Zeal.",
+                "Crusader Strike gives 2 Zeal instead of 1: full Verdicts sooner.",
                 "A Verdict that spends 5 Zeal finishes Hammer of Wrath's cooldown and " ..
-                        "lets you use it on its target whatever its health for 8 sec.",
+                        "lets you use it on its target whatever its health for 8 sec; that " ..
+                        "Hammer of Wrath deals 100% more.",
             },
             slots = {
-                "Zeal",
+                "Storm",
                 "Verdict",
-                "Sentence",
+                "Zeal",
             },
         },
         [63] = {

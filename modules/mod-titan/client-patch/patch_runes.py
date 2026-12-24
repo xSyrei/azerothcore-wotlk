@@ -3861,11 +3861,14 @@ STRIKER_MODIFIERS = [
                              ('Heavy Sentence', 'Public Execution', 'Bleeding Sentence', "Headsman's Due",
                               'Final Sentence'),
                              ('Blood Price', 'Grim Resolve', 'Open Wounds', 'Bloodsworn Oath', 'Wrathful Oath')]),
+    # The Final Verdict's, three a slot since 2026-12-24 (runes.cpp's Layout): Consecrated Verdict new in Sentence's
+    # marker (93731); Exorcist Zeal, Hammer's Fervor, Heavy Hammer, Final Judgement, Burning Sentence and Zealous
+    # Momentum retired (their markers never worn).
     (93721, VERDICT_ICON, [('Fervent Strikes', 'Exorcist Zeal', "Hammer's Fervor", 'Storm of Zeal',
                             'Swift Judgement'),
                            ('Heavy Hammer', 'Echoing Verdict', 'Storm Verdict', 'Exorcist Verdict',
                             'Crusader Verdict'),
-                           ('Sentence', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
+                           ('Consecrated Verdict', 'Final Judgement', 'Burning Sentence', 'Zealous Momentum',
                             "Hammer's Sentence")]),
     (93841, DRAGON_ICON, [('Tiger Flow', 'Blackout Combo', 'Fists of the Dragon', 'Crane Flow', 'Unbroken Flow'),
                           ('Greater Dragon', 'Twin Dragons', 'Coiling Dragon', "Dragon's Breath", "Serpent's Wake"),
@@ -3984,6 +3987,8 @@ STRIKER_SPELLS += [
     melee_strike(93738, 'Crusader Verdict', 'Spell_Holy_CrusaderStrike', HOLY, VISUAL_HOLY_SHOCK),
     buff(93739, 'Crusader Verdict', 'Spell_Holy_CrusaderStrike', 'Your next Crusader Strike strikes with the Light.',
          DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}),
+    # 93740-93742 and 93744 (Sentence, Burning Sentence, Zealous Momentum): retired with their options (2026-12-24),
+    # kept defined (the burn's dot binding stays).
     harmful(93740, 'Sentence', VERDICT_ICON, 'Holy damage taken from the Paladin increased by 15%.', DURATION_10S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     dot(93741, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
@@ -3992,6 +3997,10 @@ STRIKER_SPELLS += [
     family_mod(93743, 'Exorcist Verdict', 'Spell_Holy_Excorcism_02', 'Your next Exorcism is instant.', DURATION_10S,
                PALADIN_FAMILY, EXORCISM_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
     strike(93744, 'Burning Sentence', 'Spell_Holy_SearingLight', HOLY),
+    # Consecrated Verdict (three choices, 2026-12-24): the hallowed ground (Consecration's look) and its tick.
+    {key: value for key, value in ground(97000, 'Consecrated Verdict', VERDICT_ICON, None, DURATION_6S).items()
+     if key != 'visual'},
+    melee_strike(97001, 'Consecrated Verdict', 'Spell_Holy_InnerFire', HOLY),
     # The Rising Dragon.
     buff(93840, 'Rune of the Rising Dragon', DRAGON_ICON,
          'Each Windwalker strike that differs from your last adds a Dragon Coil (up to 5). At 5, Rising Sun Kick '
@@ -4029,11 +4038,10 @@ for _spell in STRIKER_SPELLS:
         _spell['effects'][1]['Amplitude'] = 2000
     if _id not in SPELL_CLASSES and _id != 93676:
         _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
-# Swift Judgement (the Judgements' cooldown 2 sec shorter) and Exorcist Zeal (Exorcism 50% faster) are their markers'
-# own spell modifiers (the Paladin's family: the engine makes the client honour a Hero's).
+# Swift Judgement (the Judgements' cooldown 2 sec shorter) is its marker's own spell modifier (the Paladin's family:
+# the engine makes the client honour a Hero's). Exorcist Zeal's (93722) went with its option (2026-12-24).
 for _spell in STRIKER_SPELLS:
-    _change = {93725: (JUDGEMENT_FLAGS, AURA_ADD_FLAT_MODIFIER_, SPELLMOD_COOLDOWN, -2000),
-               93722: (EXORCISM_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -50)}.get(_spell['id'])
+    _change = {93725: (JUDGEMENT_FLAGS, AURA_ADD_FLAT_MODIFIER_, SPELLMOD_COOLDOWN, -2000)}.get(_spell['id'])
     if _change:
         _flags, _type, _op, _value = _change
         _spell['effects'] = {1: {**aura(_type, _value, _op), 'Mask': _flags}}
