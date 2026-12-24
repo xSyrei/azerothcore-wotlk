@@ -2269,10 +2269,10 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_HowlingNorth",
       keywords = "death knight frost howling blast obliterate frost strike northwind gale storm icy touch frozen " ..
           "ground frost fever",
-      slots = { "Gale", "Wind", "Sentence" },
+      slots = { "Storm", "Wind", "Winter" },
       builtFrom = "Howling Blast (Northwind, Gale Force), Frost Strike and Icy Touch (Gale Force)",
       spentWith = "Obliterate on a marked enemy (every stack)",
-      resource = "Gale Force, up to 5; Northwind on what Howling Blast hits, 18 sec",
+      resource = "Gale Force, up to 5 (8); Northwind on what Howling Blast hits, 18 sec",
       core = "Howling Blast marks each enemy it hits with Northwind for 18 sec, gives back the Unholy rune it " ..
           "spent, and gives you a stack of Gale Force (20 sec, up to 5) for each enemy it hits, up to 3. Every " ..
           "second, the Northwind gale deals 5.25% of your attack power as Frost damage to each marked enemy, 8% " ..
@@ -2285,52 +2285,38 @@ EmberforgeRunesCatalog = {
       loop = "Howling Blast to mark the pack, Frost Strike to build Gale Force, Obliterate to spend it all on the " ..
           "storm.",
       mods = {
-        { name = "Glacial Edge",
-          text = "The gale deals 25% more damage." },
-        { name = "Rimeblade",
-          text = "Obliterate on a marked enemy also deals 30% of your attack power as Frost damage to it, and half " ..
-              "that to every enemy in a line behind it." },
-        { name = "Winter's Reach",
-          text = "Frost Strike on a marked enemy gives 3 stacks of Gale Force instead of 2." },
+        { name = "Deepening Cold",
+          text = "Each second an enemy stays marked, the gale deals 5% more damage to it, up to 100%. Renewing the " ..
+              "mark keeps the bonus." },
         { name = "Eye of the Storm",
           text = "The Howling Storm deals 60% more damage." },
-        { name = "Rime Shards",
-          text = "Each second, the gale also hits one other enemy within 5 yards of each marked enemy for 30% of " ..
-              "the gale's damage to it." },
-        { name = "Sharpened Wind",
-          text = "Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2." },
-        { name = "Frozen Ground",
-          text = "The frozen ground a fallen marked enemy leaves deals 50% more damage, slows enemies by 25%, and " ..
-              "marks every enemy it hits with Northwind." },
-        { name = "Winter's Return",
-          text = "Frost Strike's extra Frost damage on a marked enemy is 30% of your attack power instead of 15%." },
-        { name = "Rallying Gust",
-          text = "Howling Blast renews Northwind on every marked enemy, even ones it missed. If it hits 3 or more " ..
-              "enemies, your next Frost Strike within 10 sec costs no runic power." },
-        { name = "Deepening Cold",
-          text = "Each second an enemy stays marked, the gale deals 4% more damage to it, up to 40%. Renewing the " ..
-              "mark keeps the bonus." },
         { name = "Shattering Sentence",
-          text = "Each enemy the Howling Storm hits shatters, dealing 25% of its storm damage to every other enemy " ..
+          text = "Each enemy the Howling Storm hits shatters, dealing 15% of its storm damage to every other enemy " ..
               "within 8 yards. In a pack the shards chain from enemy to enemy." },
-        { name = "Icy Wound",
-          text = "The Howling Storm also deals 30% of its damage again to each enemy as Frost damage over 6 sec." },
-        { name = "Cold Recovery",
-          text = "After the Howling Storm you keep 2 stacks of Gale Force instead of none." },
+        { name = "Rimeblade",
+          text = "Obliterate on a marked enemy also deals 45% of your attack power as Frost damage to it, and half " ..
+              "that to every enemy in a line behind it." },
+        { name = "Glacial Edge",
+          text = "The gale deals 35% more damage." },
+        { name = "Winter's Return",
+          text = "Frost Strike's extra Frost damage on a marked enemy is 40% of your attack power instead of 15%." },
+        { name = "Winter's Herald",
+          text = "For 8 sec after the Howling Storm, the gale deals 200% more damage, and your first Howling Blast, " ..
+              "Icy Touch or Frost Strike fills your Gale Force: storm after storm." },
         { name = "Relentless North",
           text = "The Howling Storm resets the cooldown of Howling Blast, and your next Howling Blast gives back " ..
               "both of its runes." },
-        { name = "Winter's Herald",
-          text = "After the Howling Storm, your next Howling Blast, Icy Touch or Frost Strike within 10 sec deals " ..
-              "100% more damage and gives you 5 stacks of Gale Force." },
+        { name = "Deep Winter",
+          text = "Gale Force stacks up to 8 instead of 5: slower, bigger storms (240% of your attack power at 8) " ..
+              "and a stronger gale while you build." },
       },
       builds = {
-        { name = "The Avalanche", mods = { "Winter's Reach", "Eye of the Storm", "Shattering Sentence" },
-          text = "Frost Strike to 5, then one Obliterate that shatters through the whole pack." },
-        { name = "The Endless Winter", mods = { "Rallying Gust", "Sharpened Wind", "Relentless North" },
+        { name = "The Avalanche", mods = { "Shattering Sentence", "Glacial Edge", "Deep Winter" },
+          text = "Build the gale to 8, then one Obliterate that shatters through the whole pack." },
+        { name = "The Endless Winter", mods = { "Eye of the Storm", "Rimeblade", "Relentless North" },
           text = "Storm, Howling Blast again for free, storm again." },
-        { name = "The Herald", mods = { "Rimeblade", "Winter's Return", "Winter's Herald" },
-          text = "Every storm hands you a doubled Frost Strike and a full gale for the next one." },
+        { name = "The Herald", mods = { "Deepening Cold", "Winter's Return", "Winter's Herald" },
+          text = "Every storm leaves a howling gale and fills the next one." },
       },
     },
     { id = 51,

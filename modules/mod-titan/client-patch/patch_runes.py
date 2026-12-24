@@ -2100,9 +2100,12 @@ EXTENDED_MODIFIERS = [
     (93301, RIFT_ICON, [('Devouring Maw', 'Gaping Maw', 'Brood Maw', 'Rending Maw', 'Starving Maw'),
                         ('Lingering Rift', 'Open Wound', 'Fourth Mouth', 'Corrupt Anchor', 'Seeded Ground'),
                         ('Lingering Torment', 'Last Gasp', 'Endless Appetite', "Glutton's Echo", 'Collapsing Rift')]),
+    # Howling North's, three a slot since 2026-12-24 (runes.cpp's Layout): Deep Winter new in Cold Recovery's marker
+    # (93338); Winter's Reach, Rime Shards, Sharpened Wind, Frozen Ground, Rallying Gust and Icy Wound retired (their
+    # markers never worn).
     (93326, NORTH_ICON, [('Glacial Edge', 'Rimeblade', "Winter's Reach", 'Eye of the Storm', 'Rime Shards'),
                          ('Sharpened Wind', 'Frozen Ground', "Winter's Return", 'Rallying Gust', 'Deepening Cold'),
-                         ('Shattering Sentence', 'Icy Wound', 'Cold Recovery', 'Relentless North', "Winter's Herald")]),
+                         ('Shattering Sentence', 'Icy Wound', 'Deep Winter', 'Relentless North', "Winter's Herald")]),
     (93361, TRUESHOT_ICON, [('Steady Hand', 'Focused Aim', 'Snap Shot', 'Rapid Reload', 'Overflowing Aim'),
                             ('Perfect Shot', 'Marked Weakness', 'Arcane Arrow', 'Splintering Arrow', 'Full Quiver'),
                             ('Deadeye', 'Executioner', 'Follow-Up Shot', 'Steady Recovery', 'Quick Recovery')]),
@@ -2445,6 +2448,8 @@ SPELLS += [
     {**{key: value for key, value in ground(93344, 'Northern Field', NORTH_ICON, None, DURATION_6S).items()
         if key != 'visual'}},
     strike(93345, 'Northern Field', NORTH_ICON, FROST),
+    # 93346-93347, 93351-93352 and 96300 (Frozen Ground's slow, Rime Shards, Icy Wound, Rallying Gust): retired with
+    # their options (2026-12-24), kept defined.
     harmful(93346, 'Frozen Ground', 'Spell_Frost_ChillingBlast', 'Movement speed reduced by 25%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), FROST),
     strike(93347, 'Rime Shards', 'Spell_Frost_IceShard', FROST),
@@ -2454,11 +2459,12 @@ SPELLS += [
     dot(93351, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST, DURATION_6S, 'Frost damage every second.'),
     strike(93352, 'Icy Wound', 'Spell_Frost_FrostArmor', FROST),
     {**buff(93353, "Winter's Herald", 'Spell_Frost_ArcticWinds',
-            'Your next Howling Blast, Icy Touch or Frost Strike deals 100% more damage and gives 5 Gale Force.',
-            DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_10S}},
+            'The Northwind gale howls 200% harder. Your next Howling Blast, Icy Touch or Frost Strike whips it to '
+            'full Gale Force.',
+            DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}), 'set': {**SHOWN, 'DurationIndex': DURATION_8S}},
     buff(93354, 'Gale Force', 'Spell_Frost_ArcticWinds',
          'The Northwind gale howls 8% harder for each stack. Obliterate on a marked enemy spends them all on the '
-         'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=5),
+         'Howling Storm.', DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=8),   # 5, Deep Winter's 8
     strike(93355, 'Shattering Sentence', 'Spell_Frost_FrostShock', FROST),
     family_mod(96300, 'Rallying Gust', 'Spell_Frost_ArcticWinds', 'Your next Frost Strike costs no runic power.',
                DURATION_10S, 15, (0, 0x4, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),  # the Death Knight's

@@ -2159,62 +2159,45 @@ EmberforgeRunesArt = {
                     "enemy spends it all on the **Howling Storm**: **40%** of your attack " ..
                     "power per stack to every marked enemy.",
             asks = {
-                "What makes the gale and storm hit harder",
-                "What builds Gale Force or adds damage",
-                "How the storm pays out",
+                "What the storm does to the pack",
+                "What hits your target harder",
+                "How the winter plays",
             },
             abilities = {
-                "Sharper",
-                "Rime blade",
-                "Frost Strike",
-                "The storm",
-                "Shards",
-                "Icy Touch",
-                "Chains of Ice",
-                "Frost Strike",
-                "Horn of Winter",
                 "Death and Decay",
+                "The storm",
                 "Chain reaction",
-                "Over time",
-                "The calm",
+                "Rime blade",
+                "Sharper",
+                "Frost Strike",
+                "Howling gale",
                 "Howling Blast",
-                "Double",
+                "Gale Force",
             },
             texts = {
-                "The gale deals 25% more damage.",
-                "Obliterate on a marked enemy also deals 40% of your attack power as " ..
-                        "Frost damage to it, and half that to every enemy in a line behind it.",
-                "Frost Strike on a marked enemy gives 3 stacks of Gale Force instead of " ..
-                        "2.",
+                "Each second an enemy stays marked, the gale deals 5% more damage to " ..
+                        "it, up to 100%. Renewing the mark keeps the bonus.",
                 "The Howling Storm deals 60% more damage.",
-                "Each second, the gale also hits one other enemy within 5 yards of each " ..
-                        "marked enemy for 30% of the gale's damage to it.",
-                "Icy Touch on a marked enemy gives 4 stacks of Gale Force instead of 2.",
-                "The frozen ground from Chains of Ice deals 50% more damage and slows " ..
-                        "its enemies by 25%.",
-                "Frost Strike's extra Frost damage on a marked enemy is 40% of your " ..
-                        "attack power instead of 20%.",
-                "Horn of Winter deals 30% of your attack power as Frost damage to every " ..
-                        "marked enemy and gives you 2 stacks of Gale Force.",
-                "The gale deals 40% more damage to enemies standing in your Death and " ..
-                        "Decay.",
-                "Each enemy the Howling Storm hits shatters, dealing 25% of its storm " ..
+                "Each enemy the Howling Storm hits shatters, dealing 15% of its storm " ..
                         "damage to every other enemy within 8 yards. In a pack the shards chain " ..
                         "from enemy to enemy.",
-                "The Howling Storm also deals 30% of its damage again to each enemy as " ..
-                        "Frost damage over 6 sec.",
-                "After the Howling Storm you keep 2 stacks of Gale Force instead of " ..
-                        "none.",
+                "Obliterate on a marked enemy also deals 45% of your attack power as " ..
+                        "Frost damage to it, and half that to every enemy in a line behind it.",
+                "The gale deals 35% more damage.",
+                "Frost Strike's extra Frost damage on a marked enemy is 40% of your " ..
+                        "attack power instead of 15%.",
+                "For 8 sec after the Howling Storm, the gale deals 200% more damage, " ..
+                        "and your first Howling Blast, Icy Touch or Frost Strike fills your " ..
+                        "Gale Force: storm after storm.",
                 "The Howling Storm resets the cooldown of Howling Blast, and your next " ..
                         "Howling Blast gives back both of its runes.",
-                "After the Howling Storm, your next Howling Blast, Icy Touch or Frost " ..
-                        "Strike within 10 sec deals 100% more damage and gives you 5 stacks of " ..
-                        "Gale Force.",
+                "Gale Force stacks up to 8 instead of 5: slower, bigger storms (240% of " ..
+                        "your attack power at 8) and a stronger gale while you build.",
             },
             slots = {
-                "Gale",
+                "Storm",
                 "Wind",
-                "Sentence",
+                "Winter",
             },
         },
         [51] = {
