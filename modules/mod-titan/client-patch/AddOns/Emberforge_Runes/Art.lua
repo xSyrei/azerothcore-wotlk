@@ -2409,63 +2409,49 @@ EmberforgeRunesArt = {
             inner = { 0.898, 0.976, 0.906 },
             built = true,
             core = "**Rejuvenation** stacks up to **3** times on one ally: each extra one " ..
-                    "heals for half again as much as your Rejuvenation. Cast on an ally at " ..
-                    "**90%** health or more, or on a full stack, it also **seeks** the most " ..
-                    "injured ally nearby. **Swiftmend** heals **20%** more for each extra " ..
-                    "Rejuvenation, and **Wild Growth** adds stacks.",
+                    "heals for half again as much as your Rejuvenation, and it stays where " ..
+                    "you cast it. **Swiftmend** heals **20%** more for each extra " ..
+                    "Rejuvenation and sends a stack **seeking** to the most injured ally " ..
+                    "nearby.",
             asks = {
-                "How deep the stack grows",
-                "What else grows or keeps your stacks",
-                "What a full stack gives",
+                "How the grove reaches the group",
+                "How hard one stack heals",
+                "How you grow and spend stacks",
             },
             abilities = {
-                "Stronger",
-                "Four",
-                "Heartwood",
-                "Nourish",
-                "Thorns",
-                "Wild Growth",
+                "Overgrowth",
                 "18 sec",
-                "Lifebloom",
-                "Tranquility",
-                "Swiftmend",
-                "Swiftmend",
-                "Swiftmend",
-                "Shield",
-                "Wild Growth",
-                "Innervate",
+                "Drift",
+                "Stronger",
+                "Heartwood",
+                "60% a stack",
+                "Four",
+                "Free",
+                "Keeps",
             },
             texts = {
-                "Your extra Rejuvenations heal 20% more.",
-                "Rejuvenation stacks up to 4 times instead of 3 (a Fourth " ..
-                        "Rejuvenation).",
-                "Your own Rejuvenation heals 25% more for each extra Rejuvenation on " ..
-                        "its ally.",
-                "Nourish heals 8% more for each of your Rejuvenations on its target, " ..
-                        "and on a full stack it renews them all, your own too.",
-                "Extra Rejuvenations you add to an ally with your Thorns heal 25% more.",
-                "Wild Growth adds a stack to up to 4 allies instead of 2.",
-                "Your Rejuvenations, your own and the extra ones, last 18 sec instead " ..
-                        "of 15.",
-                "When your Lifebloom blooms, it renews a full stack on its ally (your " ..
-                        "own Rejuvenation too), or else adds a stack, or puts your Rejuvenation " ..
-                        "on them if they have none.",
-                "Tranquility adds a stack to each ally it heals who has your " ..
-                        "Rejuvenation, once every 8 sec for each ally.",
-                "Swiftmend on a full stack does not use up your own Rejuvenation there.",
-                "Swiftmend heals 40% more for each extra Rejuvenation instead of 20%.",
                 "Swiftmend on a full stack also heals up to 4 injured allies within 10 " ..
                         "yards for 50% of its heal.",
-                "When you fill an ally's stack or renew a full one, they get an absorb " ..
-                        "of 60% of your spell power for 6 sec, once every 12 sec for each ally.",
-                "Wild Growth heals 15% more on an ally for each of your Rejuvenations " ..
-                        "on them.",
-                "Innervate on an ally with your Rejuvenation fills their stack at once.",
+                "Your Rejuvenations, your own and the extra ones, last 18 sec instead " ..
+                        "of 15.",
+                "When one of your extra Rejuvenations runs out, it drifts to the most " ..
+                        "injured ally within 20 yards who has your Rejuvenation and fewer than " ..
+                        "3, with 9 sec left.",
+                "Your extra Rejuvenations heal 15% more.",
+                "Your own Rejuvenation heals 25% more for each extra Rejuvenation on " ..
+                        "its ally.",
+                "Swiftmend heals 60% more for each extra Rejuvenation instead of 20%.",
+                "Rejuvenation stacks up to 4 times instead of 3 (a Fourth " ..
+                        "Rejuvenation), and Swiftmend on a full stack sends its seeking stack " ..
+                        "to 2 allies instead of 1.",
+                "When you fill an ally's stack, your next Rejuvenation within 10 sec " ..
+                        "costs no mana and adds 2 stacks, once every 12 sec.",
+                "Swiftmend on a full stack does not use up your own Rejuvenation there.",
             },
             slots = {
+                "Canopy",
+                "Root",
                 "Grove",
-                "Seeking",
-                "Bloom",
             },
         },
         [54] = {

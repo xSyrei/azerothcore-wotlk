@@ -679,9 +679,8 @@ namespace
         SPELL_RUNE_EVERGROVE            = 93425,
         SPELL_GROVE_MODIFIER_FIRST      = 93426,
         SPELL_SECOND_REJUVENATION       = 93441,    // then Third, Fourth
-        SPELL_GROVE_SHELTER             = 93444,
+        // 93444 (Grove Shelter) and 96303 (Blooming Ground): retired with their options (2026-12-24).
         SPELL_OVERGROWTH                = 93445,
-        SPELL_BLOOMING_GROUND           = 96303,    // its heal each second
         SPELL_VERDANT_SURGE             = 96304,    // the next Rejuvenation free
         // Iron Reckoning (93450 on).
         SPELL_RUNE_IRON_RECKONING       = 93450,
@@ -2002,16 +2001,20 @@ namespace
     constexpr std::size_t SPIRITBLOOM_ALLIES = 3, CRIMSON_TIDE_ALLIES = 8;
     constexpr uint32 NPC_TEMPORAL_ANOMALY = 910157;
 
-    // The Evergrove's modifiers: slot (0 Grove, 1 Seeking, 2 Bloom) x 5 + choice (the rework: Heartwood, Evergreen,
-    // Quickening Grove and Wild Bloom took Regrowth's Root's, Gentle Seeking's, Swift Grove's and Rooted Touch's
-    // places, their picks reset; its own kit: Tending Roots, Barkwoven, Far Seeking, Seed Drift, Swift Seeding,
-    // Blooming Ground and Verdant Surge took the options built on other spells).
+    // The Evergrove's modifiers (its Extended Options' indices: their markers), laid out three a slot (2026-12-24);
+    // the retired ones' markers are never reused.
     enum GroveModifier : uint8
     {
-        MOD_GROVE_DEEP_ROOTS, MOD_GROVE_FOURFOLD, MOD_GROVE_HEARTWOOD, MOD_GROVE_TENDING, MOD_GROVE_BARKWOVEN,
-        MOD_GROVE_FAR_SEEKING, MOD_GROVE_EVERGREEN, MOD_GROVE_SEED_DRIFT, MOD_GROVE_SWIFT_SEEDING,
-        MOD_GROVE_QUICKENING, MOD_GROVE_VERDANT_SWIFTMEND, MOD_GROVE_OVERGROWTH, MOD_GROVE_SHELTER,
-        MOD_GROVE_BLOOMING_GROUND, MOD_GROVE_VERDANT_SURGE,
+        MOD_GROVE_DEEP_ROOTS, MOD_GROVE_FOURFOLD, MOD_GROVE_HEARTWOOD,
+        MOD_GROVE_TENDING,          // retired
+        MOD_GROVE_BARKWOVEN,        // retired
+        MOD_GROVE_FAR_SEEKING,      // retired
+        MOD_GROVE_EVERGREEN, MOD_GROVE_SEED_DRIFT,
+        MOD_GROVE_SWIFT_SEEDING,    // retired
+        MOD_GROVE_QUICKENING, MOD_GROVE_VERDANT_SWIFTMEND, MOD_GROVE_OVERGROWTH,
+        MOD_GROVE_SHELTER,          // retired
+        MOD_GROVE_BLOOMING_GROUND,  // retired
+        MOD_GROVE_VERDANT_SURGE,
     };
 
     // The Evergrove's tuning: Rejuvenation stacks. Cast on the Hero's own Rejuvenation it grows a Second, then a Third
@@ -2025,28 +2028,20 @@ namespace
     constexpr float GROVE_ECHO_SHARE = 1.5f * RUNE_THIRD, GROVE_SWIFTMEND = 0.2f, SWIFTMEND_SEEK_RANGE = 15.0f;
     constexpr int32 GROVE_ECHO_MS = 15000;
     constexpr std::size_t SWIFTMEND_SEEKERS = 1;
-    // Its options: Deep Roots (the extra ones 20% more), Fourfold Grove (up to 4), Heartwood (their own Rejuvenation
-    // 25% more for each extra one on its ally), Tending Roots (the extra ones 30% more on an ally below 50% health),
-    // Barkwoven (an ally with a full stack takes 6% less damage); Far Seeking (Swiftmend's seeking stack reaches 30
-    // yards, and heals 20% more), Evergreen (their own and the extra ones 18 sec), Seed Drift (an
-    // extra one running out drifts to the most injured ally within 20 yards with their Rejuvenation and no full
-    // stack, with 6 sec left; once), Swift Seeding (Swiftmend's seeking stack to 2), Quickening Grove (Swiftmend on a
-    // full stack keeps their own Rejuvenation); Verdant Swiftmend (40% a stack), Overgrowth (Swiftmend on a full
-    // stack: 50% of it to up to 4 within 10 yards), Grove Shelter (a stack grown full or renewed in full shields the
-    // ally for 60% of spell power, 6 sec, once an ally every 12 sec), Blooming Ground (Swiftmend on a full stack:
-    // allies within 8 yards of the spot healed for 15% of spell power each second for 6 sec), Verdant Surge (filling
-    // a stack makes the next Rejuvenation within 10 sec free and 2 stacks; once every 12 sec). Overgrowth's, Grove
-    // Shelter's and Blooming Ground's shares are stored as thirds too.
-    constexpr float DEEP_ROOTS = 1.2f, TENDING_ROOTS = 1.3f, TENDING_ROOTS_PCT = 50.0f, HEARTWOOD = 0.25f;
-    constexpr float BARKWOVEN_TAKEN = 0.94f, FAR_SEEK_RANGE = 30.0f, FAR_SEEK_MORE = 1.2f;
-    constexpr float SEED_DRIFT_RANGE = 20.0f, BLOOMING_GROUND_POWER = 0.15f * RUNE_THIRD, BLOOMING_GROUND_RANGE = 8.0f;
-    constexpr float VERDANT_SWIFTMEND = 0.4f, OVERGROWTH_SHARE = 0.5f * RUNE_THIRD, OVERGROWTH_RANGE = 10.0f;
-    constexpr float GROVE_SHELTER = 0.6f * RUNE_THIRD;
-    constexpr int32 EVERGREEN_MS = 18000, SEED_DRIFT_MS = 6000;
-    constexpr uint32 GROVE_SHELTER_EVERY_MS = 12000, BLOOMING_GROUND_MS = 6000, BLOOMING_GROUND_TICK_MS = 1000;
+    // Its options, three a slot. Group healing: Overgrowth (Swiftmend on a full stack: 50% of it to up to 4 within
+    // 10 yards; stored as a third too), Evergreen (their own and the extra ones 18 sec), Seed Drift (an extra one
+    // running out drifts to the most injured ally within 20 yards with their Rejuvenation and no full stack, with 9
+    // sec left; once). Single target: Deep Roots (the extra ones 15% more), Heartwood (their own Rejuvenation 25% more
+    // for each extra one on its ally), Verdant Swiftmend (60% an extra one). How it plays: Fourfold Grove (up to 4,
+    // and Swiftmend on a full stack sends 2 stacks seeking), Verdant Surge (filling a stack makes the next
+    // Rejuvenation within 10 sec free and 2 stacks; once every 12 sec), Quickening Grove (Swiftmend on a full stack
+    // keeps their own Rejuvenation).
+    constexpr float DEEP_ROOTS = 1.15f, HEARTWOOD = 0.25f, SEED_DRIFT_RANGE = 20.0f;
+    constexpr float VERDANT_SWIFTMEND = 0.6f, OVERGROWTH_SHARE = 0.5f * RUNE_THIRD, OVERGROWTH_RANGE = 10.0f;
+    constexpr int32 EVERGREEN_MS = 18000, SEED_DRIFT_MS = 9000;
     constexpr uint32 VERDANT_SURGE_MS = 10000, VERDANT_SURGE_EVERY_MS = 12000, GROVE_WATCH_MS = 200;
     constexpr uint32 SEED_DRIFT_GRACE_MS = 400;
-    constexpr std::size_t SWIFT_SEEDING_SEEKERS = 2, OVERGROWTH_ALLIES = 4;
+    constexpr std::size_t FOURFOLD_SEEKERS = 2, OVERGROWTH_ALLIES = 4;
 
     // Iron Reckoning's modifiers: slot (0 Impact, 1 Empowerment, 2 Hold) x 5 + choice.
     enum IronModifier : uint8
@@ -4624,8 +4619,9 @@ namespace
                 { SPELL_HOLY_LIGHT, SPELL_FLASH_OF_LIGHT, SPELL_FLASH_HEAL, SPELL_GREATER_HEAL } },
               SPELL_RUNE_SCARLET_BENEDICTION, SPELL_SCARLET_MODIFIER_FIRST, MAX_CHOICES },
             // Healer: Rejuvenation stacks, and seeks the injured.
-            { RUNE_EVERGROVE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
+            Laid({ RUNE_EVERGROVE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_REJUVENATION } }, SPELL_RUNE_EVERGROVE, SPELL_GROVE_MODIFIER_FIRST, MAX_CHOICES },
+            { 11, 6, 7,  0, 2, 10,  1, 14, 9 }),
             // Tank: Shield Block raises the bulwark, Shield Slam releases it.
             { RUNE_IRON_RECKONING, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
               { { SPELL_SHIELD_BLOCK }, { SPELL_SHIELD_SLAM } }, SPELL_RUNE_IRON_RECKONING, SPELL_IRON_MODIFIER_FIRST,
@@ -4844,7 +4840,6 @@ namespace
         if (rune == RUNE_EVERGROVE)
             switch (modifier)
             {
-                case MOD_GROVE_SWIFT_SEEDING: case MOD_GROVE_BLOOMING_GROUND:
                 case MOD_GROVE_QUICKENING: case MOD_GROVE_VERDANT_SWIFTMEND: case MOD_GROVE_OVERGROWTH:
                     return { { SPELL_SWIFTMEND } };
                 default: break;
@@ -5346,22 +5341,14 @@ namespace
         };
         std::vector<Anomaly> Anomalies;
         uint32 EchoChamberAt = 0;
-        // The Evergrove: Grove Shelter's last shield on each ally (game ms); the extra Rejuvenations out (each its
-        // ally and spell, when it runs out and whether it drifted already: Seed Drift); Blooming Ground's patches;
-        // Verdant Surge (armed until, its last; game ms); the watch's timer.
-        std::map<ObjectGuid, uint32> GroveShelterAt;
+        // The Evergrove: the extra Rejuvenations out (each its ally and spell, when it runs out and whether it
+        // drifted already: Seed Drift); Verdant Surge (armed until, its last; game ms); the watch's timer.
         struct GroveSeed
         {
             uint32 Until = 0;
             bool Drifted = false;
         };
         std::map<std::pair<ObjectGuid, uint32>, GroveSeed> GroveSeeds;
-        struct GroveBloom
-        {
-            Position Spot;
-            uint32 Until = 0, Next = 0;
-        };
-        std::vector<GroveBloom> GroveBlooms;
         uint32 VerdantSurgeUntil = 0, VerdantSurgeAt = 0, GroveTimer = 0;
         // Iron Reckoning: the bulwark's window and what it holds (game ms); the attacks blocked in it before the
         // impact, its Shield Slams, the last block that cut Shield Block's cooldown; what it had absorbed at the
@@ -10467,15 +10454,15 @@ namespace
     }
 
     // An extra Rejuvenation (15 sec; Evergreen 18): each 3 sec half again as much as the Hero's own Rejuvenation on
-    // the ally heals (its aura's amount: Heartwood's and Tending Roots' bonus are added on its ticks, not in it). more:
-    // Far Seeking's seeking stack. Kept for Seed Drift (drifted: one that drifted already).
-    void GrowExtra(Player* player, Unit* ally, uint32 spellId, float more = 1.0f, bool drifted = false)
+    // the ally heals (its aura's amount: Heartwood's bonus is added on their own one's ticks). Kept for Seed Drift
+    // (drifted: one that drifted already).
+    void GrowExtra(Player* player, Unit* ally, uint32 spellId, bool drifted = false)
     {
         Aura* own = ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID());
         AuraEffect const* effect = own ? own->GetEffect(EFFECT_0) : nullptr;
         if (!effect)
             return;
-        float tick = float(effect->GetAmount()) * GROVE_ECHO_SHARE * more;
+        float tick = float(effect->GetAmount()) * GROVE_ECHO_SHARE;
         if (HasGroveMarker(player, MOD_GROVE_DEEP_ROOTS))
             tick *= DEEP_ROOTS;
         int32 points = std::max<int32>(1, int32(tick));
@@ -10487,19 +10474,6 @@ namespace
                 effect->ChangeAmount(points);
         if (HasGroveMarker(player, MOD_GROVE_SEED_DRIFT))
             StateOf(player).GroveSeeds[{ ally->GetGUID(), spellId }] = { Now() + uint32(GroveLasts(player)), drifted };
-    }
-
-    // Grove Shelter: an ally whose stack is grown full or renewed in full is shielded for 60% of spell power (6
-    // sec), once every 12 sec for each ally.
-    void GroveShelter(Player* player, Unit* ally)
-    {
-        if (!HasGroveMarker(player, MOD_GROVE_SHELTER))
-            return;
-        uint32& at = StateOf(player).GroveShelterAt[ally->GetGUID()];
-        if (!Ready(at, GROVE_SHELTER_EVERY_MS))
-            return;
-        at = Now();
-        Ward(player, ally, SPELL_GROVE_SHELTER, RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * GROVE_SHELTER);
     }
 
     // Verdant Surge: a stack filled arms the next Rejuvenation within 10 sec (free: its aura; 2 stacks: the
@@ -10515,23 +10489,16 @@ namespace
     }
 
     // One more Rejuvenation on the ally: their own if it had none (the Hero's known rank, free), else the next
-    // extra one; at the full stack, every extra one renewed. Grove Shelter: reaching or renewing the full stack;
-    // Verdant Surge: reaching it. more: Far Seeking's seeking stack (its heal that much more). The extra one grown, if
-    // one was (its spell), else 0.
-    uint32 GrowStack(Player* player, Unit* ally, float more = 1.0f, bool drifted = false)
+    // extra one; at the full stack, every extra one renewed. Verdant Surge: reaching it. The extra one grown, if one
+    // was (its spell), else 0.
+    uint32 GrowStack(Player* player, Unit* ally, bool drifted = false)
     {
         ObjectGuid me = player->GetGUID();
         uint8 stacks = GroveStacks(player, ally);
         if (!stacks)
         {
             if (uint32 rank = KnownRank(player, SPELL_REJUVENATION))
-            {
                 player->CastSpell(ally, rank, true);
-                if (more > 1.0f)
-                    if (Aura* own = ally->GetAuraOfRankedSpell(SPELL_REJUVENATION, me))
-                        if (AuraEffect* effect = own->GetEffect(EFFECT_0))
-                            effect->ChangeAmount(std::max<int32>(1, int32(float(effect->GetAmount()) * more)));
-            }
             return 0;
         }
         uint8 most = GroveMost(player);
@@ -10539,7 +10506,6 @@ namespace
         {
             for (uint32 extra = 0; extra + 1 < most; ++extra)
                 GrowExtra(player, ally, SPELL_SECOND_REJUVENATION + extra);
-            GroveShelter(player, ally);
             return 0;
         }
         uint32 grown = 0;
@@ -10547,14 +10513,11 @@ namespace
             if (!ally->HasAura(SPELL_SECOND_REJUVENATION + extra, me))
             {
                 grown = SPELL_SECOND_REJUVENATION + extra;
-                GrowExtra(player, ally, grown, more, drifted);
+                GrowExtra(player, ally, grown, drifted);
                 break;
             }
         if (stacks + 1 >= most)
-        {
-            GroveShelter(player, ally);
             GroveSurge(player);
-        }
         return grown;
     }
 
@@ -10572,7 +10535,7 @@ namespace
             GrowStack(player, target);
     }
 
-    // Swiftmend (20% more an extra Rejuvenation on its target; 40% Verdant Swiftmend).
+    // Swiftmend (20% more an extra Rejuvenation on its target; 60% Verdant Swiftmend).
     float GroveHealing(Player* player, Unit* target, uint32 firstRank, float heal)
     {
         if (firstRank == SPELL_SWIFTMEND)
@@ -10582,46 +10545,31 @@ namespace
     }
 
     // A tick of the Hero's heals over time on the ally: Heartwood (their own Rejuvenation 25% more for each extra
-    // one there), Tending Roots (the extra ones 30% more on an ally below 50% health).
+    // one there).
     float GroveTick(Player* player, Unit* ally, uint32 firstRank, float heal)
     {
         if (firstRank == SPELL_REJUVENATION && HasGroveMarker(player, MOD_GROVE_HEARTWOOD))
             return heal * (1.0f + HEARTWOOD * float(GroveExtras(player, ally)));
-        if (firstRank >= SPELL_SECOND_REJUVENATION && firstRank < SPELL_SECOND_REJUVENATION + GROVE_STACK
-            && HasGroveMarker(player, MOD_GROVE_TENDING) && ally->HealthBelowPct(int32(TENDING_ROOTS_PCT)))
-            return heal * TENDING_ROOTS;
         return heal;
     }
 
-    // Barkwoven: damage to an ally with a full stack of a Hero's who picked it, 6% lower (the share it takes).
-    float GroveTakenShare(Unit* ally)
-    {
-        Unit::AuraApplicationMapBounds third = ally->GetAppliedAuras().equal_range(SPELL_SECOND_REJUVENATION + 1);
-        for (auto itr = third.first; itr != third.second; ++itr)
-            if (Player* hero = ObjectAccessor::FindPlayer(itr->second->GetBase()->GetCasterGUID()))
-                if (HasGroveMarker(hero, MOD_GROVE_BARKWOVEN) && GroveStacks(hero, ally) >= GroveMost(hero))
-                    return BARKWOVEN_TAKEN;
-        return 1.0f;
-    }
-
     // Swiftmend landed (before: the stacks then; ownMs: their own Rejuvenation's time left then). A stack sent
-    // seeking to the most injured ally within 15 yards of its target with their Rejuvenation and no full stack (Swift
-    // Seeding: 2; Far Seeking: within 30 yards, and it heals 20% more). On what was a full stack: Quickening Grove (the core ate their own Rejuvenation; it comes back with
-    // the time it had), Overgrowth (50% of its heal to up to 4 injured allies within 10 yards), Blooming Ground (6 sec
-    // of healing about the spot).
+    // seeking to the most injured ally within 15 yards of its target with their Rejuvenation and no full stack
+    // (Fourfold Grove, on a full stack: 2). On what was a full stack: Quickening Grove (the core ate their own
+    // Rejuvenation; it comes back with the time it had), Overgrowth (50% of its heal to up to 4 injured allies within
+    // 10 yards).
     void GroveSwiftmend(Player* player, Unit* target, float heal, uint8 before, int32 ownMs)
     {
-        std::size_t seekers = HasGroveMarker(player, MOD_GROVE_SWIFT_SEEDING) ? SWIFT_SEEDING_SEEKERS
-            : SWIFTMEND_SEEKERS;
-        bool const far = HasGroveMarker(player, MOD_GROVE_FAR_SEEKING);
-        for (Unit* ally : InjuredAllies(player, target, far ? FAR_SEEK_RANGE : SWIFTMEND_SEEK_RANGE, target))
+        std::size_t seekers = HasGroveMarker(player, MOD_GROVE_FOURFOLD) && before >= GroveMost(player)
+            ? FOURFOLD_SEEKERS : SWIFTMEND_SEEKERS;
+        for (Unit* ally : InjuredAllies(player, target, SWIFTMEND_SEEK_RANGE, target))
         {
             if (!seekers)
                 break;
             uint8 stacks = GroveStacks(player, ally);
             if (!stacks || stacks >= GroveMost(player))
                 continue;
-            GrowStack(player, ally, far ? FAR_SEEK_MORE : 1.0f);
+            GrowStack(player, ally);
             --seekers;
         }
         if (before < GroveMost(player))
@@ -10634,9 +10582,6 @@ namespace
                 if (Aura* own = target->GetAuraOfRankedSpell(SPELL_REJUVENATION, player->GetGUID()))
                     own->SetDuration(std::min(ownMs, own->GetMaxDuration()));
             }
-        if (HasGroveMarker(player, MOD_GROVE_BLOOMING_GROUND))
-            StateOf(player).GroveBlooms.push_back({ target->GetPosition(), Now() + BLOOMING_GROUND_MS,
-                Now() + BLOOMING_GROUND_TICK_MS });
         if (!HasGroveMarker(player, MOD_GROVE_OVERGROWTH))
             return;
         std::vector<Unit*> allies = InjuredAllies(player, target, OVERGROWTH_RANGE, target);
@@ -10646,9 +10591,8 @@ namespace
             Mend(player, ally, SPELL_OVERGROWTH, heal * OVERGROWTH_SHARE);
     }
 
-    // The Evergrove's timers: Seed Drift (an extra Rejuvenation that ran out, not one taken off early, drifts once
-    // to the most injured ally within 20 yards of its ally with their Rejuvenation and no full stack, 6 sec left),
-    // Blooming Ground's patches (each second, allies within 8 yards healed for 15% of spell power).
+    // The Evergrove's timer: Seed Drift (an extra Rejuvenation that ran out, not one taken off early, drifts once to
+    // the most injured ally within 20 yards of its ally with their Rejuvenation and no full stack, 9 sec left).
     void GroveWatch(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -10676,7 +10620,7 @@ namespace
                 uint8 stacks = GroveStacks(player, other);
                 if (!stacks || stacks >= GroveMost(player))
                     continue;
-                if (uint32 grown = GrowStack(player, other, 1.0f, true))
+                if (uint32 grown = GrowStack(player, other, true))
                     if (Aura* seed = other->GetAura(grown, player->GetGUID()))
                     {
                         seed->SetDuration(SEED_DRIFT_MS);
@@ -10685,23 +10629,6 @@ namespace
                 break;
             }
             break;                                  // the map changed under the loop: the rest on the next watch
-        }
-        for (auto itr = state.GroveBlooms.begin(); itr != state.GroveBlooms.end();)
-        {
-            if (Now() >= itr->Until || !player->IsAlive() || !player->IsInWorld())
-            {
-                itr = state.GroveBlooms.erase(itr);
-                continue;
-            }
-            if (Now() >= itr->Next)
-            {
-                itr->Next += BLOOMING_GROUND_TICK_MS;
-                float heal = RuneHealing(player, SPELL_SCHOOL_MASK_NATURE) * BLOOMING_GROUND_POWER;
-                for (Unit* ally : AlliesAround(player, 100.0f))
-                    if (ally->GetExactDist(&itr->Spot) <= BLOOMING_GROUND_RANGE)
-                        Mend(player, ally, SPELL_BLOOMING_GROUND, heal);
-            }
-            ++itr;
         }
     }
 
@@ -28072,7 +27999,7 @@ public:
             BallTick(player, diff);
         if (!StateOf(player).Anomalies.empty())
             AnomalyTick(player, diff);
-        if (!StateOf(player).GroveSeeds.empty() || !StateOf(player).GroveBlooms.empty())
+        if (!StateOf(player).GroveSeeds.empty())
             GroveWatch(player, diff);
         if (StateOf(player).IronAftershockUntil)
             IronAftershockTick(player);
@@ -28198,7 +28125,7 @@ public:
         }
     }
 
-    // A periodic damage tick: the reworked runes', the Coiled Serpent's Venom. Their Riptide's tick: Undying Tide.
+    // A periodic damage tick: the reworked runes', the Coiled Serpent's Venom.
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo)
         override
     {
@@ -28305,7 +28232,7 @@ public:
         Player* player = target ? target->ToPlayer() : nullptr;
         if (!player || !attacker || attacker == target)
             return 1.0f;
-        float share = GroveTakenShare(player);          // the Evergrove's Barkwoven
+        float share = 1.0f;
         if (player->HasAura(SPELL_RUNE_URSOCS_CHAMPION))
             share *= UrsocTakenShare(player, attacker);
         if (player->HasAura(SPELL_RUNE_ECHOING_THUNDER))

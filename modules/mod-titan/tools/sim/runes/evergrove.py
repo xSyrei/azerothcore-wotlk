@@ -1,13 +1,14 @@
-"""Rune of the Evergrove (53), healer, after the rework (.agents/plans/rune-rework/53_Evergrove.md). Code:
-src/runes.cpp GroveLasts, GroveRenewOwn, GrowExtra, GroveShelter, GroveSurge, GrowStack, GroveRejuvenation,
-GroveHealing, GroveTick (Heartwood, Tending Roots: titan_runes_unit's heal hook), GroveSwiftmend, GroveWatch (Seed
-Drift, Blooming Ground); constants after the GroveModifier enum. Every rune share is stored as a third (RUNE_THIRD: rune
-power triples it to the tooltip's number): the extra Rejuvenations heal EXTRA_SHARE of the Hero's own; the 90% seeking
-threshold is the core's (the model's allies are always injured: no change); Heartwood, Evergreen, Quickening Grove and
-Grove Shelter are new or changed. Its own kit: Swiftmend sends a stack seeking (Wild Growth no longer grows stacks);
-Tending Roots, Barkwoven, Far Seeking, Seed Drift, Swift Seeding, Blooming Ground and Verdant Surge took the options
-built on Nourish, Thorns, Wild Growth, Lifebloom, Tranquility and Innervate. Heals name their ally for the
-effective-healing cap (engine.py, TITAN_SIM_EFFECTIVE=1).
+"""Rune of the Evergrove (53), healer, after the rework (.agents/plans/rune-rework/53_Evergrove.md). Code: src/runes.cpp
+GroveLasts, GroveRenewOwn, GrowExtra, GroveSurge, GrowStack, GroveRejuvenation, GroveHealing, GroveTick (Heartwood:
+titan_runes_unit's heal hook), GroveSwiftmend, GroveWatch (Seed Drift); constants after the GroveModifier enum. Every
+rune share is stored as a third (RUNE_THIRD: rune power triples it to the tooltip's number): the extra Rejuvenations
+heal EXTRA_SHARE of the Hero's own; the 90% seeking threshold is the core's (the model's allies are always injured:
+no change); Heartwood, Evergreen, Quickening Grove and Grove Shelter are new or changed. Its own kit: Swiftmend sends
+a stack seeking (Wild Growth no longer grows stacks). Three choices a slot (2026-12-24): group healing (Overgrowth,
+Evergreen, Seed Drift: 9 sec), single target (Deep Roots: 15%, Heartwood, Verdant Swiftmend: 60% an extra one) and
+how it plays (Fourfold Grove, Verdant Surge, Quickening Grove). Tending Roots, Barkwoven, Far Seeking, Swift Seeding,
+Grove Shelter and Blooming Ground are cut. Heals name their ally for the effective-healing cap (engine.py,
+TITAN_SIM_EFFECTIVE=1).
 
 Before the rework (the model it grew from; its approximations hold where the above does not change them):
 
@@ -28,8 +29,6 @@ multiplier not: AzerothCore applies that on each tick, SpellAuraEffects.cpp:6636
 time whatever their attributes): so each extra one heals 3x the Hero's own Rejuvenation.
 
 Approximations:
-- Tending Roots: TENDING_LOW of the extra ones' ticks land on an ally below half health. Barkwoven cuts damage taken
-  (no healing: it scores nothing). Blooming Ground's patch heals BLOOM_ALLIES allies a second.
 - Every ally is injured (never at full health: Gentle Seeking changes nothing) and no heal overheals.
 - Refreshing a heal over time restarts it (its remaining ticks lost), as Lasting (runes.cpp:4196) does for the extra
   ones; the Hero's own Rejuvenation is restarted the same way (the core keeps its tick timer: a small undercount).
@@ -37,36 +36,31 @@ Approximations:
   them all), heals less than Nourish (ROOT_FILLER), so it is never cast: the option does nothing.
 - Rooted Touch: Healing Touch renews only the extra ones, not their own; a Rejuvenation renews both in a global
   cooldown against Healing Touch's 3 sec cast, so it is never cast: it does nothing in the model.
-- Grove Shelter: only when a stack becomes full by a growth; Swiftmend's eaten Rejuvenation comes back with the extra
-  ones still there (full at once, no growth), so it is mostly the opening's five.
 - Nourish: 20% more on a target with the Hero's heal over time (always here).
 """
 
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 53, 'Evergrove', 'heal', 'healer'
+# Three choices a slot (2026-12-24): 1 group healing, 2 single-target healing, 3 how the build plays.
 SLOTS = [
-    ['Deep Roots', 'Fourfold Grove', 'Heartwood', 'Tending Roots', 'Barkwoven'],
-    ['Far Seeking', 'Evergreen', 'Seed Drift', 'Swift Seeding', 'Quickening Grove'],
-    ['Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Blooming Ground', 'Verdant Surge'],
+    ['Overgrowth', 'Evergreen', 'Seed Drift'],
+    ['Deep Roots', 'Heartwood', 'Verdant Swiftmend'],
+    ['Fourfold Grove', 'Verdant Surge', 'Quickening Grove'],
 ]
 import os
 THIRD = 1.0 / 3.0
 _e = lambda k, v: float(os.environ.get(k, v))
 
 # runes.cpp:1301-1318
-GROVE_STACK, GROVE_SWIFTMEND, GROVE_ECHO_S, SWIFTMEND_SEEKERS, SWIFT_SEEDING_SEEKERS = 3, 0.2, 15.0, 1, 2
-DEEP_ROOTS, TENDING_ROOTS, TENDING_LOW = 1.2, 1.3, _e('EG_TENDING_LOW', '0.25')
-FAR_SEEK_MORE, SEED_DRIFT_S = 1.2, 6.0
-BLOOM_POWER, BLOOM_S, BLOOM_ALLIES = _e('EG_GROUND', '0.15') * THIRD, 6, int(_e('EG_GROUND_ALLIES', '3'))
-SURGE_EVERY = 12.0
-VERDANT_SWIFTMEND = 0.4
+GROVE_STACK, GROVE_SWIFTMEND, GROVE_ECHO_S, SWIFTMEND_SEEKERS = 3, 0.2, 15.0, 1
+DEEP_ROOTS, SEED_DRIFT_S = _e('EG_DR', '1.15'), _e('EG_SD', '9.0')
+SURGE_EVERY = _e('EG_SURGE', '12.0')
+VERDANT_SWIFTMEND = _e('EG_VS', '0.6')
 # The rework: the tooltip's shares, stored as thirds where rune power triples them.
 EXTRA_SHARE = _e('EG_EXTRA', '1.5') * THIRD        # each extra Rejuvenation: this much of the Hero's own, after x3
 OVERGROWTH_SHARE = _e('EG_OVER', '0.5') * THIRD      # of Swiftmend's heal, to up to OVERGROWTH_ALLIES
 OVERGROWTH_ALLIES = 4
-GROVE_SHELTER = _e('EG_SHELTER', '0.6') * THIRD      # of spell power, an ally whose full stack is grown or renewed
-GROVE_SHELTER_EVERY = 12.0
 HEARTWOOD = _e('EG_HEART', '0.25')                   # their own Rejuvenation: this much more an extra one
 EVERGREEN_S = 18.0                                   # Evergreen: own and extra Rejuvenations last this long
 
@@ -87,16 +81,17 @@ def coef(spell_id, kind='direct'):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[s][picks[s]] for s in range(len(SLOTS))} if rune else set()
+    pick = (lambda slot, name: name in chosen)      # by name: an option's slot moved with the layout
     hp = sim.p.healing_power
-    most = GROVE_STACK + 1 if pick(0, 'Fourfold Grove') else GROVE_STACK
+    most = GROVE_STACK + 1 if pick(2, 'Fourfold Grove') else GROVE_STACK
     rejuv_tick = D.effect(REJUVENATION, 0) + coef(REJUVENATION, 'dot') * hp      # the aura's amount, no multiplier
-    rejuv_s = EVERGREEN_S if pick(1, 'Evergreen') else D.duration(REJUVENATION)
-    extra_s = EVERGREEN_S if pick(1, 'Evergreen') else GROVE_ECHO_S
+    rejuv_s = EVERGREEN_S if pick(0, 'Evergreen') else D.duration(REJUVENATION)
+    extra_s = EVERGREEN_S if pick(0, 'Evergreen') else GROVE_ECHO_S
     st = sim.state
     # own[a]: their own Rejuvenation's end; extra[a][i]: the (i+2)th's end; gen: restarts cancel pending ticks.
     st.update(own=[-1.0] * ALLIES, extra=[[-1.0] * (most - 1) for _ in range(ALLIES)], gen={},
-              shelter_at=[-99.0] * ALLIES, surge=False, surge_at=-99.0)
+              surge=False, surge_at=-99.0)
 
     def bump(key):
         st['gen'][key] = st['gen'].get(key, 0) + 1
@@ -121,35 +116,27 @@ def simulate(sim, picks):
     def own_rejuv(a):
         st['own'][a] = sim.t + rejuv_s
         tick = rejuv_tick
-        if pick(0, 'Heartwood'):
+        if pick(1, 'Heartwood'):
             tick = lambda s: rejuv_tick * (1.0 + HEARTWOOD * extras(a))
         hot(('own', a), 'Rejuvenation', tick, int(rejuv_s / 3), 3.0, ally=a)
 
-    def shelter(a):
-        """Grove Shelter (the rework): a stack grown full or renewed in full, once every 12 sec an ally."""
-        if pick(2, 'Grove Shelter') and sim.t - st['shelter_at'][a] >= GROVE_SHELTER_EVERY - 1e-9:
-            st['shelter_at'][a] = sim.t
-            sim.shield('Grove Shelter', hp * sim.p.healing_done * GROVE_SHELTER, rune=True)    # RuneHealing
-
-    def grow_extra(a, i, more=1.0, lasts=None, drifted=False):
-        """GrowExtra: the share is EXTRA_SHARE of their own tick now (more: Far Seeking's seeking stack)."""
+    def grow_extra(a, i, lasts=None, drifted=False):
+        """GrowExtra: the share is EXTRA_SHARE of their own tick now."""
         if not has_own(a):
             return
-        tick = rejuv_tick * EXTRA_SHARE * more
-        if pick(0, 'Deep Roots'):
+        tick = rejuv_tick * EXTRA_SHARE
+        if pick(1, 'Deep Roots'):
             tick *= DEEP_ROOTS
-        if pick(0, 'Tending Roots'):
-            tick *= 1.0 + (TENDING_ROOTS - 1.0) * TENDING_LOW
         lasts = extra_s if lasts is None else lasts
         st['extra'][a][i] = sim.t + lasts
         hot(('extra', a, i), ['Second', 'Third', 'Fourth'][i] + ' Rejuvenation', tick, int(lasts / 3), 3.0,
             True, ally=a)
-        if pick(1, 'Seed Drift') and not drifted:
+        if pick(0, 'Seed Drift') and not drifted:
             end = st['extra'][a][i]
             sim.at(lasts, lambda s: abs(st['extra'][a][i] - end) < 1e-9 and drift(a))
 
     def drift(source):
-        """Seed Drift: an extra one ran out; it drifts once to an ally with a stack not full, 6 sec left."""
+        """Seed Drift: an extra one ran out; it drifts once to an ally with a stack not full, 9 sec left."""
         for a in sorted(range(ALLIES), key=stacks):
             if a != source and 0 < stacks(a) < most:
                 for i in range(most - 1):
@@ -164,7 +151,7 @@ def simulate(sim, picks):
             st['surge_at'] = sim.t
             st['surge'] = True
 
-    def grow_stack(a, more=1.0):
+    def grow_stack(a):
         """GrowStack."""
         n = stacks(a)
         if not n:
@@ -173,14 +160,12 @@ def simulate(sim, picks):
         if n >= most:
             for i in range(most - 1):
                 grow_extra(a, i)
-            shelter(a)
             return
         for i in range(most - 1):
             if sim.t >= st['extra'][a][i] - 1e-9:
-                grow_extra(a, i, more)
+                grow_extra(a, i)
                 break
         if n + 1 >= most:
-            shelter(a)
             surge()
 
     def seek(target):
@@ -217,12 +202,11 @@ def simulate(sim, picks):
                 if seeker is not None:
                     grow_stack(a)
                     grows = seeker
-            more = FAR_SEEK_MORE if grows != a and pick(1, 'Far Seeking') else 1.0
             armed, st['surge'] = st['surge'], False
             if grows != a or before:
-                grow_stack(grows, more)
+                grow_stack(grows)
             if armed:
-                grow_stack(grows, more)
+                grow_stack(grows)
         return land
 
     def wild_growth(sim):
@@ -241,23 +225,20 @@ def simulate(sim, picks):
             heal = rejuv_tick * sim.p.healing_done * 4          # SpellEffects.cpp:1608-1627
             n_extras = extras(a)
             if rune:
-                heal *= 1.0 + n_extras * (VERDANT_SWIFTMEND if pick(2, 'Verdant Swiftmend') else GROVE_SWIFTMEND)
+                heal *= 1.0 + n_extras * (VERDANT_SWIFTMEND if pick(1, 'Verdant Swiftmend') else GROVE_SWIFTMEND)
             sim.heal('Swiftmend', heal, modifiers=False, ally=a)
-            if rune:                                  # a stack sent seeking (Swift Seeding: 2)
-                seekers = SWIFT_SEEDING_SEEKERS if pick(1, 'Swift Seeding') else SWIFTMEND_SEEKERS
+            if rune:                                  # a stack sent seeking
+                seekers = SWIFTMEND_SEEKERS
+                if pick(2, 'Fourfold Grove') and n_extras + 1 >= most:
+                    seekers = int(_e('EG_FF_SEEK', '2'))      # Fourfold Grove: 2 seeking
                 for x in sorted(range(ALLIES), key=stacks):
                     if seekers and x != a and 0 < stacks(x) < most:
                         grow_stack(x)
                         seekers -= 1
-            if pick(2, 'Blooming Ground') and n_extras + 1 >= most:
-                ground = hp * sim.p.healing_done * BLOOM_POWER                      # RuneHealing
-                for i in range(1, BLOOM_S + 1):
-                    sim.at(float(i), lambda s: s.heal('Blooming Ground', ground, targets=BLOOM_ALLIES, rune=True,
-                                                      modifiers=False, ally=list(range(BLOOM_ALLIES))))
-            if not (pick(1, 'Quickening Grove') and n_extras + 1 >= most):
+            if not (pick(2, 'Quickening Grove') and n_extras + 1 >= most):
                 st['own'][a] = -1.0                   # eaten (no Glyph of Swiftmend)
                 bump(('own', a))
-            if pick(2, 'Overgrowth') and n_extras + 1 >= most:
+            if pick(0, 'Overgrowth') and n_extras + 1 >= most:
                 sim.heal('Overgrowth', heal * OVERGROWTH_SHARE, targets=OVERGROWTH_ALLIES, rune=True,
                          modifiers=False, ally=[x for x in range(ALLIES) if x != a])
         return land

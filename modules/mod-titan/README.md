@@ -1302,10 +1302,13 @@ utility or a tradeoff) take one pick each, from three.
     Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks taken
     in the extended hit's BeforeHit; it no longer seeks the injured: it grows where it is cast); Swiftmend
     sends a stack seeking. Lifebloom no longer plays a part (its bloom script is a
-    leftover the world database still binds). Its options: Tending Roots (30% below 50%), Barkwoven (6% less damage on
-    a full stack), Far Seeking (Swiftmend's seeking stack 30 yards, 20% more), Seed Drift (an expiring extra drifts on with 6 sec), Swift
-    Seeding (Swiftmend seeks twice), Blooming Ground (Swiftmend on a full stack, 96303), Verdant Surge (filling a
-    stack frees the next Rejuvenation for 2 stacks, 96304). Iron Reckoning's bulwark (93466)
+    leftover the world database still binds). Three choices a slot (2026-12-24): group healing, Overgrowth (Swiftmend
+    on a full stack heals 4 more for 50%, 93445), Evergreen (18 sec), Seed Drift (an expiring extra drifts on with 9
+    sec); single target, Deep Roots (the extras 15% more), Heartwood (their own 25% more an extra), Verdant Swiftmend
+    (60% an extra); how it plays, Fourfold Grove (4 deep, and Swiftmend on a full stack seeks twice), Verdant Surge
+    (filling a stack frees the next Rejuvenation for 2 stacks, 96304), Quickening Grove (Swiftmend on a full stack
+    keeps their own). Tending Roots, Barkwoven, Far Seeking, Swift Seeding, Grove Shelter and Blooming Ground are
+    retired (93444 and 96303 with them). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
     it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
     Hero's blocks (`IronBlocked`: 0.4% of maximum health mended in the bulwark, no limit); Commanding Force 93473.

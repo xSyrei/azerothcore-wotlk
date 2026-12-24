@@ -2001,6 +2001,8 @@ EXTENDED_MODIFIERS = [
     (93401, SCARLET_ICON, [('Echoing Shock', 'Resonant Echo', 'Scarlet Bloom', 'Shielded Echo', 'Renewing Echo'),
                            ('Reversion', 'Echo Chamber', 'Vow of the Wounded', 'Lingering Light', 'Drifting Petals'),
                            ('Crimson Tide', 'Spiritbloom', 'Temporal Anomaly', 'Stasis', 'Crimson Absolution')]),
+    # Three a slot (runes.cpp's Layout): Tending Roots, Barkwoven, Far Seeking, Swift Seeding, Grove Shelter and
+    # Blooming Ground are retired.
     (93426, GROVE_ICON, [('Deep Roots', 'Fourfold Grove', 'Heartwood', 'Tending Roots', 'Barkwoven'),
                          ('Far Seeking', 'Evergreen', 'Seed Drift', 'Swift Seeding', 'Quickening Grove'),
                          ('Verdant Swiftmend', 'Overgrowth', 'Grove Shelter', 'Blooming Ground', 'Verdant Surge')]),
@@ -3425,9 +3427,8 @@ SPELLS += [
     *[{**periodic_heal(93441 + extra, name + ' Rejuvenation', 'Spell_Nature_Rejuvenation',
                        'Heals every 3 sec.', DURATION_15S)}
       for extra, name in enumerate(('Second', 'Third', 'Fourth'))],
-    absorb(93444, 'Grove Shelter', 'Spell_Nature_ProtectionformNature', DURATION_6S),
+    # 93444 (Grove Shelter) and 96303 (Blooming Ground): retired with their options by the three choices.
     heal(93445, 'Overgrowth', 'Ability_Druid_Flourish', 'The grove overflows.'),
-    heal(96303, 'Blooming Ground', 'Ability_Druid_Flourish', 'The ground blooms.'),
     # Verdant Surge: the next Rejuvenation free (1 charge; the server adds its second stack).
     family_mod(96304, 'Verdant Surge', 'Spell_Nature_Rejuvenation',
                'Your next Rejuvenation costs no mana and adds 2 stacks.', DURATION_10S, DRUID_FAMILY, (0x10, 0, 0),
@@ -3810,7 +3811,7 @@ BORROWED_VISUALS.update({
 for _visual, _ids in ((3057, (93317, 93320, 93321, 93322, 93324)), (7906, (93343, 93347)), (8629, (93318,)),
                       (12328, (93346, 93351)), (3179, (93381,)),
                       (6, (93353,)), (3239, (93378,)), (5119, (93379,)), (13635, (93380,)), (2736, (93384,)),
-                      (3077, (93417, 93445, 93472)), (11956, (93418, 93444, 93466, 93471)), (280, (93416, 93419)),
+                      (3077, (93417, 93445, 93472)), (11956, (93418, 93466, 93471)), (280, (93416, 93419)),
                       (32, (93441, 93442, 93443)), (5119, (93467,)), (250, (93468,)), (6, (93470,))):
     BORROWED_VISUALS[_visual] = tuple(BORROWED_VISUALS.get(_visual, ())) + _ids
 for _spell in SPELLS:
