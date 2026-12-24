@@ -28,10 +28,11 @@ import data as D
 from runes._batch_d_caster import best_of, core, power, rune
 
 RUNE, NAME, ROLE, PROFILE = 84, 'Arctic Ascension', 'damage', 'healer'
+# Three a slot (2026-12-24): 1 burst, 2 sustained, 3 how the build plays.
 SLOTS = [
-    ['Raging Squall', 'Widening Gyre', 'Deep Frostbite', 'Twin Gale', 'Biting Gale'],
-    ['Eternal Watch', 'Iron Grip', 'Glacial Cataclysm', 'Cold Heart', 'Bulwark of Winter'],
-    ['Endless Winter', 'Blizzard Unbound', 'Frozen Throne', 'Absolute Zero', 'Final Whiteout'],
+    ['Glacial Cataclysm', 'Blizzard Unbound', 'Final Whiteout'],
+    ['Twin Gale', 'Raging Squall', 'Deep Frostbite'],
+    ['Frozen Throne', 'Cold Heart', 'Eternal Watch'],
 ]
 
 # ---- the core (runes.cpp:3000) -------------------------------------------------------------------------------
@@ -39,16 +40,15 @@ STORM_S, STRIKE_S, FIRST_STRIKE_S, FROSTBITE_S, STORMS = 12.0, 1.0, 0.5, 6.0, 2
 FROSTBITE_STACKS, FROSTBITE_PCT = 4, 0.03
 STORM_POWER, STORM_COOLDOWN = 0.15, 6.0
 STORM_GUARDIAN_SOONER = 5.0                      # each Glacial Storm cast: 5 sec off Glacial Guardian
-REACH_HITS = {6: 4, 9: 5}                           # a storm's reach (yards): the pack's enemies it finds
+REACH_HITS = 4                                      # a storm's reach (6 yards): the pack's enemies it finds
 GUARDIAN_S, SLAM_S, LAND_S, GUARDIAN_COOLDOWN = 15.0, 3.0, 0.6, 60.0
 IMPACT_POWER, SLAM_POWER, SLAM_PER_STACK, SHATTER_SHARE = 0.6, 0.3, 0.1, 0.15
 ARCTIC_RUNE_POWER = 2.0                             # taken out of the shatter's share (runes.cpp ARCTIC_RUNE_POWER)
 ASCENSION_S, ASCENSION_EVERY_S, ASCENSION_COOLDOWN = 20.0, 5.0, 120.0
 # ---- the options ---------------------------------------------------------------------------------------------
-RAGING_SQUALL_S, WIDENING_GYRE_REACH, DEEP_STACKS, DEEP_PCT = 18.0, 9, 5, 0.04
-TWIN_GALE_STORMS, TWIN_GALE_SOONER, BITING_PER_STACK = 3, 2.0, 0.04
-ETERNAL_WATCH_S, IRON_GRIP_SLAM_S, CATACLYSM_SHARE = 20.0, 2.0, 0.3
-ENDLESS_WINTER_S, UNBOUND_EVERY_S, WHITEOUT_POWER = 25.0, 3.0, 1.5
+CATACLYSM_SHARE, UNBOUND_EVERY_S, WHITEOUT_POWER = 0.35, 3.0, 3.0
+TWIN_GALE_STORMS, TWIN_GALE_SOONER, RAGING_SQUALL_S, DEEP_STACKS, DEEP_PCT = 3, 1.0, 18.0, 5, 0.05
+ETERNAL_WATCH_S = 18.0
 
 FROSTBOLT, CONE, BLIZZARD = D.rank_at(116), D.rank_at(120), D.rank_at(10)
 BLIZZARD_TICK = D.row(BLIZZARD)[D.E['Trigger'] + 1]
@@ -62,23 +62,23 @@ def simulate(sim, picks):
 
 def play(sim, picks, strategy):
     rune_on = picks is not None
-    pick = (lambda slot, name: rune_on and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[i][j] for i, j in enumerate(picks)} if rune_on else set()
+    pick = (lambda slot, name: name in chosen)          # by name: the slot is the layout's
     n = sim.target.count
     pack = n > 1
     sp = sim.p.spell_power
     st = sim.state
-    deep = pick(0, 'Deep Frostbite')
+    deep = pick(1, 'Deep Frostbite')
     most_stacks = DEEP_STACKS if deep else FROSTBITE_STACKS
     pct = DEEP_PCT if deep else FROSTBITE_PCT
-    reach = WIDENING_GYRE_REACH if pick(0, 'Widening Gyre') else 6
-    storm_s = RAGING_SQUALL_S if pick(0, 'Raging Squall') else STORM_S
-    cap = TWIN_GALE_STORMS if pick(0, 'Twin Gale') else STORMS
-    storm_cooldown = STORM_COOLDOWN - (TWIN_GALE_SOONER if pick(0, 'Twin Gale') else 0.0)
-    guardian_s = ETERNAL_WATCH_S if pick(1, 'Eternal Watch') else GUARDIAN_S
-    slam_s = IRON_GRIP_SLAM_S if pick(1, 'Iron Grip') else SLAM_S
-    shatter_share = CATACLYSM_SHARE if pick(1, 'Glacial Cataclysm') else SHATTER_SHARE
-    ascension_s = ENDLESS_WINTER_S if pick(2, 'Endless Winter') else ASCENSION_S
-    every_s = UNBOUND_EVERY_S if pick(2, 'Blizzard Unbound') else ASCENSION_EVERY_S
+    storm_s = RAGING_SQUALL_S if pick(1, 'Raging Squall') else STORM_S
+    cap = TWIN_GALE_STORMS if pick(1, 'Twin Gale') else STORMS
+    storm_cooldown = STORM_COOLDOWN - (TWIN_GALE_SOONER if pick(1, 'Twin Gale') else 0.0)
+    guardian_s = ETERNAL_WATCH_S if pick(2, 'Eternal Watch') else GUARDIAN_S
+    slam_s = SLAM_S
+    shatter_share = CATACLYSM_SHARE if pick(0, 'Glacial Cataclysm') else SHATTER_SHARE
+    ascension_s = ASCENSION_S
+    every_s = UNBOUND_EVERY_S if pick(0, 'Blizzard Unbound') else ASCENSION_EVERY_S
     st.update(bite=[0.0] * n, bite_until=[-1.0] * n, storms=[], guardian_until=-1.0, dealt=0.0, serial=0,
               ascended_until=-1.0)
 
@@ -113,12 +113,10 @@ def play(sim, picks, strategy):
     def storm_strike(sim, storm):
         if storm not in st['storms'] or sim.t > storm['until'] + 1e-9:
             return
-        found = n if guardian_up() else min(n, REACH_HITS[reach])
-        more = 1.0 + (BITING_PER_STACK * bite_avg(n) if pick(0, 'Biting Gale') else 0.0)
-        rune(sim, 'Glacial Storm', sp * STORM_POWER * more, 'frost', targets=found)
-        zero = storm['ascended'] and not storm['struck'] and pick(2, 'Absolute Zero')
+        found = n if guardian_up() else min(n, REACH_HITS)
+        rune(sim, 'Glacial Storm', sp * STORM_POWER, 'frost', targets=found)
         storm['struck'] = True
-        frostbite(found, zero)
+        frostbite(found)
         sim.at(STRIKE_S, storm_strike, storm)
 
     def storm_end(sim, storm):
@@ -143,7 +141,7 @@ def play(sim, picks, strategy):
         st['guardian'] = None
         rune(sim, 'Guardian Shatter', st['dealt'] / n * shatter_share / ARCTIC_RUNE_POWER, 'frost', targets=n)
         st['dealt'] = 0.0
-        if pick(1, 'Cold Heart'):
+        if pick(2, 'Cold Heart'):
             sim.cooldowns['Glacial Storm'] = sim.t
             raise_storm(False)
 
@@ -177,10 +175,10 @@ def play(sim, picks, strategy):
             sim.at(every_s, ascend_drop)
 
     def ascend_end(sim):
-        if not pick(2, 'Final Whiteout'):
+        if not pick(0, 'Final Whiteout'):
             return
         for storm in list(st['storms']):
-            found = n if guardian_up() else min(n, REACH_HITS[9 if reach > 8 else 6] if pack else 1)
+            found = n if guardian_up() else min(n, REACH_HITS if pack else 1)
             rune(sim, 'Final Whiteout', sp * WHITEOUT_POWER, 'frost', targets=max(1, min(n, found)))
         st['storms'].clear()
 

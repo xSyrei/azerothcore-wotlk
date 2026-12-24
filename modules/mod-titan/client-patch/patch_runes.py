@@ -5054,6 +5054,8 @@ for _spell in SPELLS:
 # Its modifier markers (94611 + slot x 5 + choice), its three buttons (Glacial Storm in Blizzard's place, Glacial
 # Guardian in Summon Water Elemental's, Arctic Ascension in Deep Freeze's: free of their talents, the rune teaches
 # them), its strikes and auras. Its icons: the user's painting of the three (icons/spells, large/ for the cards).
+# Three a slot (2026-12-24): Widening Gyre, Biting Gale, Iron Grip, Bulwark of Winter (94640 with it), Endless
+# Winter and Absolute Zero retired (their hidden markers kept, never reused).
 ARCTIC_ICON = 'Ability_Rune_ArcticAscension'
 GLACIAL_STORM_ICON, GLACIAL_GUARDIAN_ICON = 'Ability_Mage_GlacialStorm', 'Ability_Mage_GlacialGuardian'
 ARCTIC_MODIFIERS = [('Raging Squall', 'Widening Gyre', 'Deep Frostbite', 'Twin Gale', 'Biting Gale'),
@@ -5109,7 +5111,7 @@ ARCTIC_SPELLS += [
     harmful(94639, 'Chilled', GLACIAL_GUARDIAN_ICON, 'Movement slowed by 50%.', DURATION_2S,
             aura(AURA_MOD_DECREASE_SPEED, -50, 0), FROST),
     buff(94640, 'Bulwark of Winter', GLACIAL_GUARDIAN_ICON, 'Damage taken reduced by 20%.', DURATION_20S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -20, ALL_SCHOOLS)}),
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -20, ALL_SCHOOLS)}),          # retired with Bulwark of Winter
 ]
 for _spell in ARCTIC_SPELLS:
     if _spell['id'] == 94610:                       # the rune's own aura: hidden, as every rune's
