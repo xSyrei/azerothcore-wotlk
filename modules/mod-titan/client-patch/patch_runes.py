@@ -4545,7 +4545,9 @@ BATCH2_MODIFIERS = [
                          ('Lingering Dosage', 'Quickened Dosage', 'Virulent Blood', 'Sanguine Toxin',
                           'Hemorrhagic Fever'),
                          ('Sanguine Pact', 'Blood in the Water', 'Bursting Veins', 'Red Harvest', 'Blood Frenzy')]),
-    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Converging Gale', 'Storm Lash'),
+    # The Tempest of Steel, three a slot since 2026-12-24 (its Catalog Layout): Teeming Gale new in Converging Gale's
+    # marker; Honed, Bleeding, Shredding and Executing Steel, Storm Rage and Steel Wind retired (markers never worn).
+    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Teeming Gale', 'Storm Lash'),
                            ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Shredding Steel', 'Executing Steel'),
                            ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', 'Tailwind', 'Steel Squall')]),
 ]
@@ -4629,6 +4631,7 @@ BATCH2_SPELLS += [
     strike(94076, 'Steel Cyclone', TEMPEST_ICON, PHYSICAL, modifiers=True),
     buff(94077, 'Steel Cyclone', TEMPEST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
     buff(94078, 'Whipped', 'Ability_Warrior_Cleave', '', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    # 94079-94081 (Bleeding Steel, its tick, Steel Wind): retired with their options, kept defined, never cast.
     dot(94079, 'Bleeding Steel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(94080, 'Bleeding Steel', 'Ability_Gouge', PHYSICAL),
     heal(94081, 'Steel Wind', 'Ability_Warrior_SecondWind', 'A cyclone fading mends you.'),

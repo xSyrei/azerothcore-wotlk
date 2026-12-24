@@ -4162,51 +4162,40 @@ EmberforgeRunesArt = {
                     "and **Cleave** whip it: its next cut deals **100% more**. In " ..
                     "**Bladestorm** they circle you; **Thunder Clap** pulls them to you.",
             asks = {
-                "What changes your cyclones",
-                "What makes cuts hit harder",
-                "What cyclones give back",
+                "What reaches more of the pack",
+                "What makes a cyclone cut one enemy harder",
+                "How you time whips and Whirlwinds",
             },
             abilities = {
-                "Longer",
                 "Wider",
-                "Two",
-                "Rend",
-                "Mortal Strike",
-                "Sharper",
-                "Bleed",
-                "Growing",
-                "Sunder Armor",
-                "Execute",
-                "Rage",
-                "Heal",
+                "Longer",
+                "Crowd",
                 "Whirlwind",
-                "Bladestorm",
-                "Death Wish",
+                "Two",
+                "Growing",
+                "Squall",
+                "Tailwind",
+                "Lash",
             },
             texts = {
-                "Cyclones spin 10 sec instead of 8.",
                 "Cyclones cut enemies within 8 yards instead of 5.",
-                "Whirlwind sets two cyclones spinning, but each cuts for 55% of the " ..
-                        "usual damage.",
-                "Cuts deal 25% more to enemies bleeding from your Rend.",
-                "Mortal Strike and Bloodthirst also whip your cyclones, 2 whips each.",
-                "Cuts deal 25% more.",
-                "Each cut makes its enemy bleed for 40% of the cut's damage over 6 sec.",
-                "Each cut makes that cyclone's next cut 8% stronger, up to 56% " ..
-                        "stronger.",
-                "Each cut puts your Sunder Armor on its enemy, and cuts deal 4% more " ..
-                        "for each Sunder Armor on it (you need Sunder Armor).",
-                "Cuts deal 60% more to enemies below 35% health.",
-                "Each enemy a cut hits gives you 1 Rage, up to 3 Rage a second.",
-                "Each cyclone that fades heals you for 2% of your maximum health.",
+                "Cyclones spin 10 sec instead of 8.",
+                "Each cut deals 8% more for every other enemy it hits (24% more with 4).",
                 "Each whip takes 1 sec off Whirlwind's cooldown.",
-                "Each cyclone set spinning takes 3 sec off Bladestorm's cooldown.",
-                "While Death Wish is on you, your cyclones cut 50% more often.",
+                "Whirlwind sets two cyclones spinning, but each cuts for 60% of the usual " ..
+                        "damage.",
+                "Each cut makes that cyclone's next cut 8% stronger, up to 48% stronger.",
+                "Every 25 sec in combat, your next Whirlwind makes all your cyclones cut " ..
+                        "twice a second for 4 sec.",
+                "Each cyclone that fades makes your next Heroic Strike or Cleave cost no " ..
+                        "Rage and whip every cyclone twice. Once every 5 sec.",
+                "Heroic Strike and Cleave put 2 whips on each cyclone instead of 1, and " ..
+                        "each cyclone holds up to 4 whips.",
             },
             slots = {
                 "Gale",
                 "Edge",
-                "Wind",
+                "Whips",
             },
         },
         [76] = {
