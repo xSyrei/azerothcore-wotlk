@@ -1264,9 +1264,13 @@ utility or a tradeoff) take one pick each, from three.
     on): Shadow Bolt and Incinerate call Wild Imps (913740; `CallImps`, `LegionTick`: their Fel Firebolts 94227 the
     Hero's strikes, the imps passive looks), Soul Fire casts faster for each (the Legion buff 94226, a spell modifier
     the server sets) and implodes them (`LegionImplode`, 94229); Felguard Vanguard's and Felguard's Arrival's Felguard
-    913741; `spell_titan_rune_infernal_legion`. Chaos Bolt and Metamorphosis no longer call imps; Brood Call (every
-    3rd caller 1 more), Culling Brood (2 below 35%), Seared Mark (Incinerate's mark: Fel Firebolts 25% more, 96501) and
-    Fel Frenzy (the 6th imp: double attack speed for 6 sec, once every 30 sec) are new. **Penitent Flame** (75; Priest,
+    913741; `spell_titan_rune_infernal_legion`. Chaos Bolt and Metamorphosis no longer call imps. Three choices a
+    slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack, Wide Implosion
+    70%, Felguard Vanguard (every 5th imp), Felguard's Arrival (4 imploded, 14 sec); one enemy, Demonic Pact 4% an
+    imp, Rising Legion, Frenzied Imps (every 0.9 sec); the legion's size, Brood Call (every 6th bolt 1 more), Legion's
+    Reach, Fel Frenzy (the 6th imp: double attack speed for 6 sec, once every 20 sec). Twin Summons, Culling Brood,
+    Violent Implosion, Soul Harvest, Burning Legion (94232, 94233) and Seared Mark (96501) are retired. **Penitent
+    Flame** (75; Priest,
     Holy damage; 94240 on): Holy Fire lights the Penitent Flame (94256, a stack a Fervor; `LightFlame`, its burn 94257
     in `PenitentTick`), Smite adds Fervor, the next Holy Fire absolves it (`Absolve`, 94258); Lashing Penance on
     Penance's harmful channel (`spell_titan_rune_penitent_penance`); `spell_titan_rune_penitent_flame`. Mind Blast and

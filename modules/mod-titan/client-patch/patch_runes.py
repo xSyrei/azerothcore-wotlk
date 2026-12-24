@@ -4220,6 +4220,8 @@ SECOND_BATCH_MODIFIERS = [
     (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'),
                          ('Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
                          ('Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool')]),
+    # The Infernal Legion, three a slot since 2026-12-24 (its Catalog Layout): Twin Summons, Culling Brood, Violent
+    # Implosion, Soul Harvest, Burning Legion and Seared Mark retired (markers never worn).
     (94211, LEGION_ICON, [('Twin Summons', 'Brood Call', "Legion's Reach", 'Felguard Vanguard', 'Culling Brood'),
                           ('Violent Implosion', 'Wide Implosion', 'Soul Harvest', 'Rising Legion',
                            "Felguard's Arrival"),
@@ -4280,7 +4282,9 @@ SECOND_BATCH += [
     strike(94229, 'Implosion', 'Spell_Fire_Felimmolation', FIRE, 5199),
     strike(94230, 'Felguard', 'Spell_Shadow_SummonFelGuard', FIRE),
     buff(94231, 'Demonic Pact', 'Spell_Shadow_DemonicPact', 'Fire and Shadow damage increased.', DURATION_INFINITE,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FIRE_AND_SHADOW)}, stacks=8),
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, FIRE_AND_SHADOW)}, stacks=8),
+    # 94232, 94233 (Burning Legion, its tick) and 96501 (Seared Mark): retired with their options, kept defined, never
+    # cast.
     dot(94232, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94233, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE),
     buff(94234, 'Fel Frenzy', 'Ability_Warlock_DemonicEmpowerment',

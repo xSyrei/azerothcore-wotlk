@@ -1009,11 +1009,9 @@ namespace
         SPELL_FEL_FIREBOLT_LOOK         = 94228,    // the imp's missile
         SPELL_IMPLOSION                 = 94229,
         SPELL_LEGION_FELGUARD_STRIKE    = 94230,
-        SPELL_DEMONIC_PACT              = 94231,    // the Hero's: 2% more Fire and Shadow damage a stack
-        SPELL_BURNING_LEGION            = 94232,    // its tick 94233
-        SPELL_BURNING_LEGION_TICK       = 94233,
+        SPELL_DEMONIC_PACT              = 94231,    // the Hero's: 4% more Fire and Shadow damage a stack
+        // 94232, 94233 (Burning Legion, its tick) and 96501 (Seared Mark): retired with their options
         SPELL_EMPOWERED_LEGION          = 94234,    // Fel Frenzy's: the legion twice as fast
-        SPELL_SEARED_MARK               = 96501,    // on Incinerate's enemy: the Fel Firebolts 25% more
         // The Penitent Flame (94240 on).
         SPELL_RUNE_PENITENT_FLAME       = 94240,
         SPELL_PENITENT_MODIFIER_FIRST   = 94241,
@@ -2987,12 +2985,21 @@ namespace
     constexpr uint32 SMOLDERING_CORE_MS = 1000, MAGMA_AFTERSHOCK_MS = 2000, KINDLED_HEART_MS = 45000;
     constexpr int32 OBSIDIAN_MS = 2000;
 
-    // The Infernal Legion's modifiers: slot (0 Summoning, 1 Command, 2 Pact) x 5 + choice.
+    // The Infernal Legion's modifiers: slot (0 Summoning, 1 Command, 2 Pact) x 5 + choice (each its marker; laid
+    // out in three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 how big a
+    // legion you wait for).
     enum LegionModifier : uint8
     {
-        MOD_LEGION_TWIN, MOD_LEGION_BROOD_CALL, MOD_LEGION_REACH, MOD_LEGION_VANGUARD, MOD_LEGION_CULLING,
-        MOD_LEGION_VIOLENT, MOD_LEGION_WIDE, MOD_LEGION_HARVEST, MOD_LEGION_RISING, MOD_LEGION_ARRIVAL,
-        MOD_LEGION_PACT, MOD_LEGION_BURNING, MOD_LEGION_SEARED_MARK, MOD_LEGION_FRENZIED, MOD_LEGION_FEL_FRENZY,
+        MOD_LEGION_RETIRED_0,                       // retired: Twin Summons
+        MOD_LEGION_BROOD_CALL, MOD_LEGION_REACH, MOD_LEGION_VANGUARD,
+        MOD_LEGION_RETIRED_4,                       // retired: Culling Brood
+        MOD_LEGION_RETIRED_5,                       // retired: Violent Implosion
+        MOD_LEGION_WIDE,
+        MOD_LEGION_RETIRED_7,                       // retired: Soul Harvest
+        MOD_LEGION_RISING, MOD_LEGION_ARRIVAL, MOD_LEGION_PACT,
+        MOD_LEGION_RETIRED_11,                      // retired: Burning Legion
+        MOD_LEGION_RETIRED_12,                      // retired: Seared Mark
+        MOD_LEGION_FRENZIED, MOD_LEGION_FEL_FRENZY,
     };
 
     // The Infernal Legion's tuning (74_InfernalLegion.md). Each Shadow Bolt or Incinerate that hits calls a Wild Imp
@@ -3007,24 +3014,19 @@ namespace
     constexpr uint32 WILD_IMP_MS = 15000, FEL_FIREBOLT_MS = 2000;
     constexpr int32 SOUL_FIRE_CUT_MS = 1000, SOUL_FIRE_CUT_MOST = 5;
     constexpr std::size_t IMPLOSION_OTHERS = UNCAPPED;
-    // Its options: Twin Summons (a critical Shadow Bolt or Incinerate 2), Brood Call (every 3rd Shadow Bolt or
-    // Incinerate that hits 1 more), Legion's Reach (20 sec, 8 out), Felguard Vanguard (every 4th imp brings a Felguard
-    // for 12 sec: its swing every 2 sec strikes its enemy and the 2 nearest within 5 yards for 22% of spell power),
-    // Culling Brood (one on an enemy below 35% health 2); Violent Implosion (35% more), Wide Implosion (the others
-    // 80%), Soul Harvest (Soul Fire 12% more an imp it implodes), Rising Legion (a fresh imp after it), Felguard's
-    // Arrival (5 imploded or more: a Felguard for 10 sec); Demonic Pact (2% more Fire and Shadow damage an imp out),
-    // Burning Legion (40% of a bolt again over 6 sec), Seared Mark (Incinerate marks its enemy for 8 sec: the bolts 25%
-    // more on it), Frenzied Imps (every 1.5 sec), Fel Frenzy (the 6th imp out at once: the legion twice as fast for 6
-    // sec, once every 30 sec).
-    constexpr uint8 TWIN_IMPS = 2, CULLING_IMPS = 2, REACH_MOST = 8, VANGUARD_EVERY = 4, ARRIVAL_AT = 5;
-    constexpr uint8 BROOD_CALL_EVERY = 3, FEL_FRENZY_AT = 6;
-    constexpr float CULLING_BELOW_PCT = 35.0f;
-    constexpr float FELGUARD_POWER = 0.22f, FELGUARD_CLEAVE_RANGE = 5.0f, VIOLENT_IMPLOSION = 1.35f;
-    constexpr float WIDE_IMPLOSION = 0.8f, SOUL_HARVEST_PER = 0.12f, BURNING_LEGION_SHARE = 0.4f;
-    constexpr float SEARED_MARK_MORE = 1.25f, EMPOWERED_FASTER = 2.0f;
-    constexpr int32 DEMONIC_PACT_PER = 2, BURNING_LEGION_MS = 6000, EMPOWERED_LEGION_MS = 6000, SEARED_MARK_MS = 8000;
-    constexpr uint32 FEL_FRENZY_MS = 30000, REACH_IMP_MS = 20000, VANGUARD_MS = 12000, ARRIVAL_MS = 10000;
-    constexpr uint32 FELGUARD_SWING_MS = 2000, FRENZIED_BOLT_MS = 1500;
+    // Its options (three a slot). The pack: Wide Implosion (the others 70%), Felguard Vanguard (every 5th imp brings
+    // a Felguard for 12 sec: its swing every 2 sec strikes its enemy and the 2 nearest within 5 yards for 22% of spell
+    // power), Felguard's Arrival (4 imploded or more: a Felguard for 14 sec). One enemy: Demonic Pact (4% more Fire
+    // and Shadow damage an imp out), Rising Legion (a fresh imp after it), Frenzied Imps (every 0.9 sec). How big a
+    // legion you wait for: Brood Call (every 6th Shadow Bolt or Incinerate that hits 1 more), Legion's Reach (20 sec,
+    // 8 out), Fel Frenzy (the 6th imp out at once: the legion twice as fast for 6 sec, once every 20 sec).
+    constexpr uint8 REACH_MOST = 8, VANGUARD_EVERY = 5, ARRIVAL_AT = 4;
+    constexpr uint8 BROOD_CALL_EVERY = 6, FEL_FRENZY_AT = 6;
+    constexpr float FELGUARD_POWER = 0.22f, FELGUARD_CLEAVE_RANGE = 5.0f;
+    constexpr float WIDE_IMPLOSION = 0.7f, EMPOWERED_FASTER = 2.0f;
+    constexpr int32 DEMONIC_PACT_PER = 4, EMPOWERED_LEGION_MS = 6000;
+    constexpr uint32 FEL_FRENZY_MS = 20000, REACH_IMP_MS = 20000, VANGUARD_MS = 12000, ARRIVAL_MS = 14000;
+    constexpr uint32 FELGUARD_SWING_MS = 2000, FRENZIED_BOLT_MS = 900;
     constexpr std::size_t FELGUARD_CLEAVE = UNCAPPED;
 
     // The Penitent Flame's modifiers: slot (0 Fervor, 1 Absolution, 2 Radiance) x 5 + choice.
@@ -4723,9 +4725,12 @@ namespace
               { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
               SPELL_RUNE_MAGMA_HEART, SPELL_MAGMA_MODIFIER_FIRST, MAX_CHOICES },
             // Ranged DPS: Shadow Bolt and Incinerate call Wild Imps, Soul Fire implodes them.
-            { RUNE_INFERNAL_LEGION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_SHADOW_BOLT, SPELL_INCINERATE }, { SPELL_SOUL_FIRE } }, SPELL_RUNE_INFERNAL_LEGION,
-              SPELL_LEGION_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_INFERNAL_LEGION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_SHADOW_BOLT, SPELL_INCINERATE }, { SPELL_SOUL_FIRE } }, SPELL_RUNE_INFERNAL_LEGION,
+                   SPELL_LEGION_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_LEGION_WIDE, MOD_LEGION_VANGUARD, MOD_LEGION_ARRIVAL,
+                   MOD_LEGION_PACT, MOD_LEGION_RISING, MOD_LEGION_FRENZIED,
+                   MOD_LEGION_BROOD_CALL, MOD_LEGION_REACH, MOD_LEGION_FEL_FRENZY }),
             // Ranged DPS: Holy Fire lights the Penitent Flame, Smite fans it, the next Holy Fire absolves it.
             { RUNE_PENITENT_FLAME, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_HOLY_FIRE }, { SPELL_SMITE } }, SPELL_RUNE_PENITENT_FLAME, SPELL_PENITENT_MODIFIER_FIRST,
@@ -4978,12 +4983,6 @@ namespace
             {
                 case MOD_MAGMA_CHAIN_REACTION: case MOD_MAGMA_CONDUCTIVE: return { { SPELL_CHAIN_LIGHTNING } };
                 case MOD_MAGMA_FULGURITE: return { { SPELL_LIGHTNING_BOLT } };
-                default: return {};
-            }
-        if (rune == RUNE_INFERNAL_LEGION)
-            switch (modifier)
-            {
-                case MOD_LEGION_SEARED_MARK: return { { SPELL_INCINERATE } };
                 default: return {};
             }
         if (rune == RUNE_PENITENT_FLAME)
@@ -7694,7 +7693,6 @@ namespace
             case SPELL_LINGERING_MADNESS: return SPELL_LINGERING_MADNESS_TICK;
             case SPELL_BURNING_SPIRIT: return SPELL_BURNING_SPIRIT_TICK;
             case SPELL_LINGERING_VOID: return SPELL_LINGERING_VOID_TICK;
-            case SPELL_BURNING_LEGION: return SPELL_BURNING_LEGION_TICK;
             case SPELL_SMOLDERING_PENANCE: return SPELL_SMOLDERING_PENANCE_TICK;
             case SPELL_TORMENTED_SOULS: return SPELL_TORMENTED_SOULS_TICK;
             case SPELL_SEARING_BOLTS: return SPELL_SEARING_BOLTS_TICK;
@@ -14516,7 +14514,7 @@ namespace
     }
 
     // The legion on the Hero: Legion's stacks (an imp each: Soul Fire 1 sec faster an imp, 5 at most), Demonic Pact's
-    // (2% more Fire and Shadow damage an imp).
+    // (4% more Fire and Shadow damage an imp).
     void ShowLegion(Player* player)
     {
         uint32 imps = uint32(StateOf(player).LegionImps.size());
@@ -14594,7 +14592,7 @@ namespace
     }
 
     // Wild Imps by the enemy: 15 sec (Legion's Reach 20), 6 out at most (8): a new one sends the oldest home. Every
-    // 4th brings a Felguard (Felguard Vanguard).
+    // 5th brings a Felguard (Felguard Vanguard).
     void CallImps(Player* player, Unit* enemy, uint8 count)
     {
         enemy = count && player->HasAura(SPELL_RUNE_INFERNAL_LEGION) ? LegionHost(player, enemy) : nullptr;
@@ -14619,7 +14617,7 @@ namespace
             state.LegionImps.push_back({ body->GetGUID(), enemy->GetGUID(), Now() + life, Now() + 500 });
             if (HasLegionMarker(player, MOD_LEGION_VANGUARD) && ++state.LegionCalled % VANGUARD_EVERY == 0)
                 CallFelguard(player, enemy, VANGUARD_MS);
-            // Fel Frenzy: the 6th imp out at once, the legion twice as fast for 6 sec (once every 30 sec).
+            // Fel Frenzy: the 6th imp out at once, the legion twice as fast for 6 sec (once every 20 sec).
             if (state.LegionImps.size() == FEL_FRENZY_AT && HasLegionMarker(player, MOD_LEGION_FEL_FRENZY)
                 && (!state.FelFrenzyAt || Now() - state.FelFrenzyAt >= FEL_FRENZY_MS))
             {
@@ -14649,8 +14647,7 @@ namespace
         return StateOf(player).EmpoweredUntil > Now() ? uint32(float(ms) / EMPOWERED_FASTER) : ms;
     }
 
-    // The legion's blows: each imp's Fel Firebolt every 2 sec (Frenzied Imps 1.5), 11% of Fire spell power
-    // (Seared Mark 25% more on an enemy wearing the mark; Burning Legion 40% of it again over 6 sec); each
+    // The legion's blows: each imp's Fel Firebolt every 2 sec (Frenzied Imps 0.9), 11% of Fire spell power; each
     // Felguard's swing every 2 sec on its enemy and the 2 nearest within 5 yards (22%). A demon whose time is up, or
     // with nothing to strike, goes home.
     void LegionTick(Player* player)
@@ -14676,15 +14673,9 @@ namespace
             }
             if (now >= itr->NextAt)
             {
-                float bolt = power * FEL_FIREBOLT_POWER;
-                if (HasLegionMarker(player, MOD_LEGION_SEARED_MARK)
-                    && target->HasAura(SPELL_SEARED_MARK, player->GetGUID()))
-                    bolt *= SEARED_MARK_MORE;
                 body->SetFacingToObject(target);
                 body->CastSpell(target, SPELL_FEL_FIREBOLT_LOOK, true);
-                Strike(player, target, SPELL_FEL_FIREBOLT, bolt);
-                if (HasLegionMarker(player, MOD_LEGION_BURNING) && target->IsAlive())
-                    AddDot(player, target, SPELL_BURNING_LEGION, bolt * BURNING_LEGION_SHARE, BURNING_LEGION_MS);
+                Strike(player, target, SPELL_FEL_FIREBOLT, power * FEL_FIREBOLT_POWER);
                 uint32 every = HasLegionMarker(player, MOD_LEGION_FRENZIED) ? FRENZIED_BOLT_MS : FEL_FIREBOLT_MS;
                 itr->NextAt = now + LegionPace(player, every);
             }
@@ -14725,9 +14716,8 @@ namespace
             state.EmpoweredUntil = 0;
     }
 
-    // Soul Fire landing: every imp out implodes on its target (55% of Fire spell power each, Violent Implosion 35%
-    // more; 35% of that to the others within 8 yards, Wide Implosion 80%), then Felguard's Arrival (5 or more)
-    // and Rising Legion's fresh imp.
+    // Soul Fire landing: every imp out implodes on its target (55% of Fire spell power each; 35% of that to the
+    // others within 8 yards, Wide Implosion 70%), then Felguard's Arrival (4 or more) and Rising Legion's fresh imp.
     void LegionImplode(Player* player, Unit* target)
     {
         State& state = StateOf(player);
@@ -14746,8 +14736,7 @@ namespace
         ShowLegion(player);
         if (!spent)
             return;
-        float each = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_SHADOW_BOLT) * IMPLOSION_POWER
-            * (HasLegionMarker(player, MOD_LEGION_VIOLENT) ? VIOLENT_IMPLOSION : 1.0f);
+        float each = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_SHADOW_BOLT) * IMPLOSION_POWER;
         float splash = each * (HasLegionMarker(player, MOD_LEGION_WIDE) ? WIDE_IMPLOSION : IMPLOSION_SPLASH);
         std::vector<Unit*> others;
         for (Unit* enemy : EnemiesAround(player, target, IMPLOSION_RANGE))
@@ -14775,17 +14764,10 @@ namespace
             case SPELL_SHADOW_BOLT:
             case SPELL_INCINERATE:
             {
-                // Culling Brood: 2 on an enemy below 35% health; Twin Summons: a crit 1 more; Brood Call: every 3rd
-                // bolt 1 more. Seared Mark: Incinerate marks its enemy.
-                uint8 count = HasLegionMarker(player, MOD_LEGION_CULLING) && target->HealthBelowPct(CULLING_BELOW_PCT)
-                    ? CULLING_IMPS : 1;
-                if (crit && HasLegionMarker(player, MOD_LEGION_TWIN))
-                    count += TWIN_IMPS - 1;
+                // Brood Call: every 6th bolt 1 more.
+                uint8 count = 1;
                 if (HasLegionMarker(player, MOD_LEGION_BROOD_CALL) && ++state.LegionBolts % BROOD_CALL_EVERY == 0)
                     ++count;
-                if (firstRank == SPELL_INCINERATE && HasLegionMarker(player, MOD_LEGION_SEARED_MARK)
-                    && target->IsAlive())
-                    Lasting(player, target, SPELL_SEARED_MARK, SEARED_MARK_MS);
                 CallImps(player, target, count);
                 break;
             }
@@ -15760,14 +15742,11 @@ namespace
         if (!spellInfo)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        // The second batch: Obsidian Pool's 10% more Fire in the Lava Pool; Soul Harvest's Soul Fire 12% more an imp
-        // it implodes; Sacred Fire's Smite and Holy Fire 20% more on the Penitent enemy, Martyr's Mark's 10% more Holy.
+        // The second batch: Obsidian Pool's 10% more Fire in the Lava Pool; Sacred Fire's Smite and Holy Fire 20%
+        // more on the Penitent enemy, Martyr's Mark's 10% more Holy.
         if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && player->HasAura(SPELL_RUNE_MAGMA_HEART)
             && HasMagmaMarker(player, MOD_MAGMA_OBSIDIAN) && InLavaPool(player, target))
             damage *= OBSIDIAN_MORE;
-        if (first == SPELL_SOUL_FIRE && player->HasAura(SPELL_RUNE_INFERNAL_LEGION)
-            && HasLegionMarker(player, MOD_LEGION_HARVEST))
-            damage *= 1.0f + SOUL_HARVEST_PER * float(StateOf(player).LegionImps.size());
         if ((first == SPELL_SMITE || first == SPELL_HOLY_FIRE) && player->HasAura(SPELL_RUNE_PENITENT_FLAME)
             && HasPenitentMarker(player, MOD_PENITENT_SACRED) && PenitentOf(player) == target)
             damage *= SACRED_FIRE;
