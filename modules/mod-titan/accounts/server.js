@@ -791,7 +791,8 @@ async function announceNews() {
       const res = await fetch(NEWS_WEBHOOK, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({ content: `New mail from the Forge! Read about it here: ${post.url}`, embeds: [embed],
+          allowed_mentions: { parse: [] } }),
         signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) throw new Error(`webhook ${res.status}`);

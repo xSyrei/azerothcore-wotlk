@@ -2865,8 +2865,9 @@ sign in to the launcher, and the game logs them in by itself when they press Pla
   server's `.env`. Without it the API logs that the mail was not sent.
 - **News in Discord**: set `DISCORD_NEWS_WEBHOOK` in the server's `.env` to a Discord channel webhook's URL (the
   channel's Settings, Integrations, Webhooks, Copy Webhook URL) and restart `ac-accounts`. Every 5 minutes it reads
-  the website's newest posts (`/api/v1/news`) and posts each new one to the channel once (title, snippet, cover, link;
-  `titan_news_announced` remembers them). Its first check only marks the posts already there.
+  the website's newest posts (`/api/v1/news`) and posts each new one to the channel once: "New mail from the Forge!
+  Read about it here:" and its link, then a card (title, snippet, cover); `titan_news_announced` remembers them. Its
+  first check only marks the posts already there.
 - **Game auto-login**: Play asks for a one-time 16-character ticket (2 minutes). The launcher writes
   `NAME:TICKET` into `WTF/Config.wtf`; `GlueXML/AccountLogin.lua` splits it, clears it from the config and logs in.
   The authserver (`AuthSession.cpp`, `LOGIN_SEL_LOGONCHALLENGE`) checks a waiting ticket instead of the password and
