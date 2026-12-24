@@ -4699,6 +4699,8 @@ def flying(spell_id, name, icon, school, visual):
 
 
 SECOND_BATCH_MODIFIERS = [
+    # The Exorcist, three a slot since 2026-12-24 (its Catalog Layout): Divine Fervor, Crowded Hallow, Exorcist's
+    # Wrath, Hastened Judgement, Hallowed Echo and Zealous Exorcism retired (markers never worn).
     (94271, EXORCIST_ICON, [('Deep Sanctity', 'Searing Exorcism', 'Divine Fervor', 'Crowded Hallow',
                              'Sacred Soil'),
                             ("Exorcist's Wrath", 'Lingering Sanctity', 'Hastened Judgement', 'Wrath Unleashed',
@@ -4741,10 +4743,11 @@ SECOND_BATCH += [
     strike(94290, 'Hallowed Burn', 'Spell_Holy_InnerFire', HOLY),
     dot(94291, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
     strike(94292, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY),
+    # 94293 (Hallowed Echo) and 94296 (Zealous Exorcism): retired with their options, kept defined, never cast.
     strike(94293, 'Hallowed Echo', 'Spell_Holy_Excorcism', HOLY, 324),
     buff(94294, 'Sanctified Wrath', 'Spell_Holy_RighteousFury', 'Holy damage increased.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, HOLY)}),
-    harmful(94295, 'Censure', 'Spell_Holy_SealOfWrath', 'Takes 15% more Holy damage from its exorcist.', DURATION_8S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, HOLY)}),
+    harmful(94295, 'Censure', 'Spell_Holy_SealOfWrath', 'Takes 18% more Holy damage from its exorcist.', DURATION_8S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     buff(94296, 'Zealous Exorcism', 'Spell_Holy_Excorcism_02', 'Your next Exorcisms add 2 Sanctity each.',
          DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),

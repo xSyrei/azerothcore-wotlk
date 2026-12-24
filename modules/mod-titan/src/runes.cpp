@@ -1111,10 +1111,9 @@ namespace
         SPELL_HALLOWED_BURN             = 94290,    // the ground's burn (3 Sanctity or more)
         SPELL_PURGING_FLAMES            = 94291,    // its tick 94292
         SPELL_PURGING_FLAMES_TICK       = 94292,
-        SPELL_HALLOWED_ECHO             = 94293,
+        // 94293 (Hallowed Echo) and 94296 (Zealous Exorcism): retired with their options (three choices a slot)
         SPELL_SANCTIFIED_WRATH          = 94294,
         SPELL_CENSURE                   = 94295,    // the enemy takes more of the Hero's Holy damage
-        SPELL_ZEALOUS_EXORCISM          = 94296,    // the next Exorcisms' Sanctity (stacks)
         SPELL_SEARING_EXORCISM          = 94297,    // shares of the Hero's own hits
         // The Deathcaller (94300 on).
         SPELL_RUNE_DEATHCALLER          = 94300,
@@ -3061,12 +3060,21 @@ namespace
     constexpr int32 SMOLDERING_PENANCE_MS = 6000, MARTYRS_MARK_MS = 10000;
     constexpr uint32 SACRED_KINDLING_MS = 2000;
 
-    // The Exorcist's modifiers: slot (0 Hallowing, 1 Detonation, 2 Aftermath) x 5 + choice.
+    // The Exorcist's modifiers: slot (0 Hallowing, 1 Detonation, 2 Aftermath) x 5 + choice (each its marker; laid
+    // out in three choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 how the
+    // Sanctity fills and empties).
     enum ExorcistModifier : uint8
     {
-        MOD_DEEP_SANCTITY, MOD_SEARING_EXORCISM, MOD_DIVINE_FERVOR, MOD_CROWDED_HALLOW, MOD_SACRED_SOIL,
-        MOD_EXORCISTS_WRATH, MOD_LINGERING_SANCTITY, MOD_HASTENED_JUDGEMENT, MOD_WRATH_UNLEASHED, MOD_JUDGED,
-        MOD_PURGING_FLAMES, MOD_SANCTIFIED_WRATH, MOD_CENSURE, MOD_HALLOWED_ECHO, MOD_ZEALOUS_EXORCISM,
+        MOD_DEEP_SANCTITY, MOD_SEARING_EXORCISM,
+        MOD_EXORCIST_RETIRED_2,                     // retired: Divine Fervor
+        MOD_EXORCIST_RETIRED_3,                     // retired: Crowded Hallow
+        MOD_SACRED_SOIL,
+        MOD_EXORCIST_RETIRED_5,                     // retired: Exorcist's Wrath
+        MOD_LINGERING_SANCTITY,
+        MOD_EXORCIST_RETIRED_7,                     // retired: Hastened Judgement
+        MOD_WRATH_UNLEASHED, MOD_JUDGED, MOD_PURGING_FLAMES, MOD_SANCTIFIED_WRATH, MOD_CENSURE,
+        MOD_EXORCIST_RETIRED_13,                    // retired: Hallowed Echo
+        MOD_EXORCIST_RETIRED_14,                    // retired: Zealous Exorcism
     };
 
     // The Exorcist's tuning (76_Exorcist.md). Exorcism has no cooldown (the rune aura's modifier) and hallows the
@@ -3081,23 +3089,19 @@ namespace
     constexpr int32 HALLOWED_MS = 12000;
     constexpr uint32 HALLOWED_BURN_EVERY_MS = 1000;
     constexpr std::size_t HALLOWED_TARGETS = UNCAPPED;
-    // Its options: Deep Sanctity (8), Searing Exorcism (50% of an Exorcism to every other enemy in the ground), Divine
-    // Fervor (a critical Exorcism 3), Crowded Hallow (an Exorcism 2 while 3 enemies or more stand in the ground),
-    // Sacred Soil (the burn at any Sanctity and 50% more, a Sanctity every 3 sec while an enemy stands in it);
-    // Exorcist's Wrath (30% more), Lingering Sanctity (3
-    // kept), Hastened Judgement (4 sec off the Judgements), Wrath Unleashed (Holy Wrath 15 sec sooner: its marker's
-    // modifier; each Sanctity twice), Judged (the Judgement's target 150% more); Purging Flames (30% of it over 6 sec),
-    // Sanctified Wrath (3% Holy damage a Sanctity spent, 15% at most, 10 sec), Censure (15% more of their Holy damage
-    // taken, 8 sec), Hallowed Echo (2 sec on: 30% of it again), Zealous Exorcism (the next 2 Exorcisms 2 each).
-    constexpr uint8 DEEP_SANCTITY_MOST = 8, FERVOR_SANCTITY = 3, LINGERING_SANCTITY = 3;
-    constexpr uint8 ZEALOUS_CASTS = 2, ZEALOUS_SANCTITY = 2, CROWDED_HALLOW_ENEMIES = 3, CROWDED_HALLOW_SANCTITY = 2;
-    constexpr float SEARING_EXORCISM_SHARE = 0.5f, SACRED_SOIL = 1.5f;
-    constexpr float EXORCISTS_WRATH = 1.3f, WRATH_UNLEASHED_PER = 2.0f, JUDGED_MORE = 2.5f;
-    constexpr float PURGING_FLAMES_SHARE = 0.3f, SANCTIFIED_WRATH_PER = 3.0f, SANCTIFIED_WRATH_MOST = 15.0f;
-    constexpr float CENSURE_MORE = 1.15f, HALLOWED_ECHO_SHARE = 0.3f;
-    constexpr uint32 SACRED_SOIL_EVERY_MS = 3000;
-    constexpr int32 HASTENED_JUDGEMENT_MS = 4000, PURGING_FLAMES_MS = 6000, CENSURE_MS = 8000;
-    constexpr Milliseconds HALLOWED_ECHO_DELAY = 2s;
+    // Its options (three a slot). The pack: Searing Exorcism (25% of an Exorcism to every other enemy in the ground),
+    // Wrath Unleashed (Holy Wrath 15 sec sooner: its marker's modifier; each Sanctity 3 times), Purging Flames (40% of
+    // the detonation over 6 sec). One enemy: Judged (the Judgement's target 140% more), Censure (18% more of their
+    // Holy damage taken, 8 sec), Sanctified Wrath (4% Holy damage a Sanctity spent, 16% at most, 10 sec). How the
+    // Sanctity fills and empties: Sacred Soil (the burn at any Sanctity and 25% more, a Sanctity every 4 sec while an
+    // enemy stands in it), Lingering Sanctity (3 kept), Deep Sanctity (8, and a detonation of 6 or more 50% more).
+    constexpr uint8 DEEP_SANCTITY_MOST = 8, DEEP_SANCTITY_AT = 6, LINGERING_SANCTITY = 3;
+    constexpr float SEARING_EXORCISM_SHARE = 0.25f, SACRED_SOIL = 1.25f, DEEP_SANCTITY_MORE = 1.5f;
+    constexpr float WRATH_UNLEASHED_PER = 3.0f, JUDGED_MORE = 2.4f;
+    constexpr float PURGING_FLAMES_SHARE = 0.4f, SANCTIFIED_WRATH_PER = 4.0f, SANCTIFIED_WRATH_MOST = 16.0f;
+    constexpr float CENSURE_MORE = 1.18f;
+    constexpr uint32 SACRED_SOIL_EVERY_MS = 4000;
+    constexpr int32 PURGING_FLAMES_MS = 6000, CENSURE_MS = 8000;
 
     // The Deathcaller's modifiers: slot (0 Wraiths, 1 Ricochet, 2 Deathcall) x 5 + choice.
     enum DeathcallerModifier : uint8
@@ -4759,10 +4763,14 @@ namespace
                    MOD_TEMPEST_CEASELESS, MOD_TEMPEST_TWIN, MOD_TEMPEST_GATHERING,
                    MOD_TEMPEST_SQUALL, MOD_TEMPEST_TAILWIND, MOD_TEMPEST_LASH }),
             // Ranged DPS: Exorcism hallows the ground, Judgement or Holy Wrath detonates it.
-            { RUNE_EXORCIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
-              { { SPELL_EXORCISM },
-                { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE, SPELL_HOLY_WRATH } },
-              SPELL_RUNE_EXORCIST, SPELL_EXORCIST_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_EXORCIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+                   { { SPELL_EXORCISM },
+                     { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE,
+                       SPELL_HOLY_WRATH } },
+                   SPELL_RUNE_EXORCIST, SPELL_EXORCIST_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_SEARING_EXORCISM, MOD_WRATH_UNLEASHED, MOD_PURGING_FLAMES,
+                   MOD_JUDGED, MOD_CENSURE, MOD_SANCTIFIED_WRATH,
+                   MOD_SACRED_SOIL, MOD_LINGERING_SANCTITY, MOD_DEEP_SANCTITY }),
             // Ranged DPS: the diseases raise Wraiths, Death Coil hurls them.
             { RUNE_DEATHCALLER, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_DEATH_COIL_DK }, { SPELL_ICY_TOUCH } }, SPELL_RUNE_DEATHCALLER,
@@ -5552,11 +5560,10 @@ namespace
         ObjectGuid BladeLastVictim;
         uint32 BladeRushAt = 0;
         // The Exorcist: the Hallowed Ground (its middle, map, end: game ms), its burn's second timer and Sacred
-        // Soil's, Zealous Exorcism's casts left.
+        // Soil's.
         Position HallowedAt;
         uint32 HallowedMap = 0, HallowedUntil = 0, HallowedBurnTimer = 0;
         uint32 SacredSoilTimer = 0;
-        uint8 ZealousLeft = 0;
         // The Deathcaller: the Wraiths, oldest first (Frost or Shadow, when each fades: game ms), Restless Dead's
         // timer, the Wraiths hurled (Wraith Bomb).
         struct Wraith
@@ -15032,19 +15039,20 @@ namespace
     }
 
     // The detonation: every enemy in the ground takes 30% of the Hero's Holy spell power a Sanctity, each counted per
-    // times (Holy Wrath 1.5, Wrath Unleashed 2), the Judgement's target 50% more (Judged 150%); the Aftermath; the
-    // Sanctity spent (Lingering Sanctity keeps 3).
+    // times (Holy Wrath 1.5, Wrath Unleashed 3), the Judgement's target 50% more (Judged 140%), 6 Sanctity or more
+    // 50% more with Deep Sanctity; Purging Flames, Censure, Sanctified Wrath; the Sanctity spent (Lingering Sanctity
+    // keeps 3).
     void Detonate(Player* player, Unit* judged, float per)
     {
         uint8 sanctity = SanctityOf(player);
         if (!sanctity || !HallowedUp(player))
             return;
         State& state = StateOf(player);
+        bool deep = HasExorcistMarker(player, MOD_DEEP_SANCTITY) && sanctity >= DEEP_SANCTITY_AT;
         float each = RunePower(player, SPELL_SCHOOL_MASK_HOLY, SPELL_EXORCISM) * DETONATE_PER_SANCTITY
-            * float(sanctity) * per * (HasExorcistMarker(player, MOD_EXORCISTS_WRATH) ? EXORCISTS_WRATH : 1.0f);
+            * float(sanctity) * per * (deep ? DEEP_SANCTITY_MORE : 1.0f);
         float judgedMore = HasExorcistMarker(player, MOD_JUDGED) ? JUDGED_MORE : JUDGED_MAIN;
         std::vector<Unit*> struck = EnemiesIn(player, Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS);
-        ObjectGuid me = player->GetGUID();
         for (Unit* enemy : struck)
         {
             float amount = each * (enemy == judged ? judgedMore : 1.0f);
@@ -15053,18 +15061,6 @@ namespace
                 AddDot(player, enemy, SPELL_PURGING_FLAMES, amount * PURGING_FLAMES_SHARE, PURGING_FLAMES_MS);
             if (HasExorcistMarker(player, MOD_CENSURE))
                 Lasting(player, enemy, SPELL_CENSURE, CENSURE_MS);
-            if (HasExorcistMarker(player, MOD_HALLOWED_ECHO))
-            {
-                ObjectGuid victim = enemy->GetGUID();
-                float echo = amount * HALLOWED_ECHO_SHARE;
-                player->m_Events.AddEventAtOffset([player, me, victim, echo]()
-                {
-                    if (!player->IsInWorld() || player->GetGUID() != me)
-                        return;
-                    if (Unit* again = ObjectAccessor::GetUnit(*player, victim); Valid(player, again))
-                        Strike(player, again, SPELL_HALLOWED_ECHO, echo);
-                }, HALLOWED_ECHO_DELAY);
-            }
         }
         if (Unit* middle = judged ? judged : (struck.empty() ? nullptr : struck.front()))
             middle->CastSpell(middle, SPELL_HALLOWED_DETONATION_LOOK, true);
@@ -15075,14 +15071,6 @@ namespace
             int32 pct = int32(std::min(SANCTIFIED_WRATH_MOST, SANCTIFIED_WRATH_PER * float(sanctity)));
             player->RemoveAurasDueToSpell(SPELL_SANCTIFIED_WRATH);
             player->CastCustomSpell(player, SPELL_SANCTIFIED_WRATH, &pct, nullptr, nullptr, true);
-        }
-        if (HasExorcistMarker(player, MOD_HASTENED_JUDGEMENT))
-            for (uint32 judgement : { SPELL_JUDGEMENT_OF_LIGHT, SPELL_JUDGEMENT_OF_WISDOM, SPELL_JUDGEMENT_OF_JUSTICE })
-                CutCooldownSoon(player, judgement, HASTENED_JUDGEMENT_MS);
-        if (HasExorcistMarker(player, MOD_ZEALOUS_EXORCISM))
-        {
-            state.ZealousLeft = ZEALOUS_CASTS;
-            SetHeroStacks(player, player, SPELL_ZEALOUS_EXORCISM, ZEALOUS_CASTS);
         }
         SetHeroStacks(player, player, SPELL_SANCTITY, HasExorcistMarker(player, MOD_LINGERING_SANCTITY)
             ? std::min<uint32>(sanctity, LINGERING_SANCTITY) : 0);
@@ -15098,17 +15086,6 @@ namespace
                 Hallow(player, target);
                 State& state = StateOf(player);
                 uint8 count = 1;
-                if (HasExorcistMarker(player, MOD_CROWDED_HALLOW) && EnemiesIn(player,
-                    Circle(state.HallowedAt, HALLOWED_RANGE), HALLOWED_TARGETS).size() >= CROWDED_HALLOW_ENEMIES)
-                    count = CROWDED_HALLOW_SANCTITY;
-                if (state.ZealousLeft)
-                {
-                    --state.ZealousLeft;
-                    SetHeroStacks(player, player, SPELL_ZEALOUS_EXORCISM, state.ZealousLeft);
-                    count = std::max(count, ZEALOUS_SANCTITY);
-                }
-                if (crit && HasExorcistMarker(player, MOD_DIVINE_FERVOR))
-                    count += FERVOR_SANCTITY - 1;
                 if (TakeOpener(player, OPENER_HALLOW))
                     count = DEEP_SANCTITY_MOST;
                 AddSanctity(player, count);
@@ -15139,7 +15116,7 @@ namespace
 
     // The ground's end (its look gone; the Sanctity kept on the Hero's buff for the next), and its burn every second
     // while the Hero holds 3 Sanctity or more (5% of spell power to each enemy in it; Sacred Soil at any Sanctity,
-    // 50% more, and a Sanctity every 3 sec while an enemy stands in it).
+    // 25% more, and a Sanctity every 4 sec while an enemy stands in it).
     void ExorcistTick(Player* player, uint32 diff)
     {
         State& state = StateOf(player);
@@ -15627,7 +15604,7 @@ namespace
         Trace(player, Acore::StringFormat("{} Thorns torn, {:.0f}", thorns, amount));
     }
 
-    // The second batch's debuffs on an enemy: more of the Hero's damage of their schools there (Censure Holy 15%,
+    // The second batch's debuffs on an enemy: more of the Hero's damage of their schools there (Censure Holy 18%,
     // Necrotic Mark Frost and Shadow 10%, Festering Thorns Nature 10%).
     float SecondBatchTaken(Player* player, Unit* target, SpellInfo const* spellInfo)
     {
@@ -15666,14 +15643,13 @@ namespace
             player->RemoveAurasDueToSpell(spell);
         // The second batch's: the Exorcist's ground and Sanctity, the Deathcaller's Wraiths, the Thornstorm's storm.
         state.HallowedUntil = 0;
-        state.ZealousLeft = 0;
         player->RemoveDynObject(SPELL_HALLOWED_GROUND);
         state.Wraiths.clear();
         state.RestlessTimer = state.WraithsHurled = 0;
         state.StormAt = state.ThornsTorn = 0;
         state.StormPulled = false;
         state.SwarmTarget.Clear();
-        for (uint32 spell : { SPELL_SANCTITY, SPELL_SANCTIFIED_WRATH, SPELL_ZEALOUS_EXORCISM, SPELL_FROST_WRAITH,
+        for (uint32 spell : { SPELL_SANCTITY, SPELL_SANCTIFIED_WRATH, SPELL_FROST_WRAITH,
                               SPELL_SHADOW_WRAITH, SPELL_SOUL_HARVEST, SPELL_NATURES_FURY })
             player->RemoveAurasDueToSpell(spell);
         oathSplits.erase(player->GetGUID());

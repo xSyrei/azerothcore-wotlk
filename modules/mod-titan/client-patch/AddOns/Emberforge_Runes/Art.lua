@@ -4196,58 +4196,43 @@ EmberforgeRunesArt = {
                     "detonates it: **30%** of your spell power as Holy damage for each " ..
                     "Sanctity to every enemy in it. **Consecration** burns the ground.",
             asks = {
-                "What adds more Sanctity",
-                "What makes the detonation stronger",
-                "What the detonation leaves",
+                "What the detonation does to the pack",
+                "What strikes one enemy harder",
+                "How your Sanctity fills and empties",
             },
             abilities = {
-                "Eight",
                 "Exorcism",
-                "Crit",
-                "Holy Shock",
-                "Consecration",
-                "Stronger",
-                "Three left",
-                "Judgement",
                 "Holy Wrath",
-                "Judgement",
                 "Burn",
-                "Holy",
+                "Judgement",
                 "Weakened",
-                "Echo",
-                "Exorcism",
+                "Holy",
+                "Consecration",
+                "Three left",
+                "Eight",
             },
             texts = {
-                "You can hold up to 8 Sanctity instead of 5.",
-                "Exorcism also hits every other enemy in the Hallowed Ground for 50% of " ..
+                "Exorcism also hits every other enemy in the Hallowed Ground for 25% of " ..
                         "its damage.",
-                "An Exorcism that lands as a critical hit adds 3 Sanctity instead of 1.",
-                "Holy Shock on an enemy in the Hallowed Ground adds 3 Sanctity instead " ..
-                        "of 1 and hits every other enemy in it for 50% of its damage.",
-                "Your Consecration burns the Hallowed Ground for 50% more and adds 1 " ..
-                        "Sanctity every 2 sec.",
-                "The detonation deals 30% more.",
-                "A detonation keeps up to 3 of the Sanctity it spent.",
-                "Each detonation takes 4 sec off your Judgements' cooldown.",
-                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts " ..
-                        "each Sanctity twice instead of 1.5 times.",
-                "The Judgement's target takes 150% more from the detonation instead of " ..
+                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts each " ..
+                        "Sanctity 3 times instead of 1.5.",
+                "Every enemy the detonation hits burns for 40% of that damage over 6 sec.",
+                "The Judgement's target takes 140% more from the detonation instead of " ..
                         "50%.",
-                "Every enemy the detonation hits burns for 30% of that damage over 6 " ..
+                "Enemies the detonation hits take 18% more Holy damage from you for 8 " ..
                         "sec.",
-                "Each detonation raises your Holy damage by 3% for each Sanctity it " ..
-                        "spent, up to 15%, for 10 sec.",
-                "Enemies the detonation hits take 15% more Holy damage from you for 8 " ..
-                        "sec.",
-                "2 sec after a detonation, every enemy it hit takes 30% of that damage " ..
-                        "again.",
-                "After a detonation, your next 2 Exorcisms add 2 Sanctity each instead " ..
-                        "of 1.",
+                "Each detonation raises your Holy damage by 4% for each Sanctity it " ..
+                        "spent, up to 16%, for 10 sec.",
+                "The Hallowed Ground burns at any Sanctity and for 25% more, and adds 1 " ..
+                        "Sanctity every 4 sec while an enemy stands in it.",
+                "A detonation keeps up to 3 of the Sanctity it spent.",
+                "You can hold up to 8 Sanctity instead of 5, and a detonation of 6 or " ..
+                        "more Sanctity deals 50% more.",
             },
             slots = {
-                "Hallowing",
-                "Detonation",
-                "Aftermath",
+                "Pack",
+                "Judgement",
+                "Sanctity",
             },
         },
         [77] = {
