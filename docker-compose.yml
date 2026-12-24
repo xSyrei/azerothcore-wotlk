@@ -212,6 +212,8 @@ services:
       PUBLIC_URL: https://${ACCOUNTS_DOMAIN:-account.projectemberforge.com}/v1
       # Optional: email addresses (comma-separated) told about each new sign-up application.
       STAFF_NOTIFY_EMAIL: ${STAFF_NOTIFY_EMAIL:-}
+      # Optional: a Discord channel webhook's URL; each new website news post is announced there.
+      DISCORD_NEWS_WEBHOOK: ${DISCORD_NEWS_WEBHOOK:-}
     depends_on:
       ac-database:
         condition: service_healthy
