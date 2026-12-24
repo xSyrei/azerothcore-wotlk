@@ -1663,6 +1663,7 @@ SPELLS += [
     strike(91424, 'Wild Embers', 'Spell_Fire_Fireball', FIRE, VISUAL_FIRE_BLAST),
     strike(91425, 'Blazing Rake', 'Ability_Druid_Disembowel', FIRE, VISUAL_SCORCH),
     strike(91426, 'Molten Bite', 'Ability_Druid_FerociousBite', FIRE, VISUAL_SCORCH),
+    # 91427-91428 (Ember Rush's speed and Energy back): retired with their option (2026-12-24), kept defined.
     {**buff(91427, 'Ember Rush', 'Spell_Fire_BurningSpeed', 'Movement speed increased by 20%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 20, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
@@ -1673,7 +1674,8 @@ SPELLS += [
     buff(91430, "Rune of Ember's Wrath", EMBERS_ICON,
          'Fire Blast works in Cat Form. On an enemy bleeding from your Rake or Rip, it ignites Cinder Wound: 70% of '
          'your attack power plus 100% of your spell power as Fire damage over 6 sec, and turns your next Claw into '
-         'Blazing Strike or your next Swipe into Fiery Explosion.', DURATION_INFINITE,
+         'Blazing Strike (a stronger Cinder Wound on its target) or your next Swipe into Fiery Explosion.',
+         DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}),
     harmful(91441, 'Frozen Prey', 'Spell_Frost_FrostShock', 'Marked: the next Shred or Mangle shatters it.',
             DURATION_16S, aura(AURA_DUMMY, 1, 0), FROST),
@@ -2127,6 +2129,8 @@ EXTENDED_MODIFIERS = [
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
                                ('Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding')]),
+    # Ember's Wrath's, three a slot since 2026-12-24 (runes.cpp's Layout): Wildfire Claws, Living Flame, Ember Rush,
+    # Wildfire Swipe, Ashen Renewal and Cauterize retired (their markers never worn).
     (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'),
                           ('Ember Rush', 'Smoldering Rake', 'Firestorm Pounce', 'Searing Rend', 'Wildfire Swipe'),
                           ('Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Cauterize', 'Burning Rake')]),
@@ -2281,8 +2285,9 @@ SPELLS += [
     strike(91860, 'Searing Wound', 'Spell_Fire_Incinerate', FIRE, VISUAL_SCORCH),
     # 91861 and 91862: Frozen Embers and Phoenix Claws, retired.
     strike(91863, 'Phoenix Scar', 'Spell_Fire_SelfDestruct', FIRE, VISUAL_SCORCH),
+    # 91864 (Cauterize's heal): retired with its option (2026-12-24), kept defined.
     heal(91864, 'Cauterize', 'Spell_Fire_Incinerate', 'The wound cauterizes yours.'),
-    buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 30% more damage.',
+    buff(91865, 'Burning Rake', 'Ability_Druid_Disembowel', 'Your next Blazing Strike deals 85% more damage.',
          DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
     # Whitefang.
     strike(91885, 'Brittle Bones', 'Spell_DeathKnight_FrostFever', FROST, VISUAL_ICE_LANCE),

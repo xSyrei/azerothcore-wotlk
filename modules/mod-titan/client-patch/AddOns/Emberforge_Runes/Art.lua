@@ -1649,60 +1649,47 @@ EmberforgeRunesArt = {
                     "**Rip** feed it. Igniting it turns your next **Claw** into **Blazing " ..
                     "Strike** or your next **Swipe** into **Fiery Explosion**.",
             asks = {
-                "What the wound or Blazing Strike adds",
-                "How the fire spreads and bites",
-                "What the fire gives back",
+                "What reaches the pack",
+                "What the kindled Claw does",
+                "How the fire plays",
             },
             abilities = {
-                "Cinder",
-                "Flame Shock",
-                "Living",
-                "Kindled",
-                "Flashpoint",
-                "Rush",
-                "Smolder",
-                "Pounce",
                 "Rend",
-                "Swipe",
-                "Renewal",
-                "Claws",
                 "Scar",
-                "Cauterize",
+                "Pounce",
+                "Deeper",
+                "Claws",
                 "Rake",
+                "Smolder",
+                "Flashpoint",
+                "Kindled",
             },
             texts = {
-                "Cinder Wound deals 30% more damage.",
-                "Blazing Strike hits every other enemy within 5 yards for half its " ..
-                        "damage, instead of one for its full damage. With no other enemy that " ..
-                        "close, its target takes 25% more.",
-                "Cinder Wound deals 15% more damage.",
-                "Blazing Strike on your Cinder Wound target makes the wound last 2 sec " ..
-                        "longer (up to 6 sec more for each wound).",
-                "A Fire Blast that crits ignites a Cinder Wound 50% stronger.",
-                "Fire Blast makes you move 20% faster for 4 sec, and your next Blazing " ..
-                        "Strike or Fiery Explosion within 6 sec gives you 10 Energy back.",
+                "Fiery Explosion also leaves Blazing Bleed, at 70% of its strength (42% " ..
+                        "of your attack power over 6 sec), on every enemy it hits.",
+                "When a Cinder Wound runs out on a living enemy, it bursts for 35% of " ..
+                        "your attack power as Fire damage on it and every other enemy within 8 " ..
+                        "yards.",
+                "Igniting a Cinder Wound also lays 45% of it on every other enemy " ..
+                        "within 8 yards of your target.",
+                "Blazing Strike's Cinder Wound is 65% stronger than a fresh one, " ..
+                        "instead of 50%.",
+                "Blazing Strike deals 80% more damage to its target, as extra Fire " ..
+                        "damage.",
+                "Rake on your Cinder Wound target makes your next Blazing Strike within " ..
+                        "6 sec deal 85% more damage, as extra Fire damage.",
                 "Rake on your Cinder Wound also deals the wound's next 2-sec hit at " ..
                         "once. The wound loses that hit, so it deals the same damage, sooner.",
-                "Fire Blast's wound copy reaches every enemy within 8 yards that has " ..
-                        "none, instead of one.",
-                "Fiery Explosion also leaves Blazing Bleed on every enemy it hits.",
-                "Swipe with an enemy that has your Cinder Wound within 8 yards copies " ..
-                        "half of what is left of it to one more enemy within 8 yards of that " ..
-                        "one, once every 8 sec.",
-                "Igniting a Cinder Wound gives you 10 Energy, once every 8 sec.",
-                "Blazing Strike deals 40% more damage to its target, as extra Fire " ..
-                        "damage.",
-                "When a Cinder Wound runs out on a living enemy, it deals 20% of your " ..
-                        "attack power as Fire damage to it.",
-                "Each hit of your Cinder Wound heals you for 15% of its damage, up to " ..
-                        "2% of your maximum health per hit.",
-                "Rake on your Cinder Wound target makes your next Blazing Strike within " ..
-                        "6 sec deal 30% more damage, as extra Fire damage.",
+                "A Fire Blast that crits ignites a Cinder Wound 50% stronger. Spiky, " ..
+                        "crit-driven wounds.",
+                "Only every second Cinder Wound you ignite kindles your next Claw or " ..
+                        "Swipe, but the kindled Blazing Strike or Fiery Explosion is twice as " ..
+                        "strong: its hits, bleeds and Cinder Wounds.",
             },
             slots = {
-                "Ignition",
-                "Claws",
-                "Instinct",
+                "Spread",
+                "Claw",
+                "Fire",
             },
         },
         [45] = {

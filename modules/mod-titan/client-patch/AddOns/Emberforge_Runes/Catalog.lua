@@ -1702,8 +1702,8 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_EmbersWrath",
       keywords = "druid feral cat form fire blast rake rip swipe cinder wound burn bleed fire mage energy claw " ..
-          "blazing strike fiery explosion kindled flashpoint cauterize heal spread",
-      slots = { "Ignition", "Claws", "Instinct" },
+          "blazing strike fiery explosion kindled flashpoint phoenix spread",
+      slots = { "Spread", "Claw", "Fire" },
       builtFrom = "Rake or Rip",
       spentWith = "Fire Blast, in Cat Form too",
       resource = "Cinder Wound, 6 sec",
@@ -1715,8 +1715,9 @@ EmberforgeRunesCatalog = {
           "last 1 sec longer for each combo point (up to 5 sec more for each wound). Fire Blast on an enemy that " ..
           "already has your Cinder Wound copies what is left of the wound to one more enemy within 8 yards that has " ..
           "none, once every 8 sec. Igniting a Cinder Wound readies your next Claw or Swipe within 10 sec. Claw " ..
-          "becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, and both take " ..
-          "Blazing Bleed, 60% of your attack power over 6 sec. Swipe becomes Fiery Explosion: 55% of your attack " ..
+          "becomes Blazing Strike: its hit lands again on a second enemy within 5 yards, both take " ..
+          "Blazing Bleed, 60% of your attack power over 6 sec, and its target a Cinder Wound 50% stronger " ..
+          "than a fresh one: your strike for one enemy. Swipe becomes Fiery Explosion: 55% of your attack " ..
           "power as Fire damage to every enemy within 8 yards, each left with a fresh Cinder Wound.",
       loop = "Rake or Rip, Fire Blast to ignite Cinder Wound, Rake and Rip to feed it; then the kindled Claw or " ..
           "Swipe.",
@@ -1725,8 +1726,8 @@ EmberforgeRunesCatalog = {
             "Wound: 70% of your attack power plus 100% of your spell power as Fire damage over 6 sec, and kindles " ..
             "your next Claw or Swipe within 10 sec.",
         ["Claw"] = "Kindled (after igniting a Cinder Wound): becomes Blazing Strike, its hit again on a second " ..
-            "enemy within 5 yards, and both bleed for 60% of your attack power over 6 sec. Fire Blast ignites " ..
-            "that bleed too.",
+            "enemy within 5 yards, both bleed for 60% of your attack power over 6 sec, and its target takes a " ..
+            "Cinder Wound 50% stronger than a fresh one. Fire Blast ignites that bleed too.",
         ["Swipe (Cat)"] = "Kindled (after igniting a Cinder Wound): becomes Fiery Explosion, 55% of your attack " ..
             "power as Fire damage to every enemy within 8 yards, each left with a whole Cinder Wound.",
         ["Rake"] = "Your bleed lets Fire Blast ignite Cinder Wound on this enemy. On the wound, adds 25% of your " ..
@@ -1735,52 +1736,38 @@ EmberforgeRunesCatalog = {
             "attack power as Fire damage (once every 6 sec) and makes it last 1 sec longer for each combo point.",
       },
       mods = {
+        { name = "Searing Rend",
+          text = "Fiery Explosion also leaves Blazing Bleed, at 70% of its strength (42% of your attack power over " ..
+              "6 sec), on every enemy it hits." },
+        { name = "Phoenix Scar",
+          text = "When a Cinder Wound runs out on a living enemy, it bursts for 35% of your attack power as Fire " ..
+              "damage on it and every other enemy within 8 yards." },
+        { name = "Firestorm Pounce",
+          text = "Igniting a Cinder Wound also lays 45% of it on every other enemy within 8 yards of your target." },
         { name = "Cinderclaw",
-          text = "Cinder Wound deals 30% more damage." },
-        { name = "Wildfire Claws",
-          text = "Blazing Strike hits every other enemy within 5 yards for half its damage, instead of one for " ..
-              "its full damage. With no other enemy that close, its target takes 25% more." },
-        { name = "Living Flame",
-          text = "Cinder Wound deals 15% more damage." },
-        { name = "Kindled Claws",
-          text = "Blazing Strike on your Cinder Wound target makes the wound last 2 sec longer (up to 6 sec more " ..
-              "for each wound)." },
-        { name = "Flashpoint",
-          text = "A Fire Blast that crits ignites a Cinder Wound 50% stronger." },
-        { name = "Ember Rush",
-          text = "Fire Blast makes you move 20% faster for 4 sec, and your next Blazing Strike or Fiery Explosion " ..
-              "within 6 sec gives you 10 Energy back." },
+          text = "Blazing Strike's Cinder Wound is 65% stronger than a fresh one, instead of 50%." },
+        { name = "Flame-Tipped Claws",
+          text = "Blazing Strike deals 80% more damage to its target, as extra Fire damage." },
+        { name = "Burning Rake",
+          text = "Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 85% more " ..
+              "damage, as extra Fire damage." },
         { name = "Smoldering Rake",
           text = "Rake on your Cinder Wound also deals the wound's next 2-sec hit at once. The wound loses that " ..
               "hit, so it deals the same damage, sooner." },
-        { name = "Firestorm Pounce",
-          text = "Fire Blast's wound copy reaches every enemy within 8 yards that has none, instead of one." },
-        { name = "Searing Rend",
-          text = "Fiery Explosion also leaves Blazing Bleed on every enemy it hits." },
-        { name = "Wildfire Swipe",
-          text = "Swipe with an enemy that has your Cinder Wound within 8 yards copies half of what is left of it " ..
-              "to one more enemy within 8 yards of that one, once every 8 sec." },
-        { name = "Ashen Renewal",
-          text = "Igniting a Cinder Wound gives you 10 Energy, once every 8 sec." },
-        { name = "Flame-Tipped Claws",
-          text = "Blazing Strike deals 40% more damage to its target, as extra Fire damage." },
-        { name = "Phoenix Scar",
-          text = "When a Cinder Wound runs out on a living enemy, it deals 20% of your attack power as Fire damage " ..
-              "to it." },
-        { name = "Cauterize",
-          text = "Each hit of your Cinder Wound heals you for 15% of its damage, up to 2% of your maximum health " ..
-              "per hit." },
-        { name = "Burning Rake",
-          text = "Rake on your Cinder Wound target makes your next Blazing Strike within 6 sec deal 30% more " ..
-              "damage, as extra Fire damage." },
+        { name = "Flashpoint",
+          text = "A Fire Blast that crits ignites a Cinder Wound 50% stronger. Spiky, crit-driven wounds." },
+        { name = "Kindled Claws",
+          text = "Only every second Cinder Wound you ignite kindles your next Claw or Swipe, but the kindled " ..
+              "Blazing Strike or Fiery Explosion is twice as strong: its hits, bleeds and Cinder Wounds." },
       },
       builds = {
-        { name = "The Pyre", mods = { "Cinderclaw", "Smoldering Rake", "Phoenix Scar" },
-          text = "One enemy with a stronger Cinder Wound that Rake burns faster and that bursts when it ends." },
-        { name = "The Wildfire", mods = { "Wildfire Claws", "Firestorm Pounce", "Flame-Tipped Claws" },
-          text = "Fire Blast spreads the wound through the pack, then Blazing Strikes hit several enemies, harder." },
-        { name = "The Ember", mods = { "Living Flame", "Ember Rush", "Ashen Renewal" },
-          text = "Fire Blast and the kindled strikes keep your Energy up and your feet fast." },
+        { name = "The Pyre", mods = { "Phoenix Scar", "Cinderclaw", "Smoldering Rake" },
+          text = "One enemy with Blazing Strike's deep Cinder Wound, burned faster by Rake, bursting as it ends." },
+        { name = "The Wildfire", mods = { "Firestorm Pounce", "Burning Rake", "Flashpoint" },
+          text = "Every ignition spreads through the pack; Rake primes a heavy Blazing Strike for the one that " ..
+              "matters." },
+        { name = "The Ember", mods = { "Searing Rend", "Flame-Tipped Claws", "Kindled Claws" },
+          text = "Half as many kindled strikes, each twice as strong: a doubled Fiery Explosion or Blazing Strike." },
       },
     },
     { id = 45,

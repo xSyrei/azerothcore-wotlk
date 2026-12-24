@@ -27,7 +27,8 @@ laid); the rune's Fire takes no armor either. Rip's extension of a Cinder Wound:
 wound is given; a new ignition starts it again (CatFireBlast resets the wound's maximum). Flashpoint: the spell crit
 chance as an expected share of each ignition. Tiger's Fury, feral talents and Savage Roar not modelled; mana not
 modelled.
-Options that do nothing here: Cauterize (a heal), Ember Rush's speed (its Energy back is modelled).
+Blazing Strike (2026-12-24) also lays a whole Cinder Wound on its target (as Fiery Explosion does on each it hits):
+the kindled Claw for one enemy, the kindled Swipe for a pack.
 """
 
 import dataclasses
@@ -37,10 +38,11 @@ from engine import Sim
 from profiles import MELEE_HYBRID as DIXECUPS
 
 RUNE, NAME, ROLE, PROFILE = 44, "Ember's Wrath", 'damage', 'dixecups'
+# Three choices a slot (2026-12-24): the pack, one enemy (the kindled Claw's), the build's play.
 SLOTS = [
-    ['Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'],
-    ['Ember Rush', 'Smoldering Rake', 'Firestorm Pounce', 'Searing Rend', 'Wildfire Swipe'],
-    ['Ashen Renewal', 'Flame-Tipped Claws', 'Phoenix Scar', 'Cauterize', 'Burning Rake'],
+    ['Searing Rend', 'Phoenix Scar', 'Firestorm Pounce'],
+    ['Cinderclaw', 'Flame-Tipped Claws', 'Burning Rake'],
+    ['Smoldering Rake', 'Flashpoint', 'Kindled Claws'],
 ]
 
 _AP_PART = DIXECUPS.attack_power / 14.0
@@ -52,20 +54,24 @@ FERAL = 1.25 * 1.5              # hero_resources.cpp:570 FERAL_SHARE
 MANGLE_BLEED = 1.3              # Mangle (Cat) 33982 effect 1: bleeds 30% more
 
 # runes.cpp:1868-1882, 1912-1915
-CINDER_SECONDS, EMBER_RUSH_REFUND_SECONDS, RIP_EXTEND, RIP_EXTEND_MOST = 6.0, 6.0, 1.0, 5.0
-EMBER_REFUND, ASHEN_ENERGY = 10, 10
+CINDER_SECONDS, RIP_EXTEND, RIP_EXTEND_MOST = 6.0, 1.0, 5.0
 SEARING_RAKE_EVERY, FLAME_SPREAD_EVERY = 6.0, 8.0     # own kit: Rake or Rip on the wound; Fire Blast's copy
-WILDFIRE_SWIPE_EVERY, ASHEN_EVERY = 8.0, 8.0
-CINDER_AP, CINDER_SP, CINDERCLAW, LIVING_FLAME = 0.7, 1.0, 1.3, 1.15     # rework: 1.5 AP, Cinderclaw 1.4
-SEARING_RAKE_AP, WILDFIRE_CLAWS_SHARE, WILDFIRE_ALONE = 0.25, 0.5, 0.25
-WILDFIRE_SWIPE_SHARE = 0.5
-KINDLED_CLAWS, KINDLED_CLAWS_MOST, FLASHPOINT = 2.0, 6.0, 1.5   # own kit: Kindled Claws, Flashpoint
-FLAME_TIPPED, PHOENIX_SCAR_AP, BURNING_RAKE = 0.4, 0.2, 0.3     # rework: Phoenix Scar 0.25
-WILDFIRE_CLAWS_TARGETS, FIRESTORM_TARGETS = 1000, 1000
+CINDER_AP, CINDER_SP = 0.7, 1.0
+SEARING_RAKE_AP = 0.25
 EMPOWER_SECONDS, CLAW_DOT_SECONDS = 10.0, 6.0
-# rework: 1.0, 0.75, 0.5
 CLAW_SECOND_SHARE, CLAW_DOT_AP, NOVA_AP, FIERY_WOUND_SHARE, NOVA_TARGETS = 1.0, 0.6, 0.55, 1.0, 1000
-BURNING_RAKE_SECONDS = 6.0      # 91865
+BLAZING_WOUND_SHARE = 1.5       # Blazing Strike: a Cinder Wound 50% stronger than a fresh one on its target
+# Slot 1, the pack: Searing Rend (Fiery Explosion's Blazing Bleed, 70% of it, on all); Phoenix Scar (a wound running
+# out bursts for 35% of attack power on it and every other within 8 yards); Firestorm Pounce (an ignition also lays
+# 45% of its Cinder Wound on every other enemy within 8 yards).
+PHOENIX_SCAR_AP, FIRESTORM_SHARE, SEARING_REND = 0.35, 0.45, 0.7
+# Slot 2, one enemy (the kindled Claw's): Cinderclaw (Blazing Strike's Cinder Wound 65% stronger than a fresh one,
+# not 50%); Flame-Tipped Claws (Blazing Strike 80% more, as Fire); Burning Rake (Rake on the wound: the next Blazing
+# Strike 85% more).
+CINDERCLAW, FLAME_TIPPED, BURNING_RAKE, BURNING_RAKE_SECONDS = 1.1, 0.8, 0.85, 6.0     # 91865
+# Slot 3, the play: Smoldering Rake; Flashpoint (a crit's wound 50% stronger); Kindled Claws (every 2nd ignition
+# kindles, the kindled strike twice as strong).
+FLASHPOINT, KINDLED_CLAWS_EVERY, KINDLED_CLAWS = 1.5, 2, 2.0
 
 MANGLE, SHRED, RAKE, RIP, BITE, CLAW, SWIPE = (D.rank_at(33876), D.rank_at(5221), D.rank_at(1822), D.rank_at(1079),
                                               D.rank_at(22568), D.rank_at(1082), D.rank_at(62078))
@@ -143,8 +149,8 @@ def play(sim, picks, kindled_swipe):
     rune = picks is not None
     pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
     st = sim.state
-    st.update(cp=0, mangle_until=-1.0, kindled_until=-1.0, rush_until=-1.0, burning_until=-1.0, seared_at=-99.0,
-              spread_at=-99.0, swipe_at=-99.0, ashen_at=-99.0)
+    st.update(cp=0, mangle_until=-1.0, kindled_until=-1.0, burning_until=-1.0, seared_at=-99.0, spread_at=-99.0,
+              ignited=0)
     sim.resource('energy', 100, 100, 10)
     pack = sim.target.count > 1
     others = sim.target.count - 1
@@ -158,17 +164,20 @@ def play(sim, picks, kindled_swipe):
     def feral(source, amount, targets=1, kind='melee'):
         return sim.hit(source, amount * FERAL * PLAYER_POWER, 'physical', kind, targets=targets)
 
-    def phoenix_scar(targets):
+    def phoenix_scar(wounds):
+        """Phoenix Scar: each wound running out bursts on it and every other enemy within 8 yards."""
         def scar(sim):
-            if pick(2, 'Phoenix Scar'):
-                sim.hit('Phoenix Scar', ap * PHOENIX_SCAR_AP, 'fire', 'spell', targets=targets, rune=True)
+            if pick(0, 'Phoenix Scar'):
+                sim.hit('Phoenix Scar', ap * PHOENIX_SCAR_AP, 'fire', 'spell', targets=wounds() * sim.target.count,
+                        rune=True)
         return scar
 
     rake = Dot(sim, 'Rake', 'bleed', 3.0, rune=False)
     rip = Dot(sim, 'Rip', 'bleed', 2.0, rune=False)
-    wound = Dot(sim, 'Cinder Wound', 'fire', 2.0, on_expire=phoenix_scar(1))                   # 91421 on the target
-    spread_main = Dot(sim, 'Cinder Wound', 'fire', 2.0, on_expire=phoenix_scar(1))             # 91423 on the target
-    spread_others = Dot(sim, 'Cinder Wound', 'fire', 2.0, targets=others, on_expire=phoenix_scar(others))
+    wound = Dot(sim, 'Cinder Wound', 'fire', 2.0, on_expire=phoenix_scar(lambda: 1))          # 91421 on the target
+    spread_main = Dot(sim, 'Cinder Wound', 'fire', 2.0, on_expire=phoenix_scar(lambda: 1))    # 91423 on the target
+    spread_others = Dot(sim, 'Cinder Wound', 'fire', 2.0, targets=others,
+                        on_expire=phoenix_scar(lambda: spread_others.targets))
     blazing = Dot(sim, 'Blazing Bleed', 'bleed', 1.0)                                          # 91466: a bleed
     blazing_others = Dot(sim, 'Blazing Bleed', 'bleed', 1.0, targets=others)
 
@@ -182,12 +191,11 @@ def play(sim, picks, kindled_swipe):
         st['cp'] = min(5, st['cp'] + n)
 
     def cinder_fresh():
-        fresh = ap * CINDER_AP + sp * CINDER_SP
-        if pick(0, 'Cinderclaw'):
-            fresh *= CINDERCLAW
-        elif pick(0, 'Living Flame'):
-            fresh *= LIVING_FLAME
-        return fresh
+        return ap * CINDER_AP + sp * CINDER_SP
+
+    def kindled_more():
+        """Kindled Claws: the kindled Blazing Strike or Fiery Explosion twice as strong."""
+        return KINDLED_CLAWS if pick(2, 'Kindled Claws') else 1.0
 
     def has_wound():
         return wound.up() or spread_main.up()
@@ -199,11 +207,6 @@ def play(sim, picks, kindled_swipe):
         if rune and has_wound() and sim.t - st['seared_at'] >= SEARING_RAKE_EVERY:
             st['seared_at'] = sim.t
             sim.hit('Searing Wound', ap * SEARING_RAKE_AP, 'fire', 'spell', rune=True)
-
-    def rush_refund(sim):                           # Ember Rush: the next Blazing Strike or Fiery Explosion
-        if st['rush_until'] > sim.t:
-            st['rush_until'] = -1.0
-            sim.gain('energy', EMBER_REFUND)
 
     # ---- the kit -----------------------------------------------------------------------------------------------
     def mangle(sim):
@@ -220,9 +223,9 @@ def play(sim, picks, kindled_swipe):
         rake.set((D.effect(RAKE, 1) + RAKE_TICK_AP * ap) * FERAL, D.duration(RAKE), bleed_mult())
         cp()
         searing(sim)
-        if pick(1, 'Smoldering Rake') and has_wound():
+        if pick(2, 'Smoldering Rake') and has_wound():
             the_wound().now()
-        if pick(2, 'Burning Rake') and has_wound():
+        if pick(1, 'Burning Rake') and has_wound():
             st['burning_until'] = sim.t + BURNING_RAKE_SECONDS
 
     def rip_cast(sim):
@@ -245,72 +248,65 @@ def play(sim, picks, kindled_swipe):
         cp()
         if st['kindled_until'] > sim.t:
             st['kindled_until'] = -1.0
-            more = FLAME_TIPPED if pick(2, 'Flame-Tipped Claws') else 0.0
+            double = kindled_more()
+            more = (FLAME_TIPPED if pick(1, 'Flame-Tipped Claws') else 0.0) + (double - 1.0)
             if st['burning_until'] > sim.t:
                 st['burning_until'] = -1.0
                 more += BURNING_RAKE
-            rush_refund(sim)
-            if pick(0, 'Kindled Claws') and has_wound():
-                the_wound().extend(KINDLED_CLAWS, KINDLED_CLAWS_MOST, CINDER_SECONDS)
             if more:
                 sim.hit('Blazing Strike', dealt * more, 'fire', 'spell', rune=True)
-            wildfire = pick(0, 'Wildfire Claws')
-            seconds = min(WILDFIRE_CLAWS_TARGETS if wildfire else 1, others)
+            seconds = min(1, others)
             if seconds:
-                sim.hit('Blazing Strike', dealt * (WILDFIRE_CLAWS_SHARE if wildfire else CLAW_SECOND_SHARE), 'fire',
-                        'spell', targets=seconds, rune=True)
-            elif wildfire:
-                sim.hit('Blazing Strike', dealt * WILDFIRE_ALONE, 'fire', 'spell', rune=True)
-            blazing.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS, bleed_mult())
+                sim.hit('Blazing Strike', dealt * CLAW_SECOND_SHARE * double, 'fire', 'spell', targets=seconds,
+                        rune=True)
+            blazing.add(ap * CLAW_DOT_AP * double, CLAW_DOT_SECONDS, bleed_mult())
             if seconds:
                 blazing_others.targets = seconds
-                blazing_others.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS, bleed_mult())
+                blazing_others.add(ap * CLAW_DOT_AP * double, CLAW_DOT_SECONDS, bleed_mult())
+            claw_wound = BLAZING_WOUND_SHARE * (CINDERCLAW if pick(1, 'Cinderclaw') else 1.0)
+            spread_main.add(cinder_fresh() * claw_wound * double, CINDER_SECONDS)
 
     def swipe(sim):
         feral('Swipe (Cat)', sim.weapon() * D.effect(SWIPE, 0) / 100.0, targets=sim.target.count)
         if st['kindled_until'] > sim.t:
             st['kindled_until'] = -1.0
+            double = kindled_more()
             n = min(NOVA_TARGETS, sim.target.count)
-            sim.hit('Fiery Explosion', ap * NOVA_AP, 'fire', 'spell', targets=n, rune=True)
-            rush_refund(sim)
-            if pick(1, 'Searing Rend'):                                 # Blazing Bleed on every enemy it hits
-                blazing.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS, bleed_mult())
+            sim.hit('Fiery Explosion', ap * NOVA_AP * double, 'fire', 'spell', targets=n, rune=True)
+            if pick(0, 'Searing Rend'):                                 # Blazing Bleed on every enemy it hits
+                rend = ap * CLAW_DOT_AP * SEARING_REND * double
+                blazing.add(rend, CLAW_DOT_SECONDS, bleed_mult())
                 if others:
                     blazing_others.targets = others
-                    blazing_others.add(ap * CLAW_DOT_AP, CLAW_DOT_SECONDS, bleed_mult())
-            half = cinder_fresh() * FIERY_WOUND_SHARE
+                    blazing_others.add(rend, CLAW_DOT_SECONDS, bleed_mult())
+            half = cinder_fresh() * FIERY_WOUND_SHARE * double
             spread_main.add(half, CINDER_SECONDS)
             if others:
+                spread_others.targets = others
                 spread_others.add(half, CINDER_SECONDS)
-        if pick(1, 'Wildfire Swipe') and others and sim.t - st['swipe_at'] >= WILDFIRE_SWIPE_EVERY and has_wound():
-            st['swipe_at'] = sim.t
-            source = wound if wound.up() else spread_main
-            if not spread_others.up():
-                spread_others.targets = 1
-                spread_others.add(source.left() * WILDFIRE_SWIPE_SHARE, source.until - sim.t)
 
     # ---- the rune's spells -------------------------------------------------------------------------------------
     def fire_blast(sim):
         sim.hit('Fire Blast', (D.effect(FIRE_BLAST, 0) + D.coefficient(FIRE_BLAST) * sp) * PLAYER_POWER, 'fire',
                 'spell')
-        if pick(1, 'Ember Rush'):
-            st['rush_until'] = sim.t + EMBER_RUSH_REFUND_SECONDS
-        # Fire Blast on a wound: the copy, 8 sec apart, to an enemy without one (Firestorm Pounce: every one).
+        # Fire Blast on a wound: the copy, 8 sec apart, to an enemy without one.
         if others and has_wound() and sim.t - st['spread_at'] >= FLAME_SPREAD_EVERY and not spread_others.up():
             st['spread_at'] = sim.t
             source = wound if wound.up() else spread_main
-            spread_others.targets = min(FIRESTORM_TARGETS if pick(1, 'Firestorm Pounce') else 1, others)
+            spread_others.targets = 1
             spread_others.add(source.left(), source.until - sim.t)
         if bleeding():
             fresh = cinder_fresh()
-            if pick(0, 'Flashpoint'):                   # a crit ignites it 50% stronger (expected value)
+            if pick(2, 'Flashpoint'):                   # a crit ignites it twice as strong (expected value)
                 fresh *= 1.0 + (FLASHPOINT - 1.0) * p.spell_crit
             wound.add(fresh, CINDER_SECONDS)
             wound.max_dur = CINDER_SECONDS              # a new wound: Rip's 5 sec its own again
-            st['kindled_until'] = sim.t + EMPOWER_SECONDS
-            if pick(2, 'Ashen Renewal') and sim.t - st['ashen_at'] >= ASHEN_EVERY:
-                st['ashen_at'] = sim.t
-                sim.gain('energy', ASHEN_ENERGY)
+            if pick(0, 'Firestorm Pounce') and others:  # half of it on every other enemy within 8 yards
+                spread_others.targets = others
+                spread_others.add(fresh * FIRESTORM_SHARE, CINDER_SECONDS)
+            st['ignited'] += 1
+            if not pick(2, 'Kindled Claws') or st['ignited'] % KINDLED_CLAWS_EVERY == 0:
+                st['kindled_until'] = sim.t + EMPOWER_SECONDS
 
     def strike(spell, name, effect):
         cost = COST[spell]
