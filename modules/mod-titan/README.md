@@ -3084,14 +3084,18 @@ A damage meter in the client, laid out like the popular meters (the `Emberforge_
 server side, no prefix; shipped like every add-on, its own `--add` in the launcher's `prepare-client.js`). It reads the
 combat log (3.3.5a layout) and counts you, your party or raid and their pets.
 
-- **Window**: dark and translucent, a slim title bar with the mode and fight (click: the fight; right-click: the mode)
-  and five buttons (mode, fight, report, reset, close); a flat bar per Hero, scaled to the top one, with the icon of
-  their biggest ability, rank, name and `total (per second, percent)` (`1.31M (13.4K, 22.6%)`, numbers in K, M, B).
-  The mouse wheel scrolls; drag the title bar or the bars to move it and the grip to size it. Position, size, lock,
-  mode and shown or hidden are kept per character (`EmberforgeMeterDB`).
-- **Colours**: every Hero is the same hidden class, so there are no class colours: your bar is ember gold, everyone
-  else's a colour picked from their name (a fixed palette of 12); in the breakdown an ability's bar is its school's
-  colour (Physical, Holy, Fire, Nature, Frost, Shadow, Arcane, or mixed).
+- **Window**: dark and translucent with a 1px dark grey edge, a darker 18px title bar with the mode (soft gold) and
+  fight (grey) (click: the fight; right-click: the mode) and five small grey buttons that light up under the mouse
+  (mode, fight, report, reset, close); a bar per Hero, scaled to the top one, 1px apart, with the icon of their biggest
+  ability (border cropped, in a dark inset), rank, name and `total (per second, percent)` (`1.31M (13.4K, 22.6%)`,
+  numbers in K, M, B; rank and bracket in grey). The first size fits 8 rows. The mouse wheel scrolls; drag the title
+  bar or the bars to move it and the grip (bottom right, shown while the cursor is over the meter) to size it.
+  Position, size, lock, mode and shown or hidden are kept per character (`EmberforgeMeterDB`). Tooltips are the
+  meter's own (`EmberforgeMeterTooltip`, in its palette), not the game's.
+- **Colours**: every Hero is the same hidden class, so there are no class colours: your bar is a soft ember gold,
+  everyone else's a colour picked from their name (a fixed palette of 12); in the breakdown an ability's bar is its
+  school's colour (Physical, Holy, Fire, Nature, Frost, Shadow, Arcane, or mixed). Bars are calmed (a little toward
+  grey, about 72% bright) with a soft vertical gradient.
 - **Modes**: Damage Done, DPS (sorted by per second), Healing Done (effective: overhealing apart, in the tooltips) and
   Damage Taken. Per second is over the Hero's active time (the gaps between their hits, each up to 3.5 sec; at least
   1 sec), damage taken's over the fight. Pets, guardians and totems count for their owner (known from `SPELL_SUMMON`,

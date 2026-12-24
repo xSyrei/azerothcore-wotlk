@@ -529,15 +529,21 @@ function M.TopAbility(actor, mode)
     return best
 end
 
--- "1.31M (5.2K, 34.1%)"; per second first in a per-second mode.
-function M.ValueText(segment, actor, mode, sum)
+-- "1.31M", "(5.2K, 34.1%)"; per second first in a per-second mode.
+function M.ValueParts(segment, actor, mode, sum)
     local value = actor[mode.field]
     local perSecond = M.Abbrev(M.PerSecond(segment, actor, mode, value))
     local percent = string.format("%.1f%%", sum > 0 and value / sum * 100 or 0)
     if mode.perSecond then
-        return perSecond .. " (" .. M.Abbrev(value) .. ", " .. percent .. ")"
+        return perSecond, "(" .. M.Abbrev(value) .. ", " .. percent .. ")"
     end
-    return M.Abbrev(value) .. " (" .. perSecond .. ", " .. percent .. ")"
+    return M.Abbrev(value), "(" .. perSecond .. ", " .. percent .. ")"
+end
+
+-- "1.31M (5.2K, 34.1%)".
+function M.ValueText(segment, actor, mode, sum)
+    local main, extra = M.ValueParts(segment, actor, mode, sum)
+    return main .. " " .. extra
 end
 
 -- The report: a heading and the top `count` as short lines.

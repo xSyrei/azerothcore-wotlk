@@ -94,12 +94,18 @@ def build():
 # --- preview -------------------------------------------------------------------------------------------------------
 
 # Keep in step with Window.lua (sizes in game pixels, colours 0..1) and Emberforge_Meter.lua (palette, schools).
+TITLE_H, ROW_H, ROW_GAP, PAD = 18, 18, 1, 2
+BREAKDOWN_ROWS, SUMMARY_H = 12, 18
 L = {
-    'width': 260, 'height': 194, 'title_h': 20, 'row_h': 18, 'row_gap': 1, 'pad': 2, 'button': 14,
-    'button_gap': 3, 'text_size': 12, 'title_size': 10, 'breakdown_w': 340, 'breakdown_h': 300, 'summary_h': 20,
-    'back': (0.035, 0.03, 0.03, 0.80), 'edge': (0, 0, 0, 0.95), 'title_back': (0.10, 0.07, 0.05, 0.96),
-    'accent': (0.95, 0.52, 0.14, 0.85), 'row_back': (1, 1, 1, 0.035), 'bar_alpha': 0.88,
-    'white': (0.97, 0.95, 0.91), 'sub': (0.72, 0.66, 0.58), 'gold': (1, 0.78, 0.30),
+    'width': 260, 'height': TITLE_H + PAD * 2 + 8 * ROW_H + 7 * ROW_GAP + 2,
+    'title_h': TITLE_H, 'row_h': ROW_H, 'row_gap': ROW_GAP, 'pad': PAD, 'button': 12, 'button_gap': 6,
+    'text_size': 11, 'title_size': 9, 'summary_size': 10, 'summary_h': SUMMARY_H, 'breakdown_w': 340,
+    'breakdown_h': TITLE_H + SUMMARY_H + PAD * 2 + BREAKDOWN_ROWS * ROW_H + (BREAKDOWN_ROWS - 1) * ROW_GAP + 2,
+    'back': (0.03, 0.028, 0.028, 0.72), 'edge': (0.16, 0.155, 0.15, 0.9), 'title_back': (0.012, 0.011, 0.011, 0.88),
+    'title_line': (1, 1, 1, 0.05), 'row_back': (1, 1, 1, 0.022), 'bar_alpha': 0.92, 'shadow_alpha': 0.6,
+    'white': (0.93, 0.92, 0.89), 'muted': (0.55, 0.53, 0.50), 'muted_code': (0x8c / 255, 0x87 / 255, 0x80 / 255),
+    'soft_gold': (0.90, 0.75, 0.45), 'glyph': (0.8, 0.8, 0.8, 0.6),
+    'tip_back': (0.03, 0.028, 0.028, 0.94), 'tip_edge': (0.20, 0.19, 0.18, 1), 'tip_label': (0.60, 0.58, 0.55),
 }
 SELF_COLOR = (0.96, 0.62, 0.16)
 PALETTE = [
@@ -115,6 +121,13 @@ MIXED = ('Mixed', 0.30, 0.85, 0.78)
 NARROW = '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf'
 SERIF = str(HERE / 'AddOns' / 'Emberforge_Runes' / 'Fonts' / 'Marcellus-Regular.ttf')
 TOOLTIP_FONT = str(HERE / 'AddOns' / 'Emberforge_Runes' / 'Fonts' / 'AlegreyaSans-Medium.ttf')
+
+
+def muted(c, mine=False):
+    """Window.lua's M.Muted: a little toward grey, then darker (your own bar a little less so)."""
+    grey = sum(c[:3]) / 3
+    k = 0.8 if mine else 0.72
+    return tuple((x * 0.8 + grey * 0.2) * k for x in c[:3])
 
 
 def name_color(name, mine=False):
@@ -157,55 +170,78 @@ class Canvas:
         layer = Image.new('RGBA', (max(1, round(w * k)), max(1, round(h * k))), color)
         self.img.alpha_composite(layer, (round(x * k), round(y * k)))
 
+    def gradient(self, x, y, w, h, top, bottom):
+        """A vertical gradient of RGBA tuples, top to bottom (SetGradientAlpha)."""
+        k = self.k
+        layer = Image.new('RGBA', (max(1, round(w * k)), max(1, round(h * k))))
+        d = ImageDraw.Draw(layer)
+        for i in range(layer.height):
+            t = i / max(1, layer.height - 1)
+            d.line((0, i, layer.width, i), fill=tuple(int(top[j] * (1 - t) + bottom[j] * t) for j in range(4)))
+        self.img.alpha_composite(layer, (round(x * k), round(y * k)))
+
     def border(self, x, y, w, h, color):
         self.rect(x, y, w, 1, color)
         self.rect(x, y + h - 1, w, 1, color)
         self.rect(x, y, 1, h, color)
         self.rect(x + w - 1, y, 1, h, color)
 
-    def text(self, x, y, s, size, color, font=NARROW, anchor='l', narrow=0.82, max_w=None):
-        """Draw s with its vertical centre at y; anchor l (x is the left) or r (x is the right)."""
+    def _layer(self, s, size, color, font, narrow):
         k = self.k
         f = ImageFont.truetype(font, round(size * k))
         box = f.getbbox(s)
-        tw, th = box[2] + 2 * k, round(size * k * 1.5)
+        tw, th = max(1, box[2]) + k, round(size * k * 1.6)
         layer = Image.new('RGBA', (tw + k, th + k), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
-        ld.text((k, th // 2 + k), s, font=f, fill=(0, 0, 0, 255), anchor='lm')
+        # A thin shadow: offset (1, -1) in game pixels at 60%.
+        ld.text((k, th // 2 + k), s, font=f, fill=(0, 0, 0, int(255 * L['shadow_alpha'])), anchor='lm')
         ld.text((0, th // 2), s, font=f, fill=rgba(color), anchor='lm')
-        layer = layer.resize((max(1, round(layer.width * narrow)), layer.height), Image.LANCZOS)
-        if max_w is not None and layer.width > max_w * k and len(s) > 4:
-            # The game cuts a string too long for its anchors with "...".
-            base = s[:-3] if s.endswith('...') else s
-            return self.text(x, y, base[:-1].rstrip() + '...', size, color, font, anchor, narrow, max_w)
-        px = round(x * k) if anchor == 'l' else round(x * k) - layer.width
-        self.img.alpha_composite(layer, (px, round(y * k) - th // 2))
-        return layer.width / k
+        return layer.resize((max(1, round(layer.width * narrow)), layer.height), Image.LANCZOS), th
+
+    def parts(self, x, y, pieces, size, font=NARROW, anchor='l', narrow=0.82, max_w=None):
+        """Draw (text, colour) pieces in a row with their vertical centre at y; anchor l or r. Returns the width."""
+        k = self.k
+        layers = [self._layer(s, size, c, font, narrow) for s, c in pieces]
+        width = sum(layer.width for layer, _ in layers)
+        if max_w is not None and width > max_w * k and len(pieces[-1][0]) > 4:
+            text, color = pieces[-1]                    # the game cuts a string too long with "..."
+            base = text[:-3] if text.endswith('...') else text
+            return self.parts(x, y, pieces[:-1] + [(base[:-1].rstrip() + '...', color)], size, font, anchor,
+                              narrow, max_w)
+        px = round(x * k) if anchor == 'l' else round(x * k) - width
+        for layer, th in layers:
+            self.img.alpha_composite(layer, (px, round(y * k) - th // 2))
+            px += layer.width
+        return width / k
+
+    def text(self, x, y, s, size, color, font=NARROW, anchor='l', narrow=0.82, max_w=None):
+        return self.parts(x, y, [(s, color)], size, font, anchor, narrow, max_w)
 
     def paste(self, image, x, y, w, h, tint=None):
         k = self.k
         piece = image.resize((round(w * k), round(h * k)), Image.LANCZOS)
         if tint is not None:
             colored = Image.new('RGBA', piece.size, rgba(tint))
-            colored.putalpha(piece.getchannel('A'))
+            a = tint[3] if len(tint) > 3 else 1
+            colored.putalpha(piece.getchannel('A').point(lambda v: int(v * a)))
             piece = colored
         self.img.alpha_composite(piece, (round(x * k), round(y * k)))
 
     def icon(self, x, y, size, school, letter):
-        """A placeholder spell icon: a dark square lit in the school's colour, with a letter."""
+        """A placeholder spell icon (border cropped) in a 1px dark inset: lit in the school's colour, a letter."""
         k = self.k
-        n = round(size * k)
+        self.rect(x, y, size, size, (0, 0, 0, int(255 * 0.85)))
+        n = round((size - 2) * k)
         r, g, b = SCHOOLS.get(school, MIXED)[1:]
         tile = Image.new('RGBA', (n, n))
         td = ImageDraw.Draw(tile)
         for i in range(n):
             t = i / n
-            td.line((0, i, n, i), fill=(int(255 * r * (0.85 - 0.5 * t)), int(255 * g * (0.85 - 0.5 * t)),
-                                        int(255 * b * (0.85 - 0.5 * t)), 255))
-        f = ImageFont.truetype(SERIF, round(size * k * 0.62))
-        td.text((n / 2 + k / 2, n / 2 + k / 2), letter, font=f, fill=(0, 0, 0, 200), anchor='mm')
-        td.text((n / 2, n / 2), letter, font=f, fill=(255, 246, 225, 235), anchor='mm')
-        self.img.alpha_composite(tile, (round(x * k), round(y * k)))
+            td.line((0, i, n, i), fill=(int(255 * r * (0.75 - 0.45 * t)), int(255 * g * (0.75 - 0.45 * t)),
+                                        int(255 * b * (0.75 - 0.45 * t)), 255))
+        f = ImageFont.truetype(SERIF, round(size * k * 0.56))
+        td.text((n / 2, n / 2), letter, font=f, fill=(255, 246, 225, 215), anchor='mm')
+        self.img.alpha_composite(tile, (round((x + 1) * k), round((y + 1) * k)))
 
 
 def window_back(c, x, y, w, h):
@@ -213,34 +249,31 @@ def window_back(c, x, y, w, h):
     c.border(x, y, w, h, rgba(L['edge']))
 
 
-def title_bar(c, x, y, w, text_parts, glyphs):
+def title_bar(c, x, y, w, pieces, glyphs):
     th = L['title_h']
     c.rect(x + 1, y + 1, w - 2, th, rgba(L['title_back']))
-    c.rect(x + 1, y + th, w - 2, 1, rgba(L['accent']))
+    c.rect(x + 1, y + th, w - 2, 1, rgba(L['title_line']))
     bx = x + w - 1 - 4 - L['button']
     for name in glyphs:
-        c.paste(ART[name], bx, y + 1 + (th - L['button']) / 2, L['button'], L['button'], L['sub'])
+        c.paste(ART[name], bx, y + 1 + (th - L['button']) / 2, L['button'], L['button'], L['glyph'])
         bx -= L['button'] + L['button_gap']
-    tx = x + 1 + 6
-    for s, color in text_parts:
-        tx += c.text(tx, y + 1 + th / 2, s, L['title_size'], color, font=SERIF, narrow=1.0)
+    c.parts(x + 1 + 6, y + 1 + th / 2, pieces, L['title_size'], font=SERIF, narrow=1.0)
 
 
-def bar_row(c, x, y, w, frac, color, left, right, icon_school, letter, glow=False):
+def bar_row(c, x, y, w, frac, color, rank, name, main, extra, icon_school, letter, glow=False):
     rh = L['row_h']
     c.rect(x, y, w, rh, rgba(L['row_back']))
     c.icon(x, y, rh, icon_school, letter)
     bx, bw = x + rh + 1, w - rh - 1
-    c.rect(bx, y, bw * frac, rh, rgba(color, L['bar_alpha']))
-    shine = Image.new('RGBA', (max(1, round(bw * frac * c.k)), round(rh / 2 * c.k)))
-    sd = ImageDraw.Draw(shine)
-    for i in range(shine.height):
-        sd.line((0, i, shine.width, i), fill=(255, 255, 255, int(255 * 0.10 * (1 - i / shine.height))))
-    c.img.alpha_composite(shine, (round(bx * c.k), round(y * c.k)))
+    fw = bw * frac
+    c.rect(bx, y, fw, rh, rgba(color, L['bar_alpha']))
+    c.gradient(bx, y, fw, rh / 2, (255, 255, 255, int(255 * 0.09)), (255, 255, 255, 0))
+    c.gradient(bx, y + rh / 2, fw, rh / 2, (0, 0, 0, 0), (0, 0, 0, int(255 * 0.28)))
     if glow:
-        c.rect(bx, y, bw, rh, (255, 255, 255, int(255 * 0.10)))
-    rw = c.text(bx + bw - 3, y + rh / 2, right, L['text_size'], L['white'], anchor='r')
-    c.text(bx + 3, y + rh / 2, left, L['text_size'], L['white'], max_w=bw - 3 - rw - 7)
+        c.rect(bx, y, bw, rh, (255, 255, 255, int(255 * 0.06)))
+    mc = L['muted_code']
+    rw = c.parts(bx + bw - 4, y + rh / 2, [(main + ' ', L['white']), (extra, mc)], L['text_size'], anchor='r')
+    c.parts(bx + 4, y + rh / 2, [(f'{rank}. ', mc), (name, L['white'])], L['text_size'], max_w=bw - 4 - rw - 6)
 
 
 def mock_main(out_dir, scale):
@@ -249,7 +282,7 @@ def mock_main(out_dir, scale):
     c = Canvas(W + margin * 2, H + margin * 2, scale)
     x0, y0 = margin, margin
     window_back(c, x0, y0, W, H)
-    title_bar(c, x0, y0, W, [('Damage Done  ', L['gold']), ('Current fight 1:42', (0.75, 0.70, 0.63))],
+    title_bar(c, x0, y0, W, [('Damage Done  ', L['soft_gold']), ('Current fight 1:42', L['muted_code'])],
               ['Close', 'Reset', 'Report', 'Segment', 'Mode'])
     heroes = [('Syrei', 1312000, 98, True, 32, 'P'), ('Kaelith', 1104500, 101, False, 4, 'B'),
               ('Brannoc', 968200, 96, False, 1, 'M'), ('Mirelle', 802900, 99, False, 16, 'F'),
@@ -260,28 +293,27 @@ def mock_main(out_dir, scale):
     rh, gap, pad = L['row_h'], L['row_gap'], L['pad']
     for i, (name, dmg, active, mine, school, letter) in enumerate(heroes):
         y = y0 + L['title_h'] + pad + i * (rh + gap)
-        right = f'{abbrev(dmg)} ({abbrev(dmg / active)}, {dmg / total * 100:.1f}%)'
-        bar_row(c, x0 + pad, y, W - pad * 2, dmg / top, name_color(name, mine), f'{i + 1}. {name}', right,
-                school, letter)
-    c.paste(ART['Grip'], x0 + W - 1 - 12, y0 + H - 1 - 12, 12, 12, L['sub'])
+        bar_row(c, x0 + pad, y, W - pad * 2, dmg / top, muted(name_color(name, mine), mine), i + 1, name,
+                abbrev(dmg), f'({abbrev(dmg / active)}, {dmg / total * 100:.1f}%)', school, letter)
+    # No grip: it shows only while the cursor is over the meter.
     c.img.save(out_dir / 'main.png')
     print(f'  {out_dir / "main.png"}')
 
 
 def mock_breakdown(out_dir, scale):
     W, H = L['breakdown_w'], L['breakdown_h']
-    tip_w, margin = 210, 16
+    tip_w, margin = 196, 16
     c = Canvas(W + 8 + tip_w + margin * 2, H + margin * 2, scale)
     x0, y0 = margin, margin
     window_back(c, x0, y0, W, H)
-    title_bar(c, x0, y0, W, [('Syrei  ', L['gold']), ('Damage Done, Current fight', (0.75, 0.70, 0.63))],
+    title_bar(c, x0, y0, W, [('Syrei  ', L['soft_gold']), ('Damage Done, Current fight', L['muted_code'])],
               ['Close'])
-    c.text(x0 + 8, y0 + L['title_h'] + 4 + 6, 'Total 1.31M   ·   13.4K per sec   ·   active 1:38   ·   fight 1:42',
-           L['text_size'] - 1, L['sub'])
+    c.text(x0 + 7, y0 + L['title_h'] + 4 + 6,
+           'Total 1.31M   ·   13.4K per sec   ·   active 1:38   ·   fight 1:42', L['summary_size'], L['muted'])
     spells = [('Phantom Strike', 402100, 32, 'P'), ('Sinister Strike', 251800, 1, 'S'), ('Eviscerate', 198400, 1, 'E'),
               ('Broadside', 162900, 4, 'B'), ('Pistol Shot', 121700, 1, 'P'), ('Melee', 74300, 1, 'M'),
-              ('Deadly Poison', 52600, 8, 'D'), ('Claw (Ashpaw)', 29800, 1, 'C'), ('Arcane Torrent', 11400, 64, 'A'),
-              ('Frost Shock', 7000, 16, 'F')]
+              ('Deadly Poison', 52600, 8, 'D'), ('Claw (Ashpaw)', 29800, 1, 'C'), ('Rupture', 9100, 1, 'R'),
+              ('Arcane Torrent', 4400, 64, 'A'), ('Frost Shock', 3000, 16, 'F'), ('Holy Wrath', 1900, 2, 'H')]
     total = 1312000
     top = spells[0][1]
     rh, gap, pad = L['row_h'], L['row_gap'], L['pad']
@@ -289,36 +321,54 @@ def mock_breakdown(out_dir, scale):
     hover_y = None
     for i, (name, dmg, school, letter) in enumerate(spells):
         y = rows_top + pad + i * (rh + gap)
-        color = SCHOOLS.get(school, MIXED)[1:]
-        bar_row(c, x0 + pad, y, W - pad * 2, dmg / top, color, f'{i + 1}. {name}',
-                f'{abbrev(dmg)} ({dmg / total * 100:.1f}%)', school, letter, glow=(i == 0))
+        bar_row(c, x0 + pad, y, W - pad * 2, dmg / top, muted(SCHOOLS.get(school, MIXED)[1:]), i + 1, name,
+                abbrev(dmg), f'({dmg / total * 100:.1f}%)', school, letter, glow=(i == 0))
         if i == 0:
             hover_y = y
-    # The tooltip on Phantom Strike (GameTooltip: dark blue-black, grey edge, Friz Quadrata 12/14).
-    tx, ty = x0 + W + 8 - 2, hover_y
-    lines = [('Phantom Strike', 'Shadow', SCHOOLS[32][1:], SCHOOLS[32][1:]),
+    # The meter's own tooltip on Phantom Strike, in its palette (anchored 8px right of the row).
+    tx, ty = x0 + W - pad + 8, hover_y
+    school = SCHOOLS[32][1:]
+    lines = [('Phantom Strike', 'Shadow', school, L['muted']),
              ('Total', '402.1K (30.6%)', None, None), ('Per second', '4.1K', None, None),
              ('Hits', '61', None, None), ('Crits', '19 (31.1%)', None, None), ('Average', '6.6K', None, None),
-             ('Min / Max', '3.9K / 14.2K', None, None), ('Dodges', '2 (3.1%)', None, (1, 0.6, 0.5)),
-             ('Parries', '1 (1.6%)', None, (1, 0.6, 0.5))]
-    line_h, tip_h = 15, 12 + 15 * len(lines) + 4
-    c.rect(tx, ty, tip_w, tip_h, (8, 8, 22, 235))
-    c.border(tx, ty, tip_w, tip_h, (150, 150, 160, 255))
-    c.border(tx + 1, ty + 1, tip_w - 2, tip_h - 2, (60, 60, 72, 255))
+             ('Min / Max', '3.9K / 14.2K', None, None), ('Dodges', '2 (3.1%)', None, (0.86, 0.58, 0.50)),
+             ('Parries', '1 (1.6%)', None, (0.86, 0.58, 0.50))]
+    line_h = 14
+    tip_h = 10 + line_h * len(lines) + 4
+    c.rect(tx, ty, tip_w, tip_h, rgba(L['tip_back']))
+    c.border(tx, ty, tip_w, tip_h, rgba(L['tip_edge']))
     for i, (left, right, lc, rc) in enumerate(lines):
-        y = ty + 8 + line_h / 2 + i * line_h + (0 if i == 0 else 2)
-        size = 14 if i == 0 else 12
-        c.text(tx + 9, y, left, size, lc or (0.8, 0.8, 0.8), font=TOOLTIP_FONT, narrow=1.0)
-        c.text(tx + tip_w - 9, y, right, size if i else 12, rc or (1, 1, 1), font=TOOLTIP_FONT, anchor='r',
-               narrow=1.0)
+        y = ty + 6 + line_h / 2 + i * line_h + (0 if i == 0 else 3)
+        size = 13 if i == 0 else 11
+        c.text(tx + 9, y, left, size, lc or L['tip_label'], font=TOOLTIP_FONT, narrow=1.0)
+        c.text(tx + tip_w - 9, y, right, 11, rc or L['white'], font=TOOLTIP_FONT, anchor='r', narrow=1.0)
     c.img.save(out_dir / 'breakdown.png')
     print(f'  {out_dir / "breakdown.png"}')
+
+
+def compare(out_dir):
+    """main_before.png beside main.png, if the before exists."""
+    before = out_dir / 'main_before.png'
+    if not before.exists():
+        return
+    a, b = Image.open(before).convert('RGBA'), Image.open(out_dir / 'main.png').convert('RGBA')
+    gap = 24
+    out = Image.new('RGBA', (a.width + b.width + gap, max(a.height, b.height) + 40), (22, 22, 22, 255))
+    out.alpha_composite(a, (0, 40))
+    out.alpha_composite(b, (a.width + gap, 40))
+    d = ImageDraw.Draw(out)
+    f = ImageFont.truetype(NARROW, 22)
+    d.text((16, 20), 'Before', font=f, fill=(200, 200, 200), anchor='lm')
+    d.text((a.width + gap + 16, 20), 'After', font=f, fill=(200, 200, 200), anchor='lm')
+    out.save(out_dir / 'compare.png')
+    print(f'  {out_dir / "compare.png"}')
 
 
 def preview(out_dir, scale):
     out_dir.mkdir(parents=True, exist_ok=True)
     mock_main(out_dir, scale)
     mock_breakdown(out_dir, scale)
+    compare(out_dir)
 
 
 if __name__ == '__main__':

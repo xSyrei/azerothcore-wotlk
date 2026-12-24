@@ -1,7 +1,8 @@
 -- Emberforge Meter: the windows. The meter (a slim title bar with the mode and fight, its buttons, then a bar a
 -- player, scaled to the top one) and the breakdown (a click on a player: their abilities as bars, a tooltip each).
--- Drag the title bar or the bars to move it, the grip (bottom right) to size it, the mouse wheel to scroll; /meters
--- lock fixes it in place. Position, size, lock, mode and shown or hidden are kept per character.
+-- Drag the title bar or the bars to move it, the grip (bottom right, shown under the cursor) to size it, the mouse
+-- wheel to scroll; /meters lock fixes it in place. Position, size, lock, mode and shown or hidden are kept per
+-- character.
 --
 -- The layout constants below are mirrored in client-patch/build_meter_art.py (its --preview draws the windows).
 local M = EmberforgeMeter
@@ -9,30 +10,44 @@ local ART = "Interface\\AddOns\\Emberforge_Meter\\Art\\"
 local FLAT = "Interface\\Buttons\\WHITE8X8"
 local FONT, TITLE_FONT = "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF"
 local GENERIC_ICON, MELEE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark", "Interface\\Icons\\INV_Sword_04"
-local WIDTH, HEIGHT = 260, 194                  -- the meter's first size
 local MIN_W, MIN_H, MAX_W, MAX_H = 170, 60, 640, 800
-local TITLE_H, ROW_H, ROW_GAP, PAD = 20, 18, 1, 2
-local BUTTON, BUTTON_GAP = 14, 3
-local TEXT_SIZE, TITLE_SIZE = 12, 10
-local BREAKDOWN_W, BREAKDOWN_H, SUMMARY_H = 340, 300, 20
+local TITLE_H, ROW_H, ROW_GAP, PAD = 18, 18, 1, 2
+local WIDTH = 260                               -- the meter's first size: 8 rows fill it
+local HEIGHT = TITLE_H + PAD * 2 + 8 * ROW_H + 7 * ROW_GAP + 2
+local BUTTON, BUTTON_GAP = 12, 6
+local TEXT_SIZE, TITLE_SIZE, SUMMARY_SIZE = 11, 9, 10
+local BREAKDOWN_W, SUMMARY_H, BREAKDOWN_ROWS = 340, 18, 12
+local BREAKDOWN_H = TITLE_H + SUMMARY_H + PAD * 2 + BREAKDOWN_ROWS * ROW_H + (BREAKDOWN_ROWS - 1) * ROW_GAP + 2
 local REFRESH = 0.25                            -- sec between redraws, at most
-local BACK = { 0.035, 0.03, 0.03, 0.80 }
-local EDGE = { 0, 0, 0, 0.95 }
-local TITLE_BACK = { 0.10, 0.07, 0.05, 0.96 }
-local ACCENT = { 0.95, 0.52, 0.14, 0.85 }       -- the ember line under the title bar
-local ROW_BACK = { 1, 1, 1, 0.035 }
-local BAR_ALPHA = 0.88
-local WHITE = { 0.97, 0.95, 0.91 }
-local SUB = { 0.72, 0.66, 0.58 }
-local GOLD = { 1, 0.78, 0.30 }
+local BACK = { 0.03, 0.028, 0.028, 0.72 }
+local EDGE = { 0.16, 0.155, 0.15, 0.9 }
+local TITLE_BACK = { 0.012, 0.011, 0.011, 0.88 } -- darker than the body
+local TITLE_LINE = { 1, 1, 1, 0.05 }
+local ROW_BACK = { 1, 1, 1, 0.022 }             -- the unfilled track
+local BAR_ALPHA = 0.92
+local SHADOW_ALPHA = 0.6
+local WHITE = { 0.93, 0.92, 0.89 }
+local MUTED = { 0.55, 0.53, 0.50 }
+local MUTED_CODE = "|cff8c8780"
+local SOFT_GOLD = { 0.90, 0.75, 0.45 }
+local GLYPH, GLYPH_HOVER = { 0.8, 0.8, 0.8, 0.6 }, { 1, 1, 1, 1 }
+local TIP_BACK, TIP_EDGE = { 0.03, 0.028, 0.028, 0.94 }, { 0.20, 0.19, 0.18, 1 }
+local TIP_LABEL = { 0.60, 0.58, 0.55 }
 
 EmberforgeMeterDB = EmberforgeMeterDB or {}
 local db = EmberforgeMeterDB
 
+-- Bars are the palette's colours, calmer: a little toward grey, then darker (your own a little less so).
+function M.Muted(r, g, b, mine)
+    local grey = (r + g + b) / 3
+    local scale = mine and 0.8 or 0.72
+    return (r * 0.8 + grey * 0.2) * scale, (g * 0.8 + grey * 0.2) * scale, (b * 0.8 + grey * 0.2) * scale
+end
+
 local function Text(parent, size, color, font, layer)
     local text = parent:CreateFontString(nil, layer or "OVERLAY")
     text:SetFont(font or FONT, size or TEXT_SIZE)
-    text:SetShadowColor(0, 0, 0, 1)
+    text:SetShadowColor(0, 0, 0, SHADOW_ALPHA)
     text:SetShadowOffset(1, -1)
     text:SetTextColor(unpack(color or WHITE))
     return text
@@ -52,8 +67,25 @@ local function Backdrop(frame)
     frame:SetBackdropBorderColor(unpack(EDGE))
 end
 
--- A title bar button: a white glyph from Art, tinted; gold under the mouse.
-local function GlyphButton(parent, art, tip, onClick)
+-- The meter's own tooltip, in its palette (the game's GameTooltip is left as it is).
+local tip = CreateFrame("GameTooltip", "EmberforgeMeterTooltip", UIParent, "GameTooltipTemplate")
+M.tip = tip
+local function TipStart(owner, point, relative, x)
+    tip:SetOwner(owner, "ANCHOR_NONE")
+    tip:ClearAllPoints()
+    tip:SetPoint(point, owner, relative, x or 0, 0)
+    tip:SetBackdrop({ bgFile = FLAT, edgeFile = FLAT, edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+    tip:SetBackdropColor(unpack(TIP_BACK))         -- set each time: the template resets them on hide
+    tip:SetBackdropBorderColor(unpack(TIP_EDGE))
+end
+local function TipLine(label, value, r, g, b)
+    tip:AddDoubleLine(label, value, TIP_LABEL[1], TIP_LABEL[2], TIP_LABEL[3], r or WHITE[1], g or WHITE[2],
+        b or WHITE[3])
+end
+
+-- A title bar button: a white glyph from Art, grey and half seen; white under the mouse.
+local function GlyphButton(parent, art, tipText, onClick)
     local button = CreateFrame("Button", nil, parent)
     button:SetWidth(BUTTON)
     button:SetHeight(BUTTON)
@@ -61,22 +93,23 @@ local function GlyphButton(parent, art, tip, onClick)
     button.glyph = button:CreateTexture(nil, "ARTWORK")
     button.glyph:SetAllPoints()
     button.glyph:SetTexture(ART .. art)
-    button.glyph:SetVertexColor(unpack(SUB))
+    button.glyph:SetVertexColor(unpack(GLYPH))
     button:SetScript("OnEnter", function(self)
-        self.glyph:SetVertexColor(unpack(GOLD))
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine(tip)
-        GameTooltip:Show()
+        self.glyph:SetVertexColor(unpack(GLYPH_HOVER))
+        TipStart(self, "BOTTOM", "TOP")
+        tip:AddLine(tipText, WHITE[1], WHITE[2], WHITE[3])
+        tip:Show()
     end)
     button:SetScript("OnLeave", function(self)
-        self.glyph:SetVertexColor(unpack(SUB))
-        GameTooltip:Hide()
+        self.glyph:SetVertexColor(unpack(GLYPH))
+        tip:Hide()
     end)
     button:SetScript("OnClick", onClick)
     return button
 end
 
--- A bar row: a dim strip, the icon, the bar, and its texts. Used by both windows.
+-- A bar row: a faint track, the icon (its border cropped, in a 1px dark inset), the bar with a soft vertical
+-- gradient (lighter top, darker bottom, over the filled part only), and its texts. Used by both windows.
 local function NewRow(parent, name)
     local row = CreateFrame("Button", name, parent)
     row:SetHeight(ROW_H)
@@ -84,37 +117,52 @@ local function NewRow(parent, name)
     row:EnableMouseWheel(true)
     row.back = Flat(row, "BACKGROUND", ROW_BACK)
     row.back:SetAllPoints()
+    row.inset = Flat(row, "BORDER", { 0, 0, 0, 0.85 })
+    row.inset:SetWidth(ROW_H)
+    row.inset:SetHeight(ROW_H)
+    row.inset:SetPoint("LEFT")
     row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetWidth(ROW_H)
-    row.icon:SetHeight(ROW_H)
-    row.icon:SetPoint("LEFT")
+    row.icon:SetWidth(ROW_H - 2)
+    row.icon:SetHeight(ROW_H - 2)
+    row.icon:SetPoint("LEFT", 1, 0)
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     row.bar = CreateFrame("StatusBar", nil, row)
-    row.bar:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 1, 0)
+    row.bar:SetPoint("TOPLEFT", row.inset, "TOPRIGHT", 1, 0)
     row.bar:SetPoint("BOTTOMRIGHT")
     row.bar:SetStatusBarTexture(FLAT)
     row.bar:SetMinMaxValues(0, 1)
+    local fill = row.bar:GetStatusBarTexture()
     row.shine = row.bar:CreateTexture(nil, "OVERLAY")
     row.shine:SetTexture(FLAT)
-    row.shine:SetPoint("TOPLEFT")
-    row.shine:SetPoint("TOPRIGHT")
-    row.shine:SetHeight(ROW_H / 2)
-    row.shine:SetGradientAlpha("VERTICAL", 1, 1, 1, 0, 1, 1, 1, 0.10)
+    row.shine:SetPoint("TOPLEFT", fill, "TOPLEFT")
+    row.shine:SetPoint("BOTTOMRIGHT", fill, "RIGHT")
+    row.shine:SetGradientAlpha("VERTICAL", 1, 1, 1, 0, 1, 1, 1, 0.09)
+    row.shade = row.bar:CreateTexture(nil, "OVERLAY")
+    row.shade:SetTexture(FLAT)
+    row.shade:SetPoint("TOPLEFT", fill, "LEFT")
+    row.shade:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
+    row.shade:SetGradientAlpha("VERTICAL", 0, 0, 0, 0.28, 0, 0, 0, 0)
     row.glow = row.bar:CreateTexture(nil, "OVERLAY")
     row.glow:SetTexture(FLAT)
     row.glow:SetAllPoints()
-    row.glow:SetVertexColor(1, 1, 1, 0.10)
+    row.glow:SetVertexColor(1, 1, 1, 0.06)
     row.glow:Hide()
     row.right = Text(row.bar, TEXT_SIZE)
-    row.right:SetPoint("RIGHT", -3, 0)
+    row.right:SetPoint("RIGHT", -4, 0)
     row.right:SetJustifyH("RIGHT")
     row.left = Text(row.bar, TEXT_SIZE)
-    row.left:SetPoint("LEFT", 3, 0)
-    row.left:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
+    row.left:SetPoint("LEFT", 4, 0)
+    row.left:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
     row.left:SetHeight(ROW_H)
     row.left:SetJustifyH("LEFT")
     row:Hide()
     return row
+end
+
+-- "|cgrey1.|r Name" and "1.31M |cgrey(13.4K, 22.6%)|r".
+local function RowTexts(row, rank, name, main, extra)
+    row.left:SetText(MUTED_CODE .. rank .. ".|r " .. name)
+    row.right:SetText(main .. " " .. MUTED_CODE .. extra .. "|r")
 end
 
 local function SetIcon(row, entry)
@@ -158,15 +206,15 @@ titleBar:SetPoint("TOPRIGHT", -1, -1)
 titleBar:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 titleBar:RegisterForDrag("LeftButton")
 Flat(titleBar, "BACKGROUND", TITLE_BACK):SetAllPoints()
-local accent = Flat(titleBar, "BORDER", ACCENT)
+local accent = Flat(titleBar, "BORDER", TITLE_LINE)
 accent:SetHeight(1)
 accent:SetPoint("BOTTOMLEFT")
 accent:SetPoint("BOTTOMRIGHT")
-local title = Text(titleBar, TITLE_SIZE, GOLD, TITLE_FONT)
+local title = Text(titleBar, TITLE_SIZE, SOFT_GOLD, TITLE_FONT)
 title:SetPoint("LEFT", 6, 0)
 title:SetJustifyH("LEFT")
 title:SetHeight(TITLE_H)
-local empty = Text(frame, TEXT_SIZE, SUB)
+local empty = Text(frame, TEXT_SIZE, MUTED)
 empty:SetPoint("TOP", 0, -TITLE_H - 16)
 empty:SetText("No fights yet.")
 
@@ -301,15 +349,15 @@ grip:SetFrameLevel(frame:GetFrameLevel() + 10)
 grip.glyph = grip:CreateTexture(nil, "OVERLAY")
 grip.glyph:SetAllPoints()
 grip.glyph:SetTexture(ART .. "Grip")
-grip.glyph:SetVertexColor(unpack(SUB))
+grip.glyph:SetVertexColor(unpack(GLYPH))
 grip:SetScript("OnMouseDown", function()
     if not db.locked then
         frame:StartSizing("BOTTOMRIGHT")
     end
 end)
 grip:SetScript("OnMouseUp", StopMove)
-grip:SetScript("OnEnter", function(self) self.glyph:SetVertexColor(unpack(GOLD)) end)
-grip:SetScript("OnLeave", function(self) self.glyph:SetVertexColor(unpack(SUB)) end)
+grip:SetScript("OnEnter", function(self) self.glyph:SetVertexColor(unpack(GLYPH_HOVER)) end)
+grip:SetScript("OnLeave", function(self) self.glyph:SetVertexColor(unpack(GLYPH)) end)
 
 local function Scroll(_, delta)
     local most = math.max(0, #view.ranked - view.visible)
@@ -327,9 +375,8 @@ local function RowTooltip(row)
     end
     local mode = M.MODES[view.mode]
     local color = M.NameColor(actor.name, actor.mine)
-    GameTooltip:SetOwner(row, "ANCHOR_NONE")
-    GameTooltip:SetPoint("BOTTOMRIGHT", row, "TOPLEFT", -4, 0)
-    GameTooltip:AddLine(actor.name, color[1], color[2], color[3])
+    TipStart(row, "BOTTOMRIGHT", "TOPLEFT", -4)
+    tip:AddLine(actor.name, color[1], color[2], color[3])
     local list = M.Abilities(actor, mode, view.tipList or {})
     view.tipList = list
     local total = actor[mode.field]
@@ -337,15 +384,15 @@ local function RowTooltip(row)
         local entry = list[index]
         local icon = entry.icon or (entry.id == 0 and MELEE_ICON) or GENERIC_ICON
         local r, g, b = M.SchoolColor(entry.school)
-        GameTooltip:AddDoubleLine("|T" .. icon .. ":14|t " .. entry.label,
-            M.Abbrev(entry.total) .. " (" .. Percent(entry.total, total) .. ")", r, g, b, 1, 1, 1)
+        tip:AddDoubleLine("|T" .. icon .. ":14|t " .. entry.label, M.Abbrev(entry.total) .. " " .. MUTED_CODE
+            .. "(" .. Percent(entry.total, total) .. ")|r", r, g, b, WHITE[1], WHITE[2], WHITE[3])
     end
     if mode.field == "healing" and actor.overheal > 0 then
-        GameTooltip:AddDoubleLine("Overhealing", M.Abbrev(actor.overheal) .. " ("
-            .. Percent(actor.overheal, actor.overheal + actor.healing) .. ")", 0.7, 0.7, 0.7, 0.7, 0.7, 0.7)
+        TipLine("Overhealing", M.Abbrev(actor.overheal) .. " ("
+            .. Percent(actor.overheal, actor.overheal + actor.healing) .. ")")
     end
-    GameTooltip:AddLine("Click: every ability", 0.5, 0.5, 0.5)
-    GameTooltip:Show()
+    tip:AddLine("Click: every ability", MUTED[1], MUTED[2], MUTED[3])
+    tip:Show()
 end
 
 local function Row(index)
@@ -375,7 +422,7 @@ local function Row(index)
     end)
     row:SetScript("OnLeave", function(self)
         self.glow:Hide()
-        GameTooltip:Hide()
+        tip:Hide()
     end)
     view.rows[index] = row
     return row
@@ -420,20 +467,20 @@ bTitleBar:RegisterForDrag("LeftButton")
 bTitleBar:SetScript("OnDragStart", function() breakdown:StartMoving() end)
 bTitleBar:SetScript("OnDragStop", function() breakdown:StopMovingOrSizing() end)
 Flat(bTitleBar, "BACKGROUND", TITLE_BACK):SetAllPoints()
-local bAccent = Flat(bTitleBar, "BORDER", ACCENT)
+local bAccent = Flat(bTitleBar, "BORDER", TITLE_LINE)
 bAccent:SetHeight(1)
 bAccent:SetPoint("BOTTOMLEFT")
 bAccent:SetPoint("BOTTOMRIGHT")
-local bTitle = Text(bTitleBar, TITLE_SIZE, GOLD, TITLE_FONT)
+local bTitle = Text(bTitleBar, TITLE_SIZE, SOFT_GOLD, TITLE_FONT)
 bTitle:SetPoint("LEFT", 6, 0)
 bTitle:SetPoint("RIGHT", -24, 0)
 bTitle:SetJustifyH("LEFT")
 bTitle:SetHeight(TITLE_H)
 local bClose = GlyphButton(bTitleBar, "Close", "Close", function() breakdown:Hide() end)
 bClose:SetPoint("RIGHT", -4, 0)
-local summary = Text(breakdown, TEXT_SIZE - 1, SUB)
-summary:SetPoint("TOPLEFT", 8, -TITLE_H - 4)
-summary:SetPoint("TOPRIGHT", -8, -TITLE_H - 4)
+local summary = Text(breakdown, SUMMARY_SIZE, MUTED)
+summary:SetPoint("TOPLEFT", 7, -TITLE_H - 4)
+summary:SetPoint("TOPRIGHT", -7, -TITLE_H - 4)
 summary:SetJustifyH("LEFT")
 local ROWS_TOP = TITLE_H + SUMMARY_H
 
@@ -450,24 +497,19 @@ local function AbilityTooltip(row)
     local mode = M.MODES[view.mode]
     local total = actor[mode.field]
     local r, g, b, schoolName = M.SchoolColor(entry.school)
-    GameTooltip:SetOwner(row, "ANCHOR_NONE")
-    GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 8, 0)
-    GameTooltip:AddDoubleLine(entry.label, schoolName, r, g, b, r, g, b)
-    GameTooltip:AddDoubleLine("Total", M.Abbrev(entry.total) .. " (" .. Percent(entry.total, total) .. ")",
-        0.8, 0.8, 0.8, 1, 1, 1)
-    GameTooltip:AddDoubleLine("Per second", M.Abbrev(M.PerSecond(segment, actor, mode, entry.total)),
-        0.8, 0.8, 0.8, 1, 1, 1)
+    TipStart(row, "TOPLEFT", "TOPRIGHT", 8)
+    tip:AddDoubleLine(entry.label, schoolName, r, g, b, MUTED[1], MUTED[2], MUTED[3])
+    TipLine("Total", M.Abbrev(entry.total) .. " (" .. Percent(entry.total, total) .. ")")
+    TipLine("Per second", M.Abbrev(M.PerSecond(segment, actor, mode, entry.total)))
     if entry.hits > 0 then
-        GameTooltip:AddDoubleLine("Hits", entry.hits, 0.8, 0.8, 0.8, 1, 1, 1)
-        GameTooltip:AddDoubleLine("Crits", entry.crits .. " (" .. Percent(entry.crits, entry.hits) .. ")",
-            0.8, 0.8, 0.8, 1, 1, 1)
-        GameTooltip:AddDoubleLine("Average", M.Abbrev(entry.total / entry.hits), 0.8, 0.8, 0.8, 1, 1, 1)
-        GameTooltip:AddDoubleLine("Min / Max", M.Abbrev(entry.min or 0) .. " / " .. M.Abbrev(entry.max),
-            0.8, 0.8, 0.8, 1, 1, 1)
+        TipLine("Hits", entry.hits)
+        TipLine("Crits", entry.crits .. " (" .. Percent(entry.crits, entry.hits) .. ")")
+        TipLine("Average", M.Abbrev(entry.total / entry.hits))
+        TipLine("Min / Max", M.Abbrev(entry.min or 0) .. " / " .. M.Abbrev(entry.max))
     end
     if entry.overheal > 0 then
-        GameTooltip:AddDoubleLine("Overhealing", M.Abbrev(entry.overheal) .. " ("
-            .. Percent(entry.overheal, entry.overheal + entry.total) .. ")", 0.8, 0.8, 0.8, 1, 1, 1)
+        TipLine("Overhealing", M.Abbrev(entry.overheal) .. " ("
+            .. Percent(entry.overheal, entry.overheal + entry.total) .. ")")
     end
     if entry.missed then
         local attempts = entry.hits
@@ -477,12 +519,11 @@ local function AbilityTooltip(row)
         for _, miss in ipairs(MISS_NAMES) do
             local count = entry.missed[miss[1]]
             if count then
-                GameTooltip:AddDoubleLine(miss[2], count .. " (" .. Percent(count, attempts) .. ")",
-                    0.8, 0.8, 0.8, 1, 0.6, 0.5)
+                TipLine(miss[2], count .. " (" .. Percent(count, attempts) .. ")", 0.86, 0.58, 0.50)
             end
         end
     end
-    GameTooltip:Show()
+    tip:Show()
 end
 
 local function DetailRow(index)
@@ -500,7 +541,7 @@ local function DetailRow(index)
     end)
     row:SetScript("OnLeave", function(self)
         self.glow:Hide()
-        GameTooltip:Hide()
+        tip:Hide()
     end)
     detail.rows[index] = row
     return row
@@ -516,7 +557,7 @@ local function RefreshBreakdown()
     local mode = M.MODES[view.mode]
     local actor = segment and segment.actors[detail.guid]
     detail.actor = actor
-    bTitle:SetText((actor and actor.name or detail.name or "?") .. "  |cffbfb3a0" .. mode.name .. ", "
+    bTitle:SetText((actor and actor.name or detail.name or "?") .. "  " .. MUTED_CODE .. mode.name .. ", "
         .. M.SegmentName(view.segment) .. "|r")
     M.Abilities(actor, mode, detail.list)
     detail.offset = math.min(detail.offset, math.max(0, #detail.list - detail.visible))
@@ -542,10 +583,11 @@ local function RefreshBreakdown()
         if entry then
             SetIcon(row, entry)
             local r, g, b = M.SchoolColor(entry.school)
-            row.bar:SetStatusBarColor(r, g, b, BAR_ALPHA)
+            local br, bg, bb = M.Muted(r, g, b)
+            row.bar:SetStatusBarColor(br, bg, bb, BAR_ALPHA)
             row.bar:SetValue(top > 0 and entry.total / top or 0)
-            row.left:SetText((detail.offset + index) .. ". " .. entry.label)
-            row.right:SetText(M.Abbrev(entry.total) .. " (" .. Percent(entry.total, total) .. ")")
+            RowTexts(row, detail.offset + index, entry.label, M.Abbrev(entry.total),
+                "(" .. Percent(entry.total, total) .. ")")
             row:Show()
         else
             row:Hide()
@@ -581,7 +623,7 @@ function Refresh()
     if segment then
         segmentText = segmentText .. " " .. M.Clock(M.Duration(segment))
     end
-    title:SetText(mode.name .. "  |cffbfb3a0" .. segmentText .. "|r")
+    title:SetText(mode.name .. "  " .. MUTED_CODE .. segmentText .. "|r")
     view.sum = M.Rank(segment, mode, view.ranked)
     local ranked = view.ranked
     view.offset = math.min(view.offset, math.max(0, #ranked - view.visible))
@@ -591,11 +633,12 @@ function Refresh()
         row.actor = actor or nil
         if actor then
             local color = M.NameColor(actor.name, actor.mine)
-            row.bar:SetStatusBarColor(color[1], color[2], color[3], BAR_ALPHA)
+            local r, g, b = M.Muted(color[1], color[2], color[3], actor.mine)
+            row.bar:SetStatusBarColor(r, g, b, BAR_ALPHA)
             row.bar:SetValue(top > 0 and actor.sortValue / top or 0)
             SetIcon(row, M.TopAbility(actor, mode))
-            row.left:SetText((view.offset + index) .. ". " .. actor.name)
-            row.right:SetText(M.ValueText(segment, actor, mode, view.sum))
+            local main, extra = M.ValueParts(segment, actor, mode, view.sum)
+            RowTexts(row, view.offset + index, actor.name, main, extra)
             row:Show()
         else
             row:Hide()
@@ -621,6 +664,12 @@ frame:SetScript("OnUpdate", function(_, elapsed)
         return
     end
     wait = 0
+    -- The grip only while the cursor is over the meter (it would sit on the last row's numbers).
+    if not db.locked and MouseIsOver(frame) then
+        grip:Show()
+    else
+        grip:Hide()
+    end
     if M.dirty or (M.Live() and view.segment <= 0) then
         Refresh()
     end
@@ -630,7 +679,7 @@ end)
 
 function M.SetLocked(locked)
     db.locked = locked and true or false
-    if db.locked then
+    if db.locked or not MouseIsOver(frame) then
         grip:Hide()
     else
         grip:Show()

@@ -101,10 +101,17 @@ function UnitIsPlayer() return true end
 function GetNumPartyMembers() return 1 end
 function GetNumRaidMembers() return 0 end
 function IsInGuild() return true end
+local mouseOver = true
+function MouseIsOver() return mouseOver end
 
 dofile(DIR .. "Emberforge_Meter.lua")
 dofile(DIR .. "Window.lua")
 local M = EmberforgeMeter
+-- The meter's own tooltip records like GameTooltip.
+EmberforgeMeterTooltip.AddLine, EmberforgeMeterTooltip.AddDoubleLine = GameTooltip.AddLine, GameTooltip.AddDoubleLine
+EmberforgeMeterTooltip.SetOwner = GameTooltip.SetOwner
+-- Row texts carry colour codes (the rank and the bracket muted); the checks read the words.
+local function plain(text) return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 local loader
 for _, f in ipairs(frames) do
     if f.events.PLAYER_LOGIN then
@@ -139,7 +146,7 @@ check(M.Abbrev(1310000) == "1.31M" and M.Abbrev(2050000000) == "2.05B", "abbrevi
 check(M.Clock(102) == "1:42" and M.Clock(3725) == "1:02:05", "clock")
 check(SLASH_EMBERFORGEMETER1 == "/meters" and SLASH_EMBERFORGEMETER2 == nil, "the slash command is /meters")
 check(EmberforgeMeterFrame.shown, "shown at first login")
-check(M.view.visible == 9, "a fresh window fits 9 rows")
+check(M.view.visible == 8, "a fresh window fits 8 rows, no space left under them")
 
 -- Out of combat, healing counts for nothing and starts no fight.
 log("SPELL_HEAL", "0x01", "Syrei", ME, "0x01", "Syrei", ME, 2061, "Flash Heal", 2, 500, 0, 0, nil)
@@ -199,39 +206,46 @@ check(M.overall.actors["0x02"].healing == 700 and M.overall.total.damage == 8020
 -- Sorting and the rows: Damage Done.
 tick(0.3)
 local row1, row2 = EmberforgeMeterRow1, EmberforgeMeterRow2
-check(row1.left.text == "1. Syrei" and row2.left.text == "2. Kaelith", "ranked by damage")
-check(row1.right.text == "4.9K (2.5K, 61.3%)", "row text: total (per second, percent): " .. row1.right.text)
+check(plain(row1.left.text) == "1. Syrei" and plain(row2.left.text) == "2. Kaelith", "ranked by damage")
+check(plain(row1.right.text) == "4.9K (2.5K, 61.3%)", "row text: total (per second, percent): " .. row1.right.text)
+check(row1.left.text:find("^|c%x+1%.|r Syrei") and row1.right.text:find("^4%.9K |c%x+%(2%.5K"),
+    "the rank and the bracket muted, name and total plain")
 check(row1.bar.value == 1 and math.abs(row2.bar.value - 3100 / 4920) < 1e-6, "bars scale to the top row")
-check(row1.bar.color[1] == M.SELF_COLOR[1] and row1.bar.color[2] == M.SELF_COLOR[2], "your bar is ember gold")
+local selfR, selfG = M.Muted(M.SELF_COLOR[1], M.SELF_COLOR[2], M.SELF_COLOR[3], true)
+check(row1.bar.color[1] == selfR and row1.bar.color[2] == selfG and selfR < M.SELF_COLOR[1],
+    "your bar is a soft ember gold")
 local c = M.NameColor("Kaelith")
-check(row2.bar.color[1] == c[1] and M.NameColor("Kaelith") == c and c ~= M.SELF_COLOR, "others: a stable colour")
+check(row2.bar.color[1] == M.Muted(c[1], c[2], c[3]) and M.NameColor("Kaelith") == c and c ~= M.SELF_COLOR,
+    "others: a stable colour")
 check(row1.icon.texture == icons[90001], "the row's icon is the top ability's")
 check(not EmberforgeMeterRow3.shown, "unused rows hidden")
 
 -- DPS: by active time. Kaelith acted once (1 sec at the least): 3.1K a sec beats your 4.9K over 2 sec.
 M.view.mode = 2
 M.Refresh()
-check(row1.left.text == "1. Kaelith" and row1.right.text:match("^3%.1K %(3%.1K, "), "DPS mode sorts by per second")
+check(plain(row1.left.text) == "1. Kaelith" and plain(row1.right.text):match("^3%.1K %(3%.1K, "),
+    "DPS mode sorts by per second")
 -- Healing and Damage Taken.
 M.view.mode = 3
 M.Refresh()
-check(row1.left.text == "1. Kaelith" and not row2.shown, "Healing Done lists healers")
+check(plain(row1.left.text) == "1. Kaelith" and not row2.shown, "Healing Done lists healers")
 M.view.mode = 4
 M.Refresh()
-check(row1.left.text == "1. Syrei" and row1.right.text:match("^1%.0K"), "Damage Taken")
+check(plain(row1.left.text) == "1. Syrei" and row1.right.text:match("^1%.0K"), "Damage Taken")
 M.view.mode = 1
 M.Refresh()
 
 -- Tooltip and breakdown.
 row1.scripts.OnEnter(row1)
-check(tooltip[1] == "Syrei" and tooltip[2]:find("Phantom Strike") and tooltip[2]:find("4.0K %(81.3%%%)"),
+check(tooltip[1] == "Syrei" and tooltip[2]:find("Phantom Strike") and plain(tooltip[2]):find("4.0K %(81.3%%%)"),
     "row tooltip: the top abilities")
 row1:Click()
-check(EmberforgeMeterBreakdown.shown and EmberforgeMeterSpell1.left.text == "1. Phantom Strike",
+check(EmberforgeMeterBreakdown.shown and plain(EmberforgeMeterSpell1.left.text) == "1. Phantom Strike",
     "a click opens the breakdown")
-check(EmberforgeMeterSpell2.left.text == "2. Melee" and EmberforgeMeterSpell3.left.text:find("Searing Totem"),
+check(plain(EmberforgeMeterSpell2.left.text) == "2. Melee" and EmberforgeMeterSpell3.left.text:find("Searing Totem"),
     "abilities by total, pets named")
-local r, g, b = M.SchoolColor(32)
+local sr, sg, sb = M.SchoolColor(32)
+local r, g, b = M.Muted(sr, sg, sb)
 check(EmberforgeMeterSpell1.bar.color[1] == r and EmberforgeMeterSpell1.bar.color[3] == b, "coloured by school")
 EmberforgeMeterSpell1.scripts.OnEnter(EmberforgeMeterSpell1)
 local text = table.concat(tooltip, "\n")
@@ -295,6 +309,12 @@ SlashCmdList.EMBERFORGEMETER("lock")
 check(EmberforgeMeterDB.locked and not EmberforgeMeterGrip.shown, "/meters lock hides the grip")
 SlashCmdList.EMBERFORGEMETER("unlock")
 check(not EmberforgeMeterDB.locked and EmberforgeMeterGrip.shown, "/meters unlock")
+mouseOver = false
+EmberforgeMeterFrame.scripts.OnUpdate(EmberforgeMeterFrame, 0.3)
+check(not EmberforgeMeterGrip.shown, "the grip shows only under the cursor")
+mouseOver = true
+EmberforgeMeterFrame.scripts.OnUpdate(EmberforgeMeterFrame, 0.3)
+check(EmberforgeMeterGrip.shown, "and comes back under it")
 SlashCmdList.EMBERFORGEMETER("what")
 check(chat[#chat]:find("/meters show"), "help for anything else")
 SlashCmdList.EMBERFORGEMETER("reset")
