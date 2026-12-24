@@ -798,7 +798,7 @@ namespace
         SPELL_VOID_REND_TEAR            = 94502,
         SPELL_LINGERING_VOID            = 94503,    // its tick 94504
         SPELL_LINGERING_VOID_TICK       = 94504,
-        SPELL_VOID_SHROUD               = 94505,
+        // 94505 (Void Shroud's ward): retired with its option
         SPELL_TORMENTED_WOUND           = 94506,
         SPELL_VOID_LASH                 = 94507,    // taught in Mind Flay's place
         SPELL_VOID_LASH_HIT             = 94508,
@@ -2485,12 +2485,21 @@ namespace
     constexpr int32 TRIAD_RENEWAL_MS = 10000;
     constexpr uint32 TRIAD_ECHO_MS = 3000, DRAGONS_SUMMONS_MS = 60000, CRANES_CALL_MS = 10000;
 
-    // The Void Knight's modifiers: slot (0 Edge, 1 Rend, 2 Pain) x 5 + choice.
+    // The Void Knight's modifiers: slot (0 Edge, 1 Rend, 2 Pain) x 5 + choice (each its marker; laid out in three
+    // choices a slot since 2026-12-24, the Catalog's Layout: 1 the pack, 2 one enemy, 3 how Edges and Weaves come).
     enum KnightModifier : uint8
     {
-        MOD_KNIGHT_KEEN, MOD_KNIGHT_TWIN, MOD_KNIGHT_DEEP, MOD_KNIGHT_VAMPIRIC, MOD_KNIGHT_DEVOURING,
-        MOD_KNIGHT_GREATER, MOD_KNIGHT_LINGERING, MOD_KNIGHT_CLEAVE, MOD_KNIGHT_DEATHS_REND, MOD_KNIGHT_COLLAPSING,
-        MOD_KNIGHT_UNENDING, MOD_KNIGHT_PLAGUE, MOD_KNIGHT_UNBROKEN, MOD_KNIGHT_SHROUD, MOD_KNIGHT_TORMENTED,
+        MOD_KNIGHT_RETIRED_0,                       // retired: Keen Edge
+        MOD_KNIGHT_TWIN,
+        MOD_KNIGHT_RETIRED_2,                       // retired: Deep Charge
+        MOD_KNIGHT_VAMPIRIC,
+        MOD_KNIGHT_RETIRED_4,                       // retired: Devouring Edge
+        MOD_KNIGHT_GREATER, MOD_KNIGHT_LINGERING, MOD_KNIGHT_CLEAVE,
+        MOD_KNIGHT_RETIRED_8,                       // retired: Death's Rend
+        MOD_KNIGHT_RETIRED_9,                       // retired: Collapsing Void
+        MOD_KNIGHT_UNENDING, MOD_KNIGHT_PLAGUE, MOD_KNIGHT_UNBROKEN,
+        MOD_KNIGHT_RETIRED_13,                      // retired: Void Shroud
+        MOD_KNIGHT_TORMENTED,
     };
 
     // The Void Knight's tuning: a swing that lands puts a Void Edge on the blade (one); the next shadow spell takes it,
@@ -2502,23 +2511,20 @@ namespace
     // Shadowburn, Haunt) is Void Rend: 66% of spell power a Weave as Shadow, a melee strike, its tear 15% of it on
     // every other enemy within 8 yards, the Hero's Shadow Word: Pain and Corruption spread to them. Mind Flay is Void
     // Lash: its three ticks in one blow.
-    constexpr uint8 EDGES = 1, TWIN_EDGES = 2, WEAVES = 5, VOID_CHARGES = 2, DEATHS_REND_WEAVES = 3;
-    constexpr float EDGE_SWING = 0.5f, KEEN_EDGE_SWING = 1.0f, VOID_CHARGE_POWER = 0.3f, REND_POWER = 0.66f;
+    constexpr uint8 EDGES = 1, TWIN_EDGES = 2, WEAVES = 5, VOID_CHARGES = 2;
+    constexpr float EDGE_SWING = 0.5f, VOID_CHARGE_POWER = 0.3f, REND_POWER = 0.66f;
     constexpr float REND_TEAR = 0.15f, VOID_CLEAVE_TEAR = 0.45f, REND_RANGE = 8.0f;
     constexpr int32 VOID_EDGE_MS = 10000, VOID_CHARGE_MS = 15000, WEAVE_MS = 20000;
     constexpr uint8 LASH_TICKS = 3;
-    // Its options: Keen Edge (a whole swing), Twin Edge (2 Edges, a critical swing both), Deep Charge (charged swings
-    // 50% more), Vampiric Edge (every third Vampiric Touch tick an Edge), Devouring Edge (every second Devouring Plague
-    // tick on the target a Weave); Greater Rend (30% more), Lingering Void (40% again over 6 sec), Void Cleave (the
-    // tear 45%), Death's Rend (Shadow Word: Death with an Edge weaves 3), Collapsing Void (60% more below 35%);
-    // Unending Pain (the Rend renews Pain everywhere it reaches, Pain 20% more), Plague Spread (Devouring Plague
-    // spread too), Unbroken Weave (1 Weave left), Void Shroud (15% of the Rend as an absorb), Tormented Wound (Pain
-    // 60% more on the Rend's target for 8 sec).
-    constexpr float DEEP_CHARGE = 1.5f, GREATER_REND = 1.3f, LINGERING_VOID_SHARE = 0.4f, COLLAPSING_VOID = 1.6f;
-    constexpr float COLLAPSING_BELOW_PCT = 35.0f, UNENDING_PAIN = 1.2f, VOID_SHROUD_SHARE = 0.15f;
-    constexpr float TORMENTED_WOUND = 1.6f, REND_DEALT = 2.0f;      // REND_DEALT: rune power's damage (rune_power.cpp)
-    constexpr uint8 VAMPIRIC_EDGE_EVERY = 3, DEVOURING_EDGE_EVERY = 2, UNBROKEN_WEAVES = 1;
-    constexpr int32 LINGERING_VOID_MS = 6000, TORMENTED_WOUND_MS = 8000, VOID_SHROUD_MS = 10000;
+    // Its options (three a slot). The pack: Plague Spread (Devouring Plague spread too), Void Cleave (the tear 45%),
+    // Unending Pain (the Rend renews Pain everywhere it reaches, Pain 50% more). One enemy: Lingering Void (40% again
+    // over 6 sec), Greater Rend (30% more), Tormented Wound (Pain 150% more on the Rend's target for 8 sec). How Edges
+    // and Weaves come: Vampiric Edge (every third Vampiric Touch tick an Edge), Twin Edge (2 Edges, a critical swing
+    // both), Unbroken Weave (1 Weave left, the Rend 15% more).
+    constexpr float GREATER_REND = 1.3f, LINGERING_VOID_SHARE = 0.4f, UNENDING_PAIN = 1.5f, TORMENTED_WOUND = 2.5f;
+    constexpr float UNBROKEN_REND = 1.15f;
+    constexpr uint8 VAMPIRIC_EDGE_EVERY = 3, UNBROKEN_WEAVES = 1;
+    constexpr int32 LINGERING_VOID_MS = 6000, TORMENTED_WOUND_MS = 8000;
 
     // The Sworn Aegis's modifiers: slot (0 Burden, 1 Aegis, 2 Vow) x 5 + choice.
     enum SwornModifier : uint8
@@ -4725,11 +4731,14 @@ namespace
               SPELL_RUNE_SPIRIT_TRIAD, SPELL_TRIAD_MODIFIER_FIRST, MAX_CHOICES },
             // Melee DPS: swings ready the shadow spells (the Priest's, the Warlock's, Death Coil), the spells charge
             // the swings; a shadow strike rends.
-            { RUNE_VOID_KNIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_MIND_BLAST, SPELL_SHADOW_BOLT, SPELL_DEATH_COIL_WARLOCK, SPELL_DEATH_COIL_DK, SPELL_SHADOWBURN,
-                  SPELL_HAUNT },
-                { SPELL_SHADOW_WORD_PAIN, SPELL_CORRUPTION, SPELL_CURSE_OF_AGONY, SPELL_UNSTABLE_AFFLICTION } },
-              SPELL_RUNE_VOID_KNIGHT, SPELL_KNIGHT_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_VOID_KNIGHT, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                   { { SPELL_MIND_BLAST, SPELL_SHADOW_BOLT, SPELL_DEATH_COIL_WARLOCK, SPELL_DEATH_COIL_DK,
+                       SPELL_SHADOWBURN, SPELL_HAUNT },
+                     { SPELL_SHADOW_WORD_PAIN, SPELL_CORRUPTION, SPELL_CURSE_OF_AGONY, SPELL_UNSTABLE_AFFLICTION } },
+                   SPELL_RUNE_VOID_KNIGHT, SPELL_KNIGHT_MODIFIER_FIRST, MAX_CHOICES },
+                 { MOD_KNIGHT_PLAGUE, MOD_KNIGHT_CLEAVE, MOD_KNIGHT_UNENDING,
+                   MOD_KNIGHT_LINGERING, MOD_KNIGHT_GREATER, MOD_KNIGHT_TORMENTED,
+                   MOD_KNIGHT_VAMPIRIC, MOD_KNIGHT_TWIN, MOD_KNIGHT_UNBROKEN }),
             // Ranged DPS: Blizzard becomes the Glacial Storm; the Glacial Guardian pins a group, Arctic Ascension drops
             // storms on it (the rune gives all three buttons).
             { RUNE_ARCTIC_ASCENSION, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
@@ -5002,8 +5011,7 @@ namespace
             switch (modifier)
             {
                 case MOD_KNIGHT_VAMPIRIC: return { { SPELL_VAMPIRIC_TOUCH } };
-                case MOD_KNIGHT_DEVOURING: case MOD_KNIGHT_PLAGUE: return { { SPELL_DEVOURING_PLAGUE } };
-                case MOD_KNIGHT_DEATHS_REND: return { { SPELL_SHADOW_WORD_DEATH } };
+                case MOD_KNIGHT_PLAGUE: return { { SPELL_DEVOURING_PLAGUE } };
                 default: return {};
             }
         if (rune == RUNE_MAGMA_HEART)
@@ -5470,7 +5478,7 @@ namespace
         uint32 TriadSummonsAt = 0, TriadCraneAt = 0;
         bool TriadRenewedSpin = false;
         // The Void Knight: its Vampiric Touch's and Devouring Plague's ticks (Vampiric Edge's, Devouring Edge's count).
-        uint8 KnightTouchTicks = 0, KnightPlagueTicks = 0;
+        uint8 KnightTouchTicks = 0;
 
         // The Sworn Aegis: the Burden held (health), what each party member sent through the Oath since the last
         // Avenger's Shield (the Sworn ally), Vow of Shelter's start for each ally (game ms), the Oath's check, Many
@@ -22340,8 +22348,6 @@ namespace
         {
             SetStacks(player, player, SPELL_VOID_CHARGE, charges - 1);
             float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * VOID_CHARGE_POWER;
-            if (HasKnightMarker(player, MOD_KNIGHT_DEEP))
-                amount *= DEEP_CHARGE;
             Strike(player, target, SPELL_VOID_CHARGED_SWING, amount);
         }
         bool twin = HasKnightMarker(player, MOD_KNIGHT_TWIN);
@@ -22359,8 +22365,8 @@ namespace
         float amount = RunePower(player, SPELL_SCHOOL_MASK_SHADOW, SPELL_MIND_BLAST) * REND_POWER * float(weaves);
         if (HasKnightMarker(player, MOD_KNIGHT_GREATER))
             amount *= GREATER_REND;
-        if (HasKnightMarker(player, MOD_KNIGHT_COLLAPSING) && target->GetHealthPct() < COLLAPSING_BELOW_PCT)
-            amount *= COLLAPSING_VOID;
+        if (HasKnightMarker(player, MOD_KNIGHT_UNBROKEN))
+            amount *= UNBROKEN_REND;
         Strike(player, target, SPELL_VOID_REND, amount);
         target->CastSpell(target, SPELL_VOID_REND_LOOK, true);
         ObjectGuid me = player->GetGUID();
@@ -22389,33 +22395,21 @@ namespace
             AddDot(player, target, SPELL_LINGERING_VOID, amount * LINGERING_VOID_SHARE, LINGERING_VOID_MS);
         if (HasKnightMarker(player, MOD_KNIGHT_TORMENTED) && target->IsAlive())
             Lasting(player, target, SPELL_TORMENTED_WOUND, TORMENTED_WOUND_MS);
-        // Void Shroud: 15% of the Rend as dealt (rune power's damage x2), before the shields' own power.
-        if (HasKnightMarker(player, MOD_KNIGHT_SHROUD))
-        {
-            Ward(player, player, SPELL_VOID_SHROUD, amount * REND_DEALT * VOID_SHROUD_SHARE / RUNE_SHIELD_TIMES);
-            if (Aura* aura = player->GetAura(SPELL_VOID_SHROUD, me))
-            {
-                aura->SetMaxDuration(VOID_SHROUD_MS);
-                aura->SetDuration(VOID_SHROUD_MS);
-            }
-        }
         Trace(player, Acore::StringFormat("Void Rend: {} Weaves", weaves));
     }
 
     // A shadow spell cast (AfterCast; target its explicit one): a Void Edge taken (instant already by its modifier:
-    // the strike through the weapon, a Weave unless the cast rended; Death's Rend 3), the next swings charged.
+    // the strike through the weapon, a Weave unless the cast rended), the next swings charged.
     void KnightCast(Player* player, uint32 first, Unit* target, bool rended)
     {
         if (uint8 edges = StacksOf(player, player, SPELL_VOID_EDGE))
         {
             SetEdges(player, edges - 1);
             if (Valid(player, target))
-                Strike(player, target, SPELL_VOID_EDGE_STRIKE, WeaponSwing(player)
-                    * (HasKnightMarker(player, MOD_KNIGHT_KEEN) ? KEEN_EDGE_SWING : EDGE_SWING)
+                Strike(player, target, SPELL_VOID_EDGE_STRIKE, WeaponSwing(player) * EDGE_SWING
                     * SchoolBonus(player, SPELL_SCHOOL_MASK_SHADOW));
             if (!rended)
-                AddWeaves(player, first == SPELL_SHADOW_WORD_DEATH && HasKnightMarker(player, MOD_KNIGHT_DEATHS_REND)
-                    ? DEATHS_REND_WEAVES : 1);
+                AddWeaves(player, 1);
         }
         SetStacks(player, player, SPELL_VOID_CHARGE,
             std::max<uint8>(VOID_CHARGES, StacksOf(player, player, SPELL_VOID_CHARGE)), VOID_CHARGE_MS);
@@ -22435,9 +22429,8 @@ namespace
                 * (HasWhisperMarker(player, MOD_DEEP_FLAY) ? DEEP_FLAY_WHISPERS : 1)));
     }
 
-    // A tick of the Hero's damage over time (ReworkedTick): Unending Pain's 20% and Tormented Wound's 60% on Shadow
-    // Word: Pain; every third Vampiric Touch tick an Edge (Vampiric Edge); every second Devouring Plague tick on the
-    // Hero's target a Weave (Devouring Edge).
+    // A tick of the Hero's damage over time (ReworkedTick): Unending Pain's 50% and Tormented Wound's 150% on Shadow
+    // Word: Pain; every third Vampiric Touch tick an Edge (Vampiric Edge).
     void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage)
     {
         State& state = StateOf(player);
@@ -22454,12 +22447,6 @@ namespace
             state.KnightTouchTicks = 0;
             uint8 most = HasKnightMarker(player, MOD_KNIGHT_TWIN) ? TWIN_EDGES : EDGES;
             SetEdges(player, std::min<uint8>(most, StacksOf(player, player, SPELL_VOID_EDGE) + 1));
-        }
-        else if (firstRank == SPELL_DEVOURING_PLAGUE && HasKnightMarker(player, MOD_KNIGHT_DEVOURING)
-            && target == player->GetVictim() && ++state.KnightPlagueTicks >= DEVOURING_EDGE_EVERY)
-        {
-            state.KnightPlagueTicks = 0;
-            AddWeaves(player, 1);
         }
     }
 
@@ -22818,7 +22805,7 @@ namespace
         ClearTempest(player);
         state.DragonLast = state.SerpentUntil = 0;
         state.TriadRenewedSpin = false;
-        state.KnightTouchTicks = state.KnightPlagueTicks = 0;
+        state.KnightTouchTicks = 0;
         state.VerdictStormed.clear();
         state.VerdictHammerTarget.Clear();
         state.VerdictHammerUntil = 0;

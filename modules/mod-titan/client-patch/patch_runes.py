@@ -4096,6 +4096,8 @@ SECOND_BATCH_MODIFIERS = [
     (94451, TRIAD_ICON, [('Lasting Spirits', 'Spirit Tether', 'Earthen Fists', "Dragon's Summons", "Crane's Call"),
                          ('Fierce Spirits', 'Burning Spirit', 'Resounding Echo', 'Raging Storm', 'Earthen Resonance'),
                          ('Greater Triad', 'Triad Harmony', 'Triad Flow', 'Triad Renewal', 'Triad Echo')]),
+    # The Void Knight, three a slot since 2026-12-24 (its Catalog Layout): Keen Edge, Deep Charge, Devouring Edge,
+    # Death's Rend, Collapsing Void and Void Shroud retired (markers never worn).
     (94481, KNIGHT_ICON, [('Keen Edge', 'Twin Edge', 'Deep Charge', 'Vampiric Edge', 'Devouring Edge'),
                           ('Greater Rend', 'Lingering Void', 'Void Cleave', "Death's Rend", 'Collapsing Void'),
                           ('Unending Pain', 'Plague Spread', 'Unbroken Weave', 'Void Shroud', 'Tormented Wound')]),
@@ -4150,9 +4152,9 @@ SECOND_BATCH_SPELLS += [
     melee_strike(94502, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_MIND_BLAST),
     dot(94503, 'Lingering Void', 'Spell_Shadow_CurseOfMannoroth', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(94504, 'Lingering Void', 'Spell_Shadow_CurseOfMannoroth', SHADOW),
-    absorb(94505, 'Void Shroud', 'Spell_Shadow_AntiShadow', DURATION_10S),
+    absorb(94505, 'Void Shroud', 'Spell_Shadow_AntiShadow', DURATION_10S),     # retired, kept defined, never cast
     harmful(94506, 'Tormented Wound', 'Spell_Shadow_ShadowWordPain',
-            "The Void Knight's Shadow Word: Pain deals 60% more here.", DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
+            "The Void Knight's Shadow Word: Pain deals 150% more here.", DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
     {'id': 94507, 'copy': SHADOW_WORD_DEATH, 'name': 'Void Lash', 'icon': 'Spell_Shadow_SiphonMana',
      'description': 'Lash the enemy with the void: your Mind Flay\'s whole channel at once, in one blow. Instant, '
                     'melee range.',

@@ -3535,58 +3535,43 @@ EmberforgeRunesArt = {
                     "Mortal Coil, Death Coil, Shadowburn or Haunt becomes **Void Rend**: " ..
                     "**66%** of your Shadow spell power per Weave.",
             asks = {
-                "What readies your spells",
-                "What Void Rend does",
-                "What Void Rend leaves behind",
+                "What Void Rend does to the pack",
+                "What strikes your target harder",
+                "How your Edges and Weaves come",
             },
             abilities = {
-                "Keener",
-                "Two",
-                "Charge",
-                "Vampiric Touch",
                 "Devouring Plague",
-                "Stronger",
-                "Over time",
                 "Cleave",
-                "Shadow Word: Death",
-                "Below 35%",
                 "Shadow Word: Pain",
-                "Devouring Plague",
+                "Over time",
+                "Stronger",
+                "Shadow Word: Pain",
+                "Vampiric Touch",
+                "Two",
                 "Weave",
-                "Shield",
-                "Shadow Word: Pain",
             },
             texts = {
-                "A Void Edge's strike through your weapon deals 100% of a weapon swing " ..
-                        "instead of 50%.",
-                "Your blade holds up to 2 Void Edges, and a critical swing puts on 2 at " ..
-                        "once.",
-                "Your charged swings deal 50% more.",
-                "Every third tick of your Vampiric Touch (its damage over time) puts a " ..
-                        "Void Edge on your blade.",
-                "Every second tick of your Devouring Plague on the enemy you are " ..
-                        "attacking in melee adds a Weave.",
-                "Void Rend deals 30% more.",
-                "Void Rend's target takes 40% of its damage again as Shadow damage over " ..
-                        "6 sec.",
+                "If Void Rend's target has your Devouring Plague, Void Rend spreads it to " ..
+                        "the other enemies it hits.",
                 "Void Rend hits the other enemies within 8 yards for 45% of its damage " ..
                         "instead of 15%.",
-                "Shadow Word: Death cast with a Void Edge adds 3 Weaves instead of 1.",
-                "Void Rend deals 60% more to an enemy below 35% health.",
-                "Void Rend renews your Shadow Word: Pain and Corruption on its target " ..
-                        "and every enemy it hits, and your Shadow Word: Pain deals 20% more.",
-                "If Void Rend's target has your Devouring Plague, Void Rend spreads it " ..
-                        "to the other enemies it hits.",
-                "Void Rend leaves you 1 Weave instead of none.",
-                "Void Rend shields you for 15% of the damage it deals to its target, " ..
-                        "for 10 sec.",
-                "For 8 sec after a Void Rend, your Shadow Word: Pain deals 60% more to " ..
+                "Void Rend renews your Shadow Word: Pain and Corruption on its target and " ..
+                        "every enemy it hits, and your Shadow Word: Pain deals 50% more.",
+                "Void Rend's target takes 40% of its damage again as Shadow damage over 6 " ..
+                        "sec.",
+                "Void Rend deals 30% more.",
+                "For 8 sec after a Void Rend, your Shadow Word: Pain deals 150% more to " ..
                         "its target.",
+                "Every third tick of your Vampiric Touch (its damage over time) puts a " ..
+                        "Void Edge on your blade.",
+                "Your blade holds up to 2 Void Edges, and a critical swing puts on 2 at " ..
+                        "once.",
+                "Void Rend leaves you 1 Weave instead of none, and deals 15% more.",
             },
             slots = {
-                "Edge",
-                "Rend",
-                "Pain",
+                "Pack",
+                "Target",
+                "Weave",
             },
         },
         [73] = {
