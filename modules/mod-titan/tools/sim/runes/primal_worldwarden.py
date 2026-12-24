@@ -34,9 +34,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 47, 'Primal Worldwarden', 'tank', 'dixecups'
 # Catalog.lua (Rune of the Primal Worldwarden), the enum WorldwardenModifier (tank_runes.cpp:181-186).
 SLOTS = [
-    ['Earthen Command', 'Flame Dominion', 'Winter Command', 'Rippling Commands', 'Echoing Totem'],
-    ['Deepstone Heart', 'Wide Communion', 'Striding Heart', 'Heartstone Ward', 'Worldguard Surge'],
-    ['Resonant Strikes', 'Molten Causeway', 'Stoneblood Lash', 'Totemic Surge', 'Emberline Ward'],
+    ['Winter Command', 'Wide Communion', 'Flame Dominion'],
+    ['Earthen Command', 'Stoneblood Lash', 'Emberline Ward'],
+    ['Rippling Commands', 'Striding Heart', 'Echoing Totem'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -128,14 +128,15 @@ FROST_REDUCTION, WINTER_REDUCTION = 6.0, 9.0            # :231
 COMMAND_TARGETS, WIDE_TARGETS = 5, 8                    # :233
 COMMAND_SEC, COMMAND_MEMORY = 4.0, 10.0                 # :234
 ECHO_SHARE = 0.6                                        # :235
+RESONANT_SHARE = 0.6                                    # Resonant Strikes (retired)
 ECHO_EVERY, RESONANT_EVERY = 6.0, 4.0                   # :236
 MAGMA_AP, MOLTEN_AP = 0.1, 0.16                         # :237
 MAGMA_TARGETS, MAGMA_TICKS = 5, 4                       # :239
 STONEBLOOD_PCT, STONEBLOOD_EVERY = 1.5, 4.0             # :240-241
 PRIMAL_WARD_SEC = 4.0                                   # :249
 # ---- the own-kit pass (tank_runes.cpp:260-265) ----
-RIPPLING_WINDOW, RIPPLING_MORE = 6.0, 1.25              # Rippling Commands: another Shock's within 6 sec
-ECHOING_TOTEM_EVERY, ECHOING_TOTEM_SHARE = 8.0, 0.5     # Echoing Totem: placing repeats at half, 8 sec apart
+RIPPLING_WINDOW, RIPPLING_MORE = 6.0, 1.2               # Rippling Commands: another Shock's within 6 sec, 20%
+ECHOING_TOTEM_EVERY, ECHOING_TOTEM_SHARE = 8.0, 0.75    # Echoing Totem: placing repeats at 75%, 8 sec apart
 HEARTSTONE_EVERY, HEARTSTONE_PCT = 8.0, 2.0             # Heartstone Ward: 2% (x3: 6%) for 4 sec, 8 sec apart
 TOTEMIC_SURGE_SHARE = 0.8                               # Totemic Surge: Stormstrike's repeat at 80%
 EMBERLINE_PCT, EMBERLINE_CAP_PCT = 0.5, 2.0             # Emberline Ward: 0.5% (x3: 1.5%) a second, 2% (6%) most
@@ -144,12 +145,12 @@ STONESKIN_ARMOR = D.effect(10405, 0)                    # Stoneskin (rank 6, the
 FROST_NEW_PCT, WINTER_NEW_PCT = 6.0, 9.0       # Frost's hold: 6% less damage (Winter Command 9%) ...
 FROST_PER_ENEMY, FROST_MOST = 1.0, 6.0         # ... plus 1% for each enemy it holds (6% more at most)
 WIDE_NEW_PER_ENEMY = 1.6                       # Wide Communion: 1.6% for each instead (and 12 yards)
-DOMINION_HEAL_PCT, DOMINION_PER_ENEMY = 2.0, 0.5   # Flame Dominion: Flame's command heals 2% + 0.5% an enemy
+DOMINION_HEAL_PCT, DOMINION_PER_ENEMY = 2.0, 0.7   # Flame Dominion: Flame's command heals 2% + 0.7% an enemy
 FLAME_AP, DOMINION_AP = 0.4, 0.6                   # Flame's command 25% -> 40% of AP (Dominion 40% -> 60%)
 MAGMA_AP, MOLTEN_AP = 0.2, 0.3                     # the magma line 10% -> 20% of AP a tick (Molten Causeway 30%)
 FROST_HOLD_SEC = 12.0                          # 4 -> 12 sec: Frost and the other Shock alternate, the hold stays
 FROST_TARGETS = 8                              # up to 8 within 10 yards of the totem (was 5 within 8)
-STRIDING_LESS, STRIDING_SEC = 0.10, 3.0        # Striding Heart: placing: held enemies deal 10% less for 3 sec (kited)
+STRIDING_LESS, STRIDING_SEC = 0.07, 3.0        # Striding Heart: placing: held enemies deal 7% less for 3 sec (kited)
 
 EARTH_SHOCK, FLAME_SHOCK, FROST_SHOCK = D.rank_at(8042), D.rank_at(8050), D.rank_at(8056)
 STORMSTRIKE, LAVA_LASH = D.rank_at(17364), D.rank_at(60103)
@@ -165,7 +166,7 @@ def armor_kept(sim, armor):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     ap, sp = sim.p.attack_power, sim.p.spell_power
     n = sim.target.count
@@ -237,6 +238,8 @@ def simulate(sim, picks):
         if rune and remembered() and sim.t - st['echo_at'] >= every - 1e-9:
             st['echo_at'] = sim.t
             share = TOTEMIC_SURGE_SHARE if stormstrike and pick(2, 'Totemic Surge') else ECHO_SHARE
+            if pick(2, 'Resonant Strikes'):
+                share = RESONANT_SHARE
             command(st['command'], share, True)
 
     def stormstrike(sim):
@@ -299,6 +302,9 @@ def simulate(sim, picks):
         if sim.ready('Shock'):
             if rune:            # rework: Frost Shock and the other Shock (Earth; Flame with Flame Dominion) in turn
                 other = FLAME_SHOCK if pick(0, 'Flame Dominion') else EARTH_SHOCK
+                if pick(0, 'Flame Dominion') and pick(1, 'Earthen Command'):     # both: Earth and Flame in turn
+                    st['others'] = st.get('others', 0) + (st.get('last_shock') == FROST_SHOCK)
+                    other = FLAME_SHOCK if st['others'] % 2 else EARTH_SHOCK
                 st['shock'] = other if st.get('last_shock') == FROST_SHOCK else FROST_SHOCK
                 st['last_shock'] = st['shock']
             return lambda: sim.use('Shock', shock_hit, cooldown=D.cooldown(st['shock']))

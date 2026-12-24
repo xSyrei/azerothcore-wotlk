@@ -19,10 +19,12 @@ the Hero's target the one Sovereign Bond covers (a fifth of the pack's damage); 
 (the tank is hit constantly; Runic Power is Rage for a Hero); Blood runes 2, each back in 10 sec (both at once);
 the kit's damage rough (weapon strikes from data.py's base points, no Death Knight level tuning, no 1.3 player
 damage power) and only there for threat context. Every option works on the rune's own kit (the own-kit pass):
-Blood Strike on a linked enemy renews the links (once every 2 sec). Blood Chain (a link jumping on a death) does
-nothing here: nobody dies. Crimson Tithe's Rage is not modelled (Rage never short). Overflowing Veins: the leech's
-healing past the missing health becomes an absorb (6% of maximum health at most). Bloodburst: Sanguine Ward used up
-before it runs out bursts on every link. Bear Form's armor is left out of both runs.
+Blood Strike on a linked enemy renews the links (once every 2 sec). The pack is a rolling pull (this module's, for
+Blood Chain): every DEATH_EVERY sec one of the five dies and a fresh, unlinked enemy takes its place (until Blood
+Boil links it); nobody dies on one enemy. Blood Chain: a link's death heals the Hero for BLOOD_CHAIN_HEAL of maximum
+health (a rune heal: x3) and its link leaps to the newcomer. Crimson Tithe's Rage is not modelled (Rage never
+short). Bloodburst: Sanguine Ward used up before it runs out bursts on every link. Bear Form's armor is left out
+of both runs.
 """
 
 import data as D
@@ -31,9 +33,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 46, 'Red Communion', 'tank', 'dixecups'
 # Catalog.lua (Rune of Red Communion), the enum CommunionModifier (tank_runes.cpp:174-179): slot * 5 + choice.
 SLOTS = [
-    ['Sovereign Bond', 'Bloodbound Court', 'Long Veins', 'Crimson Tithe', 'Blood Chain'],
-    ['Crimson Feast', 'Arterial Echo', 'Shared Weakness', 'Overflowing Veins', 'Pulse Ward'],
-    ['Coagulated Throne', 'Rapid Recall', 'Blood for Blood', 'Bloodburst', 'Crimson Bulwark'],
+    ['Crimson Tithe', 'Blood Chain', 'Crimson Bulwark'],
+    ['Arterial Echo', 'Sovereign Bond', 'Crimson Feast'],
+    ['Rapid Recall', 'Coagulated Throne', 'Bloodburst'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -132,20 +134,20 @@ RECALL_COOLDOWN = 18.0                                  # patch_runes.py 91482 (
 SOVEREIGN_LESS, SHARED_WEAKNESS_LESS = 0.08, 0.08       # :209 (0.92 kept)
 WEAKNESS_SEC, ARTERIAL_SEC, ARTERIAL_AP, ARTERIAL_CAP = 4.0, 4.0, 0.35, 2.0     # :210-211
 # ---- the own-kit pass (tank_runes.cpp:221-226) ----
-LINK_RENEW_EVERY, TITHE_AP = 2.0, 0.25                  # Blood Strike renews the links; Crimson Tithe
+LINK_RENEW_EVERY, TITHE_AP = 2.0, 0.15                  # Blood Strike renews the links; Crimson Tithe
 OVERFLOW_SEC, OVERFLOW_CAP_PCT = 6.0, 2.0               # Overflowing Veins: 2% (x3: 6%) for 6 sec
-PULSE_WARD_EVERY, PULSE_WARD_SEC = 6.0, 4.0             # Pulse Ward: 1/3% a pulsed enemy (x3: 1%), 4/3% most
-PULSE_WARD_PCT, PULSE_WARD_CAP_PCT = 1.0 / 3.0, 4.0 / 3.0
-BLOODBURST_AP, BULWARK_LESS, BULWARK_SEC = 0.25, 0.08, 6.0
+BLOODBURST_AP, BULWARK_LESS, BULWARK_SEC = 0.5, 0.10, 6.0   # Bloodburst 50% of AP; Crimson Bulwark 10%, 6 sec
+DEATH_EVERY = 10.0                                      # the rolling pull: one of the pack dies, a fresh one joins
+BLOOD_CHAIN_HEAL = 2.0                                  # Blood Chain: a link's death, % of maximum health (x3)
 DEATH_STRIKE_PCT, DISEASES = 5.0, 2                     # spell_dk.cpp (Effects[0].DamageMultiplier 5), both up
 RUNE_BACK = 10.0                                        # a Death Knight rune's 10 sec
 DISEASE_SEC = 15.0                                      # Frost Fever, Blood Plague
 # ---- the rework (rune-rework/46_RedCommunion.md): leech ----
-LEECH_PCT, FEAST_LEECH_PCT = 7.5, 9.0      # of all damage dealt to linked enemies, healed (rune power x3: 22.5%, 27%)
+LEECH_PCT, FEAST_LEECH_PCT = 7.5, 10.0     # of all damage dealt to linked enemies, healed (rune power x3: 22.5%, 30%)
 PULSE_NEW_AP = 0.3                          # the pulse: 20% -> 30% of attack power to each other link
 LEECH_EVERY = 1.0                           # gathered and healed once a second
 LEECH_MOST_PCT = 3.0                        # at most 3% of maximum health a second before rune power (9% after)
-SOVEREIGN_NEW_LESS = 0.05                   # Sovereign Bond: 8% -> 5%
+SOVEREIGN_NEW_LESS = 0.04                   # Sovereign Bond: 4%
 CRIMSON_STRIKE_AP = 0.55                    # Blood Strike on a linked enemy: 55% of AP more as Shadow (rune strike)
 COURT_MORE = 1.25                           # Bloodbound Court: 8 links, and the rune's strikes on links deal 12% more
 LONG_VEINS_STRIKE_AP = 0.8                  # Long Veins: 15 sec links, 30 yards; Crimson Strike 80% of AP
@@ -160,7 +162,7 @@ def court_strike(sim, source, amount, school, targets=1):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     ap = sim.p.attack_power
     n = sim.target.count
@@ -194,11 +196,7 @@ def simulate(sim, picks):
             share = FEAST_LEECH_PCT if pick(1, 'Crimson Feast') else LEECH_PCT
             most = tank.hp * LEECH_MOST_PCT / 100.0 * LEECH_EVERY
             heal = min(st['leech'] * share / 100.0, most)
-            overflow = heal * RUNE_HEALING - tank.missing
             tank.heal('Blood Reclamation (leech)', heal * RUNE_HEALING)
-            if pick(1, 'Overflowing Veins') and overflow > 0:      # past the maximum: an absorb, 6% at most
-                cap = pct(OVERFLOW_CAP_PCT) * RUNE_SHIELD
-                tank.shield('Overflowing Veins', min(cap, overflow + tank.left('Overflowing Veins')), OVERFLOW_SEC)
             # what the cap held back waits for the next second, at most one second's worth
             st['leech'] = min(st['leech'] - heal * 100.0 / share, most * 100.0 / share)
 
@@ -229,17 +227,11 @@ def simulate(sim, picks):
             return
         st['reclaim_at'] = sim.t
         others = max(0, linked() - 1)
-        if pick(1, 'Pulse Ward') and others and sim.t - st['pulse_ward_at'] >= PULSE_WARD_EVERY - 1e-9:
-            st['pulse_ward_at'] = sim.t
-            tank.shield('Pulse Ward', pct(min(PULSE_WARD_CAP_PCT, PULSE_WARD_PCT * others)) * RUNE_SHIELD,
-                        PULSE_WARD_SEC)
         feast = pick(1, 'Crimson Feast')
         share = min((FEAST_PCT if feast else RECLAIM_PCT) + RECLAIM_PER_LINK * others,
                     FEAST_CAP if feast else RECLAIM_CAP)
         # rework: Blood Strike's flat heal (1.5% + 0.15% a link) goes; the leech heals instead
         court_strike(sim, 'Communion Pulse', ap * PULSE_NEW_AP, 'shadow', targets=others)
-        if pick(1, 'Shared Weakness') and others:
-            tank.reduce('Shared Weakness', SHARED_WEAKNESS_LESS * others / n, WEAKNESS_SEC, 'magic')
 
     def blood_strike(sim):
         base = 0.4 * (sim.normalized() + D.effect(BLOOD_STRIKE, 0))     # 40% of a normalized strike + 295
@@ -286,6 +278,20 @@ def simulate(sim, picks):
         st['ward_until'] = -1e9
 
     tank.on_gone['Sanguine Ward'] = ward_gone
+
+    def pack_death(sim):
+        """The rolling pull: one of the pack dies (linked: links of n), a fresh one takes its place unlinked;
+        Blood Chain heals and leaps its link onto the newcomer."""
+        links = linked()
+        if not rune or not links:
+            return
+        if pick(0, 'Blood Chain'):
+            tank.heal('Blood Chain', pct(BLOOD_CHAIN_HEAL) * RUNE_HEALING)
+        else:
+            st['links'] = links - 1                         # the dead one's link gone, the newcomer's never made
+
+    if n > 1:
+        sim.every(DEATH_EVERY, pack_death, first=DEATH_EVERY)
 
     def rotation(sim):
         if rune and sim.ready('Blood Boil'):

@@ -740,11 +740,14 @@ utility or a tradeoff) take one pick each, from three.
   10 sec, what is left added) with a Thunder Strike on its target (90774: 50% AP + 50% of the Thunder); Thunder
   Clap releases it the same way, its strike on every enemy about the Hero (25% + 25%), and lays the
   Thunderfield (93215, 16 sec). Shield Slam is not the rune's. Deafening Peal 90777, Commanding Thunder 90778.
-  Its options play on its own Thunder and Thunderfield: Rumbling Heart (a blow not avoided adds 5%, once every 2 sec;
-  `ThunderLanded`), Eye of the Storm (30% more Thunder in the Thunderfield), Grounding Echo (a strike on an enemy in
-  the Thunderfield shocks it for 40% over 6 sec, 93218, its tick 93219), Heavy Peal (a release worth 10% of maximum
-  health or more adds 25% AP and a 25% slow, 93220-93221), Resounding Ward (a broken ward gives back 10% of what it
-  absorbed as Thunder, once every 6 sec; `ThunderWardBroken`).
+  Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Eye of
+  the Storm (22% more Thunder in the Thunderfield), Deafening Peal (9% slower attacks), Deafening Impact (the Clap's
+  slowed deal 6% less physical damage); one big enemy, Rumbling Heart (a blow not avoided adds 4%, once every 2 sec;
+  `ThunderLanded`), Storm Reflexes (Stormstep 7%), Commanding Thunder (Revenge's target 10% less for 6 sec); the
+  release, Resounding Ward (a broken ward gives back 9% of what it absorbed, once every 6 sec; `ThunderWardBroken`),
+  Rolling Front (the Clap charges 2.5% first), Revenge of the Storm (Revenge's ward 70% larger, 10 Rage). Bulwark
+  Thunder, Reverberating Impact, Focused Peal, Grounding Echo (93218-93219), Heavy Peal (93220-93221) and Sheltering
+  Reverberation are retired.
 - **The Rune of the Wellspring** (rune 25; Healers; Chain Heal and Riptide; reworked). Riptide places the Hero's
   **Wellspring** (93190) on its target for 20 sec (renewed by Riptide there, moved by Riptide on another ally, what it
   holds with it). Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing; up to 300%
@@ -960,11 +963,13 @@ utility or a tradeoff) take one pick each, from three.
       Fire, 94848); a branded enemy dying passes its brand and time left to the nearest unbranded enemy within 10
       yards (look 94852). A branded enemy's blows add Embers even without Immolation Aura, and casting the aura adds
       one an enemy within 8 yards (3 at most); Shear, Demon Spikes, Torment and Sigil of Chains no longer feed it.
-      Options (94831-94845): Stoked Aura, Banked Coals (13), Searing Skin (94849), Fanned Embers (a dodge or parry 2
-      in the aura), Smoldering Coals (30 sec, the aura's last burn an Ember an enemy); Wide Brand, Searing Brand,
-      Brand of Ruin, Spreading Brand (every 3 sec a brand spreads 3 sec to a neighbour), Aura Brand (the aura brands
-      4 sec at the Embers held, unspent); Molten Bulwark (94850), Cauterize (94851), Smoldering Retreat (keeps 5),
-      Brand Wall (3% less a branded enemy near, 12% at most), Blazing Bastion (in the aura 15 Embers of 2.5%).
+      Options (94831-94845), three a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`):
+      the pack, Banked Coals (14), Blazing Bastion (in the aura 15 Embers of 2.25%), Brand Wall (brands 20 sec; 3.5%
+      less a branded enemy near, 14% at most); one big enemy, Molten Bulwark (94850, 4.8% an Ember shown), Cauterize
+      (94851), Searing Brand (reworked: the selected enemy, branded, deals 42% less instead of 30%; Fiery Brand's brand
+      on its target 15 sec at least); the furnace, Aura Brand (the aura brands 2 sec at the Embers held, unspent),
+      Smoldering Retreat (keeps 7), Stoked Aura (6 sec longer). Searing Skin (94849), Fanned Embers, Smoldering Coals,
+      Wide Brand, Brand of Ruin and Spreading Brand are retired.
     - **Coiled Serpent** (89; Ranged; Serpent Sting and Chimera Shot; `coiled_serpent.py`): each Steady Shot hit
       casts the Hero's own Serpent Sting rank on its target (triggered, free, no periodic reset so it keeps
       ticking). Sting ticks and Arcane or Steady Shot hits on a stung enemy add Venom (94886, 10 at most, gone
@@ -1246,10 +1251,20 @@ utility or a tradeoff) take one pick each, from three.
       options); the Silver Aegis's Layered, Shared and Passing Ward, Penitent Vigil, Last Vigil, Heart of the Nova and
       Wide Nova; the Rising Dragon's Dragon's Spirit (96400, its serpent 96401; for the Storm, Earth, and Fire link);
       the Soul Reliquary's Death Harvest, Rekindled Souls, Thorned Harvest, Full Reliquary and Soul Shroud (93890; for
-      the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain (retired since) and Deep Flay (for the
-      Vampiric Touch and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering
-      Feathers, Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings,
-      Lingering Flare (96405) and Radiant Cascade, its Radiance now only from its own crits.
+      the Metamorphosis and Blur options); the Thousand Whispers' Echoing Pain and Deep Flay (for the Vampiric Touch
+      and Devouring Plague options); the Seraphic Form's Radiant Surge, Afterglow (96403), Gathering Feathers,
+      Ascending Light (96407-96408), Guardian's Grace (96406), Blessed Echo (96404), Sheltering Wings, Lingering Flare
+      (96405) and Radiant Cascade, its Radiance now only from its own crits.
+    - The Sworn Aegis, three choices a slot since 2026-12-24 (picks cleared by
+      `titan_runes_zz_three_choices_tanks.sql`): the pack, Many Hands (0.3%, 1.2% a tick at most), Humbling Aegis (10%,
+      14% from a heavy Burden), Returning Burden (4% an enemy, 12% at most); one big enemy, Martyr's Resolve (40%),
+      Bulwark of Faith (5%), Lasting Aegis; the Oath, Heavy Oath (its Burden 150%), Unbroken Vow (6%), Shared Aegis (in
+      Renewed Aegis's place, judged by the party's kept health; with Bulwark of Faith the party's wards as before).
+      Shield of Grace, Renewed Aegis, Avenger's Return, Oathbound (96402, still cleared), Vow of Shelter and Sanctified
+      Oath are retired. The Soul Reliquary, the same way: the pack, Volatile Souls (90% of a fragment's heal), Thorned
+      Harvest (each attacker but the target, 4 at most), Death Harvest (4); one big enemy, Searing Harvest, Rending
+      Shear, Lingering Feast (3.6%); the reliquary, Ripened Souls, Full Reliquary (40%), Spiked Feast. Rekindled Souls,
+      Deep Reliquary, Soul Ward (93892), Soul Shroud (93890), Gorge and Bulwark of Souls are retired.
   - **The second batch's new runes** (67-83; spells 94000 + (rune id - 67) x 30, creatures 913000 + rune id x 10):
     **Magma Heart** (73; Shaman, Elemental, AoE; 94180 on): Chain Lightning and Lightning Bolt add Magma (94196, the
     Hero's stacks, `AddMagma`) for each Flame Shocked enemy they strike; Lava Burst on a Flame Shocked enemy erupts
@@ -1320,11 +1335,14 @@ utility or a tradeoff) take one pick each, from three.
     it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
     Hero's blocks (`IronBlocked`: 0.4% of maximum health mended in the bulwark, no limit); Commanding Force 93473.
     Its own-kit core: Shield Slam takes 5 sec off Shield Block and each block in the bulwark 1 sec (once every 2
-    sec); blocks before the impact make it 5% stronger each (40% at most) and, from 4, reach 10 yards. Options:
-    Aftershock (the ground cracks, 15% a second, 96305), Iron Brand (25% AP and 10% more from Shield Slam, 96306),
-    Retaliation (8% a block), Shaking Ground (a yard a block, 12 at most), Stored Force (200% AP absorbed), Echoing
-    Slam (the second Shield Slam adds half of what was absorbed since), Rending Impact (a 30% bleed), Last Bastion
-    (2.5% a block below 50%), Wall of Iron (the impact heals 6%, 15% below 35%, once every 10 sec).
+    sec); blocks before the impact make it 5% stronger each (40% at most) and, from 4, reach 10 yards. Three choices a
+    slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Last Bastion (2% a
+    block below 50%), Commanding Force (10% less for 6 sec), Wide Reckoning (30% more past the first target, each of
+    them 2 sec off Shield Block); one big enemy, Shielded Advance (a 3% shield), Wall of Iron (the impact heals 7.5%,
+    15% below 35%, once every 10 sec), Fortified Bulwark (25% more); the impact's timing, Immovable (released as the
+    bulwark ends, 25% more damage and mending), Retaliation (8% a block, its mending 10% a block), Echoing Slam (the
+    second Shield Slam adds half of what was absorbed since and mends 30% of the impact's mending again). Crushing
+    Reprisal, Aftershock (96305), Iron Brand (96306), Shaking Ground, Stored Force and Rending Impact are retired.
   - **School bonuses**: a rune strike ignores the Hero's damage modifiers (the share of a hit it repeats already
     carries them), so a strike from raw attack power or spell power is multiplied by `SchoolBonus` of its school at
     its source (tank_runes: `AttackPower` and `SpellPower` take the school); `RunePower` includes it already.
@@ -1397,6 +1415,12 @@ utility or a tradeoff) take one pick each, from three.
     health), and the guard stays. The impact leaves Ursoc's Mark (91910, 6 sec; once Mangle's) on every enemy it
     strikes: 5% less to the Hero (`UrsocTakenShare`, the `titan_runes_taken` hooks), and Maul on a marked enemy hits
     every enemy within 8 yards of it for 20% AP.
+    Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Rooted
+    Stance (91917, 7% less), Restoring Force (18% at most), Packbreaker (also 9% of maximum health to the guard an enemy
+    past the first); one big enemy, Rolling Guard (6% a swing, 54% a guard), Earthen Hide (15%), Ursoc's Challenge
+    (16%); the guard's end, Unbroken Champion (Barkskin 5 sec sooner too), Hibernating Heart (45%, 24% at most), Bark
+    Mantle (24%). Crushing Champion, Heavy Paws, Ursine Quake, Rending Maul, Defiant Roar and Bear's Momentum are
+    retired.
   - **Duelist** (42; Melee; Arcane Shot and Rapid Fire; reworked 2026-12-24, three choices a slot): it feeds on any
     rune's combo points and finishers. The rune teaches Pistol Shot (91382, Arcane Shot's place: 40 Energy, no
     cooldown, 20 yards; 110% AP as Physical, 91383, and a combo point) and Broadside (91371, Rapid Fire's place: no
@@ -1478,6 +1502,11 @@ utility or a tradeoff) take one pick each, from three.
       93015), Blood Chain (a dying link jumps to the unlinked near it), Overflowing Veins (overhealing a 6% absorb,
       93016), Pulse Ward (1% absorb a pulsed enemy, 93017), Bloodburst (the Recall absorb used up bursts for 25% AP,
       96207), Crimson Bulwark (the Recall's links deal the Hero 8% less for 6 sec, 96208).
+      Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack,
+      Crimson Tithe (15% AP), Blood Chain (a link's death also heals 6% of maximum health; a rolling pull's rune),
+      Crimson Bulwark (10%); one big enemy, Arterial Echo, Sovereign Bond (4%), Crimson Feast (the leech 30%); the
+      Recall, Rapid Recall, Coagulated Throne, Bloodburst (50% AP). Bloodbound Court, Long Veins, Shared Weakness,
+      Overflowing Veins, Pulse Ward and Blood for Blood are retired.
     - **Primal Worldwarden** (47; Tank; Earth, Flame or Frost Shock): Worldheart Totem (91500, taught; creature
       910127, follows 4 yards behind, teleported back past 30) gives Worldguard (91502: +200% threat, 8% less damage)
       while a shield is on. Original Shocks command it: Frost a hold on every enemy within 10 yards of it for 12
@@ -1491,6 +1520,11 @@ utility or a tradeoff) take one pick each, from three.
       Ward (near the placed totem a 6% absorb, 93041), Worldguard Surge (a heavy hit makes the next command 20%
       stronger), Totemic Surge (Stormstrike near the totem repeats at 80%), Emberline Ward (the magma line's hits
       stack an absorb, 93040).
+      Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack,
+      Winter Command, Wide Communion, Flame Dominion (6% healed plus 2.1% an enemy); one big enemy, Earthen Command,
+      Stoneblood Lash, Emberline Ward; the commands, Rippling Commands (20%), Striding Heart (7%), Echoing Totem (75%).
+      Deepstone Heart, Heartstone Ward (93041), Worldguard Surge, Resonant Strikes, Molten Causeway and Totemic Surge
+      are retired.
     - **Black Covenant** (48; Tank; Summon Voidwalker, Searing Pain): Summon Voidwalker's buttons become Bind:
       Voidwalker's (91520, taught; 2 sec cast), which binds a Voidwalker as Covenant Armor (a pet out is
       dismissed; 91521: +50% armor (a flat amount the script keeps at half the armor before percentages, so it
@@ -1507,6 +1541,12 @@ utility or a tradeoff) take one pick each, from three.
       96210), Deepening Drain (each Siphon second 15% more), Hollow Hunger (the Lash on a Hollowed enemy 3 sec off
       Soul Siphon), Void Rebuke (melee attackers lashed in Dark Intercession), Petitioner's Lash (the Lash 1 sec off
       Dark Intercession; in it a 2% absorb, 93118).
+      Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack,
+      Abyssal Plate (1.4% a 1,000, 16% at most), Nether Insulation (22%), Void Rebuke (reworked: whenever bound, each
+      melee attacker lashed and scarred as by Covenant Lash, once every 4 sec an enemy); one big enemy, Hollow Hunger
+      (0.75% healed), Unfettered Drain (22%), Guardian Manifest (32%); the rhythm, Frequent Petition, Petitioner's Lash,
+      Hungry Covenant. Void Shell (93115), Ablative Void (96210), Deep Extraction, Siphoning Ward (91528), Deepening
+      Drain and Legion's Rebuke are retired.
     - Spellbook tabs: Sanguine Recall the Death Knight's, the Worldheart's two the Shaman's, the Covenant's the
       Warlock's, Challenge the Warrior's (`patch_runes.SPELL_CLASSES`).
   - `.armorinfo` (GM) lists where the selected Hero's armor comes from: item armor and its cloth and leather share,

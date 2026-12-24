@@ -31,9 +31,9 @@ import engine
 RUNE, NAME, ROLE, PROFILE = 48, 'Black Covenant', 'tank', 'dixecups'
 # Catalog.lua (Rune of the Black Covenant), the enum CovenantModifier (tank_runes.cpp:188-194).
 SLOTS = [
-    ['Abyssal Plate', 'Nether Insulation', 'Hungry Covenant', 'Void Shell', 'Ablative Void'],
-    ['Deep Extraction', 'Siphoning Ward', 'Unfettered Drain', 'Deepening Drain', 'Hollow Hunger'],
-    ["Guardian Manifest", "Legion's Rebuke", 'Frequent Petition', 'Void Rebuke', "Petitioner's Lash"],
+    ['Abyssal Plate', 'Nether Insulation', 'Void Rebuke'],
+    ['Hollow Hunger', 'Unfettered Drain', 'Guardian Manifest'],
+    ['Frequent Petition', "Petitioner's Lash", 'Hungry Covenant'],
 ]
 
 # ---- the tank model (shared text across the tank modules) ------------------------------------------------------
@@ -124,7 +124,7 @@ INSULATION_PCT = 8                                      # :254
 LASH_CLEAVE, REBUKE_CLEAVE = 0.5, 0.75                  # tank_runes.cpp LASH_CLEAVE, REBUKE_CLEAVE (uncapped)
 SIPHON_SP, SIPHON_HEAL, DEEP_HEAL = 0.25, 1.5, 2.5      # :265
 SIPHON_COOLDOWN, SIPHON_SEC, SIPHON_TICKS = 15.0, 3.0, 3    # patch_runes.py 91525 (15000, 3 sec, 1 sec ticks)
-INTERCESSION_PCT, MANIFEST_PCT, INTERCESSION_SEC = 15, 22, 6.0  # :267
+INTERCESSION_PCT, MANIFEST_PCT, INTERCESSION_SEC = 15, 32, 6.0  # :267
 INTERCESSION_COOLDOWN = 30.0                            # patch_runes.py 91529 (30000)
 PETITION_CUT, PETITION_HEAL = 6.0, 2.0                  # :268-269
 SCAR_LESS, SCAR_SEC = 0.06, 8.0                         # SCAR_SHARE, SCAR_MS
@@ -132,19 +132,20 @@ SIPHON_WARD_PCT, SIPHON_WARD_CAP, SIPHON_WARD_SEC = 1.0, 3.0, 3.0
 VOID_SHELL_BELOW, VOID_SHELL_PCT, VOID_SHELL_SEC, VOID_SHELL_EVERY = 0.5, 5.0, 6.0, 45.0
 ABLATIVE_ARMOR, ABLATIVE_STACKS = 50, 10                # patch_runes.py 96210 (50 a stack), ABLATIVE_STACKS
 DEEPENING_MORE, DEEPENING_HEAL = 1.15, 0.25
-HOLLOW_HUNGER_CUT, HOLLOW_HUNGER_HEAL, HOLLOW_HUNGER_EVERY = 3.0, 0.5, 3.0
-VOID_REBUKE_SP, VOID_REBUKE_EVERY = 0.15, 2.0
+HOLLOW_HUNGER_CUT, HOLLOW_HUNGER_HEAL, HOLLOW_HUNGER_EVERY = 3.0, 0.25, 3.0
+VOID_REBUKE_SP, VOID_REBUKE_EVERY = 0.15, 4.0
+VR_SCAR = 1.0                                   # Void Rebuke: scars as Covenant Lash does
 PETITIONERS_CUT, PETITIONERS_EVERY, PETITIONERS_PCT, PETITIONERS_SEC = 1.0, 4.0, 2.0 / 3.0, 4.0
 SHADOW_WARD_SP = 0.8068                                 # spell_warlock.cpp spell_warl_shadow_ward
 # ---- the rework (rune-rework/48_BlackCovenant.md) ----
 CORE_PLATE_ARMOR = 2500         # Voidforged Plate's 2500 armor (at 60) now in Covenant Armor itself
 OVERCAP_PER_1000, OVERCAP_MOST = 0.8, 10.0      # armor past the 75% cap: 0.8% less physical a 1,000, 10% at most
-ABYSSAL_PER_1000, ABYSSAL_MOST = 1.6, 18.0      # Abyssal Plate: 1.6% a 1,000, 18% at most
-INSULATION_NEW_PCT = 18                         # Nether Insulation: 8% -> 18% less magic damage
+ABYSSAL_PER_1000, ABYSSAL_MOST = 1.4, 16.0      # Abyssal Plate: 1.4% a 1,000, 16% at most
+INSULATION_NEW_PCT = 22                         # Nether Insulation: 22% less magic damage
 HUNGRY_HEAL_PCT, HUNGRY_EVERY = 0.5, 2.0        # Hungry Covenant: Lash also heals 0.5%, 2 sec apart
 SIPHON_NEW_SP, SIPHON_NEW_HEAL, DEEP_NEW_HEAL = 0.45, 1.25, 2.25   # Soul Siphon: 45% of spell power, 1.25% a tick
 HOLLOW_LESS, HOLLOW_SEC = 0.16, 15.0            # Soul Siphon's victim Hollowed: deals the Hero 16% less, 15 sec
-UNFETTERED_HOLLOW_LESS = 0.20                   # Unfettered Drain: Hollowed 20%
+UNFETTERED_HOLLOW_LESS = 0.22                   # Unfettered Drain: Hollowed 22%
 LASH_SP = 0.8                   # Covenant Lash: 100% -> 80% of spell power (the damage line)
 COVENANT_NEW_LESS = 0.0         # Covenant Armor: its flat 6% less damage taken goes (armor past the cap instead)
 
@@ -167,7 +168,7 @@ def cap_armor(sim):
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     ap, sp = sim.p.attack_power, sim.p.spell_power
     n = sim.target.count
@@ -251,8 +252,9 @@ def simulate(sim, picks):
             tank.heal('Blood Reclamation (Frequent Petition)', pct(PETITION_HEAL) * RUNE_HEALING)
 
     def void_rebuke(sim):                       # every enemy's melee hit, 2 sec apart each (see above)
-        if pick(2, 'Void Rebuke') and interceding():
+        if pick(2, 'Void Rebuke') and st['bound']:     # rework: always on, scars every attacker
             rune_strike(sim, 'Void Rebuke', sp * VOID_REBUKE_SP, 'shadow', targets=n)
+            tank.reduce('Void Rebuke (scars)', SCAR_LESS * VR_SCAR * (n - 1) / n, SCAR_SEC)
 
     def void_shell(sim):                        # below 50% health from mid-fight (see above)
         if st['bound'] and pick(0, 'Void Shell') and sim.t >= sim.duration * VOID_SHELL_BELOW \

@@ -31,9 +31,9 @@ import engine
 
 RUNE, NAME, ROLE, PROFILE = 88, 'Infernal Bastion', 'tank', 'dixecups'
 SLOTS = [
-    ['Stoked Aura', 'Banked Coals', 'Searing Skin', 'Fanned Embers', 'Smoldering Coals'],
-    ['Wide Brand', 'Searing Brand', 'Brand of Ruin', 'Spreading Brand', 'Aura Brand'],
-    ['Molten Bulwark', 'Cauterize', 'Smoldering Retreat', 'Brand Wall', 'Blazing Bastion'],
+    ['Banked Coals', 'Blazing Bastion', 'Brand Wall'],
+    ['Molten Bulwark', 'Cauterize', 'Searing Brand'],
+    ['Aura Brand', 'Smoldering Retreat', 'Stoked Aura'],
 ]
 
 # ---- the tank model (as the Echoing Thunder module's) ------------------------------------------------------------
@@ -89,20 +89,22 @@ EMBERS_PER_BRAND, AURA_EMBERS_MOST = 2, 3
 BRAND_SEC, BRAND_LESS, BRAND_AP = 10.0, 0.30, 0.04
 BRAND_AT = 0.8
 # options
-STOKED_SEC = 3.0                        # Stoked Aura: Immolation Aura 3 sec longer
-BANKED_MOST = 13                        # Banked Coals: 13 Embers
+STOKED_SEC = 6.0                        # Stoked Aura: Immolation Aura 6 sec longer
+BANKED_MOST = 14                        # Banked Coals: 14 Embers
 SEARING_SKIN_AP = 0.06                  # Searing Skin: each Ember burns its giver for 6% of attack power
-FANNED_EMBERS = 2                       # Fanned Embers: in Immolation Aura a dodge or parry 2
-COALS_SEC = 30.0                        # Smoldering Coals: Embers 30 sec; the last burn 1 an enemy (3 at most)
-SEARING_BRAND = 1.5                     # Searing Brand: brands burn 50% harder
+FANNED_EMBERS, FANNED_OUT = 2, 2.0      # Fanned Embers (retired)
+COALS_SEC = 40.0                        # Smoldering Coals (retired)
+SEARING_BRAND = 1.5                     # (the old Searing Brand's: retired)
 RUIN_MORE = 0.10                        # Brand of Ruin: branded enemies take 10% more of the Hero's damage
 SPREAD_EVERY, SPREAD_SEC = 3.0, 3.0     # Spreading Brand: every 3 sec, each brand to one unbranded enemy, 3 sec
-AURA_BRAND_SEC = 4.0                    # Aura Brand: Immolation Aura's cast, at the Embers held, none spent
-BULWARK_PER, BULWARK_SEC = 0.02, 8.0    # Molten Bulwark: 2% of maximum health an Ember spent (a rune shield: x3)
+AURA_BRAND_SEC = 2.0                    # Aura Brand: Immolation Aura's cast, 2 sec at the Embers held, none spent
+BULWARK_PER, BULWARK_SEC = 0.016, 8.0   # Molten Bulwark: 1.6% of maximum health an Ember spent (a rune shield: x3)
 CAUTERIZE_PER = 0.015                   # Cauterize: 1.5% an Ember spent (a rune heal: x3)
-RETREAT_KEPT = 5                        # Smoldering Retreat: 5 of those spent kept
-WALL_PER, WALL_MOST = 0.03, 0.12        # Brand Wall: 3% less damage taken a branded enemy near, 12% at most
-BLAZING_MOST, BLAZING_LESS = 15, 0.025  # Blazing Bastion: in Immolation Aura 15 Embers, 2.5% each
+RETREAT_KEPT = 7                        # Smoldering Retreat: 7 of those spent kept
+WALL_BRAND_SEC = 20.0                   # Brand Wall: Fiery Brand's brands 20 sec, and
+WALL_PER, WALL_MOST = 0.035, 0.14       # 3.5% less damage taken a branded enemy near, 14% at most
+SEARED_MORE, SEARED_SEC = 0.12, 15.0    # Searing Brand: the branded target 42% less (30% + 12%), its brand 15 sec
+BLAZING_MOST, BLAZING_LESS = 15, 0.0225  # Blazing Bastion: in Immolation Aura 15 Embers, 2.25% each
 
 SHEAR, SOUL_CLEAVE, SPIRIT_BOMB = D.rank_at(90124), D.rank_at(90125), 90135
 IMMOLATION, FIERY_BRAND, DEMON_SPIKES, SOUL_BARRIER = 90119, 90128, 90127, 90138
@@ -115,7 +117,7 @@ def simulate(sim, picks):
     DODGE = sim.p.dodge if sim.p.dodge is not None else 0.10
     PARRY = sim.p.parry if sim.p.parry is not None else 0.10
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
     hp, ap = sim.p.max_health, sim.p.attack_power
     n = sim.target.count
@@ -173,7 +175,8 @@ def simulate(sim, picks):
         if sim.t < st['aura_until']:
             stoke(1.0 + ((DODGE + parry) * (FANNED_EMBERS - 1) if pick(0, 'Fanned Embers') else 0.0))
         else:
-            stoke((1.0 - DODGE - parry) * sum(1 for i in range(n) if branded(i)) / n)
+            stoke((1.0 - DODGE - parry) * sum(1 for i in range(n) if branded(i)) / n
+                  + ((DODGE + parry) * FANNED_OUT if pick(0, 'Fanned Embers') else 0.0))
 
     def rune_tick(sim):
         """Each tick: the Embers' and the brands' reductions (each enemy one in n of the incoming)."""
@@ -182,6 +185,8 @@ def simulate(sim, picks):
         less = embers() * (BLAZING_LESS if form() else EMBER_LESS)
         tank.reductions['Embers'] = [min(0.95, less), sim.t + TICK + 1e-6]
         share = sum(1 for i in range(n) if branded(i)) / n
+        if pick(1, 'Searing Brand') and branded(0):
+            share += SEARED_MORE / BRAND_LESS / n
         tank.reductions['Infernal Brand'] = [BRAND_LESS * share, sim.t + TICK + 1e-6]
         if pick(2, 'Brand Wall'):
             wall = min(WALL_MOST, WALL_PER * sum(1 for i in range(n) if branded(i)))
@@ -246,9 +251,10 @@ def simulate(sim, picks):
             return
         whole = int(spent + 1e-6)
         others = whole if pick(1, 'Wide Brand') else whole // EMBERS_PER_BRAND
-        brand(0, spent, BRAND_SEC)
+        bsec = WALL_BRAND_SEC if pick(2, 'Brand Wall') else BRAND_SEC
+        brand(0, spent, max(bsec, SEARED_SEC if pick(1, 'Searing Brand') else 0))
         for i in range(1, min(n, 1 + others)):
-            brand(i, spent, BRAND_SEC)
+            brand(i, spent, bsec)
         st['embers'] = min(spent, RETREAT_KEPT) if pick(2, 'Smoldering Retreat') else 0.0
         st['ember_at'] = sim.t
         if pick(2, 'Molten Bulwark'):

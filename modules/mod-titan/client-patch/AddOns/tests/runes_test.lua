@@ -236,7 +236,7 @@ for _, id in ipairs({ 25, 26 }) do
         and ById(id).roles[1] == "HEALER", "a healer's rune with its words: rune " .. id)
 end
 local thunder = EmberforgeRunesArt.runes[24]
-check(thunder.built and thunder.slots[3] == "Resonance" and #thunder.texts == 15
+check(thunder.built and thunder.slots[3] == "Release" and #thunder.texts == 9
     and ById(24).roles[1] == "TANK", "Art.lua has Echoing Thunder's slots and words; a tank's rune")
 local storm = EmberforgeRunesArt.runes[23]
 check(storm.built and storm.slots[2] == "Shield" and #storm.texts == 15 and #ById(23).mods == 15,
@@ -248,7 +248,7 @@ check(#convergence.mods == 15 and #convergenceArt.texts == 15 and #convergenceAr
     and convergence.mods[6].name == "Long Twilight" and convergence.mods[11].name == "Solar Return"
     and convergence.mods[15].name == "Total Eclipse", "Astral Convergence: its 15 Extended Options, by slot")
 -- Every rune with its Extended Options: 15 options and words for each, the old three first in each slot, and its
--- builds naming real options.
+-- builds naming real options. A rune laid out in three choices a slot (2026-12-24): 9, its new firsts.
 for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long Unbound" },
     [36] = { "Searing Blast", "Twin Phoenix", "Long Rise" },
     [37] = { "Deep Charge", "Wide Barrage", "Endless Power" },
@@ -259,15 +259,15 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [39] = { "Moonpiercer", "Swift Judgment", "Lunar Wound" },
     [35] = { "Shard Volley", "Glacial Spear", "Avalanche" },
     [44] = { "Cinderclaw", "Ember Rush", "Ashen Renewal" },
-    [41] = { "Crushing Champion", "Rolling Guard", "Defiant Roar" },
+    [41] = { "Rooted Stance", "Rolling Guard", "Unbroken Champion" },
     [45] = { "Predator's Fang", "Frozen Wound", "Glacial Burst" },
     [22] = { "Boundless Sanctity", "Sanctified Condemnation", "Bastion of Faith" },
     [43] = { "Thunderbomb", "Magma Breaker", "Stormfront" },
-    [46] = { "Sovereign Bond", "Crimson Feast", "Coagulated Throne" },
-    [47] = { "Earthen Command", "Deepstone Heart", "Resonant Strikes" },
-    [48] = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
+    [46] = { "Crimson Tithe", "Arterial Echo", "Rapid Recall" },
+    [47] = { "Winter Command", "Earthen Command", "Rippling Commands" },
+    [48] = { "Abyssal Plate", "Hollow Hunger", "Frequent Petition" },
     [23] = { "Ball Lightning", "Static Field", "Storm Lance" },
-    [24] = { "Storm Reflexes", "Reverberating Impact", "Commanding Thunder" },
+    [24] = { "Eye of the Storm", "Rumbling Heart", "Resounding Ward" },
     [25] = { "Flowing Waters", "Deep Current", "Tidal Shelter" },
     [29] = { "Mercy", "Dawnwave", "Steadfast" },
     [31] = { "Kindling Dawn", "Deep Dusk", "Long Eclipse" },
@@ -275,12 +275,12 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [51] = { "Steady Hand", "Perfect Shot", "Deadeye" },
     [52] = { "Echoing Shock", "Reversion", "Crimson Tide" },
     [53] = { "Deep Roots", "Far Seeking", "Verdant Swiftmend" },
-    [54] = { "Crushing Reprisal", "Retaliation", "Fortified Bulwark" },
+    [54] = { "Last Bastion", "Shielded Advance", "Immovable" },
     [26] = { "Flowing Currents", "Comforting Veil", "Lingering Mist" },
-    [60] = { "Heavy Oath", "Lasting Aegis", "Oathbound" },
+    [60] = { "Many Hands", "Martyr's Resolve", "Heavy Oath" },
     [61] = { "Dry Tinder", "Cataclysm", "Smoldering Ash" },
     [62] = { "Tempered Ward", "Steadfast Vigil", "Radiant Penance" },
-    [64] = { "Rending Shear", "Deep Reliquary", "Gorge" },
+    [64] = { "Volatile Souls", "Searing Harvest", "Ripened Souls" },
     [66] = { "Searing Halo", "Wide Wings", "Blinding Flare" },
     [74] = { "Twin Summons", "Violent Implosion", "Demonic Pact" },
     [75] = { "Zealous Fire", "Wrath of the Light", "Searing Brand" },
@@ -290,11 +290,13 @@ for id, firsts in pairs({ [34] = { "Steep Descent", "Splitting Missiles", "Long 
     [67] = { "Virulent Coating", "Lethal Dose", "Venom Rush" },
     [68] = { "Serrated Edge", "Lingering Dosage", "Sanguine Pact" },
     [69] = { "Long Gale", "Honed Steel", "Storm Rage" },
-    [76] = { "Deep Sanctity", "Exorcist's Wrath", "Purging Flames" } }) do
+    [76] = { "Deep Sanctity", "Exorcist's Wrath", "Purging Flames" },
+    [88] = { "Banked Coals", "Molten Bulwark", "Aura Brand" } }) do
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
-    check(#rune.mods == 15 and #entry.texts == 15 and #entry.abilities == 15 and rune.mods[1].name == firsts[1]
-        and rune.mods[6].name == firsts[2] and rune.mods[11].name == firsts[3],
-        rune.name .. ": its 15 Extended Options, by slot")
+    local per = #rune.mods == 9 and 3 or 5
+    check(#rune.mods == 3 * per and #entry.texts == 3 * per and #entry.abilities == 3 * per
+        and rune.mods[1].name == firsts[1] and rune.mods[per + 1].name == firsts[2]
+        and rune.mods[2 * per + 1].name == firsts[3], rune.name .. ": its options, by slot")
     for _, build in ipairs(rune.builds) do
         for _, mod in ipairs(build.mods) do
             local found = false

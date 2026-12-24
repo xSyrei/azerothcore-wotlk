@@ -188,7 +188,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_EchoingThunder",
       keywords = "warrior protection thunder nature shield avoidance dodge parry block revenge thunder clap ward " ..
           "thunderfield strike slow",
-      slots = { "Charge", "Release", "Resonance" },
+      slots = { "Pack", "Stormstep", "Release" },
       builtFrom = "Attacks you dodge, parry or block",
       spentWith = "Revenge, Thunder Clap",
       resource = "Thunder, up to 20% of your health",
@@ -204,51 +204,36 @@ EmberforgeRunesCatalog = {
       loop = "Dodge, parry and block to charge Thunder; Revenge and Thunder Clap turn it into a shield and a " ..
           "strike.",
       mods = {
-        { name = "Storm Reflexes",
-          text = "Stormstep makes you dodge and parry your target's attacks 5% more often each instead of 3%." },
-        { name = "Bulwark Thunder",
-          text = "A blocked attack adds 22% of the blow to your Thunder instead of 13%." },
-        { name = "Rolling Front",
-          text = "Thunder Clap first adds 2% of your maximum health to your Thunder, then releases it." },
-        { name = "Rumbling Heart",
-          text = "Each attack you fail to dodge, parry or block adds 5% of the blow to your Thunder, once every 2 " ..
-              "sec." },
         { name = "Eye of the Storm",
-          text = "While you stand in your Thunderfield, attacks you dodge, parry or block add 30% more Thunder." },
-        { name = "Reverberating Impact",
-          text = "Thunder Clap's Thunder Strike deals 50% of the Thunder released instead of 25%." },
-        { name = "Focused Peal",
-          text = "Revenge's Thunder Ward is 15% larger." },
+          text = "While you stand in your Thunderfield, attacks you dodge, parry or block add 22% more Thunder." },
         { name = "Deafening Peal",
-          text = "Enemies hit by a Thunder Strike attack 4% slower for 6 sec." },
-        { name = "Grounding Echo",
-          text = "A Thunder Strike on an enemy standing in your Thunderfield also shocks it for 40% of the strike's " ..
-              "damage as Nature over 6 sec." },
-        { name = "Heavy Peal",
-          text = "A Thunder Strike that releases Thunder worth 10% of your maximum health or more also deals 25% of " ..
-              "your attack power as Nature damage and slows its target's movement by 25% for 3 sec." },
-        { name = "Commanding Thunder",
-          text = "Revenge's Thunder Strike deals 10% more and causes twice the threat, and its target deals you 3% " ..
-              "less damage for 6 sec." },
-        { name = "Sheltering Reverberation",
-          text = "Every Thunder Ward, from Revenge or Thunder Clap, absorbs 15% more." },
+          text = "Enemies hit by a Thunder Strike attack 9% slower for 6 sec." },
         { name = "Deafening Impact",
-          text = "Enemies with your Thunder Clap's slow on them deal you 4% less physical damage." },
-        { name = "Revenge of the Storm",
-          text = "Revenge's Thunder Ward is 35% larger. Revenge also gives you 10 Rage, once every 8 sec." },
-        { name = "Resounding Ward",
-          text = "When a Thunder Ward breaks, you gain Thunder equal to 10% of the damage it absorbed, once every 6 " ..
+          text = "Enemies with your Thunder Clap's slow on them deal you 6% less physical damage." },
+        { name = "Rumbling Heart",
+          text = "Each attack you fail to dodge, parry or block adds 4% of the blow to your Thunder, once every 2 " ..
               "sec." },
+        { name = "Storm Reflexes",
+          text = "Stormstep makes you dodge and parry your target's attacks 7% more often each instead of 3%." },
+        { name = "Commanding Thunder",
+          text = "Revenge's Thunder Strike deals 10% more and causes twice the threat, and its target deals you 10% " ..
+              "less damage for 6 sec." },
+        { name = "Resounding Ward",
+          text = "When a Thunder Ward breaks, you gain Thunder equal to 9% of the damage it absorbed, once every 6 " ..
+              "sec." },
+        { name = "Rolling Front",
+          text = "Thunder Clap first adds 2.5% of your maximum health to your Thunder, then releases it." },
+        { name = "Revenge of the Storm",
+          text = "Revenge's Thunder Ward is 70% larger. Revenge also gives you 10 Rage, once every 8 sec." },
       },
       builds = {
-        { name = "The Storm Wall", mods = { "Bulwark Thunder", "Reverberating Impact", "Sheltering Reverberation" },
-          text = "Block to charge Thunder, then Thunder Clap for a bigger shield and a strike on every enemy." },
-        { name = "The Hammer", mods = { "Storm Reflexes", "Focused Peal", "Commanding Thunder" },
-          text = "Dodge and parry more often, then Revenge for a bigger shield and a strike that holds the boss on " ..
-              "you." },
-        { name = "The Deafening Front", mods = { "Rolling Front", "Deafening Peal", "Deafening Impact" },
-          text = "Thunder Clap charges itself and leaves every enemy around you attacking slower and hitting you " ..
-              "softer." },
+        { name = "The Deafening Front", mods = { "Deafening Impact", "Rumbling Heart", "Rolling Front" },
+          text = "Thunder Clap charges itself and leaves the pack hitting you softer; the blows that land still " ..
+              "charge Thunder." },
+        { name = "The Hammer", mods = { "Deafening Peal", "Commanding Thunder", "Revenge of the Storm" },
+          text = "Revenge for a bigger shield and a strike that holds the boss on you, slower and softer." },
+        { name = "The Storm Wall", mods = { "Eye of the Storm", "Storm Reflexes", "Resounding Ward" },
+          text = "Stand in your Thunderfield and dodge more; every ward that breaks feeds the next." },
       },
     },
     { id = 25,
@@ -1528,8 +1513,8 @@ EmberforgeRunesCatalog = {
       role = "Tank (Druid, Guardian)",
       roles = { "TANK" },
       icon = "Ability_Rune_UrsocsChampion",
-      keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mark swing impact bleed quake",
-      slots = { "Impact", "Guard", "Resolve" },
+      keywords = "druid guardian bear tank barkskin maul shield absorb ursoc mark swing impact pack guard",
+      slots = { "Pack", "Guard", "Guard's End" },
       builtFrom = "Barkskin, in Bear Form",
       spentWith = "Maul",
       resource = "Ursoc's Guard, 16 sec",
@@ -1545,52 +1530,40 @@ EmberforgeRunesCatalog = {
       loop = "Barkskin in Bear Form, swing while the guard soaks and grows, then Maul for the impact and Maul the " ..
           "marked.",
       mods = {
-        { name = "Crushing Champion",
-          text = "The impact deals 30% more damage." },
+        { name = "Rooted Stance",
+          text = "While the guard is up, standing still for 2 sec makes you take 7% less damage until you move or " ..
+              "the guard ends." },
+        { name = "Restoring Force",
+          text = "The impact heals you for 30% of the damage it deals, up to 18% of your maximum health." },
         { name = "Packbreaker",
-          text = "The impact deals 10% more for each enemy it strikes past the first (50% more at most)." },
-        { name = "Unbroken Champion",
-          text = "Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, " ..
-              "deals 25% more, and counts everything the guard absorbed." },
-        { name = "Heavy Paws",
-          text = "Each main-hand swing during the guard (Maul included) makes the impact deal 4% more, up to 24%." },
-        { name = "Ursine Quake",
-          text = "The impact leaves the ground shaking in its cone for 4 sec: each second, enemies there take 10% " ..
-              "of your attack power and are slowed by 30%." },
+          text = "The impact deals 10% more for each enemy it strikes past the first (50% more at most), and adds " ..
+              "9% of your maximum health to the guard for each of them." },
         { name = "Rolling Guard",
-          text = "Main-hand swings during the guard add 3% of your maximum health to it instead of 1.5%, up to 27% " ..
+          text = "Main-hand swings during the guard add 6% of your maximum health to it instead of 1.5%, up to 54% " ..
               "per guard." },
         { name = "Earthen Hide",
-          text = "The guard absorbs 20% more when raised: 57.6% of your maximum health." },
+          text = "The guard absorbs 15% more when raised: 55.2% of your maximum health." },
         { name = "Ursoc's Challenge",
-          text = "An enemy with Ursoc's Mark deals you 11% less damage instead of 5%." },
-        { name = "Rending Maul",
-          text = "The impact makes each enemy it hits bleed for 30% of the impact's damage over 6 sec. Maul on a " ..
-              "bleeding enemy refreshes its bleed." },
-        { name = "Bark Mantle",
-          text = "The first time a guard is used up before it runs out, it reforms at 12% of your maximum health " ..
-              "for 6 sec." },
-        { name = "Defiant Roar",
-          text = "The impact causes 50% more threat." },
-        { name = "Restoring Force",
-          text = "The impact heals you for 30% of the damage the impact deals, up to 9% of your maximum health." },
-        { name = "Bear's Momentum",
-          text = "After the impact, your next Maul within 6 sec deals 20% more damage." },
+          text = "An enemy with Ursoc's Mark deals you 16% less damage instead of 5%." },
+        { name = "Unbroken Champion",
+          text = "Maul no longer releases the impact. It comes on its own when the guard is used up or runs out, " ..
+              "deals 25% more, counts everything the guard absorbed, and brings Barkskin back 5 sec sooner." },
         { name = "Hibernating Heart",
-          text = "When the guard ends, you heal for 30% of everything it absorbed over 6 sec, up to 18% of your " ..
+          text = "When the guard ends, you heal for 45% of everything it absorbed over 6 sec, up to 24% of your " ..
               "maximum health." },
-        { name = "Rooted Stance",
-          text = "While the guard is up, standing still for 2 sec makes you take 8% less damage until you move or " ..
-              "the guard ends." },
+        { name = "Bark Mantle",
+          text = "The first time a guard is used up before it runs out, it reforms at 24% of your maximum health " ..
+              "for 6 sec." },
       },
       builds = {
-        { name = "The Bulwark", mods = { "Packbreaker", "Earthen Hide", "Defiant Roar" },
-          text = "Hold a whole pack: a bigger guard, and an impact that hits harder the more it hits and grabs " ..
-              "their attention." },
-        { name = "The Breaker", mods = { "Crushing Champion", "Rolling Guard", "Bear's Momentum" },
-          text = "Grow the guard with every swing, then hit hard with the impact and the Maul after it." },
-        { name = "The Stoneheart", mods = { "Unbroken Champion", "Ursoc's Challenge", "Restoring Force" },
-          text = "Let the guard break on its own for a bigger impact, take less damage, and heal from it." },
+        { name = "The Bulwark", mods = { "Packbreaker", "Earthen Hide", "Bark Mantle" },
+          text = "Hold a whole pack: a bigger guard that grows with each enemy the impact strikes, and reforms " ..
+              "once." },
+        { name = "The Breaker", mods = { "Restoring Force", "Rolling Guard", "Hibernating Heart" },
+          text = "Grow the guard with every swing, then heal from the impact and from all the guard soaked." },
+        { name = "The Stoneheart", mods = { "Rooted Stance", "Ursoc's Challenge", "Unbroken Champion" },
+          text = "Stand your ground, let the guard break on its own for a bigger impact, and the marked hit you " ..
+              "less." },
       },
     },
     { id = 42,
@@ -1904,7 +1877,7 @@ EmberforgeRunesCatalog = {
       icon = "Ability_Rune_RedCommunion",
       keywords = "death knight blood boil blood strike link tether crimson communion sanguine recall absorb shadow " ..
           "warlock affliction tank heal rage tithe chain bulwark burst",
-      slots = { "Communion", "Reclamation", "Recall" },
+      slots = { "Pack", "Bond", "Recall" },
       builtFrom = "Blood Boil (Crimson Communion)",
       spentWith = "Blood Strike and Sanguine Recall (Death Strike)",
       resource = "Crimson Links, 5 at once",
@@ -1930,53 +1903,37 @@ EmberforgeRunesCatalog = {
             "and it renews that enemy's link to the full duration.",
       },
       mods = {
-        { name = "Sovereign Bond",
-          text = "Your selected enemy deals you 5% less damage while it is linked and within 20 yards of you." },
-        { name = "Bloodbound Court",
-          text = "The rune's own damage to linked enemies is 25% higher." },
-        { name = "Long Veins",
-          text = "Links last 15 sec instead of 10 and reach 30 yards instead of 20, and Crimson Strike deals 80% of " ..
-              "your attack power instead of 55%." },
         { name = "Crimson Tithe",
-          text = "Crimson Communion deals 25% of your attack power as Shadow damage to every enemy it links, and " ..
+          text = "Crimson Communion deals 15% of your attack power as Shadow damage to every enemy it links, and " ..
               "each enemy past the first gives you 3 Rage (12 at most)." },
         { name = "Blood Chain",
-          text = "When a linked enemy dies, its link jumps, with the time it had left, to every unlinked enemy " ..
-              "within 8 yards of it." },
-        { name = "Crimson Feast",
-          text = "Blood Reclamation heals you for 27% of the damage instead of 22.5%." },
+          text = "When a linked enemy dies, you heal for 6% of your maximum health, and its link jumps, with the " ..
+              "time it had left, to every unlinked enemy within 8 yards of it." },
+        { name = "Crimson Bulwark",
+          text = "Sanguine Recall also makes each linked enemy it hits deal you 10% less damage for 6 sec." },
         { name = "Arterial Echo",
           text = "Blood Strike on a linked enemy also deals 35% of your attack power as Shadow damage to it over 4 " ..
               "sec. A new one adds what the last had left, up to twice a fresh one." },
-        { name = "Shared Weakness",
-          text = "Enemies hit by your Communion Pulse deal you 8% less magic damage for 4 sec." },
-        { name = "Overflowing Veins",
-          text = "Blood Reclamation healing past your maximum health becomes an absorb for 6 sec, up to 6% of your " ..
-              "maximum health." },
-        { name = "Pulse Ward",
-          text = "When Blood Strike sends a Communion Pulse, you get an absorb of 1% of your maximum health for " ..
-              "each enemy it hits (4% at most) for 4 sec, once every 6 sec." },
+        { name = "Sovereign Bond",
+          text = "Your selected enemy deals you 4% less damage while it is linked and within 20 yards of you." },
+        { name = "Crimson Feast",
+          text = "Blood Reclamation heals you for 30% of the damage instead of 22.5%." },
+        { name = "Rapid Recall",
+          text = "Sanguine Recall's cooldown is 14 sec instead of 18." },
         { name = "Coagulated Throne",
           text = "Sanguine Recall's absorb starts at 15% of your maximum health instead of 9%, up to 21% instead of " ..
               "15%." },
-        { name = "Rapid Recall",
-          text = "Sanguine Recall's cooldown is 14 sec instead of 18." },
-        { name = "Blood for Blood",
-          text = "Sanguine Recall deals 45% of your attack power to each link instead of 30%, and heals you for 6% " ..
-              "of your maximum health." },
         { name = "Bloodburst",
-          text = "When Sanguine Recall's absorb is used up, it bursts for 25% of your attack power as Shadow damage " ..
+          text = "When Sanguine Recall's absorb is used up, it bursts for 50% of your attack power as Shadow damage " ..
               "to every linked enemy within 20 yards." },
-        { name = "Crimson Bulwark",
-          text = "Sanguine Recall also makes each linked enemy it hits deal you 8% less damage for 6 sec." },
       },
       builds = {
-        { name = "Boss Anchor", mods = { "Sovereign Bond", "Crimson Feast", "Coagulated Throne" },
-          text = "Hold one big enemy: it hits you less, you heal more from it, and Recall absorbs more." },
-        { name = "Distributed Suppression", mods = { "Bloodbound Court", "Shared Weakness", "Rapid Recall" },
-          text = "Hit linked enemies harder, weaken their spells on you, and Recall more often." },
-        { name = "Mobile Recovery", mods = { "Long Veins", "Arterial Echo", "Blood for Blood" },
-          text = "Longer, farther links, extra Shadow damage over time, and healing from each Recall." },
+        { name = "Rolling Pull", mods = { "Blood Chain", "Arterial Echo", "Rapid Recall" },
+          text = "As the pack falls, each death heals you and links the newcomers; Recall comes round often." },
+        { name = "Boss Anchor", mods = { "Crimson Bulwark", "Sovereign Bond", "Coagulated Throne" },
+          text = "Hold one big enemy: it hits you less, and Recall absorbs more and weakens it further." },
+        { name = "Blood Tide", mods = { "Crimson Tithe", "Crimson Feast", "Bloodburst" },
+          text = "Link the pack for Rage, heal more from what you deal, and burst Recall's absorb into the links." },
       },
     },
     { id = 47,
@@ -1985,8 +1942,8 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_PrimalWorldwarden",
       keywords = "shaman enhancement earth shock flame shock frost shock stormstrike lava lash magma totem " ..
-          "worldheart shield druid guardian tank place worldheart surge ripple echo heartstone emberline",
-      slots = { "Shockcraft", "Worldheart", "Enhancement" },
+          "worldheart shield druid guardian tank place worldheart ripple echo emberline",
+      slots = { "Pack", "Worldheart", "Commands" },
       builtFrom = "Earth, Flame or Frost Shock",
       spentWith = "Stormstrike and Lava Lash (Magma Lash)",
       resource = "The Worldheart Totem's last command, 10 sec",
@@ -2016,56 +1973,40 @@ EmberforgeRunesCatalog = {
         ["Lava Lash"] = "Magma Lash (with the Worldheart out): a magma line from you to the totem for 4 sec.",
       },
       mods = {
-        { name = "Earthen Command",
-          text = "Earth Shock's absorb is 15% of your maximum health instead of 9% (9% from a repeat)." },
-        { name = "Flame Dominion",
-          text = "Flame Shock's command deals 60% of your attack power instead of 40% and heals you for 6% of your " ..
-              "maximum health plus 1.5% for each enemy it hits. A repeat gives 60% of that." },
         { name = "Winter Command",
           text = "The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% for each enemy held) and " ..
               "slows them by 45% instead of 35%. A repeat gives 60% of that." },
-        { name = "Rippling Commands",
-          text = "A command of a different Shock than your last one, given within 6 sec of it, is 25% stronger." },
-        { name = "Echoing Totem",
-          text = "Place Worldheart repeats your last command (if given within 10 sec) at half strength where the " ..
-              "totem lands, once every 8 sec." },
-        { name = "Deepstone Heart",
-          text = "Worldguard reduces damage taken by 11% instead of 8%. It still needs a shield equipped." },
         { name = "Wide Communion",
-          text = "Your commands reach 12 yards from the totem, and the Frost " ..
-              "hold grows by 1.6% for each enemy held instead of 1% (9.6% at most)." },
-        { name = "Striding Heart",
-          text = "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% " ..
-              "faster for 3 sec; meanwhile enemies in your Frost hold deal you 10% less." },
-        { name = "Heartstone Ward",
-          text = "Standing within 8 yards of your placed Worldheart while Worldguard is up gives you an absorb of " ..
-              "6% of your maximum health for 4 sec, once every 8 sec." },
-        { name = "Worldguard Surge",
-          text = "Taking a hit worth more than 10% of your maximum health while Worldguard is up makes your next " ..
-              "Shock's command within 6 sec 20% stronger, once every 8 sec." },
-        { name = "Resonant Strikes",
-          text = "Lava Lash also repeats your last command at 60% strength, and repeats from Stormstrike and Lava " ..
-              "Lash can come once every 4 sec instead of 6." },
-        { name = "Molten Causeway",
-          text = "Magma Lash's line deals 30% of your attack power each second instead of 20% and is 5 yards wide " ..
-              "instead of 3." },
+          text = "Your commands reach 12 yards from the totem, and the Frost hold grows by 1.6% for each enemy held " ..
+              "instead of 1% (9.6% at most)." },
+        { name = "Flame Dominion",
+          text = "Flame Shock's command deals 60% of your attack power instead of 40% and heals you for 6% of your " ..
+              "maximum health plus 2.1% for each enemy it hits. A repeat gives 60% of that." },
+        { name = "Earthen Command",
+          text = "Earth Shock's absorb is 15% of your maximum health instead of 9% (9% from a repeat)." },
         { name = "Stoneblood Lash",
           text = "Lava Lash heals you for 4.5% of your maximum health, once every 4 sec." },
-        { name = "Totemic Surge",
-          text = "Stormstrike with the totem within 8 yards of you repeats your last command at 80% strength " ..
-              "instead of 60%." },
         { name = "Emberline Ward",
           text = "Each second your magma line hits at least one enemy, you get an absorb of 1.5% of your maximum " ..
               "health for 4 sec, added to what is left, up to 6%." },
+        { name = "Rippling Commands",
+          text = "A command of a different Shock than your last one, given within 6 sec of it, is 20% stronger." },
+        { name = "Striding Heart",
+          text = "Place Worldheart's cooldown is 5 sec instead of 8, and placing the totem makes you move 25% " ..
+              "faster for 3 sec; meanwhile enemies in your Frost hold deal you 7% less." },
+        { name = "Echoing Totem",
+          text = "Place Worldheart repeats your last command (if given within 10 sec) at 75% strength where the " ..
+              "totem lands, once every 8 sec." },
       },
       builds = {
-        { name = "Earth Bulwark", mods = { "Earthen Command", "Deepstone Heart", "Resonant Strikes" },
-          text = "Bigger Earth Shock absorbs, stronger Worldguard, and more frequent repeats." },
-        { name = "Elemental Pack", mods = { "Flame Dominion", "Wide Communion", "Molten Causeway" },
-          text = "Flame Shock burns and heals harder, every command reaches farther, and the magma line hits " ..
-              "harder." },
-        { name = "Winter Pursuit", mods = { "Winter Command", "Striding Heart", "Stoneblood Lash" },
-          text = "A stronger Frost hold, a totem you move often, and healing from Lava Lash." },
+        { name = "Winter Pursuit", mods = { "Winter Command", "Stoneblood Lash", "Striding Heart" },
+          text = "A stronger Frost hold, healing from Lava Lash, and a totem you move often." },
+        { name = "Earth Bulwark", mods = { "Wide Communion", "Earthen Command", "Echoing Totem" },
+          text = "Commands that reach farther, bigger Earth Shock absorbs, and a placed totem that gives your last " ..
+              "command again." },
+        { name = "Elemental Pack", mods = { "Flame Dominion", "Emberline Ward", "Rippling Commands" },
+          text = "Flame Shock burns and heals, the magma line shields you, and switching Shocks makes each command " ..
+              "stronger." },
       },
     },
     { id = 48,
@@ -2074,8 +2015,8 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_BlackCovenant",
       keywords = "warlock voidwalker searing pain drain life covenant armor bind voidwalker shadowflame soul siphon " ..
-          "intercession scar demon tank void shell ablative rebuke petition hollow",
-      slots = { "Covenant Armor", "Siphon", "Intercession" },
+          "intercession scar demon tank rebuke petition hollow",
+      slots = { "Pack", "Duel", "Rhythm" },
       builtFrom = "Bind: Voidwalker (in Summon Voidwalker's place)",
       spentWith = "Covenant Lash, Soul Siphon and Dark Intercession",
       resource = "Covenant Armor, until unbound",
@@ -2105,56 +2046,39 @@ EmberforgeRunesCatalog = {
       },
       mods = {
         { name = "Abyssal Plate",
-          text = "Armor past the cap counts for more: 1.6% less physical damage for each 1,000 instead of 0.8% (18% " ..
+          text = "Armor past the cap counts for more: 1.4% less physical damage for each 1,000 instead of 0.8% (16% " ..
               "at most instead of 10%)." },
         { name = "Nether Insulation",
-          text = "While bound, you take 18% less magic damage." },
-        { name = "Hungry Covenant",
-          text = "Covenant Lash gives you back 1% of your base mana and heals you for 1.5% of your maximum health, " ..
-              "once every 2 sec." },
-        { name = "Void Shell",
-          text = "While bound, falling below 50% health gives you an absorb of 15% of your maximum health for 6 " ..
-              "sec, once every 45 sec." },
-        { name = "Ablative Void",
-          text = "While bound, each melee hit you take adds 50 armor for 10 sec, up to 10 times, feeding armor past " ..
-              "the cap." },
-        { name = "Deep Extraction",
-          text = "Soul Siphon heals you for 6.75% of your maximum health each second instead of 3.75%." },
-        { name = "Siphoning Ward",
-          text = "Each second of Soul Siphon also gives you an absorb of 3% of your maximum health for 3 sec, added " ..
-              "to what is left of it, up to 9%." },
-        { name = "Unfettered Drain",
-          text = "Soul Siphon no longer slows you and reaches 30 yards instead of 20, and its target deals you 20% " ..
-              "less instead of 16%." },
-        { name = "Deepening Drain",
-          text = "Each second of Soul Siphon deals 15% more than the last and heals 0.75% more of your maximum " ..
-              "health than the last." },
+          text = "While bound, you take 22% less magic damage." },
+        { name = "Void Rebuke",
+          text = "While bound, each enemy that hits you in melee is lashed for 15% of your spell power as " ..
+              "Shadowflame damage, with extra threat, and scarred as by Covenant Lash, once every 4 sec per enemy." },
         { name = "Hollow Hunger",
-          text = "Covenant Lash on a Hollowed enemy takes 3 sec off Soul Siphon's cooldown and heals you for 1.5% " ..
+          text = "Covenant Lash on a Hollowed enemy takes 3 sec off Soul Siphon's cooldown and heals you for 0.75% " ..
               "of your maximum health, once every 3 sec." },
+        { name = "Unfettered Drain",
+          text = "Soul Siphon no longer slows you and reaches 30 yards instead of 20, and its target deals you 22% " ..
+              "less instead of 16%." },
         { name = "Guardian Manifest",
-          text = "Dark Intercession reduces damage taken by 22% instead of 15%." },
-        { name = "Legion's Rebuke",
-          text = "During Dark Intercession, Covenant Lash hits the other enemies within 6 yards for 75% of its " ..
-              "damage instead of 50%." },
+          text = "Dark Intercession reduces damage taken by 32% instead of 15%." },
         { name = "Frequent Petition",
           text = "Dark Intercession's cooldown is 24 sec instead of 30, and it heals you for 6% of your maximum " ..
               "health." },
-        { name = "Void Rebuke",
-          text = "During Dark Intercession, each enemy that hits you in melee is lashed for 15% of your spell power " ..
-              "as Shadowflame damage, with extra threat, once every 2 sec per enemy." },
         { name = "Petitioner's Lash",
           text = "Covenant Lash takes 1 sec off Dark Intercession's cooldown, once every 4 sec. During Dark " ..
               "Intercession it gives you an absorb of 2% of your maximum health for 4 sec instead." },
+        { name = "Hungry Covenant",
+          text = "Covenant Lash gives you back 1% of your base mana and heals you for 1.5% of your maximum health, " ..
+              "once every 2 sec." },
       },
       builds = {
-        { name = "Physical Pact", mods = { "Abyssal Plate", "Deep Extraction", "Guardian Manifest" },
-          text = "More from high armor, bigger Soul Siphon heals, and a stronger Dark Intercession." },
-        { name = "Magic Endurance", mods = { "Nether Insulation", "Siphoning Ward", "Frequent Petition" },
-          text = "Less magic damage, absorbs from Soul Siphon, and Dark Intercession more often." },
-        { name = "Lashing Pack Tank", mods = { "Hungry Covenant", "Unfettered Drain", "Legion's Rebuke" },
-          text = "Covenant Lash heals you, Soul Siphon works on the move, and Dark Intercession lashes up to 8 " ..
-              "enemies." },
+        { name = "Physical Pact", mods = { "Abyssal Plate", "Guardian Manifest", "Frequent Petition" },
+          text = "More from high armor, and a stronger Dark Intercession more often." },
+        { name = "Magic Endurance", mods = { "Nether Insulation", "Unfettered Drain", "Petitioner's Lash" },
+          text = "Less magic damage, a Soul Siphon you can move with, and lashing that earns Intercession back." },
+        { name = "Lashing Pack Tank", mods = { "Void Rebuke", "Hollow Hunger", "Hungry Covenant" },
+          text = "Every attacker is lashed and scarred, and Covenant Lash heals you and brings Soul Siphon back " ..
+              "sooner." },
       },
     },
     { id = 49,
@@ -2572,9 +2496,9 @@ EmberforgeRunesCatalog = {
       role = "Tank (Warrior, Protection)",
       roles = { "TANK" },
       icon = "Ability_Rune_IronReckoning",
-      keywords = "warrior protection tank shield block shield slam bulwark absorb block blocked aftershock brand " ..
-          "bleed iron reckoning",
-      slots = { "Impact", "Empowerment", "Hold" },
+      keywords = "warrior protection tank shield block shield slam bulwark absorb block blocked retaliation " ..
+          "iron reckoning",
+      slots = { "Pack", "Bulwark", "Impact" },
       builtFrom = "Shield Block (the Iron Bulwark)",
       spentWith = "Shield Slam (the Iron impact)",
       resource = "What the bulwark absorbed, for 14 sec",
@@ -2590,53 +2514,42 @@ EmberforgeRunesCatalog = {
           "blocked 4 it reaches 10 yards.",
       loop = "Shield Block, block attacks while the bulwark holds, then Shield Slam to release the impact.",
       mods = {
-        { name = "Crushing Reprisal",
-          text = "The Iron impact deals 30% more damage." },
+        { name = "Last Bastion",
+          text = "While you are below 50% health, each attack you block in the bulwark heals you for 2% of your " ..
+              "maximum health instead of 1.2%." },
+        { name = "Commanding Force",
+          text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 10% less damage for 6 " ..
+              "sec." },
         { name = "Wide Reckoning",
-          text = "The Iron impact deals 30% more damage to every enemy it hits other than its first target." },
+          text = "The Iron impact deals 30% more damage to every enemy it hits other than its first target, and " ..
+              "each of them takes 2 sec off Shield Block's cooldown." },
+        { name = "Shielded Advance",
+          text = "Shield Slam gives you 20% movement speed and a shield that absorbs 3% of your maximum health, " ..
+              "both for 4 sec." },
+        { name = "Wall of Iron",
+          text = "The Iron impact also heals you for 7.5% of your maximum health (15% while you are below 35% " ..
+              "health), once every 10 sec." },
+        { name = "Fortified Bulwark",
+          text = "The Iron Bulwark absorbs 25% more (up to 75% of your maximum health)." },
         { name = "Immovable",
           text = "The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of " ..
-              "on Shield Slam, for 25% more. Shield Slam in the bulwark still adds 20% of its damage." },
-        { name = "Aftershock",
-          text = "The Iron impact cracks the ground for 4 sec: each second, enemies within 8 yards of you take 15% " ..
-              "of the impact's damage." },
-        { name = "Iron Brand",
-          text = "The Iron impact also deals 25% of your attack power to its first target, and that enemy takes 10% " ..
-              "more damage from your Shield Slam for 6 sec." },
+              "on Shield Slam, for 25% more damage and healing. Shield Slam in the bulwark still adds 20% of its " ..
+              "damage." },
         { name = "Retaliation",
-          text = "Each attack you block makes the impact 8% stronger instead of 5% (up to 64%)." },
-        { name = "Shaking Ground",
-          text = "Each attack you block also adds 1 yard to the impact's reach, up to 12 yards." },
-        { name = "Stored Force",
-          text = "The bulwark's absorbed damage counts for up to 200% of your attack power in the impact instead " ..
-              "of 150%." },
+          text = "Each attack you block before the impact makes it 8% stronger instead of 5% (up to 64%), and its " ..
+              "healing 10% stronger (up to 80%)." },
         { name = "Echoing Slam",
           text = "Your second Shield Slam in the same bulwark adds half of what the bulwark has absorbed since the " ..
-              "impact (at most 75% of your attack power) to its damage." },
-        { name = "Rending Impact",
-          text = "Enemies the Iron impact hits bleed for 30% of its damage over 6 sec." },
-        { name = "Fortified Bulwark",
-          text = "The Iron Bulwark absorbs 20% more (up to 72% of your maximum health)." },
-        { name = "Shielded Advance",
-          text = "Shield Slam gives you 20% movement speed and a shield that absorbs 3.6% of your maximum health, " ..
-              "both for 4 sec." },
-        { name = "Commanding Force",
-          text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 4% less damage for 6 " ..
-              "sec." },
-        { name = "Last Bastion",
-          text = "While you are below 50% health, each attack you block in the bulwark heals you for 2.5% of your " ..
-              "maximum health instead of 1.2%." },
-        { name = "Wall of Iron",
-          text = "The Iron impact also heals you for 6% of your maximum health (15% while you are below 35% " ..
-              "health), once every 10 sec." },
+              "impact (at most 75% of your attack power) to its damage, and heals you again for 30% of the impact's " ..
+              "healing." },
       },
       builds = {
-        { name = "The Anvil", mods = { "Immovable", "Retaliation", "Fortified Bulwark" },
+        { name = "The Anvil", mods = { "Last Bastion", "Fortified Bulwark", "Immovable" },
           text = "Let the bulwark soak hits, then release a stronger impact when it ends." },
-        { name = "The Earthshaker", mods = { "Wide Reckoning", "Shaking Ground", "Commanding Force" },
-          text = "Block to widen the impact and hold a whole group of enemies on you." },
-        { name = "The Iron Wall", mods = { "Crushing Reprisal", "Stored Force", "Wall of Iron" },
-          text = "Let the bulwark soak more for a hard-hitting impact that also heals you." },
+        { name = "The Earthshaker", mods = { "Wide Reckoning", "Shielded Advance", "Echoing Slam" },
+          text = "Strike the whole pack to bring the next bulwark sooner, and Shield Slam twice in each." },
+        { name = "The Iron Wall", mods = { "Commanding Force", "Wall of Iron", "Retaliation" },
+          text = "Block before you Slam for a stronger impact that heals you and makes its enemies hit softer." },
       },
     },
     { id = 55,
@@ -3198,8 +3111,8 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_SwornAegis",
       keywords = "paladin protection tank holy shield avenger's shield block blessing of sanctuary burden oath " ..
-          "aegis ward bodyguard party sworn shelter",
-      slots = { "Burden", "Aegis", "Vow" },
+          "aegis ward bodyguard party sworn humbling",
+      slots = { "Pack", "Aegis", "Oath" },
       builtFrom = "The damage you take, and take for your party",
       spentWith = "Avenger's Shield (the Aegis Wards)",
       resource = "Burden, up to your maximum health",
@@ -3214,51 +3127,36 @@ EmberforgeRunesCatalog = {
           "the Burden, plus 1% for each enemy attacking you (up to 3).",
       loop = "Keep Holy Shield up and take the hits, then throw Avenger's Shield to turn the Burden into shields.",
       mods = {
-        { name = "Heavy Oath",
-          text = "The Oath moves 15% of your party's damage onto you instead of 10%, and that damage fills the " ..
-              "Burden with 125% of its amount." },
-        { name = "Martyr's Resolve",
-          text = "The Burden gathers 33% of what your target deals you instead of 25%." },
-        { name = "Shield of Grace",
-          text = "Each attack you block while Holy Shield is up adds 0.5% of your maximum health to the Burden." },
         { name = "Many Hands",
-          text = "Every 2 sec, each enemy other than your target that is attacking you adds 0.5% of your maximum " ..
-              "health to the Burden (2% per tick at most)." },
+          text = "Every 2 sec, each enemy other than your target that is attacking you adds 0.3% of your maximum " ..
+              "health to the Burden (1.2% per tick at most)." },
+        { name = "Humbling Aegis",
+          text = "Enemies Avenger's Shield hits deal you 10% less damage for 6 sec, 14% if it released a Burden " ..
+              "worth 20% of your maximum health or more." },
         { name = "Returning Burden",
-          text = "After Avenger's Shield releases the Burden, it starts again with 2% of your maximum health for " ..
-              "each enemy the shield hit (6% at most)." },
+          text = "After Avenger's Shield releases the Burden, it starts again with 4% of your maximum health for " ..
+              "each enemy the shield hit (12% at most)." },
+        { name = "Martyr's Resolve",
+          text = "The Burden gathers 40% of what your target deals you instead of 25%." },
+        { name = "Bulwark of Faith",
+          text = "Your own Aegis Ward is 5% larger; your party's are half as large." },
         { name = "Lasting Aegis",
           text = "Aegis Wards last 22 sec instead of 15 and absorb 5% more." },
-        { name = "Bulwark of Faith",
-          text = "Your own Aegis Ward is 7% larger; your party's are half as large." },
-        { name = "Shared Aegis",
-          text = "Your party's Aegis Wards are twice as large (15% of the Burden each)." },
-        { name = "Renewed Aegis",
-          text = "Each attack you block while Holy Shield is up adds 1% of your maximum health to your own Aegis " ..
-              "Ward while it holds, at most once every 1 sec." },
-        { name = "Avenger's Return",
-          text = "Avenger's Shield also hits every other enemy near its target, and its Burden damage is 60% higher." },
-        { name = "Oathbound",
-          text = "Your Sworn ally's Aegis Ward is three times as large instead of twice, and while it holds they " ..
-              "take 10% less damage." },
-        { name = "Vow of Shelter",
-          text = "When a party member within 30 yards drops below 35% health, the Oath moves 30% of their damage " ..
-              "onto you for 6 sec, even without Holy Shield. Once every 30 sec for each ally." },
-        { name = "Humbling Aegis",
-          text = "Enemies Avenger's Shield hits deal you 8% less damage for 6 sec, 12% if it released a Burden " ..
-              "worth 20% of your maximum health or more." },
-        { name = "Sanctified Oath",
-          text = "Damage the Oath moves onto you is 35% lower; the Burden still gathers the full amount." },
+        { name = "Heavy Oath",
+          text = "The Oath moves 15% of your party's damage onto you instead of 10%, and that damage fills the " ..
+              "Burden with 150% of its amount." },
         { name = "Unbroken Vow",
-          text = "When your own Aegis Ward is used up, you are healed for 9% of your maximum health." },
+          text = "When your own Aegis Ward is used up, you are healed for 6% of your maximum health." },
+        { name = "Shared Aegis",
+          text = "Your party's Aegis Wards are twice as large (15% of the Burden each; 7.5% with Bulwark of Faith)." },
       },
       builds = {
-        { name = "The Shieldwall", mods = { "Martyr's Resolve", "Bulwark of Faith", "Humbling Aegis" },
-          text = "Gather Burden from your target's hits and keep most of the shield for yourself." },
-        { name = "The Bodyguard", mods = { "Heavy Oath", "Shared Aegis", "Vow of Shelter" },
-          text = "Take more of your party's damage and give them bigger shields in return." },
-        { name = "The Avenger", mods = { "Many Hands", "Avenger's Return", "Humbling Aegis" },
-          text = "Hold a whole group on you and throw Avenger's Shield to hit more of them with the Burden." },
+        { name = "The Shieldwall", mods = { "Humbling Aegis", "Bulwark of Faith", "Unbroken Vow" },
+          text = "Keep most of the shield for yourself, heal when it breaks, and humble whatever you hit." },
+        { name = "The Bodyguard", mods = { "Many Hands", "Lasting Aegis", "Shared Aegis" },
+          text = "Gather Burden from the whole group and give your party bigger, longer shields." },
+        { name = "The Martyr", mods = { "Returning Burden", "Martyr's Resolve", "Heavy Oath" },
+          text = "Take your target's blows and your party's, and the Burden never starts empty." },
       },
     },
     { id = 61,
@@ -3398,8 +3296,8 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_SoulReliquary",
       keywords = "demon hunter vengeance tank shear soul cleave immolation aura demon spikes spirit bomb soul " ..
-          "barrier soul fragments heal reliquary shroud",
-      slots = { "Harvest", "Reliquary", "Feast" },
+          "barrier soul fragments heal reliquary harvest feast",
+      slots = { "Pack", "Harvest", "Reliquary" },
       builtFrom = "Shear and Immolation Aura (Soul Fragments)",
       spentWith = "Soul Cleave, Demon Spikes, Spirit Bomb, Soul Barrier",
       resource = "Soul Fragments, up to 10",
@@ -3413,52 +3311,36 @@ EmberforgeRunesCatalog = {
       loop = "Shear and Immolation Aura to gather fragments; Soul Cleave or Demon Spikes to heal when you take " ..
           "damage.",
       mods = {
-        { name = "Rending Shear",
-          text = "Each Shear has a 35% chance to shatter a second fragment." },
+        { name = "Volatile Souls",
+          text = "Spirit Bomb's fragments deal 14% of your attack power each instead of 8%, and heal you for 90% of " ..
+              "a fragment's normal heal instead of half." },
+        { name = "Thorned Harvest",
+          text = "Raising Demon Spikes shatters a fragment from each enemy attacking you other than your target (4 " ..
+              "at most) after it consumes its own." },
+        { name = "Death Harvest",
+          text = "An enemy that dies within 3 sec of your Shear or Immolation Aura hitting it shatters 4 fragments." },
         { name = "Searing Harvest",
           text = "Immolation Aura's middle burn shatters fragments too: 2 from your current target and 1 from each " ..
               "other enemy it burns." },
-        { name = "Death Harvest",
-          text = "An enemy that dies within 3 sec of your Shear or Immolation Aura hitting it shatters 2 " ..
-              "fragments." },
-        { name = "Rekindled Souls",
-          text = "After Spirit Bomb explodes, each enemy it hit shatters a fragment (3 at most)." },
-        { name = "Thorned Harvest",
-          text = "Raising Demon Spikes shatters a fragment from each enemy attacking you (3 at most) after it " ..
-              "consumes its own." },
-        { name = "Deep Reliquary",
-          text = "Up to 15 fragments circle you instead of 10." },
+        { name = "Rending Shear",
+          text = "Each Shear has a 35% chance to shatter a second fragment." },
+        { name = "Lingering Feast",
+          text = "Each fragment Soul Cleave consumes also heals you for 3.6% of your maximum health over 6 sec." },
         { name = "Ripened Souls",
           text = "A fragment that has circled you for 4 sec or more heals 30% more when consumed." },
-        { name = "Soul Ward",
-          text = "While 4 or more fragments circle you, you take 5% less damage." },
         { name = "Full Reliquary",
-          text = "While 8 or more fragments circle you, fragments heal 35% more and each Shear shatters one more." },
-        { name = "Soul Shroud",
-          text = "When you drop below 30% health, every fragment you hold is consumed into an absorb shield of 9% " ..
-              "of your maximum health each, lasting 10 sec. Once every 60 sec." },
-        { name = "Gorge",
-          text = "Fragments consumed by Soul Cleave heal 20% more." },
-        { name = "Lingering Feast",
-          text = "Each fragment Soul Cleave consumes also heals you for 1.8% of your maximum health over 6 sec." },
-        { name = "Volatile Souls",
-          text = "Spirit Bomb's fragments deal 14% of your attack power each instead of 8%, and heal you for 110% " ..
-              "of a fragment's normal heal instead of half." },
-        { name = "Bulwark of Souls",
-          text = "Soul Barrier's cooldown is 10 sec shorter, and each fragment adds 7.5% of your maximum health to " ..
-              "its shield instead of 6%." },
+          text = "While 8 or more fragments circle you, fragments heal 40% more and each Shear shatters one more." },
         { name = "Spiked Feast",
           text = "Demon Spikes consumes up to 5 fragments instead of 3, and they heal 20% more." },
       },
       builds = {
-        { name = "The Hoarder", mods = { "Searing Harvest", "Deep Reliquary", "Volatile Souls" },
-          text = "Burn packs with Immolation Aura, hold up to 15 fragments, then spend them all on a stronger " ..
-              "Spirit Bomb." },
-        { name = "The Glutton", mods = { "Rending Shear", "Ripened Souls", "Gorge" },
-          text = "Gather extra fragments with Shear, let them ripen, and eat them with Soul Cleave for big heals." },
-        { name = "The Spiked Wall", mods = { "Thorned Harvest", "Soul Ward", "Spiked Feast" },
-          text = "Raise Demon Spikes to harvest the enemies on you, take less damage while you hold 4, and heal " ..
-              "through Demon Spikes." },
+        { name = "The Hoarder", mods = { "Death Harvest", "Searing Harvest", "Full Reliquary" },
+          text = "Gather from every burn and every death, and hold 8 or more for stronger heals." },
+        { name = "The Glutton", mods = { "Volatile Souls", "Rending Shear", "Ripened Souls" },
+          text = "Gather extra fragments with Shear, let them ripen, and spend them on a Spirit Bomb that heals " ..
+              "nearly as well as Soul Cleave." },
+        { name = "The Spiked Wall", mods = { "Thorned Harvest", "Lingering Feast", "Spiked Feast" },
+          text = "Raise Demon Spikes to harvest the enemies on you, and heal through Demon Spikes and Soul Cleave." },
       },
     },
     { id = 88,
@@ -3467,8 +3349,8 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_InfernalBastion",
       keywords = "demon hunter vengeance tank immolation aura fiery brand embers brand fire parry dodge " ..
-          "spreading wall bastion",
-      slots = { "Kindling", "Brand", "Bastion" },
+          "wall bastion cauterize",
+      slots = { "Pack", "Brand", "Furnace" },
       builtFrom = "Enemy melee attacks during Immolation Aura (Embers)",
       spentWith = "Fiery Brand (every Ember)",
       resource = "Embers, up to 10",
@@ -3483,47 +3365,35 @@ EmberforgeRunesCatalog = {
       loop = "Keep Immolation Aura up while the pack hits you to stack Embers, then Fiery Brand to brand the pack " ..
           "and turn its blows aside.",
       mods = {
-        { name = "Stoked Aura",
-          text = "Immolation Aura lasts 3 sec longer." },
         { name = "Banked Coals",
-          text = "You hold up to 13 Embers instead of 10." },
-        { name = "Searing Skin",
-          text = "Each Ember you gain burns the enemy that gave it for 6% of your attack power as Fire damage." },
-        { name = "Fanned Embers",
-          text = "While Immolation Aura burns, each attack you dodge or parry adds 2 Embers instead of 1." },
-        { name = "Smoldering Coals",
-          text = "Your Embers last 30 sec instead of 20, and Immolation Aura's last burn adds an Ember for each " ..
-              "enemy it burns (3 at most)." },
-        { name = "Wide Brand",
-          text = "Fiery Brand brands one more enemy for every Ember instead of every 2." },
-        { name = "Searing Brand",
-          text = "Your brands burn 50% harder." },
-        { name = "Brand of Ruin",
-          text = "Branded enemies take 10% more damage from you." },
-        { name = "Spreading Brand",
-          text = "Every 3 sec, each of your brands spreads to one unbranded enemy within 5 yards of its enemy, for " ..
-              "3 sec at the Embers it was spent with." },
-        { name = "Aura Brand",
-          text = "Casting Immolation Aura brands every enemy within 8 yards for 4 sec at your current Embers, " ..
-              "without spending them." },
+          text = "You hold up to 14 Embers instead of 10." },
+        { name = "Blazing Bastion",
+          text = "While Immolation Aura burns, Embers stack up to 15 and each makes you take 2.25% less damage." },
+        { name = "Brand Wall",
+          text = "Your brands last 20 sec instead of 10, and you take 3.5% less damage for each branded enemy " ..
+              "within 10 yards of you (14% at most)." },
         { name = "Molten Bulwark",
-          text = "Fiery Brand also shields you for 6% of your maximum health for each Ember it spends, for 8 sec." },
+          text = "Fiery Brand also shields you for 4.8% of your maximum health for each Ember it spends, for 8 sec." },
         { name = "Cauterize",
           text = "Fiery Brand also heals you for 4.5% of your maximum health for each Ember it spends." },
+        { name = "Searing Brand",
+          text = "While your selected target is branded, it deals you 42% less damage instead of 30%, and Fiery " ..
+              "Brand's brand on its target lasts at least 15 sec." },
+        { name = "Aura Brand",
+          text = "Casting Immolation Aura brands every enemy within 8 yards for 2 sec at your current Embers, " ..
+              "without spending them." },
         { name = "Smoldering Retreat",
-          text = "Fiery Brand keeps 5 of the Embers it spends." },
-        { name = "Brand Wall",
-          text = "You take 3% less damage for each branded enemy within 10 yards of you (12% at most)." },
-        { name = "Blazing Bastion",
-          text = "While Immolation Aura burns, Embers stack up to 15 and each makes you take 2.5% less damage." },
+          text = "Fiery Brand keeps 7 of the Embers it spends." },
+        { name = "Stoked Aura",
+          text = "Immolation Aura lasts 6 sec longer." },
       },
       builds = {
-        { name = "The Pyre", mods = { "Banked Coals", "Wide Brand", "Molten Bulwark" },
-          text = "Big packs: brand them all and wear the shield." },
-        { name = "The Brandkeeper", mods = { "Searing Skin", "Searing Brand", "Smoldering Retreat" },
-          text = "More damage: burning skin, hot brands, always some Embers left." },
-        { name = "The Furnace Demon", mods = { "Fanned Embers", "Brand of Ruin", "Blazing Bastion" },
-          text = "Keep Immolation Aura burning for fifteen Embers and a crushing brand." },
+        { name = "The Pyre", mods = { "Brand Wall", "Molten Bulwark", "Aura Brand" },
+          text = "Big packs: brand them all, stand among them, and wear the shield." },
+        { name = "The Brandkeeper", mods = { "Banked Coals", "Searing Brand", "Smoldering Retreat" },
+          text = "One big enemy: a long brand that takes the weight out of its blows, and always some Embers left." },
+        { name = "The Furnace Demon", mods = { "Blazing Bastion", "Cauterize", "Stoked Aura" },
+          text = "Keep Immolation Aura burning for fifteen Embers, then heal from spending them." },
       },
     },
     { id = 65,

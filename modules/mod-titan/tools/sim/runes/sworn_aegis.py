@@ -45,9 +45,9 @@ import profiles
 
 RUNE, NAME, ROLE, PROFILE = 60, 'Sworn Aegis', 'tank', 'dixecups'
 SLOTS = [
-    ['Heavy Oath', "Martyr's Resolve", 'Shield of Grace', 'Many Hands', 'Returning Burden'],
-    ['Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Renewed Aegis', "Avenger's Return"],
-    ['Oathbound', 'Vow of Shelter', 'Humbling Aegis', 'Sanctified Oath', 'Unbroken Vow'],
+    ['Many Hands', 'Humbling Aegis', 'Returning Burden'],
+    ["Martyr's Resolve", 'Bulwark of Faith', 'Lasting Aegis'],
+    ['Heavy Oath', 'Unbroken Vow', 'Shared Aegis'],
 ]
 
 # ---- the tank model (as the tank modules') ----------------------------------------------------------------------
@@ -70,21 +70,21 @@ WARD_SELF, WARD_ALLY, WARD_SEC = 0.50, 0.025, 15.0
 AS_SOONER = 1.0                         # a Holy Shield charge spent
 RAISE_BURDEN, RAISE_PER_ENEMY, RAISE_MOST = 0.03, 0.01, 3
 # options
-HEAVY_OATH, HEAVY_BURDEN = 0.15, 1.25   # Heavy Oath: the Oath's share; the Burden gathers 125% of it
-MARTYR_TARGET = 0.33                    # Burden from the target
+HEAVY_OATH, HEAVY_BURDEN = 0.15, 1.5    # Heavy Oath: the Oath's share; the Burden gathers 150% of it
+MARTYR_TARGET = 0.40                    # Burden from the target
 GRACE_PER_BLOCK = 0.005                 # a block's Burden (of maximum health)
-HANDS_PER_ENEMY, HANDS_MOST, HANDS_EVERY = 0.005, 0.02, 2.0  # Many Hands: each enemy but the target, a tick
-RETURNING_PER_HIT, RETURNING_MOST = 0.02, 3   # Returning Burden: of maximum health, for each enemy hit (3 at most)
+HANDS_PER_ENEMY, HANDS_MOST, HANDS_EVERY = 0.003, 0.012, 2.0   # Many Hands: each enemy but the target, a tick
+RETURNING_PER_HIT, RETURNING_MOST = 0.04, 3   # Returning Burden: of maximum health, for each enemy hit (3 at most)
 LASTING_SEC, LASTING_MORE = 22.0, 1.05        # Lasting Aegis: 22 sec, 5% more
-BULWARK_SELF, BULWARK_ALLY = 0.535, 0.0125   # Bulwark of Faith: yours 7% larger, the party's half
+BULWARK_SELF, BULWARK_ALLY = 0.525, 0.0125   # Bulwark of Faith: yours 5% larger, the party's half
 SHARED_SELF, SHARED_ALLY = 0.50, 0.05         # Shared Aegis: the party's twice as large
-RENEWED_ADD, RENEWED_EVERY = 0.01, 1.0   # Renewed Aegis: a block, to your own ward (as shown: after rune power)
+RENEWED_ADD, RENEWED_EVERY = 0.02, 1.0   # Renewed Aegis (retired)
 RETURN_TARGETS, RETURN_STRIKE = 1000, 1.6  # Avenger's Return: 2 more enemies, its strike 60% more
 OATHBOUND_MORE, OATHBOUND_LESS = 3.0, 0.10   # Oathbound: the Sworn ally's ward x3 (not x2); 10% less while it holds
 SHELTER_SHARE, SHELTER_SEC, SHELTER_EVERY = 0.30, 6.0, 30.0   # Vow of Shelter: the Oath's share of that ally's
-HUMBLING_LESS, HUMBLING_HEAVY, HUMBLING_AT, HUMBLING_SEC = 0.08, 0.12, 0.20, 6.0   # Humbling Aegis
+HUMBLING_LESS, HUMBLING_HEAVY, HUMBLING_AT, HUMBLING_SEC = 0.10, 0.14, 0.20, 6.0   # Humbling Aegis
 SANCTIFIED_LESS = 0.35                  # Sanctified Oath: the Oath's damage reaches you 35% lower
-VOW_HEAL = 0.03                         # Unbroken Vow: your ward used up: 3% (x3)
+VOW_HEAL = 0.02                         # Unbroken Vow: your ward used up: 2% (x3)
 
 HOLY_SHIELD, AVENGERS_SHIELD, HOTR = D.rank_at(20925), D.rank_at(31935), D.rank_at(53595)
 SOR, CONSECRATION, JUDGEMENT = 53600, D.rank_at(26573), 54158
@@ -93,7 +93,7 @@ DIVINE_PROTECTION, HAND_OF_SACRIFICE, RIGHTEOUS_DEFENSE = 498, 6940, 31789
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     p = sim.p
     hp, ap, sp = p.max_health, p.attack_power, p.spell_power
     n = sim.target.count
@@ -108,8 +108,8 @@ def simulate(sim, picks):
     self_share, ally_share = WARD_SELF, WARD_ALLY
     if pick(1, 'Bulwark of Faith'):
         self_share, ally_share = BULWARK_SELF, BULWARK_ALLY
-    if pick(1, 'Shared Aegis'):
-        self_share, ally_share = SHARED_SELF, SHARED_ALLY
+    if pick(2, 'Shared Aegis'):                 # twice the party's, on top of Bulwark of Faith's half
+        ally_share *= SHARED_ALLY / WARD_ALLY
     ward_sec = LASTING_SEC if pick(1, 'Lasting Aegis') else WARD_SEC
     ward_more = LASTING_MORE if pick(1, 'Lasting Aegis') else 1.0
     crit = 1.0 + p.melee_crit * (engine.MELEE_CRIT_MULT - 1.0)

@@ -41,8 +41,8 @@ The Rune of Echoing Thunder (the "Rune of Echoing Thunder" concept doc), 90770 o
 - 90774 Thunder Strike: the releases' Nature damage (its amount set by the script, never a critical strike);
 - 90775 Thunder Clap's release about the Hero: Thunder Clap's look (no effect);
 - 90776 Thunder Ward: the released Thunder, an absorb (its amount and time set by the script);
-- 90777 Deafening Peal: attack speed 4% slower for 6 sec;
-- 90778 Commanding Thunder: Revenge's target deals the Hero 3% less (the script's), 6 sec;
+- 90777 Deafening Peal: attack speed 9% slower for 6 sec;
+- 90778 Commanding Thunder: Revenge's target deals the Hero 10% less (the script's), 6 sec;
 - 90780-90788 its nine modifiers' markers (Charge, Echo, Resonance: 3 each), hidden.
 
 The Rune of the Wellspring (the "Rune of the Wellspring" concept doc), 90790 on:
@@ -482,15 +482,15 @@ SPELLS += [
     },
     {
         'id': 90777, 'copy': CRIPPLING_POISON, 'name': 'Deafening Peal', 'icon': 'Spell_Nature_ThunderClap',
-        'description': 'Attack speed reduced by 4%.', 'tooltip': 'Attack speed reduced by 4%.',
+        'description': 'Attack speed reduced by 9%.', 'tooltip': 'Attack speed reduced by 9%.',
         'set': {**HARMFUL, 'DurationIndex': DURATION_6S_INDEX, 'SchoolMask': NATURE},
-        'effects': {1: {**aura(AURA_MOD_MELEE_HASTE, -4, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
+        'effects': {1: {**aura(AURA_MOD_MELEE_HASTE, -9, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
         'clear': [2, 3],
     },
     {
         'id': 90778, 'copy': CRIPPLING_POISON, 'name': 'Commanding Thunder', 'icon': 'Spell_Nature_ThunderClap',
-        'description': 'Damage dealt to the warrior reduced by 3%.',
-        'tooltip': 'Damage dealt to the warrior reduced by 3%.',
+        'description': 'Damage dealt to the warrior reduced by 10%.',
+        'tooltip': 'Damage dealt to the warrior reduced by 10%.',
         'set': {**HARMFUL, 'DurationIndex': DURATION_6S_INDEX, 'SchoolMask': NATURE},
         'effects': {1: {**aura(AURA_DUMMY, 1, 0), 'TargetA': TARGET_UNIT_TARGET_ENEMY}},
         'clear': [2, 3],
@@ -2268,6 +2268,8 @@ SPELLS += [
     harmful(91910, "Ursoc's Mark", 'Ability_Druid_Mangle2',
             "Deals the druid 5% less damage; the druid's Maul here strikes those near it too.",
             DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
+    # 91911-91912 (Rending Maul), 91914 and 96202 (Ursine Quake) and 91915 (Bear's Momentum): retired with their
+    # options (three choices a slot); still defined, nothing casts them.
     dot(91911, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(91912, 'Rending Maul', 'Ability_Druid_Maul', PHYSICAL),
     # 91913 (Earthen Fury, Earth Shock's) and 91919 (the impact's Nature half): retired by the own-kit pass.
@@ -2276,8 +2278,8 @@ SPELLS += [
                DRUID_FAMILY, MAUL_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 20),
     heal(91916, "Ursoc's Mend", URSOC_ICON, 'The impact mends you.'),
     # 91917: Rooted Stance (Shielding Roots' absorb before the own-kit pass); held on by the script.
-    buff(91917, 'Rooted Stance', 'Spell_Nature_StoneClawTotem', 'Damage taken reduced by 8%.', DURATION_INFINITE,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -8, ALL_SCHOOLS)}),
+    buff(91917, 'Rooted Stance', 'Spell_Nature_StoneClawTotem', 'Damage taken reduced by 7%.', DURATION_INFINITE,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -7, ALL_SCHOOLS)}),
     # 91918 (Ursoc's Challenge's -15% damage done) went: the mark's own cut is the script's.
     # Ursine Quake's slow, Hibernating Heart's heal over time (the own-kit pass).
     harmful(96202, 'Ursine Quake', 'Spell_Nature_ThunderClap', 'Movement speed reduced by 30%.', DURATION_2S,
@@ -2346,7 +2348,8 @@ SPELLS += [
     absorb(93195, 'Spillway Shield', 'Spell_Frost_SummonWaterElemental', DURATION_4S),
     # Echoing Thunder.
     ground(93215, 'Thunderfield', 'Spell_Nature_ThunderClap', 'Thunderfield', DURATION_10S),
-    # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo.
+    # 93216 (Thunder Burst) and 93217 (Stormheart's strike) went with the echo. 93218-93221 (Grounding Echo and Heavy
+    # Peal): retired with their options (three choices a slot); still defined, nothing casts them.
     dot(93218, 'Grounding Echo', 'Spell_Nature_EarthShock', NATURE, DURATION_6S, 'Nature damage every second.'),
     strike(93219, 'Grounding Echo', 'Spell_Nature_EarthShock', NATURE),
     strike(93220, 'Heavy Peal', 'Spell_Nature_ThunderClap', NATURE, VISUAL_THUNDER_HIT),
@@ -3573,9 +3576,10 @@ SPELLS += [
     {**heal(93887, 'Soul Fragment', 'Spell_Shadow_SoulGem', 'A soul consumed.')},
     strike(93888, 'Soul Burst', 'Spell_Shadow_SoulGem', FIRE, modifiers=True),
     absorb(93889, 'Soul Barrier', 'Spell_Shadow_SoulGem', DURATION_12S),
-    absorb(93890, 'Soul Shroud', 'Spell_Shadow_SoulGem', DURATION_10S),
+    absorb(93890, 'Soul Shroud', 'Spell_Shadow_SoulGem', DURATION_10S),        # retired with its option
     {**periodic_heal(93891, 'Lingering Feast', 'Spell_Shadow_SoulGem', 'Healing every 2 sec.', DURATION_6S),
      'tooltip': 'Healing every 2 sec.'},
+    # Soul Ward: retired with its option (the server still clears it).
     {**buff(93892, 'Soul Ward', 'Spell_Shadow_AntiShadow', 'Damage taken reduced by 5%.', DURATION_INFINITE,
             {1: aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -5, ALL_SCHOOLS)})},
     # The Thousand Whispers.
@@ -3687,7 +3691,8 @@ for _spell in SPELLS:
     if _spell['id'] in (93300, 93325, 93360, 93400, 93425, 93450, 93750, 93780, 93810, 93870, 93900, 93930):
         _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
 # ---- The Rune of the Infernal Bastion (94830 on; runes.cpp's Infernal Bastion section) ---------------------------
-# Its modifier markers (94831 + slot x 5 + choice), the Embers on the Hero (Molten Armor's orange glow), the brand on
+# Its modifier markers (94831 + slot x 5 + choice; runes.cpp's Layout shows 9 of them, the cut ones hidden and
+# unused), the Embers on the Hero (Molten Armor's orange glow), the brand on
 # each enemy (Fiery Brand's own look), its burn, Searing Skin, Molten Bulwark, Cauterize and the brand's leap. Its
 # aura hears the melee attacks on the Hero (spell_proc has the rest of its rule). Its icon: the user's painting; the
 # rest Blizzard's and the Demon Hunter's own (the rune's icon joins ICONS last, at the end of this file).
@@ -3715,7 +3720,7 @@ BASTION_SPELLS += [
             'Branded: deals the demon hunter 30% less damage, and burns every second.', DURATION_10S,
             {**aura(AURA_PERIODIC_DUMMY, 1, 0), 'Amplitude': 1000}, FIRE, key='FieryBrand'),
     strike(94848, 'Infernal Brand', 'Ability_DemonHunter_FieryBrand', FIRE),
-    strike(94849, 'Searing Skin', 'Spell_Fire_Fire', FIRE, VISUAL_FIRE_BLAST),
+    strike(94849, 'Searing Skin', 'Spell_Fire_Fire', FIRE, VISUAL_FIRE_BLAST),   # retired with its option
     {**absorb(94850, 'Molten Bulwark', 'Spell_Fire_Fire', DURATION_8S)},
     {**heal(94851, 'Cauterize', 'Spell_Fire_Incinerate', 'The brand sears your wounds shut.')},
     {**look(94852, 'Infernal Brand', 'Ability_DemonHunter_FieryBrand', 0, TARGET_UNIT_TARGET_ANY),
