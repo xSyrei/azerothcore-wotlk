@@ -1424,71 +1424,52 @@ EmberforgeRunesArt = {
                     "**Discharge**: after Stormstrike, your melee abilities also strike " ..
                     "with a discharge.",
             asks = {
-                "What Stormstrike does",
-                "What Lava Lash does",
-                "What the resets and strikes give you",
+                "What reaches the pack",
+                "What strikes one enemy harder",
+                "Which reset you build around",
             },
             abilities = {
-                "Replaces",
-                "Static",
-                "Lone",
-                "Echo",
-                "45%",
-                "Breaker",
-                "Brand",
-                "Burn",
-                "Hot Hand",
-                "Echo",
-                "Storm",
-                "Stacks",
-                "Ride",
-                "Thunderhead",
                 "Ground",
+                "Replaces",
+                "Breaker",
+                "Static",
+                "Stacks",
+                "Burn",
+                "40%",
+                "Hot Hand",
+                "Thunderhead",
             },
             texts = {
+                "Each discharge also strikes every other enemy within 8 yards of its " ..
+                        "target for a quarter of its damage.",
                 "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 " ..
-                        "yards away that bursts 1 sec later for 65% of your weapon damage as " ..
+                        "yards away that bursts 1 sec later for 80% of your weapon damage as " ..
                         "Nature damage to every enemy within 8 yards. Each enemy hit counts as " ..
                         "hit by Stormstrike, and Stormbringer resets it.",
-                "Stormstrike unleashes 3 discharges on its target at once, outside the " ..
-                        "once-a-second limit.",
-                "Stormstrike deals 100% more damage when no other enemy is within 8 " ..
-                        "yards of its target.",
-                "Stormstrike strikes its target twice more, 1 sec apart, each for 40% " ..
-                        "of its damage as Nature damage.",
-                "Stormbringer's chance is 45% instead of 20%.",
-                "Lava Lash becomes Magma Breaker: 35% of your weapon damage as Fire " ..
+                "Lava Lash becomes Magma Breaker: 110% of your weapon damage as Fire " ..
                         "damage to every enemy in a 10-yard cone in front of you. Molten Charge " ..
-                        "and Eruption apply to every enemy it hits that you hit with " ..
-                        "Stormstrike in the last 8 sec.",
-                "Eruption brands every enemy it hits as hit by Stormstrike for 8 sec, " ..
-                        "so your next Lava Lash on any of them erupts again.",
-                "Lava Lash burns its target for 40% of your attack power as Fire damage " ..
+                        "and Eruption apply to every enemy it hits that you hit with Stormstrike " ..
+                        "in the last 8 sec.",
+                "Stormstrike unleashes 2 discharges on its target at once, outside the " ..
+                        "once-a-second limit.",
+                "Each time you follow Stormstrike with Lava Lash, or Lava Lash with " ..
+                        "Stormstrike, you gain a stack of Tempo for 10 sec: 5% more damage each, " ..
+                        "up to 5 stacks.",
+                "Lava Lash burns its target for 240% of your attack power as Fire damage " ..
                         "over 6 sec, and each other enemy its Eruption hits for a quarter of " ..
                         "that. A new burn adds to what is left of the last.",
+                "Stormbringer's chance is 40% instead of 20%.",
                 "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this " ..
-                        "way deals 60% more.",
-                "Lava Lash deals your last Stormstrike's damage again as Fire damage to " ..
-                        "its target, and 40% of that to each other enemy its Eruption hits.",
-                "Stormstrike and Lava Lash raise a storm around you for 16 sec: every 2 " ..
-                        "sec it deals 8% of your attack power as Nature damage to every enemy " ..
-                        "within 8 yards.",
-                "Each time you follow Stormstrike with Lava Lash, or Lava Lash with " ..
-                        "Stormstrike, you gain a stack of Tempo for 10 sec: 4% more damage " ..
-                        "each, up to 5 stacks.",
-                "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, " ..
-                        "your melee attack speed rises by 40% for 6 sec.",
+                        "way deals 80% more.",
                 "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, " ..
                         "you gain a Thunderhead. At 3, your next Stormstrike or Lava Lash also " ..
-                        "blasts every enemy within 8 yards for 60% of your attack power as " ..
-                        "Nature damage.",
-                "Each discharge also strikes every other enemy within 8 yards of its " ..
-                        "target for half its damage.",
+                        "blasts every enemy within 8 yards for 85% of your attack power as Nature " ..
+                        "damage.",
             },
             slots = {
-                "Stormstrike",
-                "Lava Lash",
-                "Storm",
+                "Tempest",
+                "Strike",
+                "Resets",
             },
         },
         [44] = {
@@ -1576,62 +1557,46 @@ EmberforgeRunesArt = {
                     "stronger; each shatter turns your next **Claw** into **Frostfang " ..
                     "Strike**.",
             asks = {
-                "What makes the shatter hit harder",
-                "What else feeds the hunt",
-                "What the shatter gives you",
+                "What the shatter does to the pack",
+                "What strikes your prey harder",
+                "How long the Frozen Prey ripens",
             },
             abilities = {
-                "Fang",
-                "Execute",
                 "Claws",
-                "Brittle",
+                "Burst",
+                "Pack",
                 "Echo",
                 "Rake",
-                "Cold Blood",
+                "Execute",
                 "Stalking",
-                "Pack",
-                "Rime",
-                "Burst",
-                "Recovery",
-                "Shred",
-                "Feast",
                 "Pursuit",
+                "Brittle",
             },
             texts = {
-                "The shatter deals 15% more damage.",
-                "The shatter deals 45% more to an enemy below 35% health.",
-                "The shatter also hits every other enemy within 8 yards of its target " ..
-                        "for 40% of its damage.",
-                "A shatter uses up your Frost Fever on its enemy and deals all the " ..
-                        "damage it had left at once, plus 30%.",
-                "3 sec after a shatter, a second shatter hits the same enemy for 30% of " ..
-                        "the first.",
-                "Frozen Wound deals 100% more damage: 50% of your attack power over 6 " ..
-                        "sec.",
-                "Shred on your Frozen Wound also deals 20% of your attack power as " ..
-                        "Frost damage, once every 3 sec.",
-                "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays " ..
-                        "on its enemy adds 5% to its shatter (up to 20%).",
+                "The shatter also hits every other enemy within 8 yards of its target for " ..
+                        "12% of its damage.",
+                "A shatter also readies your next Swipe (whichever of Claw or Swipe comes " ..
+                        "first): it becomes Glacial Burst, 40% of your attack power as Frost " ..
+                        "damage to every enemy within 8 yards, each slowed by 50% for 4 sec. It " ..
+                        "does not shatter Frozen Prey.",
                 "When a shatter uses up Frozen Prey, the nearest other enemy within 8 " ..
-                        "yards gets Frozen Prey for 8 sec, once every 12 sec.",
-                "A shatter spreads your Frost Fever, with the time it has left, to " ..
-                        "every enemy within 8 yards that lacks it.",
-                "A shatter also readies your next Swipe (whichever of Claw or Swipe " ..
-                        "comes first): it becomes Glacial Burst, 100% of your attack power as " ..
-                        "Frost damage to every enemy within 8 yards, each slowed by 50% for 4 " ..
-                        "sec. It does not shatter Frozen Prey.",
-                "Shattering Frozen Prey gives you 8 Energy, once every 9 sec.",
-                "Shattering slows the enemy by 30% for 3 sec, and your next Shred " ..
-                        "within 10 sec deals 30% more damage.",
-                "Shattering heals you for 30% of the shatter's damage, up to 6% of your " ..
-                        "maximum health, once every 10 sec.",
+                        "yards gets Frozen Prey for 8 sec, once every 6 sec.",
+                "3 sec after a shatter, a second shatter hits the same enemy for 25% of " ..
+                        "the first.",
+                "Frozen Wound deals 160% more damage: 65% of your attack power over 6 " ..
+                        "sec.",
+                "The shatter deals 70% more to an enemy below 35% health.",
+                "Frozen Prey lasts 24 sec instead of 16, and each full 4 sec it stays on " ..
+                        "its enemy adds 5% to its shatter (up to 20%).",
                 "Icy Touch makes you move 30% faster for 4 sec, and your next Shred or " ..
                         "Mangle within 6 sec costs 5 less Energy.",
+                "A shatter uses up your Frost Fever on its enemy and deals all the damage " ..
+                        "it had left at once, plus 50%.",
             },
             slots = {
-                "Shatter",
-                "Hunt",
-                "Instinct",
+                "Pack",
+                "Prey",
+                "Ripen",
             },
         },
         [46] = {
@@ -2718,58 +2683,42 @@ EmberforgeRunesArt = {
                     "Cinder. **Conflagrate** collapses it for **50%** of your spell power " ..
                     "plus **40%** per Cinder, and 30% of that to every other enemy nearby.",
             asks = {
-                "How the Pyre gains Cinders",
-                "What the collapse does",
-                "What the collapse leaves behind",
+                "What the collapse leaves on the pack",
+                "What burns the Pyre's enemy harder",
+                "How often the Pyre collapses",
             },
             abilities = {
-                "Crits",
-                "Eight",
-                "Fanned",
-                "Immolate",
-                "Roaring",
-                "Stronger",
                 "Splash",
-                "Faster",
-                "Chaos Bolt",
-                "Two kept",
-                "Burn",
-                "Soul Fire",
                 "Rain of Fire",
+                "Burn",
+                "Stronger",
                 "Fire damage",
-                "Immolate",
+                "Roaring",
+                "Seven",
+                "Three kept",
+                "Chaos Bolt",
             },
             texts = {
-                "A critical Incinerate or Shadow Bolt on the Pyre's enemy adds 2 " ..
-                        "Cinders instead of 1.",
-                "The Pyre holds up to 8 Cinders instead of 5.",
-                "Each time the Pyre burns, it has a 20% chance to add a Cinder.",
-                "Each time your Immolate deals its damage over time to the Pyre's " ..
-                        "enemy, it adds a Cinder.",
-                "While the Pyre holds 4 or more Cinders, its burn deals twice as much.",
-                "The collapse deals 35% more to the Pyre's enemy.",
-                "The collapse hits the other enemies for 60% of its damage instead of " ..
+                "The collapse hits the other enemies for 65% of its damage instead of " ..
                         "30%.",
-                "After a collapse, your next 3 Incinerates or Shadow Bolts cast 30% " ..
-                        "faster.",
-                "Chaos Bolt on the Pyre's enemy collapses the Pyre at 60% strength " ..
-                        "without spending its Cinders, then adds 1 Cinder instead of 2.",
-                "After a collapse, 2 of its Cinders stay in the Pyre.",
-                "Every enemy the collapse hits also burns for 45% of the damage it took " ..
-                        "over 6 sec.",
-                "Each Cinder a collapse spends takes 1.2 sec off the cast time of your " ..
-                        "next Soul Fire within 10 sec (6 sec at 5 Cinders).",
                 "A collapse rains ash where the Pyre's enemy stood for 6 sec: each " ..
-                        "second, every enemy within 8 yards takes 10% of your Fire spell power " ..
-                        "as Fire damage.",
-                "Each Cinder a collapse spends raises your Fire damage by 5% for 10 sec " ..
-                        "(25% at most).",
-                "Conflagrate and your Immolate deal 40% more to the Pyre's enemy.",
+                        "second, every enemy within 8 yards takes 10% of your Fire spell power as " ..
+                        "Fire damage.",
+                "Every enemy the collapse hits also burns for 70% of the damage it took " ..
+                        "over 6 sec.",
+                "The collapse deals 35% more to the Pyre's enemy.",
+                "Each Cinder a collapse spends raises your Fire damage by 4% for 10 sec " ..
+                        "(20% at most).",
+                "While the Pyre holds 3 or more Cinders, its burn deals 150% more.",
+                "The Pyre holds up to 7 Cinders instead of 5.",
+                "After a collapse, 3 of its Cinders stay in the Pyre.",
+                "Chaos Bolt on the Pyre's enemy collapses the Pyre at 45% strength " ..
+                        "without spending its Cinders, then adds 1 Cinder instead of 2.",
             },
             slots = {
-                "Kindling",
-                "Collapse",
-                "Ash",
+                "Spread",
+                "Burn",
+                "Rhythm",
             },
         },
         [62] = {
@@ -3118,58 +3067,43 @@ EmberforgeRunesArt = {
                     "Mortal Coil, Death Coil, Shadowburn or Haunt becomes **Void Rend**: " ..
                     "**66%** of your Shadow spell power per Weave.",
             asks = {
-                "What readies your spells",
-                "What Void Rend does",
-                "What Void Rend leaves behind",
+                "What Void Rend does to the pack",
+                "What strikes your target harder",
+                "How your Edges and Weaves come",
             },
             abilities = {
-                "Keener",
-                "Two",
-                "Charge",
-                "Vampiric Touch",
                 "Devouring Plague",
-                "Stronger",
-                "Over time",
                 "Cleave",
-                "Shadow Word: Death",
-                "Below 35%",
                 "Shadow Word: Pain",
-                "Devouring Plague",
+                "Over time",
+                "Stronger",
+                "Shadow Word: Pain",
+                "Vampiric Touch",
+                "Two",
                 "Weave",
-                "Shield",
-                "Shadow Word: Pain",
             },
             texts = {
-                "A Void Edge's strike through your weapon deals 100% of a weapon swing " ..
-                        "instead of 50%.",
-                "Your blade holds up to 2 Void Edges, and a critical swing puts on 2 at " ..
-                        "once.",
-                "Your charged swings deal 50% more.",
-                "Every third tick of your Vampiric Touch (its damage over time) puts a " ..
-                        "Void Edge on your blade.",
-                "Every second tick of your Devouring Plague on the enemy you are " ..
-                        "attacking in melee adds a Weave.",
-                "Void Rend deals 30% more.",
-                "Void Rend's target takes 40% of its damage again as Shadow damage over " ..
-                        "6 sec.",
+                "If Void Rend's target has your Devouring Plague, Void Rend spreads it to " ..
+                        "the other enemies it hits.",
                 "Void Rend hits the other enemies within 8 yards for 45% of its damage " ..
                         "instead of 15%.",
-                "Shadow Word: Death cast with a Void Edge adds 3 Weaves instead of 1.",
-                "Void Rend deals 60% more to an enemy below 35% health.",
-                "Void Rend renews your Shadow Word: Pain and Corruption on its target " ..
-                        "and every enemy it hits, and your Shadow Word: Pain deals 20% more.",
-                "If Void Rend's target has your Devouring Plague, Void Rend spreads it " ..
-                        "to the other enemies it hits.",
-                "Void Rend leaves you 1 Weave instead of none.",
-                "Void Rend shields you for 15% of the damage it deals to its target, " ..
-                        "for 10 sec.",
-                "For 8 sec after a Void Rend, your Shadow Word: Pain deals 60% more to " ..
+                "Void Rend renews your Shadow Word: Pain and Corruption on its target and " ..
+                        "every enemy it hits, and your Shadow Word: Pain deals 50% more.",
+                "Void Rend's target takes 40% of its damage again as Shadow damage over 6 " ..
+                        "sec.",
+                "Void Rend deals 30% more.",
+                "For 8 sec after a Void Rend, your Shadow Word: Pain deals 150% more to " ..
                         "its target.",
+                "Every third tick of your Vampiric Touch (its damage over time) puts a " ..
+                        "Void Edge on your blade.",
+                "Your blade holds up to 2 Void Edges, and a critical swing puts on 2 at " ..
+                        "once.",
+                "Void Rend leaves you 1 Weave instead of none, and deals 15% more.",
             },
             slots = {
-                "Edge",
-                "Rend",
-                "Pain",
+                "Pack",
+                "Target",
+                "Weave",
             },
         },
         [73] = {
@@ -3237,58 +3171,43 @@ EmberforgeRunesArt = {
                     "imp, and as it lands every imp **implodes** on its target for **55%** " ..
                     "of your Fire spell power, splashing every other enemy nearby.",
             asks = {
-                "What calls more imps",
-                "What the implosion does",
-                "What your imps do while out",
+                "What the legion does to the pack",
+                "What makes the legion hit one enemy harder",
+                "How big a legion you wait for",
             },
             abilities = {
-                "Crits",
-                "Every third",
-                "Longer",
-                "Felguard",
-                "Below 35%",
-                "Stronger",
                 "Splash",
-                "Soul Fire",
-                "Fresh imp",
                 "Felguard",
+                "Arrival",
                 "Damage",
-                "Burn",
-                "Incinerate",
+                "Fresh imp",
                 "Faster",
+                "Every sixth",
+                "Longer",
                 "Frenzy",
             },
             texts = {
-                "A critical Shadow Bolt or Incinerate calls 1 more imp.",
-                "Every 3rd Shadow Bolt or Incinerate that hits calls 1 more imp.",
+                "The implosion hits the other enemies for 70% of its damage instead of " ..
+                        "35%.",
+                "Every 5th imp you call brings a Felguard for 12 sec: every 2 sec it " ..
+                        "strikes its enemy and the 2 nearest enemies within 5 yards for 22% of " ..
+                        "your Fire spell power.",
+                "A Soul Fire that implodes 4 or more imps calls a Felguard for 14 sec: " ..
+                        "every 2 sec it strikes its enemy and the 2 nearest enemies within 5 " ..
+                        "yards for 22% of your Fire spell power.",
+                "Each imp out raises your Fire and Shadow damage by 4%.",
+                "After the imps implode, Soul Fire calls 1 fresh imp.",
+                "Your imps hurl a Fel Firebolt every 0.9 sec instead of 2.",
+                "Every 6th Shadow Bolt or Incinerate that hits calls 1 more imp.",
                 "Your imps stay 20 sec instead of 15, and up to 8 can be out instead of " ..
                         "6.",
-                "Every 4th imp you call brings a Felguard for 12 sec: every 2 sec it " ..
-                        "strikes its enemy and every other enemy within 5 yards for 22% of your " ..
-                        "Fire spell power.",
-                "A Shadow Bolt or Incinerate that hits an enemy below 35% health calls " ..
-                        "2 imps instead of 1.",
-                "Each imp's implosion deals 35% more.",
-                "The implosion hits the other enemies for 80% of its damage instead of " ..
-                        "35%.",
-                "Soul Fire deals 12% more for each imp it implodes.",
-                "After the imps implode, Soul Fire calls 1 fresh imp.",
-                "A Soul Fire that implodes 5 or more imps calls a Felguard for 10 sec: " ..
-                        "every 2 sec it strikes its enemy and every other enemy within 5 yards " ..
-                        "for 22% of your Fire spell power.",
-                "Each imp out raises your Fire and Shadow damage by 2%.",
-                "Each Fel Firebolt also burns its enemy for 40% of its damage over 6 " ..
-                        "sec.",
-                "Each Incinerate that hits marks its target for 8 sec: your imps' Fel " ..
-                        "Firebolts deal 25% more to it.",
-                "Your imps hurl a Fel Firebolt every 1.5 sec instead of 2.",
                 "When your 6th imp is out at once, for 6 sec your imps and Felguards " ..
-                        "attack twice as fast. This can happen once every 30 sec.",
+                        "attack twice as fast. This can happen once every 20 sec.",
             },
             slots = {
-                "Summoning",
-                "Command",
-                "Pact",
+                "Pack",
+                "Legion",
+                "Muster",
             },
         },
         [75] = {
@@ -3305,55 +3224,43 @@ EmberforgeRunesArt = {
                     "Fire** on it **absolves** it: **50%** of your Holy spell power plus " ..
                     "**40% per Fervor**, splashing every other enemy nearby.",
             asks = {
-                "What adds more Fervor",
-                "What the absolution does",
-                "What else the Flame does",
+                "What the absolution leaves on the pack",
+                "What strikes the Penitent enemy harder",
+                "How often the Flame is absolved",
             },
             abilities = {
-                "Crits",
-                "Eight",
-                "Penance",
-                "Burn crits",
-                "Holy Fire",
-                "Stronger",
                 "Splash",
-                "Two kept",
-                "Sooner",
-                "Penance",
-                "Hotter",
                 "Burn",
+                "Embers",
                 "Smite",
-                "Instant",
+                "Stronger",
                 "Mark",
+                "Seven",
+                "Three kept",
+                "Sooner",
             },
             texts = {
-                "A critical Smite on the Penitent enemy adds 2 Fervor instead of 1.",
-                "The Flame holds up to 8 Fervor instead of 5.",
-                "A Penance channel on the Penitent enemy that runs its full length adds " ..
-                        "2 more Fervor when it ends.",
-                "Each time the Flame's burn critically strikes, it adds a Fervor.",
-                "Holy Fire's own burn on the Penitent enemy adds a Fervor, at most once " ..
-                        "every 2 sec.",
-                "The absolution deals 35% more to the Penitent enemy.",
-                "The absolution hits the other enemies for 60% of its damage instead of " ..
+                "The absolution hits the other enemies for 50% of its damage instead of " ..
                         "25%.",
-                "After an absolution, the new Flame keeps up to 2 of the spent Fervor.",
-                "Holy Fire's cooldown is 4 sec shorter.",
-                "When Penance's channel on the Penitent enemy runs its full length, it " ..
-                        "absolves the enemy at half strength without spending the Fervor.",
-                "The Flame's burn deals 50% more.",
-                "Every enemy the absolution hits also burns for 35% of that damage over " ..
-                        "6 sec.",
-                "Smite and Holy Fire deal 20% more to the Penitent enemy.",
-                "A critical Smite on the Penitent enemy makes your next Smite within 10 " ..
-                        "sec instant.",
-                "An absolution marks its target: it takes 10% more Holy damage from you " ..
+                "Every enemy the absolution hits also burns for 55% of that damage over 6 " ..
+                        "sec.",
+                "An absolution leaves holy embers where its enemy stood for 6 sec: each " ..
+                        "second, every enemy within 8 yards takes 8% of your Holy spell power as " ..
+                        "Holy damage.",
+                "Smite and Holy Fire deal 18% more to the Penitent enemy.",
+                "The absolution deals 45% more to the Penitent enemy.",
+                "An absolution marks its target: it takes 12% more Holy damage from you " ..
                         "for 10 sec.",
+                "The Flame holds up to 7 Fervor instead of 5.",
+                "After an absolution, the new Flame keeps up to 3 of the spent Fervor, " ..
+                        "and a Smite on a full Flame absolves it at 25% strength instead of " ..
+                        "adding Fervor.",
+                "Holy Fire's cooldown is 4 sec shorter.",
             },
             slots = {
-                "Fervor",
-                "Absolution",
-                "Radiance",
+                "Pack",
+                "Penitent",
+                "Rhythm",
             },
         },
         [79] = {
@@ -3584,57 +3491,41 @@ EmberforgeRunesArt = {
                     "**Venom Cloud** then gives the enemies around a dose of your **Deadly " ..
                     "Poison**. Also: **Venom Burst**, **Poison Bomb**, **Lethal Dosage**.",
             asks = {
-                "What adds more Toxin",
-                "What makes the burst stronger",
-                "What the burst gives back",
+                "What the burst does to the pack",
+                "What strikes your target harder",
+                "Where your Toxin comes from",
             },
             abilities = {
-                "Deadly Poison",
-                "Mutilate",
-                "Lethal Dosage",
-                "Seeping",
-                "Nature",
-                "Stronger",
-                "Cloud",
-                "Pandemic",
-                "Pack",
-                "Assassin's Edge",
-                "Energy",
-                "Heal",
                 "Combo",
-                "Poison Bomb",
-                "Poisons",
+                "Energy",
+                "Pack",
+                "Nature",
+                "Cloud",
+                "Assassin's Edge",
+                "Mutilate",
+                "Deadly Poison",
+                "Lethal Dosage",
             },
             texts = {
-                "Each Deadly Poison dose adds 2 Toxin instead of 1.",
-                "Mutilate adds 2 Toxin instead of 1.",
-                "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 30 " ..
-                        "sec instead of 45.",
-                "Your Deadly Poison also adds 1 Toxin each time it deals damage over " ..
-                        "time (every 3 sec).",
+                "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin it " ..
+                        "burst.",
+                "The Toxin Burst gives 6 Energy back for each Toxin instead of 3.",
+                "Envenom bursts the Toxin on the other enemies within 8 yards at 70% " ..
+                        "instead of 35%.",
                 "Each Toxin on an enemy makes your Nature damage to it 1.5% higher (18% " ..
                         "at 12 Toxin).",
-                "The Toxin Burst deals 15% more.",
-                "The Venom Cloud also gives a dose of your Deadly Poison to the enemy " ..
+                "The Venom Cloud also gives 2 doses of your Deadly Poison to the enemy " ..
                         "you used Envenom on.",
-                "After a Toxin Burst, every other enemy within 8 yards gains half of " ..
-                        "the Toxin you burst (rounded down).",
-                "Envenom bursts the Toxin on the other enemies within 8 yards at 25% " ..
-                        "instead of 10%.",
-                "While Assassin's Edge is on you, the Toxin Burst deals 100% more.",
-                "The Toxin Burst gives 5 Energy back for each Toxin instead of 3.",
-                "The Toxin Burst heals you for 10% of the damage it deals.",
-                "The Toxin Burst leaves 1 combo point on its target for every 6 Toxin " ..
-                        "it burst.",
-                "Each Envenom takes 3 sec off Poison Bomb's cooldown and 10 sec off " ..
-                        "Lethal Dosage's.",
-                "After each Envenom, your poisons have a 15% higher chance to apply for " ..
-                        "6 sec.",
+                "While Assassin's Edge is on you, the Toxin Burst deals 125% more.",
+                "Mutilate adds 2 Toxin instead of 1.",
+                "Each Deadly Poison dose adds 2 Toxin instead of 1.",
+                "Lethal Dosage adds 3 Toxin before it doubles, and its cooldown is 25 sec " ..
+                        "instead of 45.",
             },
             slots = {
-                "Venom",
-                "Burst",
-                "Recovery",
+                "Pack",
+                "Target",
+                "Source",
             },
         },
         [68] = {
@@ -3712,51 +3603,40 @@ EmberforgeRunesArt = {
                     "and **Cleave** whip it: its next cut deals **100% more**. In " ..
                     "**Bladestorm** they circle you; **Thunder Clap** pulls them to you.",
             asks = {
-                "What changes your cyclones",
-                "What makes cuts hit harder",
-                "What cyclones give back",
+                "What reaches more of the pack",
+                "What makes a cyclone cut one enemy harder",
+                "How you time whips and Whirlwinds",
             },
             abilities = {
-                "Longer",
                 "Wider",
-                "Two",
-                "Rend",
-                "Mortal Strike",
-                "Sharper",
-                "Bleed",
-                "Growing",
-                "Sunder Armor",
-                "Execute",
-                "Rage",
-                "Heal",
+                "Longer",
+                "Crowd",
                 "Whirlwind",
-                "Bladestorm",
-                "Death Wish",
+                "Two",
+                "Growing",
+                "Squall",
+                "Tailwind",
+                "Lash",
             },
             texts = {
-                "Cyclones spin 10 sec instead of 8.",
                 "Cyclones cut enemies within 8 yards instead of 5.",
-                "Whirlwind sets two cyclones spinning, but each cuts for 55% of the " ..
-                        "usual damage.",
-                "Cuts deal 25% more to enemies bleeding from your Rend.",
-                "Mortal Strike and Bloodthirst also whip your cyclones, 2 whips each.",
-                "Cuts deal 25% more.",
-                "Each cut makes its enemy bleed for 40% of the cut's damage over 6 sec.",
-                "Each cut makes that cyclone's next cut 8% stronger, up to 56% " ..
-                        "stronger.",
-                "Each cut puts your Sunder Armor on its enemy, and cuts deal 4% more " ..
-                        "for each Sunder Armor on it (you need Sunder Armor).",
-                "Cuts deal 60% more to enemies below 35% health.",
-                "Each enemy a cut hits gives you 1 Rage, up to 3 Rage a second.",
-                "Each cyclone that fades heals you for 2% of your maximum health.",
+                "Cyclones spin 10 sec instead of 8.",
+                "Each cut deals 8% more for every other enemy it hits (24% more with 4).",
                 "Each whip takes 1 sec off Whirlwind's cooldown.",
-                "Each cyclone set spinning takes 3 sec off Bladestorm's cooldown.",
-                "While Death Wish is on you, your cyclones cut 50% more often.",
+                "Whirlwind sets two cyclones spinning, but each cuts for 60% of the usual " ..
+                        "damage.",
+                "Each cut makes that cyclone's next cut 8% stronger, up to 48% stronger.",
+                "Every 25 sec in combat, your next Whirlwind makes all your cyclones cut " ..
+                        "twice a second for 4 sec.",
+                "Each cyclone that fades makes your next Heroic Strike or Cleave cost no " ..
+                        "Rage and whip every cyclone twice. Once every 5 sec.",
+                "Heroic Strike and Cleave put 2 whips on each cyclone instead of 1, and " ..
+                        "each cyclone holds up to 4 whips.",
             },
             slots = {
                 "Gale",
                 "Edge",
-                "Wind",
+                "Whips",
             },
         },
         [76] = {
@@ -3773,58 +3653,43 @@ EmberforgeRunesArt = {
                     "detonates it: **30%** of your spell power as Holy damage for each " ..
                     "Sanctity to every enemy in it. **Consecration** burns the ground.",
             asks = {
-                "What adds more Sanctity",
-                "What makes the detonation stronger",
-                "What the detonation leaves",
+                "What the detonation does to the pack",
+                "What strikes one enemy harder",
+                "How your Sanctity fills and empties",
             },
             abilities = {
-                "Eight",
                 "Exorcism",
-                "Crit",
-                "Holy Shock",
-                "Consecration",
-                "Stronger",
-                "Three left",
-                "Judgement",
                 "Holy Wrath",
-                "Judgement",
                 "Burn",
-                "Holy",
+                "Judgement",
                 "Weakened",
-                "Echo",
-                "Exorcism",
+                "Holy",
+                "Consecration",
+                "Three left",
+                "Eight",
             },
             texts = {
-                "You can hold up to 8 Sanctity instead of 5.",
-                "Exorcism also hits every other enemy in the Hallowed Ground for 50% of " ..
+                "Exorcism also hits every other enemy in the Hallowed Ground for 25% of " ..
                         "its damage.",
-                "An Exorcism that lands as a critical hit adds 3 Sanctity instead of 1.",
-                "Holy Shock on an enemy in the Hallowed Ground adds 3 Sanctity instead " ..
-                        "of 1 and hits every other enemy in it for 50% of its damage.",
-                "Your Consecration burns the Hallowed Ground for 50% more and adds 1 " ..
-                        "Sanctity every 2 sec.",
-                "The detonation deals 30% more.",
-                "A detonation keeps up to 3 of the Sanctity it spent.",
-                "Each detonation takes 4 sec off your Judgements' cooldown.",
-                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts " ..
-                        "each Sanctity twice instead of 1.5 times.",
-                "The Judgement's target takes 150% more from the detonation instead of " ..
+                "Holy Wrath's cooldown is 15 sec shorter, and its detonation counts each " ..
+                        "Sanctity 3 times instead of 1.5.",
+                "Every enemy the detonation hits burns for 40% of that damage over 6 sec.",
+                "The Judgement's target takes 140% more from the detonation instead of " ..
                         "50%.",
-                "Every enemy the detonation hits burns for 30% of that damage over 6 " ..
+                "Enemies the detonation hits take 18% more Holy damage from you for 8 " ..
                         "sec.",
-                "Each detonation raises your Holy damage by 3% for each Sanctity it " ..
-                        "spent, up to 15%, for 10 sec.",
-                "Enemies the detonation hits take 15% more Holy damage from you for 8 " ..
-                        "sec.",
-                "2 sec after a detonation, every enemy it hit takes 30% of that damage " ..
-                        "again.",
-                "After a detonation, your next 2 Exorcisms add 2 Sanctity each instead " ..
-                        "of 1.",
+                "Each detonation raises your Holy damage by 4% for each Sanctity it " ..
+                        "spent, up to 16%, for 10 sec.",
+                "The Hallowed Ground burns at any Sanctity and for 25% more, and adds 1 " ..
+                        "Sanctity every 4 sec while an enemy stands in it.",
+                "A detonation keeps up to 3 of the Sanctity it spent.",
+                "You can hold up to 8 Sanctity instead of 5, and a detonation of 6 or " ..
+                        "more Sanctity deals 50% more.",
             },
             slots = {
-                "Hallowing",
-                "Detonation",
-                "Aftermath",
+                "Pack",
+                "Judgement",
+                "Sanctity",
             },
         },
         [77] = {
@@ -3948,58 +3813,45 @@ EmberforgeRunesArt = {
                     "bursts for **64%** of your attack power as Fire damage and takes **1 " ..
                     "sec** off your traps and Black Arrow.",
             asks = {
-                "What loads more Bombs",
-                "What a Bomb does",
-                "What a volley sets off",
+                "What the Bombs do to the pack",
+                "What strikes your target harder",
+                "Fast volleys or full ones",
             },
             abilities = {
-                "Fire traps",
-                "Black Arrow",
-                "Serpent Sting",
-                "Wing Clip",
-                "Arcane Shot",
-                "Bleed",
-                "Heavier",
                 "Splash",
                 "Explosive Trap",
                 "Serpent Sting",
+                "Heavier",
+                "Black Arrow",
+                "Traps",
+                "Arcane Shot",
                 "Faster traps",
                 "Volleys",
-                "Traps",
-                "One more",
-                "Execute",
             },
             texts = {
-                "Immolation Trap, Explosive Trap and Black Arrow load 3 Bombs instead " ..
-                        "of 2.",
-                "Bombs deal 50% more to an enemy with your Black Arrow on it.",
-                "Serpent Sting loads a Bomb when the enemy did not already have your " ..
-                        "Serpent Sting.",
-                "Wing Clip loads a Bomb, once every 12 sec.",
-                "Arcane Shot loads a Bomb, once every 12 sec.",
-                "Every enemy a Bomb hits also bleeds for 30% of that damage over 6 sec.",
-                "Bombs deal 25% more to the enemy you throw them at.",
                 "Each Bomb also hits every other enemy within 8 yards of its target for " ..
-                        "20% of its damage.",
+                        "18% of its damage.",
                 "Each volley sets the ground under its target on fire for 6 sec: every " ..
-                        "second, every enemy within 6 yards takes 3.5% of your attack power as " ..
-                        "Fire damage.",
-                "Bombs deal 15% more to an enemy with your Serpent Sting on it, and " ..
-                        "each volley puts your Serpent Sting on its target and every other " ..
-                        "enemy within 8 yards.",
-                "Every Bomb that bursts takes 2.5 sec off your traps and Black Arrow " ..
-                        "instead of 1 sec.",
-                "Each Bomb deals 20% more for every other Bomb in the same volley (60% " ..
-                        "more in a volley of 4).",
+                        "second, every enemy within 6 yards takes 4% of your attack power as Fire " ..
+                        "damage.",
+                "Bombs deal 50% more to an enemy burning from your Immolation Trap, and " ..
+                        "each volley lays your Immolation Trap's burn on its target and every " ..
+                        "other enemy within 8 yards for 6 sec.",
+                "Bombs deal 40% more to the enemy you throw them at.",
+                "Bombs deal 40% more to an enemy with your Black Arrow on it.",
                 "When one of your traps goes off on an enemy, a free Bomb bursts on it " ..
-                        "for 50% damage (not Freezing Trap).",
-                "A volley of 3 or more Bombs throws 1 extra Bomb.",
-                "Bombs deal 50% more to an enemy below 35% health.",
+                        "for 40% damage (not Freezing Trap).",
+                "When one of your traps goes off on an enemy, it loads 1 Bomb (not " ..
+                        "Freezing Trap), once every 10 sec.",
+                "Every Bomb that bursts takes 2 sec off your traps and Black Arrow " ..
+                        "instead of 1 sec.",
+                "Each Bomb deals 45% more for every other Bomb in the same volley (135% " ..
+                        "more in a volley of 4).",
             },
             slots = {
-                "Satchel",
-                "Blast",
-                "Chain",
+                "Pack",
+                "Target",
+                "Volley",
             },
         },
         [71] = {
@@ -4364,70 +4216,50 @@ EmberforgeRunesArt = {
                     "sec**): **15%** more damage. Each combo point spent takes **1 sec** " ..
                     "off both.",
             asks = {
-                "What your generators do",
-                "What your finishers do",
-                "What Predator's Fury does",
+                "What carves through the pack",
+                "What strikes your target harder",
+                "How often the windows come, and how long",
             },
             abilities = {
-                "Crimson",
+                "Tempest",
+                "Every Direction",
                 "Sweeping",
                 "Opportunity",
-                "Quickened",
-                "Throat Slit",
-                "Tempest",
-                "Crescendo",
-                "Fan",
-                "Tempo",
-                "Severance",
-                "Every Direction",
-                "Lingering",
                 "Mark",
-                "Blood",
-                "Finale",
+                "Crimson",
+                "Tempo",
+                "Lingering",
+                "Quickened",
             },
             texts = {
-                "During Secret Technique, your generators make their target bleed for " ..
-                        "40% of the damage they dealt over 6 sec, added to what is left of it.",
+                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 30% attack " ..
+                        "speed for 9 sec at 1 combo point up to 21 sec at 5. Every finisher you " ..
+                        "use, Crimson Tempest too, leaves a bleed on its target: 1 stack a combo " ..
+                        "point (10 at most, each enemy its own, renewed by each finisher), each " ..
+                        "stack bleeding it for 2% of your attack power every 2 sec, for 6 sec at " ..
+                        "1 point up to 14 sec at 5. During Secret Technique it also lands on up " ..
+                        "to 5 more enemies in front of you, each stack there bleeding for 4%.",
+                "During Predator's Fury, your generators also strike up to 3 more enemies " ..
+                        "within 8 yards of their target for 40% of their hit.",
                 "During Secret Technique, your generators also strike up to 3 more " ..
-                        "enemies within 10 yards in front of you for 50% of their hit.",
-                "During Predator's Fury, your generators cost 30% less Energy and deal " ..
-                        "20% more damage.",
-                "A generator's critical strike takes 2 more sec off Secret Technique " ..
-                        "and Predator's Fury.",
-                "Your generators deal 50% more damage to enemies below 35% health, and " ..
-                        "each one there takes 1 more sec off Secret Technique.",
-                "Slice and Dice becomes Crimson Tempest (35 Energy finisher): 1 stack a " ..
-                        "combo point on its target (10 at most, each enemy its own, 10 sec, " ..
-                        "renewed as you add more), each stack bleeding it for 3% of your attack " ..
-                        "power every 2 sec, and 30% attack speed for 6 sec, 3 sec more a combo " ..
-                        "point. During Secret Technique it also lands on up to 5 more enemies " ..
-                        "in front of you, at 50% a stack.",
-                "During Secret Technique, your damaging finishers make each enemy they " ..
-                        "strike bleed for 30% of the damage it took over 6 sec, added to what " ..
-                        "is left of it.",
-                "Secret Technique strikes up to 8 more enemies instead of 5, for 60% of " ..
-                        "the hit instead of 50%.",
-                "A finisher of 5 combo points gives you 15 Energy back.",
-                "A damaging finisher that kills its target gives you 5 combo points on " ..
-                        "the nearest enemy within 10 yards and takes 5 sec off Secret " ..
-                        "Technique.",
-                "During Predator's Fury, your generators also strike up to 3 more " ..
-                        "enemies within 8 yards of their target for 50% of their hit.",
-                "During Predator's Fury, each finisher of 5 combo points makes it last " ..
-                        "1 sec longer (8 sec more at most).",
-                "Predator's Fury marks your target for 15 sec: it takes 20% more damage " ..
+                        "enemies within 10 yards in front of you for 60% of their hit.",
+                "During Predator's Fury, your generators cost 20% less Energy and deal " ..
+                        "12% more damage.",
+                "Predator's Fury marks your target for 15 sec: it takes 35% more damage " ..
                         "from you. If it dies, the mark passes to your next hostile target for " ..
                         "the time left.",
-                "During Predator's Fury, your abilities that hit an enemy bleeding from " ..
-                        "you deal 20% more as Shadow damage (once a sec).",
-                "As Predator's Fury ends, up to 6 enemies within 10 yards in front of " ..
-                        "you share 40% of the direct damage your finishers dealt their targets " ..
-                        "during it, as Shadow damage.",
+                "During Secret Technique, your generators make their target bleed for 60% " ..
+                        "of the damage they dealt over 6 sec, added to what is left of it.",
+                "A finisher of 5 combo points gives you 10 Energy back.",
+                "During Predator's Fury, each finisher of 5 combo points makes it last 2 " ..
+                        "sec longer (12 sec more at most).",
+                "Each combo point you spend takes 1.5 sec off Secret Technique and " ..
+                        "Predator's Fury instead of 1.",
             },
             slots = {
-                "Opening",
-                "Technique",
-                "Fury",
+                "Pack",
+                "Target",
+                "Windows",
             },
         },
     },

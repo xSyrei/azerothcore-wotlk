@@ -26,14 +26,13 @@ Data (data.py, the patched Spell.dbc at 60): Raptor Strike 14266 (weapon + 140, 
 taken from the Hunter; 30 sec shared with the Fire traps, category 1250), Immolation Trap 14301 (138 + 2% a tick, 5
 ticks), Explosive Trap 14315 (236 + 10% at once, 33 + 10% every 2 sec for 20 sec, to all), Explosive Shot 53301 (3
 hits, 158 + 16%, 6 sec shared with Arcane Shot, category 1173), Arcane Shot 14287 (200 + 15%), Multi-Shot 25294
-(weapon + 150 + 20%, 3 targets), Steady Shot 56641 (weapon + 45 + 10%), Kill Shot 53351 (200% weapon + 40% of ranged
-attack power + 410, 15 sec, under 20% health).
+(weapon + 150 + 20%, 3 targets), Steady Shot 56641 (weapon + 45 + 10%).
 
 Approximations: expected values; a Raptor Strike's volley flies whatever its landing (the bombs are thrown with it).
 A trap springs TRAP_SPRING sec after it is laid (armed, the enemy on it). The pack: 5 enemies close together (the
 bombs' 8 yards, Explosive Trap's ground and Napalm find all). Mongoose Bite and Counterattack need a dodge or a parry
-(from behind: none); Snake Trap's snakes deal little: not counted. Kill Shot (Last Rites only): an enemy's health
-falls evenly over the fight, so it is under 20% for its last 20%.
+(from behind: none); Snake Trap's snakes deal little: not counted. Laid out in three choices a slot (2026-12-24): 1 the
+pack, 2 one enemy, 3 fast volleys or full ones.
 """
 
 import dataclasses
@@ -46,33 +45,27 @@ EXPLOSIVE_SHOT = False
 
 RUNE, NAME, ROLE, PROFILE = 70, 'Wildfire Trapper', 'damage', 'striker'
 SLOTS = [
-    ['Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'],
-    ['Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'],
-    ['Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites'],
+    ['Wide Blast', 'Napalm', 'Kindling'],
+    ['Heavy Charge', 'Black Powder', "Trapper's Ambush"],
+    ['Tripwire', 'Chain Reaction', 'Cluster Volley'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
 SATCHEL, LOAD_FIRE, LOAD_OTHER = 4, 2, 1
 BOMB_AP, SPLASH, OTHERS = 0.64, 0.0, 4
 CHAIN_CUT = 1.0
-# ---- slot 1: Satchel ------------------------------------------------------------------------------------------
-PACKED_FIRE = 3
-BLACK_POWDER_MORE = 1.50                           # Bombs on the enemy carrying the Hero's Black Arrow
-DEEP_SATCHEL = 6                                   # Deep Satchel: 6 Bombs (45 sec: never runs out here)
-LIVE_FUSE_EVERY = 10.0                             # Live Fuse: a throw with none loaded loads 1, once every 10 sec
-TRIPWIRE_LOAD = 1                                  # Tripwire: a trap going off loads 1
-# ---- slot 2: Blast --------------------------------------------------------------------------------------------
-SHRAPNEL_SHARE, SHRAPNEL_SEC = 0.30, 6.0
-HEAVY_MORE = 1.25
-WIDE_SPLASH, WIDE_OTHERS = 0.20, 4
-NAPALM_AP, NAPALM_SEC, NAPALM_TARGETS = 0.035, 6.0, 5
-# ---- slot 3: Chain --------------------------------------------------------------------------------------------
-CHAIN_REACTION_CUT = 2.5
-CLUSTER_PER = 0.20                                 # each Bomb 10% more for each other Bomb in its volley
-AMBUSH_SHARE = 0.50                                # a trap springing: a Bomb's burst at 60%
-KEG_FROM = 3                                       # a volley of 3 or more: one more Bomb in it
-LAST_RITES_MORE, LAST_RITES_BELOW = 1.5, 0.35
-KINDLING_MORE, KINDLING_SEC = 1.20, 6.0            # Kindling: 20% more on the burning; a volley's burn 6 sec
+# ---- slot 1: the pack (three choices a slot, 2026-12-24) ------------------------------------------------------
+WIDE_SPLASH, WIDE_OTHERS = 0.18, 4                 # Wide Blast: the others within 8 yards, 18%
+NAPALM_AP, NAPALM_SEC, NAPALM_TARGETS = 0.04, 6.0, 5
+KINDLING_MORE, KINDLING_SEC = 1.50, 6.0            # Kindling: 50% more on the burning; a volley's burn 6 sec
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------
+HEAVY_MORE = 1.40                                  # Heavy Charge: 40% more to the enemy thrown at
+BLACK_POWDER_MORE = 1.40                           # Bombs on the enemy carrying the Hero's Black Arrow
+AMBUSH_SHARE = 0.40                                # Trapper's Ambush: a trap springing, a Bomb's burst at 40%
+# ---- slot 3: fast volleys or full ones ------------------------------------------------------------------------
+TRIPWIRE_LOAD, TRIPWIRE_EVERY = 1, 10.0            # Tripwire: a trap going off loads 1, once every 10 sec
+CHAIN_REACTION_CUT = 2.0
+CLUSTER_PER = 0.45                                 # Cluster Volley: each Bomb 45% more for each other in its volley
 
 TRAP_SPRING = 2.0
 BOW = 2.8
@@ -84,7 +77,7 @@ HUNTER = dataclasses.replace(STRIKER, name=STRIKER.name + ' (two-hander and bow)
 
 RAPTOR, SERPENT, BLACK_ARROW = D.rank_at(2973), D.rank_at(1978), D.rank_at(3674)
 IMMOLATION_TRAP, EXPLOSIVE_TRAP, EXPLOSIVE_SHOT_HIT = D.rank_at(13797), D.rank_at(13812), 53352
-MULTI, STEADY, ARCANE, KILL_SHOT = D.rank_at(2643), D.rank_at(56641), D.rank_at(3044), 53351
+MULTI, STEADY, ARCANE = D.rank_at(2643), D.rank_at(56641), D.rank_at(3044)
 BLACK_ARROW_MORE = 1.0 + D.effect(BLACK_ARROW, 1) / 100.0       # 6% more from the Hunter
 
 
@@ -111,8 +104,8 @@ def play(sim, picks, policy):
     n = sim.target.count
     st = sim.state
     st.update(bombs=0, sting=-1.0, arrow=-1.0, raptor_queued=False, guerrilla_until=-1.0, napalm_gen=0,
-              sting_gen=0, fuse=-99.0, burn=-1.0, burn_gen=0)
-    satchel = DEEP_SATCHEL if has('Deep Satchel') else SATCHEL
+              sting_gen=0, tripwire=-99.0, burn=-1.0, burn_gen=0)
+    satchel = SATCHEL
     bow = (p.ranged[0] + p.ranged[1]) / 2.0
     cut = CHAIN_REACTION_CUT if has('Chain Reaction') else CHAIN_CUT
 
@@ -128,16 +121,14 @@ def play(sim, picks, policy):
             st['bombs'] = min(satchel, st['bombs'] + k)
 
     def trap_load(fire):
-        load((PACKED_FIRE if has('Packed Powder') else LOAD_FIRE) if fire else LOAD_OTHER)
+        load(LOAD_FIRE if fire else LOAD_OTHER)
 
-    def burst(sim, volley, execute=False, share=1.0):
-        """One Bomb of a volley of `volley` bursting on the enemy (share: Trapper's Ambush's 60%): the blast, the
+    def burst(sim, volley, share=1.0):
+        """One Bomb of a volley of `volley` bursting on the enemy (share: Trapper's Ambush's 40%): the blast, the
         chain."""
         amount = ap * BOMB_AP * share
         if has('Cluster Volley'):
             amount *= 1.0 + CLUSTER_PER * (volley - 1)
-        if has('Last Rites') and sim.t >= sim.duration * (1 - LAST_RITES_BELOW):
-            amount *= LAST_RITES_MORE
         if has('Kindling') and sim.t < st['burn']:
             amount *= KINDLING_MORE
         main = amount * (HEAVY_MORE if has('Heavy Charge') else 1.0)
@@ -148,27 +139,17 @@ def play(sim, picks, policy):
         deal('Wildfire Bomb', main, 'fire', 'melee', rune_hit=True, landed=1.0)
         if others:
             deal('Wildfire Bomb (splash)', splash, 'fire', 'melee', targets=others, rune_hit=True, landed=1.0)
-        if has('Shrapnel Bomb'):
-            per = (main + splash * others) * SHRAPNEL_SHARE / SHRAPNEL_SEC
-            for i in range(1, int(SHRAPNEL_SEC) + 1):
-                sim.at(float(i), lambda s, a=per: s.hit('Shrapnel', a * more(), 'physical', 'dot', rune=True))
         for name in ('Black Arrow', 'Frost Trap', 'Snake Trap'):
             sim.reduce_cooldown(name, cut)
 
-    def volley(sim, execute=False):
-        """Every loaded Bomb thrown at once (Powder Keg: one more in a volley of 2 or more)."""
+    def volley(sim):
+        """Every loaded Bomb thrown at once."""
         count = st['bombs']
-        if rune and count <= 0 and has('Live Fuse') and sim.t - st['fuse'] >= LIVE_FUSE_EVERY:
-            st['fuse'] = sim.t
-            load(1)
-            return
         if not rune or count <= 0:
             return
         st['bombs'] = 0
-        if has('Powder Keg') and count >= KEG_FROM:
-            count += 1
         for _ in range(count):
-            burst(sim, count, execute)
+            burst(sim, count)
         if has('Kindling'):                         # Immolation Trap's burn on the target and every enemy near it
             st['burn'] = sim.t + KINDLING_SEC
             st['burn_gen'] += 1
@@ -227,13 +208,18 @@ def play(sim, picks, policy):
         tick = D.effect(BLACK_ARROW, 0) + D.coefficient(BLACK_ARROW, 'ap_dot') * rap
         for i in range(1, 6):
             sim.at(3.0 * i, lambda s: deal('Black Arrow', tick, 'shadow', 'dot'))
-        load(PACKED_FIRE if has('Packed Powder') else LOAD_FIRE)
+        load(LOAD_FIRE)
 
     def ambush(sim):
         if has("Trapper's Ambush"):
             sim.at(TRAP_SPRING, lambda s: burst(s, 1, share=AMBUSH_SHARE))
         if has('Tripwire'):
-            sim.at(TRAP_SPRING, lambda s: load(TRIPWIRE_LOAD))
+            sim.at(TRAP_SPRING, tripwire)
+
+    def tripwire(sim):
+        if sim.t - st['tripwire'] >= TRIPWIRE_EVERY:
+            st['tripwire'] = sim.t
+            load(TRIPWIRE_LOAD)
 
     def explosive_trap(sim):
         trap_load(True)
@@ -263,10 +249,6 @@ def play(sim, picks, policy):
 
     def steady(sim):
         deal('Steady Shot', bow + D.effect(STEADY, 0) + D.coefficient(STEADY, 'ap') * rap, 'physical', 'ranged')
-
-    def kill_shot(sim):
-        deal('Kill Shot', bow * 2.0 + 0.4 * rap + 410, 'physical', 'ranged')
-        volley(sim, execute=True)
 
     fire_trap = policy['fire']
 

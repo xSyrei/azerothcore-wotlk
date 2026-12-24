@@ -12,8 +12,7 @@ The rune (src/runes.cpp, the Penitent Flame's section; PENITENT_* there):
   no Fervor.
 - Penance (a healer's capstone) on the Penitent enemy: each bolt adds a Fervor.
 
-The kit (no rune): Holy Fire on cooldown, Smite the filler; Penance when an option needs it (rune or not: the same
-Hero).
+The kit (no rune): Holy Fire on cooldown, Smite the filler (Penance no option's any more: not cast).
 
 Data (data.py, the patched Spell.dbc at 60): Smite 10934 (406 + 71.4%, 2.5 sec), Holy Fire 15261 (725 + 57.1%, 2 sec,
 10 sec; 18 + 5.3% a second for 7 sec), Penance 47540 / 47666 (3 bolts over 2 sec: 240 + 19.05% each, 12 sec).
@@ -21,8 +20,9 @@ Data (data.py, the patched Spell.dbc at 60): Smite 10934 (406 + 71.4%, 2.5 sec),
 Approximations:
 - Expected values; spells land as their cast ends; the Flame's burn and the absolution land at once.
 - Pack: 5 enemies within 8 yards of each other; the Flame stays on enemy 0.
-- Rune power: the Flame's burn, the absolution and its splash, Smoldering Penance are rune strikes (x2, crit, always
-  land); the Hero's spells x1.3.
+- Rune power: the Flame's burn, the absolution and its splash, Smoldering Penance and Hallowed Embers are rune
+  strikes (x2, crit, always land); the Hero's spells x1.3.
+- Laid out in three choices a slot (2026-12-24): 1 the pack, 2 one enemy, 3 the absolution's rhythm.
 """
 
 import data as D
@@ -30,9 +30,9 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 75, 'The Penitent Flame', 'damage', 'healer'
 SLOTS = [
-    ['Zealous Fire', 'Deep Penitence', "Penitent's Litany", 'Consuming Flame', 'Sacred Kindling'],
-    ['Wrath of the Light', 'Spreading Penance', 'Lingering Zeal', 'Kindled Censer', 'Lashing Penance'],
-    ['Searing Brand', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame', "Martyr's Mark"],
+    ['Spreading Penance', 'Smoldering Penance', 'Hallowed Embers'],
+    ['Sacred Fire', 'Wrath of the Light', "Martyr's Mark"],
+    ['Deep Penitence', 'Lingering Zeal', 'Kindled Censer'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
@@ -40,23 +40,18 @@ FERVOR_MOST, FLAME_SEC = 5, 12.0
 FLAME_POWER, FLAME_PER = 0.04, 0.04            # a second: 4% of spell power and 4% more a Fervor
 ABSOLVE_BASE, ABSOLVE_PER, ABSOLVE_SPLASH, ABSOLVE_OTHERS = 0.50, 0.40, 0.25, 4
 PENANCE_FERVOR = 1                             # each Penance bolt on the Penitent enemy
-# ---- slot 1: Fervor -------------------------------------------------------------------------------------------
-ZEALOUS_CRIT = 2                               # a critical Smite adds 2
-DEEP_MOST = 8
-LITANY_FERVOR = 2                              # a full Penance channel there: 2 more as it ends
-CONSUMING_FERVOR = 1                           # a critical burn of the Flame
-KINDLING_EVERY = 2                             # Holy Fire's own burn there: a Fervor every 2nd tick
-# ---- slot 2: Absolution ---------------------------------------------------------------------------------------
-WRATH_MORE = 1.35
-SPREADING_SPLASH = 0.60
-LINGERING_KEPT = 2
+# ---- slot 1: the pack -----------------------------------------------------------------------------------------
+SPREADING_SPLASH = 0.50
+SMOLDER_SHARE, SMOLDER_SEC = 0.55, 6.0
+EMBERS_SEC, EMBERS_POWER = 6, 0.08             # Hallowed Embers: 6 sec, 10% of spell power a second to all within 8
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------
+SACRED_MORE = 1.18
+WRATH_MORE = 1.45
+MARTYR_MORE, MARTYR_SEC = 1.12, 10.0
+# ---- slot 3: the absolution's rhythm --------------------------------------------------------------------------
+DEEP_MOST = 7
+LINGERING_KEPT, LINGERING_SHARE = 3, 0.25      # Lingering Zeal: 3 kept; a Smite on a full Flame absolves it at 25%
 CENSER_CUT = 4.0                               # Holy Fire's cooldown 4 sec shorter
-LASHING_SHARE = 0.50                           # Penance's last bolt absolves at 50%, the Fervor kept
-# ---- slot 3: Radiance -----------------------------------------------------------------------------------------
-SEARING_MORE = 1.50
-SMOLDER_SHARE, SMOLDER_SEC = 0.35, 6.0
-SACRED_MORE = 1.20
-MARTYR_MORE, MARTYR_SEC = 1.10, 10.0
 
 SMITE, HOLY_FIRE = D.rank_at(585), D.rank_at(14914)
 PENANCE, PENANCE_BOLT = D.rank_at(47540), 47666
@@ -80,10 +75,9 @@ def play(sim, picks, policy):
     names = {SLOTS[s][picks[s]] for s in range(3)} if rune else set()
     has = names.__contains__
     sp = sim.p.spell_power
-    crit = sim.p.spell_crit
     enemies = list(range(sim.target.count))
     dots = {}
-    st = {'fervor': 0.0, 'until': -1.0, 'martyr': -1.0, 'surge': 0.0, 'opener': True}
+    st = {'fervor': 0.0, 'until': -1.0, 'martyr': -1.0, 'opener': True, 'embers': 0}
     most = DEEP_MOST if has('Deep Penitence') else FERVOR_MOST
 
     def holy_more():
@@ -125,9 +119,7 @@ def play(sim, picks, policy):
     def burn(s):
         if lit():
             power = FLAME_POWER + FLAME_PER * st['fervor']
-            strike('Penitent Flame', sp * power * (SEARING_MORE if has('Searing Brand') else 1.0))
-            if has('Consuming Flame'):
-                add_fervor(CONSUMING_FERVOR * crit)     # expected: a Fervor a critical burn
+            strike('Penitent Flame', sp * power)
         s.at(1.0, burn)
 
     def absolve(share=1.0, keep=False):
@@ -146,6 +138,12 @@ def play(sim, picks, policy):
             if others:
                 dot_apply('Smoldering Penance', 1, split * SMOLDER_SHARE / SMOLDER_SEC * others, 1.0, SMOLDER_SEC,
                           'holy', rune_dot=True)
+        if has('Hallowed Embers'):                     # a new ground replaces the last
+            st['embers'] += 1
+            ground = st['embers']
+            for i in range(1, EMBERS_SEC + 1):
+                sim.at(float(i), lambda s2, g=ground: g == st['embers']
+                       and strike('Hallowed Embers', sp * EMBERS_POWER, len(enemies)))
         if has("Martyr's Mark"):
             st['martyr'] = sim.t + MARTYR_SEC
         if not keep:
@@ -159,10 +157,11 @@ def play(sim, picks, policy):
         more = SACRED_MORE if has('Sacred Fire') and lit() else 1.0
         s.hit('Smite', (D.effect(SMITE, 0) + coef(SMITE) * sp) * more * holy_more(), 'holy', 'spell')
         if lit():
-            add_fervor(1 + (ZEALOUS_CRIT - 1) * crit if has('Zealous Fire') else 1)
+            if has('Lingering Zeal') and st['fervor'] >= most - 1e-6:
+                absolve(LINGERING_SHARE)
+            else:
+                add_fervor(1)
             st['until'] = s.t + FLAME_SEC
-            if has('Surging Flame'):
-                st['surge'] += crit                     # expected: the next Smite instant a crit
 
     def holy_fire(s):
         if rune:
@@ -174,22 +173,8 @@ def play(sim, picks, policy):
                 absolve(keep=True)
         more = SACRED_MORE if has('Sacred Fire') and lit() else 1.0
         s.hit('Holy Fire', (D.effect(HOLY_FIRE, 0) + coef(HOLY_FIRE) * sp) * more * holy_more(), 'holy', 'spell')
-
-        def kindle(s2, d):
-            if has('Sacred Kindling') and d['n'] % KINDLING_EVERY == 0:
-                add_fervor(1)
         dot_apply('Holy Fire', 0, (D.effect(HOLY_FIRE, 1) + coef(HOLY_FIRE, 'dot') * sp) * more, 1.0,
-                  D.duration(HOLY_FIRE), 'holy', on_tick=kindle)
-
-    def penance_bolt(s):
-        s.hit('Penance', (D.effect(PENANCE_BOLT, 0) + coef(PENANCE_BOLT) * sp) * holy_more(), 'holy', 'spell')
-        add_fervor(PENANCE_FERVOR)
-
-    def penance_end(s):
-        if has("Penitent's Litany") and lit():
-            add_fervor(LITANY_FERVOR)
-        if has('Lashing Penance'):
-            absolve(LASHING_SHARE, keep=True)
+                  D.duration(HOLY_FIRE), 'holy')
 
     if rune:
         sim.at(1.0, burn)
@@ -199,16 +184,7 @@ def play(sim, picks, policy):
         if sim.ready('Holy Fire'):
             return lambda: sim.use('Holy Fire', holy_fire, cast=D.cast_time(HOLY_FIRE),
                                    cooldown=D.cooldown(HOLY_FIRE) - censer)
-        if (has('Lashing Penance') and st['fervor'] >= 3 - 1e-6 or has("Penitent's Litany")) and sim.ready('Penance'):
-            def act():
-                sim.channel('Penance', 2.0, 3, penance_bolt, cooldown=D.cooldown(PENANCE))
-                sim.at(sim.hasted(2.0), penance_end)
-            return act
-        cast = D.cast_time(SMITE)
-        if has('Surging Flame') and st['surge'] >= 1.0:
-            st['surge'] -= 1.0
-            cast = 0.0
-        return lambda: sim.use('Smite', smite, cast=cast)
+        return lambda: sim.use('Smite', smite, cast=D.cast_time(SMITE))
 
     sim.run(rotation)
     return sim

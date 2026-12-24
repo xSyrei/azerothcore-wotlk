@@ -13,8 +13,7 @@ The rune (src/runes.cpp, the Infernal Legion's section; LEGION_* there):
 - The opener: the pull's first call brings OPENER_IMPS more.
 
 The kit (no rune): Corruption and Immolate kept up, Shadow Bolt the filler (Soul Fire's 6 sec cast is worth less a
-second); in the pack it may also channel Rain of Fire. Incinerate is the filler in Shadow Bolt's place when Seared
-Mark asks for it (rune or not: the same Hero).
+second); in the pack it may also channel Rain of Fire.
 
 Data (data.py, the patched Spell.dbc at 60): Shadow Bolt 25307 (510 + 85.7%, 3 sec), Soul Fire 17924 (804 + 115%,
 6 sec; no Soul Shard: Emberforge's casters need no reagents), Immolate 25309 (279 + 20%; 102 + 20% a tick, 5 of 3
@@ -24,11 +23,12 @@ ticks over 8 sec, every enemy within 8 yards).
 Approximations:
 - Expected values; bolts land as their cast ends (no travel); the imps' bolts and the implosion land at once.
 - Pack: 5 enemies within 8 yards of each other; the Hero's target is enemy 0.
-- Rune power: the imps' bolts, the implosion, the Felguard's swings and Burning Legion are rune strikes (x2, crit,
-  always land); the Hero's spells x1.3.
+- Rune power: the imps' bolts, the implosion and the Felguard's swings are rune strikes (x2, crit, always land); the
+  Hero's spells x1.3.
 - Demonic Pact's few percent reach the Hero's own spells too (a damage done aura).
-- Soul Fire is cast at 5 imps (Legion's Reach 7), or at 3 once the oldest is about to go.
-- The enemy is below 35% health for the last 35% of the fight (Culling Brood).
+- Soul Fire is cast at 5 imps (Legion's Reach 7, Fel Frenzy 6), or at 3 once the oldest is about to go.
+- Laid out in three choices a slot (2026-12-24): 1 the pack, 2 one enemy, 3 how big a legion you wait for. Soul
+  Fire's cast at 60 is 3.9 sec, so 4 imps already make it instant.
 """
 
 import data as D
@@ -36,36 +36,31 @@ from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 74, 'The Infernal Legion', 'damage', 'healer'
 SLOTS = [
-    ['Twin Summons', 'Brood Call', "Legion's Reach", 'Felguard Vanguard', 'Culling Brood'],
-    ['Violent Implosion', 'Wide Implosion', 'Soul Harvest', 'Rising Legion', "Felguard's Arrival"],
-    ['Demonic Pact', 'Burning Legion', 'Seared Mark', 'Frenzied Imps', 'Fel Frenzy'],
+    ['Wide Implosion', 'Felguard Vanguard', "Felguard's Arrival"],
+    ['Demonic Pact', 'Rising Legion', 'Frenzied Imps'],
+    ['Brood Call', "Legion's Reach", 'Fel Frenzy'],
 ]
 
 # ---- the core -------------------------------------------------------------------------------------------------
 IMP_SEC, IMPS_MOST, IMP_EVERY, IMP_POWER = 15.0, 6, 2.0, 0.11
 SOUL_FIRE_CUT, SOUL_FIRE_CUT_MOST = 1.0, 5.0
 IMPLODE_POWER, IMPLODE_SPLASH, IMPLODE_OTHERS = 0.55, 0.35, 4
-SOUL_FIRE_AT = 5                       # the rotation's Soul Fire: 5 imps out (Legion's Reach 7), or 3 and the oldest
-                                       # going within the cast
-# ---- slot 1: Summoning ----------------------------------------------------------------------------------------
+SOUL_FIRE_AT = 5                       # the rotation's Soul Fire: 5 imps out (Reach 7, Fel Frenzy 6), or 3 and
+                                       # the oldest going within the cast
 OPENER_IMPS = 4                        # the caster's opener: the pull's first call, 4 imps more
-TWIN_CRIT = 2                          # a critical Shadow Bolt or Incinerate: 2 imps
-BROOD_EVERY = 3                        # every 3rd Shadow Bolt or Incinerate: 1 more
-REACH_MOST, REACH_SEC = 8, 20.0        # Legion's Reach: 8 imps, each 20 sec
-VANGUARD_EVERY, FELGUARD_SEC, FELGUARD_EVERY, FELGUARD_POWER, FELGUARD_CLEAVE = 4, 12.0, 2.0, 0.22, 2
-CULLING_IMPS, CULLING_BELOW = 2, 0.35  # below 35% health: 2 a bolt
-# ---- slot 2: Command ------------------------------------------------------------------------------------------
-VIOLENT_MORE = 1.35
-WIDE_SPLASH = 0.80
-HARVEST_PER = 0.12                     # Soul Fire 12% more for each imp sacrificed
+# ---- slot 1: the pack -----------------------------------------------------------------------------------------
+WIDE_SPLASH = 0.70
+FELGUARD_EVERY, FELGUARD_POWER, FELGUARD_CLEAVE = 2.0, 0.22, 2
+VANGUARD_EVERY, VANGUARD_SEC = 5, 12.0  # Felguard Vanguard: every 5th imp a Felguard for 12 sec
+ARRIVAL_AT, ARRIVAL_SEC = 4, 14.0      # Felguard's Arrival: a Soul Fire imploding 4 or more, a Felguard for 14 sec
+# ---- slot 2: one enemy ----------------------------------------------------------------------------------------
+PACT_PER = 0.04                        # Fire and Shadow damage 4% for each imp out
 RISING_IMPS = 1                        # Soul Fire calls a fresh imp after the implosion
-ARRIVAL_AT, ARRIVAL_SEC = 5, 10.0
-# ---- slot 3: Pact ---------------------------------------------------------------------------------------------
-PACT_PER = 0.02                        # Fire and Shadow damage 2% for each imp out
-BURNING_SHARE, BURNING_SEC = 0.40, 6.0
-SEARED_MORE, SEARED_SEC = 1.25, 8.0    # Incinerate's mark: the bolts 25% more on it
-FRENZIED_EVERY = 1.5
-FRENZY_AT, FRENZY_SEC, FRENZY_EVERY, FRENZY_FASTER = 6, 6.0, 30.0, 2.0
+FRENZIED_EVERY = 0.9
+# ---- slot 3: how big a legion you wait for --------------------------------------------------------------------
+BROOD_EVERY = 6                        # every 6th Shadow Bolt or Incinerate: 1 more
+REACH_MOST, REACH_SEC = 8, 20.0        # Legion's Reach: 8 imps, each 20 sec
+FRENZY_AT, FRENZY_SEC, FRENZY_EVERY, FRENZY_FASTER = 6, 6.0, 20.0, 2.0
 
 SHADOW_BOLT, SOUL_FIRE, IMMOLATE = D.rank_at(686), D.rank_at(6353), D.rank_at(348)
 CORRUPTION, INCINERATE, RAIN = D.rank_at(172), D.rank_at(29722), D.rank_at(5740)
@@ -100,11 +95,10 @@ def play(sim, picks, policy):
     names = {SLOTS[s][picks[s]] for s in range(3)} if rune else set()
     has = names.__contains__
     sp = sim.p.spell_power
-    crit = sim.p.spell_crit
     enemies = list(range(sim.target.count))
     dots = {}
     st = {'opener': True, 'imps': [], 'called': 0, 'felguards': [], 'empowered': -1.0, 'frenzy_at': -FRENZY_EVERY,
-          'bolts': 0, 'mark': -1.0}
+          'bolts': 0}
     most = REACH_MOST if has("Legion's Reach") else IMPS_MOST
 
     def imps_out():
@@ -152,16 +146,7 @@ def play(sim, picks, policy):
         def fn(s):
             if imp not in st['imps'] or imp['until'] < s.t - 1e-6:
                 return
-            amount = sp * IMP_POWER
-            if has('Seared Mark') and st['mark'] > s.t + 1e-9:
-                amount *= SEARED_MORE
-            strike('Fel Firebolt', amount)
-            if has('Burning Legion'):
-                left = dot_left('Burning Legion', 0)
-                d = dots.get(('Burning Legion', 0))
-                held = d['tick'] * left if d else 0.0
-                total = min(held + amount * BURNING_SHARE, 2.0 * amount * BURNING_SHARE)
-                dot_apply('Burning Legion', 0, total / BURNING_SEC, 1.0, BURNING_SEC, 'fire', rune_dot=True)
+            strike('Fel Firebolt', sp * IMP_POWER)
             s.at(bolt_every(), fn)
         return fn
 
@@ -180,7 +165,7 @@ def play(sim, picks, policy):
             sim.at(0.5, imp_bolt(imp))
             st['called'] += 1
             if has('Felguard Vanguard') and st['called'] % VANGUARD_EVERY == 0:
-                call_felguard(FELGUARD_SEC)
+                call_felguard(VANGUARD_SEC)
             if has('Fel Frenzy') and len(st['imps']) == FRENZY_AT and sim.t - st['frenzy_at'] >= FRENZY_EVERY:
                 st['frenzy_at'] = sim.t
                 st['empowered'] = sim.t + FRENZY_SEC
@@ -201,7 +186,7 @@ def play(sim, picks, policy):
         count = len(st['imps'])
         kept = []
         spent = count
-        amount = sp * IMPLODE_POWER * (VIOLENT_MORE if has('Violent Implosion') else 1.0)
+        amount = sp * IMPLODE_POWER
         splash = WIDE_SPLASH if has('Wide Implosion') else IMPLODE_SPLASH
         others = min(IMPLODE_OTHERS, len(enemies) - 1)
         for _ in range(spent):
@@ -216,27 +201,17 @@ def play(sim, picks, policy):
 
     # ---- the Hero's spells ---------------------------------------------------------------------------------------
     def shadow_bolt(s):
-        if has('Seared Mark'):
-            spell_hit('Incinerate', D.effect(INCINERATE, 0) + coef(INCINERATE) * sp, 'fire')
-            st['mark'] = s.t + SEARED_SEC
-        else:
-            spell_hit('Shadow Bolt', D.effect(SHADOW_BOLT, 0) + coef(SHADOW_BOLT) * sp, 'shadow')
-        low = s.t >= s.duration * (1.0 - CULLING_BELOW)
-        n = CULLING_IMPS if has('Culling Brood') and low else 1
+        spell_hit('Shadow Bolt', D.effect(SHADOW_BOLT, 0) + coef(SHADOW_BOLT) * sp, 'shadow')
+        n = 1
         st['bolts'] += 1
         if has('Brood Call') and st['bolts'] % BROOD_EVERY == 0:
             n += 1
         call_imps(n)
-        if has('Twin Summons'):
-            st['twin'] = st.get('twin', 0.0) + crit            # expected: a second imp a crit
-            if st['twin'] >= 1.0:
-                st['twin'] -= 1.0
-                call_imps(1)
 
     def soul_fire(s):
-        spent = implode(s) if rune else 0
-        more = 1.0 + (HARVEST_PER * spent if has('Soul Harvest') else 0.0)
-        spell_hit('Soul Fire', (D.effect(SOUL_FIRE, 0) + coef(SOUL_FIRE) * sp) * more, 'fire')
+        if rune:
+            implode(s)
+        spell_hit('Soul Fire', D.effect(SOUL_FIRE, 0) + coef(SOUL_FIRE) * sp, 'fire')
 
     def immolate(s):
         spell_hit('Immolate', D.effect(IMMOLATE, 1) + coef(IMMOLATE) * sp, 'fire')
@@ -257,7 +232,7 @@ def play(sim, picks, policy):
         if dot_left('Immolate', 0) < sim.hasted(D.cast_time(IMMOLATE)):
             return lambda: sim.use('Immolate', immolate, cast=D.cast_time(IMMOLATE))
         if rune:
-            at = SOUL_FIRE_AT + (2 if has("Legion's Reach") else 0)
+            at = SOUL_FIRE_AT + (2 if has("Legion's Reach") else 1 if has('Fel Frenzy') else 0)
             cast = D.cast_time(SOUL_FIRE) - min(SOUL_FIRE_CUT_MOST, SOUL_FIRE_CUT * imps_out())
             ending = imps_out() >= 3 and st['imps'][0]['until'] - sim.t < sim.hasted(cast) + 0.2
             if imps_out() >= at or ending:
@@ -265,8 +240,7 @@ def play(sim, picks, policy):
                 return lambda: sim.use('Soul Fire', soul_fire, cast=D.cast_time(SOUL_FIRE) - cut)
         if policy['rain']:
             return lambda: sim.channel('Rain of Fire', 8.0, 4, rain_tick)
-        filler = INCINERATE if has('Seared Mark') else SHADOW_BOLT
-        return lambda: sim.use('Shadow Bolt', shadow_bolt, cast=D.cast_time(filler))
+        return lambda: sim.use('Shadow Bolt', shadow_bolt, cast=D.cast_time(SHADOW_BOLT))
 
     sim.run(rotation)
     return sim

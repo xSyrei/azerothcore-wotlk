@@ -1607,6 +1607,8 @@ SPELLS += [
          'Stormstrike makes your next Lava Lash deal 40% more and charges you, so your melee abilities discharge '
          'lightning, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    # 91401, 91402 (Stormfront), 91404 (Echoing Strike), 91408 (Ride the Lightning): retired with their options
+    # (three choices a slot), kept defined, never cast.
     {**buff(91401, 'Stormfront', 'Spell_Shaman_ThunderStorm',
             'A storm strikes the enemies around you.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S, 'SpellVisual': VISUAL_THUNDERSTORM}},
@@ -1670,6 +1672,7 @@ SPELLS += [
     {**buff(91446, 'Cold Pursuit', 'Spell_Frost_ArcticWinds', 'Movement speed increased by 30%.', DURATION_4S,
             {1: aura(AURA_MOD_INCREASE_SPEED, 30, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_4S}},
+    # 91447 (Lingering Frost's slow): retired, kept defined, never cast
     harmful(91447, 'Snowblind', 'Spell_Frost_FrostNova', 'Movement slowed by 30%.', DURATION_3S,
             aura(AURA_MOD_DECREASE_SPEED, -30, 0), FROST),
     {**buff(91448, 'Snowblind', 'Spell_Frost_FrostNova', 'Dodge chance increased by 15%.', DURATION_3S,
@@ -2040,6 +2043,8 @@ EXTENDED_MODIFIERS = [
                            ('Powder and Steel', 'Between the Eyes', 'Deep Magazine', 'Coup de Gr\u00e2ce',
                             'Fourth Blast'),
                            ('Quick Draw', 'Hair Trigger', 'Efficient Duelist', 'Riposte Draw', 'Arcane Powder')]),
+    # Whitefang, three a slot since 2026-12-24 (its Catalog Layout): Predator's Fang, Cold Blood, Rime Trail, Winter's
+    # Recovery, Lingering Frost and Feast of Winter retired (markers never worn).
     (91870, WHITEFANG_ICON, [('Predator\'s Fang', 'Killing Frost', 'Glacial Claws', 'Brittle Bones',
                               "Winter's Echo"),
                              ('Frozen Wound', 'Cold Blood', 'Stalking Chill', 'Pack Prey', 'Rime Trail'),
@@ -2123,6 +2128,8 @@ EXTENDED_MODIFIERS = [
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
+    # The Stormreaver, three a slot since 2026-12-24 (its Catalog Layout): Eye of the Tempest, Echoing Strike, Molten
+    # Brand, Cinder Echo, Stormfront and Ride the Lightning retired (markers kept, never worn).
     (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
                                 'Overcharge'),
                                ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
@@ -2269,6 +2276,7 @@ SPELLS += [
     # Whitefang.
     strike(91885, 'Brittle Bones', 'Spell_DeathKnight_FrostFever', FROST, VISUAL_ICE_LANCE),
     strike(91886, "Winter's Echo", 'Spell_Frost_FrostBlast', FROST, VISUAL_ICE_LANCE),
+    # 91887 (Lingering Frost), 91889 (Feast of Winter's heal): retired, kept defined, never cast
     family_mod(91887, 'Lingering Frost', 'Spell_Frost_ArcticWinds', 'Your next Shred deals 30% more damage.',
                DURATION_10S, DRUID_FAMILY, SHRED_FLAG, AURA_ADD_PCT_MODIFIER, SPELLMOD_DAMAGE, 30),
     family_mod(91888, 'Cold Pursuit', 'Spell_Frost_ChillingBlast', 'Your next Shred or Mangle costs 5 less Energy.',
@@ -2319,9 +2327,9 @@ SPELLS += [
     strike(93094, 'Magma Breaker', 'Spell_Shaman_LavaFlow', FIRE, VISUAL_FIRE_BLAST, modifiers=True),
     family_mod(93095, 'Stormbringer', 'Ability_Shaman_Stormstrike', 'Stormstrike is ready, and your next one is free.',
                DURATION_10S, SHAMAN_FAMILY, (0, 0x10, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
-    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 4% a stack.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, 127)}, stacks=5),
-    strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),
+    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 5% a stack.', DURATION_10S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, 127)}, stacks=5),
+    strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),     # retired, never cast
     {**look(93098, 'Thunderbomb', THUNDERBOMB_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'ThunderbombBurst'},
     buff(96204, 'Charged', 'Spell_Nature_LightningShield',
          'Your melee abilities discharge lightning at their target, once a second.', DURATION_10S,
@@ -2589,11 +2597,11 @@ SPELL_CLASSES[90891] = 'PALADIN'                    # Dawn Vow: Beacon of Light'
 STORMSTRIKE_SPELL, LAVA_LASH_SPELL, EARTH_SHOCK_SPELL = 17364, 60103, 8042
 for _id, _copy, _name, _icon, _text, _flags, _set, _target in (
         (93091, STORMSTRIKE_SPELL, 'Thunderbomb', THUNDERBOMB_ICON,
-         'Hurl a bomb of lightning at an enemy up to 20 yards away. After 1 sec it bursts for 65% of your weapon '
+         'Hurl a bomb of lightning at an enemy up to 20 yards away. After 1 sec it bursts for 80% of your weapon '
          'damage as Nature damage to every enemy within 8 yards. Stormbringer resets it.', (0, 0x10, 0),
          {'RangeIndex': RANGE_20, 'Speed': THUNDERBOMB_SPEED}, TARGET_UNIT_TARGET_ENEMY),
         (93093, LAVA_LASH_SPELL, 'Magma Breaker', 'Spell_Shaman_LavaFlow',
-         'Break the ground before you: 35% of your weapon damage as Fire damage to every enemy in a 10 yard '
+         'Break the ground before you: 110% of your weapon damage as Fire damage to every enemy in a 10 yard '
          'cone. Molten Charge and Eruption apply to every one of them you hit with Stormstrike in the last '
          '8 sec.', (0, 0, 0x4),
          {'RangeIndex': 1, 'FacingCasterFlags': 0, 'EquippedItemClass': -1, 'EquippedItemSubClassMask': 0,
@@ -3458,6 +3466,8 @@ EXTENDED_MODIFIERS_REWORK = [
                          ('Lasting Aegis', 'Bulwark of Faith', 'Shared Aegis', 'Renewed Aegis', "Avenger's Return"),
                          ('Oathbound', 'Vow of Shelter', 'Humbling Aegis', 'Sanctified Oath',
                           'Unbroken Vow')]),
+    # The Ashen Pyre, three a slot since 2026-12-24 (its Catalog Layout): Dry Tinder, Fanned Flames, Smoldering
+    # Brand, Updraft, Soul Ash and Ashen Brand retired (markers never worn).
     (93781, PYRE_ICON, [('Dry Tinder', 'Deep Pyre', 'Fanned Flames', 'Smoldering Brand', 'Roaring Pyre'),
                         ('Cataclysm', 'Wildfire', 'Updraft', 'Chaos Collapse', 'Rekindle'),
                         ('Smoldering Ash', 'Soul Ash', 'Rain of Ash', 'Kindled Soul', 'Ashen Brand')]),
@@ -3536,7 +3546,8 @@ SPELLS += [
                                             DURATION_6S).items() if key != 'visual'}},
     strike(93802, 'Rain of Ash', 'Spell_Shadow_RainOfFire', FIRE),
     {**buff(93803, 'Kindled Soul', 'Spell_Fire_Fireball02', 'Fire damage increased.', DURATION_10S,
-            {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, FIRE)})},
+            {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, FIRE)})},
+    # 93804 (Updraft) and 93805 (Soul Ash): retired with their options, kept defined, never cast.
     family_mod(93804, 'Updraft', 'Spell_Fire_Incinerate', 'Your next 3 Incinerates or Shadow Bolts cast 30% faster.',
                DURATION_15S, WARLOCK_FAMILY, (0x1, 0x40, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -30),
     family_mod(93805, 'Soul Ash', 'Spell_Fire_Fireball02', 'Your next Soul Fire casts faster.', DURATION_10S,
@@ -3638,12 +3649,12 @@ for _spell in SPELLS:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': DRUID_FAMILY}
     if _id == 96407:
         _spell['set'] = {**_spell['set'], 'SpellFamilyName': PRIEST_FAMILY}
-    # The runes' procs: the Sworn Aegis what its Hero takes, the Ashen Pyre the Hero's harmful spells (Dry Tinder's
-    # crits), the Seraphic Form the Hero's heals and their ticks (its crits).
-    _procs = {93750: PROC_TAKEN_HITS, 93780: PROC_DONE_MAGIC_SPELL_NEGATIVE, 93930: PROC_DONE_HEALS}.get(_id)
+    # The runes' procs: the Sworn Aegis what its Hero takes, the Seraphic Form the Hero's heals and their ticks (its
+    # crits). (The Ashen Pyre's, Dry Tinder's crits, retired with it.)
+    _procs = {93750: PROC_TAKEN_HITS, 93930: PROC_DONE_HEALS}.get(_id)
     if _procs:
         _spell['set'] = {**_spell['set'], 'ProcFlags': _procs, 'ProcChance': 101}
-    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 8), a Whisper (Restless 15)
+    if _id in (93796, 93916):                       # a stack a Cinder (Deep Pyre 7), a Whisper (Restless 15)
         _spell['set'] = {**_spell['set'], 'StackAmount': 8 if _id == 93796 else 15}
     if _id == 93891:                                # Lingering Feast: 3 ticks over 6 sec
         _spell['effects'][1]['Amplitude'] = 2000
@@ -4069,6 +4080,8 @@ SECOND_BATCH_MODIFIERS = [
     (94451, TRIAD_ICON, [('Lasting Spirits', 'Spirit Tether', 'Earthen Fists', "Dragon's Summons", "Crane's Call"),
                          ('Fierce Spirits', 'Burning Spirit', 'Resounding Echo', 'Raging Storm', 'Earthen Resonance'),
                          ('Greater Triad', 'Triad Harmony', 'Triad Flow', 'Triad Renewal', 'Triad Echo')]),
+    # The Void Knight, three a slot since 2026-12-24 (its Catalog Layout): Keen Edge, Deep Charge, Devouring Edge,
+    # Death's Rend, Collapsing Void and Void Shroud retired (markers never worn).
     (94481, KNIGHT_ICON, [('Keen Edge', 'Twin Edge', 'Deep Charge', 'Vampiric Edge', 'Devouring Edge'),
                           ('Greater Rend', 'Lingering Void', 'Void Cleave', "Death's Rend", 'Collapsing Void'),
                           ('Unending Pain', 'Plague Spread', 'Unbroken Weave', 'Void Shroud', 'Tormented Wound')]),
@@ -4121,9 +4134,9 @@ SECOND_BATCH_SPELLS += [
     melee_strike(94502, 'Void Rend', 'Spell_Shadow_PainSpike', SHADOW, VISUAL_MIND_BLAST),
     dot(94503, 'Lingering Void', 'Spell_Shadow_CurseOfMannoroth', SHADOW, DURATION_6S, 'Shadow damage every second.'),
     strike(94504, 'Lingering Void', 'Spell_Shadow_CurseOfMannoroth', SHADOW),
-    absorb(94505, 'Void Shroud', 'Spell_Shadow_AntiShadow', DURATION_10S),
+    absorb(94505, 'Void Shroud', 'Spell_Shadow_AntiShadow', DURATION_10S),     # retired, kept defined, never cast
     harmful(94506, 'Tormented Wound', 'Spell_Shadow_ShadowWordPain',
-            "The Void Knight's Shadow Word: Pain deals 60% more here.", DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
+            "The Void Knight's Shadow Word: Pain deals 150% more here.", DURATION_8S, aura(AURA_DUMMY, 1, 0), SHADOW),
     {'id': 94507, 'copy': SHADOW_WORD_DEATH, 'name': 'Void Lash', 'icon': 'Spell_Shadow_SiphonMana',
      'description': 'Lash the enemy with the void: your Mind Flay\'s whole channel at once, in one blow. Instant, '
                     'melee range.',
@@ -4192,15 +4205,21 @@ SECOND_BATCH_MODIFIERS = [
     (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'),
                          ('Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
                          ('Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool')]),
+    # The Infernal Legion, three a slot since 2026-12-24 (its Catalog Layout): Twin Summons, Culling Brood, Violent
+    # Implosion, Soul Harvest, Burning Legion and Seared Mark retired (markers never worn).
     (94211, LEGION_ICON, [('Twin Summons', 'Brood Call', "Legion's Reach", 'Felguard Vanguard', 'Culling Brood'),
                           ('Violent Implosion', 'Wide Implosion', 'Soul Harvest', 'Rising Legion',
                            "Felguard's Arrival"),
                           ('Demonic Pact', 'Burning Legion', 'Seared Mark', 'Frenzied Imps', 'Fel Frenzy')]),
+    # The Penitent Flame, three a slot since 2026-12-24 (its Catalog Layout): Hallowed Embers new in Searing Brand's
+    # marker; Zealous Fire, Penitent's Litany, Consuming Flame, Sacred Kindling, Lashing Penance and Surging Flame
+    # retired (markers never worn).
     (94241, PENITENT_ICON, [('Zealous Fire', 'Deep Penitence', "Penitent's Litany", 'Consuming Flame',
                              'Sacred Kindling'),
                             ('Wrath of the Light', 'Spreading Penance', 'Lingering Zeal', 'Kindled Censer',
                              'Lashing Penance'),
-                            ('Searing Brand', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame', "Martyr's Mark")]),
+                            ('Hallowed Embers', 'Smoldering Penance', 'Sacred Fire', 'Surging Flame',
+                             "Martyr's Mark")]),
 ]
 SECOND_BATCH = [buff(first + slot * 5 + choice, name, icon, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)},
                      hidden=True)
@@ -4249,7 +4268,9 @@ SECOND_BATCH += [
     strike(94229, 'Implosion', 'Spell_Fire_Felimmolation', FIRE, 5199),
     strike(94230, 'Felguard', 'Spell_Shadow_SummonFelGuard', FIRE),
     buff(94231, 'Demonic Pact', 'Spell_Shadow_DemonicPact', 'Fire and Shadow damage increased.', DURATION_INFINITE,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 2, FIRE_AND_SHADOW)}, stacks=8),
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, FIRE_AND_SHADOW)}, stacks=8),
+    # 94232, 94233 (Burning Legion, its tick) and 96501 (Seared Mark): retired with their options, kept defined, never
+    # cast.
     dot(94232, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE, DURATION_6S, 'Fire damage every second.'),
     strike(94233, 'Burning Legion', 'Spell_Fire_FelFlameRing', FIRE),
     buff(94234, 'Fel Frenzy', 'Ability_Warlock_DemonicEmpowerment',
@@ -4269,10 +4290,15 @@ SECOND_BATCH += [
     look(94259, 'Absolution', 'Spell_Holy_Absolution', 3643),
     dot(94260, 'Smoldering Penance', 'Spell_Holy_PurifyingPower', HOLY, DURATION_6S, 'Holy damage every second.'),
     strike(94261, 'Smoldering Penance', 'Spell_Holy_PurifyingPower', HOLY),
+    # 94262 (Surging Flame): retired with its option, kept defined, never cast.
     family_mod(94262, 'Surging Flame', 'Spell_Holy_SurgeOfLight', 'Your next Smite is instant.', DURATION_10S,
                PRIEST_FAMILY, SMITE_FLAGS, AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
-    harmful(94263, "Martyr's Mark", 'Spell_Holy_SealOfWrath', "Takes 10% more of the priest's Holy damage.",
+    harmful(94263, "Martyr's Mark", 'Spell_Holy_SealOfWrath', "Takes 12% more of the priest's Holy damage.",
             DURATION_10S, aura(AURA_DUMMY, 1, 0), HOLY),
+    # Hallowed Embers' ground (new with the three choices a slot, the hybrid batch's 97100-97149; Consecration's
+    # look): its strikes are the Absolution's (94258).
+    {key: value for key, value in ground(97100, 'Hallowed Embers', 'Spell_Holy_SearingLight', None,
+                                         DURATION_6S).items() if key != 'visual'},
 ]
 for _spell in SECOND_BATCH:
     _id = _spell['id']
@@ -4508,6 +4534,8 @@ SHADOW_AMBUSH['set'] = {**SHADOW_AMBUSH['set'], 'PowerType': POWER_ENERGY, 'Mana
                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000}
 SHADOW_AMBUSH['tooltip'] = SHADOW_AMBUSH['description']
 BATCH2_MODIFIERS = [
+    # The Venomweaver, three a slot since 2026-12-24 (its Catalog Layout): Seeping Venom, Lethal Dose, Pandemic,
+    # Leeching Venom, Venom Cycle and Envenomed Blades retired (markers never worn).
     (94001, VENOM_ICON, [('Virulent Coating', 'Mutilating Venom', 'Concentrated Dose', 'Seeping Venom',
                           'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
@@ -4516,7 +4544,9 @@ BATCH2_MODIFIERS = [
                          ('Lingering Dosage', 'Quickened Dosage', 'Virulent Blood', 'Sanguine Toxin',
                           'Hemorrhagic Fever'),
                          ('Sanguine Pact', 'Blood in the Water', 'Bursting Veins', 'Red Harvest', 'Blood Frenzy')]),
-    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Converging Gale', 'Storm Lash'),
+    # The Tempest of Steel, three a slot since 2026-12-24 (its Catalog Layout): Teeming Gale new in Converging Gale's
+    # marker; Honed, Bleeding, Shredding and Executing Steel, Storm Rage and Steel Wind retired (markers never worn).
+    (94061, TEMPEST_ICON, [('Long Gale', 'Wide Gale', 'Twin Gale', 'Teeming Gale', 'Storm Lash'),
                            ('Honed Steel', 'Bleeding Steel', 'Gathering Storm', 'Shredding Steel', 'Executing Steel'),
                            ('Storm Rage', 'Steel Wind', 'Ceaseless Whirl', 'Tailwind', 'Steel Squall')]),
 ]
@@ -4535,6 +4565,7 @@ BATCH2_SPELLS += [
     strike(94017, 'Toxin Burst', VENOM_ICON, NATURE, modifiers=True),
     {key: value for key, value in ground(94018, 'Venom Cloud', 'Ability_Poisons', None, DURATION_3S).items()
      if key != 'visual'},
+    # 94019 (Leeching Venom's heal), 94020 (Envenomed Blades): retired, kept defined, never cast
     heal(94019, 'Leeching Venom', 'Ability_Rogue_DualWeild', 'The burst mends you.'),
     family_mod(94020, 'Envenomed Blades', 'Ability_Poisons', 'Your poisons have a 15% higher chance to apply.',
                DURATION_6S, ROGUE_FAMILY, POISON_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_CHANCE_OF_SUCCESS, 15),
@@ -4600,6 +4631,7 @@ BATCH2_SPELLS += [
     strike(94076, 'Steel Cyclone', TEMPEST_ICON, PHYSICAL, modifiers=True),
     buff(94077, 'Steel Cyclone', TEMPEST_ICON, '', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
     buff(94078, 'Whipped', 'Ability_Warrior_Cleave', '', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)}, hidden=True),
+    # 94079-94081 (Bleeding Steel, its tick, Steel Wind): retired with their options, kept defined, never cast.
     dot(94079, 'Bleeding Steel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(94080, 'Bleeding Steel', 'Ability_Gouge', PHYSICAL),
     heal(94081, 'Steel Wind', 'Ability_Warrior_SecondWind', 'A cyclone fading mends you.'),
@@ -4668,6 +4700,8 @@ def flying(spell_id, name, icon, school, visual):
 # Frozen Wraiths, Rebound, Reaper's Coil, Bitter Frost, Necrotic Mark; Overgrowth, Cyclone of Thorns, Festering
 # Thorns, Lunar Thorns, Bursting Bramble, Nature's Fury.
 SECOND_BATCH_MODIFIERS = [
+    # The Exorcist, three a slot since 2026-12-24 (its Catalog Layout): Divine Fervor, Crowded Hallow, Exorcist's
+    # Wrath, Hastened Judgement, Hallowed Echo and Zealous Exorcism retired (markers never worn).
     (94271, EXORCIST_ICON, [('Deep Sanctity', 'Searing Exorcism', 'Divine Fervor', 'Crowded Hallow',
                              'Sacred Soil'),
                             ("Exorcist's Wrath", 'Lingering Sanctity', 'Hastened Judgement', 'Wrath Unleashed',
@@ -4710,10 +4744,11 @@ SECOND_BATCH += [
     strike(94290, 'Hallowed Burn', 'Spell_Holy_InnerFire', HOLY),
     dot(94291, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY, DURATION_6S, 'Holy damage every second.'),
     strike(94292, 'Purging Flames', 'Spell_Holy_SearingLight', HOLY),
+    # 94293 (Hallowed Echo) and 94296 (Zealous Exorcism): retired with their options, kept defined, never cast.
     strike(94293, 'Hallowed Echo', 'Spell_Holy_Excorcism', HOLY, 324),
     buff(94294, 'Sanctified Wrath', 'Spell_Holy_RighteousFury', 'Holy damage increased.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, HOLY)}),
-    harmful(94295, 'Censure', 'Spell_Holy_SealOfWrath', 'Takes 15% more Holy damage from its exorcist.', DURATION_8S,
+         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, HOLY)}),
+    harmful(94295, 'Censure', 'Spell_Holy_SealOfWrath', 'Takes 18% more Holy damage from its exorcist.', DURATION_8S,
             aura(AURA_DUMMY, 1, 0), HOLY),
     buff(94296, 'Zealous Exorcism', 'Spell_Holy_Excorcism_02', 'Your next Exorcisms add 2 Sanctity each.',
          DURATION_20S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=2),
@@ -4827,6 +4862,8 @@ ICONS += [EXORCIST_ICON, DEATHCALLER_ICON, THORNSTORM_ICON, 'Spell_Shadow_Creepi
 TRAPPER_ICON, TEMPEST_ICON, PLAGUEFIELD_ICON = ('Spell_Fire_SelfDestruct', 'Ability_DemonHunter_GlaiveTempest',
                                                 'Spell_Shadow_PlagueCloud')
 WILD_MODIFIERS = [
+    # The Wildfire Trapper, three a slot since 2026-12-24 (its Catalog Layout): Packed Powder, Deep Satchel, Live
+    # Fuse, Shrapnel Bomb, Powder Keg and Last Rites retired (markers never worn).
     (94091, TRAPPER_ICON, [('Packed Powder', 'Black Powder', 'Deep Satchel', 'Live Fuse', 'Tripwire'),
                            ('Shrapnel Bomb', 'Heavy Charge', 'Wide Blast', 'Napalm', 'Kindling'),
                            ('Chain Reaction', 'Cluster Volley', "Trapper's Ambush", 'Powder Keg', 'Last Rites')]),
@@ -4854,6 +4891,7 @@ WILD_SPELLS += [
     buff(94106, 'Wildfire Bombs', 'INV_Misc_Bomb_05', 'A Wildfire Bomb a stack. Your next Raptor Strike throws them '
          'all.', DURATION_30S, {1: aura(AURA_DUMMY, 1, 0)}, stacks=6),
     melee_strike(94107, 'Wildfire Bomb', 'INV_Misc_Bomb_05', FIRE),
+    # 94108, 94109 (Shrapnel Bomb): retired, kept defined, never cast
     dot(94108, 'Shrapnel', 'Ability_Gouge', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     strike(94109, 'Shrapnel', 'Ability_Gouge', PHYSICAL),
     {**{key: value for key, value in ground(94110, 'Napalm', 'Spell_Fire_Incinerate', None, DURATION_6S).items()
@@ -5630,6 +5668,9 @@ VEIL_ICON = 'Ability_Rune_Veilblade'
 SECRET_TECHNIQUE_ICON = 'Ability_Rogue_SecretTechnique'
 SHADOW_STALKER_ICON = 'Ability_Rogue_ShadowStalker'
 CRIMSON_TEMPEST_ICON = 'Ability_Rogue_CrimsonTempest'
+# Throat Slit, Crimson Crescendo, Fan of Blades, Severance, Veil of Blood and Final Performance: retired (three choices
+# a slot, 2026-12-24), their markers kept defined, never laid out; Crimson Crescendo's bleed, Veil of Blood's and Final
+# Performance's strikes kept defined, never cast.
 VEIL_MODIFIERS = [('Crimson Opening', 'Sweeping Shadows', "Predator's Opportunity", 'Quickened Veil', 'Throat Slit'),
                   ('Crimson Tempest', 'Crimson Crescendo', 'Fan of Blades', 'Relentless Tempo', 'Severance'),
                   ('Death from Every Direction', 'Lingering Shadows', 'Veiled Mark', 'Veil of Blood',
@@ -5660,15 +5701,15 @@ SHADOW_STALKER['set'] = {**SHADOW_STALKER['set'], 'Attributes': 0x50010, 'Recove
 SHADOW_STALKER['stances'] = 1                               # Cat Form too (as Secret Technique and Crimson Tempest)
 CRIMSON_TEMPEST = {
     'id': 95536, 'copy': EVISCERATE_SPELL, 'name': 'Crimson Tempest', 'icon': CRIMSON_TEMPEST_ICON,
-    # Per combo point, as Envenom lists its doses: what a finisher's stacks bleed over their time (4 sec + 2 a point,
-    # a tick every 2 sec of 20% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP), and Crimson Haste's time
-    # (6 sec + 3 a point).
+    # Per combo point, as Envenom lists its doses: what a finisher's stacks bleed over their time on its own target
+    # (4 sec + 2 a point, a tick every 2 sec of 2% of attack power a stack: runes.cpp, CRIMSON_TEMPEST_AP times
+    # TEMPEST_OWN_SHARE; 4% on the enemies ahead, TEMPEST_SPREAD_SHARE), and Crimson Haste's time (6 sec + 3 a point).
     'description': 'Finishing move that slashes your target and increases your attack speed by 30%. Every finisher '
                    'you use, this one too, leaves a Crimson Tempest on its target: 1 stack a combo point (10 at '
-                   'most, each enemy its own), each stack bleeding it for 20% of your attack power every 2 sec. '
+                   'most, each enemy its own), each stack bleeding it for 2% of your attack power every 2 sec. '
                    'Another finisher adds stacks and renews it. During Secret Technique it also lands on up to 5 '
-                   'more enemies in front of you, at full stacks. Lasts longer per combo point:'
-                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.2*{n}*{2 + n}}} bleed damage over '
+                   'more enemies in front of you, each stack there bleeding for 4%. Lasts longer per combo point:'
+                   + ''.join(f'\r\n   {n} point{"s" if n > 1 else "  "}: ${{$AP*0.02*{n}*{2 + n}}} bleed damage over '
                              f'{4 + 2 * n} sec, {6 + 3 * n} sec attack speed' for n in range(1, 6)),
     'tooltip': '',
     'set': {'SpellFamilyFlags0': 0, 'SpellFamilyFlags1': 0, 'SpellFamilyFlags2': 0, 'ManaCost': 35,
@@ -5706,6 +5747,7 @@ VEIL_SPELLS += [
     veil_tick(95531, 'Veiled Rupture', 'Ability_Rogue_Rupture', PHYSICAL),
     dot(95532, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     veil_tick(95533, 'Crimson Opening', 'Ability_Rogue_BloodyEye', PHYSICAL),
+    # 95534, 95535 (Crimson Crescendo): retired, kept defined, never cast
     dot(95534, 'Crimson Crescendo', 'Ability_Rogue_Eviscerate', PHYSICAL, DURATION_6S, 'Bleeding every second.'),
     veil_tick(95535, 'Crimson Crescendo', 'Ability_Rogue_Eviscerate', PHYSICAL),
     CRIMSON_TEMPEST,
@@ -5713,8 +5755,9 @@ VEIL_SPELLS += [
     veil_tick(95538, 'Crimson Tempest', CRIMSON_TEMPEST_ICON, PHYSICAL),
     shown(95539, 'Crimson Haste', 'Ability_Rogue_SliceDice', 'Attack speed increased by 30%.', VEIL_DURATION_30S,
           effects={1: aura(AURA_MOD_MELEE_HASTE, 30, 0)}),
-    harmful(95540, 'Veiled Mark', 'Ability_Rogue_FindWeakness', "Taking 20% more damage from the Rogue.",
-            VEIL_DURATION_15S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 20, ALL_SCHOOLS), PHYSICAL),
+    harmful(95540, 'Veiled Mark', 'Ability_Rogue_FindWeakness', "Taking 35% more damage from the Rogue.",
+            VEIL_DURATION_15S, aura(AURA_MOD_DAMAGE_FROM_CASTER, 35, ALL_SCHOOLS), PHYSICAL),
+    # 95541 (Veil of Blood), 95542 (Final Performance): retired, kept defined, never cast
     veil_tick(95541, 'Veil of Blood', 'Spell_Shadow_RitualOfSacrifice', SHADOW),
     veil_tick(95542, 'Final Performance', SHADOW_STALKER_ICON, SHADOW),
 ]

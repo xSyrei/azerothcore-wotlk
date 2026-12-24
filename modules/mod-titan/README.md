@@ -1037,18 +1037,16 @@ utility or a tradeoff) take one pick each, from three.
     own), in Cat Form Claw, Rake, Shred, Mangle (Cat), Ravage and Pounce; spenders: Eviscerate, Envenom, Rupture, Deadly
     Throw, Slice and Dice, Kidney Shot, Expose Armor and Crimson Tempest, in Cat Form Rip, Ferocious Bite, Maim and
     Savage Roar (`spell_titan_rune_veilblade`, titan_veilblade.sql). All three abilities work in Cat Form. Options
-    (markers 95511-95525): Crimson Opening (95532/95533, 40% over 6 sec), Sweeping Shadows (95529, 3 enemies, 30%),
-    Predator's Opportunity (30% Energy back, 20% more), Quickened Veil (a crit, 2 sec off both), Throat Slit (50% more
-    below 35%, 1 sec off Secret Technique); Crimson Tempest (95536 in Slice and Dice's place, 35 Energy: Crimson Haste
-    95539, 30% attack speed for 6 sec + 3 a point; and every finisher, its own too, lays a stack a point on its target,
-    10 at most, 4 sec + 2 a point, 20% of attack power a stack every 2 sec, 95537/95538, `CrimsonBleed`; during Secret
-    Technique 5 more enemies ahead at full stacks), Crimson
-    Crescendo (95534/95535, 50% over 6 sec on each struck), Fan of Blades (8 enemies, 60%), Relentless Tempo (15 Energy
-    at 5 points), Severance (a kill: 5 points on the nearest enemy, 5 sec off Secret Technique); Death from Every
-    Direction (3 within 8 yards, 50%), Lingering Shadows (1 sec more a 5-point finisher, 8 at most), Veiled Mark (95540,
-    20% more from the Hero for 15 sec, passed on at death to the next hostile target), Veil of Blood (95541, 20% as
-    Shadow on a bleeding enemy, once a second), Final Performance (95542, 40% of the finishers' direct damage during it,
-    shared by up to 6 enemies ahead as it ends). Its shares are of the hit as dealt, the Rogue tuning in it
+    (markers 95511-95525, three a slot since 2026-12-24): the pack: Crimson Tempest (95536 in Slice and Dice's place, 35
+    Energy: Crimson Haste 95539, 30% attack speed for 6 sec + 3 a point; and every finisher, its own too, lays a stack a
+    point on its target, 10 at most, 4 sec + 2 a point, every 2 sec 2% of attack power a stack there, small,
+    95537/95538, `CrimsonBleed`; during Secret Technique on 5 more enemies ahead at 4% a stack, which carries the AoE),
+    Death from Every Direction (3 within 8 yards, 40%), Sweeping Shadows (95529, 3 enemies, 60%); one enemy: Predator's
+    Opportunity (20% Energy back, 12% more), Veiled Mark (95540, 35% more from the Hero for 15 sec, passed on at death
+    to the next hostile target), Crimson Opening (95532/95533, 60% over 6 sec); the windows: Relentless Tempo (10 Energy
+    at 5 points), Lingering Shadows (2 sec more a 5-point finisher, 12 at most), Quickened Veil (each point spent 1.5
+    sec off both, not 1). Retired: Throat Slit, Crimson Crescendo (95534/95535), Fan of Blades, Severance, Veil of Blood
+    (95541), Final Performance (95542). Its shares are of the hit as dealt, the Rogue tuning in it
     (`VEIL_ROGUE_TUNING`). The replaced abilities' talents carry over: Elusiveness (whatever cuts Vanish's 3 min) the
     same share off Shadow Stalker's 90 sec, Master of Subtlety and Overkill as from Stealth (`StalkerTalents`); Improved
     Slice and Dice, its glyph and set bonuses on Crimson Haste's time, Cut to the Chase renewing it (`CrimsonHasteMs`).
@@ -1244,7 +1242,11 @@ utility or a tradeoff) take one pick each, from three.
     Strike, Divine Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by Judgement), **Sworn
     Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that Avenger's Shield turns
     into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells), **Ashen Pyre** (61; Warlock;
-    Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it), **Silver Aegis** (62;
+    Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it; three choices a slot
+    since 2026-12-24, picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`: the pack, Wildfire 65%, Rain of
+    Ash, Smoldering Ash 70%; one enemy, Cataclysm 35%, Kindled Soul 4% a Cinder to 20%, Roaring Pyre 150% more at 3;
+    the rhythm, Deep Pyre 7, Rekindle 3, Chaos Collapse 45%; Dry Tinder and its aura's crit script, Fanned Flames,
+    Smoldering Brand, Updraft 93804, Soul Ash 93805 and Ashen Brand retired), **Silver Aegis** (62;
     Priest healer; broken shields give Vigils, Penance spends them as a group shield; Penance's bolts lay Wards, and
     once a minute Power Word: Shield on an ally below 35% fills the Vigils), **Rising Dragon** (63; Monk; different
     strikes coil a jade dragon that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments
@@ -1309,15 +1311,24 @@ utility or a tradeoff) take one pick each, from three.
     `CallImps`, `LegionTick`: their Fel Firebolts 94227 the Hero's strikes, the imps passive looks), Soul Fire casts
     faster for each (the Legion buff 94226, a spell modifier
     the server sets) and implodes them (`LegionImplode`, 94229); Felguard Vanguard's and Felguard's Arrival's Felguard
-    913741; `spell_titan_rune_infernal_legion`. Chaos Bolt and Metamorphosis no longer call imps; Brood Call (every
-    3rd caller 1 more), Culling Brood (2 below 35%), Seared Mark (Incinerate's mark: Fel Firebolts 25% more, 96501) and
-    Fel Frenzy (the 6th imp: double attack speed for 6 sec, once every 30 sec) are new. **Penitent Flame** (75; Priest,
+    913741; `spell_titan_rune_infernal_legion`. Chaos Bolt and Metamorphosis no longer call imps. Three choices a
+    slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack, Wide Implosion
+    70%, Felguard Vanguard (every 5th imp), Felguard's Arrival (4 imploded, 14 sec); one enemy, Demonic Pact 4% an
+    imp, Rising Legion, Frenzied Imps (every 0.9 sec); the legion's size, Brood Call (every 6th bolt 1 more), Legion's
+    Reach, Fel Frenzy (the 6th imp: double attack speed for 6 sec, once every 20 sec). Twin Summons, Culling Brood,
+    Violent Implosion, Soul Harvest, Burning Legion (94232, 94233) and Seared Mark (96501) are retired. **Penitent
+    Flame** (75; Priest,
     Holy damage; 94240 on): Holy Fire lights the Penitent Flame (94256, a stack a Fervor; `LightFlame`, its burn 94257
-    in `PenitentTick`), Smite adds Fervor, the next Holy Fire absolves it (`Absolve`, 94258); Lashing Penance on
-    Penance's harmful channel (`spell_titan_rune_penitent_penance`); `spell_titan_rune_penitent_flame`. Mind Blast and
-    Shadow Word: Pain no longer give Fervor; Penitent's Litany (a full Penance on the Penitent enemy 2 more) and
-    Consuming Flame (a crit burn adds one) are new. Their crits are read from the spell's
-    target info (`HitCrit`); their icons are Blizzard's until painted.
+    in `PenitentTick`), Smite adds Fervor, the next Holy Fire absolves it (`Absolve`, 94258);
+    `spell_titan_rune_penitent_flame`. Mind Blast and Shadow Word: Pain no longer give Fervor. Three choices a slot
+    since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack, Spreading Penance 50%,
+    Smoldering Penance 55%, Hallowed Embers (new, Searing Brand's marker: 6 sec of embers where the absolved enemy
+    stood, 8% of Holy spell power a second to every enemy within 8 yards; its ground 97100, `EmbersTick`, its strikes
+    the Absolution's); one enemy, Sacred Fire 18%, Wrath of the Light 45%, Martyr's Mark 12%; the rhythm, Deep
+    Penitence 7, Lingering Zeal (3 kept, and a Smite on a full Flame absolves it at 25%), Kindled Censer. Zealous
+    Fire, Penitent's Litany, Consuming Flame, Sacred Kindling, Lashing Penance (Penance's channel script
+    `spell_titan_rune_penitent_penance` gone with it) and Surging Flame (94262) are retired. Their crits are read from
+    the spell's target info (`HitCrit`); their icons are Blizzard's until painted.
   - **Three choices a slot** (2026-12-24, batch aoe-b2; runes.cpp's `Laid`): Spirit Triad, the Deathcaller, the
     Hungering Rift, the Magma Heart, the Thornstorm, the Thousand Whispers and the Wild Hunt offer 9 options, three a
     slot (burst, sustained, how the build plays); the cut ones' code is gone, their markers kept (retired), and
@@ -1485,17 +1496,19 @@ utility or a tradeoff) take one pick each, from three.
     chance, `ModifyMeleeDamage`, to reset Stormstrike, the next free: 93095); Molten Charge (Stormstrike makes the next
     Lava Lash 40% more, 93090); Magma Surge (a swing on an enemy Stormstruck in the last 8 sec: a 10% chance to reset
     Lava Lash, 1.5 sec apart; no longer Flame Shock's ticks); Eruption (Lava Lash on an enemy Stormstruck in the last
-    8 sec: 50% AP to all within 8 yards, 91403). Stormstrike's hits (32175, 32176) are counted for Echoing Strike
-    (91404) and Cinder Echo (93097). Discharge no longer needs Lightning Shield or Maelstrom Weapon: Stormstrike
-    charges the Hero for 10 sec (96204), and meanwhile melee abilities discharge (91407) once a second. Static
-    Strikes (3 discharges at once), Magma Breaker, Hot Hand (20%, the reset Lava Lash 60% more) and Ride the
-    Lightning (40% melee haste on a reset) were reworked; Molten Brand (Eruption brands as Stormstruck) and
-    Thunderhead (96205: 3 resets, then a 60% AP blast within 8 yards, 96206) are new. The abilities it teaches
-    (`TeachStormreaver`): Thunderbomb (Stormstrike's place, 93091, its fuse 93098 and burst 93092) and Magma Breaker
-    (Lava Lash's place, 93093, its hits 93094). The Stormfront (91401, pulse 91402, 15% AP) is an option now; Tempo
-    93096; Ride the Lightning 91408. Its picks and the Conduit's are cleared once by
-    `titan_runes_zz_extended_reset7.sql`. The four replacements count as their bases: their hits (93092, 93094,
-    93242/93243, 93245; Fulmination 93240 too) carry their bases' Shaman family and take the Hero's modifiers (no spell
+    8 sec: 50% AP to all within 8 yards, 91403). Discharge no longer needs Lightning Shield or Maelstrom Weapon:
+    Stormstrike charges the Hero for 10 sec (96204), and meanwhile melee abilities discharge (91407) once a second.
+    Three choices a slot (2026-12-24; its picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack,
+    Violent Grounding (a quarter of each discharge to all others within 8 yards), Thunderbomb (Stormstrike's place,
+    93091, its fuse 93098 and burst 93092: 80% of weapon damage within 8 yards), Magma Breaker (Lava Lash's place,
+    93093, its hits 93094: 110% of weapon damage in a 10 yard cone); one enemy, Static Strikes (2 discharges at
+    once), Tempo (93096, 5% a stack, up to 5), White-Hot (240% AP over 6 sec, 91405); the resets, Overcharge
+    (Stormbringer 40%), Hot Hand (Magma Surge 20%, the reset Lava Lash 80% more), Thunderhead (96205: 3 resets, then
+    an 85% AP blast within 8 yards, 96206). The abilities it teaches: `TeachStormreaver`. Eye of the Tempest, Echoing
+    Strike (91404), Molten Brand, Cinder Echo (93097), Stormfront (91401, 91402) and Ride the Lightning (91408) are
+    retired (their markers and spells kept, never used; Stormstrike's hits, 32175 and 32176, no longer scripted).
+    The four replacements count as their bases: their hits (93092, 93094, 93242/93243, 93245; Fulmination 93240 too)
+    carry their bases' Shaman family and take the Hero's modifiers (no spell
     power of their own: spell_bonus_data), and the hit on the main target counts as the base while it lands (`StrikeAs`,
     `LegendaryRunes::CountHitAs`, `CountsAs`, `IsOriginal`), the base's scripts bound to those hits (extended_hit,
     tier_hit, the Primal Worldwarden's). Thunderbomb: Stormstrike's mark (17364's aura) on what it hits; its missile and
@@ -1516,8 +1529,11 @@ utility or a tradeoff) take one pick each, from three.
     91463, Frostbitten 91468, 10 sec); Flame Shock and Frost Shock no longer take part and stay barred in Cat Form
     (`CatFormGate`, `spell_titan_rune_cat_shock`): Blazing Strike (91464, a second enemy; Blazing Bleed 91465, 100% AP
     over 6 sec, counts as the Hero's bleed for the ignition) or Fiery Explosion (91467, 75% AP to 8 within 8 yards, half
-    a Cinder Wound each); Frostfang Strike (91469; Frostbite 91470 and its slow 91472) or Glacial Burst (91473, 75% AP,
-    a 50% slow, every Frozen Prey shattered).
+    a Cinder Wound each); Frostfang Strike (91469; Frostbite 91470 and its slow 91472) or Glacial Burst (91473, 40% AP,
+    a 50% slow, no shatter; Whitefang's option, three a slot since 2026-12-24: the pack Glacial Claws 12%, Glacial
+    Burst, Pack Prey every 6 sec; one enemy Winter's Echo 25%, Frozen Wound 160% more, Killing Frost 70%; the ripening
+    Stalking Chill, Cold Pursuit, Brittle Bones 50%; Predator's Fang, Cold Blood, Rime Trail, Winter's Recovery,
+    Lingering Frost and Feast of Winter retired).
   - Looks: a Hero in Cat Form with Ember's Wrath shows the Flame Cat (display 90207), with Whitefang the Ice Cat
     (90208), both from the Archdruid of the Flame model (`client-patch/models/flamecat`, the Ice Cat on the blue
     textures in `ice/`). `spell_titan_rune_cat_form` (768) sets it once the form has, and a rune change in Cat Form

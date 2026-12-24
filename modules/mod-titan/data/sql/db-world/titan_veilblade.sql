@@ -2,7 +2,7 @@
 -- The Rune of the Veilblade (92; runes.cpp's Veilblade section): the rogue's generators and spenders (every rank)
 -- run it through spell_titan_rune_veilblade (the Scarlet Craving's run there too); Crimson Tempest (Slice and Dice's
 -- place) and Predator's Fury (Vanish's; Shadow Stalker once) through their own; its bleeds tick as rune damage over
--- time.
+-- time (Crimson Crescendo's 95534 retired with its option, three choices a slot: its DELETE kept).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_veilblade',
     'spell_titan_rune_crimson_tempest', 'spell_titan_rune_predators_fury', 'spell_titan_rune_shadow_stalker');
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_dot'
@@ -46,7 +46,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (95527, 'spell_titan_rune_predators_fury'),
 (95530, 'spell_titan_rune_dot'),
 (95532, 'spell_titan_rune_dot'),
-(95534, 'spell_titan_rune_dot'),
 (95537, 'spell_titan_rune_dot');
 
 -- Its strikes and bleeds carry the Hero's damage already (shares of their hits, runes.cpp): none of their own.

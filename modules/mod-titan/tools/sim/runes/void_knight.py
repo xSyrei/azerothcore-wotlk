@@ -29,16 +29,17 @@ Plague missing, Vampiric Touch missing, Mind Blast, Shadow Word: Death, Void Las
 hand where the kit does (the kit's best policy), the Rend's spread for the rune.
 
 Approximations: expected values; every swing gives an Edge (the misses' share left out of the strikes instead);
-the pack's 5 enemies within 8 yards of the target; mana not modelled; talents not modelled.
+the pack's 5 enemies within 8 yards of the target; mana not modelled; talents not modelled. Laid out in three
+choices a slot (2026-12-24): 1 the pack, 2 one enemy, 3 how Edges and Weaves come.
 """
 
 import data as D
 
 RUNE, NAME, ROLE, PROFILE = 83, 'Void Knight', 'damage', 'equal'
 SLOTS = [
-    ['Keen Edge', 'Twin Edge', 'Deep Charge', 'Vampiric Edge', 'Devouring Edge'],
-    ['Greater Rend', 'Lingering Void', 'Void Cleave', "Death's Rend", 'Collapsing Void'],
-    ['Unending Pain', 'Plague Spread', 'Unbroken Weave', 'Void Shroud', 'Tormented Wound'],
+    ['Plague Spread', 'Void Cleave', 'Unending Pain'],
+    ['Lingering Void', 'Greater Rend', 'Tormented Wound'],
+    ['Vampiric Edge', 'Twin Edge', 'Unbroken Weave'],
 ]
 
 SWP, VT, DP = D.rank_at(589), D.rank_at(34914), D.rank_at(2944)
@@ -54,23 +55,18 @@ REND_SP = 0.66                  # a Weave, the Rend (3.3 at 5)
 REND_SPLASH = 0.15              # the Rend's tear: every other enemy within 8 yards
 LASH_CD = 3.0
 SPREAD = 8.0
-# ---- slot 1: Edge -------------------------------------------------------------------------------------------
-KEEN_SWING = 1.0
-TWIN_EDGES = 2                  # Twin Edge: Void Edge holds 2, a critical swing gives both
-DEEP_MORE = 1.5                 # Deep Charge: charged swings 50% more
-VAMPIRIC_EVERY = 3              # Vampiric Edge: every third tick of Vampiric Touch gives a Void Edge
-DEVOURING_EVERY = 2             # Devouring Edge: every second tick of Devouring Plague weaves a Weave
-# ---- slot 2: Rend -------------------------------------------------------------------------------------------
-GREATER_MORE = 1.3
-LINGER_SHARE, LINGER_SEC = 0.4, 6.0
+# ---- slot 1: the pack (three choices a slot, 2026-12-24) -----------------------------------------------------
+# Plague Spread: the Rend spreads Devouring Plague too (from its target).
 CLEAVE_SHARE = 0.30             # Void Cleave: the tear 30% more of the Rend (45%)
-COLLAPSE_MORE, EXECUTE = 1.6, 0.35
-DEATH_WEAVES = 3                # Death's Rend: Shadow Word: Death weaves 3
-# ---- slot 3: Pain -------------------------------------------------------------------------------------------
-UNENDING_MORE = 1.2             # Unending Pain: your Pain 20% more (the Rend renews it on all it reaches)
-UNBROKEN_KEPT = 1               # Weaves the Rend leaves
-SHROUD_SHARE = 0.15             # of the Rend as an absorb (survival only: not scored)
-TORMENT_MORE, TORMENT_SEC = 1.6, 8.0
+UNENDING_MORE = 1.5             # Unending Pain: your Pain 50% more (the Rend renews it on all it reaches)
+# ---- slot 2: one enemy --------------------------------------------------------------------------------------
+LINGER_SHARE, LINGER_SEC = 0.4, 6.0
+GREATER_MORE = 1.3
+TORMENT_MORE, TORMENT_SEC = 2.5, 8.0  # Tormented Wound: Pain 150% more on the Rend's target, 8 sec
+# ---- slot 3: how Edges and Weaves come ------------------------------------------------------------------------
+VAMPIRIC_EVERY = 3              # Vampiric Edge: every third tick of Vampiric Touch gives a Void Edge
+TWIN_EDGES = 2                  # Twin Edge: Void Edge holds 2, a critical swing gives both
+UNBROKEN_KEPT, UNBROKEN_MORE = 1, 1.15  # Unbroken Weave: Weaves the Rend leaves, and the Rend 15% more
 
 
 def coef(spell_id, kind='direct'):
@@ -79,11 +75,13 @@ def coef(spell_id, kind='direct'):
 
 
 def candidates(rune, count):
-    if count == 1:
-        return [{'pain_all': False, 'sear': False}]
-    if rune:
-        return [{'pain_all': False, 'sear': False}, {'pain_all': True, 'sear': False}]
-    return [{'pain_all': p, 'sear': s} for p in (False, True) for s in (False, True)]
+    """The rotations tried: Shadow Word: Pain by hand on the pack or not, Mind Sear (the kit), and with the rune
+    how far below 5 Weaves a plain Mind Blast still goes (held back otherwise for the Rend)."""
+    if not rune:
+        return [{'pain_all': p, 'sear': s} for p in (False, True) for s in (False, True)
+                if count > 1 or not (p or s)]
+    return [{'pain_all': p, 'sear': False, 'hold': h} for p in ((False, True) if count > 1 else (False,))
+            for h in (1, 2, 3)]
 
 
 def simulate(sim, picks):
@@ -107,7 +105,7 @@ def play(sim, picks, policy):
     st = {'edge': 0, 'charged': 0, 'weaves': 0, 'cast_until': 0.0, 'torment': [-1.0] * n}
     edge_most = TWIN_EDGES if has('Twin Edge') else 1
     charged_most = CHARGED
-    edge_share = KEEN_SWING if has('Keen Edge') else EDGE_SWING
+    edge_share = EDGE_SWING
     land = sim.melee_land(False)
 
     def rune_strike(source, amount, targets=1, melee=False):
@@ -158,16 +156,8 @@ def play(sim, picks, policy):
     def vt_on(e):
         dot_on('Vampiric Touch', e, D.effect(VT, 1) + coef(VT, 'dot') * sp, 3.0, D.duration(VT), on_tick=vt_tick)
 
-    def dp_tick(e):
-        def fn(s):
-            if rune and e == 0 and has('Devouring Edge'):
-                st['dp_ticks'] = st.get('dp_ticks', 0) + 1
-                if st['dp_ticks'] % DEVOURING_EVERY == 0:
-                    st['weaves'] = min(WEAVES, st['weaves'] + 1)
-        return fn
-
     def dp_on(e):
-        dot_on('Devouring Plague', e, D.effect(DP, 0) + coef(DP, 'dot') * sp, 3.0, D.duration(DP), on_tick=dp_tick(e))
+        dot_on('Devouring Plague', e, D.effect(DP, 0) + coef(DP, 'dot') * sp, 3.0, D.duration(DP))
 
     # ---- swings -----------------------------------------------------------------------------------------------
     def swing(s):
@@ -178,8 +168,7 @@ def play(sim, picks, policy):
         if rune:
             if st['charged']:
                 st['charged'] -= 1
-                more = DEEP_MORE if has('Deep Charge') else 1.0
-                rune_strike('Void-charged swings', sp * CHARGE_SP * more * land)
+                rune_strike('Void-charged swings', sp * CHARGE_SP * land)
             gained = 1
             if has('Twin Edge'):
                 gained += p.melee_crit             # a crit's second Edge, expected
@@ -195,8 +184,7 @@ def play(sim, picks, policy):
             st['edge'] -= 1
             cast = 0.0
             rune_strike('Void Edge', sim.weapon() * edge_share * land, melee=True)
-            woven = DEATH_WEAVES if name == 'Shadow Word: Death' and has("Death's Rend") else 1
-            st['weaves'] = min(WEAVES, st['weaves'] + woven)
+            st['weaves'] = min(WEAVES, st['weaves'] + 1)
         if rune:
             st['charged'] = max(st['charged'], charged_most)
         if channel:
@@ -213,8 +201,8 @@ def play(sim, picks, policy):
         amount = sp * REND_SP * st['weaves']
         if has('Greater Rend'):
             amount *= GREATER_MORE
-        if has('Collapsing Void') and sim.t >= sim.duration * (1 - EXECUTE):
-            amount *= COLLAPSE_MORE
+        if has('Unbroken Weave'):
+            amount *= UNBROKEN_MORE
         st['weaves'] = UNBROKEN_KEPT if has('Unbroken Weave') else 0
         rune_strike('Void Rend', amount, melee=True)
         tear = REND_SPLASH + (CLEAVE_SHARE if has('Void Cleave') else 0.0)
@@ -291,7 +279,7 @@ def play(sim, picks, policy):
             for e in enemies[1:]:
                 if left('Shadow Word: Pain', e) < 0.1:
                     return lambda e=e: spell('Shadow Word: Pain', lambda s: pain_on(e))
-        if sim.ready('Mind Blast') and st['weaves'] < WEAVES - 1:
+        if sim.ready('Mind Blast') and st['weaves'] < WEAVES - policy['hold']:
             return lambda: spell('Mind Blast', mind_blast, cooldown=D.cooldown(MIND_BLAST))
         if sim.ready('Shadow Word: Death'):
             return lambda: spell('Shadow Word: Death', death, cooldown=D.cooldown(SWD))

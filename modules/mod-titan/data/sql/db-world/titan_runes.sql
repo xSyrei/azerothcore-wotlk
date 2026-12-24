@@ -657,7 +657,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91346, 0, 0, 0, 0, 'Ursoc''s Champion - Enduring Champion');
 
 -- The Duelist (the rune teaches Pistol Shot; Sinister Strike's script went with its rework) and the Stormreaver
--- (Stormstrike Stormstrikes its target, its hits counted; Lava Lash erupts; its aura's procs discharge Lightning
+-- (Stormstrike Stormstrikes its target; Lava Lash erupts; its aura's procs discharge Lightning
 -- Shield; Thunderbomb and Magma Breaker, the abilities it teaches). The Stormbound Conduit's: Ball Lightning and
 -- Storm Lance.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinister_strike',
@@ -665,11 +665,10 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinist
     'spell_titan_rune_lava_lash', 'spell_titan_rune_stormreaver', 'spell_titan_rune_stormstrike_hit',
     'spell_titan_rune_thunderbomb', 'spell_titan_rune_magma_breaker', 'spell_titan_rune_ball_lightning',
     'spell_titan_rune_storm_lance');
+-- spell_titan_rune_stormstrike_hit (Eye of the Tempest, retired) stays in the DELETE: its rows go.
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91382, 'spell_titan_rune_pistol_shot'),
 (17364, 'spell_titan_rune_stormstrike'),
-(32175, 'spell_titan_rune_stormstrike_hit'),
-(32176, 'spell_titan_rune_stormstrike_hit'),
 (60103, 'spell_titan_rune_lava_lash'),
 (91400, 'spell_titan_rune_stormreaver'),
 (93091, 'spell_titan_rune_thunderbomb'),
@@ -1048,11 +1047,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 -- The rune rework's new runes (runes.cpp): the Sworn Aegis (its aura reads what the Hero takes; the Oath and Hand of
 -- Sacrifice split onto them; Avenger's Shield and the Paladin's other abilities; the Aegis Ward's Unbroken Vow), the
--- Ashen Pyre (the Warlock's Fire spells; its aura Dry Tinder's crits), the Silver Aegis and the Seraphic Form (the
--- Priest's and Druid's heals and shields; Power Word: Shield and the Silver Ward breaking; Penance's channel; the
--- form's crits, Seraphic Flare, its look, Ancestral Awakening giving way), the Soul Reliquary (the Demon Hunter's
--- spells, Immolation Aura's pulses) and the Thousand Whispers (Mind Blast, Shadow Word: Death, Mind Sear's and
--- Mind Flay's ticks); every rank.
+-- Ashen Pyre (the Warlock's Fire spells; its aura's crit script, Dry Tinder's, retired: only DELETEd), the Silver Aegis
+-- and the Seraphic Form (the Priest's and Druid's heals and shields; Power Word: Shield and the Silver Ward breaking;
+-- Penance's channel; the form's crits, Seraphic Flare, its look, Ancestral Awakening giving way), the Soul Reliquary
+-- (the Demon Hunter's spells, Immolation Aura's pulses) and the Thousand Whispers (Mind Blast, Shadow Word: Death, Mind
+-- Sear's and Mind Flay's ticks); every rank.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_ashen_pyre',
     'spell_titan_rune_ashen_pyre_crit', 'spell_titan_rune_thousand_whispers',
     'spell_titan_rune_holy_hit', 'spell_titan_rune_shield_break', 'spell_titan_rune_penance_channel',
@@ -1069,7 +1068,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-6353, 'spell_titan_rune_ashen_pyre'),
 (-17877, 'spell_titan_rune_ashen_pyre'),
 (-17962, 'spell_titan_rune_ashen_pyre'),
-(93780, 'spell_titan_rune_ashen_pyre_crit'),
 (-8092, 'spell_titan_rune_thousand_whispers'),
 (-32379, 'spell_titan_rune_thousand_whispers'),
 (49821, 'spell_titan_rune_thousand_whispers'),
@@ -1119,14 +1117,13 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93799, 'spell_titan_rune_dot');
 
 -- Their auras' procs: the Sworn Aegis's what its Hero takes (swings, melee, ranged and harmful spells, ticks; hit,
--- crit, blocked or absorbed), the Ashen Pyre's harmful spells that crit, the Seraphic Form's heals and ticks that
--- crit.
+-- crit, blocked or absorbed), the Seraphic Form's heals and ticks that crit (the Ashen Pyre's, Dry Tinder's, retired:
+-- only DELETEd).
 DELETE FROM `spell_proc` WHERE `SpellId` IN (93750, 93780, 93930);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (93750, 0, 0, 0, 0, 0, 656040, 1, 2, 1091, 0, 0, 0, 100, 0, 0),
-(93780, 0, 0, 0, 0, 0, 65536, 1, 2, 2, 0, 0, 0, 100, 0, 0),
 (93930, 0, 0, 0, 0, 0, 278528, 2, 2, 2, 0, 0, 0, 100, 0, 0);
 
 -- Their strikes, heals and shields carry the Hero's power already (runes.cpp): none of their own.
@@ -1278,6 +1275,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 (@WILD_IMP, 0, 4449, 0.8, 1, 0),
 (@LEGION_FELGUARD, 0, 14255, 1, 1, 0);
 
+-- (spell_titan_rune_penitent_penance, Penance's channel for the Penitent Flame's Penance options, retired with them:
+-- only DELETEd.)
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_magma_heart',
     'spell_titan_rune_infernal_legion', 'spell_titan_rune_penitent_flame', 'spell_titan_rune_penitent_penance');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -1299,13 +1298,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-14914, 'spell_titan_rune_penitent_flame'),
 (-585, 'spell_titan_rune_penitent_flame'),
 (-8092, 'spell_titan_rune_penitent_flame'),
-(-47666, 'spell_titan_rune_penitent_flame'),
-(-47758, 'spell_titan_rune_penitent_penance');
+(-47666, 'spell_titan_rune_penitent_flame');
 
--- Their damage over time: Burning Legion, Smoldering Penance.
+-- Their damage over time: Smoldering Penance (Burning Legion's, 94232, retired with it: only DELETEd).
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94232, 94260) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(94232, 'spell_titan_rune_dot'),
 (94260, 'spell_titan_rune_dot');
 
 -- Their strikes carry the Hero's power already (runes.cpp): none of their own.
@@ -1591,9 +1588,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-55090, 'spell_titan_rune_plaguefield'),
 (-47541, 'spell_titan_rune_plaguefield');
 
+-- Shrapnel Bomb's (94108) retired with its option: only DELETEd.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (94108, 94138, 94169) AND `ScriptName` = 'spell_titan_rune_dot';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(94108, 'spell_titan_rune_dot'),
 (94138, 'spell_titan_rune_dot'),
 (94169, 'spell_titan_rune_dot');
 

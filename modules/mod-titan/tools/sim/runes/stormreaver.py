@@ -1,9 +1,6 @@
-"""Rune of the Stormreaver (43), after its rework (.agents/plans/rune-rework/43_Stormreaver.md): today's module with the
-reworked numbers (marked "rework"); the baseline (picks None) unchanged.
-Rune of the Stormreaver (43), damage: src/runes.cpp StormDischarge, Discharge, StaticStrikes, StormReset,
-Stormbringer, LavaReset, Tempo, Stormstruck, ThrowThunderbomb, LavaLashMultiplier, LavaLashed, MagmaBreaker,
-StormfrontTick (runes.cpp:10229-10585; constants at runes.cpp:1810-1853) and its scripts (runes.cpp:12945-12968,
-13584, 14087-14320).
+"""Rune of the Stormreaver (43), damage, laid out in three choices a slot (2026-12-24: 1 AoE, 2 single target,
+3 how the resets play): src/runes.cpp StormDischarge, Discharge, StaticStrikes, StormReset, Stormbringer, MagmaSurge,
+Tempo, Stormstruck, ThrowThunderbomb, LavaLashMultiplier, LavaLashed, MagmaBreaker and its scripts.
 
 Dixecups (two-hander, 1028 attack power, 1797 spell power) plays an Enhancement kit: Stormstrike on cooldown, Lava
 Lash (or Magma Breaker) on cooldown, Flame Shock kept up and Earth Shock otherwise (the shocks share 6 sec: the kit's
@@ -17,15 +14,14 @@ Approximations:
   1.5 sec apart).
 - Discharge (the own-kit pass, no Lightning Shield): Stormstrike charges the Hero for 10 sec; meanwhile each melee
   ability (Stormstrike's, Thunderbomb's, Lava Lash's and Magma Breaker's casts) discharges once a second for 25% of
-  attack power plus 33% of spell power. Static Strikes: 3 discharges at once on Stormstrike.
-- The pack stands clumped before the Hero: Thunderbomb's 8 yards, Magma Breaker's cone, Stormfront's 8 yards and
-  Violent Grounding's 8 reach all 5; Eye of the Tempest only on the lone enemy.
+  attack power plus 33% of spell power. Static Strikes: 2 discharges at once on Stormstrike.
+- The pack stands clumped before the Hero: Thunderbomb's 8 yards, Magma Breaker's cone and Violent Grounding's 8
+  reach all 5.
 - Stormstrike's 20% Nature debuff (4 charges): on Earth Shock only (the rune's strikes would take and spend it too:
   not modelled), the same in the baseline.
-- Thunderhead: a stack a reset (30 sec); at 3 the next Stormstrike or Lava Lash blasts every enemy for 60% of
-  attack power. Molten Brand: an Eruption brands its enemies as Stormstruck again, so the next Lava Lash erupts too.
-- Thunderbomb: LastStormstrike is its raw blast (before armor and crit, runes.cpp:10473), Echoing Strike repeats 30%
-  of that; Stormstrike's is its landed hits (GetHitDamage). Tempo (93096, 5% damage done a stack) on everything.
+- Thunderhead: a stack a reset (30 sec); at 3 the next Stormstrike or Lava Lash blasts every enemy for 85% of
+  attack power.
+- Tempo (93096, 4% damage done a stack) on everything.
 - Windfury / Flametongue weapons are not modelled (Lava Lash's Flametongue bonus: none); the players' 1.3x
   (rune_power.cpp) is not in the engine.
 - White-Hot: 100% of attack power over 6 sec, a fresh burn each Lava Lash (its 6 sec cooldown: no overlap).
@@ -35,29 +31,27 @@ import data as D
 
 RUNE, NAME, ROLE, PROFILE = 43, 'Stormreaver', 'damage', 'dixecups'
 SLOTS = [
-    ['Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike', 'Overcharge'],
-    ['Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'],
-    ['Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding'],
+    ['Violent Grounding', 'Thunderbomb', 'Magma Breaker'],
+    ['Static Strikes', 'Tempo', 'White-Hot'],
+    ['Overcharge', 'Hot Hand', 'Thunderhead'],
 ]
 
-STORMBRINGER_CHANCE, OVERCHARGE_CHANCE = 0.20, 0.45            # runes.cpp:1825, 1842
+STORMBRINGER_CHANCE, OVERCHARGE_CHANCE = 0.20, 0.40            # runes.cpp:1825, 1842
 MOLTEN_CHARGE, MAGMA_SURGE_CHANCE = 1.4, 0.10                   # own kit: Magma Surge (the Flame Shock reset's)
 ERUPTION_AP = 0.55                                              # runes.cpp:1826
 DISCHARGE_SP, DISCHARGE_AP, DISCHARGE_EVERY = 0.33, 0.25, 1.0   # own kit: no Lightning Shield rank in it
 STORM_CHARGED_S = 10.0                                          # own kit: Stormstrike charges the Hero, 10 sec
 STORMSTRUCK, MOLTEN_CHARGE_S = 8.0, 8.0                         # runes.cpp:1828, 1847
-THUNDERBOMB_WEAPON, EYE_OF_THE_TEMPEST, ECHOING_SHARE = 0.65, 2.0, 0.4   # runes.cpp:1841-1842
-MAGMA_WEAPON, MAGMA_TARGETS = 0.35, 8                           # runes.cpp:1843, 1852
-STORM_PULSE_AP, STORM_PULSE_EVERY, STORMFRONT_S, STORM_TARGETS = 0.08, 2.0, 16.0, 5   # runes.cpp:1845-1848, 1852
-GROUNDING_SHARE, GROUNDING_TARGETS = 0.5, 1000                     # runes.cpp:1845, 1853
-RIDE_HASTE, RIDE_S = 0.4, 6.0                                   # 91408 (20% melee haste), runes.cpp:1847
-THUNDERBOMB_FUSE, ECHOING_EVERY, ECHOING_STRIKES = 1.0, 1.0, 2  # runes.cpp:1848
-LAVA_RESET_EVERY = 1.5                                          # runes.cpp:1849
-HOT_HAND_CHANCE, HOT_HAND, WHITE_HOT_AP, CINDER_SHARE = 0.2, 1.6, 0.4, 1.0
-WHITE_HOT_SPREAD, CINDER_SPREAD = 0.25, 0.4        # rework: on each other enemy the Eruption hits
-STATIC_STRIKES, TEMPO_MOST = 3, 5                              # runes.cpp:1851
-THUNDERHEAD_AP, THUNDERHEAD_STACKS, THUNDERHEAD_S = 0.6, 3, 30.0   # own kit: Thunderhead
-TEMPO_PCT, TEMPO_S = 0.04, 10.0                                 # 93096 (patch_runes.py:2231)
+THUNDERBOMB_WEAPON = 0.8                                        # runes.cpp THUNDERBOMB_WEAPON
+MAGMA_WEAPON, MAGMA_TARGETS = 1.1, 8                            # runes.cpp MAGMA_WEAPON, MAGMA_TARGETS
+GROUNDING_SHARE, GROUNDING_TARGETS = 0.25, 1000                 # runes.cpp GROUNDING_SHARE, GROUNDING_TARGETS
+THUNDERBOMB_FUSE = 1.0                                          # runes.cpp THUNDERBOMB_FUSE_MS
+LAVA_RESET_EVERY = 1.5                                          # runes.cpp LAVA_RESET_EVERY_MS
+HOT_HAND_CHANCE, HOT_HAND, WHITE_HOT_AP = 0.2, 1.8, 2.4         # runes.cpp HOT_HAND_CHANCE, HOT_HAND, WHITE_HOT_AP
+WHITE_HOT_SPREAD = 0.25                                         # runes.cpp WHITE_HOT_SPLASH
+STATIC_STRIKES, TEMPO_MOST = 2, 5                               # runes.cpp STATIC_STRIKES, TEMPO_MOST
+THUNDERHEAD_AP, THUNDERHEAD_STACKS, THUNDERHEAD_S = 0.85, 3, 30.0   # runes.cpp THUNDERHEAD_AP, _STACKS, _MS
+TEMPO_PCT, TEMPO_S = 0.05, 10.0                                 # 93096 (patch_runes.py:2231)
 THUNDERBOMB_TARGETS = 10                                        # runes.cpp:1852
 STORMSTRIKE_DEBUFF = 0.2                                        # 17364 effect 0
 
@@ -69,30 +63,29 @@ THUNDERBOMB, MAGMA_BREAKER = 93091, 93093
 
 def simulate(sim, picks):
     rune = picks is not None
-    pick = (lambda slot, name: rune and SLOTS[slot][picks[slot]] == name)
+    chosen = {SLOTS[slot][choice] for slot, choice in enumerate(picks)} if rune else set()
+    pick = (lambda name: name in chosen)
     p, n = sim.p, sim.target.count
     sp, ap = p.spell_power, p.attack_power
     st = sim.state
     st.update(charged_until=-1.0, last_discharge=-99.0, storm_acc=0.0, lava_acc=0.0, lava_reset_at=-99.0,
               tempo_last=0, last_ss=0.0, ss_at=-99.0, fs_until=-1.0, thunderhead=0, thunderhead_until=-1.0,
-              stormfront_until=-1.0, molten=-99.0, ss_debuff=-99.0, hot=False)
-    ss_name = 'Thunderbomb' if pick(0, 'Thunderbomb') else 'Stormstrike'
-    lash_name = 'Magma Breaker' if pick(1, 'Magma Breaker') else 'Lava Lash'
+              molten=-99.0, ss_debuff=-99.0, hot=False)
+    ss_name = 'Thunderbomb' if pick('Thunderbomb') else 'Stormstrike'
+    lash_name = 'Magma Breaker' if pick('Magma Breaker') else 'Lava Lash'
 
     def tempo():
         return 1.0 + TEMPO_PCT * sim.stacks('Tempo')
 
     def strike(source, amount, school, kind='spell', targets=1, crit=True, landed=1.0, rune_spell=True, mods=True):
         """A rune strike (always hits): Tempo through the Hero's modifiers or SchoolBonus (mods), not on a share
-        of a hit that already had it (Echoing Strike)."""
+        of a hit that already had it."""
         return sim.hit(source, amount * (tempo() if mods else 1.0), school, kind, targets=targets, landed=landed,
                        rune=rune_spell, can_crit=crit)
 
     # ---- resets (StormReset) ------------------------------------------------------------------------------------
     def storm_reset(sim):
-        if pick(2, 'Ride the Lightning'):
-            sim.apply('Ride the Lightning', RIDE_S)
-        if pick(2, 'Thunderhead'):
+        if pick('Thunderhead'):
             if sim.t > st['thunderhead_until']:
                 st['thunderhead'] = 0
             st['thunderhead'] = min(THUNDERHEAD_STACKS, st['thunderhead'] + 1)
@@ -104,7 +97,7 @@ def simulate(sim, picks):
             strike('Thunderhead', ap * THUNDERHEAD_AP, 'nature', targets=n, crit=False)
 
     def tempo_step(which):
-        if not pick(2, 'Tempo'):
+        if not pick('Tempo'):
             return
         if st['tempo_last'] and st['tempo_last'] != which:
             sim.apply('Tempo', TEMPO_S, stacks=1, most=TEMPO_MOST)
@@ -117,7 +110,7 @@ def simulate(sim, picks):
     def discharge(sim):
         amount = discharge_amount()
         strike('Discharge', amount, 'nature', crit=False)                    # 91407: no crit
-        if pick(2, 'Violent Grounding') and n > 1:
+        if pick('Violent Grounding') and n > 1:
             strike('Violent Grounding', amount * GROUNDING_SHARE, 'nature', targets=min(n - 1, GROUNDING_TARGETS),
                    crit=False)
 
@@ -127,12 +120,12 @@ def simulate(sim, picks):
             st['last_discharge'] = sim.t
             discharge(sim)
 
-    # ---- autos (their own loop: Ride the Lightning's haste, Tempo) ------------------------------------------------
+    # ---- autos (their own loop: Tempo) ---------------------------------------------------------------------------
     def swing(sim):
         landed = sim.melee_land(False)
         sim.hit('Auto attack', sim.weapon() * tempo(), 'physical', 'auto')
         if rune:
-            chance = OVERCHARGE_CHANCE if pick(0, 'Overcharge') else STORMBRINGER_CHANCE
+            chance = OVERCHARGE_CHANCE if pick('Overcharge') else STORMBRINGER_CHANCE
             if not sim.ready(ss_name):
                 st['storm_acc'] += chance * landed
                 if st['storm_acc'] >= 1.0:
@@ -142,15 +135,14 @@ def simulate(sim, picks):
             # Magma Surge: a swing at an enemy Stormstruck in the last 8 sec, 1.5 sec apart; Hot Hand 20%, 60% more.
             if (sim.t - st['ss_at'] < STORMSTRUCK and not sim.ready(lash_name)
                     and sim.t - st['lava_reset_at'] >= LAVA_RESET_EVERY - 1e-9):
-                st['lava_acc'] += (HOT_HAND_CHANCE if pick(1, 'Hot Hand') else MAGMA_SURGE_CHANCE) * landed
+                st['lava_acc'] += (HOT_HAND_CHANCE if pick('Hot Hand') else MAGMA_SURGE_CHANCE) * landed
                 if st['lava_acc'] >= 1.0:
                     st['lava_acc'] -= 1.0
                     st['lava_reset_at'] = sim.t
                     sim.cooldowns[lash_name] = sim.t
-                    st['hot'] = pick(1, 'Hot Hand')
+                    st['hot'] = pick('Hot Hand')
                     storm_reset(sim)
-        haste = RIDE_HASTE if sim.aura('Ride the Lightning') else 0.0
-        sim.at(p.weapon[2] / (1.0 + p.haste) / (1.0 + haste), swing)
+        sim.at(p.weapon[2] / (1.0 + p.haste), swing)
 
     # ---- Stormstrike, Thunderbomb -------------------------------------------------------------------------------
     def stormstruck(sim, primary_hit):
@@ -159,23 +151,14 @@ def simulate(sim, picks):
         st['charged_until'] = sim.t + STORM_CHARGED_S
         tempo_step(1)
         thunderhead_blast(sim)
-        if pick(2, 'Stormfront'):
-            raise_stormfront(sim)
-        if pick(0, 'Static Strikes'):
+        if pick('Static Strikes'):
             for _ in range(STATIC_STRIKES):
                 discharge(sim)
-        if pick(0, 'Echoing Strike') and st['last_ss'] > 0:
-            echo = st['last_ss'] * ECHOING_SHARE
-            for i in range(1, ECHOING_STRIKES + 1):
-                sim.at(i * ECHOING_EVERY, lambda s: strike('Echoing Strike', echo, 'nature', crit=False,
-                                                                  mods=False))
 
     def stormstrike(sim):
         st['ss_debuff'] = sim.t
         melee_ability(sim)
         amount = (sim.weapon() + D.effect(32175, 0)) * tempo()
-        if pick(0, 'Eye of the Tempest') and n == 1:
-            amount *= EYE_OF_THE_TEMPEST
         hit = sim.hit('Stormstrike', amount, 'physical', 'melee')
         st['last_ss'] = hit
         if rune:
@@ -201,12 +184,8 @@ def simulate(sim, picks):
         strike('Magma Breaker', hit, 'fire', targets=min(n, MAGMA_TARGETS))
         tempo_step(2)
         thunderhead_blast(sim)
-        if pick(2, 'Stormfront'):
-            raise_stormfront(sim)
         if sim.t - st['ss_at'] < STORMSTRUCK:                   # Eruption
             strike('Eruption', ap * ERUPTION_AP, 'nature', targets=min(n, 10), crit=False)
-            if pick(1, 'Molten Brand'):                         # branded: Stormstruck again for 8 sec
-                st['ss_at'] = sim.t
 
     # ---- Lava Lash ----------------------------------------------------------------------------------------------
     def lava_lash(sim):
@@ -221,40 +200,17 @@ def simulate(sim, picks):
         sim.hit('Lava Lash', sim.weapon() * D.effect(LAVA_LASH, 0) / 100.0 * more * tempo(), 'fire', 'melee')
         if not rune:
             return
-        # LavaLashed: Tempo, Thunderhead, the Stormfront, Eruption (Molten Brand); at its target White-Hot, Cinder Echo.
+        # LavaLashed: Tempo, Thunderhead, Eruption; at its target White-Hot.
         tempo_step(2)
         thunderhead_blast(sim)
-        if pick(2, 'Stormfront'):
-            raise_stormfront(sim)
         erupted = min(n, 10) - 1 if sim.t - st['ss_at'] < STORMSTRUCK else 0
         if sim.t - st['ss_at'] < STORMSTRUCK:
             strike('Eruption', ap * ERUPTION_AP, 'nature', targets=min(n, 10), crit=False)
-            if pick(1, 'Molten Brand'):                         # branded: Stormstruck again for 8 sec
-                st['ss_at'] = sim.t
-        if pick(1, 'White-Hot'):
+        if pick('White-Hot'):
             strike('White-Hot', ap * WHITE_HOT_AP, 'fire', kind='dot', crit=False)
             if erupted:
                 strike('White-Hot', ap * WHITE_HOT_AP * WHITE_HOT_SPREAD, 'fire', kind='dot', crit=False,
                        targets=erupted)
-        if pick(1, 'Cinder Echo') and st['last_ss'] > 0:
-            strike('Cinder Echo', st['last_ss'] * CINDER_SHARE, 'fire', crit=False, mods=False)
-            if erupted:
-                strike('Cinder Echo', st['last_ss'] * CINDER_SHARE * CINDER_SPREAD, 'fire', crit=False, mods=False,
-                       targets=erupted)
-
-    # ---- Stormfront ---------------------------------------------------------------------------------------------
-    def raise_stormfront(sim):
-        fresh = sim.t >= st['stormfront_until']
-        st['stormfront_until'] = sim.t + STORMFRONT_S
-        if fresh:
-            st['pulse_from'] = sim.t
-            sim.at(STORM_PULSE_EVERY, pulse)
-
-    def pulse(sim):
-        if sim.t > st['stormfront_until'] + 1e-9:
-            return
-        strike('Stormfront', ap * STORM_PULSE_AP, 'nature', targets=min(n, STORM_TARGETS), crit=False)
-        sim.at(STORM_PULSE_EVERY, pulse)
 
     # ---- shocks, Lightning Bolt ---------------------------------------------------------------------------------
     fs_ticks = int(D.duration(FLAME_SHOCK) * 1000 // D.amplitude(FLAME_SHOCK, 1))
@@ -285,7 +241,7 @@ def simulate(sim, picks):
     def rotation(sim):
         if sim.ready(ss_name):
             return lambda: sim.use(ss_name, thunderbomb if ss_name == 'Thunderbomb' else stormstrike, cooldown=ss_cd)
-        if pick(1, 'Magma Breaker') and sim.ready('Magma Breaker'):
+        if pick('Magma Breaker') and sim.ready('Magma Breaker'):
             return lambda: sim.use('Magma Breaker', magma, cooldown=D.cooldown(MAGMA_BREAKER))
         if lash_name == 'Lava Lash' and sim.ready('Lava Lash'):
             return lambda: sim.use('Lava Lash', lava_lash, cooldown=D.cooldown(LAVA_LASH))
