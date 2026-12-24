@@ -835,7 +835,7 @@ namespace
         SPELL_RED_HARVEST               = 94052,
         SPELL_BLOODY_DOSAGE             = 95560,    // taught in Shadow Dance's place: the buff
         SPELL_BLOODY_POISON_FIRST       = 95561,    // the poisons as bleeds: BLOODY_POISONS' ranks in order
-        SPELL_LACERATE_BLEED            = 95586,    // Lacerate's bleed (a periodic dummy) and its tick
+        SPELL_LACERATE_BLEED            = 95586,    // Lacerate's bleed and its tick: retired with it (2026-12-24)
         SPELL_LACERATE_TICK             = 95587,
         // The Tempest of Steel.
         SPELL_RUNE_TEMPEST_OF_STEEL     = 94060,
@@ -2220,7 +2220,9 @@ namespace
     constexpr std::array<uint32, 9> VENOM_DEADLY_RANKS = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
         57970 };
 
-    // The Scarlet Craving's modifiers: slot (0 Bleed, 1 Dosage, 2 Wound) x 5 + choice.
+    // The Scarlet Craving's modifiers: the Extended Options' index (slot x 5 + choice, their markers); laid out in three
+    // a slot by its Catalog entry. Retired (2026-12-24): Lacerate, Deep Gash, Open Veins, Crimson Fuel, Bursting
+    // Veins, Blood Frenzy.
     enum CravingModifier : uint8
     {
         MOD_CRAVING_SERRATED, MOD_CRAVING_LACERATE, MOD_CRAVING_DEEP_GASH, MOD_CRAVING_OPEN_VEINS, MOD_CRAVING_FUEL,
@@ -2238,22 +2240,18 @@ namespace
     constexpr uint32 WOUNDS_EVERY_MS = 500;         // the tracker's count read again
     constexpr uint8 WOUNDS_SHOWN = 10;
     constexpr int32 BLOODY_DOSAGE_MS = 10000;
-    // Its options: Serrated Edge (a generator's enemy bleeds 30% of the hit over 6 sec), Lacerate (Eviscerate's and
-    // Envenom's 30% over 6 sec), Deep Gash (Rupture's bleed 30% more), Open Veins (generators 5% more a bleed on
-    // their enemy), Crimson Fuel (each Rupture tick 3 Energy); Lingering Dosage (15 sec), Quickened Dosage (40 sec
-    // cooldown), Virulent Blood (the Bloody poisons 30% more), Sanguine Toxin (a Bloody poison counts as 2 bleeds),
-    // Hemorrhagic Fever (bleeds 20% more during Bloody Dosage); Sanguine Pact (20% a bleed), Blood in the Water
-    // (bleeds 30% more below 35% health), Bursting Veins (Eviscerate and Envenom 10% more a bleed), Red Harvest
-    // (Bloody Dosage ending: 50% of attack power a bleed on the Hero's target), Blood Frenzy (Rupture 10% more a
-    // bleed: counted as it ticks).
-    constexpr int32 SERRATED_MS = 6000, LACERATE_MS = 6000, LINGERING_DOSAGE_MS = 15000;
+    // Its options, three a slot (2026-12-24). Burst: Hemorrhagic Fever (bleeds 20% more during Bloody Dosage), Red
+    // Harvest (Bloody Dosage ending: 80% of attack power a bleed on the Hero's target), Blood in the Water (bleeds 25%
+    // more below 35% health). Sustained: Serrated Edge (a generator's enemy bleeds 20% of the hit over 6 sec),
+    // Sanguine Pact (25% a bleed), Virulent Blood (the Bloody poisons 30% more). How it plays: Quickened Dosage (40
+    // sec cooldown), Lingering Dosage (15 sec), Sanguine Toxin (a Bloody poison counts as 2 bleeds).
+    constexpr int32 SERRATED_MS = 6000, LINGERING_DOSAGE_MS = 15000;
     constexpr int32 QUICKENED_DOSAGE_CUT_MS = 20000;
-    constexpr float SERRATED_SHARE = 0.3f, LACERATE_SHARE = 0.3f, DEEP_GASH = 1.3f, OPEN_VEINS_MORE = 0.05f;
-    constexpr float VIRULENT_BLOOD = 1.3f, HEMORRHAGIC_FEVER = 1.2f, SANGUINE_PACT_MORE = 0.2f;
-    constexpr float BLOOD_WATER_MORE = 1.3f, BLOOD_WATER_BELOW = 35.0f, BURSTING_VEINS_MORE = 0.1f;
-    constexpr float RED_HARVEST_AP = 0.5f, BLOOD_FRENZY_MORE = 0.1f;
+    constexpr float SERRATED_SHARE = 0.2f;
+    constexpr float VIRULENT_BLOOD = 1.3f, HEMORRHAGIC_FEVER = 1.2f, SANGUINE_PACT_MORE = 0.25f;
+    constexpr float BLOOD_WATER_MORE = 1.25f, BLOOD_WATER_BELOW = 35.0f;
+    constexpr float RED_HARVEST_AP = 0.8f;
     constexpr uint8 SANGUINE_TOXIN_COUNT = 2;
-    constexpr uint32 CRIMSON_FUEL_ENERGY = 3;
     // The poisons Bloody Dosage turns: each one's ranks (first to last), their Bloody copies from
     // SPELL_BLOODY_POISON_FIRST on in this order (patch_runes.py's BLOODY_POISONS).
     constexpr std::array<std::array<uint32, 9>, 3> BLOODY_POISONS = { {
@@ -4735,8 +4733,11 @@ namespace
               { { SPELL_MUTILATE }, { SPELL_ENVENOM } }, SPELL_RUNE_VENOMWEAVER, SPELL_VENOM_MODIFIER_FIRST,
               MAX_CHOICES },
             // Melee DPS: every bleed on an enemy makes the others stronger; Bloody Dosage turns poisons into bleeds.
-            { RUNE_SCARLET_CRAVING, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-              { { SPELL_SHADOW_DANCE } }, SPELL_RUNE_SCARLET_CRAVING, SPELL_CRAVING_MODIFIER_FIRST, MAX_CHOICES },
+            Laid({ RUNE_SCARLET_CRAVING, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
+                  { { SPELL_SHADOW_DANCE } }, SPELL_RUNE_SCARLET_CRAVING, SPELL_CRAVING_MODIFIER_FIRST, MAX_CHOICES },
+                { MOD_CRAVING_FEVER, MOD_CRAVING_HARVEST, MOD_CRAVING_BLOOD_WATER,  MOD_CRAVING_SERRATED,
+                  MOD_CRAVING_PACT, MOD_CRAVING_VIRULENT,  MOD_CRAVING_QUICKENED, MOD_CRAVING_LINGERING,
+                  MOD_CRAVING_TOXIN }),
             // Melee DPS: Whirlwind sets Steel Cyclones spinning, Heroic Strike and Cleave whip them.
             { RUNE_TEMPEST_OF_STEEL, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
               { { SPELL_WHIRLWIND }, { SPELL_HEROIC_STRIKE, SPELL_CLEAVE } }, SPELL_RUNE_TEMPEST_OF_STEEL,
@@ -4897,16 +4898,6 @@ namespace
             switch (modifier)
             {
                 case MOD_VENOM_HUNGERING: return { { SPELL_HUNGER_FOR_BLOOD } };
-                default: return {};
-            }
-        if (rune == RUNE_SCARLET_CRAVING)
-            switch (modifier)
-            {
-                case MOD_CRAVING_LACERATE:
-                case MOD_CRAVING_BURSTING: return { { SPELL_EVISCERATE, SPELL_ENVENOM } };
-                case MOD_CRAVING_DEEP_GASH:
-                case MOD_CRAVING_FUEL:
-                case MOD_CRAVING_FRENZY: return { { SPELL_RUPTURE } };
                 default: return {};
             }
         if (rune == RUNE_TEMPEST_OF_STEEL)
@@ -7697,7 +7688,6 @@ namespace
             case SPELL_SEARING_WINDS: return SPELL_SEARING_WINDS_TICK;
             case SPELL_SEETHING_ERUPTION: return SPELL_SEETHING_ERUPTION_TICK;
             case SPELL_SERRATED_EDGE: return SPELL_SERRATED_EDGE_TICK;
-            case SPELL_LACERATE_BLEED: return SPELL_LACERATE_TICK;
             default: return 0;
         }
     }
@@ -20821,9 +20811,8 @@ namespace
         return target && target->IsAlive() ? target : nullptr;
     }
 
-    // What the Hero's bleed on the enemy deals more: 15% a bleed of theirs on it (Sanguine Pact 20%); Deep Gash and
-    // Blood Frenzy on Rupture's; Virulent Blood on a Bloody poison's; Hemorrhagic Fever during Bloody Dosage; Blood
-    // in the Water below 35% health.
+    // What the Hero's bleed on the enemy deals more: 15% a bleed of theirs on it (Sanguine Pact 25%); Virulent Blood
+    // on a Bloody poison's; Hemorrhagic Fever during Bloody Dosage; Blood in the Water below 35% health.
     float CravingBleedMore(Player* player, Unit* target, SpellInfo const* info)
     {
         if (!target || !IsBleed(info) || !player->HasAura(SPELL_RUNE_SCARLET_CRAVING))
@@ -20832,13 +20821,6 @@ namespace
         float more = 1.0f + float(bleeds) * (HasCravingMarker(player, MOD_CRAVING_PACT) ? SANGUINE_PACT_MORE
             : BLEED_MORE);
         uint32 first = info->GetFirstRankSpell()->Id;
-        if (first == SPELL_RUPTURE)
-        {
-            if (HasCravingMarker(player, MOD_CRAVING_DEEP_GASH))
-                more *= DEEP_GASH;
-            if (HasCravingMarker(player, MOD_CRAVING_FRENZY))
-                more *= 1.0f + float(bleeds) * BLOOD_FRENZY_MORE;
-        }
         if (IsBloodyPoison(first) && HasCravingMarker(player, MOD_CRAVING_VIRULENT))
             more *= VIRULENT_BLOOD;
         if (HasCravingMarker(player, MOD_CRAVING_FEVER) && player->HasAura(SPELL_BLOODY_DOSAGE))
@@ -20848,21 +20830,8 @@ namespace
         return more;
     }
 
-    // A generator's or finisher's hit, before it lands (OnHit, the Veilblade's script on them): Open Veins on a
-    // generator's, Bursting Veins on Eviscerate's and Envenom's.
-    float CravingDamage(Player* player, Unit* target, uint32 first)
-    {
-        if (!target || target == player)
-            return 1.0f;
-        if (IsVeilGenerator(first) && HasCravingMarker(player, MOD_CRAVING_OPEN_VEINS))
-            return 1.0f + float(BleedCount(player, target)) * OPEN_VEINS_MORE;
-        if ((first == SPELL_EVISCERATE || first == SPELL_ENVENOM) && HasCravingMarker(player, MOD_CRAVING_BURSTING))
-            return 1.0f + float(BleedCount(player, target)) * BURSTING_VEINS_MORE;
-        return 1.0f;
-    }
-
-    // A generator's or finisher's hit landed (AfterHit, the Veilblade's script on them: its damage as HitDamage
-    // reads it): Serrated Edge's bleed on a generator's enemy, Lacerate's on Eviscerate's and Envenom's.
+    // A generator's hit landed (AfterHit, the Veilblade's script on them: its damage as HitDamage reads it): Serrated
+    // Edge's bleed on its enemy.
     void CravingHit(Player* player, Unit* target, Spell const* spell, float damage)
     {
         SpellInfo const* info = spell->GetSpellInfo();
@@ -20874,13 +20843,9 @@ namespace
         if (IsVeilGenerator(first) && HasCravingMarker(player, MOD_CRAVING_SERRATED))
             AddDot(player, target, SPELL_SERRATED_EDGE, damage * SERRATED_SHARE, SERRATED_MS,
                 DotLeft(player, target, SPELL_SERRATED_EDGE) + damage * SERRATED_SHARE);
-        else if ((first == SPELL_EVISCERATE || first == SPELL_ENVENOM) && LegendaryRunes::IsOriginal(spell)
-            && HasCravingMarker(player, MOD_CRAVING_LACERATE))
-            AddDot(player, target, SPELL_LACERATE_BLEED, damage * LACERATE_SHARE, LACERATE_MS);
     }
 
-    // A periodic bleed of the Hero's ticking (the periodic damage hook): the bleeds' bonus; Crimson Fuel's Energy on
-    // Rupture's.
+    // A periodic bleed of the Hero's ticking (the periodic damage hook): the bleeds' bonus.
     void CravingTick(Unit* attacker, Unit* target, uint32& damage, SpellInfo const* info)
     {
         Player* player = attacker ? attacker->ToPlayer() : nullptr;
@@ -20888,8 +20853,6 @@ namespace
             return;
         if (float more = CravingBleedMore(player, target, info); more != 1.0f)
             damage = uint32(float(damage) * more);
-        if (info->GetFirstRankSpell()->Id == SPELL_RUPTURE && HasCravingMarker(player, MOD_CRAVING_FUEL))
-            player->EnergizeBySpell(player, info->Id, CRIMSON_FUEL_ENERGY, POWER_ENERGY);
     }
 
     // The tracker (the update loop, twice a second): Open Wounds' stacks the bleeds of the Hero's on their target.
@@ -20917,7 +20880,7 @@ namespace
             player->ModifySpellCooldown(SPELL_BLOODY_DOSAGE, -QUICKENED_DOSAGE_CUT_MS);
     }
 
-    // Bloody Dosage ending: Red Harvest on the Hero's target, 50% of attack power a bleed of theirs on it.
+    // Bloody Dosage ending: Red Harvest on the Hero's target, 80% of attack power a bleed of theirs on it.
     void DosageEnd(Player* player)
     {
         if (!HasCravingMarker(player, MOD_CRAVING_HARVEST) || !player->IsAlive())
@@ -29001,8 +28964,6 @@ class spell_titan_rune_veilblade : public SpellScript
         float more = 1.0f;
         if (player->HasAura(SPELL_RUNE_VEILBLADE))
             more *= VeilDamage(player, target, first);
-        if (player->HasAura(SPELL_RUNE_SCARLET_CRAVING) && LegendaryRunes::IsOriginal(GetSpell()))
-            more *= CravingDamage(player, target, first);
         if (more != 1.0f)
             SetHitDamage(int32(float(GetHitDamage()) * more));
     }

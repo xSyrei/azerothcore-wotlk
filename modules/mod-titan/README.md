@@ -1048,13 +1048,13 @@ utility or a tradeoff) take one pick each, from three.
     Deadly Poison's bleeds as it poisons (the poison's doses already on the enemy join it), Instant and Wound Poison's
     hit bleeds over 4 sec (Wound's healing cut dropped). Envenom eats converted Deadly Poison as its own (the
     flags kept), and the copies add Venomweaver Toxin as their poisons (on spell_titan_rune_extended_hit,
-    `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Options: Serrated Edge (generators bleed 30% over 6 sec, 94050/94051), Lacerate (Eviscerate
-    and Envenom bleed 30% over 6 sec, 95586/95587), Deep Gash (Rupture 30% more), Open Veins (generators 5% more a
-    bleed), Crimson Fuel (3 Energy a Rupture tick); Lingering Dosage (15 sec), Quickened Dosage (40 sec cooldown),
-    Virulent Blood (poisons' bleeds 30% more), Sanguine Toxin (each counts 2), Hemorrhagic Fever (bleeds 20% more
-    during it); Sanguine Pact (20% a bleed), Blood in the Water (30% more below 35% health), Bursting Veins (Eviscerate
-    and Envenom 10% more a bleed), Red Harvest (Dosage ending: 50% of attack power a bleed, 94052), Blood Frenzy
-    (Rupture 10% more a bleed). Shadow Ambush (94049) retired: taken back where held, Ambush given back. Plan: own
+    `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Three a slot
+    (2026-12-24, its Catalog entry `Laid`): burst Hemorrhagic Fever (bleeds 20% more during it), Red Harvest (Dosage
+    ending: 80% of attack power a bleed, 94052), Blood in the Water (25% more below 35% health); sustained Serrated
+    Edge (generators bleed 20% over 6 sec, 94050/94051), Sanguine Pact (25% a bleed), Virulent Blood (poisons' bleeds
+    30% more); how it plays Quickened Dosage (40 sec cooldown), Lingering Dosage (15 sec), Sanguine Toxin (each counts
+    2). Lacerate (95586/95587), Deep Gash, Open Veins, Crimson Fuel, Bursting Veins and Blood Frenzy are cut, their
+    markers retired. Shadow Ambush (94049) retired: taken back where held, Ambush given back. Plan: own
     spells 0.5, Rupture and the Bloody poisons amplified. Picks cleared by `titan_runes_zz_extended_reset25.sql`, then
     `reset26`.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral

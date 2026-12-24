@@ -4543,6 +4543,8 @@ BATCH2_MODIFIERS = [
                           'Cruel Venom'),
                          ('Lethal Dose', 'Clinging Cloud', 'Pandemic', 'Spreading Venom', 'Hungering Venom'),
                          ('Venom Rush', 'Leeching Venom', 'Relentless Venom', 'Venom Cycle', 'Envenomed Blades')]),
+    # The Scarlet Craving, three a slot (2026-12-24): Lacerate, Deep Gash, Open Veins, Crimson Fuel, Bursting Veins and
+    # Blood Frenzy retired (their hidden markers kept, never reused).
     (94031, NIGHT_ICON, [('Serrated Edge', 'Lacerate', 'Deep Gash', 'Open Veins', 'Crimson Fuel'),
                          ('Lingering Dosage', 'Quickened Dosage', 'Virulent Blood', 'Sanguine Toxin',
                           'Hemorrhagic Fever'),
@@ -5760,7 +5762,8 @@ ICONS += [VEIL_ICON]
 # Deadly Poison's 9, Wound Poison's 7), cast in their poison's place during it: their rank's copy (its family flags,
 # so the poison talents keep to it), Physical, a bleed, in Rupture's red. Deadly Poison's doses bleed as its own did
 # (5 stacks, a tick every 3 sec); Instant and Wound Poison's hit (Wound Poison's healing cut no more) bleeds over 4
-# sec, a tick a second. Lacerate's bleed (Eviscerate's and Envenom's option) and its tick.
+# sec, a tick a second. Lacerate's bleed (Eviscerate's and Envenom's option) and its tick: retired with it
+# (2026-12-24).
 BLOODY_DOSAGE_ICON = 'Ability_Rogue_BloodyDosage'        # Syrei's painting (icons/spells)
 DURATION_4S = 35                                    # SpellDuration.dbc
 BLOODY_RED = 250                                    # Rupture's bleed
