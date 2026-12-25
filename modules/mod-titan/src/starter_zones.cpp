@@ -26,7 +26,10 @@
 #include "Chat.h"
 #include "CommandScript.h"
 #include "GameObject.h"
+#include "GameObjectScript.h"
 #include "Map.h"
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <list>
 #include <unordered_map>
@@ -522,10 +525,63 @@ public:
     }
 };
 
+// The starting areas' portals (titan_start_portals.sql). Every Alliance Hero starts in Northshire Valley, every Horde
+// Hero in the Valley of Trials (hero_class.sql); a row of portals there leads to the faction's other starting areas
+// (each arriving at that race's own start point, the one its other classes still use), and one portal in each of
+// those leads back. A click takes the Hero through: their own faction's portals only (the race's faction, whatever a
+// mixed group makes them wear), alive and out of combat. A GM in GM mode may use any.
+class go_titan_start_portal : public GameObjectScript
+{
+public:
+    go_titan_start_portal() : GameObjectScript("go_titan_start_portal") { }
+
+    struct Destination
+    {
+        uint32 entry;
+        TeamId team;
+        uint32 map;
+        float x, y, z, o;
+    };
+
+    // The hubs' coordinates are the Human's and the Orc's start points (playercreateinfo); the others the stock start
+    // points of Dwarf and Gnome, Night Elf, Draenei, Undead, Tauren and Blood Elf.
+    static constexpr std::array<Destination, 8> DESTINATIONS =
+    { {
+        { 911820, TEAM_ALLIANCE, 0, -6240.32f, 331.033f, 382.758f, 6.17716f },     // Coldridge Valley
+        { 911821, TEAM_ALLIANCE, 1, 10311.3f, 832.463f, 1326.41f, 5.69632f },      // Shadowglen
+        { 911822, TEAM_ALLIANCE, 530, -3961.64f, -13931.2f, 100.615f, 2.08364f },  // Ammen Vale
+        { 911823, TEAM_ALLIANCE, 0, -8949.95f, -132.493f, 83.5312f, 0.0f },        // Northshire Valley
+        { 911824, TEAM_HORDE, 0, 1676.71f, 1678.31f, 121.67f, 2.70526f },          // Deathknell
+        { 911825, TEAM_HORDE, 1, -2917.58f, -257.98f, 52.9968f, 0.0f },            // Camp Narache
+        { 911826, TEAM_HORDE, 530, 10349.6f, -6357.29f, 33.4026f, 5.31605f },      // Sunstrider Isle
+        { 911827, TEAM_HORDE, 1, -618.518f, -4251.67f, 38.718f, 0.0f },            // the Valley of Trials
+    } };
+
+    bool OnGossipHello(Player* player, GameObject* portal) override
+    {
+        auto itr = std::find_if(DESTINATIONS.begin(), DESTINATIONS.end(),
+            [portal](Destination const& destination) { return destination.entry == portal->GetEntry(); });
+        if (itr == DESTINATIONS.end())
+            return true;
+        ChatHandler chat(player->GetSession());
+        if (itr->team != player->GetTeamId(true) && !player->IsGameMaster())
+            chat.SendNotification("This portal answers only to the {}.",
+                itr->team == TEAM_ALLIANCE ? "Alliance" : "Horde");
+        else if (!player->IsAlive())
+            chat.SendNotification("You can't use a portal while dead.");
+        else if (player->IsInCombat())
+            chat.SendNotification("You can't use a portal in combat.");
+        else if (!player->TeleportTo(itr->map, itr->x, itr->y, itr->z, itr->o))
+            chat.SendNotification("The portal won't take you there.");
+        return true;
+    }
+};
+
 void AddSC_starter_zones()
 {
     RegisterCreatureAI(npc_titan_training_dummy);
     RegisterCreatureAI(npc_titan_healing_dummy);
+    new go_titan_start_portal();
     new titan_training_grounds_commands();
     new titan_starter_mount();
     new titan_training_dummy_anchor();

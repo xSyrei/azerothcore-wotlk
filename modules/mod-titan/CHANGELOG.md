@@ -29,6 +29,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Two runes, one ability:** when a bound rune tunes an ability (the Spectral Blade's Eviscerate), the other rune's
   general bonus no longer lifts it past that. The Duelist kept Eviscerate at 2.26 times; it no longer boosts
   Eviscerate, Fire Blast or Arcane Shot, and its own Pistol Shot and Broadside carry it instead.
+- **New Heroes start together:** every Alliance Hero now begins in Northshire Valley and every Horde Hero in the
+  Valley of Trials, where portals lead to your faction's other starting areas (and one in each leads back).
 - **Healing Training Dummies** take heals: they read Immune before.
 - **Progenitor's Guise:** the mantle's glow animates again (it stood still after the last fix).
 - **New: Emberforge Meter**, a damage meter for you and your group: Damage Done, DPS, Healing Done and Damage Taken

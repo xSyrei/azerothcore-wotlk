@@ -1,17 +1,24 @@
 -- Classless "Hero": every character is created as the hidden base class (Paladin, ID 2),
 -- renamed "Hero" on the client by the client patch (see modules/mod-titan/client-patch).
 -- Paladin was already allowed for Human, Dwarf, Blood Elf and Draenei; this opens it to the
--- other six races, starting each in its race's usual starting zone.
+-- other six races.
 SET @HERO := 2;
 
-DELETE FROM `playercreateinfo` WHERE `class` = @HERO AND `race` IN (2, 4, 5, 6, 7, 8);
+-- Every Alliance Hero starts in Northshire Valley at the Human's start, every Horde Hero in the Valley of Trials at
+-- the Orc's (the hearthstone's first home and a prestige's trip home follow: both read this table). Portals there
+-- lead to the other starting areas (titan_start_portals.sql). The Human's row is the stock Paladin row (base data),
+-- the Void Elf's in titan_void_elf.sql; the Dwarf's, Blood Elf's and Draenei's stock Paladin rows are replaced here.
+DELETE FROM `playercreateinfo` WHERE `class` = @HERO AND `race` IN (2, 3, 4, 5, 6, 7, 8, 10, 11);
 INSERT INTO `playercreateinfo` (`race`, `class`, `map`, `zone`, `position_x`, `position_y`, `position_z`, `orientation`) VALUES
 (2, @HERO, 1, 14, -618.518, -4251.67, 38.718, 0),
-(4, @HERO, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
-(5, @HERO, 0, 85, 1676.71, 1678.31, 121.67, 2.70526),
-(6, @HERO, 1, 215, -2917.58, -257.98, 52.9968, 0),
-(7, @HERO, 0, 1, -6240.32, 331.033, 382.758, 0),
-(8, @HERO, 1, 14, -618.518, -4251.67, 38.718, 0);
+(3, @HERO, 0, 12, -8949.95, -132.493, 83.5312, 0),
+(4, @HERO, 0, 12, -8949.95, -132.493, 83.5312, 0),
+(5, @HERO, 1, 14, -618.518, -4251.67, 38.718, 0),
+(6, @HERO, 1, 14, -618.518, -4251.67, 38.718, 0),
+(7, @HERO, 0, 12, -8949.95, -132.493, 83.5312, 0),
+(8, @HERO, 1, 14, -618.518, -4251.67, 38.718, 0),
+(10, @HERO, 1, 14, -618.518, -4251.67, 38.718, 0),
+(11, @HERO, 0, 12, -8949.95, -132.493, 83.5312, 0);
 
 -- The client's starting outfits only cover the original Paladin races, so the new
 -- combinations get a basic kit: shirt, pants, boots, a mace and a Hearthstone.

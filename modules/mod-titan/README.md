@@ -4,11 +4,52 @@ Project Emberforge custom content for AzerothCore.
 
 ## Classless Hero
 Every character is created as the **Hero**: the hidden base class (Paladin, ID 2) renamed on the
-client. `data/sql/db-world/hero_class.sql` opens it to all 10 races with each race's usual start
-zone, `hero_outfit.sql` gives every Hero the Paladin starting outfit (the one the client's creation
+client. `data/sql/db-world/hero_class.sql` opens it to all 11 races (the Void Elf's rows are
+`titan_void_elf.sql`'s), `hero_outfit.sql` gives every Hero the Paladin starting outfit (the one the client's creation
 preview shows) plus a Recruit's Tunic for the chest, and `CharacterCreating.Disabled.ClassMask = 1533` in
 `worldserver.conf` blocks every other class (GM accounts can still create any class for testing).
 The matching client patch is built with `client-patch/` (see its README).
+
+**Starting areas.** Every Alliance Hero (Human, Dwarf, Night Elf, Gnome, Void Elf, Draenei) starts in **Northshire
+Valley** at the Human's start point, every Horde Hero (Orc, Undead, Tauren, Troll, Blood Elf) in the **Valley of
+Trials** at the Orc's (`playercreateinfo`, `hero_class.sql`; the hearthstone's first home and a prestige's trip home
+read the same rows; characters made before keep their homes). Another class (a GM's test character) still starts in
+its race's own zone. Both quest chains are the whole faction's already: Northshire's quests take every Alliance race
+(the Void Elf through the Human's race bit), the Valley's every Horde race. The class letters stay as they were (a
+Hero is a Paladin to them): Marshal McBride's Consecrated Letter goes to Human and Void Elf Heroes only, and the
+Valley has no Paladin letter. The race's intro cinematic still shows its own homeland (`SkipCinematics = 2` in
+`worldserver.conf` turns them off).
+**Portals** (`src/starter_zones.cpp`, `go_titan_start_portal`; `data/sql/db-world/titan_start_portals.sql`,
+gameobjects 911820-911827, spawns 9118200-9118211): a row of three in each hub leads to the faction's other starting
+areas, each arriving at that race's own start point, and one in each of those leads back. A click takes the Hero
+through (usable mounted; never in combat or dead; only the Hero's own faction's portals, a GM in GM mode any). Each
+wears the mage portal of the capital it leads toward; the way back wears Stormwind's or Orgrimmar's.
+
+| Portal | Stands in | Position (map: x, y, z, facing) |
+| --- | --- | --- |
+| Portal to Shadowglen (911821) | Northshire Valley, left | 0: -8937.07, -114.69, 82.47, 4.0861 |
+| Portal to Coldridge Valley (911820) | Northshire Valley, middle | 0: -8932.20, -119.56, 82.02, 3.7713 |
+| Portal to Ammen Vale (911822) | Northshire Valley, right | 0: -8929.08, -125.69, 81.85, 3.4567 |
+| Portal to Northshire Valley (911823) | Coldridge Valley | 0: -6246.00, 338.00, 382.75, 5.3964 |
+| Portal to Northshire Valley (911823) | Shadowglen | 1: 10318.50, 840.50, 1326.63, 3.9819 |
+| Portal to Northshire Valley (911823) | Ammen Vale | 530: -3957.50, -13938.00, 101.15, 2.1177 |
+| Portal to Deathknell (911824) | Valley of Trials, left | 1: -592.20, -4242.10, 38.96, 3.4904 |
+| Portal to Camp Narache (911825) | Valley of Trials, middle | 1: -590.50, -4251.70, 38.96, 3.1405 |
+| Portal to Sunstrider Isle (911826) | Valley of Trials, right | 1: -592.20, -4261.20, 38.96, 2.7942 |
+| Portal to the Valley of Trials (911827) | Deathknell | 0: 1670.00, 1668.00, 120.72, 0.9938 |
+| Portal to the Valley of Trials (911827) | Camp Narache | 1: -2919.50, -248.50, 53.30, 4.9122 |
+| Portal to the Valley of Trials (911827) | Sunstrider Isle | 530: 10344.00, -6362.00, 33.87, 0.6993 |
+
+Northshire's row is an arc 22 yd north-west of the start point, behind Silas Darkmoon and the Keeper of the Ember:
+north of the drill yard and left of the path to the abbey's steps. The Valley's is an arc 28 yd north of the start,
+beyond the training dummies and the campfire. Each faces the start point; the way back stands 7-12 yd beside or
+behind each start point (Deathknell's in the crypt's hall, on the left as one rises), facing it. **To move one in
+game**, as a GM: `.gobject near` beside it gives its guid (9118200-9118211, the table's order); stand where it
+should be and `.gobject move <guid>` (it comes to your feet, keeping its facing), face the way it should face and
+`.gobject turn <guid>`. The new spot is saved to the database, but `titan_start_portals.sql` puts it back the next
+time the file runs: copy the new position (`.gps` where you stood, or the `gameobject` row) into the file's rows,
+with the rotation's `rotation2` = sin(facing / 2) and `rotation3` = cos(facing / 2). A destination is the script's
+`DESTINATIONS` table.
 
 Heroes use **every class resource**: mana, rage, energy and runes, with combo points
 on any target. `src/hero_resources.cpp` turns these on through AzerothCore's classless hooks
