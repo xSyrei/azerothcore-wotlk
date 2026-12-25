@@ -158,8 +158,8 @@ namespace
         { MARKER_STORMBOUND_CONDUIT, "Lightning Bolt", 3.75f },
         { MARKER_STORMBOUND_CONDUIT, "Earth Shock", 2.5f },
         // The Magma Heart and the Kindled Effigy (2026-12-26, the owner: Flame Shock, Lava Burst, the Effigy Bolt and
-        // Lava Pool up, the lines stacked tight; then 25% more on everything the runes touch, in their scale and
-        // amplify). Each names Flame Shock and Lava Burst, so either alone lifts them as much.
+        // Lava Pool up, the lines stacked tight; then 25% more on everything the runes touch, twice, in their scale
+        // and amplify). Each names Flame Shock and Lava Burst, so either alone lifts them as much.
         { MARKER_MAGMA_HEART, "Lava Burst", 2.5f },
         { MARKER_MAGMA_HEART, "Flame Shock", 3.0f },
         { MARKER_MAGMA_HEART, "Lava Pool", 4.8f },

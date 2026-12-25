@@ -401,8 +401,8 @@
  },
  "Kindled Effigy": {
   "role": "damage",
-  "rune_scale": 2.26,
-  "amplify": 1.25,
+  "rune_scale": 2.83,
+  "amplify": 1.56,
   "kit_bonus": 1.0,
   "amplified": [
    "Flame Shock",
@@ -423,8 +423,8 @@
  },
  "The Magma Heart": {
   "role": "damage",
-  "rune_scale": 0.67,
-  "amplify": 1.25,
+  "rune_scale": 0.84,
+  "amplify": 1.56,
   "kit_bonus": 1.0,
   "amplified": [
    "Chain Lightning",

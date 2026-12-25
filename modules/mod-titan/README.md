@@ -783,7 +783,7 @@ utility or a tradeoff) take one pick each, from three.
   rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%. Then (the owner) rune scale 0.64, Ball Lightning
   85%, and Chain Lightning 6x / Lightning Bolt 3.75x / Earth Shock 2.5x
   its amplify and rune scale 1.6 (the owner: 60-100K damage a second on a pack) (rune_power.cpp SPELL_TUNES, plan amplify_by).
-  The Magma Heart and the Kindled Effigy (2026-12-26, the owner): scale 0.67 / 2.26 and amplify 1.25, Lava Burst 2.5x,
+  The Magma Heart and the Kindled Effigy (2026-12-26, the owner): scale 0.84 / 2.83 and amplify 1.56 (25% more twice), Lava Burst 2.5x,
   Flame Shock 3x (either rune), Lava Pool 4.8x, the Effigy Bolt 4x, Lava Bolt 1.5x (SPELL_TUNES, amplify_by/own_by).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block

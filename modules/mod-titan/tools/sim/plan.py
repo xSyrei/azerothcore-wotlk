@@ -69,10 +69,10 @@ PINNED = {
                            'amplify_by': {'Chain Lightning': 6.0, 'Lightning Bolt': 3.75, 'Earth Shock': 2.5}},
     # The Magma Heart and the Kindled Effigy (2026-12-26, the owner in game): Flame Shock 3x, Lava Burst 2.5x, the
     # Effigy Bolt 4x, Lava Bolt 1.5x and Lava Pool 4.8x, the lines stacked tight; then 25% more on everything they
-    # touch (scale 0.535 -> 0.67 and 1.81 -> 2.26, amplify 1.0 -> 1.25).
-    'The Magma Heart': {'rune_scale': 0.67, 'amplify': 1.25, 'kit_bonus': 1.0,
+    # touch (scale 0.535 -> 0.67 and 1.81 -> 2.26, amplify 1.0 -> 1.25), and 25% more again (0.84, 2.83, 1.56).
+    'The Magma Heart': {'rune_scale': 0.84, 'amplify': 1.56, 'kit_bonus': 1.0,
                         'amplify_by': {'Lava Burst': 2.5, 'Flame Shock': 3.0}, 'own_by': {'Lava Pool': 4.8}},
-    'Kindled Effigy': {'rune_scale': 2.26, 'amplify': 1.25, 'kit_bonus': 1.0,
+    'Kindled Effigy': {'rune_scale': 2.83, 'amplify': 1.56, 'kit_bonus': 1.0,
                        'amplify_by': {'Lava Burst': 2.5, 'Flame Shock': 3.0},
                        'own_by': {'Effigy Bolt': 4.0, 'Lava Bolt': 1.5}},
 }

@@ -44,7 +44,7 @@ namespace RunePlan
         { 93325, Role(0), 0.56f, 2.0f, 1.5f },   // Howling North
         { 94830, Role(2), 1.135f, 1.0f, 1.0f },   // Infernal Bastion
         { 93450, Role(2), 1.244f, 1.0f, 1.0f },   // Iron Reckoning
-        { 95640, Role(0), 2.26f, 1.25f, 1.0f },   // Kindled Effigy
+        { 95640, Role(0), 2.83f, 1.56f, 1.0f },   // Kindled Effigy
         { 91240, Role(0), 0.409f, 1.03f, 1.0f },   // Phoenix Wake
         { 94150, Role(0), 1.329f, 1.422f, 1.225f },   // Plaguefield
         { 91510, Role(2), 1.086f, 1.0f, 1.0f },   // Primal Worldwarden
@@ -73,7 +73,7 @@ namespace RunePlan
         { 94270, Role(0), 0.35f, 1.5f, 1.12f },   // The Exorcist
         { 93300, Role(0), 0.405f, 1.0f, 1.0f },   // The Hungering Rift
         { 94210, Role(0), 0.453f, 1.0f, 1.0f },   // The Infernal Legion
-        { 94180, Role(0), 0.67f, 1.25f, 1.0f },   // The Magma Heart
+        { 94180, Role(0), 0.84f, 1.56f, 1.0f },   // The Magma Heart
         { 94240, Role(0), 0.4f, 1.0f, 1.0f },   // The Penitent Flame
         { 93930, Role(1), 0.87f, 1.0f, 1.0f },   // The Seraphic Form
         { 93810, Role(1), 0.42f, 1.0f, 1.0f },   // The Silver Aegis
