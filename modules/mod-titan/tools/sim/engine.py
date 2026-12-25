@@ -101,6 +101,7 @@ class Sim:
         self.kit_sources = None
         self.rune_scale = 1.0
         self.amplify = {}
+        self.own_by = {}                # a rune source's own tuning on top of rune_scale (rune_power.cpp SPELL_TUNES)
         self.kit_bonus = 1.0
 
     def planned(self, source):
@@ -109,7 +110,9 @@ class Sim:
             return 1.0
         if source in self.amplify:
             return self.amplify[source]
-        return self.kit_bonus if source in self.kit_sources else self.rune_scale
+        if source in self.kit_sources:
+            return self.kit_bonus
+        return self.rune_scale * self.own_by.get(source, 1.0)
 
     # ---- time ---------------------------------------------------------------------------------------------------
     def at(self, delay, fn, *args):

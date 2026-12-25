@@ -28,6 +28,7 @@
 #include "SpellMgr.h"
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -137,34 +138,44 @@ namespace
         return itr != map.end() && std::find(itr->second.begin(), itr->second.end(), rune) != itr->second.end();
     }
 
-    // Hand tuning on top of a rune's amplify, one kit ability at a time (the owner, in game): mirrored by the plan's
-    // "amplify_by" (tools/sim/plan.py PINNED, read by tools/sim/run.py). Matched by spell family flags, so every rank
-    // and Lightning Overload's copies count.
-    struct KitTune
+    // Hand tuning, one ability at a time (the owner, in game), on top of the plan: a kit ability a bound rune names
+    // takes its amplify times this, a rune's own spell its scale times this. Matched by the spell's name, as the plan
+    // matches its abilities, so every rank and triggered copy (Lightning Overload's) counts. Mirrored by the plan's
+    // "amplify_by" and "own_by" (tools/sim/plan.py PINNED, read by tools/sim/run.py and shown in the rune panel).
+    struct SpellTune
     {
         uint32 Marker;
-        uint32 FamilyFlag0;
+        char const* Name;
         float Power;
     };
 
-    constexpr uint32 SHAMAN_LIGHTNING_BOLT_FLAG = 0x00000001, SHAMAN_CHAIN_LIGHTNING_FLAG = 0x00000002,
-        SHAMAN_EARTH_SHOCK_FLAG = 0x00100000;
+    constexpr uint32 MARKER_STORMBOUND_CONDUIT = 90750, MARKER_MAGMA_HEART = 94180, MARKER_KINDLED_EFFIGY = 95640;
 
-    // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning 6x,
-    // Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x).
-    constexpr std::array<KitTune, 3> KIT_TUNES = { {
-        { 90750, SHAMAN_CHAIN_LIGHTNING_FLAG, 6.0f },
-        { 90750, SHAMAN_LIGHTNING_BOLT_FLAG, 3.75f },
-        { 90750, SHAMAN_EARTH_SHOCK_FLAG, 2.5f },
+    constexpr std::array<SpellTune, 10> SPELL_TUNES = { {
+        // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning
+        // 6x, Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x).
+        { MARKER_STORMBOUND_CONDUIT, "Chain Lightning", 6.0f },
+        { MARKER_STORMBOUND_CONDUIT, "Lightning Bolt", 3.75f },
+        { MARKER_STORMBOUND_CONDUIT, "Earth Shock", 2.5f },
+        // The Magma Heart and the Kindled Effigy (2026-12-26, the owner: Flame Shock, Lava Burst, the Effigy Bolt and
+        // Lava Pool up, the lines stacked tight; then 25% more on everything the runes touch, in their scale and
+        // amplify). Each names Flame Shock and Lava Burst, so either alone lifts them as much.
+        { MARKER_MAGMA_HEART, "Lava Burst", 2.5f },
+        { MARKER_MAGMA_HEART, "Flame Shock", 3.0f },
+        { MARKER_MAGMA_HEART, "Lava Pool", 4.8f },
+        { MARKER_KINDLED_EFFIGY, "Lava Burst", 2.5f },
+        { MARKER_KINDLED_EFFIGY, "Flame Shock", 3.0f },
+        { MARKER_KINDLED_EFFIGY, "Effigy Bolt", 4.0f },
+        { MARKER_KINDLED_EFFIGY, "Lava Bolt", 1.5f },
     } };
 
-    float KitTunePower(uint32 marker, uint32 spellId)
+    float SpellTunePower(uint32 marker, uint32 spellId)
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
-        if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN)
+        if (!spellInfo || !spellInfo->SpellName[0])
             return 1.0f;
-        for (KitTune const& tune : KIT_TUNES)
-            if (tune.Marker == marker && (spellInfo->SpellFamilyFlags[0] & tune.FamilyFlag0))
+        for (SpellTune const& tune : SPELL_TUNES)
+            if (tune.Marker == marker && !std::strcmp(spellInfo->SpellName[0], tune.Name))
                 return tune.Power;
         return 1.0f;
     }
@@ -189,7 +200,7 @@ namespace
             if (spellId && PlanHas(PLAN_OWNED, spellId, i))
             {
                 if (spellId >= FIRST_EMBERFORGE_SPELL)      // a rune's own spell: its rune's scale alone
-                    return rune.Scale;
+                    return rune.Scale * SpellTunePower(rune.Marker, spellId);
                 own = std::max(own, rune.Scale);
                 continue;
             }
@@ -198,7 +209,7 @@ namespace
             if (!role)
                 continue;
             if (spellId && PlanHas(PLAN_AMPLIFIED, spellId, i))
-                amplified = std::max(amplified, rune.Amplify * KitTunePower(rune.Marker, spellId));
+                amplified = std::max(amplified, rune.Amplify * SpellTunePower(rune.Marker, spellId));
             else
                 kit = std::max(kit, rune.KitBonus);
         }

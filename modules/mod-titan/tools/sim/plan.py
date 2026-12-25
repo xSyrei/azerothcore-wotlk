@@ -50,6 +50,7 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 
 
 # Hand-tuned entries a re-solve keeps as they are (rune -> its levers; the amplified list is still found as usual).
+# amplify_by / own_by: one ability's tuning on top of amplify / rune_scale (rune_power.cpp SPELL_TUNES, by name).
 # - Stormbound Conduit (2026-12-26, the owner in game: Chain Lightning and Lightning Bolt out-damaged the rune's own
 #   Fulmination and Ball Lightning): the solve had amplify 1.077, rune scale 0.344; now amplify 1.0 and scale 0.365,
 #   the same total (best single 4,016 -> 4,029 on the controlled sheets), the 7% moved from the kit abilities to the
@@ -57,7 +58,7 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 #   one enemy the rune's own share can't pass ~58% without the total rising.
 #   Then the owner asked for its own strikes 75% stronger (scale 0.365 -> 0.64): best single 4,029 -> 5,770, best
 #   pack 8,995 -> 14,133 on the controlled sheets, deliberately above the other damage runes. Then Chain Lightning
-#   50% and Lightning Bolt 20% above its amplify (amplify_by; rune_power.cpp KIT_TUNES), Ball Lightning 110% -> 94%;
+#   50% and Lightning Bolt 20% above its amplify (amplify_by; rune_power.cpp SPELL_TUNES), Ball Lightning 110% -> 94%;
 #   then Chain Lightning 110% and Lightning Bolt 80% above it. Then the owner's goal, 60-100K damage a second on a
 #   pack in game (it sat at 35-40K with the Gathering Squall): everything the Conduit does 2.5x (scale 1.6, Chain
 #   Lightning 5x, Lightning Bolt 4.5x, Earth Shock 2.5x), far above the other runes on purpose; then tightened in game:
@@ -66,6 +67,14 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 PINNED = {
     'Stormbound Conduit': {'rune_scale': 1.6, 'amplify': 1.0, 'kit_bonus': 1.0,
                            'amplify_by': {'Chain Lightning': 6.0, 'Lightning Bolt': 3.75, 'Earth Shock': 2.5}},
+    # The Magma Heart and the Kindled Effigy (2026-12-26, the owner in game): Flame Shock 3x, Lava Burst 2.5x, the
+    # Effigy Bolt 4x, Lava Bolt 1.5x and Lava Pool 4.8x, the lines stacked tight; then 25% more on everything they
+    # touch (scale 0.535 -> 0.67 and 1.81 -> 2.26, amplify 1.0 -> 1.25).
+    'The Magma Heart': {'rune_scale': 0.67, 'amplify': 1.25, 'kit_bonus': 1.0,
+                        'amplify_by': {'Lava Burst': 2.5, 'Flame Shock': 3.0}, 'own_by': {'Lava Pool': 4.8}},
+    'Kindled Effigy': {'rune_scale': 2.26, 'amplify': 1.25, 'kit_bonus': 1.0,
+                       'amplify_by': {'Lava Burst': 2.5, 'Flame Shock': 3.0},
+                       'own_by': {'Effigy Bolt': 4.0, 'Lava Bolt': 1.5}},
 }
 
 

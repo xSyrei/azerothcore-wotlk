@@ -465,6 +465,15 @@ local function RuneTuning(rune)
     if math.abs(plan.scale - 1) > 0.005 then
         lines[#lines + 1] = { "Its own effects", Share(plan.scale) }
     end
+    -- own_by: one of its own effects tuned on its own (the scale times it).
+    local ownBy, names = plan.own_by or {}, {}
+    for name in pairs(ownBy) do
+        names[#names + 1] = name
+    end
+    table.sort(names)
+    for _, name in ipairs(names) do
+        lines[#lines + 1] = { name, Share(plan.scale * ownBy[name]) }
+    end
     if plan.role ~= "tank" then
         -- amplify_by: a named ability tuned on its own (the plan's amplify times it), shown on its own line.
         local by, rest = plan.amplify_by or {}, {}

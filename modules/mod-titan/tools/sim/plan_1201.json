@@ -401,8 +401,8 @@
  },
  "Kindled Effigy": {
   "role": "damage",
-  "rune_scale": 1.81,
-  "amplify": 1.0,
+  "rune_scale": 2.26,
+  "amplify": 1.25,
   "kit_bonus": 1.0,
   "amplified": [
    "Flame Shock",
@@ -410,12 +410,21 @@
    "Searing Totem"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "amplify_by": {
+   "Lava Burst": 2.5,
+   "Flame Shock": 3.0
+  },
+  "own_by": {
+   "Effigy Bolt": 4.0,
+   "Lava Bolt": 1.5
+  },
+  "pinned": true
  },
  "The Magma Heart": {
   "role": "damage",
-  "rune_scale": 0.535,
-  "amplify": 1.0,
+  "rune_scale": 0.67,
+  "amplify": 1.25,
   "kit_bonus": 1.0,
   "amplified": [
    "Chain Lightning",
@@ -424,7 +433,15 @@
    "Lightning Bolt"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "amplify_by": {
+   "Lava Burst": 2.5,
+   "Flame Shock": 3.0
+  },
+  "own_by": {
+   "Lava Pool": 4.8
+  },
+  "pinned": true
  },
  "The Penitent Flame": {
   "role": "damage",
