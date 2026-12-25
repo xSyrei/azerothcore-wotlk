@@ -86,6 +86,14 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   pack (splashing bolts, a second bolt that spreads your Flame Shock, or a nova), burn one enemy harder (15 Heat,
   branding bolts, or a stronger Lava Burst and Lava Bolt), or change how the Heat rises and cools; Walking Flame makes
   the Effigy follow you. No new button: it takes Searing Totem's place.
+- **New Legendary Rune: the Gathering Squall** (Shaman, ranged damage), the AoE lightning half of the Stormbound
+  Conduit: your Lightning Bolt and Chain Lightning gather a storm cloud over the enemy they hit and add Static (up to
+  10; Lightning Bolt 2, each enemy Chain Lightning hits 1). Once every 2 sec for every 2 Static, the Squall strikes
+  every enemy within 10 yards of its enemy for 5% of your Nature spell power, by itself, while you keep casting. It
+  uses no Shock, so it pairs freely with the Magma Heart. Its options widen the storm over a pack (15 yards, forking
+  strikes, or a Downpour that makes Chain Lightning jump farther and soak the enemies it reaches), make it rage on one
+  enemy (its own enemy struck harder, up to 14 Static, or thunderous Lightning Bolts), or change how the Static holds
+  (slow to fade, a smaller storm that strikes twice as often, or instant casts from the storm). No new button.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

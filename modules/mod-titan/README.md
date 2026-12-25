@@ -1639,6 +1639,27 @@ utility or a tradeoff) take one pick each, from three.
     the Heat (Blazing at 10). SQL: titan_kindled_effigy.sql. Its icon and card art (`Ability_Rune_KindledEffigy`) are
     a placeholder made from the game's own icons (Spell_Shaman_LavaBurst, Spell_Fire_TotemOfWrath,
     Spell_Fire_SearingTotem), to be replaced by a painting.
+  - **Gathering Squall** (95; Ranged, Shaman; Lightning Bolt and Chain Lightning; new on 2026-12-25,
+    `.agents/plans/shaman-runes`, `gathering_squall.py`): the AoE lightning caster of the Shaman pair (the Stormbound
+    Conduit the single-target one), a storm that rains by itself; it uses no Shock (it pairs with the Magma Heart). No
+    button: the Hero's own Lightning Bolt and Chain Lightning (`SquallHit` in `spell_titan_rune_extended_hit`, their
+    own casts) add Static (the state's, shown as 95690's stacks): Lightning Bolt 2, each enemy Chain Lightning hits 1,
+    10 at most; with none added for 3 sec it fades 1 every 2 sec. They also put the Squall over the enemy struck (Chain
+    Lightning's first): a cloud (NPC 913941, the game's lightning storm cloud 23310, `npc_titan_rune_flier`) 9 yards
+    over it (`SquallDrift`: sent on once its place moves 2 yards; it keeps the place of an enemy that fell), one a
+    Hero, moving to the next enemy with its Static; it fades with the last Static. Once every 2 sec for every 2 Static
+    (`SquallTick`: evenly, a fraction carried; 5 at 10), it strikes (`SquallRound`) every enemy within 10 yards of its
+    place: 95691 "Squall" (a strike from the sky, the one meter line), 5% of Nature spell power. Options (markers
+    95681-95689, slot x 3 + choice): the pack, Wide Squall (15 yards, 10% more for every other enemy struck), Forking
+    Strikes (each strike forks to the nearest other enemy within 8 yards for 40%), Downpour (its marker lets Chain
+    Lightning jump to 2 more enemies; those it jumps to are Drenched, 95692, the Hero's own, 6 sec: the strikes on
+    them 50% more); one enemy, Eye of the Squall (40% more on its own enemy), Heavy Static (14), Thunderous Bolt
+    (Lightning Bolt 3 Static and a strike of 300% at once at its target); how it plays, Lingering Squall (fades 1
+    every 5 sec), Racing Squall (twice as often, half the Static: 5, 7 with Heavy Static), Quickening Squall (every
+    20th time it strikes, 95693: the next Lightning Bolt or Chain Lightning instant, one charge). Its tracker: the
+    Static. SQL: titan_gathering_squall.sql. Its icon and card art (`Ability_Rune_GatheringSquall`) are a placeholder
+    made from the game's own icons (Spell_Nature_EyeOfTheStorm, Spell_Nature_StormReach, Spell_Shaman_ThunderStorm),
+    to be replaced by a painting.
   - **Ember's Wrath** (44; Melee; Cat Form, Fire Blast, Rake or Rip): the Hero's own Fire Blast (every rank, its
     mana and cooldown) works in Cat Form: its "not while shapeshifted" rule is gone from both copies of the spell
     (patch_spells.RUNE_FREED, runes.cpp titan_runes_load) and `spell_titan_rune_embers_fire_blast` keeps it for
