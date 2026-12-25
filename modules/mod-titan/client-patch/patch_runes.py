@@ -5930,3 +5930,50 @@ ICONS += ['Ability_Poisons', 'Ability_Rogue_DualWeild', 'INV_Misc_Herb_16', 'Abi
 # Bloody Dosage's painting: last, so every icon id before it stays put.
 BATCH2_PAINTINGS[95560] = BLOODY_DOSAGE_ICON
 ICONS += [BLOODY_DOSAGE_ICON]
+
+# ---- The Rune of the Forgebrand (95600 on; runes.cpp's Forgebrand section; .agents/plans/shaman-runes) -------------
+# Its modifier markers (95601 + slot x 3 + choice: three a slot from the start), the Brands on an enemy (the Hero's
+# own, 7 at most: Tempered Steel), Forge Burst (Lava Lash's blast of the Brands and its sparks), Molten Wound (rune
+# damage over time, Flame Shock's look), Forge Fire's ground and its tick (never a crit). Its painting: a placeholder
+# made from the game's own icons (icons/spells), until the owner's.
+FORGE_ICON = 'Ability_Rune_Forgebrand'
+FORGE_MODIFIERS = [('Wildfire Sparks', 'Forge Fire', 'Searing Shock'),
+                   ('White-Hot', 'Tempered Steel', 'Quench'),
+                   ('Hot Hand', 'Slow Forge', 'Storm and Forge')]
+VISUAL_FLAME_SHOCK_DOT = 3445                       # Flame Shock's burning (SpellVisual)
+FORGE_SPELLS = [buff(95601 + slot * 3 + choice, name, FORGE_ICON, '', DURATION_INFINITE,
+                     {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                for slot, names in enumerate(FORGE_MODIFIERS) for choice, name in enumerate(names)]
+_forge_brand = harmful(95610, 'Forge Brand', 'Spell_Fire_SealOfFire',
+                       "Branded by the Shaman's forge: their Lava Lash bursts every Brand.", DURATION_15S,
+                       aura(AURA_DUMMY, 1, 0), FIRE)
+_forge_brand['set'] = {**_forge_brand['set'], 'StackAmount': 7}
+_molten_wound = dot(95612, 'Molten Wound', 'Spell_Fire_Immolation', FIRE, DURATION_6S, 'Fire damage every second.')
+_molten_wound['set'] = {**_molten_wound['set'], 'SpellVisual': VISUAL_FLAME_SHOCK_DOT}
+_molten_tick = strike(95613, 'Molten Wound', 'Spell_Fire_Immolation', FIRE)
+_forge_fire_tick = strike(95615, 'Forge Fire', 'Spell_Shaman_LavaFlow', FIRE)
+for _tick in (_molten_tick, _forge_fire_tick):
+    _tick['set'] = {**_tick['set'], 'AttributesEx2': SPELL_ATTR2_CANT_CRIT}
+FORGE_SPELLS += [
+    buff(95600, 'Rune of the Forgebrand', FORGE_ICON,
+         'Your melee swings brand their target (up to 5 Brands, 15 sec) and Flame Shock brands it twice. Lava Lash '
+         'bursts the Brands for 30% of your attack power each as Fire damage, and sparks leap to nearby enemies. A '
+         'burst of 5 leaves a Molten Wound.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    _forge_brand,
+    strike(95611, 'Forge Burst', 'Spell_Fire_FlameTounge', FIRE, VISUAL_FIRE_BLAST),
+    _molten_wound,
+    _molten_tick,
+    ground(95614, 'Forge Fire', 'Spell_Shaman_LavaFlow', 'ScaldingGround', DURATION_6S),
+    _forge_fire_tick,
+]
+for _spell in FORGE_SPELLS:
+    if _spell['id'] == 95600:                       # the rune's own aura: hidden, as every rune's; its procs: swings
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes'],     # and harmful spells landed
+                         'ProcFlags': PROC_DONE_MELEE_AUTO_ATTACK | PROC_DONE_MAGIC_SPELL_NEGATIVE, 'ProcChance': 101}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += FORGE_SPELLS
+ICONS += ['Spell_Fire_SealOfFire', 'Spell_Fire_FlameTounge', 'Spell_Fire_Immolation', 'Spell_Shaman_LavaFlow']
+# The Forgebrand's painting: last, so every icon id before it stays put.
+BATCH2_PAINTINGS[95600] = FORGE_ICON
+ICONS += [FORGE_ICON]

@@ -3887,6 +3887,65 @@ EmberforgeRunesArt = {
                 "Windows",
             },
         },
+        [93] = {
+            rgb = { 1, 0.569, 0.176 },
+            hot = { 1, 0.847, 0.714 },
+            ink = { 1, 0.957, 0.918 },
+            muted = { 0.906, 0.722, 0.588 },
+            hue = { 1, 0.714, 0.275 },
+            inner = { 1, 0.922, 0.851 },
+            built = true,
+            core = "Your swings brand their target (**1** Brand, up to **5**, **15 sec**); " ..
+                    "**Flame Shock** gives **2**. **Lava Lash** bursts them: **30%** of your " ..
+                    "attack power a Brand as Fire, and sparks leap to every enemy within **8 " ..
+                    "yards** for half. A burst of **5** leaves a **Molten Wound**: **200%** " ..
+                    "over **6 sec**.",
+            asks = {
+                "What the sparks do in a pack",
+                "What the burst does to one enemy",
+                "How the forge keeps its rhythm",
+            },
+            abilities = {
+                "12 yards",
+                "Ground",
+                "Shock",
+                "Every burst",
+                "7 Brands",
+                "Lash",
+                "Reset",
+                "30 sec",
+                "Nature",
+            },
+            texts = {
+                "Your Forge Burst's sparks leap to every enemy within 12 yards instead of " ..
+                        "8, and give each 2 Brands instead of 1.",
+                "A Forge Burst of 5 Brands lays burning ground under its target for 6 " ..
+                        "sec: 15% of your attack power as Fire damage each second to every enemy " ..
+                        "within 8 yards.",
+                "Flame Shock gives its target 3 Brands instead of 2, and every other " ..
+                        "enemy within 8 yards of it 2.",
+                "Every Forge Burst leaves a Molten Wound, not only a burst of 5: 40% of " ..
+                        "your attack power for each Brand it struck, over 6 sec, 25% more at 5. " ..
+                        "It takes the usual wound's place.",
+                "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and burns " ..
+                        "twice as hard: 400% of your attack power over 6 sec.",
+                "Lava Lash deals 60% more for each Brand its Forge Burst strikes: 300% " ..
+                        "more at 5.",
+                "Lava Lash strikes 1 Brand more than its target holds (up to the most). " ..
+                        "Your swings at a branded enemy have a 10% chance to finish Lava Lash's " ..
+                        "cooldown, at most once every 1.5 sec.",
+                "Brands last 30 sec. Lava Lash bursts them only at the most (fewer stay " ..
+                        "in place), and the burst deals 50% more.",
+                "Your Nature spells that land (Earth Shock, Lightning Bolt, Chain " ..
+                        "Lightning) and the Stormreaver's Discharges brand their target too, once " ..
+                        "a second for each enemy.",
+            },
+            slots = {
+                "Sparks",
+                "Anvil",
+                "Rhythm",
+            },
+        },
     },
     arcane = {
         rgb = { 0.725, 0.549, 1 },

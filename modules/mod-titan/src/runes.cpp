@@ -184,6 +184,7 @@ namespace
     constexpr uint8 RUNE_RAPTOR_PACK = 90;          // runes 86-90, each its own dossier
     constexpr uint8 RUNE_RADIANT_BLADE = 91;        // its plan: .agents/plans/radiant-blade
     constexpr uint8 RUNE_VEILBLADE = 92;            // its plan: .agents/plans/veilblade
+    constexpr uint8 RUNE_FORGEBRAND = 93;           // its plan: .agents/plans/shaman-runes
     constexpr uint8 RUNE_FEL_TEMPEST = 71;
     constexpr uint8 RUNE_PLAGUEFIELD = 72;
 
@@ -4415,6 +4416,56 @@ namespace
     constexpr uint8 STATIC_STRIKES = 2, ROLLING_MOST = 8, THUNDERHEAD_STACKS = 3, QUICKENED_EVERY = 4;
     constexpr std::size_t THUNDERBOMB_TARGETS = UNCAPPED, THUNDERHEAD_TARGETS = UNCAPPED;
 
+    // ---- The Rune of the Forgebrand (93; .agents/plans/shaman-runes, drafts/new-melee.md): its spells (95600 on),
+    // its modifiers and tuning -------------------------------------------------------------------------------------
+    enum ForgeSpells : uint32
+    {
+        SPELL_RUNE_FORGEBRAND           = 95600,    // its procs: swings and harmful spells landed (spell_proc)
+        SPELL_FORGE_MODIFIER_FIRST      = 95601,    // its 9 markers: + slot x 3 + choice
+        SPELL_FORGE_BRAND               = 95610,    // the Brands on an enemy (its stacks, the Hero's own)
+        SPELL_FORGE_BURST               = 95611,
+        SPELL_MOLTEN_WOUND              = 95612,    // a rune damage over time; its tick 95613
+        SPELL_MOLTEN_WOUND_TICK         = 95613,
+        SPELL_FORGE_FIRE                = 95614,    // Forge Fire's ground (its look); its tick 95615
+        SPELL_FORGE_FIRE_TICK           = 95615,
+    };
+
+    // The Forgebrand's modifiers: slot (0 the pack, 1 one enemy, 2 how it plays) x 3 + choice, each its marker.
+    enum ForgeModifier : uint8
+    {
+        MOD_FORGE_WILDFIRE, MOD_FORGE_FIRE, MOD_FORGE_SEARING,
+        MOD_FORGE_WHITE_HOT, MOD_FORGE_TEMPERED, MOD_FORGE_QUENCH,
+        MOD_FORGE_HOT_HAND, MOD_FORGE_SLOW, MOD_FORGE_STORM,
+    };
+
+    // The Forgebrand's tuning (the sim's tools/sim/runes/forgebrand.py, same names): the fire melee of the Shaman
+    // pair, a steady heavy rhythm (the Stormreaver's the fast lightning). Brands: each melee swing that lands brands
+    // its target (1 Brand, 5 at most, 15 sec, renewed by each); Flame Shock brands its target with 2. Forge Burst:
+    // Lava Lash on a branded enemy strikes every Brand for 30% of attack power as Fire, the Brands spent; its sparks
+    // leap to every other enemy within 8 yards, each taking half of that and bursting its own Brands with it (30%
+    // each, spent), then gaining 1 Brand. Molten Wound: a burst of 5 also burns its target for 200% of attack power
+    // over 6 sec (what is left of the last kept, up to twice a fresh one).
+    constexpr uint8 BRAND_MOST = 5, FLAME_SHOCK_BRANDS = 2, SPARK_BRANDS = 1;
+    constexpr int32 BRAND_MS = 15000, WOUND_MS = 6000;
+    constexpr float BURST_AP = 0.3f, SPARK_RADIUS = 8.0f, SPARK_SHARE = 0.5f, WOUND_AP = 2.0f;
+    // Its options (three a slot). The pack: Wildfire Sparks (the sparks leap to every enemy within 12 yards and give
+    // 2 Brands), Forge Fire (a burst of 5 lays burning ground under its target for 6 sec: 15% of attack power as Fire
+    // each second to every enemy within 8 yards), Searing Shock (Flame Shock brands its target with 3 and every other
+    // enemy within 8 yards of it with 2). One enemy: White-Hot (every burst leaves a Molten Wound of 40% of attack
+    // power a Brand struck, 25% more at the most, in the wound's place), Tempered Steel (Brands up to 7; the wound
+    // needs 7 and burns twice as hard), Quench (Lava Lash 60% more for each Brand it strikes). How it plays: Hot Hand
+    // (Lava Lash strikes 1 Brand more than its target holds; a swing at a branded enemy has a 10% chance to finish
+    // Lava Lash's cooldown, 1.5 sec apart at least), Slow Forge (Brands last 30 sec; Lava Lash bursts only at the
+    // most, 50% stronger; fewer stay in place), Storm and Forge (the Hero's Nature spells that land, and the
+    // Stormreaver's Discharges, brand their target, once a second an enemy).
+    constexpr float WILDFIRE_SPARK_RADIUS = 12.0f, FORGE_FIRE_AP = 0.15f, FORGE_FIRE_RADIUS = 8.0f;
+    constexpr float SEARING_RADIUS = 8.0f, WHITE_HOT_AP = 0.4f, WHITE_HOT_FULL = 1.25f, TEMPERED_WOUND = 2.0f;
+    constexpr float QUENCH_STEP = 0.6f, HOT_HAND_CHANCE = 10.0f, SLOW_FORGE_MORE = 1.5f;
+    constexpr uint8 WILDFIRE_BRANDS = 2, SEARING_BRANDS = 2, SEARING_TARGET_BRANDS = 3, TEMPERED_MOST = 7;
+    constexpr uint8 HOT_HAND_EXTRA = 1;
+    constexpr int32 FORGE_FIRE_MS = 6000, SLOW_FORGE_MS = 30000;
+    constexpr uint32 FORGE_FIRE_TICK_MS = 1000, HOT_HAND_EVERY_MS = 1500, STORM_FORGE_EVERY_MS = 1000;
+
     // Ember's Wrath's modifiers (its Extended Options, a redesign): the Extended Options' index (slot x 5 + choice, its
     // marker); its picks reset (titan_runes_zz_extended_reset2.sql). Its Layout lays them out three a slot since
     // 2026-12-24 (the pack, one enemy: the Kindled Claw's, the build's play).
@@ -5029,6 +5080,9 @@ namespace
                  { MOD_VEIL_TEMPEST, MOD_VEIL_EVERY_DIRECTION, MOD_VEIL_SWEEPING,
                    MOD_VEIL_OPPORTUNITY, MOD_VEIL_MARK, MOD_VEIL_CRIMSON_OPENING,
                    MOD_VEIL_TEMPO, MOD_VEIL_LINGERING, MOD_VEIL_QUICKENED }),
+            // Melee DPS: the swings and Flame Shock brand, Lava Lash bursts the Brands in a forge-fire blast.
+            { RUNE_FORGEBRAND, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)), { { SPELL_LAVA_LASH } },
+              SPELL_RUNE_FORGEBRAND, SPELL_FORGE_MODIFIER_FIRST },
             // Melee DPS: Blade Dance and Eye Beam spin up fel storms that whirl through the pack.
             Laid({ RUNE_FEL_TEMPEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                   { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
@@ -5219,6 +5273,9 @@ namespace
                 case MOD_TRAPPER_KINDLING: return { { SPELL_TRAPPER_IMMOLATION_TRAP } };
                 default: return {};
             }
+        if (rune == RUNE_FORGEBRAND)
+            return modifier == MOD_FORGE_SEARING ? std::vector<std::vector<uint32>> { { SPELL_FLAME_SHOCK } }
+                : std::vector<std::vector<uint32>> {};
         if (rune == RUNE_VEILBLADE)
             return modifier == MOD_VEIL_TEMPEST ? std::vector<std::vector<uint32>> { { SPELL_SLICE_AND_DICE } }
                 : std::vector<std::vector<uint32>> {};
@@ -5823,6 +5880,13 @@ namespace
         uint32 LastDischarge = 0, StormChargedUntil = 0, Discharges = 0;
         ObjectGuid RollingOn;
         float CracklingAp = 0.0f;
+        // The Forgebrand: Hot Hand's last reset (game ms); Storm and Forge's last Brand on each enemy (game ms); Forge
+        // Fire's ground (where, its strike, until and its next tick in game ms, its map).
+        uint32 HotHandAt = 0;
+        std::map<ObjectGuid, uint32> StormForged;
+        float ForgeFireAmount = 0.0f;
+        uint32 ForgeFireUntil = 0, ForgeFireTickAt = 0, ForgeFireMap = 0;
+        Position ForgeFireAt;
 
         // Ember's Wrath: Blazing Rake's next extra hit; Ashen Pursuit's next bonus, its last victim and every one.
         uint32 BlazingRakeAt = 0, AshenReadyAt = 0;
@@ -7571,6 +7635,7 @@ namespace
         {
             case SPELL_WAKE_BLEED: return SPELL_WAKE_BLEED_TICK;
             case SPELL_VEILED_RUPTURE: return SPELL_VEILED_RUPTURE_TICK;
+            case SPELL_MOLTEN_WOUND: return SPELL_MOLTEN_WOUND_TICK;
             case SPELL_CRIMSON_OPENING: return SPELL_CRIMSON_OPENING_TICK;
             case SPELL_CRIMSON_TEMPEST_BLEED: return SPELL_CRIMSON_TEMPEST_TICK;
             case SPELL_HOLLOW_FLAY: return SPELL_HOLLOW_FLAY_TICK;
@@ -17501,6 +17566,172 @@ namespace
                 player->removeSpell(spell, SPEC_MASK_ALL, false);
     }
 
+    // ---- The Forgebrand ---------------------------------------------------------------------------------------
+
+    bool HasForgeMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_FORGE_MODIFIER_FIRST, modifier);
+    }
+
+    // The most Brands an enemy holds (Tempered Steel 7).
+    uint8 ForgeMost(Player* player)
+    {
+        return HasForgeMarker(player, MOD_FORGE_TEMPERED) ? TEMPERED_MOST : BRAND_MOST;
+    }
+
+    // The Brands the Hero holds on the enemy.
+    uint8 ForgeBrands(Player* player, Unit* enemy)
+    {
+        Aura* brand = enemy ? enemy->GetAura(SPELL_FORGE_BRAND, player->GetGUID()) : nullptr;
+        return brand ? brand->GetStackAmount() : 0;
+    }
+
+    // count more Brands on the enemy (up to the most), every one renewed: 15 sec (Slow Forge 30).
+    void ForgeBrand(Player* player, Unit* enemy, uint8 count)
+    {
+        if (!count || !Hostile(player, enemy) || !enemy->IsAlive())
+            return;
+        uint32 brands = std::min<uint32>(ForgeMost(player), ForgeBrands(player, enemy) + count);
+        SetHeroStacks(player, enemy, SPELL_FORGE_BRAND, brands,
+            HasForgeMarker(player, MOD_FORGE_SLOW) ? SLOW_FORGE_MS : BRAND_MS);
+    }
+
+    // A swing of the Hero's landed on the enemy (the rune aura's proc, after the procs): Hot Hand's 10% chance, the
+    // enemy branded, to finish Lava Lash's cooldown (1.5 sec apart at least); then its Brand.
+    void ForgeSwing(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        if (HasForgeMarker(player, MOD_FORGE_HOT_HAND) && ForgeBrands(player, enemy)
+            && Ready(state.HotHandAt, HOT_HAND_EVERY_MS) && roll_chance_f(HOT_HAND_CHANCE)
+            && ResetCooldown(player, SPELL_LAVA_LASH, 0))
+            state.HotHandAt = Now();
+        ForgeBrand(player, enemy, 1);
+    }
+
+    // Flame Shock landed on the enemy: 2 Brands (Searing Shock 3, and 2 on every other enemy within 8 yards of it).
+    void ForgeFlameShock(Player* player, Unit* enemy)
+    {
+        bool searing = HasForgeMarker(player, MOD_FORGE_SEARING);
+        ForgeBrand(player, enemy, searing ? SEARING_TARGET_BRANDS : FLAME_SHOCK_BRANDS);
+        if (searing)
+            for (Unit* other : EnemiesAround(player, enemy, SEARING_RADIUS))
+                if (other != enemy)
+                    ForgeBrand(player, other, SEARING_BRANDS);
+    }
+
+    // Storm and Forge: a Nature spell of the Hero's landed on the enemy (the rune aura's proc), or a Discharge of the
+    // Stormreaver's struck it: a Brand, once a second an enemy.
+    void ForgeStorm(Player* player, Unit* enemy)
+    {
+        if (!enemy || !player->HasAura(SPELL_RUNE_FORGEBRAND) || !HasForgeMarker(player, MOD_FORGE_STORM))
+            return;
+        State& state = StateOf(player);
+        uint32 now = Now();
+        for (auto itr = state.StormForged.begin(); itr != state.StormForged.end();)
+            itr = now - itr->second >= STORM_FORGE_EVERY_MS ? state.StormForged.erase(itr) : std::next(itr);
+        if (state.StormForged.emplace(enemy->GetGUID(), now).second)
+            ForgeBrand(player, enemy, 1);
+    }
+
+    // Lava Lash about to strike the enemy (as it hits): the Brands its burst strikes, Hot Hand's 1 more (up to the
+    // most); 0: none, or under the most with Slow Forge (they stay).
+    uint8 ForgeStruck(Player* player, Unit* enemy)
+    {
+        uint8 brands = ForgeBrands(player, enemy);
+        if (!brands)
+            return 0;
+        uint8 most = ForgeMost(player);
+        if (HasForgeMarker(player, MOD_FORGE_HOT_HAND))
+            brands = std::min<uint8>(most, brands + HOT_HAND_EXTRA);
+        return HasForgeMarker(player, MOD_FORGE_SLOW) && brands < most ? 0 : brands;
+    }
+
+    // Quench: Lava Lash 60% more for each Brand its burst strikes.
+    float ForgeQuench(Player* player, uint8 struck)
+    {
+        return HasForgeMarker(player, MOD_FORGE_QUENCH) ? 1.0f + QUENCH_STEP * float(struck) : 1.0f;
+    }
+
+    // Forge Fire: burning ground under the enemy for 6 sec, 15% of attack power each second (an earlier one gone).
+    void LayForgeFire(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        state.ForgeFireAt = enemy->GetPosition();
+        state.ForgeFireAmount = player->GetTotalAttackPowerValue(BASE_ATTACK) * FORGE_FIRE_AP;
+        state.ForgeFireUntil = now + uint32(FORGE_FIRE_MS);
+        state.ForgeFireTickAt = now + FORGE_FIRE_TICK_MS;
+        state.ForgeFireMap = player->GetMapId();
+        PlaceDecals(player, SPELL_FORGE_FIRE, { state.ForgeFireAt });
+    }
+
+    // Lava Lash landed on the enemy with struck Brands (ForgeStruck, as it hit): the burst, 30% of attack power a
+    // Brand as Fire (Slow Forge 50% more), the Brands spent; its sparks on every other enemy within 8 yards (Wildfire
+    // Sparks 12), half of it, each bursting its own Brands with it (spent) and gaining 1 (Wildfire 2); the wound (a
+    // burst of the most: 200% of attack power over 6 sec, Tempered Steel twice; White-Hot: every burst, 40% a Brand,
+    // 25% more at the most); Forge Fire's ground (a burst of the most). A fallen enemy: the sparks still fly.
+    void ForgeBurst(Player* player, Unit* enemy, uint8 struck)
+    {
+        if (!struck || !Hostile(player, enemy))
+            return;
+        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK), fire = SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+        float slow = HasForgeMarker(player, MOD_FORGE_SLOW) ? SLOW_FORGE_MORE : 1.0f;
+        float burst = ap * BURST_AP * float(struck) * fire * slow;
+        bool full = struck >= ForgeMost(player);
+        SetHeroStacks(player, enemy, SPELL_FORGE_BRAND, 0);
+        Strike(player, enemy, SPELL_FORGE_BURST, burst);
+        bool wildfire = HasForgeMarker(player, MOD_FORGE_WILDFIRE);
+        std::size_t sparks = 0;
+        for (Unit* other : EnemiesAround(player, enemy, wildfire ? WILDFIRE_SPARK_RADIUS : SPARK_RADIUS))
+        {
+            if (other == enemy)
+                continue;
+            uint8 own = ForgeBrands(player, other);
+            SetHeroStacks(player, other, SPELL_FORGE_BRAND, 0);
+            Strike(player, other, SPELL_FORGE_BURST, burst * SPARK_SHARE + ap * BURST_AP * float(own) * fire * slow);
+            ForgeBrand(player, other, wildfire ? WILDFIRE_BRANDS : SPARK_BRANDS);
+            ++sparks;
+        }
+        if (enemy->IsAlive() && HasForgeMarker(player, MOD_FORGE_WHITE_HOT))
+            AddDot(player, enemy, SPELL_MOLTEN_WOUND,
+                ap * WHITE_HOT_AP * float(struck) * (full ? WHITE_HOT_FULL : 1.0f) * fire, WOUND_MS);
+        else if (enemy->IsAlive() && full)
+            AddDot(player, enemy, SPELL_MOLTEN_WOUND,
+                ap * WOUND_AP * (HasForgeMarker(player, MOD_FORGE_TEMPERED) ? TEMPERED_WOUND : 1.0f) * fire, WOUND_MS);
+        if (full && HasForgeMarker(player, MOD_FORGE_FIRE))
+            LayForgeFire(player, enemy);
+        Trace(player, Acore::StringFormat("Forge Burst: {} Brands for {}, {} sparks", struck, int32(burst), sparks));
+    }
+
+    // Forge Fire's ticks (each second, every enemy within 8 yards of it); the ground gone at its end.
+    void ForgeFireTick(Player* player)
+    {
+        State& state = StateOf(player);
+        uint32 now = Now();
+        if (!player->HasAura(SPELL_RUNE_FORGEBRAND) || !player->IsAlive() || state.ForgeFireMap != player->GetMapId())
+            state.ForgeFireUntil = 0;
+        while (state.ForgeFireUntil && now >= state.ForgeFireTickAt && state.ForgeFireTickAt <= state.ForgeFireUntil)
+        {
+            state.ForgeFireTickAt += FORGE_FIRE_TICK_MS;
+            float tick = state.ForgeFireAmount * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
+            for (Unit* enemy : EnemiesIn(player, Circle(state.ForgeFireAt, FORGE_FIRE_RADIUS), UNCAPPED))
+                Strike(player, enemy, SPELL_FORGE_FIRE_TICK, tick);
+        }
+        if (state.ForgeFireUntil && now < state.ForgeFireUntil)
+            return;
+        state.ForgeFireUntil = state.ForgeFireTickAt = 0;
+        player->RemoveDynObject(SPELL_FORGE_FIRE);
+    }
+
+    // The ground, Hot Hand's and Storm and Forge's times gone (death, logout, the rune).
+    void ClearForge(Player* player)
+    {
+        State& state = StateOf(player);
+        state.ForgeFireUntil = state.ForgeFireTickAt = state.HotHandAt = 0;
+        state.StormForged.clear();
+        player->RemoveDynObject(SPELL_FORGE_FIRE);
+    }
+
     // ---- The Stormreaver --------------------------------------------------------------------------------------
 
     bool HasStormreaverMarker(Unit* unit, uint8 modifier)
@@ -17559,6 +17790,7 @@ namespace
             * (HasStormreaverMarker(player, MOD_LONG_CHARGE) ? LONG_MORE : 1.0f);
         Strike(player, target, SPELL_STORM_DISCHARGE, discharge);
         Trace(player, Acore::StringFormat("Discharge for {}", int32(discharge)));
+        ForgeStorm(player, target);                 // the Forgebrand's Storm and Forge
         std::size_t count = HasStormreaverMarker(player, MOD_CHAIN_DISCHARGE) ? UNCAPPED : ARC_TARGETS;
         for (Unit* enemy : EnemiesAround(player, target, ARC_RADIUS))
             if (enemy != target && count)
@@ -23216,6 +23448,8 @@ namespace
             SpeakerTick(player, diff);
         if (!state.Venom.empty())
             CoiledWatch(player, diff);
+        if (state.ForgeFireUntil)
+            ForgeFireTick(player);
     }
 
     void ClearWildRunes(Player* player)
@@ -23235,6 +23469,7 @@ namespace
         ClearCranes(player);
         ClearCoiled(player);
         ClearTide(player);
+        ClearForge(player);
     }
 
     // ---- The rune's auras ------------------------------------------------------------------------------------
@@ -24327,6 +24562,10 @@ namespace LegendaryRunes
                 // Rolling Thunder's chain builds only with that option: no tracker without it.
                 if (HasStormreaverMarker(player, MOD_ROLLING_THUNDER))
                     out.push_back(Worn(player, 1, SPELL_ROLLING_THUNDER, ROLLING_MOST));
+                break;
+            case RUNE_FORGEBRAND:
+                // The Brands on the target, against the most it holds.
+                out.push_back(Laid(player, target, 1, SPELL_FORGE_BRAND, float(ForgeMost(player))));
                 break;
             case RUNE_EMBERS_WRATH:
             {
@@ -26866,6 +27105,9 @@ class spell_titan_rune_extended_hit : public SpellScript
             }
         }
         StrikerHit(player, target, GetSpell(), HitDamage(this), _striker);
+        // The Forgebrand: Lava Lash bursts the Brands it struck (ForgeStruck, as it hit).
+        if (_forged && GetSpellInfo()->Id == SPELL_LAVA_LASH && player->HasAura(SPELL_RUNE_FORGEBRAND))
+            ForgeBurst(player, target, _forged);
         if (first == SPELL_CHAIN_HEAL || first == SPELL_HOLY_SHOCK)
             return;
         if (GetHitDamage() <= 0)
@@ -26907,7 +27149,15 @@ class spell_titan_rune_extended_hit : public SpellScript
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
         if (GetSpellInfo()->Id == SPELL_LAVA_LASH)
+        {
             damage *= LavaLashFlametongue(player);
+            // The Forgebrand: the Brands its burst strikes, as it hits (Quench's more).
+            if (player->HasAura(SPELL_RUNE_FORGEBRAND))
+            {
+                _forged = ForgeStruck(player, target);
+                damage *= ForgeQuench(player, _forged);
+            }
+        }
         if (_quickened && first == SPELL_LIGHTNING_BOLT)
             damage *= QUICKENED_BOLT_MORE;               // the Stormreaver's Quickened Bolt
         if ((first == SPELL_ARCANE_SHOT || first == SPELL_AIMED_SHOT) && player->HasAura(SPELL_RUNE_TRUESHOT))
@@ -26989,6 +27239,7 @@ class spell_titan_rune_extended_hit : public SpellScript
 
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
     bool _quickened = false;                        // a Lightning Bolt the Stormreaver's Quickened Bolt quickened
+    uint8 _forged = 0;                              // the Brands the Forgebrand's burst strikes (Lava Lash)
     uint8 _groveBefore = 0;
     int32 _groveOwnMs = 0;
     StrikerSpell _striker;
@@ -28918,6 +29169,52 @@ class spell_titan_rune_stormreaver : public AuraScript
     }
 };
 
+// The Forgebrand's aura: a swing that lands brands its target (Hot Hand's chance first), Flame Shock brands its
+// (Searing Shock about it too), and with Storm and Forge a Nature spell that lands brands its; each after the procs.
+class spell_titan_rune_forgebrand : public AuraScript
+{
+    PrepareAuraScript(spell_titan_rune_forgebrand);
+
+    enum Forging : uint8 { FORGE_SWING, FORGE_FLAME_SHOCK, FORGE_STORM };
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        Unit* struck = eventInfo.GetActionTarget();
+        if (!player || !struck || struck == player)
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Forging forging;
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK)
+            forging = FORGE_SWING;
+        else if (spell && spell->GetFirstRankSpell()->Id == SPELL_FLAME_SHOCK)
+            forging = FORGE_FLAME_SHOCK;
+        else if (spell && (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE)
+            && HasForgeMarker(player, MOD_FORGE_STORM))
+            forging = FORGE_STORM;
+        else
+            return false;
+        AfterProcs(player, [guid = struck->GetGUID(), forging](Player* hero)
+        {
+            Unit* enemy = ProcUnit(hero, guid);
+            if (!hero->HasAura(SPELL_RUNE_FORGEBRAND) || !Hostile(hero, enemy))
+                return;
+            if (forging == FORGE_SWING)
+                ForgeSwing(hero, enemy);
+            else if (forging == FORGE_FLAME_SHOCK)
+                ForgeFlameShock(hero, enemy);
+            else
+                ForgeStorm(hero, enemy);
+        });
+        return false;                               // answered after the procs; nothing else to proc
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_titan_rune_forgebrand::CheckProc);
+    }
+};
+
 // Eviscerate (every rank) with the Spectral Blade: its phantom.
 class spell_titan_rune_eviscerate : public SpellScript
 {
@@ -29254,6 +29551,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_broadside);
     RegisterSpellScript(spell_titan_rune_stormstrike);
     RegisterSpellScript(spell_titan_rune_stormreaver);
+    RegisterSpellScript(spell_titan_rune_forgebrand);
     RegisterSpellScript(spell_titan_rune_embers_fire_blast);
     RegisterSpellScript(spell_titan_rune_whitefang_icy_touch);
     RegisterSpellScript(spell_titan_rune_cat_shock);

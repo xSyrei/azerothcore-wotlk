@@ -1391,6 +1391,61 @@ EmberforgeRunesCatalog = {
           text = "Resets banked into thunder, a crackling Stormstrike, and instant bolts woven between swings." },
       },
     },
+    { id = 93,
+      name = "Rune of the Forgebrand",
+      role = "Melee DPS (Shaman, Enhancement)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_Forgebrand",
+      keywords = "shaman enhancement lava lash flame shock fire melee brand brands forge burst spark sparks " ..
+          "molten wound hammer anvil",
+      slots = { "Sparks", "Anvil", "Rhythm" },
+      builtFrom = "Your melee swings and Flame Shock",
+      spentWith = "Lava Lash (Forge Burst)",
+      resource = "Brands on each enemy, up to 5",
+      core = "Your melee swings that land brand their target: 1 Brand each, up to 5 on an enemy, lasting 15 sec and " ..
+          "renewed by each new one. Flame Shock gives its target 2. Lava Lash on a branded enemy becomes a Forge " ..
+          "Burst: 30% of your attack power for each Brand as Fire damage, the Brands spent. Sparks leap to every " ..
+          "other enemy within 8 yards: each takes half of it, bursts its own Brands with it (30% each), then gains " ..
+          "1 Brand. A burst of 5 also leaves a Molten Wound on its target: 200% of your attack power as Fire damage " ..
+          "over 6 sec, added to what is left of the last one.",
+      loop = "Swing and keep Flame Shock up until your target holds 5 Brands, then Lava Lash: one heavy forge blast " ..
+          "every few seconds, its sparks branding the pack for the next.",
+      mods = {
+        { name = "Wildfire Sparks",
+          text = "Your Forge Burst's sparks leap to every enemy within 12 yards instead of 8, and give each 2 " ..
+              "Brands instead of 1." },
+        { name = "Forge Fire",
+          text = "A Forge Burst of 5 Brands lays burning ground under its target for 6 sec: 15% of your attack " ..
+              "power as Fire damage each second to every enemy within 8 yards." },
+        { name = "Searing Shock",
+          text = "Flame Shock gives its target 3 Brands instead of 2, and every other enemy within 8 yards of it 2." },
+        { name = "White-Hot",
+          text = "Every Forge Burst leaves a Molten Wound, not only a burst of 5: 40% of your attack power for each " ..
+              "Brand it struck, over 6 sec, 25% more at 5. It takes the usual wound's place." },
+        { name = "Tempered Steel",
+          text = "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and burns twice as hard: 400% of " ..
+              "your attack power over 6 sec." },
+        { name = "Quench",
+          text = "Lava Lash deals 60% more for each Brand its Forge Burst strikes: 300% more at 5." },
+        { name = "Hot Hand",
+          text = "Lava Lash strikes 1 Brand more than its target holds (up to the most). Your swings at a branded " ..
+              "enemy have a 10% chance to finish Lava Lash's cooldown, at most once every 1.5 sec." },
+        { name = "Slow Forge",
+          text = "Brands last 30 sec. Lava Lash bursts them only at the most (fewer stay in place), and the burst " ..
+              "deals 50% more." },
+        { name = "Storm and Forge",
+          text = "Your Nature spells that land (Earth Shock, Lightning Bolt, Chain Lightning) and the Stormreaver's " ..
+              "Discharges brand their target too, once a second for each enemy." },
+      },
+      builds = {
+        { name = "The Wildfire Smith", mods = { "Wildfire Sparks", "White-Hot", "Hot Hand" },
+          text = "Lash often: every burst wounds, and wide sparks carry the fire through the pack." },
+        { name = "The Patient Smith", mods = { "Forge Fire", "Tempered Steel", "Slow Forge" },
+          text = "Seven Brands, slowly forged: one huge burst, a deep wound and burning ground." },
+        { name = "The Storm Smith", mods = { "Searing Shock", "Quench", "Storm and Forge" },
+          text = "Shocks and Nature spells brand as fast as your swings, and Lava Lash lands like a hammer." },
+      },
+    },
     { id = 44,
       name = "Rune of Ember's Wrath",
       role = "Melee DPS (Druid, Feral)",
