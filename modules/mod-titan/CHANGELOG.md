@@ -8,7 +8,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Earth Shock and Stormstrike no longer take its 8% bonus (they deal what they do without the rune), and Fulmination,
   Reflux and the arcs deal 6% more in their place. Ball Lightning's orbs burst for 110% of your power (was 100%).
 - **The Stormbound Conduit hits far harder: everything it does deals two and a half times as much.** Its own
-  lightning (Fulmination, Ball Lightning, Reflux, the arcs) 2.5 times, and with it bound Chain Lightning deals 6 times
+  lightning (Fulmination, Ball Lightning, Reflux, the arcs) 2.5 times, and with it bound Chain Lightning deals 5.1 times
   its damage, Lightning Bolt 3.75 times and Earth Shock 2.5 times, Lightning Overload's copies included. Fulmination
   strikes for 32% of your power a charge (was 40%), and Ball Lightning's orbs burst for 85% (was 110%).
 - **The Magma Heart and the Kindled Effigy hit much harder, their lines closer together.** With either bound, Lava

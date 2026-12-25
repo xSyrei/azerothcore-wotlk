@@ -62,11 +62,11 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 #   then Chain Lightning 110% and Lightning Bolt 80% above it. Then the owner's goal, 60-100K damage a second on a
 #   pack in game (it sat at 35-40K with the Gathering Squall): everything the Conduit does 2.5x (scale 1.6, Chain
 #   Lightning 5x, Lightning Bolt 4.5x, Earth Shock 2.5x), far above the other runes on purpose; then tightened in game:
-#   Chain Lightning 6x, Lightning Bolt 3.75x, Fulmination 32% a charge (runes.cpp, was 40%, 35%), Ball
+#   Chain Lightning 6x (then 5.1x), Lightning Bolt 3.75x, Fulmination 32% a charge (runes.cpp, was 40%, 35%), Ball
 #   Lightning 85%.
 PINNED = {
     'Stormbound Conduit': {'rune_scale': 1.6, 'amplify': 1.0, 'kit_bonus': 1.0,
-                           'amplify_by': {'Chain Lightning': 6.0, 'Lightning Bolt': 3.75, 'Earth Shock': 2.5}},
+                           'amplify_by': {'Chain Lightning': 5.1, 'Lightning Bolt': 3.75, 'Earth Shock': 2.5}},
     # The Magma Heart and the Kindled Effigy (2026-12-26, the owner in game): Flame Shock 3x, Lava Burst 2.5x, the
     # Effigy Bolt 4x, Lava Bolt 1.5x and Lava Pool 4.8x, the lines stacked tight; then 25% more on everything they
     # touch (scale 0.535 -> 0.67 and 1.81 -> 2.26, amplify 1.0 -> 1.25), and 25% more again (0.84, 2.83, 1.56).

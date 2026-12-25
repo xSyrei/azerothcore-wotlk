@@ -153,8 +153,8 @@ namespace
 
     constexpr std::array<SpellTune, 10> SPELL_TUNES = { {
         // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning
-        // 6x, Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x).
-        { MARKER_STORMBOUND_CONDUIT, "Chain Lightning", 6.0f },
+        // 5.1x, Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x, 6x).
+        { MARKER_STORMBOUND_CONDUIT, "Chain Lightning", 5.1f },
         { MARKER_STORMBOUND_CONDUIT, "Lightning Bolt", 3.75f },
         { MARKER_STORMBOUND_CONDUIT, "Earth Shock", 2.5f },
         // The Magma Heart and the Kindled Effigy (2026-12-26, the owner: Flame Shock, Lava Burst, the Effigy Bolt and

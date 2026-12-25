@@ -781,7 +781,7 @@ utility or a tradeoff) take one pick each, from three.
   control sheets, melee and caster; scored on their mean). Its plan entry is hand-tuned (2026-12-26, `plan.py`'s
   `PINNED`, kept by a re-solve): amplify 1.0 (the solve's 1.077 lifted Lightning Bolt and Chain Lightning over the
   rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%. Then (the owner) rune scale 0.64, Ball Lightning
-  85%, and Chain Lightning 6x / Lightning Bolt 3.75x / Earth Shock 2.5x
+  85%, and Chain Lightning 5.1x / Lightning Bolt 3.75x / Earth Shock 2.5x
   its amplify and rune scale 1.6 (the owner: 60-100K damage a second on a pack) (rune_power.cpp SPELL_TUNES, plan amplify_by).
   The Magma Heart and the Kindled Effigy (2026-12-26, the owner): scale 0.84 / 2.83 and amplify 1.56 (25% more twice), Lava Burst 2.5x,
   Flame Shock 3x (either rune), Lava Pool 4.8x, the Effigy Bolt 4x, Lava Bolt 1.5x (SPELL_TUNES, amplify_by/own_by).
