@@ -8,8 +8,7 @@ carried over one to one: no resampling, only the axis swap back.
 
 Carried over: the skinned mesh (split into submeshes of at most BONES_PER_SECTION bones), every bone and its
 animation, the sequences listed in ANIMATIONS (retail IDs above 505 moved to 3.3.5a ones), texture units
-(first texture only; a fel scroll layer keeps its tattoo mask, drawn additive on the second UV set; or two layers
-as the meta lists them, the scrolling one put first: the client scrolls no second layer),
+(first texture only; a fel scroll layer keeps its tattoo mask, drawn additive on the second UV set),
 key bones and attachments (weapons, spell hands, breath, name plate) placed on the retail helper bones.
 Not carried over: particles, ribbons, events, cameras, bones on global sequences (wow.export drops them).
 
@@ -157,16 +156,6 @@ MESH_MARGIN = 2.5
 
 
 MAX_TEXTURE = 1024  # pixels a side, at most
-
-
-def flow_texture(image, floor):
-    """A texture as a flow multiplied into the layer over it: white, its brightness (colour times alpha) in the alpha
-    from floor up, so the flow's dark parts dim what it scrolls over rather than putting it out."""
-    rgba = np.array(image.convert('RGBA')).astype(np.float64) / 255.0
-    brightness = rgba[..., :3].mean(axis=2) * rgba[..., 3]
-    out = np.full(rgba.shape, 255, np.uint8)
-    out[..., 3] = np.rint((floor + (1.0 - floor) * brightness) * 255).astype(np.uint8)
-    return Image.fromarray(out, 'RGBA')
 
 
 # glTF (Y up) -> M2 (Z up): wow.export wrote M2 (x, y, z) as (x, z, -y).
@@ -448,27 +437,14 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
 
     # Texture units: each is one or more layers (texture, UV set, scroll). By default its first texture on UV set 1
     # (a scrolling fel layer keeps its tattoo mask on UV set 2); the meta's own 'layers' (each {'texture': index of
-    # textures, 'uvSet': 0 or 1, 'scroll': [u, v], 'flow': floor}) make a two-texture batch as Blizzard's:
-    # Kil'jaeden's fire, a scrolling texture under a still mask, each layer on its own UV set. A 'scroll' is texture
-    # widths a second. 'flow': the layer's texture made a flow to multiply in (white, its brightness in the alpha from
-    # floor up), written as its own <texture>_flow: a scroll strip of an atlas (retail's thrusters scroll the dark
-    # streak columns of their own atlas over their glow) multiplied in raw put the glow all but out.
+    # textures, 'uvSet': 0 or 1, 'scroll': [u, v]}) make a two-texture batch as Blizzard's: Kil'jaeden's fire, a
+    # scrolling texture under a still mask, each layer on its own UV set. A 'scroll' is texture widths a second.
     units = []
     for unit in meta['skin']['textureUnits']:
         combo = meta['textureCombos'][unit['textureComboIndex']:unit['textureComboIndex'] + unit['textureCount']]
         if 'layers' in unit:
-            layers = []
-            for layer in unit['layers']:
-                texture = texture_files[layer['texture']]
-                if 'flow' in layer:
-                    flow = f'{texture}_flow'
-                    if flow not in texture_info:
-                        texture_files.append(flow)
-                        texture_info[flow] = {**texture_info[texture], 'source': texture,
-                                              'flow': float(layer['flow'])}
-                    texture = flow
-                layers.append((texture, layer.get('uvSet', 0), tuple(layer.get('scroll') or ())))
-            layers = tuple(layers)
+            layers = tuple((texture_files[layer['texture']], layer.get('uvSet', 0), tuple(layer.get('scroll') or ()))
+                           for layer in unit['layers'])
         else:
             texture, uv_set = texture_files[combo[0]], 0
             if 'scrollfx' in texture and len(combo) > 1:
@@ -478,21 +454,6 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             raise ValueError(f'texture unit {unit}: one layer, or two on UV sets 1 then 2')
         units.append((unit['skinSectionIndex'], layers, unit['materialIndex'], unit['priority'],
                       float(unit.get('weight', 1.0))))
-    # The 3.3.5a client scrolls only a batch's first layer (its own two-texture batches, Kil'jaeden's fires and
-    # smoke, scroll the first on UV set 1 over a still mask on UV set 2): a scroll on the second stood still in game
-    # (the Flame Cat's flames, retail's thrusters). A mesh whose two-texture batches scroll their second layer (the
-    # order retail's materials have) gets its two UV sets swapped, and those batches their layers: the scroll first,
-    # on UV set 1, the still mask second, on UV set 2, each layer still sampling the coordinates it had.
-    swap_uv = {section for section, layers, _, _, _ in units
-               if len(layers) == 2 and layers[1][2] and not layers[0][2]}
-    for i, (section, layers, material, priority, weight) in enumerate(units):
-        if section in swap_uv:
-            layers = tuple((t, {0: 1, 1: 0}.get(uv, uv), sc) for t, uv, sc in layers)
-            if len(layers) == 2:
-                layers = layers[::-1]
-            units[i] = (section, layers, material, priority, weight)
-        if len(layers) == 2 and layers[1][2]:
-            raise ValueError(f'texture unit on mesh {section}: the client scrolls only the first of two layers')
     used_textures = sorted({t for u in units for t, _, _ in u[1]}, key=lambda t: texture_files.index(t))
     # Scrolling layers: their textures wrap, and each distinct scroll is a texture transform looping on its own global
     # sequence (one whole texture width or height a loop).
@@ -500,10 +461,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     wrapping = {t for u in units for t, _, sc in u[1] if sc}
     if texture_name is None:
         for texture in [t for t in used_textures if 'type' not in texture_info[t] and 'path' not in texture_info[t]]:
-            source = texture_info[texture].get('source', texture)
-            with Image.open(Path(texture_dir or Path(export_dir) / 'textures') / f'{source}.png') as image:
-                if 'flow' in texture_info[texture]:
-                    image = flow_texture(image, texture_info[texture]['flow'])
+            with Image.open(Path(texture_dir or Path(export_dir) / 'textures') / f'{texture}.png') as image:
                 # The 3.3.5 client crashes loading a texture over 1024 pixels a side (an uncompressed one, at least).
                 if max(image.size) > MAX_TEXTURE:
                     shrink = MAX_TEXTURE / max(image.size)
@@ -519,13 +477,6 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     remap[used] = np.arange(len(used))
     positions, normals = export.positions[used], export.normals[used]
     uv0, uv1 = export.uv0[used], export.uv1[used]
-    if swap_uv:
-        swapped = np.unique(np.concatenate([remap[export.meshes[m][1]] for m in swap_uv]))
-        kept = np.unique(np.concatenate([remap[idx] for m, (_, idx) in enumerate(export.meshes) if m not in swap_uv]
-                                        or [np.zeros(0, np.int64)]))
-        if np.intersect1d(swapped, kept).size:
-            raise ValueError(f'meshes {sorted(swap_uv)} share vertices with others: their UV sets cannot be swapped')
-        uv0[swapped], uv1[swapped] = uv1[swapped], uv0[swapped].copy()
     bone_ids, weights = export.bone_ids[used], export.weights[used].copy()
     weights[weights.sum(axis=1) == 0, 0] = 255
     fix = weights.sum(axis=1) != 255                       # make weights add up to 255 exactly
@@ -721,15 +672,8 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     texture_lookup_ref = blob.array('H', texture_lookup)
     uv_lookup_ref = blob.array('h', [0, 1, -1])            # texture coordinate combos: UV set 1, UV set 2 (and both);
     #                                                        environment mapped
-    # Transparency combos: one or two layers at full weight, then each fainter weight (one layer); a fainter batch of
-    # two layers names its weight then full weight (its first entry alone read past the end, or another weight).
-    transparency_lookup = [0, 0] + list(range(1, len(weight_values)))
-    weight_at = {(w, 1): weight_values.index(w) + 1 for w in weight_values[1:]}
-    weight_at[(1.0, 1)] = weight_at[(1.0, 2)] = 0
-    for w in sorted({u[4] for u in units if len(u[1]) == 2 and u[4] != 1.0}):
-        weight_at[(w, 2)] = len(transparency_lookup)
-        transparency_lookup += [weight_values.index(w), 0]
-    transparency_lookup_ref = blob.array('H', transparency_lookup)
+    transparency_lookup_ref = blob.array('H', [0, 0] + list(range(1, len(weight_values))))  # one or two layers at
+    #                                                        full weight, then each fainter weight (one layer)
     transform_lookup_ref = blob.array('H', transform_lookup)
     periods, transform_data = [], b''
     for index, (su, sv) in enumerate(scrolls):
@@ -817,7 +761,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         for part in mesh_sections.get(section, []):
             batch_data += struct.pack('<Bb11H', 16, priority, 0, part, part, NONE16, material, 0, len(layers),
                                       texture_at, 2 if layers[0][1] < 0 else layers[0][1],
-                                      weight_at[(weight, len(layers))], transform_at)
+                                      weight_values.index(weight) + 1 if weight != 1.0 else 0, transform_at)
             batch_count += 1
     batches_ref = skin.add(batch_data, batch_count)
     skin.data[:48] = struct.pack('<4s2I2I2I2I2II', b'SKIN', *lookup_ref, *tris_ref, *props_ref, *sections_ref,

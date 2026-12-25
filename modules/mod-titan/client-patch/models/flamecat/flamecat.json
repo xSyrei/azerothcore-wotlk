@@ -1,5 +1,5 @@
 {
-  "comment": "Written by hand (the export came without wow.export's meta data): geoset 0, the body, on flamecat_5152294 (opaque); geosets 1-15, the flame wisps (additive, unlit, two-sided), two layers of flamecat_5152295 as Kil'jaeden's fire: its soft glow bars on UV set 1 as the mask, its flame strips on UV set 2 scrolling up (scroll: texture heights a second); the converter swaps the two (the scroll first, on UV set 1), as the client scrolls no second layer. The Ice Cat (IceCat) is the same model with the blue textures in ice/.",
+  "comment": "Written by hand (the export came without wow.export's meta data): geoset 0, the body, on flamecat_5152294 (opaque); geosets 1-15, the flame wisps (additive, unlit, two-sided), two layers of flamecat_5152295 as Kil'jaeden's fire: its soft glow bars on UV set 1 as the mask, its flame strips on UV set 2 scrolling up (scroll: texture heights a second). The Ice Cat (IceCat) is the same model with the blue textures in ice/.",
   "textures": [
     {
       "fileNameInternal": "creature/flamecat/flamecat_5152294.blp"

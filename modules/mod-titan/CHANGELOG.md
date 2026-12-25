@@ -22,9 +22,6 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Sword and Board refreshes Shield Slam again.** When Devastate or Revenge triggers it, Shield Slam's cooldown
   is reset (it no longer resets Shield of Righteousness instead) and your next Shield Slam costs no Rage.
 - **Refocus** (the Hunter's item effect) resets Aimed Shot and Multi-Shot again.
-- **The Zereth Overseer's thrusters come alive:** streaks of light and rippling energy now stream along its jets
-  instead of standing still. The flames of the Flame Cat and the Ice Cat (Cat Form with Ember's Wrath or Whitefang)
-  now flicker upward as well. Needs the new client patch.
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 
