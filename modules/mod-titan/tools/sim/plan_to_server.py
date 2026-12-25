@@ -295,7 +295,8 @@ def main():
                             and not id_names[i].startswith('Rune of')})
         lua.append(f'    ["{norm(rune)}"] = {{ role = "{p["role"]}", scale = {p["rune_scale"]}, '
                    f'amplify = {p["amplify"]}, kit = {p["kit_bonus"]}, amplified = {{ {quoted(kit_names)} }},')
-        lua.append(f'        own = {{ {quoted(own_names)} }} }},')
+        by = ', '.join(f'["{n}"] = {v}' for n, v in sorted((p.get('amplify_by') or {}).items()))
+        lua.append(f'        own = {{ {quoted(own_names)} }}' + (f', amplify_by = {{ {by} }}' if by else '') + ' },')
     lua.append('}')
     ADDON_PLAN.write_text('\n'.join(lua) + '\n')
     print(f'Wrote {HEADER}: {len(entries)} runes, {len(owned)} own spells and {len(made)} abilities of theirs, '

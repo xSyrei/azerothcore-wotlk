@@ -715,8 +715,8 @@
   "whole_kit": false,
   "pinned": true,
   "amplify_by": {
-   "Chain Lightning": 1.5,
-   "Lightning Bolt": 1.2
+   "Chain Lightning": 2.1,
+   "Lightning Bolt": 1.8
   }
  },
  "Stormreaver": {

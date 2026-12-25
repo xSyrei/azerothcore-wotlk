@@ -466,8 +466,17 @@ local function RuneTuning(rune)
         lines[#lines + 1] = { "Its own effects", Share(plan.scale) }
     end
     if plan.role ~= "tank" then
-        if math.abs(plan.amplify - 1) > 0.005 and #plan.amplified > 0 then
-            lines[#lines + 1] = { table.concat(plan.amplified, ", "), Share(plan.amplify) }
+        -- amplify_by: a named ability tuned on its own (the plan's amplify times it), shown on its own line.
+        local by, rest = plan.amplify_by or {}, {}
+        for _, name in ipairs(plan.amplified) do
+            if by[name] then
+                lines[#lines + 1] = { name, Share(plan.amplify * by[name]) }
+            else
+                rest[#rest + 1] = name
+            end
+        end
+        if math.abs(plan.amplify - 1) > 0.005 and #rest > 0 then
+            lines[#lines + 1] = { table.concat(rest, ", "), Share(plan.amplify) }
         end
         if math.abs(plan.kit - 1) > 0.005 then
             lines[#lines + 1] = { plan.role == "heal" and "Your other healing" or "Your other damage", Share(plan.kit) }

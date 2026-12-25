@@ -8,7 +8,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Earth Shock and Stormstrike no longer take its 8% bonus (they deal what they do without the rune), and Fulmination,
   Reflux and the arcs deal 6% more in their place. Ball Lightning's orbs burst for 110% of your power (was 100%).
 - **The Stormbound Conduit's own lightning deals 75% more:** Fulmination, Ball Lightning, Reflux and the arcs.
-- **With the Stormbound Conduit bound, Chain Lightning deals 50% more and Lightning Bolt 20% more**, Lightning
+- **With the Stormbound Conduit bound, Chain Lightning deals 110% more and Lightning Bolt 80% more**, Lightning
   Overload's copies included. Ball Lightning's orbs burst for 94% of your power (was 110%).
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced

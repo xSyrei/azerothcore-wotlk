@@ -149,10 +149,11 @@ namespace
 
     constexpr uint32 SHAMAN_LIGHTNING_BOLT_FLAG = 0x00000001, SHAMAN_CHAIN_LIGHTNING_FLAG = 0x00000002;
 
-    // The Stormbound Conduit (2026-12-26): Chain Lightning 50% and Lightning Bolt 20% above its amplify.
+    // The Stormbound Conduit (2026-12-26): Chain Lightning 110% and Lightning Bolt 80% above its amplify (50% and 20%
+    // for a day).
     constexpr std::array<KitTune, 2> KIT_TUNES = { {
-        { 90750, SHAMAN_CHAIN_LIGHTNING_FLAG, 1.5f },
-        { 90750, SHAMAN_LIGHTNING_BOLT_FLAG, 1.2f },
+        { 90750, SHAMAN_CHAIN_LIGHTNING_FLAG, 2.1f },
+        { 90750, SHAMAN_LIGHTNING_BOLT_FLAG, 1.8f },
     } };
 
     float KitTunePower(uint32 marker, uint32 spellId)

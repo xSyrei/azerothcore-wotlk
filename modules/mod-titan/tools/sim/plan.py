@@ -57,10 +57,11 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 #   one enemy the rune's own share can't pass ~58% without the total rising.
 #   Then the owner asked for its own strikes 75% stronger (scale 0.365 -> 0.64): best single 4,029 -> 5,770, best
 #   pack 8,995 -> 14,133 on the controlled sheets, deliberately above the other damage runes. Then Chain Lightning
-#   50% and Lightning Bolt 20% above its amplify (amplify_by; rune_power.cpp KIT_TUNES), Ball Lightning 110% -> 94%.
+#   50% and Lightning Bolt 20% above its amplify (amplify_by; rune_power.cpp KIT_TUNES), Ball Lightning 110% -> 94%;
+#   then Chain Lightning 110% and Lightning Bolt 80% above it.
 PINNED = {
     'Stormbound Conduit': {'rune_scale': 0.64, 'amplify': 1.0, 'kit_bonus': 1.0,
-                           'amplify_by': {'Chain Lightning': 1.5, 'Lightning Bolt': 1.2}},
+                           'amplify_by': {'Chain Lightning': 2.1, 'Lightning Bolt': 1.8}},
 }
 
 

@@ -781,7 +781,7 @@ utility or a tradeoff) take one pick each, from three.
   control sheets, melee and caster; scored on their mean). Its plan entry is hand-tuned (2026-12-26, `plan.py`'s
   `PINNED`, kept by a re-solve): amplify 1.0 (the solve's 1.077 lifted Lightning Bolt and Chain Lightning over the
   rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%. Then (the owner) rune scale 0.64, Ball Lightning
-  94%, and Chain Lightning 50% / Lightning Bolt 20% above its amplify (rune_power.cpp KIT_TUNES, plan amplify_by).
+  94%, and Chain Lightning 110% / Lightning Bolt 80% above its amplify (rune_power.cpp KIT_TUNES, plan amplify_by).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
   13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);
