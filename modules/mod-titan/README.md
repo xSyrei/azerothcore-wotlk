@@ -18,7 +18,8 @@ its race's own zone. Both quest chains are the whole faction's already: Northshi
 (the Void Elf through the Human's race bit), the Valley's every Horde race. The class letters stay as they were (a
 Hero is a Paladin to them): Marshal McBride's Consecrated Letter goes to Human and Void Elf Heroes only, and the
 Valley has no Paladin letter. The race's intro cinematic still shows its own homeland (`SkipCinematics = 2` in
-`worldserver.conf` turns them off).
+`worldserver.conf` turns them off). Sunstrider Isle's chain, stock the Blood Elf's alone, takes every Horde race
+(`titan_sunstrider_quests.sql`) but Thirst Unending (8346), which needs Arcane Torrent.
 **Portals** (`src/starter_zones.cpp`, `go_titan_start_portal`; `data/sql/db-world/titan_start_portals.sql`,
 gameobjects 911820-911827, spawns 9118200-9118211): a row of three in each hub leads to the faction's other starting
 areas, each arriving at that race's own start point, and one in each of those leads back. A click takes the Hero

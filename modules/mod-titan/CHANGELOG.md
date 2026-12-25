@@ -31,6 +31,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Eviscerate, Fire Blast or Arcane Shot, and its own Pistol Shot and Broadside carry it instead.
 - **New Heroes start together:** every Alliance Hero now begins in Northshire Valley and every Horde Hero in the
   Valley of Trials, where portals lead to your faction's other starting areas (and one in each leads back).
+- **Sunstrider Isle's quests** are open to every Horde race, not only Blood Elves (Thirst Unending still needs
+  Arcane Torrent).
 - **Healing Training Dummies** take heals: they read Immune before.
 - **Progenitor's Guise:** the mantle's glow animates again (it stood still after the last fix).
 - **New: Emberforge Meter**, a damage meter for you and your group: Damage Done, DPS, Healing Done and Damage Taken
