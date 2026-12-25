@@ -48,6 +48,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   live tooltip like the popular meters' (Shift: every spell, Ctrl: every target); joined meters resize together.
 - **New flying mount, the Zereth Overseer:** a golden Progenitor construct with a seat in its open top, its thrusters
   trailing fire. It is in the Collections window's Mounts tab, with its preview.
+- **Two runes whose spells share a name keep their own tuning:** the Magma Heart's eruption no longer drops to the
+  Stormreaver's tuning (45% weaker) when both are bound, and the same for the other runes' "Eruption" and "Shatter".
+  The Spellblade's Nature, Shadow and Holy strikes and heals take its own tuning, not the Void Knight's. **Arctic
+  Ascension:** the Glacial Guardian's Shatter now takes the rune's tuning like its other spells (it hit about four
+  times harder than planned).
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

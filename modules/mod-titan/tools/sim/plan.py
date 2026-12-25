@@ -2,12 +2,12 @@
 """The balancing plan: each rune's rune scale and amplified kit abilities, solved from a controlled-test run.
 
 Three levers a rune: its rune scale (a multiplier on everything it makes itself: its strikes, clones, storms,
-heals), amplify (a multiplier, at most AMPLIFY_MOST, on the kit abilities it names, the Catalog's builtFrom and
-spentWith: Rupture for the Scarlet Craving), and a kit bonus (at most KIT_BONUS_MOST) on the rest of the
-kit, for a rune whose named abilities are too small a share to carry it. A replacement ability (Sabre Slash for
-Sinister Strike, Recall Glaive for Throw Glaive: REPLACEMENTS) is the rune's own, an interaction with it (counted as
-the kit's, amplified with it, only with REPLACEMENTS_ARE_KIT). A pass after the first takes half its step (the square
-root of the correction): full steps overshot and swung back.
+heals), amplify (a multiplier, from AMPLIFY_LEAST (1.0: a rune never weakens what it names) to AMPLIFY_MOST, on the
+kit abilities it names, the Catalog's builtFrom and spentWith: Rupture for the Scarlet Craving), and a kit bonus (at
+most KIT_BONUS_MOST) on the rest of the kit, for a rune whose named abilities are too small a share to carry it. A
+replacement ability (Sabre Slash for Sinister Strike, Recall Glaive for Throw Glaive: REPLACEMENTS) is the rune's
+own, an interaction with it (counted as the kit's, amplified with it, only with REPLACEMENTS_ARE_KIT). A pass after
+the first takes half its step (the square root of the correction): full steps overshot and swung back.
 Each rune's levers are solved against its best build:
 - single target: a damage rune's best build TARGET_DPS on its sheet, whatever its kit does alone (kits differ:
   a Warrior's 750, a caster's 2,500; the kit's multiple left the weak kits' runes at a few hundred), a healer's
@@ -32,7 +32,10 @@ TARGET_SINGLE, PACK_MOST, PACK_LEAST, RUNE_SHARE_TARGET = 2.0, 3.5, 1.5, 0.52
 TARGET_DPS, PACK_DPS_MOST = 4000.0, 12000.0              # damage runes, on the controlled test's sheets
 RUNE_SHARE_LEAST, RUNE_SHARE_MOST = 0.45, 0.60          # the band a rune is on target in, on one enemy
 PACK_SHARE_MOST = 0.70                                  # on a pack (its own area effects carry more there)
-AMPLIFY_LEAST = 0.70                                    # a kit ability (an over-strong replacement) loses 30% at most
+# A rune never makes the kit abilities it names weaker than no rune does (the owner's rule, 2026-12-25, every rune):
+# amplify at least 1.0; a rune too strong is balanced with its rune scale and kit bonus. Was 0.70 (the Conduit's
+# Lightning Bolt 20% and the Magma Heart's four spells 30% under no rune). plan_to_server.py warns on any below.
+AMPLIFY_LEAST = 1.0
 RUNE_SCALE_MOST = 2.0                                   # a weak rune's own effects may double to reach its share
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
 AMPLIFY_MOST, KIT_BONUS_MOST = 2.0, 1.5
@@ -204,8 +207,9 @@ def main():
                          WIDER_SHARE if name in WIDER_BOUNDS else RUNE_SHARE_TARGET)
         if previous:                    # half a step: the square root of the correction
             k, g, rs = k ** 0.5, g ** 0.5, rs ** 0.5
+        # a half step from a plan made before the rule (amplify 0.7) may land under it: AMPLIFY_LEAST at least
         plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),
-                      'amplify': round(prev['amplify'] * k, 3), 'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
+                      'amplify': round(max(AMPLIFY_LEAST, prev['amplify'] * k), 3), 'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
                       'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
     Path(sys.argv[2]).write_text(json.dumps(plan, indent=1))
     print(f'{len(plan)} runes planned -> {sys.argv[2]}')

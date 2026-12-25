@@ -33,6 +33,10 @@ heal without one goes to the most injured. Absorbs count whole. Every result car
 - `profiles.py`: the Heroes (from character sheets): `dixecups` (melee damage; stands in for tanks too) and `healer`.
 - `run.py`: runs the modules, writes `out/results.json`.
 - `runes/<rune>.py`: one rune each. `runes/scarlet_benediction.py` is the reference.
+- `plan.py`: the balancing plan (each rune's rune scale, amplify and kit bonus) solved from a controlled run.
+  Amplify is at least 1.0 (`AMPLIFY_LEAST`): a rune never makes the abilities it names weaker than no rune does.
+- `plan_to_server.py`: the plan for the server (`src/rune_plan.h`) and the Runes window (`Plan.lua`). A rune's own
+  spells go by id (a name several runes share, "Eruption", to each rune its own); it warns on any amplify under 1.0.
 
 ## A rune module
 

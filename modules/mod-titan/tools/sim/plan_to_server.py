@@ -14,6 +14,10 @@ Tanks: the rune scale alone.
 Also the Runes window's account of it (client-patch/AddOns/Emberforge_Runes/Plan.lua: each rune's multipliers and
 the abilities it amplifies, shown over its medallion).
 
+A rune's own spells are mapped by id: a name several runes' spells share ("Eruption") goes to each rune its own
+spell only (its id block, OWN_KIT or SPELL_OWNER). It warns on any rune whose amplify is under plan.py's
+AMPLIFY_LEAST (1.0: a rune never weakens the abilities it names).
+
 Usage: python3 plan_to_server.py <plan.json> <results.json (the plan's After run)> <dir with Spell.dbc>
 Writes src/rune_plan.h and Plan.lua.
 """
@@ -34,7 +38,7 @@ sys.path.insert(0, str(HERE))
 
 import patch_runes  # noqa: E402
 import patch_spells  # noqa: E402
-from plan import base_name, norm  # noqa: E402
+from plan import AMPLIFY_LEAST, base_name, norm  # noqa: E402
 from rune_power import kinds  # noqa: E402
 
 ROLES = {'damage': 0, 'heal': 1, 'tank': 2}
@@ -62,6 +66,16 @@ OWN_KIT = {
     # Three choices a slot (2026-12-24), hybrid batch A's new spells (97000-97049).
     97000: 'Final Verdict', 97001: 'Final Verdict',
 }
+# Rune spells whose id block is another rune's (the rune's id range ran past its marker): their rune, by id. Read
+# where a name several runes' spells share is told apart by id (Whitefang's Shatter beside the Shattered Sun's).
+SPELL_OWNER = {
+    91443: 'Whitefang',                     # SPELL_FANG_SHATTER (runes.cpp), in Ember's Wrath's block
+    95462: 'Stormbound Conduit',            # SPELL_CONDUIT_AFTERSHOCK_TICK (retired), in the Raptor Pack's block
+    # The Spellblade's second range, 94510-94563 (runes.cpp: Spellstrike and Unleashed for Nature, Shadow and Holy,
+    # the Attuned heals, Sigil Burst), after the Void Knight's marker
+    **{i: 'Spellblade' for i in range(94510, 94564)},
+}
+BY_ID = {**OWN_KIT, **SPELL_OWNER}
 
 
 def markers():
@@ -160,12 +174,40 @@ def main():
         return kit, every
 
     # A rune spell named in a rune's simulation is that rune's (two runes naming it: both's); the rest go by block.
-    named = {}
+    # A name several runes' spells share ("Eruption": the Stormreaver's 91403, the Plaguefield's 94168, the Magma
+    # Heart's 94197, the Flame Speaker's 94670) is resolved by id, each rune its own spell only (before, every rune
+    # naming it owned all four, and PlanPower gave the Magma Heart's eruption the Stormreaver's scale beside it).
+    output_ids = set(rune_output)
+
+    def evidence(spell_id):
+        """The rune a spell is, by id: OWN_KIT / SPELL_OWNER, else its id block's (normalized name)."""
+        if spell_id in BY_ID:
+            return norm(BY_ID[spell_id])
+        marker = owner(spell_id, starts)
+        return norm(marks[marker][0]) if marker in marks else None
+
+    naming = {}
     for rune in plan:
         kit, every = simulated(rune)
         for source in every - kit:
-            for spell_id in rune_names.get(source.lower(), ()):
-                named.setdefault(spell_id, set()).add(rune)
+            if source.lower() in rune_names:
+                naming.setdefault(source.lower(), set()).add(rune)
+    named = {}
+    for source, runes in naming.items():
+        ids = sorted(rune_names[source])
+        shared = [i for i in ids if i in output_ids]
+        by_id = {i: {r for r in runes if norm(r) == evidence(i)} for i in shared}
+        if len(shared) < 2 or not any(by_id.values()):
+            # one spell of that name (shared by the runes naming it, if several), or several none of the naming
+            # runes' ids tells apart (one rune's spells outside its id block): every naming rune's, as before
+            for spell_id in ids:
+                named.setdefault(spell_id, set()).update(runes)
+            continue
+        # several spells of that name: each to the naming rune it is by id; one no naming rune's by id goes by
+        # its own id (OWN_KIT, SPELL_OWNER or block), not to every rune naming it
+        for spell_id in shared:
+            if by_id[spell_id]:
+                named.setdefault(spell_id, set()).update(by_id[spell_id])
 
     entries, owned, made, amplified, missing = [], [], [], [], []
     for rune, p in sorted(plan.items()):
@@ -176,7 +218,7 @@ def main():
         index = len(entries)
         entries.append((marker, ROLES[p['role']], p['rune_scale'], p['amplify'], p['kit_bonus'], rune))
         owned += [(i, index) for i in rune_output
-                  if (norm(OWN_KIT[i]) == norm(rune) if i in OWN_KIT
+                  if (norm(BY_ID[i]) == norm(rune) if i in BY_ID
                       else rune in named[i] if i in named else owner(i, starts) == marker)]
         for source in p.get('amplified') or []:
             ids = names.get(ALIASES.get(base_name(source), base_name(source)).lower())
@@ -249,6 +291,12 @@ def main():
           f'{len(amplified)} amplified')
     for m in missing:
         print('  missing:', m)
+    # The rule (plan.py's AMPLIFY_LEAST): no rune makes the abilities it names weaker than no rune does.
+    under = sorted((p['amplify'], rune) for rune, p in plan.items() if p['amplify'] < AMPLIFY_LEAST)
+    if under:
+        print(f'  warning: {len(under)} runes amplify under {AMPLIFY_LEAST} (re-solve the plan with plan.py):')
+        for amplify, rune in under:
+            print(f'    {rune}: {amplify}')
 
 
 if __name__ == '__main__':
