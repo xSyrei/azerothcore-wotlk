@@ -67,6 +67,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   free), Long Charge (a 20 sec charge, slower and heavier Discharges) and Quickened Bolt (instant, stronger Lightning
   Bolts that discharge too). Thunderbomb deals 100% of weapon damage, Thunderhead's blast 200% of attack power, and
   Overcharge's chance is 50%. The two runes still play well together: every Stormstrike charges the Conduit.
+- **New Legendary Rune: the Forgebrand** (Shaman, melee damage), the fire half of the Stormreaver: your melee swings
+  brand their target (up to 5 Brands) and Flame Shock gives 2; Lava Lash bursts the Brands for 30% of your attack
+  power each as Fire, sparks leap to nearby enemies and burst their Brands too, and a burst of 5 leaves a Molten
+  Wound. Its options spread the sparks and fire through a pack, forge a bigger burst on one enemy (up to 7 Brands, or
+  a heavier Lava Lash), or change its rhythm; Storm and Forge lets your Nature spells and the Stormreaver's
+  Discharges brand as well.
 - **Stormbound Conduit and Stormreaver options are reset once**: choose them again.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons

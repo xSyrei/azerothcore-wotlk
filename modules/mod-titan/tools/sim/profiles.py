@@ -111,9 +111,10 @@ CONTROL_TANK = Profile(
 # How each hybrid rune is played (runes.cpp's role mask, and what its damage reads): 'melee', 'caster' or 'either'
 # (both sheets, their mean). The Void Knight is a melee rune whose damage is its shadow spells': a caster's stat,
 # in melee. Wild Hunt (melee or ranged) reads attack power only. The Sanctified Paragon heals or tanks (its sheets).
-HYBRID_PLAYED_AS = {"Ember's Wrath": 'melee', 'Stormreaver': 'melee', 'Howling North': 'melee', 'Whitefang': 'melee',
-                    'Duelist': 'melee', 'Spectral Blade': 'melee', 'Wild Hunt': 'melee', 'Void Knight': 'caster',
-                    'Stormbound Conduit': 'either', 'Spellblade': 'either'}
+HYBRID_PLAYED_AS = {"Ember's Wrath": 'melee', 'Stormreaver': 'melee', 'Forgebrand': 'melee',
+                    'Howling North': 'melee', 'Whitefang': 'melee', 'Duelist': 'melee', 'Spectral Blade': 'melee',
+                    'Wild Hunt': 'melee', 'Void Knight': 'caster', 'Stormbound Conduit': 'either',
+                    'Spellblade': 'either'}
 CONTROL_HYBRID_RUNES = set(HYBRID_PLAYED_AS)
 
 PROFILES = {'dixecups': DIXECUPS, 'healer': HEALER, 'equal': EQUAL, 'striker': STRIKER,

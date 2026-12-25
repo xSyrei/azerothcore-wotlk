@@ -1592,6 +1592,26 @@ utility or a tradeoff) take one pick each, from three.
     tier_hit, the Primal Worldwarden's). Thunderbomb: Stormstrike's mark (17364's aura) on what it hits; its missile and
     burst (`ThunderbombThrow`, `ThunderbombBurst`: retail's Shrapnel Bomb in `client-patch/spells/SHA_ThunderbombObj`),
     its icon `icons/spells/Ability_Shaman_Thunderbomb.png`.
+  - **Forgebrand** (93; Melee, Shaman; Lava Lash; new on 2026-12-25, `.agents/plans/shaman-runes`, `forgebrand.py`):
+    the fire half of the Shaman melee pair (the Stormreaver the lightning), a steady heavy rhythm. Brands (95610, the
+    Hero's own stacks on an enemy): each swing that lands brands its target (1, 5 at most, 15 sec, all renewed), Flame
+    Shock gives 2 (the rune aura 95600's procs, 65540: swings and harmful spells landed, `ForgeSwing`,
+    `ForgeFlameShock`, through `AfterProcs`). Forge Burst (95611): Lava Lash on a branded enemy (`ForgeStruck` as it
+    hits, `ForgeBurst` after, in `spell_titan_rune_extended_hit`) strikes 30% AP a Brand as Fire, the Brands spent;
+    sparks to every other enemy within 8 yards for half, each bursting its own Brands with it (30% each, spent) and
+    gaining 1. Molten Wound (95612/95613, rune damage over time): a burst of 5 adds 200% AP over 6 sec (`AddDot`).
+    Options (markers 95601-95609, slot x 3 + choice, no Layout: three a slot from the start): the pack, Wildfire Sparks
+    (12 yards, 2 Brands), Forge Fire (a burst of 5 lays ground 95614 for 6 sec, 15% AP a second within 8 yards, its
+    tick 95615: `ForgeFireTick`), Searing Shock (Flame Shock 3 on its target, 2 on every other enemy within 8 yards;
+    needs Flame Shock); one enemy, White-Hot (every burst wounds, 40% AP a Brand struck, 25% more at the most, in the
+    wound's place), Tempered Steel (Brands up to 7, the wound needs 7 and is twice as strong), Quench (Lava Lash 60%
+    more a Brand struck); the rhythm, Hot Hand (Lava Lash strikes 1 Brand more than its target holds, up to the most;
+    a swing at a branded enemy 10% to finish Lava Lash's cooldown, 1.5 sec apart), Slow Forge (Brands 30 sec; a burst
+    only at the most, fewer stay; 50% more), Storm and Forge (the bridge: Nature spells landed and the Stormreaver's
+    Discharges brand their target, once a second an enemy, `ForgeStorm`). No new button. Its tracker: the Brands on
+    the target. SQL: titan_forgebrand.sql. Its icon and card art (`Ability_Rune_Forgebrand`) are a placeholder made from
+    the game's own icons (Spell_Shaman_LavaFlow, Spell_Fire_SealOfFire, Spell_Fire_FlameTounge), to be replaced by a
+    painting.
   - **Ember's Wrath** (44; Melee; Cat Form, Fire Blast, Rake or Rip): the Hero's own Fire Blast (every rank, its
     mana and cooldown) works in Cat Form: its "not while shapeshifted" rule is gone from both copies of the spell
     (patch_spells.RUNE_FREED, runes.cpp titan_runes_load) and `spell_titan_rune_embers_fire_blast` keeps it for
