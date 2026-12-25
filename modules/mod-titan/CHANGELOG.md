@@ -53,6 +53,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   The Spellblade's Nature, Shadow and Holy strikes and heals take its own tuning, not the Void Knight's. **Arctic
   Ascension:** the Glacial Guardian's Shatter now takes the rune's tuning like its other spells (it hit about four
   times harder than planned).
+- **Stormreaver:** White-Hot now burns with Magma Breaker too (at the cone's main target); picking both left White-Hot
+  doing nothing.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

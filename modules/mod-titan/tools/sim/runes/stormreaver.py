@@ -184,8 +184,14 @@ def simulate(sim, picks):
         strike('Magma Breaker', hit, 'fire', targets=min(n, MAGMA_TARGETS))
         tempo_step(2)
         thunderhead_blast(sim)
+        erupted = min(n, 10) - 1 if sim.t - st['ss_at'] < STORMSTRUCK else 0
         if sim.t - st['ss_at'] < STORMSTRUCK:                   # Eruption
             strike('Eruption', ap * ERUPTION_AP, 'nature', targets=min(n, 10), crit=False)
+        if pick('White-Hot'):           # at the cone's main target (2026-12-25: Magma Breaker passed none before)
+            strike('White-Hot', ap * WHITE_HOT_AP, 'fire', kind='dot', crit=False)
+            if erupted:
+                strike('White-Hot', ap * WHITE_HOT_AP * WHITE_HOT_SPREAD, 'fire', kind='dot', crit=False,
+                       targets=erupted)
 
     # ---- Lava Lash ----------------------------------------------------------------------------------------------
     def lava_lash(sim):

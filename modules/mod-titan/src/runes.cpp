@@ -17763,21 +17763,17 @@ namespace
         return SpendMoltenCharge(player) * SpendHotHand(player);
     }
 
-    // Lava Lash (target) or Magma Breaker (no target) has struck these: Tempo, Thunderhead, Eruption at the first
-    // Stormstruck of them (Magma Breaker: at each); at Lava Lash's target, White-Hot (a quarter of it on each other
-    // enemy the Eruption hit).
+    // Lava Lash (its target) or Magma Breaker (every enemy in its cone, its main target first) has struck these:
+    // Tempo, Thunderhead, Eruption at each Stormstruck one; at the main target, White-Hot (a quarter of it on each
+    // other enemy the Eruption hit). Magma Breaker passed no target before, and White-Hot never ran with it.
     void LavaLashed(Player* player, std::vector<Unit*> const& struck, Unit* target)
     {
         Tempo(player, 2);
-        ThunderheadBlast(player, target ? target : (struck.empty() ? nullptr : struck.front()));
+        ThunderheadBlast(player, target);
         std::vector<Unit*> sources;
         for (Unit* enemy : struck)
             if (IsStormstruck(player, enemy))
-            {
                 sources.push_back(enemy);
-                if (target)
-                    break;
-            }
         std::vector<Unit*> erupted;
         float eruption = player->GetTotalAttackPowerValue(BASE_ATTACK) * ERUPTION_AP
             * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
@@ -17835,7 +17831,7 @@ namespace
             else
                 Strike(player, enemy, SPELL_MAGMA_BREAKER_HIT, amount);
         }
-        LavaLashed(player, struck, nullptr);
+        LavaLashed(player, struck, struck.empty() ? nullptr : struck.front());
     }
 
     // ---- Ember's Wrath and Whitefang ---------------------------------------------------------------------
