@@ -702,7 +702,7 @@
  },
  "Stormbound Conduit": {
   "role": "damage",
-  "rune_scale": 0.365,
+  "rune_scale": 0.64,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [
