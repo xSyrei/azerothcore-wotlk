@@ -129,7 +129,7 @@ def _play(sim, picks, threshold):
             return
         orb = max(power, D.effect(LIGHTNING_BOLT, 0))
         for at in BALL_ZAPS_AT:
-            sim.at(at, lambda s: strike('Ball Lightning (zap)', orb * BALL_ZAP * galvanize()))
+            sim.at(at, lambda s: strike('Ball Lightning Zap', orb * BALL_ZAP * galvanize()))
         sim.at(BALL_BURST_AT, lambda s: strike('Ball Lightning', orb * BALL_BURST * galvanize(), targets=n - 1))
 
     def chain(sim):

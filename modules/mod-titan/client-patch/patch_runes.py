@@ -2413,7 +2413,8 @@ SPELLS += [
     # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it taught, below; retired on
     # 2026-12-24, as Storm Lance's lance 93245: Ball Lightning's orb (93242-93243) rides Lightning Bolt now).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
-    strike(93242, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
+    # The orb's zap has its own name (it shared the burst's: two "Ball Lightning" lines on the meter).
+    strike(93242, 'Ball Lightning Zap', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
     strike(93243, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST, modifiers=True),
     strike(93245, 'Storm Lance', 'Ability_ThunderBolt', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
     family_mod(93246, 'Full Charge', 'Spell_Nature_LightningShield',
