@@ -1413,13 +1413,17 @@ utility or a tradeoff) take one pick each, from three.
     the server's 0.35 of the measure were one share), Death's Chorus (110%, every 15 sec); Long Ricochet, Restless
     Dead (15%), Soul Harvest (4% a stack, 94328); Festering Coil, Rotting Ricochet, Wraith Hoard (new, on Hungering
     Dead's marker 94301: 7 Wraiths, 45 sec each; the Wraith buffs stack to 7). **Hungering Rift** and **Thousand
-    Whispers**: above and below. **Magma Heart**: Aftershock (32%), Violent Eruption (33%), Molten Core (70%); Searing
-    Pool (80%), Conductive Pool, Obsidian Pool (15%); Fulgurite, Smoldering Core, Flowing Lava (5 sec, its marker
-    94190). **Thornstorm**: Barbed Gale (80% more), Into the Thicket (3), Raging Storm (25%); Lingering Barbs,
-    Gathering Storm, Gale of Thorns (100%); Swarming Thorns, Rebounding Briars, Moonthorn (4). **Thousand Whispers**:
-    Shadowy Apparitions, Deathly Silence, Echoing Madness (40%); Undertow, Tide of Pain, Insidious Whispers; Restless
-    Whispers (Shatter 10% more), Contagion (7), Deep Flay. **Wild Hunt**: above. Retired spells: 94202, 94474-94475,
-    96500, 94322-94324, 94327, 94348, 94351-94353, 93919-93920, 93925, 91133-91134, 93166-93167, 93320-93321.
+    Whispers**: above and below. **Magma Heart** (reworked lightly on 2026-12-25, `.agents/plans/shaman-runes`;
+    picks cleared by `titan_runes_zz_extended_reset29.sql`): Aftershock (35%, struck as the eruption 94197: one meter
+    line; 94201 retired), Seismic Eruption (Violent Eruption's marker: 12 yards, 10% more for each enemy struck),
+    Molten Core (70%); Searing Pool (80%), Conductive Pool (and 30% more Chain Lightning on enemies in the pool),
+    Obsidian Pool (15%); Fulgurite, Smoldering Core (2 Magma a second at most), Flowing Lava (5 sec, its marker
+    94190). Violent Eruption is retired. **Thornstorm**: Barbed Gale (80% more), Into the Thicket (3), Raging Storm
+    (25%); Lingering Barbs, Gathering Storm, Gale of Thorns (100%); Swarming Thorns, Rebounding Briars, Moonthorn (4).
+    **Thousand Whispers**: Shadowy Apparitions, Deathly Silence, Echoing Madness (40%); Undertow, Tide of Pain,
+    Insidious Whispers; Restless Whispers (Shatter 10% more), Contagion (7), Deep Flay. **Wild Hunt**: above. Retired
+    spells: 94202, 94474-94475, 96500, 94322-94324, 94327, 94348, 94351-94353, 93919-93920, 93925, 91133-91134,
+    93166-93167, 93320-93321.
   - **Scarlet Benediction** (52; Healer; Holy Shock, Power Word: Shield or Renew, then a direct heal), **the Evergrove**
     (53; Healer; Rejuvenation; Emberforge's own design), **Iron Reckoning** (54; Tank; Shield Block, Shield Slam):
     blocks 93400, 93425 and 93450, their own icons (icons/spells/Ability_Rune_ScarletBenediction, _Evergrove,
@@ -1612,6 +1616,29 @@ utility or a tradeoff) take one pick each, from three.
     the target. SQL: titan_forgebrand.sql. Its icon and card art (`Ability_Rune_Forgebrand`) are a placeholder made from
     the game's own icons (Spell_Shaman_LavaFlow, Spell_Fire_SealOfFire, Spell_Fire_FlameTounge), to be replaced by a
     painting.
+  - **Kindled Effigy** (94; Ranged, Shaman; Searing Totem and Flame Shock; new on 2026-12-25,
+    `.agents/plans/shaman-runes`, `kindled_effigy.py`): the single-target fire caster of the Shaman pair (the Magma
+    Heart the AoE one), a turret kept hot. Searing Totem becomes the Kindled Effigy (95650, `ReplaceAbility` and a
+    stand-in, so the totem bar's fire element and Call of the Elements cast it; `spell_titan_rune_kindled_effigy`,
+    `PlantEffigy`): a real totem in the Hero's fire slot (NPC 913940 summoned with Searing Totem's SummonProperties
+    63: the earlier fire totem goes, the totem frame, Totemic Recall and Fire Nova know it; the race's fire totem,
+    1.5 times as large, out of reach), 1 min. Every 2 sec (`EffigyTick`, `EffigyBolt`) it hurls an Effigy Bolt
+    (95652, its missile 95653 Searing Totem's own) at the Hero's target (selected, else attacked) within 30 yards of
+    it: 10% of Fire spell power, 10% more a Heat. Heat (the state's, shown as 95651's stacks; kept between Effigies):
+    each Fire hit of the Hero's on an enemy stokes 1 (`EffigyHit` in `ReworkedHit`, Lava Burst 3; `EffigyDotTick`
+    in `ReworkedTick`, every Fire tick 1; spells 95640-95679 never), 10 at most; it cools 1 every 3 sec. Blazing: a
+    Lava Burst landing on the Effigy's target at 10 Heat makes it hurl a Lava Bolt (95654, missile 95655), 60% of
+    Fire spell power (`EffigyLavaBolt`, after the hit's procs). Options (markers 95641-95649, slot x 3 + choice): the
+    pack, Spitfire (40% to every other enemy within 5 yards), Wildfire Idol (a second bolt, 200%, at the nearest
+    enemy within 10 yards without the Hero's Flame Shock, lighting it: `SpreadShock`), Effigy Nova (a bolt at 10 Heat
+    explodes, 95656 and Fire Nova's ring 95657: 200% to its target and every enemy within 8 yards, the Heat down to
+    5); one enemy, White Heat (15), Branding Bolts (95658, the Hero's stacks on the target: 2% more of their Fire
+    damage a stack, 5 at most, 6 sec), Stoked Fury (Lava Burst 5 Heat, the Lava Bolt 150%; needs Lava Burst); how it
+    plays, Quick Kindling (Flame Shock's ticks 2, cooling every 1.5 sec), Slow Burn (no cooling in combat, every
+    other Fire hit stokes), Walking Flame (the Effigy follows the Hero, 4 yards behind: `MoveFollow`). Its tracker:
+    the Heat (Blazing at 10). SQL: titan_kindled_effigy.sql. Its icon and card art (`Ability_Rune_KindledEffigy`) are
+    a placeholder made from the game's own icons (Spell_Shaman_LavaBurst, Spell_Fire_TotemOfWrath,
+    Spell_Fire_SearingTotem), to be replaced by a painting.
   - **Ember's Wrath** (44; Melee; Cat Form, Fire Blast, Rake or Rip): the Hero's own Fire Blast (every rank, its
     mana and cooldown) works in Cat Form: its "not while shapeshifted" rule is gone from both copies of the spell
     (patch_spells.RUNE_FREED, runes.cpp titan_runes_load) and `spell_titan_rune_embers_fire_blast` keeps it for

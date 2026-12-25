@@ -74,6 +74,18 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   a heavier Lava Lash), or change its rhythm; Storm and Forge lets your Nature spells and the Stormreaver's
   Discharges brand as well.
 - **Stormbound Conduit and Stormreaver options are reset once**: choose them again.
+- **The Magma Heart's eruption options are three different bursts:** Aftershock erupts again for 35% (was 32%) and
+  shows as Eruption on the meter; new Seismic Eruption (in Violent Eruption's place) reaches 12 yards and deals 10%
+  more for each enemy it strikes; Molten Core stays the one-target burst. Conductive Pool also makes Chain Lightning
+  deal 30% more to enemies in the pool, and Smoldering Core adds up to 2 Magma a second (was 1). Your Magma Heart
+  options are reset once: choose them again.
+- **New Legendary Rune: the Kindled Effigy** (Shaman, ranged damage), the single-target fire half of the Magma Heart:
+  Searing Totem becomes the Kindled Effigy, a fire totem that hurls an Effigy Bolt at your target every 2 sec. Your
+  Fire hits stoke its Heat (up to 10, Lava Burst 3 at once), each Heat making its bolts 10% stronger; at 10 Heat your
+  Lava Burst makes it hurl a Lava Bolt too. The Heat cools when you stop feeding it. Its options carry the fire to a
+  pack (splashing bolts, a second bolt that spreads your Flame Shock, or a nova), burn one enemy harder (15 Heat,
+  branding bolts, or a stronger Lava Burst and Lava Bolt), or change how the Heat rises and cools; Walking Flame makes
+  the Effigy follow you. No new button: it takes Searing Totem's place.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

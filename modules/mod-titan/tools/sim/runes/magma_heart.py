@@ -13,6 +13,12 @@ The rune (src/runes.cpp, the Magma Heart's section; MAGMA_* there):
 - Lava Burst crits a Flame Shocked enemy (Unit.cpp: 100%), rune or not.
 - The opener: 3 sec out of combat fill the Heart (MAGMA_MOST), the pull's first eruption spends it (15 sec window).
 
+Reworked lightly on 2026-12-25 (.agents/plans/shaman-runes, drafts/magma-heart.md): the eruption slot is three
+different bursts, measured on the mean of one enemy and the pack (each leads one of them by about 8%): Aftershock
+35% (was 32%; struck as the Eruption, one meter line), Seismic Eruption (new, in Violent Eruption's place: 12 yards,
+10% more for each enemy struck; the draft's 5% left it behind), Molten Core 70%. Conductive Pool raised (30% more
+Chain Lightning on enemies in the pool), Smoldering Core 2 Magma a second at most (was 1).
+
 The kit (no rune): Flame Shock kept up, Lava Burst on cooldown, Chain Lightning on cooldown, Lightning Bolt the
 filler; in the pack it may also keep Flame Shock on every enemy (the shock's 6 sec cooldown): the best of those is
 played.
@@ -33,8 +39,8 @@ import data as D
 from engine import Sim
 
 RUNE, NAME, ROLE, PROFILE = 73, 'The Magma Heart', 'damage', 'healer'
-SLOTS = [                              # three a slot (2026-12-24): burst, sustained, how the build plays
-    ['Aftershock', 'Violent Eruption', 'Molten Core'],
+SLOTS = [                              # three a slot (2026-12-25, shaman-runes step 4): burst, sustained, how it plays
+    ['Aftershock', 'Seismic Eruption', 'Molten Core'],
     ['Searing Pool', 'Conductive Pool', 'Obsidian Pool'],
     ['Fulgurite', 'Smoldering Core', 'Flowing Lava'],
 ]
@@ -44,17 +50,18 @@ MAGMA_MOST = 10
 ERUPT_BASE, ERUPT_PER, ERUPT_TARGETS = 0.40, 0.18, 8      # of spell power, every enemy within 8 yards
 POOL_SEC, POOL_POWER, POOL_TARGETS = 8.0, 0.05, 8         # a second, every enemy in the pool
 # ---- slot 1: burst (the eruption) -----------------------------------------------------------------------------
-AFTERSHOCK_SEC, AFTERSHOCK_SHARE = 2.0, 0.32   # MAGMA_AFTERSHOCK_MS, MAGMA_AFTERSHOCK_SHARE
-VIOLENT_MORE = 1.33                    # VIOLENT_ERUPTION
+AFTERSHOCK_SEC, AFTERSHOCK_SHARE = 2.0, 0.35   # MAGMA_AFTERSHOCK_MS, MAGMA_AFTERSHOCK_SHARE (shown as Eruption)
 MOLTEN_CORE_MORE = 1.70                # MOLTEN_CORE_MORE: to Lava Burst's own target
+SEISMIC_STEP = 0.10                    # SEISMIC_STEP: 10% more for each enemy it strikes (12 yards: all 5 here)
 # ---- slot 2: sustained (the pool) -----------------------------------------------------------------------------
 SEARING_POOL = 1.8                     # SEARING_POOL_MORE
-CONDUCTIVE_JUMPS = 2                   # Chain Lightning on an enemy in a pool: 2 more (its buff, 94203)
+CONDUCTIVE_JUMPS = 20                  # Chain Lightning jumps to every enemy in reach while the pool burns (94203)
+CONDUCTIVE_MORE = 1.3                  # CONDUCTIVE_MORE: and deals 30% more to enemies in the pool
 OBSIDIAN_MORE = 1.15                   # OBSIDIAN_MORE: enemies in the pool take 15% more of the Hero's Fire damage
 # ---- slot 3: how the build plays (how the Heart fills and empties) -------------------------------------------
 FULGURITE_MAGMA = 2                    # FULGURITE_MAGMA: Lightning Bolt adds 2
-SMOLDER_EVERY = 1.0                    # SMOLDERING_CORE_MS: Flame Shock's ticks, a Magma, at most 1 a second
-FLOWING_CUT = 5.0                      # Lava Burst's cooldown 4 sec shorter (its marker, 94190)
+SMOLDER_EVERY = 0.5                    # SMOLDERING_CORE_MS: Flame Shock's ticks, a Magma, at most 2 a second
+FLOWING_CUT = 5.0                      # Lava Burst's cooldown 5 sec shorter (its marker, 94190)
 
 FLAME_SHOCK, LAVA_BURST, CHAIN = D.rank_at(8050), D.rank_at(51505), D.rank_at(421)
 BOLT = D.rank_at(403)
@@ -147,14 +154,15 @@ def play(sim, picks, policy):
     def erupt(s):
         m = st['magma']
         victims = min(len(enemies), ERUPT_TARGETS)
-        amount = sp * (ERUPT_BASE + ERUPT_PER * m) * (VIOLENT_MORE if has('Violent Eruption') else 1.0)
+        amount = sp * (ERUPT_BASE + ERUPT_PER * m) * (1.0 + SEISMIC_STEP * victims if has('Seismic Eruption')
+                                                       else 1.0)
         main = amount * (MOLTEN_CORE_MORE if has('Molten Core') else 1.0)
         strike('Eruption', main, 1)
         strike('Eruption', amount, victims - 1)
-        if has('Aftershock'):
+        if has('Aftershock'):             # one meter line: the server strikes it as the eruption's own spell
             def after(s2):
-                strike('Aftershock', main * AFTERSHOCK_SHARE, 1)
-                strike('Aftershock', amount * AFTERSHOCK_SHARE, victims - 1)
+                strike('Eruption', main * AFTERSHOCK_SHARE, 1)
+                strike('Eruption', amount * AFTERSHOCK_SHARE, victims - 1)
             s.at(AFTERSHOCK_SEC, after)
         p = {'until': s.t + POOL_SEC}
         st['pools'] = [p]                       # one pool: a new eruption moves it
@@ -175,8 +183,9 @@ def play(sim, picks, policy):
     def chain(s):
         jumps = CHAIN_TARGETS + (CONDUCTIVE_JUMPS if has('Conductive Pool') and pooled() else 0)   # while it burns
         base = D.effect(CHAIN, 0) + coef(CHAIN) * sp
+        more = CONDUCTIVE_MORE if has('Conductive Pool') and pooled() else 1.0    # the pack stands in the pool
         for n, e in enumerate(enemies[:jumps]):
-            s.hit('Chain Lightning', base * CHAIN_JUMP ** n, 'nature', 'spell')
+            s.hit('Chain Lightning', base * CHAIN_JUMP ** n * more, 'nature', 'spell')
             if shocked(e):
                 add_magma(1)
 
