@@ -1,0 +1,97 @@
+{
+  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell, and section 4, the bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the thrusters' flame jets, beams and the light under it: the sprites' alpha is their shape) and section 0 the sparkle about the thrusters (progenitorbotmount_4325100): additive, unlit, two-sided, no depth write, the cards at 0.3 weight and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping jets burned white). Left out: the caustic scroll layers (progenitorbotmount_4325101) and the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
+  "textures": [
+    {
+      "fileNameInternal": "creature/zerethoverseer/progenitorbotmount.blp"
+    },
+    {
+      "fileNameInternal": "creature/zerethoverseer/progenitorbotmount_4325100.blp"
+    },
+    {
+      "fileNameInternal": "creature/zerethoverseer/armorreflect4.blp"
+    }
+  ],
+  "textureCombos": [
+    0,
+    1,
+    2
+  ],
+  "materials": [
+    {
+      "flags": 4,
+      "blendingMode": 0
+    },
+    {
+      "flags": 21,
+      "blendingMode": 4
+    },
+    {
+      "flags": 17,
+      "blendingMode": 4
+    }
+  ],
+  "skin": {
+    "textureUnits": [
+      {
+        "skinSectionIndex": 3,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 3,
+        "textureComboIndex": 2,
+        "textureCount": 1,
+        "materialIndex": 2,
+        "priority": 1,
+        "uvSet": -1,
+        "weight": 0.6
+      },
+      {
+        "skinSectionIndex": 4,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 0,
+        "priority": 0
+      },
+      {
+        "skinSectionIndex": 0,
+        "textureComboIndex": 1,
+        "textureCount": 1,
+        "materialIndex": 1,
+        "priority": 1,
+        "weight": 0.8
+      },
+      {
+        "skinSectionIndex": 1,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 1,
+        "priority": 1,
+        "weight": 0.3
+      },
+      {
+        "skinSectionIndex": 2,
+        "textureComboIndex": 0,
+        "textureCount": 1,
+        "materialIndex": 1,
+        "priority": 1,
+        "weight": 0.3
+      }
+    ]
+  },
+  "collisionBox": {
+    "min": [
+      -5.03,
+      -3.28,
+      -0.76
+    ],
+    "max": [
+      2.06,
+      3.28,
+      3.49
+    ]
+  },
+  "collisionSphereRadius": 6.0
+}

@@ -104,6 +104,19 @@ VANQUISHER_SPEEDS = {92: 7.0, 93: 7.0, 135: 28.7, 234: 28.7, 372: 28.7, 321: 28.
 VANQUISHER_ATTACHMENTS = [(0, 'Chest', (0.75, 0.0, 2.95)), (11, 'Head', (2.12, 0.0, 3.3)),
                           (17, '_Breath', (3.25, 0.0, 3.07)), (18, '_Name', (0.14, 0.0, 5.03)),
                           (19, 'Root', (0.0, 0.0, 0.0)), (20, 'Head', (2.12, 0.0, 3.13))]
+# The Zereth Overseer's flight: the same Fly slots on retail's mount flight (its export has no LandRun, 574: Land
+# plays there too), its MountSpecial and strafing runs; its walk, run, jumps and swimming are ANIMATIONS' own.
+ZERETH_ANIMATIONS = {
+    92: [(92, 0)], 93: [(93, 0)], 94: [(94, 0)],
+    193: [(548, 0)], 229: [(548, 0)], 135: [(556, 0)], 234: [(556, 0)], 233: [(560, 0)], 242: [(562, 0)],
+    240: [(552, 0)], 241: [(554, 0)], 321: [(554, 0)], 322: [(552, 0)], 372: [(558, 0)], 236: [(564, 0)],
+    200: [(572, 0)], 429: [(572, 0)], 416: [(572, 0)],
+}
+# Its attachments: the rider on the seat in its open top (on its body's bone, Head: retail's seat helper, bone 46),
+# the base on the ground under it (it hovers), the head's on its brow, the breath's and name's on their bones.
+ZERETH_ATTACHMENTS = [(0, 'Head', (0.04, 0.0, 1.81)), (11, 'Head', (1.06, 0.0, 2.98)),
+                      (17, '_Breath', (1.99, 0.0, 1.04)), (18, '_Name', (0.36, 0.0, 4.38)),
+                      (19, 'Main', (0.0, 0.0, 0.0)), (20, 'Head', (1.06, 0.0, 2.98))]
 CREATURES = [
     # The Firepit's end-of-run cache (retail's challenge chest, a gameobject: patch_creatures.GAMEOBJECTS), its open,
     # opened and close animations; Closed is its Stand.
@@ -130,6 +143,11 @@ CREATURES = [
     ('models/frostblood_vanquisher', 'FrostbloodVanquisher', 'Creature\\FrostbloodVanquisher',
      {'meta': 'frostblood_vanquisher.json', 'replace': VANQUISHER_ANIMATIONS, 'move_speeds': VANQUISHER_SPEEDS,
       'attachments': VANQUISHER_ATTACHMENTS}),
+    # The Zereth Overseer (a flying mount, a GM's gift): retail's golden Progenitor bot, its meta data by hand (its
+    # flame jets and sparkle additive, a reflection streak environment mapped), flight on 3.3.5a's Fly animations
+    ('models/zereth_overseer', 'ZerethOverseer', 'Creature\\ZerethOverseer',
+     {'meta': 'zereth_overseer.json', 'replace': ZERETH_ANIMATIONS, 'move_speeds': VANQUISHER_SPEEDS,
+      'attachments': ZERETH_ATTACHMENTS}),
     # Arctic Ascension's Glacial Guardian: retail's primal ice elemental, its meta data by hand (its effect cards left
     # out: see the file)
     ('models/glacial_guardian', 'GlacialGuardian', 'Creature\\GlacialGuardian', {'meta': 'glacial_guardian.json'}),

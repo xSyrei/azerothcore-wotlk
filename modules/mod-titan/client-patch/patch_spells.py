@@ -200,6 +200,7 @@ ICONS += ['Spell_Fire_FlameTounge', 'Spell_Frost_FrostBrand', 'Spell_Fire_SealOf
 ICONS += [name for name in ('Spell_Fire_Incinerate', 'Spell_Shaman_LavaFlow', 'Spell_Shadow_RainOfFire',
                             'Spell_Shadow_SummonInfernal', 'Spell_Fire_SelfDestruct',
                             'Spell_DeathKnight_EmpowerRuneBlade') if name not in ICONS]
+ICONS.append('INV_Emberforge_ZerethOverseer')     # the Zereth Overseer's (icons/, the owner's own; its reins too)
 
 # Our effect models and their SpellVisualEffectName ids. "shape" picks the builder in
 # models/spell_effects.py: "weapon" (weapon_trail, for both weapons; the default) or "body"
@@ -1144,6 +1145,16 @@ SPELLS.append({
                    'Firepit. This is a very fast flying mount.',
     'set': {'SpellFamilyName': 0},
     'effects': {1: {'MiscValue': 910032}},
+})
+# The Zereth Overseer (Reins of the Zereth Overseer, item 910034, a GM's gift: titan_mounts.sql): the Icebound
+# Frostbrood Vanquisher's spell too (72807: a 310% flying mount, its summon visual) on creature 910033 (display 90218,
+# patch_creatures.py).
+SPELLS.append({
+    'id': 90622, 'copy': 72807, 'name': 'Zereth Overseer', 'icon': 'INV_Emberforge_ZerethOverseer',
+    'description': 'Summons and dismisses a rideable Zereth Overseer, a golden construct of the Progenitors. This is '
+                   'a very fast flying mount.',
+    'set': {'SpellFamilyName': 0},
+    'effects': {1: {'MiscValue': 910033}},
 })
 # Cosmetics: Seraph Wings (item 910040, titan_cosmetics.sql) teaches this spell (the General tab): Evasion's spell
 # made a dummy aura on the caster that lasts until cancelled (through death too), its visual the wings; cast again

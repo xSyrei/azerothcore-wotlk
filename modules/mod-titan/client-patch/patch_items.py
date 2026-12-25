@@ -32,6 +32,7 @@ ITEMS = [
     (910020, 1, 0, -1, 7, 34796, 18, 0),   # Emberforged Satchel (a 30-slot bag, the Glacial Bag's look)
     (910021, 15, 0, -1, 1, 9515, 0, 0),    # Prestige Gear Cache (an ornate box)
     (910030, 15, 5, -1, 4, 59462, 0, 0),   # Reins of the Swift Phantom Stalker (the Swift Spectral Tiger's reins)
+    (910034, 15, 5, -1, 4, 90005, 0, 0),   # Reins of the Zereth Overseer (its own icon)
     (910040, 0, 8, -1, 4, 12931, 0, 0),    # Seraph Wings (teaches its spell: Spell_Holy_DivineIntervention's icon)
     (910041, 0, 8, -1, 4, 12931, 0, 0),    # Violet Seraph Wings
     (910042, 0, 8, -1, 4, 12931, 0, 0),    # Crimson Seraph Wings
@@ -59,6 +60,7 @@ DISPLAYS = [
     (90002, 'Helm_Cloth_EFTopHat.mdx', 'Helm_Cloth_EFTopHat_DwM', 'INV_Helmet_33', 0, 249),
     (90003, '', '', 'INV_Emberforge_Emberspark', 0, 0),     # the Emberspark token: an icon only
     (90004, '', '', 'INV_Emberforge_RuneUnlearningScroll', 0, 0),   # the Runic Enhancement Unlearning Scroll
+    (90005, '', '', 'INV_Emberforge_ZerethOverseer', 0, 0),     # Reins of the Zereth Overseer: an icon only
 ]
 
 ITEM_FIELDS = 8

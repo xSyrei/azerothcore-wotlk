@@ -42,6 +42,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   room for the fight's name; new Bars and Text settings pages with a live preview (bar opacity, brightness,
   saturation, thickness, spacing, texture and colours; fonts, size, bold, italic, outline, shadow and colours); a
   live tooltip like the popular meters' (Shift: every spell, Ctrl: every target); joined meters resize together.
+- **New flying mount, the Zereth Overseer:** a golden Progenitor construct with a seat in its open top, its thrusters
+  trailing fire. It is in the Collections window's Mounts tab, with its preview.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

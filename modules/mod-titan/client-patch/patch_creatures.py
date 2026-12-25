@@ -71,11 +71,16 @@ CREATURES = [
     # copying the Water Elemental's (model 110, display 525): its sounds and blood.
     (90217, 3517, 'Creature\\GlacialGuardian\\GlacialGuardian.mdx', 110, 525, 1.0, 2,
      (-1.75, -1.33, 0.0, 0.91, 1.33, 3.35)),
+    # The Zereth Overseer (mount creature 910033, spell 90622, a GM's gift): retail's golden Progenitor bot
+    # (models/zereth_overseer), copying Mimiron's Head's (model 3093, display 28890): a flying machine's sounds. Full
+    # size: its open top seats a rider.
+    (90218, 3518, 'Creature\\ZerethOverseer\\ZerethOverseer.mdx', 3093, 28890, 1.0, 2,
+     (-5.03, -3.28, -0.76, 2.06, 3.28, 3.49)),
 ]
 PLAYER_DISPLAYS = {90214, 90215}                    # the Void Elf's (ChrRaces' displays for race 9)
 OTHER_GENDER = {90201: 90202, 90202: 90201, 90203: 90204, 90204: 90203, 90205: 0, 90207: 0, 90208: 0,
                 90209: 0, 90210: 90211, 90211: 90210, 90212: 0, 90214: 90215, 90215: 90214, 90216: 0,
-                90217: 0}
+                90217: 0, 90218: 0}
 BOUNDING_RADIUS = 0.6
 COMBAT_REACH = 2.0
 EXTRA_FIELDS = 21

@@ -274,6 +274,7 @@ D.mounts = {
 {75973,40725,"X-53 Touring Rocket","",""},
 {90620,910031,"Reins of the Swift Phantom Stalker","",""},
 {90621,910032,"Achievement: BONEEEEESTO- Well that was awkward (the Emberforge Firepit)","Achievement|BONEEEEESTO- Well that was awkward (the Emberforge Firepit)",""},
+{90622,910033,"Reins of the Zereth Overseer","",""},
 }
 
 D.pets = {
