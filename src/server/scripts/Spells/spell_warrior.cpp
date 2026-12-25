@@ -71,6 +71,7 @@ enum WarriorSpells
     SPELL_WARRIOR_SLAM_GCD_REDUCED                  = 71072,
     SPELL_WARRIOR_EXECUTE_GCD_REDUCED               = 71069,
     SPELL_WARRIOR_WARRIORS_WRATH                    = 21887,
+    SPELL_WARRIOR_SHIELD_SLAM_R1                    = 23922,
 };
 
 enum WarriorSpellIcons
@@ -1155,11 +1156,18 @@ class spell_warr_sword_and_board : public AuraScript
 {
     PrepareAuraScript(spell_warr_sword_and_board);
 
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_SHIELD_SLAM_R1 });
+    }
+
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
     {
-        Unit* caster = GetTarget();
-        if (caster->IsPlayer())
-            caster->ToPlayer()->RemoveCategoryCooldown(1209); // Shield Slam category
+        // Shield Slam's category as loaded (1209 in the DBC, shared with Shield of Righteousness; a module may give
+        // Shield Slam one of its own), not a hard-coded id.
+        if (Player* player = GetTarget()->ToPlayer())
+            if (uint32 category = sSpellMgr->AssertSpellInfo(SPELL_WARRIOR_SHIELD_SLAM_R1)->GetCategory())
+                player->RemoveCategoryCooldown(category);
     }
 
     void Register() override

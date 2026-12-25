@@ -15,6 +15,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Burst deals 2.5 times its damage and Flame Shock 3 times; the Effigy Bolt deals 4 times as much, Lava Bolt 1.5 times
   and Lava Pool 4.8 times. Then everything the two runes touch deals 25% more on top, twice (56% in all): Eruption, Effigy Nova and their
   other strikes, and the Lightning Bolt and Chain Lightning the Magma Heart names.
+- **Sword and Board refreshes Shield Slam again.** When Devastate or Revenge triggers it, Shield Slam's cooldown
+  is reset (it no longer resets Shield of Righteousness instead) and your next Shield Slam costs no Rage.
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 
