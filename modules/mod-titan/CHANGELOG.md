@@ -15,6 +15,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Burst deals 2.5 times its damage and Flame Shock 3 times; the Effigy Bolt deals 4 times as much, Lava Bolt 1.5 times
   and Lava Pool 4.8 times. Then everything the two runes touch deals 25% more on top, twice (56% in all): Eruption, Effigy Nova and their
   other strikes, and the Lightning Bolt and Chain Lightning the Magma Heart names.
+- **The Stormreaver and the Forgebrand hit much harder, their lines closer together.** With the Forgebrand bound, Lava
+  Lash deals 4 times as much and Flame Shock 3 times; Molten Wound and Thunderbomb deal 50% more. Then everything the
+  two runes touch deals three times as much: Discharge, Forge Burst, Molten Wound, Thunderbomb and their other strikes,
+  Stormstrike, Lava Lash and Flame Shock.
 - **Sword and Board refreshes Shield Slam again.** When Devastate or Revenge triggers it, Shield Slam's cooldown
   is reset (it no longer resets Shield of Righteousness instead) and your next Shield Slam costs no Rage.
 - **Refocus** (the Hunter's item effect) resets Aimed Shot and Multi-Shot again.

@@ -75,6 +75,12 @@ PINNED = {
     'Kindled Effigy': {'rune_scale': 2.83, 'amplify': 1.56, 'kit_bonus': 1.0,
                        'amplify_by': {'Lava Burst': 2.5, 'Flame Shock': 3.0},
                        'own_by': {'Effigy Bolt': 4.0, 'Lava Bolt': 1.5}},
+    # The Stormreaver and the Forgebrand (2026-12-26, the owner in game: 16.6K a second on a pack): Lava Lash 4x, Flame
+    # Shock 3x, Molten Wound and Thunderbomb 1.5x, the lines stacked tight; then 3x on everything they touch (scale
+    # 0.61 -> 1.83 and 0.74 -> 2.22, amplify 2.0 -> 6.0 and 1.709 -> 5.13).
+    'Stormreaver': {'rune_scale': 1.83, 'amplify': 6.0, 'kit_bonus': 1.5, 'own_by': {'Thunderbomb': 1.5}},
+    'Forgebrand': {'rune_scale': 2.22, 'amplify': 5.13, 'kit_bonus': 1.237,
+                   'amplify_by': {'Lava Lash': 4.0, 'Flame Shock': 3.0}, 'own_by': {'Molten Wound': 1.5}},
 }
 
 

@@ -288,15 +288,23 @@
  },
  "Forgebrand": {
   "role": "damage",
-  "rune_scale": 0.74,
-  "amplify": 1.709,
+  "rune_scale": 2.22,
+  "amplify": 5.13,
   "kit_bonus": 1.237,
   "amplified": [
    "Flame Shock",
    "Lava Lash"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "amplify_by": {
+   "Lava Lash": 4.0,
+   "Flame Shock": 3.0
+  },
+  "own_by": {
+   "Molten Wound": 1.5
+  },
+  "pinned": true
  },
  "Gathering Squall": {
   "role": "damage",
@@ -739,14 +747,18 @@
  },
  "Stormreaver": {
   "role": "damage",
-  "rune_scale": 0.61,
-  "amplify": 2.0,
+  "rune_scale": 1.83,
+  "amplify": 6.0,
   "kit_bonus": 1.5,
   "amplified": [
    "Stormstrike"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "own_by": {
+   "Thunderbomb": 1.5
+  },
+  "pinned": true
  },
  "Sworn Aegis": {
   "role": "tank",

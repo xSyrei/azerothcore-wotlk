@@ -37,7 +37,7 @@ namespace RunePlan
         { 93630, Role(0), 0.528f, 1.049f, 1.208f },   // Festering Host
         { 93720, Role(0), 1.457f, 1.049f, 1.0f },   // Final Verdict
         { 94650, Role(0), 0.41f, 1.0f, 1.0f },   // Flame Speaker
-        { 95600, Role(0), 0.74f, 1.709f, 1.237f },   // Forgebrand
+        { 95600, Role(0), 2.22f, 5.13f, 1.237f },   // Forgebrand
         { 95680, Role(0), 1.17f, 1.0f, 1.0f },   // Gathering Squall
         { 91280, Role(1), 0.92f, 1.34f, 1.0f },   // Guiding Light
         { 90920, Role(0), 0.534f, 1.0f, 1.0f },   // Hollow Congregation
@@ -65,7 +65,7 @@ namespace RunePlan
         { 94450, Role(0), 1.648f, 1.0f, 1.0f },   // Spirit Triad
         { 91220, Role(0), 0.199f, 1.0f, 1.0f },   // Splintered Crown
         { 90750, Role(0), 1.6f, 1.0f, 1.0f },   // Stormbound Conduit
-        { 91400, Role(0), 0.61f, 2.0f, 1.5f },   // Stormreaver
+        { 91400, Role(0), 1.83f, 6.0f, 1.5f },   // Stormreaver
         { 93750, Role(2), 0.969f, 1.0f, 1.0f },   // Sworn Aegis
         { 94060, Role(0), 2.297f, 2.5f, 2.0f },   // Tempest of Steel
         { 93780, Role(0), 0.558f, 1.0f, 1.0f },   // The Ashen Pyre

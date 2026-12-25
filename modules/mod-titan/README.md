@@ -785,6 +785,8 @@ utility or a tradeoff) take one pick each, from three.
   its amplify and rune scale 1.6 (the owner: 60-100K damage a second on a pack) (rune_power.cpp SPELL_TUNES, plan amplify_by).
   The Magma Heart and the Kindled Effigy (2026-12-26, the owner): scale 0.84 / 2.83 and amplify 1.56 (25% more twice), Lava Burst 2.5x,
   Flame Shock 3x (either rune), Lava Pool 4.8x, the Effigy Bolt 4x, Lava Bolt 1.5x (SPELL_TUNES, amplify_by/own_by).
+  The Stormreaver and the Forgebrand (2026-12-26, the owner): scale 1.83 / 2.22, amplify 6.0 / 5.13, Thunderbomb 1.5x,
+  Lava Lash 4x, Flame Shock 3x, Molten Wound 1.5x (SPELL_TUNES).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
   13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);

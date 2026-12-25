@@ -149,9 +149,10 @@ namespace
         float Power;
     };
 
-    constexpr uint32 MARKER_STORMBOUND_CONDUIT = 90750, MARKER_MAGMA_HEART = 94180, MARKER_KINDLED_EFFIGY = 95640;
+    constexpr uint32 MARKER_STORMBOUND_CONDUIT = 90750, MARKER_MAGMA_HEART = 94180, MARKER_KINDLED_EFFIGY = 95640,
+        MARKER_STORMREAVER = 91400, MARKER_FORGEBRAND = 95600;
 
-    constexpr std::array<SpellTune, 10> SPELL_TUNES = { {
+    constexpr std::array<SpellTune, 14> SPELL_TUNES = { {
         // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning
         // 5.1x, Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x, 6x).
         { MARKER_STORMBOUND_CONDUIT, "Chain Lightning", 5.1f },
@@ -167,6 +168,13 @@ namespace
         { MARKER_KINDLED_EFFIGY, "Flame Shock", 3.0f },
         { MARKER_KINDLED_EFFIGY, "Effigy Bolt", 4.0f },
         { MARKER_KINDLED_EFFIGY, "Lava Bolt", 1.5f },
+        // The Stormreaver and the Forgebrand (2026-12-26, the owner in game: 16.6K a second on a pack): Lava Lash 4x,
+        // Flame Shock 3x, Molten Wound and Thunderbomb 1.5x, the lines stacked tight; then 3x on everything the runes
+        // touch, in their scale and amplify.
+        { MARKER_STORMREAVER, "Thunderbomb", 1.5f },
+        { MARKER_FORGEBRAND, "Lava Lash", 4.0f },
+        { MARKER_FORGEBRAND, "Flame Shock", 3.0f },
+        { MARKER_FORGEBRAND, "Molten Wound", 1.5f },
     } };
 
     float SpellTunePower(uint32 marker, uint32 spellId)
