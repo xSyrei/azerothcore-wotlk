@@ -384,7 +384,7 @@ BUILT = {
     23: {
         'core': '**Lightning Bolt** (1 charge, 2 if instant), **Chain Lightning** (1 an enemy hit) and '
                 '**Stormstrike** (3) charge your **Lightning Shield**, up to **9**. **Earth Shock** releases every '
-                'charge above 3 as **Fulmination**: **40%** of your power each as Nature damage, **10% stronger** for '
+                'charge above 3 as **Fulmination**: **35%** of your power each as Nature damage, **10% stronger** for '
                 'each charge released. At 9, your next Earth Shock is free and deals **50% more**.',
         'slots': ['Storm', 'Shield', 'Release'],
         'asks': ['What your lightning does to the pack', 'What lands on your target', 'How you charge and release'],

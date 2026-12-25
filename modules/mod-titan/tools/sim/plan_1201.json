@@ -715,8 +715,8 @@
   "whole_kit": false,
   "pinned": true,
   "amplify_by": {
-   "Chain Lightning": 5.0,
-   "Lightning Bolt": 4.5,
+   "Chain Lightning": 6.0,
+   "Lightning Bolt": 3.75,
    "Earth Shock": 2.5
   }
  },

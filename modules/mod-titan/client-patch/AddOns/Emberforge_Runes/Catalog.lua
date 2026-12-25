@@ -97,9 +97,9 @@ EmberforgeRunesCatalog = {
       core = "Your Lightning Shield's orbs become charges: its own 3, plus up to 6 more you build (9 in all). With " ..
           "no Lightning Shield up, nothing charges. Lightning Bolt adds 1 charge, or 2 if it was cast instantly " ..
           "(for example with 5 stacks of Maelstrom Weapon). Chain Lightning adds 1 for each enemy it hits. " ..
-          "Stormstrike adds 3. Earth Shock unleashes Fulmination: every charge above 3 strikes its target for 40% " ..
+          "Stormstrike adds 3. Earth Shock unleashes Fulmination: every charge above 3 strikes its target for 35% " ..
           "of your power (your Nature spell power or your attack power, whichever is higher) as Nature damage, " ..
-          "and the whole strike is 10% stronger for each charge released (6 charges: 6 x 40% x 1.6 = 384% of your " ..
+          "and the whole strike is 10% stronger for each charge released (6 charges: 6 x 35% x 1.6 = 336% of your " ..
           "power). Your shield keeps its 3. Full Charge: at 9 charges your next Earth Shock costs no mana, and a " ..
           "Fulmination from a full shield deals 50% more.",
       loop = "Lightning Bolts or Stormstrikes charge your shield; Earth Shock releases every charge above 3.",

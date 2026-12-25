@@ -150,11 +150,11 @@ namespace
     constexpr uint32 SHAMAN_LIGHTNING_BOLT_FLAG = 0x00000001, SHAMAN_CHAIN_LIGHTNING_FLAG = 0x00000002,
         SHAMAN_EARTH_SHOCK_FLAG = 0x00100000;
 
-    // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning 5x,
-    // Lightning Bolt 4.5x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, then 2.1x/1.8x).
+    // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning 6x,
+    // Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x).
     constexpr std::array<KitTune, 3> KIT_TUNES = { {
-        { 90750, SHAMAN_CHAIN_LIGHTNING_FLAG, 5.0f },
-        { 90750, SHAMAN_LIGHTNING_BOLT_FLAG, 4.5f },
+        { 90750, SHAMAN_CHAIN_LIGHTNING_FLAG, 6.0f },
+        { 90750, SHAMAN_LIGHTNING_BOLT_FLAG, 3.75f },
         { 90750, SHAMAN_EARTH_SHOCK_FLAG, 2.5f },
     } };
 

@@ -43,7 +43,7 @@ SLOTS = [
 # runes.cpp CONDUIT_KEPT, CONDUIT_MOST, OVERFLOW_MOST; BOLT_CHARGES, CHAIN_CHARGES (a hit), STORMSTRIKE_CHARGES.
 CONDUIT_KEPT, CONDUIT_MOST, OVERFLOW_MOST = 3, 9, 12
 BOLT_CHARGES, CHAIN_CHARGES, STORMSTRIKE_CHARGES = 1, 1, 3
-FULM_POWER, FULM_STEP, FULL_CHARGE = 0.4, 0.1, 1.5            # FULMINATION_POWER, FULMINATION_STEP, FULL_CHARGE
+FULM_POWER, FULM_STEP, FULL_CHARGE = 0.35, 0.1, 1.5           # FULMINATION_POWER, FULMINATION_STEP, FULL_CHARGE
 # Slot 1, the pack: Chain Fulmination (CHAIN_FULMINATION_SHARE of the strike to every other enemy within 10 yards);
 # Ball Lightning (an orb for every BALL_CHARGES charges released, each bursting for BALL_BURST of power on every enemy
 # within 8 yards of the enemy it reaches but Fulmination's target); Forked Conduit (Chain Lightning FORKED_JUMPS more

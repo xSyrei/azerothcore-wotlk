@@ -1378,11 +1378,11 @@ namespace
     // 6 more charges (9): Lightning Bolt adds 1 (2 cast instantly), Chain Lightning 1 for each enemy it hits,
     // Stormstrike 3. Fulmination: Earth Shock releases every charge above 3 at its target, each 40% of the Hero's
     // power (the higher of their Nature spell power and attack power) as Nature damage, the strike 10% stronger for
-    // each charge released (6: 6 x 40% x 1.6 = 384%). Full Charge: at 9, the next Earth Shock is free and its
+    // each charge released (6: 6 x 35% x 1.6 = 336%; 40% until 2026-12-26). Full Charge: at 9, the next Earth Shock is free and its
     // Fulmination 50% stronger. (Lightning Bolt's 20% arc to another enemy is gone.)
     constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12;
     constexpr uint8 BOLT_CHARGES = 1, CHAIN_CHARGES = 1, STORMSTRIKE_CHARGES = 3;
-    constexpr float FULMINATION_POWER = 0.4f, FULMINATION_STEP = 0.1f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.6f;
+    constexpr float FULMINATION_POWER = 0.35f, FULMINATION_STEP = 0.1f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.6f;
     constexpr float ARC_RANGE = 10.0f;
     // Its options, three a slot (2026-12-25). The pack: Chain Fulmination (Fulmination also strikes every other enemy
     // within 10 yards for 35% of it), Ball Lightning (Fulmination looses an orb for every 3 charges released, each to a
