@@ -82,7 +82,8 @@ def run_module(module):
                     sim.kit_sources = kit | set(plan.get('replacements', []))
                     sim.rune_scale = plan['rune_scale']
                     sim.kit_bonus = plan.get('kit_bonus', 1.0)
-                    sim.amplify = {name: plan['amplify'] for name in plan['amplified']}
+                    sim.amplify = {name: plan['amplify'] * plan.get('amplify_by', {}).get(name, 1.0)
+                                   for name in plan['amplified']}   # amplify_by: rune_power.cpp KIT_TUNES
                 module.simulate(sim, picks)
                 runs.append(sim.result())
             res = mean(runs)

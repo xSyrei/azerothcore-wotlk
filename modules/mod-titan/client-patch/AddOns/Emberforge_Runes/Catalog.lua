@@ -108,7 +108,7 @@ EmberforgeRunesCatalog = {
           text = "Fulmination also strikes every other enemy within 10 yards of its target for 35% of its damage." },
         { name = "Ball Lightning",
           text = "Fulmination looses a Ball Lightning for every 3 charges it releases (2 at 6, 3 at 12 with " ..
-              "Overflow). Each flies to a different enemy within 10 yards of the target and bursts there for 110% " ..
+              "Overflow). Each flies to a different enemy within 10 yards of the target and bursts there for 94% " ..
               "of your power on every enemy within 8 yards, except Fulmination's own target." },
         { name = "Forked Conduit",
           text = "Chain Lightning jumps to 2 more enemies, and each enemy it jumps to is also struck for 200% of " ..

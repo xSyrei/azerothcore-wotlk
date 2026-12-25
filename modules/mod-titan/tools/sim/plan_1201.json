@@ -713,7 +713,11 @@
   ],
   "replacements": [],
   "whole_kit": false,
-  "pinned": true
+  "pinned": true,
+  "amplify_by": {
+   "Chain Lightning": 1.5,
+   "Lightning Bolt": 1.2
+  }
  },
  "Stormreaver": {
   "role": "damage",

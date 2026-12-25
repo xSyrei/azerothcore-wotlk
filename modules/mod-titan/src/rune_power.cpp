@@ -25,6 +25,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include <algorithm>
 #include <array>
 #include <unordered_map>
@@ -136,6 +137,35 @@ namespace
         return itr != map.end() && std::find(itr->second.begin(), itr->second.end(), rune) != itr->second.end();
     }
 
+    // Hand tuning on top of a rune's amplify, one kit ability at a time (the owner, in game): mirrored by the plan's
+    // "amplify_by" (tools/sim/plan.py PINNED, read by tools/sim/run.py). Matched by spell family flags, so every rank
+    // and Lightning Overload's copies count.
+    struct KitTune
+    {
+        uint32 Marker;
+        uint32 FamilyFlag0;
+        float Power;
+    };
+
+    constexpr uint32 SHAMAN_LIGHTNING_BOLT_FLAG = 0x00000001, SHAMAN_CHAIN_LIGHTNING_FLAG = 0x00000002;
+
+    // The Stormbound Conduit (2026-12-26): Chain Lightning 50% and Lightning Bolt 20% above its amplify.
+    constexpr std::array<KitTune, 2> KIT_TUNES = { {
+        { 90750, SHAMAN_CHAIN_LIGHTNING_FLAG, 1.5f },
+        { 90750, SHAMAN_LIGHTNING_BOLT_FLAG, 1.2f },
+    } };
+
+    float KitTunePower(uint32 marker, uint32 spellId)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+        if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN)
+            return 1.0f;
+        for (KitTune const& tune : KIT_TUNES)
+            if (tune.Marker == marker && (spellInfo->SpellFamilyFlags[0] & tune.FamilyFlag0))
+                return tune.Power;
+        return 1.0f;
+    }
+
     float PlanPower(Unit* source, uint32 spellId, Output output)
     {
         Player* player = source ? source->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
@@ -165,7 +195,7 @@ namespace
             if (!role)
                 continue;
             if (spellId && PlanHas(PLAN_AMPLIFIED, spellId, i))
-                amplified = std::max(amplified, rune.Amplify);
+                amplified = std::max(amplified, rune.Amplify * KitTunePower(rune.Marker, spellId));
             else
                 kit = std::max(kit, rune.KitBonus);
         }

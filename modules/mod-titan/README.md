@@ -769,7 +769,7 @@ utility or a tradeoff) take one pick each, from three.
   (Full Charge 93246). Lightning Bolt's arc to another enemy and Static Field are gone. Its options, three a slot (the
   Layout; picks cleared by `titan_runes_zz_extended_reset28.sql`): the pack, Chain Fulmination (35% of each
   Fulmination on every other enemy within 10 yards), Ball Lightning (an orb, creature 910128, for every 3 charges
-  Fulmination releases, each to a different other enemy within 10 yards, bursting 93243 for 110% of power on every
+  Fulmination releases, each to a different other enemy within 10 yards, bursting 93243 for 94% of power on every
   enemy within 8 yards but Fulmination's target; no zap, 93242 retired), Forked Conduit (Chain Lightning jumps to 2
   more: a flat SPELLMOD_JUMP_TARGETS effect on its marker 93227; each enemy jumped to struck for 200% of power,
   Stormbound Arc 90752); one enemy, Overflow, Galvanize (93248, 4% a charge over 3), Maelstrom Conduit (2 charges a
@@ -780,7 +780,8 @@ utility or a tradeoff) take one pick each, from three.
   Current, Charged Blades and Thunderstorm Release (93249). Simulated in `tools/sim/runes/stormbound_conduit.py` (both
   control sheets, melee and caster; scored on their mean). Its plan entry is hand-tuned (2026-12-26, `plan.py`'s
   `PINNED`, kept by a re-solve): amplify 1.0 (the solve's 1.077 lifted Lightning Bolt and Chain Lightning over the
-  rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%.
+  rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%. Then (the owner) rune scale 0.64, Ball Lightning
+  94%, and Chain Lightning 50% / Lightning Bolt 20% above its amplify (rune_power.cpp KIT_TUNES, plan amplify_by).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
   13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);
