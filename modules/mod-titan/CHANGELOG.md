@@ -53,8 +53,21 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   The Spellblade's Nature, Shadow and Holy strikes and heals take its own tuning, not the Void Knight's. **Arctic
   Ascension:** the Glacial Guardian's Shatter now takes the rune's tuning like its other spells (it hit about four
   times harder than planned).
-- **Stormreaver:** White-Hot now burns with Magma Breaker too (at the cone's main target); picking both left White-Hot
-  doing nothing.
+- **The Stormbound Conduit is reworked: you are the battery.** Stormstrike now adds 3 charges, so melee shamans can
+  play it; Chain Lightning adds 1 for each enemy it hits. Fulmination hits much harder: 40% of your power a charge,
+  10% stronger for each charge released. Lightning Bolt's small arc and Static Field are gone. Ball Lightning now
+  rides Fulmination: an orb for every 3 charges released, bursting on the enemies around your target. Forked
+  Conduit makes Chain Lightning jump to 2 more enemies and strike each for 200% of your power. Galvanize is 5% a
+  charge (was 3%). New: Grounded Current, Stormstrike adds 5 charges.
+- **The Stormreaver is reworked into pure lightning** and needs only Stormstrike (Lava Lash's half moves to a new fire
+  melee rune). While Stormstrike charges you, every melee hit, your swings included, looses a Discharge, and every
+  Discharge arcs to 2 more enemies. Molten Charge, Magma Surge, Eruption, Magma Breaker, White-Hot, Hot Hand and Tempo
+  are gone. New options: Chain Discharge (the arcs reach every enemy nearby), Rolling Thunder (Discharges on the same
+  enemy grow up to 80% stronger), Crackling Blade (Stormstrike also strikes with lightning, twice as hard when
+  free), Long Charge (a 20 sec charge, slower and heavier Discharges) and Quickened Bolt (instant, stronger Lightning
+  Bolts that discharge too). Thunderbomb deals 100% of weapon damage, Thunderhead's blast 200% of attack power, and
+  Overcharge's chance is 50%. The two runes still play well together: every Stormstrike charges the Conduit.
+- **Stormbound Conduit and Stormreaver options are reset once**: choose them again.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

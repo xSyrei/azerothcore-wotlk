@@ -73,7 +73,7 @@ RUNES = [
      'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1'
      'M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1'),
     (23, (95, 170, 255), 'Lightning · Stormbound',
-     'Lightning Bolt charges your Lightning Shield; Earth Shock releases it.',
+     'Lightning Bolt and Stormstrike charge your Lightning Shield; Earth Shock releases it.',
      'Lightning Bolt, Lightning Shield and Earth Shock',
      'M13 2 5 13h6l-1 9 8-12h-6l1-8ZM3 8l3 2-3 3M21 8l-3 2 3 3'),
     (24, (120, 160, 255), 'Protection · Thunder',
@@ -157,8 +157,8 @@ RUNES = [
      'Arcane Shot and Rapid Fire',
      'M4 20 16 8M14 6l4 4M18 4l2 2M6 12h6l2-2'),
     (43, (90, 200, 255), 'Nature · Stormreaver',
-     'Stormstrike and Lava Lash feed each other; your swings keep resetting them.',
-     'Stormstrike and Lava Lash',
+     'Stormstrike charges you; every melee hit then discharges lightning that arcs.',
+     'Stormstrike',
      'M13 2 4 14h7l-1 8 9-12h-7Z'),
     (44, (255, 125, 55), "Fire · Ember's Wrath",
      'Your Fire Blast, in Cat Form too, ignites your bleeds into Cinder Wounds.',
@@ -382,53 +382,51 @@ BUILT = {
         ],
     },
     23: {
-        'core': '**Lightning Bolt** (1 charge, 2 if instant) and **Chain Lightning** (2) charge your **Lightning '
-                'Shield**, up to **9**. **Earth Shock** releases every charge above 3 as **Fulmination**: **25%** of '
-                'your power each as Nature damage, **8% stronger** for each charge released. At 9, your next Earth '
-                'Shock is free and deals **50% more**. Lightning Bolt arcs **20%** of its damage to another enemy.',
+        'core': '**Lightning Bolt** (1 charge, 2 if instant), **Chain Lightning** (1 an enemy hit) and '
+                '**Stormstrike** (3) charge your **Lightning Shield**, up to **9**. **Earth Shock** releases every '
+                'charge above 3 as **Fulmination**: **40%** of your power each as Nature damage, **10% stronger** for '
+                'each charge released. At 9, your next Earth Shock is free and deals **50% more**.',
         'slots': ['Storm', 'Shield', 'Release'],
-        'asks': ['What your lightning does to the pack', 'What lands on your target', 'When you release it'],
+        'asks': ['What your lightning does to the pack', 'What lands on your target', 'How you charge and release'],
         'texts': [
-            'Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 35% of its damage '
-            'each, instead of one for 20%.',
-            'Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for 35% of its '
-            'damage each.',
-            'Every second Lightning Bolt you cast also looses Ball Lightning, a slow orb to its target that zaps the '
-            'nearest enemy within 8 yards every 0.5 sec for 10% of your power. On arrival it bursts for 100% of your '
-            'power on every other enemy within 8 yards. A lone target takes only the zaps.',
+            'Fulmination also strikes every other enemy within 10 yards of its target for 35% of its damage.',
+            'Fulmination looses a Ball Lightning for every 3 charges it releases (2 at 6, 3 at 12 with Overflow). '
+            'Each flies to a different enemy within 10 yards of the target and bursts there for 100% of your power on '
+            "every enemy within 8 yards, except Fulmination's own target.",
+            'Chain Lightning jumps to 2 more enemies, and each enemy it jumps to is also struck for 200% of your power '
+            'as Nature damage. Every enemy it hits still adds a charge.',
             'Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination deals '
-            '65% more instead of 50%.',
+            '60% more instead of 50%.',
+            'You deal 5% more Nature damage for each charge above 3 your shield holds (30% more at 9).',
             'Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits adds 1 '
             'more.',
-            'You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9).',
             'Releasing 5 or more charges with Fulmination makes your next Lightning Bolt instant, so it adds 2 '
             'charges. Spend often, in short, fast cycles.',
-            'While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you every 2 sec '
-            'for 30% of your power. It uses up no charges: bank them.',
             'Each charge you gain while your shield is already full strikes your target at once for 50% of your power '
             'instead of being lost. Build past full, spend when you like.',
+            'Stormstrike adds 5 charges instead of 3. The melee way: strike, strike, shock.',
         ],
         'abilities': [
-            'All arcs',
             'Arcs',
-            'Every 2nd',
+            'Orbs',
+            '+2 jumps',
             '12 charges',
-            'Crits',
             'Nature',
+            'Crits',
             'Instant',
-            '6 charges',
             'Full',
+            'Stormstrike',
         ],
         'icons': [
             'M12 3v8M12 11 5 21M12 11l7 10',
+            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
             'M12 3v8M12 11 5 21M12 11l7 10',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
             'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M11 11h.01',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
-            'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
-            'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
+            'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5',
+            'M5 5l3 3M16 16l3 3M12 2v4M12 18v4',
         ],
     },
     24: {
@@ -1296,53 +1294,50 @@ BUILT = {
         ],
     },
     43: {
-        'core': '**Stormbringer**: your swings can reset **Stormstrike** (**20%**). **Molten Charge**: '
-                'Stormstrike makes your next **Lava Lash** deal **40%** more. **Magma Surge**: your swings on an '
-                'enemy you Stormstruck can reset Lava Lash (**10%**). **Eruption**: Lava Lash on an enemy you '
-                'Stormstruck hits enemies near it for **55%** of your attack power. **Discharge**: after Stormstrike, '
-                'your melee abilities also strike with a discharge.',
-        'slots': ['Tempest', 'Strike', 'Resets'],
-        'asks': ['What reaches the pack', 'What strikes one enemy harder', 'Which reset you build around'],
+        'core': '**Stormbringer**: your swings can reset **Stormstrike** (**20%**). **Storm Charged**: '
+                'Stormstrike charges you for **10 sec**; every melee hit, swings included, then looses a '
+                '**Discharge** at its target, once a second: **30%** of your attack power plus **30%** of your '
+                'Nature spell power. Each Discharge **arcs** to 2 more enemies for half.',
+        'slots': ['Tempest', 'Strike', 'Charge'],
+        'asks': ['What reaches the pack', 'What strikes one enemy harder', 'How the charge plays'],
         'texts': [
-            'Each discharge also strikes every other enemy within 8 yards of its target for a quarter of its damage.',
+            'Your Discharges arc to every other enemy within 8 yards of their target instead of 2.',
             'Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 sec later '
-            'for 80% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy hit counts as '
+            'for 100% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy hit counts as '
             'hit by Stormstrike, and Stormbringer resets it.',
-            'Lava Lash becomes Magma Breaker: 110% of your weapon damage as Fire damage to every enemy in a 10-yard '
-            'cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit with '
-            'Stormstrike in the last 8 sec.',
-            'Stormstrike unleashes 2 discharges on its target at once, outside the once-a-second limit.',
-            'Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack of Tempo '
-            'for 10 sec: 5% more damage each, up to 5 stacks.',
-            'Lava Lash burns its target for 240% of your attack power as Fire damage over 6 sec, and each other enemy '
-            'its Eruption hits for a quarter of that. A new burn adds to what is left of the last.',
-            "Stormbringer's chance is 40% instead of 20%.",
-            "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 80% more.",
-            'Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. At 3, your '
-            'next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 85% of your attack power as '
-            'Nature damage.',
+            'Each time Stormbringer resets Stormstrike, you gain a Thunderhead. At 3, your next Stormstrike also '
+            'blasts every enemy within 8 yards for 200% of your attack power as Nature damage.',
+            'Stormstrike unleashes 2 Discharges on its target at once, outside the once-a-second limit.',
+            'Each Discharge at the same enemy as the last deals 10% more, up to 80% (8 in a row). Another enemy '
+            'starts it over.',
+            'Stormstrike also strikes its target for 50% of your attack power as Nature damage, or 100% when '
+            'Stormbringer made it free.',
+            "Stormbringer's chance is 50% instead of 20%.",
+            'Storm Charged lasts 20 sec, but your Discharges come at most once every 2 sec and deal 60% more.',
+            'Every 4th Discharge makes your next Lightning Bolt instant and 50% stronger, and that bolt looses a '
+            'Discharge at its target too.',
         ],
         'abilities': [
-            'Ground',
+            'All arcs',
             'Replaces',
-            'Breaker',
+            'Thunderhead',
             'Static',
             'Stacks',
-            'Burn',
-            '40%',
-            'Hot Hand',
-            'Thunderhead',
+            'Strike',
+            '50%',
+            '20 sec',
+            'Instant',
         ],
         'icons': [
-            'M3 20h18M12 4v12M8 12l4 4 4-4',
+            'M12 3v8M12 11 5 21M12 11l7 10',
             'M5 5l3 3M16 16l3 3M12 2v4M12 18v4',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
+            'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6Z',
             'M4 12c3-6 5-6 8 0s5 6 8 0',
-            'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11Z',
+            'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4',
             'M13 2 4 14h7l-1 8 9-12h-7Z',
             'M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
-            'M13 2 4 14h7l-1 8 9-12h-7Z',
+            'M13 2 5 13h6l-1 9 8-12h-6l1-8Z',
         ],
     },
     44: {

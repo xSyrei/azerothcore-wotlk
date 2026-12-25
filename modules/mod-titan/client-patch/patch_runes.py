@@ -390,9 +390,8 @@ for _i, _reach in enumerate(r for r in PARAGON_REACHES if r != 8):
     EFFECTS[f'SanctifiedParagonEmbers{_reach}'] = paragon_ring('SanctifiedParagonEmbers', _reach, 8101 + _i * 2)
 # The Rune of the Stormbound Conduit (90750 on; runes.cpp's Stormbound Conduit section).
 STORM_RUNE = buff(90750, 'Rune of the Stormbound Conduit', STORM_ICON,
-                  'Lightning Bolt and Chain Lightning add charges to your Lightning Shield, up to 9. Earth Shock '
-                  'releases every charge above 3 as Fulmination, 8% stronger for each charge released. Lightning Bolt '
-                  'arcs 20% of its damage to another enemy.',
+                  'Lightning Bolt, Chain Lightning and Stormstrike add charges to your Lightning Shield, up to 9. '
+                  'Earth Shock releases every charge above 3 as Fulmination, 10% stronger for each charge released.',
                   DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)})
 # Its procs: Lightning Bolt and Chain Lightning land as harmful spells; the script picks them out.
 STORM_RUNE['set'] = {**STORM_RUNE['set'], 'ProcFlags': PROC_DONE_MAGIC_SPELL_NEGATIVE, 'ProcChance': 101}
@@ -409,7 +408,7 @@ SPELLS += [
     },
     {
         'id': 90752, 'copy': LIGHTNING_BOLT, 'name': 'Stormbound Arc', 'icon': 'Spell_Nature_ChainLightning',
-        'description': 'A secondary arc of lightning.', 'tooltip': '',
+        'description': 'An arc of lightning (Forked Conduit).', 'tooltip': '',
         'set': {**HARMFUL, 'Speed': 0.0, 'SchoolMask': NATURE, 'SpellVisual': VISUAL_ARC_STRIKE,
                 'AttributesEx3': SPELL_ATTR3_ALWAYS_HIT | SPELL_ATTR3_IGNORE_CASTER_MODIFIERS,
                 'AttributesEx4': SPELL_ATTR4_NO_PARTIAL_IMMUNITY | SPELL_ATTR4_CANNOT_BE_RESISTED},
@@ -1608,9 +1607,8 @@ SPELLS += [
     # 91399 (Sabre Slash's strike) retired with the Duelist's rework.
     # The Stormreaver.
     buff(91400, 'Rune of the Stormreaver', STORMREAVER_ICON,
-         'Your swings can reset Stormstrike, and your swings on an enemy you Stormstruck can reset Lava Lash. '
-         'Stormstrike makes your next Lava Lash deal 40% more and charges you, so your melee abilities discharge '
-         'lightning, and Lava Lash on an enemy you Stormstruck erupts on the enemies around it.',
+         'Your swings can reset Stormstrike. Stormstrike charges you for 10 sec, so your melee hits discharge '
+         'lightning at their target once a second, arcing to 2 more enemies.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     # 91401, 91402 (Stormfront), 91404 (Echoing Strike), 91408 (Ride the Lightning): retired with their options
     # (three choices a slot), kept defined, never cast.
@@ -1618,6 +1616,7 @@ SPELLS += [
             'A storm strikes the enemies around you.', DURATION_6S, {1: aura(AURA_DUMMY, 1, 0)}),
      'set': {**SHOWN, 'DurationIndex': DURATION_6S, 'SpellVisual': VISUAL_THUNDERSTORM}},
     strike(91402, 'Stormfront', 'Spell_Shaman_ThunderStorm', NATURE, VISUAL_LIGHTNING_BOLT),
+    # 91403 (Eruption) and 91405-91406 (White-Hot): retired with Lava Lash's half (2026-12-25), kept defined.
     strike(91403, 'Eruption', 'Ability_Shaman_LavaLash', NATURE, VISUAL_THUNDER_HIT),
     strike(91404, 'Echoing Strike', 'Ability_Shaman_Stormstrike', NATURE, VISUAL_THUNDER_HIT),
     dot(91405, 'White-Hot', 'Spell_Fire_Immolation', FIRE, DURATION_6S, 'Fire damage every second.'),
@@ -2128,10 +2127,10 @@ EXTENDED_MODIFIERS = [
                            ('Commanding Thunder', 'Sheltering Reverberation', 'Deafening Impact',
                             'Revenge of the Storm', 'Resounding Ward')]),
     # The Stormbound Conduit's, three a slot since 2026-12-24 (runes.cpp's Layout): Overload, Supercharge, Lightning
-    # Rod, Storm Battery, Storm Lance and Aftershock retired (their markers never worn); Ball Lightning rides Lightning
-    # Bolt now (its marker kept).
+    # Rod, Storm Battery, Storm Lance and Aftershock retired (their markers never worn); Ball Lightning rides
+    # Fulmination now (its marker kept); Grounded Current took Static Field's marker (2026-12-25).
     (93225, STORM_ICON, [('Ball Lightning', 'Overload', 'Forked Conduit', 'Supercharge', 'Maelstrom Conduit'),
-                         ('Static Field', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
+                         ('Grounded Current', 'Reflux', 'Lightning Rod', 'Galvanize', 'Storm Battery'),
                          ('Storm Lance', 'Chain Fulmination', 'Aftershock', 'Overflow', 'Static Surge')]),
     # The Shattered Sun laid out in three choices (2026-12-24): Warm Dawn, Midsummer, Deep Dusk, Shattering Dusk,
     # Twilight Ward and Frostfire Eclipse retired (their markers never worn again).
@@ -2157,12 +2156,14 @@ EXTENDED_MODIFIERS = [
     (93275, DAWN_ICON, [('Mercy', 'Retribution', 'Communion', 'Aegis', 'Sunfire'),
                         ('Dawnwave', 'Sunburst', 'Sacred Ground', 'Dawnfire', 'Reaffirmation'),
                         ('Steadfast', 'Passing the Torch', 'Shared Pilgrimage', 'Lasting Dawn', 'Searing Vow')]),
-    # The Stormreaver, three a slot since 2026-12-24 (its Catalog Layout): Eye of the Tempest, Echoing Strike, Molten
-    # Brand, Cinder Echo, Stormfront and Ride the Lightning retired (markers kept, never worn).
-    (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Eye of the Tempest', 'Echoing Strike',
-                                'Overcharge'),
-                               ('Magma Breaker', 'Molten Brand', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
-                               ('Stormfront', 'Tempo', 'Ride the Lightning', 'Thunderhead', 'Violent Grounding')]),
+    # The Stormreaver, three a slot since 2026-12-24 (its Catalog Layout); pure lightning since 2026-12-25: Crackling
+    # Blade, Long Charge and Quickened Bolt in the markers of Eye of the Tempest, Echoing Strike and Molten Brand
+    # (retired 2026-12-24, never worn since), Rolling Thunder in Tempo's, Chain Discharge in Violent Grounding's;
+    # Magma Breaker, White-Hot, Hot Hand, Cinder Echo, Stormfront and Ride the Lightning retired (never reused).
+    (93075, STORMREAVER_ICON, [('Thunderbomb', 'Static Strikes', 'Crackling Blade', 'Long Charge', 'Overcharge'),
+                               ('Magma Breaker', 'Quickened Bolt', 'White-Hot', 'Hot Hand', 'Cinder Echo'),
+                               ('Stormfront', 'Rolling Thunder', 'Ride the Lightning', 'Thunderhead',
+                                'Chain Discharge')]),
     # Ember's Wrath's, three a slot since 2026-12-24 (runes.cpp's Layout): Wildfire Claws, Living Flame, Ember Rush,
     # Wildfire Swipe, Ashen Renewal and Cauterize retired (their markers never worn).
     (91845, EMBERS_ICON, [('Cinderclaw', 'Wildfire Claws', 'Living Flame', 'Kindled Claws', 'Flashpoint'),
@@ -2185,6 +2186,13 @@ _volley = next(spell for spell in SPELLS if spell['id'] == 93157)
 _volley['effects'] = {**_volley['effects'],
                       2: {**aura(AURA_ADD_FLAT_MODIFIER, 1, SPELLMOD_JUMP_TARGETS), 'Mask': MULTI_SHOT_FLAG}}
 _volley['set'] = {**_volley['set'], 'SpellFamilyName': HUNTER_FAMILY}
+# The Stormbound Conduit's Forked Conduit (93227): its marker also lets Chain Lightning (the Shaman's, its family
+# flag) jump to 2 more enemies (runes.cpp's ModifierNeeds: Chain Lightning).
+CHAIN_LIGHTNING_FLAG = 0x2
+_forked = next(spell for spell in SPELLS if spell['id'] == 93227)
+_forked['effects'] = {**_forked['effects'],
+                      2: {**aura(AURA_ADD_FLAT_MODIFIER, 2, SPELLMOD_JUMP_TARGETS), 'Mask': CHAIN_LIGHTNING_FLAG}}
+_forked['set'] = {**_forked['set'], 'SpellFamilyName': SHAMAN_FAMILY}
 SPELLS += [
     # Astral Convergence (91615: Flame Eclipse's strike until the own-kit pass, then Starfall Shards'; retired with it
     # 2026-12-24).
@@ -2356,22 +2364,30 @@ SPELLS += [
     heal(93066, "Paragon's Mercy", 'Spell_Holy_SearingLight', 'The aura mends you.'),
     absorb(93067, 'Dawnward', 'Spell_Holy_PowerWordShield', DURATION_4S),
     absorb(93068, "Paragon's Aegis", 'Ability_Paladin_ShieldofVengeance', DURATION_4S),
-    # The Stormreaver (its redesign: 93091 and 93093, the abilities it teaches, below).
+    # The Stormreaver (its redesign: 93091, the ability it teaches, below; 93093, Magma Breaker, retired with Lava
+    # Lash's half on 2026-12-25, as 93090 and 93094: kept defined, never cast).
     buff(93090, 'Molten Charge', 'Ability_Warlock_MoltenCore', 'Your next Lava Lash deals 40% more damage.',
          DURATION_8S, {1: aura(AURA_DUMMY, 1, 0)}),
     strike(93092, 'Thunderbomb', THUNDERBOMB_ICON, NATURE, VISUAL_THUNDER_BURST, modifiers=True),
     strike(93094, 'Magma Breaker', 'Spell_Shaman_LavaFlow', FIRE, VISUAL_FIRE_BLAST, modifiers=True),
     family_mod(93095, 'Stormbringer', 'Ability_Shaman_Stormstrike', 'Stormstrike is ready, and your next one is free.',
                DURATION_10S, SHAMAN_FAMILY, (0, 0x10, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
-    buff(93096, 'Tempo', 'Spell_Nature_UnleashedRage', 'Damage done increased by 5% a stack.', DURATION_10S,
-         {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, 127)}, stacks=5),
-    strike(93097, 'Cinder Echo', 'Spell_Fire_MoltenBlood', FIRE, VISUAL_FIRE_BLAST),     # retired, never cast
+    # Rolling Thunder's chain (Tempo's buff, reworked 2026-12-25): the damage is the script's.
+    buff(93096, 'Rolling Thunder', 'Spell_Nature_UnleashedRage',
+         'Your Discharges at the same enemy deal 10% more a stack.', DURATION_10S, {1: aura(AURA_DUMMY, 1, 0)},
+         stacks=8),
+    # Crackling Blade's strike (Cinder Echo's, retired, before).
+    strike(93097, 'Crackling Blade', 'Spell_Nature_LightningOverload', NATURE, VISUAL_THUNDER_HIT),
     {**look(93098, 'Thunderbomb', THUNDERBOMB_ICON, 0, TARGET_UNIT_TARGET_ANY), 'visual': 'ThunderbombBurst'},
+    # Quickened Bolt: the next Lightning Bolt instant (its 50% more and its Discharge: the script's).
+    family_mod(93099, 'Quickened Bolt', 'Spell_Nature_Lightning',
+               'Your next Lightning Bolt is instant and deals 50% more.',
+               DURATION_10S, SHAMAN_FAMILY, (0x1, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
     buff(96204, 'Charged', 'Spell_Nature_LightningShield',
-         'Your melee abilities discharge lightning at their target, once a second.', DURATION_10S,
+         'Your melee hits discharge lightning at their target, once a second.', DURATION_10S,
          {1: aura(AURA_DUMMY, 1, 0)}),
     buff(96205, 'Thunderhead', 'Spell_Nature_StormReach',
-         'At 3, your next Stormstrike or Lava Lash blasts every enemy within 8 yards.', DURATION_30S,
+         'At 3, your next Stormstrike blasts every enemy within 8 yards.', DURATION_30S,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=3),
     strike(96206, 'Thunderhead', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST),
     # The Black Covenant (93116 and 93117, Earthen Pact and Frostbound Siphon, retired; Covenant Scar and Ablative
@@ -2411,9 +2427,9 @@ SPELLS += [
             aura(AURA_MOD_DECREASE_SPEED, -25, 0), NATURE),
     # 93222 (Tidal Shield's absorb) went with the echo: Tidal Shield charges Thunder.
     # The Stormbound Conduit (its second redesign: 93241 and 93244, the abilities it taught, below; retired on
-    # 2026-12-24, as Storm Lance's lance 93245: Ball Lightning's orb (93242-93243) rides Lightning Bolt now).
+    # 2026-12-24, as Storm Lance's lance 93245: Ball Lightning's orb (93243) rides Fulmination now).
     strike(93240, 'Fulmination', 'Spell_Nature_EarthShock', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
-    # The orb's zap has its own name (it shared the burst's: two "Ball Lightning" lines on the meter).
+    # 93242 (the orb's zap): retired on 2026-12-25 (the orbs only burst), kept defined, never cast.
     strike(93242, 'Ball Lightning Zap', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_HIT, modifiers=True),
     strike(93243, 'Ball Lightning', 'Spell_Nature_StormReach', NATURE, VISUAL_THUNDER_BURST, modifiers=True),
     strike(93245, 'Storm Lance', 'Ability_ThunderBolt', NATURE, VISUAL_SKY_STRIKE, modifiers=True),
@@ -2422,8 +2438,9 @@ SPELLS += [
                DURATION_30S, SHAMAN_FAMILY, (0x100000, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
     family_mod(93247, 'Static Surge', 'Spell_Shaman_StaticShock', 'Your next Lightning Bolt is instant.',
                DURATION_10S, SHAMAN_FAMILY, (0x1, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
-    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 3% a stack.',
-         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 3, NATURE)}, stacks=12),
+    # runes.cpp's GALVANIZE_PCT.
+    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 5% a stack.',
+         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, NATURE)}, stacks=9),
     # 93249: Thunderstorm Release's slow, retired by the rework; its new spells, 95460 on (the block was full):
     # Lightning Rod's mark, Aftershock's damage over time and its tick (all three retired with their options on
     # 2026-12-24, kept defined).

@@ -89,57 +89,55 @@ EmberforgeRunesCatalog = {
       roles = { "DAMAGER" },
       icon = "Ability_Rune_StormboundConduit",
       keywords = "shaman lightning nature electric elemental enhancement lightning bolt chain lightning earth shock " ..
-          "lightning shield maelstrom weapon fulmination charges caster hybrid ball lightning",
+          "stormstrike lightning shield maelstrom weapon fulmination charges caster hybrid ball lightning",
       slots = { "Storm", "Shield", "Release" },
-      builtFrom = "Lightning Bolt, Chain Lightning",
+      builtFrom = "Lightning Bolt, Chain Lightning, Stormstrike",
       spentWith = "Earth Shock",
       resource = "Lightning Shield charges, up to 9",
       core = "Your Lightning Shield's orbs become charges: its own 3, plus up to 6 more you build (9 in all). With " ..
           "no Lightning Shield up, nothing charges. Lightning Bolt adds 1 charge, or 2 if it was cast instantly " ..
-          "(for example with 5 stacks of Maelstrom Weapon). Chain Lightning adds 2 per cast. Earth Shock unleashes " ..
-          "Fulmination: every charge above 3 strikes its target for 25% of your power (your Nature spell power or " ..
-          "your attack power, whichever is higher) as Nature damage, and the whole strike is 8% stronger for each " ..
-          "charge released (6 charges: 6 x 25% x 1.48 = 222% of your power). Your shield keeps its 3. Full Charge: " ..
-          "at 9 charges your next Earth Shock costs no mana, and a Fulmination from a full shield deals 50% more. " ..
-          "Lightning Bolt also arcs 20% of its damage to another enemy within 10 yards of its target.",
-      loop = "Lightning Bolt and Chain Lightning charge your shield; Earth Shock releases every charge above 3.",
+          "(for example with 5 stacks of Maelstrom Weapon). Chain Lightning adds 1 for each enemy it hits. " ..
+          "Stormstrike adds 3. Earth Shock unleashes Fulmination: every charge above 3 strikes its target for 40% " ..
+          "of your power (your Nature spell power or your attack power, whichever is higher) as Nature damage, " ..
+          "and the whole strike is 10% stronger for each charge released (6 charges: 6 x 40% x 1.6 = 384% of your " ..
+          "power). Your shield keeps its 3. Full Charge: at 9 charges your next Earth Shock costs no mana, and a " ..
+          "Fulmination from a full shield deals 50% more.",
+      loop = "Lightning Bolts or Stormstrikes charge your shield; Earth Shock releases every charge above 3.",
       mods = {
-        { name = "Forked Conduit",
-          text = "Lightning Bolt deals 20% more, and its arc hits every other enemy within 10 yards for 35% of its " ..
-              "damage each, instead of one for 20%." },
         { name = "Chain Fulmination",
-          text = "Fulmination deals 20% more, and arcs to every other enemy within 10 yards of its target for 35% " ..
-              "of its damage each." },
+          text = "Fulmination also strikes every other enemy within 10 yards of its target for 35% of its damage." },
         { name = "Ball Lightning",
-          text = "Every second Lightning Bolt you cast also looses Ball Lightning, a slow orb to its target that " ..
-              "zaps the nearest enemy within 8 yards every 0.5 sec for 10% of your power. On arrival it bursts for " ..
-              "100% of your power on every other enemy within 8 yards. A lone target takes only the zaps." },
+          text = "Fulmination looses a Ball Lightning for every 3 charges it releases (2 at 6, 3 at 12 with " ..
+              "Overflow). Each flies to a different enemy within 10 yards of the target and bursts there for 100% " ..
+              "of your power on every enemy within 8 yards, except Fulmination's own target." },
+        { name = "Forked Conduit",
+          text = "Chain Lightning jumps to 2 more enemies, and each enemy it jumps to is also struck for 200% of " ..
+              "your power as Nature damage. Every enemy it hits still adds a charge." },
         { name = "Overflow",
           text = "Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination " ..
-              "deals 65% more instead of 50%." },
+              "deals 60% more instead of 50%." },
+        { name = "Galvanize",
+          text = "You deal 5% more Nature damage for each charge above 3 your shield holds (30% more at 9)." },
         { name = "Maelstrom Conduit",
           text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits " ..
               "adds 1 more." },
-        { name = "Galvanize",
-          text = "You deal 3% more Nature damage for each charge above 3 your shield holds (18% more at 9)." },
         { name = "Static Surge",
           text = "Releasing 5 or more charges with Fulmination makes your next Lightning Bolt instant, so it adds 2 " ..
               "charges. Spend often, in short, fast cycles." },
-        { name = "Static Field",
-          text = "While you hold 6 charges or more in combat, your shield zaps an enemy within 10 yards of you " ..
-              "every 2 sec for 30% of your power. It uses up no charges: bank them." },
         { name = "Reflux",
           text = "Each charge you gain while your shield is already full strikes your target at once for 50% of " ..
               "your power instead of being lost. Build past full, spend when you like." },
+        { name = "Grounded Current",
+          text = "Stormstrike adds 5 charges instead of 3. The melee way: strike, strike, shock." },
       },
       builds = {
-        { name = "The Storm Caller", mods = { "Ball Lightning", "Galvanize", "Static Field" },
-          text = "Orbs bursting through the pack and a zapping shield, all of it harder the more charges you bank." },
+        { name = "The Storm Caller", mods = { "Ball Lightning", "Galvanize", "Reflux" },
+          text = "Every Fulmination looses orbs into the pack, every charge banked raises your lightning, and " ..
+              "nothing past full is lost." },
         { name = "The Battery", mods = { "Chain Fulmination", "Overflow", "Static Surge" },
           text = "Twelve charges released in one great arcing Fulmination, then an instant bolt to start again." },
-        { name = "The Stormblade", mods = { "Forked Conduit", "Maelstrom Conduit", "Reflux" },
-          text = "For melee shamans: every Lightning Bolt forks and fills the shield, and every charge past full " ..
-              "strikes at once." },
+        { name = "The Stormblade", mods = { "Forked Conduit", "Overflow", "Grounded Current" },
+          text = "For melee shamans: Stormstrike fills the shield five at a time, and Earth Shock empties it." },
       },
     },
     { id = 24,
@@ -1346,60 +1344,51 @@ EmberforgeRunesCatalog = {
       role = "Melee DPS (Shaman, Enhancement)",
       roles = { "DAMAGER" },
       icon = "Ability_Rune_Stormreaver",
-      keywords = "shaman enhancement stormstrike lava lash storm thunder nature melee discharge magma surge " ..
-          "windfury thunderhead thunderbomb magma breaker reset",
-      slots = { "Tempest", "Strike", "Resets" },
+      keywords = "shaman enhancement stormstrike storm thunder lightning nature melee discharge arc windfury " ..
+          "thunderhead thunderbomb reset",
+      slots = { "Tempest", "Strike", "Charge" },
       builtFrom = "Stormstrike (and your swings)",
-      spentWith = "Lava Lash",
-      resource = "Molten Charge, 8 sec; resets",
+      spentWith = "Your melee hits",
+      resource = "Storm Charged, 10 sec; resets",
       core = "Stormbringer: each of your melee swings that hits (Windfury's included) has a 20% chance to finish " ..
-          "Stormstrike's cooldown and make your next Stormstrike within 10 sec cost no mana. Molten Charge: " ..
-          "Stormstrike makes your next Lava Lash within 8 sec deal 40% more. Magma Surge: each of your melee swings " ..
-          "that hits an enemy you hit with Stormstrike in the last 8 sec has a 10% chance to finish Lava Lash's " ..
-          "cooldown (at most once every 1.5 sec). Eruption: Lava Lash on an enemy you hit with Stormstrike in the " ..
-          "last 8 sec deals 55% of your attack power as Nature damage to every enemy within 8 yards of it. " ..
-          "Discharge: Stormstrike charges you for 10 sec; meanwhile your melee abilities also strike their target " ..
-          "with a discharge, once a second, for 25% of your attack power plus a third of your Nature spell power " ..
-          "as Nature damage.",
-      loop = "Stormstrike, then Lava Lash the same enemy; your swings keep resetting both.",
+          "Stormstrike's cooldown and make your next Stormstrike within 10 sec cost no mana. Storm Charged: " ..
+          "Stormstrike charges you for 10 sec; meanwhile every melee hit, your swings included, looses a Discharge " ..
+          "at its target, at most once a second: 30% of your attack power plus 30% of your Nature spell power as " ..
+          "Nature damage. Each Discharge arcs to 2 other enemies within 8 yards of its target for half of it.",
+      loop = "Stormstrike whenever it lights up, then swing: every hit while charged discharges and arcs.",
       mods = {
-        { name = "Violent Grounding",
-          text = "Each discharge also strikes every other enemy within 8 yards of its target for a quarter of its " ..
-              "damage." },
+        { name = "Chain Discharge",
+          text = "Your Discharges arc to every other enemy within 8 yards of their target instead of 2." },
         { name = "Thunderbomb",
           text = "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 " ..
-              "sec later for 80% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy " ..
+              "sec later for 100% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy " ..
               "hit counts as hit by Stormstrike, and Stormbringer resets it." },
-        { name = "Magma Breaker",
-          text = "Lava Lash becomes Magma Breaker: 110% of your weapon damage as Fire damage to every enemy in a " ..
-              "10-yard cone in front of you. Molten Charge and Eruption apply to every enemy it hits that you hit " ..
-              "with Stormstrike in the last 8 sec." },
-        { name = "Static Strikes",
-          text = "Stormstrike unleashes 2 discharges on its target at once, outside the once-a-second limit." },
-        { name = "Tempo",
-          text = "Each time you follow Stormstrike with Lava Lash, or Lava Lash with Stormstrike, you gain a stack " ..
-              "of Tempo for 10 sec: 5% more damage each, up to 5 stacks." },
-        { name = "White-Hot",
-          text = "Lava Lash burns its target for 240% of your attack power as Fire damage over 6 sec, and each " ..
-              "other enemy its Eruption hits for a quarter of that. A new burn adds to what is left of the last." },
-        { name = "Overcharge",
-          text = "Stormbringer's chance is 40% instead of 20%." },
-        { name = "Hot Hand",
-          text = "Magma Surge's chance is 20% instead of 10%, and a Lava Lash reset this way deals 80% more." },
         { name = "Thunderhead",
-          text = "Each time Stormbringer or Magma Surge resets Stormstrike or Lava Lash, you gain a Thunderhead. At " ..
-              "3, your next Stormstrike or Lava Lash also blasts every enemy within 8 yards for 85% of your attack " ..
-              "power as Nature damage." },
+          text = "Each time Stormbringer resets Stormstrike, you gain a Thunderhead. At 3, your next Stormstrike " ..
+              "also blasts every enemy within 8 yards for 200% of your attack power as Nature damage." },
+        { name = "Static Strikes",
+          text = "Stormstrike unleashes 2 Discharges on its target at once, outside the once-a-second limit." },
+        { name = "Rolling Thunder",
+          text = "Each Discharge at the same enemy as the last deals 10% more, up to 80% (8 in a row). Another " ..
+              "enemy starts it over." },
+        { name = "Crackling Blade",
+          text = "Stormstrike also strikes its target for 50% of your attack power as Nature damage, or 100% when " ..
+              "Stormbringer made it free." },
+        { name = "Overcharge",
+          text = "Stormbringer's chance is 50% instead of 20%." },
+        { name = "Long Charge",
+          text = "Storm Charged lasts 20 sec, but your Discharges come at most once every 2 sec and deal 60% more." },
+        { name = "Quickened Bolt",
+          text = "Every 4th Discharge makes your next Lightning Bolt instant and 50% stronger, and that bolt looses " ..
+              "a Discharge at its target too." },
       },
       builds = {
-        { name = "The Bombardier", mods = { "Thunderbomb", "White-Hot", "Thunderhead" },
-          text = "Bombs that burst on the pack, a burning Lava Lash on the target, and the resets banked into " ..
-              "thunder." },
-        { name = "The Conductor", mods = { "Violent Grounding", "Static Strikes", "Overcharge" },
-          text = "Stormstrike reset as often as possible, each one a burst of discharges that arcs through the pack." },
-        { name = "The Magma Hand", mods = { "Magma Breaker", "Tempo", "Hot Hand" },
-          text = "Cones of fire across the pack, alternated with Stormstrike for Tempo, and Lava Lash resets that " ..
-              "hit harder." },
+        { name = "The Bombardier", mods = { "Thunderbomb", "Rolling Thunder", "Overcharge" },
+          text = "Bombs that burst on the pack, resets all the time, and Discharges that roll harder on the target." },
+        { name = "The Conductor", mods = { "Chain Discharge", "Static Strikes", "Long Charge" },
+          text = "Each Stormstrike a burst of heavy Discharges that arcs through the whole pack." },
+        { name = "The Weaver", mods = { "Thunderhead", "Crackling Blade", "Quickened Bolt" },
+          text = "Resets banked into thunder, a crackling Stormstrike, and instant bolts woven between swings." },
       },
     },
     { id = 44,

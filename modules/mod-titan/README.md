@@ -760,20 +760,25 @@ utility or a tradeoff) take one pick each, from three.
   the aura (retail's flipping snowflake), embers and sparks, a crown of light above the head, a golden shockwave and
   flash as it turns on (90749); Seat's sigil and the footsteps' glyphs are ours (`client-patch/build_paragon_art.py`).
 - **The Rune of the Stormbound Conduit** (rune 23; DPS; needs Lightning Bolt, Lightning Shield and Earth Shock; its
-  second redesign, then the rework: charge, then dump). A caster's rune, a hybrid's through Maelstrom Weapon.
-  Lightning Bolt adds a Lightning Shield charge (2 cast instantly), Chain Lightning 2 a cast; the shield holds 9
-  (Overflow 12). Earth Shock releases every charge above 3 as Fulmination (93240): 25% of the higher of Nature spell
-  power and attack power each, the strike 8% stronger a charge released, 50% more from a full shield (Overflow 65%).
-  Lightning Bolt arcs 20% of its hit to another enemy (90752, its bolt 90753); a full shield makes the next Earth Shock
-  free (Full Charge 93246). Its options, three a slot since 2026-12-24 (the Layout; picks kept by option): the
-  pack, Forked Conduit (the arc 35% to every other enemy within 8 yards), Chain Fulmination (35% of each Fulmination
-  on every other enemy), Ball Lightning (reworked: every second Lightning Bolt cast looses an orb, creature 910128,
-  zapping 93242 for 10% on its way and bursting 93243 for 100% on every other enemy within 8 yards; `ConduitCast`,
-  no longer in Lightning Bolt's place); one enemy, Overflow (65% from a full shield, 12 charges), Maelstrom Conduit
-  (2 charges a Lightning Bolt, a crit 1 more), Galvanize (93248, 3% a charge over 3); the play, Static Surge (93247,
-  the next Lightning Bolt instant), Static Field, Reflux (charges past full struck at the Hero's target, 50%).
-  Overload, Supercharge, Lightning Rod (95460), Storm Battery, Storm Lance (93244-93245, its script gone) and
-  Aftershock (95461-95462) are retired, as are Shared Current, Charged Blades and Thunderstorm Release (93249).
+  second redesign, then the rework, then "you are the battery" (2026-12-25): charge, then dump). A caster's rune, a
+  melee's through Stormstrike. Lightning Bolt adds a Lightning Shield charge (2 cast instantly), Chain Lightning 1 for
+  each enemy it hits (`ConduitHit`), Stormstrike 3 (`ConduitStormstrike`, from Stormstrike's script; Thunderbomb's
+  too, with the Stormreaver); the shield holds 9 (Overflow 12). Earth Shock releases every charge above 3 as
+  Fulmination (93240): 40% of the higher of Nature spell power and attack power each, the strike 10% stronger a
+  charge released (6: 384%), 50% more from a full shield (Overflow 60%); a full shield makes the next Earth Shock free
+  (Full Charge 93246). Lightning Bolt's arc to another enemy and Static Field are gone. Its options, three a slot (the
+  Layout; picks cleared by `titan_runes_zz_extended_reset28.sql`): the pack, Chain Fulmination (35% of each
+  Fulmination on every other enemy within 10 yards), Ball Lightning (an orb, creature 910128, for every 3 charges
+  Fulmination releases, each to a different other enemy within 10 yards, bursting 93243 for 100% of power on every
+  enemy within 8 yards but Fulmination's target; no zap, 93242 retired), Forked Conduit (Chain Lightning jumps to 2
+  more: a flat SPELLMOD_JUMP_TARGETS effect on its marker 93227; each enemy jumped to struck for 200% of power,
+  Stormbound Arc 90752); one enemy, Overflow, Galvanize (93248, 5% a charge over 3), Maelstrom Conduit (2 charges a
+  Lightning Bolt, a crit 1 more); the play, Static Surge (93247: 5 charges or more released, the next Lightning Bolt
+  instant), Reflux (charges past full struck at the Hero's target, 50% each), Grounded Current (Stormstrike 5
+  charges; Static Field's marker; needs Stormstrike). Overload, Supercharge, Lightning Rod (95460), Storm Battery,
+  Storm Lance (93244-93245, its script gone), Aftershock (95461-95462) and Static Field are retired, as are Shared
+  Current, Charged Blades and Thunderstorm Release (93249). Simulated in `tools/sim/runes/stormbound_conduit.py` (both
+  control sheets, melee and caster; scored on their mean).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
   13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);
@@ -1490,7 +1495,8 @@ utility or a tradeoff) take one pick each, from three.
     `ReleaseWell`, `WellTouch`, `WellFill`). Echoing Thunder (redesigned again: the avoidance tank, above):
     `ChargeThunder`, `ThunderAvoided`, `StormstepChance`, `ReleaseThunder`, `ThunderStrike`, `ThunderClap`,
     `ThunderAbility`, `ThunderTakenShare` (the Thunderfield ground 93215; 90772 unused). The Stormbound Conduit:
-    Conductive 93240 holds the bolt's hit (`ConduitHit`, `ChainArc`, `ShieldArc`); its aura no longer procs. The
+    its charges and release (`ConduitHit`, `ConduitCast`, `ConduitStormstrike`, `Fulminate`); its aura no longer
+    procs. The
     Shattered Sun (reworked again, Dawn, Dusk and Eclipse: above; picks cleared by
     `titan_runes_zz_extended_reset17.sql`). The Dawnbound Crusader: Dawn Vow 90891
     taught in Beacon of Light's place (`TeachDawn`), the vow 90892, Judgment's mark 93290 (`DawnAbility`,
@@ -1560,22 +1566,26 @@ utility or a tradeoff) take one pick each, from three.
     5-point finisher loads 1 more, the Rounds gone 20 sec after the last loaded). Markers: the Extended Options'
     (91820 on; Grapeshot, Powder Keg, Deep Magazine and Hair Trigger in Gunslinger's, Flame Pistol's, Loaded
     Powder's and Cut and Run's places), laid out three a slot (`Laid`). Simulated in `tools/sim/runes/duelist.py`.
-  - **Stormreaver** (43; Melee; Stormstrike, Lava Lash, Lightning Shield; redesigned): Stormbringer (a melee swing's 20%
-    chance, `ModifyMeleeDamage`, to reset Stormstrike, the next free: 93095); Molten Charge (Stormstrike makes the next
-    Lava Lash 40% more, 93090); Magma Surge (a swing on an enemy Stormstruck in the last 8 sec: a 10% chance to reset
-    Lava Lash, 1.5 sec apart; no longer Flame Shock's ticks); Eruption (Lava Lash on an enemy Stormstruck in the last
-    8 sec: 50% AP to all within 8 yards, 91403). Discharge no longer needs Lightning Shield or Maelstrom Weapon:
-    Stormstrike charges the Hero for 10 sec (96204), and meanwhile melee abilities discharge (91407) once a second.
-    Three choices a slot (2026-12-24; its picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`): the pack,
-    Violent Grounding (a quarter of each discharge to all others within 8 yards), Thunderbomb (Stormstrike's place,
-    93091, its fuse 93098 and burst 93092: 80% of weapon damage within 8 yards), Magma Breaker (Lava Lash's place,
-    93093, its hits 93094: 110% of weapon damage in a 10 yard cone); one enemy, Static Strikes (2 discharges at
-    once), Tempo (93096, 5% a stack, up to 5), White-Hot (240% AP over 6 sec, 91405); the resets, Overcharge
-    (Stormbringer 40%), Hot Hand (Magma Surge 20%, the reset Lava Lash 80% more), Thunderhead (96205: 3 resets, then
-    an 85% AP blast within 8 yards, 96206). The abilities it teaches: `TeachStormreaver`. Eye of the Tempest, Echoing
-    Strike (91404), Molten Brand, Cinder Echo (93097), Stormfront (91401, 91402) and Ride the Lightning (91408) are
-    retired (their markers and spells kept, never used; Stormstrike's hits, 32175 and 32176, no longer scripted).
-    The four replacements count as their bases: their hits (93092, 93094, 93242/93243, 93245; Fulmination 93240 too)
+  - **Stormreaver** (43; Melee; Stormstrike; redesigned, then pure lightning on 2026-12-25: Lava Lash's half went to
+    the Forgebrand): Stormbringer (a melee swing's 20% chance, `ModifyMeleeDamage`, to reset Stormstrike, the next
+    free: 93095). Storm Charged: Stormstrike charges the Hero for 10 sec (96204), and meanwhile every melee hit, swings
+    included (the swing hook; abilities through the aura's procs), looses a Discharge (91407) at its target once a
+    second: 30% AP + 30% Nature SP, arcing to 2 other enemies within 8 yards for half (`Discharge`, `StormArc`).
+    Molten Charge (93090), Magma Surge, Eruption (91403) and the Lava Lash script are gone. Three choices a slot (its
+    picks cleared by `titan_runes_zz_extended_reset28.sql`): the pack, Chain Discharge (the arcs reach every enemy
+    within 8 yards; Violent Grounding's marker), Thunderbomb (Stormstrike's place, 93091, its fuse 93098 and burst
+    93092: 100% of weapon damage within 8 yards; the burst discharges as a melee hit), Thunderhead (96205: 3
+    Stormbringer resets, then a 200% AP blast within 8 yards, 96206); one enemy, Static Strikes (2 Discharges at once),
+    Rolling Thunder (Tempo's marker and buff 93096: each Discharge at the same enemy 10% more, up to 80%),
+    Crackling Blade (a Nature strike, 93097, of 50% AP with each Stormstrike, 100% when Stormbringer made it free:
+    `CracklingReady` as it is cast); the play, Overcharge (Stormbringer 50%), Long Charge (20 sec, a Discharge at most
+    every 2 sec, 60% more), Quickened Bolt (93099: every 4th Discharge, the next Lightning Bolt instant and 50% more,
+    and it looses a Discharge, uncounted; needs Lightning Bolt). The abilities it teaches: `TeachStormreaver`
+    (Magma Breaker, 93093-93094, retired and taken back). Magma Breaker, White-Hot (91405-91406), Hot Hand, Tempo,
+    Violent Grounding, Eye of the Tempest, Echoing Strike (91404), Molten Brand, Cinder Echo, Stormfront (91401, 91402)
+    and Ride the Lightning (91408) are retired (Crackling Blade, Long Charge and Quickened Bolt took the markers of
+    Eye of the Tempest, Echoing Strike and Molten Brand). Simulated in `tools/sim/runes/stormreaver.py`.
+    The replacements count as their bases: their hits (93092, 93094, 93243, 93245; Fulmination 93240 too)
     carry their bases' Shaman family and take the Hero's modifiers (no spell
     power of their own: spell_bonus_data), and the hit on the main target counts as the base while it lands (`StrikeAs`,
     `LegendaryRunes::CountHitAs`, `CountsAs`, `IsOriginal`), the base's scripts bound to those hits (extended_hit,

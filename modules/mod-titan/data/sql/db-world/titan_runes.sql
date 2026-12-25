@@ -62,14 +62,14 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90734, 0, 0, 0, 0, 'Sanctified Paragon - Merciful Ground'),
 (90737, 0, 0, 0, 0, 'Sanctified Paragon - Shelter of the Paragon');
 
--- The Rune of the Stormbound Conduit: its aura reads Lightning Bolt and Chain Lightning hits; Lightning Shield's
--- script (every rank) keeps the Stormreaver's charges. Its retaliations answer nothing since the rework (Reflux
--- strikes as the charges come).
+-- The Rune of the Stormbound Conduit: its aura reads Lightning Bolt and Chain Lightning hits. Lightning Shield's
+-- script (every rank), which kept the Stormreaver's charges, did nothing since and is gone (2026-12-25): its name
+-- stays in the DELETE to clear its rows. Its retaliations answer nothing since the rework (Reflux strikes as the
+-- charges come).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_stormbound_conduit',
     'spell_titan_rune_lightning_shield', 'spell_titan_rune_lightning_shield_damage');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(90750, 'spell_titan_rune_stormbound_conduit'),
-(-324, 'spell_titan_rune_lightning_shield');
+(90750, 'spell_titan_rune_stormbound_conduit');
 
 -- Its procs: harmful spells that hit (normal, crit or absorbed); the script picks Lightning Bolt and Chain Lightning.
 DELETE FROM `spell_proc` WHERE `SpellId` = 90750;
@@ -657,9 +657,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (91346, 0, 0, 0, 0, 'Ursoc''s Champion - Enduring Champion');
 
 -- The Duelist (the rune teaches Pistol Shot; Sinister Strike's script went with its rework) and the Stormreaver
--- (Stormstrike Stormstrikes its target; Lava Lash erupts; its aura's procs discharge Lightning
--- Shield; Thunderbomb and Magma Breaker, the abilities it teaches). The Stormbound Conduit's Ball Lightning and
--- Storm Lance (their own spells) retired on 2026-12-24: their names stay in the DELETE to clear them.
+-- (Stormstrike charges the Hero, and the Stormbound Conduit's shield; its aura's procs discharge; Thunderbomb, the
+-- ability it teaches). Its Lava Lash and Magma Breaker scripts retired on 2026-12-25 (Lava Lash's half went to the
+-- Forgebrand), the Stormbound Conduit's Ball Lightning and Storm Lance (their own spells) on 2026-12-24: their names
+-- stay in the DELETE to clear them.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinister_strike',
     'spell_titan_rune_flintlock_shot', 'spell_titan_rune_pistol_shot', 'spell_titan_rune_stormstrike',
     'spell_titan_rune_lava_lash', 'spell_titan_rune_stormreaver', 'spell_titan_rune_stormstrike_hit',
@@ -669,10 +670,8 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_sinist
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (91382, 'spell_titan_rune_pistol_shot'),
 (17364, 'spell_titan_rune_stormstrike'),
-(60103, 'spell_titan_rune_lava_lash'),
 (91400, 'spell_titan_rune_stormreaver'),
-(93091, 'spell_titan_rune_thunderbomb'),
-(93093, 'spell_titan_rune_magma_breaker');
+(93091, 'spell_titan_rune_thunderbomb');
 
 -- Their damage over time: Serrated Edge, White-Hot Conductor.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (91384, 91405) AND `ScriptName` = 'spell_titan_rune_dot';

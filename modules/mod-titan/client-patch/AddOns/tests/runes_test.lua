@@ -261,11 +261,11 @@ for id, firsts in pairs({ [34] = { "Arcane Ripple", "Heavy Blast", "Overdraw" },
     [44] = { "Searing Rend", "Cinderclaw", "Smoldering Rake" },
     [41] = { "Rooted Stance", "Rolling Guard", "Unbroken Champion" },
     [45] = { "Glacial Claws", "Winter's Echo", "Stalking Chill" },
-    [43] = { "Violent Grounding", "Static Strikes", "Overcharge" },
+    [43] = { "Chain Discharge", "Static Strikes", "Overcharge" },
     [46] = { "Crimson Tithe", "Arterial Echo", "Rapid Recall" },
     [47] = { "Winter Command", "Earthen Command", "Rippling Commands" },
     [48] = { "Abyssal Plate", "Hollow Hunger", "Frequent Petition" },
-    [23] = { "Forked Conduit", "Overflow", "Static Surge" },
+    [23] = { "Chain Fulmination", "Overflow", "Static Surge" },
     [24] = { "Eye of the Storm", "Rumbling Heart", "Resounding Ward" },
     [25] = { "Tidal Shelter", "Deep Current", "Lasting Spring" },
     [29] = { "Sunburst", "Mercy", "Steadfast" },
@@ -566,7 +566,7 @@ frame:Hide()
 server("R,23,-")
 server("S,10,10,3,23,0,0,0,23,0")
 EmberforgeRunes_Open()
-check(build.nodes[2].label.text == "S H I E L D" and options[1].name.text == "Forked Conduit",
+check(build.nodes[2].label.text == "S H I E L D" and options[1].name.text == "Chain Fulmination",
     "the Stormbound Conduit's slots and modifiers")
 frame:Hide()
 

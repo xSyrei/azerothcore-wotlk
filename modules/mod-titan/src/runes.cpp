@@ -208,19 +208,19 @@ namespace
         SPELL_PARAGON_AWAKEN            = 90749,    // its look as it turns on (a shockwave and a flash)
 
         SPELL_RUNE_STORMBOUND_CONDUIT   = 90750,
-        SPELL_STORMBOUND_ARC            = 90752,    // a secondary arc's damage
+        SPELL_STORMBOUND_ARC            = 90752,    // Forked Conduit's arc on each enemy Chain Lightning jumps to
         SPELL_STORMBOUND_ARC_VISUAL     = 90753,    // its bolt, cast by the enemy it leaves
         SPELL_STORM_MODIFIER_FIRST      = 93225,    // + slot * 5 + choice (90760-90768 retired)
         // Its second redesign (93240 on; Conductive, Starbound Circuit and Shocking Surge, retired, had 93240-93242).
         SPELL_FULMINATION               = 93240,    // Earth Shock releasing the shield's charges
         SPELL_BALL_LIGHTNING            = 93241,    // Ball Lightning's old Lightning Bolt (retired): only untaught
-        SPELL_BALL_LIGHTNING_ZAP        = 93242,
+        // 93242: Ball Lightning's zap, retired (2026-12-25: the orbs ride Fulmination, no zap)
         SPELL_BALL_LIGHTNING_BURST      = 93243,
         SPELL_STORM_LANCE               = 93244,    // Storm Lance's Earth Shock (retired with it): only untaught
         SPELL_STORM_LANCE_HIT           = 93245,    // retired with Storm Lance (2026-12-24)
         SPELL_FULL_CHARGE               = 93246,    // the next Earth Shock free
         SPELL_STATIC_SURGE              = 93247,    // the next Lightning Bolt instant
-        SPELL_GALVANIZE                 = 93248,    // a stack a charge over 3: 3% more Nature damage each
+        SPELL_GALVANIZE                 = 93248,    // a stack a charge over 3: 5% more Nature damage each
         // 93249: Thunderstorm Release's slow, retired (Aftershock in its place). Its rework's own (95460 on: the
         // Conduit's block was full):
         SPELL_LIGHTNING_ROD             = 95460,    // Lightning Rod's mark: retired with it (2026-12-24)
@@ -514,15 +514,15 @@ namespace
         SPELL_STORMREAVER_MODIFIER_FIRST = 93075,
         // Its redesign (93090 on; Storm Surge, Frozen Front, Stormhammer, Warstorm and Static Strike, retired, had
         // 93090-93095).
-        SPELL_MOLTEN_CHARGE             = 93090,    // the next Lava Lash 40% more
+        // 93090 (Molten Charge) and 93094 (Magma Breaker's hit): retired with Lava Lash's half (2026-12-25).
         SPELL_THUNDERBOMB               = 93091,    // Stormstrike's place with Thunderbomb
         SPELL_THUNDERBOMB_BLAST         = 93092,
-        SPELL_MAGMA_BREAKER             = 93093,    // Lava Lash's place with Magma Breaker
-        SPELL_MAGMA_BREAKER_HIT         = 93094,
+        SPELL_MAGMA_BREAKER             = 93093,    // Lava Lash's place with Magma Breaker: retired, taken back
         SPELL_STORMBRINGER              = 93095,    // Stormstrike reset: the next one free
-        SPELL_TEMPO                     = 93096,
-        // 93097: Cinder Echo's strike, retired (three choices a slot)
+        SPELL_ROLLING_THUNDER           = 93096,    // Rolling Thunder's chain (Tempo's, reworked)
+        SPELL_CRACKLING_BLADE           = 93097,    // its strike (Cinder Echo's, retired, before)
         SPELL_THUNDERBOMB_BURST_LOOK    = 93098,    // its burst's look (retail's bomb impact, Thunderstorm's ring)
+        SPELL_QUICKENED_BOLT            = 93099,    // the next Lightning Bolt instant and 50% stronger
         SPELL_BURNING_RAKE              = 91865,    // the next Burning Claws 30% more
         SPELL_HOLLOW_PATCH              = 91785,    // its tick 91786
         SPELL_HOLLOW_PATCH_TICK         = 91786,
@@ -543,9 +543,8 @@ namespace
         // 91390-91398: its first 9 markers, retired (the Extended Options' block, below)
         // 91399: Sabre Slash's strike, retired with the rework
         SPELL_RUNE_STORMREAVER          = 91400,
-        // 91401-91402 (Stormfront and its pulse), 91404 (Echoing Strike), 91408 (Ride the Lightning): retired
-        SPELL_ERUPTION                  = 91403,    // 91403 and 91404 were Thunderlash's
-        SPELL_WHITE_HOT_BURN            = 91405,    // its tick 91406
+        // 91401-91402 (Stormfront and its pulse), 91404 (Echoing Strike), 91408 (Ride the Lightning): retired;
+        // 91403 (Eruption) and 91405-91406 (White-Hot): retired with Lava Lash's half (2026-12-25)
         SPELL_STORM_DISCHARGE           = 91407,
         SPELL_STORM_CHARGED             = 96204,    // Stormstrike's charge: discharges for 10 sec
         SPELL_THUNDERHEAD               = 96205,    // its stacks, up to 3
@@ -1350,8 +1349,8 @@ namespace
     constexpr float BULWARK_THREAT = 1.0f, BULWARK_LOOSE_THREAT = 2.0f;
 
     // The Stormbound Conduit's modifiers (its second redesign): the Extended Options' index (slot x 5 + choice, its
-    // marker); its picks reset (titan_runes_zz_extended_reset7.sql). Its Layout lays them out three a slot since
-    // 2026-12-24 (the pack, one enemy, when to spend).
+    // marker); its picks reset (titan_runes_zz_extended_reset7.sql, then reset28). Its Layout lays them out three a
+    // slot (the pack, one enemy, how it plays). Grounded Current took Static Field's marker (2026-12-25).
     enum StormModifier : uint8
     {
         MOD_BALL_LIGHTNING,
@@ -1359,7 +1358,8 @@ namespace
         MOD_FORKED_CONDUIT,
         MOD_SUPERCHARGE,                // retired
         MOD_MAELSTROM_CONDUIT,
-        MOD_STATIC_FIELD, MOD_REFLUX,
+        MOD_GROUNDED_CURRENT,           // Static Field's marker (Static Field retired 2026-12-25)
+        MOD_REFLUX,
         MOD_LIGHTNING_ROD,              // retired
         MOD_GALVANIZE,
         MOD_STORM_BATTERY,              // retired
@@ -1369,36 +1369,35 @@ namespace
         MOD_OVERFLOW, MOD_STATIC_SURGE,
     };
 
-    // The Stormbound Conduit's tuning (its rework: charge, then dump): a caster's rune, a hybrid's through
-    // Maelstrom Weapon. Charging: Lightning Bolt adds a Lightning Shield charge (2 cast instantly, as 5 Maelstrom
-    // Weapon stacks make it), Chain Lightning 2 a cast; the shield holds up to 9. Fulmination: Earth Shock releases
-    // every charge above 3 at its target, each 25% of the Hero's power (the higher of their Nature spell power and
-    // attack power) as Nature damage, the strike 8% stronger for each charge released. Full Charge: at 9, the next
-    // Earth Shock is free and its Fulmination 50% stronger. Conduit: Lightning Bolt arcs 20% of its hit to another
-    // enemy within 10 yards.
-    constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12, CHAIN_CHARGES = 2;
-    constexpr float FULMINATION_POWER = 0.25f, FULMINATION_STEP = 0.08f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.65f;
-    constexpr float ARC_RANGE = 10.0f, CONDUIT_ARC = 0.2f;
-    // Its options, three a slot (2026-12-24). The pack: Forked Conduit (Lightning Bolt 20% more; arcs to every other
-    // enemy within 10 yards, 35% each), Chain Fulmination (20% more, and 35% of it to every other within 10 yards),
-    // Ball Lightning (every 2nd Lightning Bolt cast also looses a slow orb at its target, zapping the nearest enemy
-    // within 8 yards for 10% of power every 0.5 sec on its way, then bursting on every other enemy within 8 yards
-    // for 100%; no charges of its own). One enemy: Overflow (12 charges; Full Charge 65% more), Maelstrom Conduit
-    // (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits), Galvanize (3% more Nature damage a
-    // charge over 3). When to spend: Static Surge (5 charges or more released: the next Lightning Bolt instant),
-    // Static Field (6 charges or more: a zap at an enemy within 10 yards every 2 sec in combat, 30% of power,
-    // nothing spent), Reflux (each charge gained past full released at once at the Hero's target, 50% of power).
-    constexpr float BALL_ZAP = 0.1f, BALL_BURST = 1.0f, BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f;
-    constexpr float BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f;
-    constexpr float FORKED_ARC = 0.35f, FORKED_BOLT = 1.2f, STATIC_FIELD_POWER = 0.3f, STATIC_FIELD_RANGE = 10.0f;
+    // The Stormbound Conduit's tuning (its rework of 2026-12-25: you are the battery; the sim's
+    // tools/sim/runes/stormbound_conduit.py, same names). Charging: Lightning Shield keeps its 3 orbs and holds up to
+    // 6 more charges (9): Lightning Bolt adds 1 (2 cast instantly), Chain Lightning 1 for each enemy it hits,
+    // Stormstrike 3. Fulmination: Earth Shock releases every charge above 3 at its target, each 40% of the Hero's
+    // power (the higher of their Nature spell power and attack power) as Nature damage, the strike 10% stronger for
+    // each charge released (6: 6 x 40% x 1.6 = 384%). Full Charge: at 9, the next Earth Shock is free and its
+    // Fulmination 50% stronger. (Lightning Bolt's 20% arc to another enemy is gone.)
+    constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12;
+    constexpr uint8 BOLT_CHARGES = 1, CHAIN_CHARGES = 1, STORMSTRIKE_CHARGES = 3;
+    constexpr float FULMINATION_POWER = 0.4f, FULMINATION_STEP = 0.1f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.6f;
+    constexpr float ARC_RANGE = 10.0f;
+    // Its options, three a slot (2026-12-25). The pack: Chain Fulmination (Fulmination also strikes every other enemy
+    // within 10 yards for 35% of it), Ball Lightning (Fulmination looses an orb for every 3 charges released, each to
+    // a different enemy within 10 yards of its target, bursting there for 100% of power on every enemy within 8 yards
+    // but Fulmination's target), Forked Conduit (Chain Lightning jumps to 2 more enemies, each a charge as the rest,
+    // and each enemy it jumps to is struck for 200% of power: Stormbound Arc). One enemy: Overflow (12 charges; Full
+    // Charge 60% more), Galvanize (5% more Nature damage a charge over 3), Maelstrom Conduit (Lightning Bolt 2
+    // charges, 4 cast instantly, and one more when it crits). How it plays: Static Surge (5 charges or more released:
+    // the next Lightning Bolt instant), Reflux (each charge gained past full strikes the Hero's target at once for
+    // 50% of power), Grounded Current (Stormstrike 5 charges instead of 3).
+    constexpr float CHAIN_FULMINATION_SHARE = 0.35f, BALL_BURST = 1.0f, FORKED_ARC = 2.0f;
+    constexpr int32 GALVANIZE_PCT = 5;                         // 93248's effect, a stack (patch_runes.py)
+    constexpr float BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f, BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f;
     constexpr float REFLUX_POWER = 0.5f, REFLUX_RANGE = 40.0f;
-    constexpr float CHAIN_FULMINATION = 1.2f, CHAIN_FULMINATION_SHARE = 0.35f;
-    constexpr uint32 BALL_ZAP_MS = 500, BALL_MOST_MS = 5000, STATIC_FIELD_MS = 2000;
-    constexpr uint8 BALL_EVERY = 2, MAELSTROM_CONDUIT_CHARGES = 2;
-    constexpr uint8 STATIC_FIELD_CHARGES = 6, STATIC_SURGE_CHARGES = 5, MAELSTROM_CONDUIT_CRIT_CHARGES = 1;
+    constexpr uint32 BALL_MOST_MS = 5000;
+    constexpr uint8 BALL_CHARGES = 3, MAELSTROM_CONDUIT_CHARGES = 2, MAELSTROM_CONDUIT_CRIT_CHARGES = 1;
+    constexpr uint8 STATIC_SURGE_CHARGES = 5, GROUNDED_CHARGES = 5;
     // The runes' area hits: no cap, every enemy in reach (their old caps' names kept as UNCAPPED).
     constexpr std::size_t UNCAPPED = 1000;
-    constexpr std::size_t FORKED_ARCS = UNCAPPED;
     constexpr std::size_t BALL_TARGETS = UNCAPPED, CHAIN_FULMINATION_ARCS = UNCAPPED;
     constexpr uint32 NPC_BALL_LIGHTNING = 910128;
     constexpr uint32 SPELL_SPARK_VISUAL = 52667;               // the Spark of Ionar's crackle: the orb's look
@@ -4361,58 +4360,60 @@ namespace
     constexpr uint32 HAIR_TRIGGER_MS = 20000;
 
     // The Stormreaver's modifiers (its redesign; its Extended Options' index, slot x 5 + choice, each its marker), laid
-    // out in three choices a slot since 2026-12-24 (the Catalog's Layout: 1 the pack, 2 one enemy, 3 the resets); its
-    // picks reset (titan_runes_zz_three_choices_hybrid_b.sql).
+    // out in three choices a slot (the Catalog's Layout: 1 the pack, 2 one enemy, 3 how it plays); its picks reset
+    // (titan_runes_zz_three_choices_hybrid_b.sql, then reset28). Its rework of 2026-12-25 (pure lightning): Chain
+    // Discharge took Violent Grounding's marker, Rolling Thunder Tempo's; Crackling Blade, Long Charge and Quickened
+    // Bolt the markers of Eye of the Tempest, Echoing Strike and Molten Brand (retired since 2026-12-24, never worn
+    // since the picks reset). Magma Breaker, White-Hot and Hot Hand are retired (the Forgebrand takes Lava Lash's
+    // half): their markers never reused.
     enum StormreaverModifier : uint8
     {
         MOD_THUNDERBOMB, MOD_STATIC_STRIKES,
-        MOD_STORMREAVER_RETIRED_2,                  // retired: Eye of the Tempest
-        MOD_STORMREAVER_RETIRED_3,                  // retired: Echoing Strike
+        MOD_CRACKLING_BLADE,                        // was Eye of the Tempest's (retired 2026-12-24)
+        MOD_LONG_CHARGE,                            // was Echoing Strike's (retired 2026-12-24)
         MOD_OVERCHARGE,
-        MOD_MAGMA_BREAKER,
-        MOD_STORMREAVER_RETIRED_6,                  // retired: Molten Brand
-        MOD_WHITE_HOT, MOD_HOT_HAND,
+        MOD_STORMREAVER_RETIRED_5,                  // retired: Magma Breaker (2026-12-25)
+        MOD_QUICKENED_BOLT,                         // was Molten Brand's (retired 2026-12-24)
+        MOD_STORMREAVER_RETIRED_7,                  // retired: White-Hot (2026-12-25)
+        MOD_STORMREAVER_RETIRED_8,                  // retired: Hot Hand (2026-12-25)
         MOD_STORMREAVER_RETIRED_9,                  // retired: Cinder Echo
         MOD_STORMREAVER_RETIRED_10,                 // retired: Stormfront
-        MOD_TEMPO,
+        MOD_ROLLING_THUNDER,                        // Tempo's marker (Tempo reworked, 2026-12-25)
         MOD_STORMREAVER_RETIRED_12,                 // retired: Ride the Lightning
-        MOD_THUNDERHEAD, MOD_VIOLENT_GROUNDING,
+        MOD_THUNDERHEAD,
+        MOD_CHAIN_DISCHARGE,                        // Violent Grounding's marker (reworked, 2026-12-25)
     };
 
-    // The Stormreaver's tuning, its kit always turning over. Stormbringer: a melee swing (Windfury's too) has a 20%
-    // chance to reset Stormstrike and make the next one free. Molten Charge: Stormstrike makes the next Lava Lash
-    // within 8 sec deal 40% more. Magma Surge: a melee swing on an enemy Stormstruck in the last 8 sec has a 10%
-    // chance to reset Lava Lash (at most every 1.5 sec). Eruption: Lava Lash on an enemy Stormstruck in the last 8
-    // sec deals 55% of attack power as Nature damage to every enemy within 8 yards of it. Discharge: Stormstrike
-    // charges the Hero for 10 sec; meanwhile melee abilities discharge at their target once a second (25% of attack
-    // power and a third of Nature spell power, as Nature).
-    constexpr float STORMBRINGER_CHANCE = 20.0f, MOLTEN_CHARGE = 1.4f, MAGMA_SURGE_CHANCE = 10.0f;
-    constexpr float ERUPTION_AP = 0.55f, STORM_ERUPTION_RADIUS = 8.0f;
-    constexpr float DISCHARGE_SP = 0.33f, DISCHARGE_AP = 0.25f;
-    constexpr uint32 STORMSTRUCK_MS = 8000, DISCHARGE_EVERY_MS = 1000;
+    // The Stormreaver's tuning (its rework of 2026-12-25: the storm lives in the weapon; the sim's
+    // tools/sim/runes/stormreaver.py, same names). Stormbringer: a melee swing that hits (Windfury's too) has a 20%
+    // chance to finish Stormstrike's cooldown and make the next one free. Storm Charged: Stormstrike charges the Hero
+    // for 10 sec; meanwhile every melee hit, swings included, looses a Discharge at its target, at most once a
+    // second: 30% of attack power plus 30% of Nature spell power, as Nature. Arcing: each Discharge arcs to 2 other
+    // enemies within 8 yards for half of it. (Molten Charge, Magma Surge and Eruption, Lava Lash's half, are gone.)
+    constexpr float STORMBRINGER_CHANCE = 20.0f, DISCHARGE_AP = 0.3f, DISCHARGE_SP = 0.3f;
+    constexpr float DISCHARGE_ARC_SHARE = 0.5f, ARC_RADIUS = 8.0f;           // the sim's ARC_SHARE
+    constexpr uint32 DISCHARGE_EVERY_MS = 1000;
     constexpr int32 STORM_CHARGED_MS = 10000;
-    // Its options (three a slot). The pack: Violent Grounding (a discharge hits all others within 8 yards for a
-    // quarter), Thunderbomb (Stormstrike's place: a bomb thrown up to 20 yards, bursting after 1 sec for 80% of weapon
-    // damage as Nature to every enemy within 8 yards; Stormbringer resets it), Magma Breaker (Lava Lash's place: a 10
-    // yard cone, 110% of weapon damage as Fire to all; Molten Charge and Eruption on each Stormstruck one). One enemy:
-    // Static Strikes (Stormstrike unleashes 2 discharges at once, outside the limit), Tempo (alternating the two: a
-    // stack, 5% more damage each, up to 5), White-Hot (a burn of 240% of attack power over 6 sec, a quarter of it on
-    // each other enemy its Eruption hits). The resets: Overcharge (Stormbringer's chance 40%), Hot Hand (Magma Surge's
-    // chance 20%, a reset Lava Lash 80% more), Thunderhead (a reset: a stack; at 3 the next Stormstrike or Lava Lash
-    // blasts all within 8 yards for 85% of attack power as Nature).
-    constexpr float THUNDERBOMB_WEAPON = 0.8f, THUNDERBOMB_RADIUS = 8.0f, OVERCHARGE_CHANCE = 40.0f;
-    constexpr float MAGMA_WEAPON = 1.1f, MAGMA_RANGE = 10.0f, MAGMA_HALF_ARC = float(M_PI) / 4.0f;
-    constexpr float WHITE_HOT_AP = 2.4f, HOT_HAND_CHANCE = 20.0f, HOT_HAND = 1.8f;
-    constexpr float THUNDERHEAD_AP = 0.85f, THUNDERHEAD_RADIUS = 8.0f;
-    constexpr float GROUNDING_SHARE = 0.25f, GROUNDING_RADIUS = 8.0f, WHITE_HOT_SPLASH = 0.25f;
-    constexpr int32 WHITE_HOT_MS = 6000, MOLTEN_CHARGE_MS = 8000;
-    constexpr int32 THUNDERHEAD_MS = 30000;
-    constexpr uint32 THUNDERBOMB_FUSE_MS = 1000;
-    constexpr uint32 LAVA_RESET_EVERY_MS = 1500;
+    constexpr std::size_t ARC_TARGETS = 2;
+    // Its options (three a slot). The pack: Chain Discharge (the arcs reach every enemy within 8 yards), Thunderbomb
+    // (Stormstrike's place: a bomb thrown up to 20 yards, bursting after 1 sec for 100% of weapon damage as Nature to
+    // every enemy within 8 yards; each counts as Stormstruck, Stormbringer resets it), Thunderhead (each Stormbringer
+    // reset a stack; at 3 the next Stormstrike blasts all within 8 yards for 200% of attack power as Nature). One
+    // enemy: Static Strikes (Stormstrike looses 2 Discharges at once, outside the limit), Rolling Thunder (each
+    // Discharge at the same enemy as the last 10% more, up to 80%: 8 in a row; another enemy starts over), Crackling
+    // Blade (Stormstrike also strikes its target for 50% of attack power as Nature, 100% when Stormbringer made it
+    // free). How it plays: Overcharge (Stormbringer's chance 50%), Long Charge (charged 20 sec, a Discharge at most
+    // every 2 sec, 60% stronger), Quickened Bolt (every 4th Discharge makes the next Lightning Bolt instant and 50%
+    // stronger, and that bolt looses a Discharge at its target, outside the limit and not counted toward the next).
+    constexpr float THUNDERBOMB_WEAPON = 1.0f, THUNDERBOMB_RADIUS = 8.0f, OVERCHARGE_CHANCE = 50.0f;
+    constexpr float THUNDERHEAD_AP = 2.0f, THUNDERHEAD_RADIUS = 8.0f;
+    constexpr float ROLLING_STEP = 0.1f, CRACKLING_AP = 0.5f, CRACKLING_FREE_AP = 1.0f, LONG_MORE = 1.6f;
+    constexpr float QUICKENED_BOLT_MORE = 1.5f;                // the sim's QUICKENED_MORE
+    constexpr int32 THUNDERHEAD_MS = 30000, LONG_CHARGE_MS = 20000, ROLLING_MS = 10000;
+    constexpr uint32 THUNDERBOMB_FUSE_MS = 1000, LONG_EVERY_MS = 2000;
     constexpr uint32 FLAMETONGUE_FAMILY_FLAG = 0x200000;       // SpellFamilyFlags0: Flametongue Weapon's aura
-    constexpr uint8 STATIC_STRIKES = 2, TEMPO_MOST = 5, THUNDERHEAD_STACKS = 3;
-    constexpr std::size_t THUNDERBOMB_TARGETS = UNCAPPED, MAGMA_TARGETS = UNCAPPED, THUNDERHEAD_TARGETS = UNCAPPED;
-    constexpr std::size_t GROUNDING_TARGETS = UNCAPPED, STORM_ERUPTION_TARGETS = UNCAPPED;
+    constexpr uint8 STATIC_STRIKES = 2, ROLLING_MOST = 8, THUNDERHEAD_STACKS = 3, QUICKENED_EVERY = 4;
+    constexpr std::size_t THUNDERBOMB_TARGETS = UNCAPPED, THUNDERHEAD_TARGETS = UNCAPPED;
 
     // Ember's Wrath's modifiers (its Extended Options, a redesign): the Extended Options' index (slot x 5 + choice, its
     // marker); its picks reset (titan_runes_zz_extended_reset2.sql). Its Layout lays them out three a slot since
@@ -4588,14 +4589,14 @@ namespace
                  { MOD_BULWARK_OF_THE_PARAGON, MOD_MERCIFUL_GROUND, MOD_PARAGONS_MERCY,
                    MOD_BOUNDLESS_SANCTITY, MOD_SHELTER_OF_THE_PARAGON, MOD_SEAT_OF_THE_PARAGON,
                    MOD_MEASURED_DEVOTION, MOD_REKINDLED_PRESENCE, MOD_TITHE_OF_THE_THRONG }),
-            // DPS only: Lightning Bolt charges Lightning Shield, Earth Shock releases it.
+            // DPS only: Lightning Bolt (and Stormstrike) charge Lightning Shield, Earth Shock releases it.
             Laid({ RUNE_STORMBOUND_CONDUIT,
                    uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE) | Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
                    { { SPELL_LIGHTNING_BOLT }, { SPELL_LIGHTNING_SHIELD }, { TankRunes::SPELL_EARTH_SHOCK } },
                    SPELL_RUNE_STORMBOUND_CONDUIT, SPELL_STORM_MODIFIER_FIRST, MAX_CHOICES },
-                 { MOD_FORKED_CONDUIT, MOD_CHAIN_FULMINATION, MOD_BALL_LIGHTNING,
-                   MOD_OVERFLOW, MOD_MAELSTROM_CONDUIT, MOD_GALVANIZE,
-                   MOD_STATIC_SURGE, MOD_STATIC_FIELD, MOD_REFLUX }),
+                 { MOD_CHAIN_FULMINATION, MOD_BALL_LIGHTNING, MOD_FORKED_CONDUIT,
+                   MOD_OVERFLOW, MOD_GALVANIZE, MOD_MAELSTROM_CONDUIT,
+                   MOD_STATIC_SURGE, MOD_REFLUX, MOD_GROUNDED_CURRENT }),
             // Tanks: avoidance charges Thunder, Revenge and Thunder Clap release it (Thunder Clap also lays the field
             // it holds more in).
             Laid({ RUNE_ECHOING_THUNDER, uint8(Wildcard::RoleMask(Wildcard::ROLE_TANK)),
@@ -4713,13 +4714,14 @@ namespace
                  { MOD_GRAPESHOT, MOD_SCATTERSHOT, MOD_POWDER_KEG,
                    MOD_HEAVY_CALIBER, MOD_BETWEEN_THE_EYES, MOD_COUP_DE_GRACE,
                    MOD_QUICK_DRAW, MOD_DEEP_MAGAZINE, MOD_HAIR_TRIGGER }),
-            // Melee DPS: Stormstrike raises the storm and charges the Hero, Lava Lash erupts through it.
+            // Melee DPS: Stormstrike charges the Hero, and every melee hit then discharges and arcs (Stormstrike only
+            // since 2026-12-25: Lava Lash's half went to the Forgebrand).
             Laid({ RUNE_STORMREAVER, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
-                   { { SPELL_STORMSTRIKE }, { SPELL_LAVA_LASH } }, SPELL_RUNE_STORMREAVER,
+                   { { SPELL_STORMSTRIKE } }, SPELL_RUNE_STORMREAVER,
                    SPELL_STORMREAVER_MODIFIER_FIRST, MAX_CHOICES },
-                 { MOD_VIOLENT_GROUNDING, MOD_THUNDERBOMB, MOD_MAGMA_BREAKER,
-                   MOD_STATIC_STRIKES, MOD_TEMPO, MOD_WHITE_HOT,
-                   MOD_OVERCHARGE, MOD_HOT_HAND, MOD_THUNDERHEAD }),
+                 { MOD_CHAIN_DISCHARGE, MOD_THUNDERBOMB, MOD_THUNDERHEAD,
+                   MOD_STATIC_STRIKES, MOD_ROLLING_THUNDER, MOD_CRACKLING_BLADE,
+                   MOD_OVERCHARGE, MOD_LONG_CHARGE, MOD_QUICKENED_BOLT }),
             // Melee DPS: Fire Blast in Cat Form ignites the Hero's Rake or Rip (the rune teaches it).
             Laid({ RUNE_EMBERS_WRATH, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                    { { SPELL_CAT_FORM }, { SPELL_FIRE_BLAST }, { SPELL_RAKE, SPELL_RIP } }, SPELL_RUNE_EMBERS_WRATH,
@@ -5164,6 +5166,19 @@ namespace
                 case MOD_KNIGHT_PLAGUE: return { { SPELL_DEVOURING_PLAGUE } };
                 default: return {};
             }
+        if (rune == RUNE_STORMBOUND_CONDUIT)
+            switch (modifier)
+            {
+                case MOD_FORKED_CONDUIT: return { { SPELL_CHAIN_LIGHTNING } };
+                case MOD_GROUNDED_CURRENT: return { { SPELL_STORMSTRIKE } };
+                default: return {};
+            }
+        if (rune == RUNE_STORMREAVER)
+            switch (modifier)
+            {
+                case MOD_QUICKENED_BOLT: return { { SPELL_LIGHTNING_BOLT } };
+                default: return {};
+            }
         if (rune == RUNE_MAGMA_HEART)
             switch (modifier)
             {
@@ -5373,13 +5388,11 @@ namespace
         ObjectGuid Sheltered;                                       // the one ally holding its shield
         std::unordered_map<ObjectGuid, uint8> Weighed;              // enemy -> damaging ticks in a row
 
-        // The Stormbound Conduit: Static Field's timer; Lightning Bolts cast (Ball Lightning's every 2nd); its orbs.
-        uint32 StaticFieldTimer = 0;
-        uint32 ConduitBolts = 0;
+        // The Stormbound Conduit: Ball Lightning's orbs (each to its enemy; Fulmination's target spared).
         struct Ball
         {
-            ObjectGuid Orb, Victim;
-            uint32 Until = 0, Timer = 0;
+            ObjectGuid Orb, Victim, Spared;
+            uint32 Until = 0;
             float Power = 0.0f;
         };
         std::vector<Ball> Balls;
@@ -5804,13 +5817,12 @@ namespace
         uint8 Rounds = 0, DuelistCombo = 0;
         uint32 RoundsAt = 0, RoundsIdleSince = 0;
 
-        // The Stormreaver: the last discharge; each enemy's last Stormstrike (game ms); Tempo's last ability (1
-        // Stormstrike, 2 Lava Lash); Hot Hand's reset; the charge Stormstrike gives (game ms it ends).
-        uint32 LastDischarge = 0, StormChargedUntil = 0;
-        std::map<ObjectGuid, uint32> Stormstruck;
-        uint8 TempoLast = 0;
-        bool HotHandReset = false;
-        uint32 LavaResetAt = 0;                     // game ms
+        // The Stormreaver: the last Discharge and the end of the charge Stormstrike gives (game ms); Rolling
+        // Thunder's enemy; the Discharges counted for Quickened Bolt; Crackling Blade's strike waiting for the
+        // Stormstrike being cast (a share of attack power, 0: none).
+        uint32 LastDischarge = 0, StormChargedUntil = 0, Discharges = 0;
+        ObjectGuid RollingOn;
+        float CracklingAp = 0.0f;
 
         // Ember's Wrath: Blazing Rake's next extra hit; Ashen Pursuit's next bonus, its last victim and every one.
         uint32 BlazingRakeAt = 0, AshenReadyAt = 0;
@@ -17240,8 +17252,8 @@ namespace
     // ---- The Stormbound Conduit: its charge and release --------------------------------------------------------
 
     // The Hero's power for the Conduit: the higher of their Nature spell power and attack power (a hybrid's attack
-    // power counts), with their Nature damage bonuses (bonuses false: without, for the hits the core raises itself:
-    // Lightning Bolt's and Earth Shock's own, their talents and glyphs on them too).
+    // power counts), with their Nature damage bonuses (bonuses false: without, for the rune's strikes the core raises
+    // itself: Fulmination's, Ball Lightning's, the arcs', their talents and glyphs on them too).
     float ConduitPower(Player* player, bool bonuses = true)
     {
         return std::max(float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)),
@@ -17260,7 +17272,7 @@ namespace
         return shield ? shield->GetBase()->GetCharges() : 0;
     }
 
-    // Galvanize: a stack for each charge over 3 (none, or the option not chosen: gone).
+    // Galvanize: a stack for each charge over 3 (none, or the option not chosen: gone); 5% more Nature damage a stack.
     void Galvanize(Player* player)
     {
         uint8 charges = Charges(player);
@@ -17276,7 +17288,7 @@ namespace
         if (!aura)
             aura = player->AddAura(SPELL_GALVANIZE, player);
         if (aura && aura->GetStackAmount() != over)
-            aura->SetStackAmount(over);
+            aura->SetStackAmount(over);                 // 93248: GALVANIZE_PCT a stack (its effect's own)
     }
 
     // The enemy the Hero has selected (else the one they fight), if it can be struck: Reflux's mark.
@@ -17290,7 +17302,7 @@ namespace
     }
 
     // Charges onto the Hero's Lightning Shield, up to 9 (Overflow 12); full, the next Earth Shock is free. Reflux:
-    // each charge gained past full, 50% of their power at their target at once.
+    // each charge gained past full, 50% of their power at their target at once (as Fulmination).
     void AddCharges(Player* player, uint8 count)
     {
         AuraEffect* shield = Shield(player);
@@ -17323,43 +17335,27 @@ namespace
         Strike(player, enemy, spellId, damage);
     }
 
-    void LoosenBall(Player* player, Unit* victim);
-
-    // Lightning Bolt cast: its charge (Maelstrom Conduit: 2), twice as many cast instantly; Ball Lightning, every 2nd
-    // one looses an orb at its target.
-    void ConduitCast(Player* player, Spell const* spell, uint8 charges)
+    // Lightning Bolt cast: its charge (Maelstrom Conduit: 2), twice as many cast instantly.
+    void ConduitCast(Player* player, Spell const* spell)
     {
-        if (HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
-            charges = MAELSTROM_CONDUIT_CHARGES;
+        uint8 charges = HasStormMarker(player, MOD_MAELSTROM_CONDUIT) ? MAELSTROM_CONDUIT_CHARGES : BOLT_CHARGES;
         if (!spell->GetCastTime())
             charges *= 2;
         AddCharges(player, charges);
-        if (!HasStormMarker(player, MOD_BALL_LIGHTNING) || ++StateOf(player).ConduitBolts % BALL_EVERY)
-            return;
-        Unit* target = spell->m_targets.GetUnitTarget();
-        if (target && Hostile(player, target))
-            LoosenBall(player, target);
     }
 
-    // Lightning Bolt's hit: the Conduit's arc, 20% to another enemy within 10 yards (Forked Conduit: all at 35%);
-    // Maelstrom Conduit, a charge more for a critical bolt.
-    void ConduitBolt(Player* player, Unit* target, float hit, bool crit)
+    // Stormstrike (or Thunderbomb, the Stormreaver's in its place) cast at an enemy: 3 charges (Grounded Current 5).
+    void ConduitStormstrike(Player* player)
     {
-        if (crit && HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
-            AddCharges(player, MAELSTROM_CONDUIT_CRIT_CHARGES);
-        bool forked = HasStormMarker(player, MOD_FORKED_CONDUIT);
-        std::size_t count = forked ? FORKED_ARCS : 1;
-        for (Unit* enemy : EnemiesAround(player, target, ARC_RANGE))
-            if (enemy != target && count)
-            {
-                ArcTo(player, target, enemy, SPELL_STORMBOUND_ARC, hit * (forked ? FORKED_ARC : CONDUIT_ARC));
-                --count;
-            }
+        AddCharges(player, HasStormMarker(player, MOD_GROUNDED_CURRENT) ? GROUNDED_CHARGES : STORMSTRIKE_CHARGES);
     }
 
-    // Fulmination: Earth Shock releases every charge over 3 at its target, 25% of the Hero's power each, the strike
-    // 8% stronger for each charge released; from a full shield (Full Charge) 50% more (Overflow 65%). Chain
-    // Fulmination: 20% more, and 35% of it to every other within 10 yards; Static Surge.
+    void LoosenBalls(Player* player, Unit* target, uint8 count);
+
+    // Fulmination: Earth Shock releases every charge over 3 at its target, 40% of the Hero's power each, the strike
+    // 10% stronger for each charge released; from a full shield (Full Charge) 50% more (Overflow 60%). Chain
+    // Fulmination: 35% of it to every other enemy within 10 yards; Ball Lightning: an orb for every 3 released; Static
+    // Surge. Everything it does shows as Fulmination but Ball Lightning's orbs.
     void Fulminate(Player* player, Unit* target)
     {
         if (!target)
@@ -17372,15 +17368,13 @@ namespace
             return;
         float full = held >= ConduitMost(player) ? (HasStormMarker(player, MOD_OVERFLOW) ? OVERFLOW_FULL : FULL_CHARGE)
             : 1.0f;
-        bool chain = HasStormMarker(player, MOD_CHAIN_FULMINATION);
-        float hit = power * FULMINATION_POWER * float(released) * (1.0f + FULMINATION_STEP * float(released)) * full
-            * (chain ? CHAIN_FULMINATION : 1.0f);
+        float hit = power * FULMINATION_POWER * float(released) * (1.0f + FULMINATION_STEP * float(released)) * full;
         Strike(player, target, SPELL_FULMINATION, hit);
         if (AuraEffect* kept = Shield(player))
             kept->GetBase()->SetCharges(CONDUIT_KEPT);
         Galvanize(player);
         Trace(player, Acore::StringFormat("Fulmination releases {} charges for {}", released, int32(hit)));
-        if (chain)
+        if (HasStormMarker(player, MOD_CHAIN_FULMINATION))
         {
             std::size_t count = CHAIN_FULMINATION_ARCS;
             for (Unit* enemy : EnemiesAround(player, target, ARC_RANGE))
@@ -17390,11 +17384,13 @@ namespace
                     --count;
                 }
         }
+        if (HasStormMarker(player, MOD_BALL_LIGHTNING))
+            LoosenBalls(player, target, released / BALL_CHARGES);
         if (HasStormMarker(player, MOD_STATIC_SURGE) && released >= STATIC_SURGE_CHARGES)
             Renew(player, SPELL_STATIC_SURGE);
     }
 
-    // Ball Lightning: a slow orb toward the bolt's target, re-aimed as it zaps.
+    // Ball Lightning: an orb flying to its enemy.
     void BallFly(Player* player, Creature* orb, Position to)
     {
         float z = to.GetPositionZ();
@@ -17403,27 +17399,36 @@ namespace
         orb->GetMotionMaster()->MovePoint(0, to, FORCED_MOVEMENT_NONE, BALL_SPEED, false);
     }
 
-    void LoosenBall(Player* player, Unit* victim)
+    // Ball Lightning: count orbs out of Fulmination's target, each to a different other enemy within 10 yards of it
+    // (fewer enemies, fewer orbs), each to burst there on all but that target.
+    void LoosenBalls(Player* player, Unit* target, uint8 count)
     {
-        float angle = player->GetAngle(victim);
-        Position at = Toward(player->GetPosition(), angle, 1.5f);
-        at.m_positionZ = player->GetPositionZ() + BALL_HEIGHT;
-        TempSummon* orb = SummonFlier(player, NPC_BALL_LIGHTNING, at, BALL_MOST_MS + 1000, SPELL_SPARK_VISUAL);
-        if (!orb)
-            return;
-        State::Ball ball;
-        ball.Orb = orb->GetGUID();
-        ball.Victim = victim->GetGUID();
-        ball.Until = Now() + BALL_MOST_MS;
-        ball.Power = std::max(ConduitPower(player, false),
-            RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_LIGHTNING_BOLT, false));
-        StateOf(player).Balls.push_back(ball);
-        BallFly(player, orb, victim->GetPosition());
+        for (Unit* victim : EnemiesAround(player, target, ARC_RANGE))
+        {
+            if (!count)
+                return;
+            if (victim == target)
+                continue;
+            Position at = Toward(target->GetPosition(), target->GetAngle(victim), 1.5f);
+            at.m_positionZ = target->GetPositionZ() + BALL_HEIGHT;
+            TempSummon* orb = SummonFlier(player, NPC_BALL_LIGHTNING, at, BALL_MOST_MS + 1000, SPELL_SPARK_VISUAL);
+            if (!orb)
+                return;
+            --count;
+            State::Ball ball;
+            ball.Orb = orb->GetGUID();
+            ball.Victim = victim->GetGUID();
+            ball.Spared = target->GetGUID();
+            ball.Until = Now() + BALL_MOST_MS;
+            ball.Power = ConduitPower(player, false);
+            StateOf(player).Balls.push_back(ball);
+            BallFly(player, orb, victim->GetPosition());
+        }
     }
 
-    // Each orb: a zap every 0.5 sec at the nearest enemy within 8 yards of it; reaching its victim (or its time up,
-    // or the victim gone), it bursts on every other enemy within 8 yards (a lone target has only the zaps).
-    void BallTick(Player* player, uint32 diff)
+    // Each orb: reaching its enemy (or its time up, or the enemy gone), it bursts for 100% of power on every enemy
+    // within 8 yards but Fulmination's target.
+    void BallTick(Player* player, uint32 /*diff*/)
     {
         State& state = StateOf(player);
         for (auto itr = state.Balls.begin(); itr != state.Balls.end();)
@@ -17441,64 +17446,52 @@ namespace
                 || orb->GetExactDist2d(victim) <= BALL_REACHED + victim->GetCombatReach())
             {
                 for (Unit* enemy : EnemiesIn(player, Circle(orb->GetPosition(), BALL_RADIUS), BALL_TARGETS))
-                    if (enemy != victim)
+                    if (enemy->GetGUID() != itr->Spared)
                         Strike(player, enemy, SPELL_BALL_LIGHTNING_BURST, itr->Power * BALL_BURST);
                 Dismiss(player, itr->Orb);
                 itr = state.Balls.erase(itr);
                 continue;
             }
-            itr->Timer += diff;
-            if (itr->Timer >= BALL_ZAP_MS)
-            {
-                itr->Timer -= BALL_ZAP_MS;
-                std::vector<Unit*> near = EnemiesAround(player, orb, BALL_RADIUS);
-                if (!near.empty())
-                    ArcTo(player, orb, near.front(), SPELL_BALL_LIGHTNING_ZAP, itr->Power * BALL_ZAP);
-                BallFly(player, orb, victim->GetPosition());
-            }
             ++itr;
         }
     }
 
-    // Every update with the rune: Galvanize kept to the charges; Static Field's zap.
-    void ConduitTick(Player* player, uint32 diff)
+    // Every update with the rune: Galvanize kept to the charges.
+    void ConduitTick(Player* player, uint32 /*diff*/)
     {
         Galvanize(player);
-        State& state = StateOf(player);
-        if (!HasStormMarker(player, MOD_STATIC_FIELD))
-            return;
-        state.StaticFieldTimer += diff;
-        if (state.StaticFieldTimer < STATIC_FIELD_MS || Charges(player) < STATIC_FIELD_CHARGES
-            || !player->IsInCombat())
-            return;
-        for (Unit* enemy : EnemiesAround(player, player, STATIC_FIELD_RANGE))
-        {
-            state.StaticFieldTimer = 0;
-            ArcTo(player, player, enemy, SPELL_STORMBOUND_ARC, ConduitPower(player) * STATIC_FIELD_POWER);
-            return;
-        }
     }
 
-    // The Hero's own hits with the rune: Lightning Bolt (the Conduit's arc), Earth Shock (Fulmination); Chain
-    // Lightning's 2 charges come as it is cast. A hit that killed its target counts: the arcs and the chain go on
-    // from the body.
-    void ConduitHit(Player* player, Unit* target, uint32 firstRank, float damage, bool crit)
+    // The Hero's own hits with the rune: Lightning Bolt (Maelstrom Conduit's charge on a crit), Chain Lightning (a
+    // charge for each enemy it hits; Forked Conduit's arc on each it jumps to: not aimed), Earth Shock
+    // (Fulmination). A hit that killed its target counts: the chain and the release go on from the body.
+    void ConduitHit(Player* player, Unit* target, Unit* aimed, uint32 firstRank, float damage, bool crit)
     {
         if (!Hostile(player, target))
             return;
-        if (firstRank == SPELL_LIGHTNING_BOLT && damage > 0.0f)
-            ConduitBolt(player, target, damage, crit);
+        if (firstRank == SPELL_LIGHTNING_BOLT)
+        {
+            if (damage > 0.0f && crit && HasStormMarker(player, MOD_MAELSTROM_CONDUIT))
+                AddCharges(player, MAELSTROM_CONDUIT_CRIT_CHARGES);
+        }
+        else if (firstRank == SPELL_CHAIN_LIGHTNING)
+        {
+            AddCharges(player, CHAIN_CHARGES);
+            if (target != aimed && HasStormMarker(player, MOD_FORKED_CONDUIT))
+                Strike(player, target, SPELL_STORMBOUND_ARC, ConduitPower(player, false) * FORKED_ARC);
+        }
         else if (firstRank == TankRunes::SPELL_EARTH_SHOCK)
         {
-            // Fallen: released only where Chain Fulmination carries it on to another (else the charges kept).
-            if (target->IsAlive() || (HasStormMarker(player, MOD_CHAIN_FULMINATION)
-                && !EnemiesAround(player, target, ARC_RANGE).empty()))
+            // Fallen: released only where Chain Fulmination or Ball Lightning carries it on to another (else the
+            // charges kept).
+            if (target->IsAlive() || ((HasStormMarker(player, MOD_CHAIN_FULMINATION)
+                || HasStormMarker(player, MOD_BALL_LIGHTNING)) && !EnemiesAround(player, target, ARC_RANGE).empty()))
                 Fulminate(player, target);
         }
     }
 
-    // The Conduit teaches nothing since 2026-12-24 (Ball Lightning rides Lightning Bolt, Storm Lance retired): the
-    // old Ball Lightning and Storm Lance untaught from any Hero who still has them, their buttons given back.
+    // The Conduit teaches nothing since 2026-12-24 (Ball Lightning rides Fulmination, Storm Lance retired): the old
+    // Ball Lightning and Storm Lance untaught from any Hero who still has them, their buttons given back.
     void TeachConduit(Player* player, bool /*bound*/)
     {
         LegendaryRunes::ReplaceAbility(player, SPELL_BALL_LIGHTNING, { SPELL_LIGHTNING_BOLT }, false);
@@ -17515,13 +17508,13 @@ namespace
         return Marked(unit, SPELL_STORMREAVER_MODIFIER_FIRST, modifier);
     }
 
-    // Thunderbomb and Magma Breaker in Stormstrike's and Lava Lash's places while the rune is bound with them.
+    // Thunderbomb in Stormstrike's place while the rune is bound with it; Magma Breaker (retired 2026-12-25) taken
+    // back from any Hero who still has it, Lava Lash's button given back.
     void TeachStormreaver(Player* player, bool bound)
     {
         LegendaryRunes::ReplaceAbility(player, SPELL_THUNDERBOMB, { SPELL_STORMSTRIKE },
             bound && HasStormreaverMarker(player, MOD_THUNDERBOMB));
-        LegendaryRunes::ReplaceAbility(player, SPELL_MAGMA_BREAKER, { SPELL_LAVA_LASH },
-            bound && HasStormreaverMarker(player, MOD_MAGMA_BREAKER));
+        LegendaryRunes::ReplaceAbility(player, SPELL_MAGMA_BREAKER, { SPELL_LAVA_LASH }, false);
     }
 
     // An arc of the rune's lightning from one enemy to another (Chain Lightning's bolt between them).
@@ -17531,50 +17524,78 @@ namespace
         Strike(player, to, spellId, amount);
     }
 
-    // A discharge at the target: 25% of attack power and a third of Nature spell power, as Nature (Violent
-    // Grounding: a quarter again to all others within 8 yards).
-    void Discharge(Player* player, Unit* target)
+    // Rolling Thunder: the Discharge's share more for the chain at its target (10% a link, 8 at most), the chain
+    // grown by it (another enemy starts it over; 10 sec without one ends it). 1 without the option.
+    float RollingThunder(Player* player, Unit* target)
+    {
+        if (!HasStormreaverMarker(player, MOD_ROLLING_THUNDER))
+            return 1.0f;
+        State& state = StateOf(player);
+        Aura* chain = player->GetAura(SPELL_ROLLING_THUNDER);
+        uint8 links = chain && state.RollingOn == target->GetGUID() ? chain->GetStackAmount() : 0;
+        state.RollingOn = target->GetGUID();
+        SetHeroStacks(player, player, SPELL_ROLLING_THUNDER, std::min<uint32>(ROLLING_MOST, links + 1u), ROLLING_MS);
+        return 1.0f + ROLLING_STEP * float(std::min<uint8>(links, ROLLING_MOST));
+    }
+
+    // Quickened Bolt: every 4th Discharge (the quickened bolt's own not counted) makes the next Lightning Bolt
+    // instant and 50% stronger (93099, spent by the cast).
+    void QuickenBolt(Player* player)
+    {
+        if (!HasStormreaverMarker(player, MOD_QUICKENED_BOLT) || ++StateOf(player).Discharges % QUICKENED_EVERY)
+            return;
+        Renew(player, SPELL_QUICKENED_BOLT);
+    }
+
+    // A Discharge at the target: 30% of attack power and 30% of Nature spell power, as Nature (Long Charge 60% more,
+    // Rolling Thunder's chain); its arcs, half of it to 2 other enemies within 8 yards (Chain Discharge: every one).
+    // quickened: the quickened bolt's own (Quickened Bolt does not count it). A fallen target: the arcs still leave
+    // the body.
+    void Discharge(Player* player, Unit* target, bool quickened = false)
     {
         float discharge = float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)) * DISCHARGE_SP
             + player->GetTotalAttackPowerValue(BASE_ATTACK) * DISCHARGE_AP;
-        discharge *= SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        discharge *= SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE) * RollingThunder(player, target)
+            * (HasStormreaverMarker(player, MOD_LONG_CHARGE) ? LONG_MORE : 1.0f);
         Strike(player, target, SPELL_STORM_DISCHARGE, discharge);
         Trace(player, Acore::StringFormat("Discharge for {}", int32(discharge)));
-        if (!HasStormreaverMarker(player, MOD_VIOLENT_GROUNDING))
-            return;
-        std::size_t count = GROUNDING_TARGETS;
-        for (Unit* enemy : EnemiesAround(player, target, GROUNDING_RADIUS))
+        std::size_t count = HasStormreaverMarker(player, MOD_CHAIN_DISCHARGE) ? UNCAPPED : ARC_TARGETS;
+        for (Unit* enemy : EnemiesAround(player, target, ARC_RADIUS))
             if (enemy != target && count)
             {
-                StormArc(player, target, enemy, SPELL_STORM_DISCHARGE, discharge * GROUNDING_SHARE);
+                StormArc(player, target, enemy, SPELL_STORM_DISCHARGE, discharge * DISCHARGE_ARC_SHARE);
                 --count;
             }
+        if (!quickened)
+            QuickenBolt(player);
     }
 
-    // Charged by Stormstrike in the last 10 sec.
+    // Charged by Stormstrike in the last 10 sec (Long Charge 20).
     bool StormCharged(Player* player)
     {
         return StateOf(player).StormChargedUntil > Now();
     }
 
-    // A melee ability's hit while charged: a discharge at its target, once a second.
+    // A melee hit while charged (a swing or a melee ability): a Discharge at its target, once a second (Long Charge:
+    // every 2 sec).
     void StormDischarge(Player* player, Unit* target)
     {
         State& state = StateOf(player);
-        if (!StormCharged(player) || !Ready(state.LastDischarge, DISCHARGE_EVERY_MS))
+        uint32 every = HasStormreaverMarker(player, MOD_LONG_CHARGE) ? LONG_EVERY_MS : DISCHARGE_EVERY_MS;
+        if (!StormCharged(player) || !Ready(state.LastDischarge, every))
             return;
         state.LastDischarge = Now();
         Discharge(player, target);
     }
 
-    // Static Strikes: 2 discharges at once, outside the once-a-second limit.
+    // Static Strikes: 2 Discharges at once, outside the once-a-second limit.
     void StaticStrikes(Player* player, Unit* target)
     {
         for (uint8 i = 0; i < STATIC_STRIKES && target->IsAlive(); ++i)
             Discharge(player, target);
     }
 
-    // A reset (Stormbringer's or Magma Surge's): Thunderhead (a stack, up to 3).
+    // A Stormbringer reset: Thunderhead (a stack, up to 3).
     void StormReset(Player* player)
     {
         if (!HasStormreaverMarker(player, MOD_THUNDERHEAD))
@@ -17591,8 +17612,8 @@ namespace
         }
     }
 
-    // Thunderhead at 3: the next Stormstrike or Lava Lash (or their places) blasts every enemy within 8 yards of
-    // where it struck for 85% of attack power as Nature (the stacks spent).
+    // Thunderhead at 3: the next Stormstrike (or Thunderbomb's burst) blasts every enemy within 8 yards of where it
+    // struck for 200% of attack power as Nature (the stacks spent).
     void ThunderheadBlast(Player* player, Unit* at)
     {
         Aura* head = player->GetAura(SPELL_THUNDERHEAD, player->GetGUID());
@@ -17619,7 +17640,7 @@ namespace
         return cooling;
     }
 
-    // Stormbringer: a melee swing's 20% chance (Overcharge 40%) to reset Stormstrike, the next one free.
+    // Stormbringer: a melee swing's 20% chance (Overcharge 50%) to reset Stormstrike, the next one free.
     void Stormbringer(Player* player)
     {
         float chance = HasStormreaverMarker(player, MOD_OVERCHARGE) ? OVERCHARGE_CHANCE : STORMBRINGER_CHANCE;
@@ -17629,67 +17650,35 @@ namespace
         StormReset(player);
     }
 
-    // Stormstruck by the Hero in the last 8 sec.
-    bool IsStormstruck(Player* player, Unit* enemy)
+    // Stormstrike (or Thunderbomb) about to be cast: Crackling Blade's strike, 50% of attack power, 100% when
+    // Stormbringer made it free (its mark still on the Hero as the cast begins).
+    void CracklingReady(Player* player)
     {
-        State& state = StateOf(player);
-        auto itr = state.Stormstruck.find(enemy->GetGUID());
-        return itr != state.Stormstruck.end() && Now() - itr->second < STORMSTRUCK_MS;
+        StateOf(player).CracklingAp = !HasStormreaverMarker(player, MOD_CRACKLING_BLADE) ? 0.0f
+            : player->HasAura(SPELL_STORMBRINGER) ? CRACKLING_FREE_AP : CRACKLING_AP;
     }
 
-    // Magma Surge: a melee swing on a Stormstruck enemy, a 10% chance (Hot Hand 20%) to reset Lava Lash, 1.5 sec
-    // apart (Hot Hand: the reset Lava Lash 80% more).
-    void MagmaSurge(Player* player, Unit* target)
-    {
-        State& state = StateOf(player);
-        bool hot = HasStormreaverMarker(player, MOD_HOT_HAND);
-        if (!IsStormstruck(player, target) || !Ready(state.LavaResetAt, LAVA_RESET_EVERY_MS)
-            || !roll_chance_f(hot ? HOT_HAND_CHANCE : MAGMA_SURGE_CHANCE)
-            || !ResetCooldown(player, SPELL_LAVA_LASH, SPELL_MAGMA_BREAKER))
-            return;
-        state.LavaResetAt = Now();
-        state.HotHandReset = hot;
-        StormReset(player);
-    }
-
-    // Tempo: alternating Stormstrike (1) and Lava Lash (2), a stack each time (up to 5).
-    void Tempo(Player* player, uint8 which)
-    {
-        if (!HasStormreaverMarker(player, MOD_TEMPO))
-            return;
-        State& state = StateOf(player);
-        bool alternated = state.TempoLast && state.TempoLast != which;
-        state.TempoLast = which;
-        if (!alternated)
-            return;
-        if (Aura* tempo = player->GetAura(SPELL_TEMPO))
-            tempo->ModStackAmount(1);
-        else
-            player->AddAura(SPELL_TEMPO, player);
-    }
-
-    // Stormstrike (or Thunderbomb's burst) has struck these, its target first: each Stormstruck, Molten Charge, the
-    // charge, Tempo, Thunderhead; Static Strikes at its target.
+    // Stormstrike (or Thunderbomb's burst) has struck these, its target first: the charge (10 sec, Long Charge 20),
+    // Thunderhead, Crackling Blade and Static Strikes at its target.
     void Stormstruck(Player* player, std::vector<Unit*> const& struck)
     {
         State& state = StateOf(player);
-        uint32 now = Now();
-        for (auto itr = state.Stormstruck.begin(); itr != state.Stormstruck.end();)
-            itr = now - itr->second >= STORMSTRUCK_MS ? state.Stormstruck.erase(itr) : std::next(itr);
-        for (Unit* enemy : struck)
-            state.Stormstruck[enemy->GetGUID()] = now;
-        RenewFor(player, SPELL_MOLTEN_CHARGE, MOLTEN_CHARGE_MS);
-        state.StormChargedUntil = now + STORM_CHARGED_MS;
-        RenewFor(player, SPELL_STORM_CHARGED, STORM_CHARGED_MS);
-        Tempo(player, 1);
+        int32 charged = HasStormreaverMarker(player, MOD_LONG_CHARGE) ? LONG_CHARGE_MS : STORM_CHARGED_MS;
+        state.StormChargedUntil = Now() + uint32(charged);
+        RenewFor(player, SPELL_STORM_CHARGED, charged);
         ThunderheadBlast(player, struck.empty() ? nullptr : struck.front());
+        float crackling = state.CracklingAp;
+        state.CracklingAp = 0.0f;
         if (struck.empty())
             return;
+        if (crackling > 0.0f)
+            Strike(player, struck.front(), SPELL_CRACKLING_BLADE, player->GetTotalAttackPowerValue(BASE_ATTACK)
+                * crackling * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE));
         if (HasStormreaverMarker(player, MOD_STATIC_STRIKES))
             StaticStrikes(player, struck.front());
     }
 
-    // Thunderbomb landed on the target: after its fuse, a burst of 80% of weapon damage as Nature on every enemy
+    // Thunderbomb landed on the target: after its fuse, a burst of 100% of weapon damage as Nature on every enemy
     // within 8 yards of where it landed (the core raising it as it does Stormstrike's hits: their talents and glyphs
     // too), each wearing Stormstrike's mark if the Hero knows it; the hit on its target counts as Stormstrike's.
     void ThrowThunderbomb(Player* player, Unit* target)
@@ -17719,16 +17708,17 @@ namespace
                     Strike(player, enemy, SPELL_THUNDERBOMB_BLAST, blast);
             }
             Stormstruck(player, struck);
+            if (!struck.empty())
+                StormDischarge(player, struck.front());     // its burst a melee hit, as the sim's
         }, Milliseconds(THUNDERBOMB_FUSE_MS));
     }
 
-    // Lava Lash's Flametongue bonus (25%, its glyph's more) with Flametongue on the Hero's weapon. Lava Lash strikes
-    // with any weapon (the main hand's: hero_resources.cpp), but the core raises it only with something in the
-    // off-hand (spell_sha_lava_lash): without one (a two-hander) the bonus is added here. whole: the bonus whatever
-    // the off-hand holds (Magma Breaker, which the core never raises).
-    float LavaLashFlametongue(Player* player, bool whole)
+    // Lava Lash's Flametongue bonus (25%, its glyph's more) with Flametongue on the Hero's weapon, for any Hero. Lava
+    // Lash strikes with any weapon (the main hand's: hero_resources.cpp), but the core raises it only with something
+    // in the off-hand (spell_sha_lava_lash): without one (a two-hander) the bonus is added here.
+    float LavaLashFlametongue(Player* player)
     {
-        if (!whole && player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
+        if (player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
             return 1.0f;                            // the core's own
         SpellInfo const* lash = sSpellMgr->GetSpellInfo(SPELL_LAVA_LASH);
         if (!lash || !player->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, FLAMETONGUE_FAMILY_FLAG, 0, 0))
@@ -17736,102 +17726,6 @@ namespace
         int32 more = lash->Effects[EFFECT_1].CalcValue(player);
         player->ApplySpellMod(SPELL_LAVA_LASH, SPELLMOD_EFFECT2, more);
         return 1.0f + more / 100.0f;
-    }
-
-    // Molten Charge's 40% more (spent), else 1.
-    float SpendMoltenCharge(Player* player)
-    {
-        if (!player->HasAura(SPELL_MOLTEN_CHARGE))
-            return 1.0f;
-        player->RemoveAurasDueToSpell(SPELL_MOLTEN_CHARGE);
-        return MOLTEN_CHARGE;
-    }
-
-    // Hot Hand's 80% more on a Lava Lash Magma Surge reset (spent), else 1.
-    float SpendHotHand(Player* player)
-    {
-        State& state = StateOf(player);
-        if (!state.HotHandReset)
-            return 1.0f;
-        state.HotHandReset = false;
-        return HOT_HAND;
-    }
-
-    // Lava Lash's damage: Molten Charge's 40% more, Hot Hand's 80% (each spent).
-    float LavaLashMultiplier(Player* player)
-    {
-        return SpendMoltenCharge(player) * SpendHotHand(player);
-    }
-
-    // Lava Lash (its target) or Magma Breaker (every enemy in its cone, its main target first) has struck these:
-    // Tempo, Thunderhead, Eruption at each Stormstruck one; at the main target, White-Hot (a quarter of it on each
-    // other enemy the Eruption hit). Magma Breaker passed no target before, and White-Hot never ran with it.
-    void LavaLashed(Player* player, std::vector<Unit*> const& struck, Unit* target)
-    {
-        Tempo(player, 2);
-        ThunderheadBlast(player, target);
-        std::vector<Unit*> sources;
-        for (Unit* enemy : struck)
-            if (IsStormstruck(player, enemy))
-                sources.push_back(enemy);
-        std::vector<Unit*> erupted;
-        float eruption = player->GetTotalAttackPowerValue(BASE_ATTACK) * ERUPTION_AP
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
-        for (Unit* source : sources)
-            for (Unit* other : EnemiesIn(player, Circle(source->GetPosition(), STORM_ERUPTION_RADIUS),
-                STORM_ERUPTION_TARGETS))
-            {
-                Strike(player, other, SPELL_ERUPTION, eruption);
-                if (std::find(erupted.begin(), erupted.end(), other) == erupted.end())
-                    erupted.push_back(other);
-            }
-        if (!target)
-            return;
-        bool alive = target->IsAlive();             // fallen to it: White-Hot still reaches the others
-        erupted.erase(std::remove(erupted.begin(), erupted.end(), target), erupted.end());
-        if (HasStormreaverMarker(player, MOD_WHITE_HOT))
-        {
-            float burn = player->GetTotalAttackPowerValue(BASE_ATTACK) * WHITE_HOT_AP
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
-            if (alive)
-                AddDot(player, target, SPELL_WHITE_HOT_BURN, burn, WHITE_HOT_MS);
-            for (Unit* other : erupted)
-                if (other->IsAlive())
-                    AddDot(player, other, SPELL_WHITE_HOT_BURN, burn * WHITE_HOT_SPLASH, WHITE_HOT_MS);
-        }
-    }
-
-    // Magma Breaker: a 10 yard cone before the Hero, 110% of weapon damage as Fire to every enemy in it (their target
-    // first; the core raising it as it does Lava Lash: its talents and glyphs too; the hit on it counts as Lava
-    // Lash's); Molten Charge's 40% more on each Stormstruck one, and Eruption at each (LavaLashed).
-    void MagmaBreaker(Player* player)
-    {
-        Shape cone;
-        cone.Cone = true;
-        cone.From = player->GetPosition();
-        cone.Facing = player->GetOrientation();
-        cone.Radius = MAGMA_RANGE;
-        cone.Arc = MAGMA_HALF_ARC;
-        std::vector<Unit*> struck = EnemiesIn(player, cone, MAGMA_TARGETS);
-        auto itr = std::find(struck.begin(), struck.end(), player->GetSelectedUnit());
-        if (itr != struck.end())
-            std::rotate(struck.begin(), itr, itr + 1);
-        float hit = float(player->CalculateDamage(BASE_ATTACK, true, true)) * MAGMA_WEAPON * SpendHotHand(player)
-            * LavaLashFlametongue(player, true);
-        bool charged = std::any_of(struck.begin(), struck.end(), [player](Unit* enemy)
-        {
-            return IsStormstruck(player, enemy);
-        });
-        float molten = charged ? SpendMoltenCharge(player) : 1.0f;
-        for (Unit* enemy : struck)
-        {
-            float amount = IsStormstruck(player, enemy) ? hit * molten : hit;
-            if (enemy == struck.front())
-                StrikeAs(player, enemy, SPELL_MAGMA_BREAKER_HIT, amount, SPELL_LAVA_LASH);
-            else
-                Strike(player, enemy, SPELL_MAGMA_BREAKER_HIT, amount);
-        }
-        LavaLashed(player, struck, struck.empty() ? nullptr : struck.front());
     }
 
     // ---- Ember's Wrath and Whitefang ---------------------------------------------------------------------
@@ -18297,10 +18191,9 @@ namespace
         State& state = StateOf(player);
         state.Rounds = state.DuelistCombo = 0;
         state.RoundsAt = state.RoundsIdleSince = 0;
-        state.Stormstruck.clear();
-        state.TempoLast = 0;
-        state.HotHandReset = false;
-        state.StormChargedUntil = 0;
+        state.StormChargedUntil = state.Discharges = 0;
+        state.RollingOn.Clear();
+        state.CracklingAp = 0.0f;
         state.BlazingRakeAt = state.AshenReadyAt = state.PreyAt = 0;
         state.AshenLast.Clear();
         state.AshenSeen.clear();
@@ -18310,7 +18203,7 @@ namespace
         player->RemoveAurasDueToSpell(SPELL_KINDLED);
         player->RemoveAurasDueToSpell(SPELL_FROSTBITTEN);
         for (uint32 spell : { SPELL_ROUNDS_IN_THE_CHAMBER,
-                              SPELL_MOLTEN_CHARGE, SPELL_STORMBRINGER, SPELL_TEMPO,
+                              SPELL_STORMBRINGER, SPELL_ROLLING_THUNDER, SPELL_QUICKENED_BOLT,
                               SPELL_STORM_CHARGED, SPELL_THUNDERHEAD,
                               SPELL_FLAMEBOUND, SPELL_FLAMEBOUND_DISCOUNT, SPELL_BURNING_RAKE,
                               SPELL_PURSUING_CHILL, SPELL_SNOWBLIND,
@@ -24431,9 +24324,9 @@ namespace LegendaryRunes
                     state.Rounds ? SecondsLeft(player->GetAura(SPELL_ROUNDS_IN_THE_CHAMBER)) : 0.0f });
                 break;
             case RUNE_STORMREAVER:
-                // Tempo builds only with the Tempo option: no tracker without it.
-                if (HasStormreaverMarker(player, MOD_TEMPO))
-                    out.push_back(Worn(player, 1, SPELL_TEMPO, TEMPO_MOST));
+                // Rolling Thunder's chain builds only with that option: no tracker without it.
+                if (HasStormreaverMarker(player, MOD_ROLLING_THUNDER))
+                    out.push_back(Worn(player, 1, SPELL_ROLLING_THUNDER, ROLLING_MOST));
                 break;
             case RUNE_EMBERS_WRATH:
             {
@@ -24831,26 +24724,6 @@ class spell_titan_rune_stormbound_conduit : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_titan_rune_stormbound_conduit::CheckProc);
-    }
-};
-
-// Lightning Shield (every rank): an orb taken (the Stormreaver keeps it; Echoing Thunder's Stormheart).
-class spell_titan_rune_lightning_shield : public AuraScript
-{
-    PrepareAuraScript(spell_titan_rune_lightning_shield);
-
-    // The Stormreaver: the shield keeps the charge its proc took. Echoing Thunder's Stormheart: an orb an enemy's
-    // hit took charges Thunder.
-    void Keep(ProcEventInfo& /*eventInfo*/)
-    {
-        Unit* caster = GetCaster();
-        if (!caster || caster != GetTarget())
-            return;
-    }
-
-    void Register() override
-    {
-        OnProc += AuraProcFn(spell_titan_rune_lightning_shield::Keep);
     }
 };
 
@@ -25788,8 +25661,8 @@ public:
         damage = int32(amount);
     }
 
-    // A melee swing (Windfury's too): the Stormreaver's Stormbringer and Magma Surge; the rework's new runes
-    // (Humbling Aegis).
+    // A melee swing (Windfury's too): the Stormreaver's Stormbringer and Discharge (after the swing lands); the
+    // rework's new runes (Humbling Aegis).
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {
         if (damage)
@@ -25804,7 +25677,11 @@ public:
         if (player->HasAura(SPELL_RUNE_STORMREAVER))
         {
             Stormbringer(player);
-            MagmaSurge(player, target);
+            AfterProcs(player, [guid = target->GetGUID()](Player* hero)
+            {
+                if (Unit* enemy = ProcUnit(hero, guid); Hostile(hero, enemy))
+                    StormDischarge(hero, enemy);
+            });
         }
     }
 
@@ -26934,7 +26811,11 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (first == SPELL_RIPTIDE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WELLSPRING))
             WellTouch(player, target, first);
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && !GetSpell()->IsTriggered())
-            ConduitHit(player, target, first, HitDamage(this), HitCrit(GetSpell(), target));
+            ConduitHit(player, target, GetExplTargetUnit(), first, HitDamage(this), HitCrit(GetSpell(), target));
+        // The Stormreaver's Quickened Bolt: the quickened Lightning Bolt looses a Discharge at its target.
+        if (_quickened && first == SPELL_LIGHTNING_BOLT && player->HasAura(SPELL_RUNE_STORMREAVER)
+            && Hostile(player, target))
+            Discharge(player, target, true);
         bool hostile = player->IsValidAttackTarget(target);
         if (hostile && GetHitDamage() > 0 && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_HUNGERING_RIFT))
             RiftHit(player, target, first);
@@ -27026,12 +26907,9 @@ class spell_titan_rune_extended_hit : public SpellScript
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
         if (GetSpellInfo()->Id == SPELL_LAVA_LASH)
-            damage *= LavaLashFlametongue(player, false);
-        if (first == SPELL_LAVA_LASH && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_STORMREAVER))
-            damage *= LavaLashMultiplier(player);
-        if (first == SPELL_LIGHTNING_BOLT && !GetSpell()->IsTriggered()
-            && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && HasStormMarker(player, MOD_FORKED_CONDUIT))
-            damage *= FORKED_BOLT;
+            damage *= LavaLashFlametongue(player);
+        if (_quickened && first == SPELL_LIGHTNING_BOLT)
+            damage *= QUICKENED_BOLT_MORE;               // the Stormreaver's Quickened Bolt
         if ((first == SPELL_ARCANE_SHOT || first == SPELL_AIMED_SHOT) && player->HasAura(SPELL_RUNE_TRUESHOT))
             damage = TrueshotDamage(player, target, first, damage, GetSpell()->IsTriggered());
         if (first == SPELL_BLACKOUT_KICK && player->HasAura(SPELL_RUNE_CRANES_TEACHINGS))
@@ -27047,8 +26925,8 @@ class spell_titan_rune_extended_hit : public SpellScript
         return SPELL_CAST_OK;
     }
 
-    // Lightning Bolt cast with the Stormbound Conduit: its charge (ConduitCast); Chain Lightning: its 2, once a
-    // cast however many it hits. The striker runes' casts (StrikerCast).
+    // Lightning Bolt cast with the Stormbound Conduit: its charge (ConduitCast; Chain Lightning's come as it hits,
+    // ConduitHit). The striker runes' casts (StrikerCast).
     void Cast()
     {
         Player* player = GetCaster()->ToPlayer();
@@ -27064,18 +26942,20 @@ class spell_titan_rune_extended_hit : public SpellScript
         }
         if (GetSpell()->IsTriggered() || !player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
             return;
-        uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_LIGHTNING_BOLT)
-            ConduitCast(player, GetSpell(), 1);
-        else if (first == SPELL_CHAIN_LIGHTNING)
-            AddCharges(player, CHAIN_CHARGES);
+        if (GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT)
+            ConduitCast(player, GetSpell());
     }
 
-    // The Condemned's Sentence: Execute takes the Wounds as it is cast.
+    // The Condemned's Sentence: Execute takes the Wounds as it is cast. The Stormreaver's Quickened Bolt: a Lightning
+    // Bolt cast while it is up (its mark spent by this cast) is the quickened one.
     void Begin()
     {
-        if (Player* player = GetCaster()->ToPlayer())
-            StrikerBefore(player, GetSpell(), GetExplTargetUnit());
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        StrikerBefore(player, GetSpell(), GetExplTargetUnit());
+        _quickened = !GetSpell()->IsTriggered() && GetSpellInfo()->GetFirstRankSpell()->Id == SPELL_LIGHTNING_BOLT
+            && player->HasAura(SPELL_QUICKENED_BOLT);
     }
 
     // The Evergrove: the Hero's own Rejuvenation about to land (its stacks there before); Swiftmend about to land (the stacks before, and their own
@@ -27108,6 +26988,7 @@ class spell_titan_rune_extended_hit : public SpellScript
     }
 
     float _castHeal = 0.0f;                         // the hit's heal as cast (OnHit), overhealing included
+    bool _quickened = false;                        // a Lightning Bolt the Stormreaver's Quickened Bolt quickened
     uint8 _groveBefore = 0;
     int32 _groveOwnMs = 0;
     StrikerSpell _striker;
@@ -28916,78 +28797,67 @@ class spell_titan_rune_cat_swipe : public SpellScript
     }
 };
 
-// Stormstrike with the Stormreaver: its target Stormstruck (Stormstruck).
+// Stormstrike with the Stormreaver: Crackling Blade's strike readied as it is cast (CracklingReady), its target
+// Stormstruck (Stormstruck). With the Stormbound Conduit: its charges (ConduitStormstrike).
 class spell_titan_rune_stormstrike : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_stormstrike);
 
+    void Ready()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_STORMREAVER))
+            CracklingReady(player);
+    }
+
     void Storm()
     {
         Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
         Unit* target = GetExplTargetUnit();
-        if (player && player->HasAura(SPELL_RUNE_STORMREAVER))
-            Stormstruck(player, target && player->IsValidAttackTarget(target) ? std::vector<Unit*>{ target }
-                : std::vector<Unit*>{});
+        bool hostile = target && player->IsValidAttackTarget(target);
+        if (player->HasAura(SPELL_RUNE_STORMREAVER))
+            Stormstruck(player, hostile ? std::vector<Unit*>{ target } : std::vector<Unit*>{});
+        if (hostile && player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
+            ConduitStormstrike(player);
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_titan_rune_stormstrike::Ready);
         AfterCast += SpellCastFn(spell_titan_rune_stormstrike::Storm);
     }
 };
 
-// Lava Lash with the Stormreaver: Eruption, its options (LavaLashed).
-class spell_titan_rune_lava_lash : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_lava_lash);
-
-    void Hit()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_STORMREAVER) && Hostile(player, target))
-            LavaLashed(player, { target }, target);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_titan_rune_lava_lash::Hit);
-    }
-};
-
-// Thunderbomb (Stormstrike's place): thrown at its target (ThrowThunderbomb).
+// Thunderbomb (Stormstrike's place): Crackling Blade's strike readied as it is cast; thrown at its target
+// (ThrowThunderbomb); with the Stormbound Conduit, Stormstrike's charges.
 class spell_titan_rune_thunderbomb : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_thunderbomb);
+
+    void Ready()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (player && player->HasAura(SPELL_RUNE_STORMREAVER))
+            CracklingReady(player);
+    }
 
     void Throw(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (player && target && player->HasAura(SPELL_RUNE_STORMREAVER))
-            ThrowThunderbomb(player, target);
+        if (!player || !target || !player->HasAura(SPELL_RUNE_STORMREAVER))
+            return;
+        ThrowThunderbomb(player, target);
+        if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT))
+            ConduitStormstrike(player);
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_titan_rune_thunderbomb::Ready);
         OnEffectHitTarget += SpellEffectFn(spell_titan_rune_thunderbomb::Throw, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
-// Magma Breaker (Lava Lash's place): the cone before the Hero (MagmaBreaker).
-class spell_titan_rune_magma_breaker : public SpellScript
-{
-    PrepareSpellScript(spell_titan_rune_magma_breaker);
-
-    void Break(SpellEffIndex /*effIndex*/)
-    {
-        if (Player* player = GetCaster()->ToPlayer(); player && player->HasAura(SPELL_RUNE_STORMREAVER))
-            MagmaBreaker(player);
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_titan_rune_magma_breaker::Break, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -29019,7 +28889,8 @@ class spell_titan_rune_seed_detonation : public SpellScript
     }
 };
 
-// The Stormreaver's aura: a melee ability's hit (not the rune's own), while charged, discharges at its target.
+// The Stormreaver's aura: a melee ability's hit (not the rune's own), while charged, discharges at its target (a
+// swing's: the swing hook, ModifyMeleeDamage; Thunderbomb's burst: ThrowThunderbomb).
 class spell_titan_rune_stormreaver : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_stormreaver);
@@ -29030,13 +28901,12 @@ class spell_titan_rune_stormreaver : public AuraScript
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         Unit* struck = eventInfo.GetActionTarget();
         if (!player || !spell || !struck || struck == player || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE
-            || (spell->Id >= SPELL_BROADSIDE && spell->Id <= SPELL_STORMREAVER_MODIFIER_FIRST + 9))
+            || (spell->Id >= SPELL_BROADSIDE && spell->Id <= SPELL_QUICKENED_BOLT))
             return false;
         AfterProcs(player, [guid = struck->GetGUID()](Player* hero)
         {
-            // Its target fallen to the blow: Violent Grounding's arcs still leave the body.
-            if (Unit* enemy = ProcUnit(hero, guid); Hostile(hero, enemy)
-                && (enemy->IsAlive() || HasStormreaverMarker(hero, MOD_VIOLENT_GROUNDING)))
+            // Its target fallen to the blow: the arcs still leave the body.
+            if (Unit* enemy = ProcUnit(hero, guid); Hostile(hero, enemy))
                 StormDischarge(hero, enemy);
         });
         return false;
@@ -29294,7 +29164,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_consecration);
     RegisterSpellScript(spell_titan_rune_sanctified_paragon);
     RegisterSpellScript(spell_titan_rune_stormbound_conduit);
-    RegisterSpellScript(spell_titan_rune_lightning_shield);
     RegisterSpellScript(spell_titan_rune_thunder_clap);
     RegisterSpellScript(spell_titan_rune_chain_heal);
     RegisterSpellScript(spell_titan_rune_tidewell_totem);
@@ -29313,7 +29182,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_trueshot);
     RegisterSpellScript(spell_titan_rune_coiled_serpent);
     RegisterSpellScript(spell_titan_rune_thunderbomb);
-    RegisterSpellScript(spell_titan_rune_magma_breaker);
     RegisterSpellScript(spell_titan_rune_seed_detonation);
     RegisterSpellScript(spell_titan_rune_lifebloom_bloom);
     RegisterSpellScript(spell_titan_rune_iron_bulwark);
@@ -29385,7 +29253,6 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_pistol_shot);
     RegisterSpellScript(spell_titan_rune_broadside);
     RegisterSpellScript(spell_titan_rune_stormstrike);
-    RegisterSpellScript(spell_titan_rune_lava_lash);
     RegisterSpellScript(spell_titan_rune_stormreaver);
     RegisterSpellScript(spell_titan_rune_embers_fire_blast);
     RegisterSpellScript(spell_titan_rune_whitefang_icy_touch);
