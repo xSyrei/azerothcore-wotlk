@@ -1,5 +1,5 @@
 {
-  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell, and section 4, the bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the thrusters' flame jets, beams and the light under it: the sprites' alpha is their shape) and section 0 the sparkle about the thrusters (progenitorbotmount_4325100): additive, unlit, two-sided, no depth write, the cards at 0.3 weight and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping jets burned white). Left out: the caustic scroll layers (progenitorbotmount_4325101) and the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
+  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell and the carved bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Section 4 is not drawn: a sphere on the atlas's black corner lying on the carved bowl (its alpha there clear: retail cuts it away), drawn opaque it hid the bowl and the glow under it in black. Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the beams, the light under it and about the bowl: the sprites' alpha is their shape) and section 0 the sparkle about the thrusters (progenitorbotmount_4325100): additive, unlit, two-sided, no depth write, the cards at 0.3 weight and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping cards burned white). The thrusters' 16 flame jets (section 2's cards on the atlas's flame sprite, the split box) are split out as section 5, their own vertices: two layers as retail's (its caustic flowing along each jet over the still flame), the flow (progenitorbotmount_flow, from retail's caustic progenitorbotmount_4325101) first, on UV set 1, scrolling 0.5 texture heights a second towards the tails, and the flame sprite (progenitorbotmount_jet: the box cut out of the atlas, uvStretch) still on UV set 2 as the mask, its white-hot core at the nozzle fading out at the tail; the jets' UV sets are swapped (swapUV) since the client scrolls only a batch's first layer. jet_textures.py makes both textures. Left out: the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
   "textures": [
     {
       "fileNameInternal": "creature/zerethoverseer/progenitorbotmount.blp"
@@ -9,12 +9,42 @@
     },
     {
       "fileNameInternal": "creature/zerethoverseer/armorreflect4.blp"
+    },
+    {
+      "fileNameInternal": "creature/zerethoverseer/progenitorbotmount_flow.blp"
+    },
+    {
+      "fileNameInternal": "creature/zerethoverseer/progenitorbotmount_jet.blp"
     }
   ],
   "textureCombos": [
     0,
     1,
-    2
+    2,
+    3,
+    4
+  ],
+  "split": [
+    [
+      2,
+      [
+        0.6026,
+        0.1843,
+        0.6623,
+        0.4283
+      ]
+    ]
+  ],
+  "uvStretch": {
+    "5": [
+      0.6026,
+      0.1843,
+      0.6623,
+      0.4283
+    ]
+  },
+  "swapUV": [
+    5
   ],
   "materials": [
     {
@@ -49,13 +79,6 @@
         "weight": 0.6
       },
       {
-        "skinSectionIndex": 4,
-        "textureComboIndex": 0,
-        "textureCount": 1,
-        "materialIndex": 0,
-        "priority": 0
-      },
-      {
         "skinSectionIndex": 0,
         "textureComboIndex": 1,
         "textureCount": 1,
@@ -78,6 +101,27 @@
         "materialIndex": 1,
         "priority": 1,
         "weight": 0.3
+      },
+      {
+        "skinSectionIndex": 5,
+        "textureComboIndex": 3,
+        "textureCount": 2,
+        "materialIndex": 1,
+        "priority": 1,
+        "layers": [
+          {
+            "texture": 3,
+            "uvSet": 0,
+            "scroll": [
+              0,
+              0.5
+            ]
+          },
+          {
+            "texture": 4,
+            "uvSet": 1
+          }
+        ]
       }
     ]
   },

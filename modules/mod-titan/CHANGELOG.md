@@ -22,6 +22,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Sword and Board refreshes Shield Slam again.** When Devastate or Revenge triggers it, Shield Slam's cooldown
   is reset (it no longer resets Shield of Righteousness instead) and your next Shield Slam costs no Rage.
 - **Refocus** (the Hunter's item effect) resets Aimed Shot and Multi-Shot again.
+- **The Zereth Overseer looks like itself again:** its underside is no longer solid black (the carved golden bowl
+  and the glow beneath it show), and its thrusters stream soft golden plumes that shimmer as they flow back.
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 

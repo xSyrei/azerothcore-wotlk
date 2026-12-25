@@ -8,7 +8,8 @@ carried over one to one: no resampling, only the axis swap back.
 
 Carried over: the skinned mesh (split into submeshes of at most BONES_PER_SECTION bones), every bone and its
 animation, the sequences listed in ANIMATIONS (retail IDs above 505 moved to 3.3.5a ones), texture units
-(first texture only; a fel scroll layer keeps its tattoo mask, drawn additive on the second UV set),
+(first texture only; a fel scroll layer keeps its tattoo mask, drawn additive on the second UV set; or the meta's own
+layers; a mesh's cards split into a mesh of their own, their UV sets swapped, as the meta asks),
 key bones and attachments (weapons, spell hands, breath, name plate) placed on the retail helper bones.
 Not carried over: particles, ribbons, events, cameras, bones on global sequences (wow.export drops them).
 
@@ -423,12 +424,31 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
                 channels[(bone, 'rotation')] = (times, turns)
         export.animations[(0, 0)] = (duration, channels)
     meta = json_path if isinstance(json_path, dict) else json.loads(Path(json_path).read_text())
+    # 'split': [[mesh index, [u, v, u, v]], ...]: that mesh's triangles whose UV set 1 middle lies in the box made a
+    # mesh of their own, appended after the others (the next index), so a batch of its own can draw them: retail's
+    # effect cards share one geoset with other cards, and their own material (a second, scrolling layer) only them.
+    for mesh, box in meta.get('split') or ():
+        material, idx = export.meshes[mesh]
+        tris = idx.reshape(-1, 3)
+        middle = export.uv0[tris].mean(axis=1)
+        inside = np.all((middle >= box[:2]) & (middle < box[2:]), axis=1)
+        export.meshes[mesh] = (material, tris[~inside].ravel())
+        export.meshes.append((material, tris[inside].ravel()))
     # 'uvStretch': {mesh index: [u, v, u, v]}: that mesh's UV set 1 box stretched to the whole texture. Retail's effect
     # cards (an elemental's swirl of snow) draw a corner of their UVs through a texture transform a glTF lacks.
     for mesh, box in (meta.get('uvStretch') or {}).items():
         verts = np.unique(export.meshes[int(mesh)][1])
         lo, hi = np.array(box[:2], np.float64), np.array(box[2:], np.float64)
         export.uv0[verts] = (export.uv0[verts] - lo) / (hi - lo)
+    # 'swapUV': [mesh index, ...]: those meshes' two UV sets swapped (after uvStretch), for a two-texture batch that
+    # scrolls what retail has on UV set 2: the 3.3.5a client scrolls only a batch's first layer, which samples UV
+    # set 1. Only for meshes whose vertices no other mesh uses (the swap is per vertex).
+    for mesh in meta.get('swapUV') or ():
+        verts = np.unique(export.meshes[mesh][1])
+        others = np.concatenate([idx for m, (_, idx) in enumerate(export.meshes) if m != mesh] or [np.zeros(0, int)])
+        if np.intersect1d(verts, others).size:
+            raise ValueError(f'mesh {mesh} shares vertices with other meshes: its UV sets cannot be swapped')
+        export.uv0[verts], export.uv1[verts] = export.uv1[verts], export.uv0[verts].copy()
     texture_files = [Path(t['fileNameInternal']).stem for t in meta['textures']]
     texture_info = {Path(t['fileNameInternal']).stem: t for t in meta['textures']}
     bone_count = len(export.names)
