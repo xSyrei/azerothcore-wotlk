@@ -17,6 +17,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   other strikes, and the Lightning Bolt and Chain Lightning the Magma Heart names.
 - **Sword and Board refreshes Shield Slam again.** When Devastate or Revenge triggers it, Shield Slam's cooldown
   is reset (it no longer resets Shield of Righteousness instead) and your next Shield Slam costs no Rage.
+- **Refocus** (the Hunter's item effect) resets Aimed Shot and Multi-Shot again.
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 

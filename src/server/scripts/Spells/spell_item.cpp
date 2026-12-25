@@ -3722,12 +3722,18 @@ class spell_item_chicken_cover : public SpellScript
 
 enum Refocus
 {
-    SPELL_CATEGORY_AIMED_MULTI = 85
+    SPELL_HUNTER_AIMED_SHOT_R1 = 19434,
+    SPELL_HUNTER_MULTI_SHOT_R1 = 2643
 };
 
 class spell_item_refocus : public SpellScript
 {
     PrepareSpellScript(spell_item_refocus);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_AIMED_SHOT_R1, SPELL_HUNTER_MULTI_SHOT_R1 });
+    }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
@@ -3736,7 +3742,14 @@ class spell_item_refocus : public SpellScript
         if (!caster || !caster->IsClass(CLASS_HUNTER, CLASS_CONTEXT_ABILITY))
             return;
 
-        caster->RemoveCategoryCooldown(SPELL_CATEGORY_AIMED_MULTI);
+        // Aimed Shot's and Multi-Shot's categories as loaded (85 for both in the DBC; a module may give each its own),
+        // not a hard-coded id.
+        uint32 aimed = sSpellMgr->AssertSpellInfo(SPELL_HUNTER_AIMED_SHOT_R1)->GetCategory();
+        uint32 multi = sSpellMgr->AssertSpellInfo(SPELL_HUNTER_MULTI_SHOT_R1)->GetCategory();
+        if (aimed)
+            caster->RemoveCategoryCooldown(aimed);
+        if (multi && multi != aimed)
+            caster->RemoveCategoryCooldown(multi);
     }
 
     void Register() override
