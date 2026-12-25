@@ -702,7 +702,7 @@
  },
  "Stormbound Conduit": {
   "role": "damage",
-  "rune_scale": 0.64,
+  "rune_scale": 1.6,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [
@@ -715,8 +715,9 @@
   "whole_kit": false,
   "pinned": true,
   "amplify_by": {
-   "Chain Lightning": 2.1,
-   "Lightning Bolt": 1.8
+   "Chain Lightning": 5.0,
+   "Lightning Bolt": 4.5,
+   "Earth Shock": 2.5
   }
  },
  "Stormreaver": {

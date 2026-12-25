@@ -64,7 +64,7 @@ namespace RunePlan
         { 94420, Role(0), 1.311f, 1.0f, 1.5f },   // Spellblade
         { 94450, Role(0), 1.648f, 1.0f, 1.0f },   // Spirit Triad
         { 91220, Role(0), 0.199f, 1.0f, 1.0f },   // Splintered Crown
-        { 90750, Role(0), 0.64f, 1.0f, 1.0f },   // Stormbound Conduit
+        { 90750, Role(0), 1.6f, 1.0f, 1.0f },   // Stormbound Conduit
         { 91400, Role(0), 0.61f, 2.0f, 1.5f },   // Stormreaver
         { 93750, Role(2), 0.969f, 1.0f, 1.0f },   // Sworn Aegis
         { 94060, Role(0), 2.297f, 2.5f, 2.0f },   // Tempest of Steel

@@ -58,10 +58,12 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 #   Then the owner asked for its own strikes 75% stronger (scale 0.365 -> 0.64): best single 4,029 -> 5,770, best
 #   pack 8,995 -> 14,133 on the controlled sheets, deliberately above the other damage runes. Then Chain Lightning
 #   50% and Lightning Bolt 20% above its amplify (amplify_by; rune_power.cpp KIT_TUNES), Ball Lightning 110% -> 94%;
-#   then Chain Lightning 110% and Lightning Bolt 80% above it.
+#   then Chain Lightning 110% and Lightning Bolt 80% above it. Then the owner's goal, 60-100K damage a second on a
+#   pack in game (it sat at 35-40K with the Gathering Squall): everything the Conduit does 2.5x (scale 1.6, Chain
+#   Lightning 5x, Lightning Bolt 4.5x, Earth Shock 2.5x), far above the other runes on purpose.
 PINNED = {
-    'Stormbound Conduit': {'rune_scale': 0.64, 'amplify': 1.0, 'kit_bonus': 1.0,
-                           'amplify_by': {'Chain Lightning': 2.1, 'Lightning Bolt': 1.8}},
+    'Stormbound Conduit': {'rune_scale': 1.6, 'amplify': 1.0, 'kit_bonus': 1.0,
+                           'amplify_by': {'Chain Lightning': 5.0, 'Lightning Bolt': 4.5, 'Earth Shock': 2.5}},
 }
 
 

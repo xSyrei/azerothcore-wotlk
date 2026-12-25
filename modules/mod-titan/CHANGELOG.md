@@ -7,9 +7,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **The Stormbound Conduit's damage leans on its own lightning**, at the same total: Lightning Bolt, Chain Lightning,
   Earth Shock and Stormstrike no longer take its 8% bonus (they deal what they do without the rune), and Fulmination,
   Reflux and the arcs deal 6% more in their place. Ball Lightning's orbs burst for 110% of your power (was 100%).
-- **The Stormbound Conduit's own lightning deals 75% more:** Fulmination, Ball Lightning, Reflux and the arcs.
-- **With the Stormbound Conduit bound, Chain Lightning deals 110% more and Lightning Bolt 80% more**, Lightning
-  Overload's copies included. Ball Lightning's orbs burst for 94% of your power (was 110%).
+- **The Stormbound Conduit hits far harder: everything it does deals two and a half times as much.** Its own
+  lightning (Fulmination, Ball Lightning, Reflux, the arcs) 2.5 times, and with it bound Chain Lightning deals 5 times
+  its damage, Lightning Bolt 4.5 times and Earth Shock 2.5 times, Lightning Overload's copies included. Ball
+  Lightning's orbs burst for 94% of your power (was 110%).
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 
