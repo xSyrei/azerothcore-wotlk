@@ -5938,8 +5938,8 @@ ICONS += [BLOODY_DOSAGE_ICON]
 # ---- The Rune of the Forgebrand (95600 on; runes.cpp's Forgebrand section; .agents/plans/shaman-runes) -------------
 # Its modifier markers (95601 + slot x 3 + choice: three a slot from the start), the Brands on an enemy (the Hero's
 # own, 7 at most: Tempered Steel), Forge Burst (Lava Lash's blast of the Brands and its sparks), Molten Wound (rune
-# damage over time, Flame Shock's look), Forge Fire's ground and its tick (never a crit). Its painting: a placeholder
-# made from the game's own icons (icons/spells), until the owner's.
+# damage over time, Flame Shock's look), Forge Fire's ground and its tick (never a crit). Its painting: the owner's,
+# a flaming molten rock (icons/spells, large/ for the card).
 FORGE_ICON = 'Ability_Rune_Forgebrand'
 FORGE_MODIFIERS = [('Wildfire Sparks', 'Forge Fire', 'Searing Shock'),
                    ('White-Hot', 'Tempered Steel', 'Quench'),
@@ -5987,7 +5987,7 @@ ICONS += [FORGE_ICON]
 # place (the fire totem: on the totem bar too, multi-cast, standing for the totem it replaces), the Heat on the Hero
 # (15 at most: White Heat), the Effigy's bolts and their missiles (Searing Totem's own flying fire, Lava Burst's for the
 # Lava Bolt), Effigy Nova (Fire Nova's ring about its target) and Branding Bolts (the Hero's own stacks on an enemy).
-# Its painting: a placeholder made from the game's own icons (icons/spells), until the owner's.
+# Its painting: the owner's, a burning carved totem (icons/spells, large/ for the card).
 EFFIGY_ICON = 'Ability_Rune_KindledEffigy'
 EFFIGY_MODIFIERS = [('Spitfire', 'Wildfire Idol', 'Effigy Nova'),
                     ('White Heat', 'Branding Bolts', 'Stoked Fury'),
@@ -6049,8 +6049,8 @@ ICONS += [EFFIGY_ICON]
 # the Shaman's, jump to 2 more enemies), the Static on the Hero (14 at most: Heavy Static), the Squall's strike (one
 # meter line: forks and Thunderous Bolt's strike too; a strike from the sky), Downpour's Drenched (the Hero's own, on an
 # enemy) and Quickening Squall's instant Lightning Bolt or Chain Lightning (one charge). The cloud is a creature
-# (titan_gathering_squall.sql). Its painting: a placeholder made from the game's own icons (icons/spells), until the
-# owner's.
+# (titan_gathering_squall.sql). Its painting: the owner's, a lightning storm swirl
+# (icons/spells, large/ for the card).
 SQUALL_ICON = 'Ability_Rune_GatheringSquall'
 SQUALL_MODIFIERS = [('Wide Squall', 'Forking Strikes', 'Downpour'),
                     ('Eye of the Squall', 'Heavy Static', 'Thunderous Bolt'),

@@ -1619,9 +1619,8 @@ utility or a tradeoff) take one pick each, from three.
     a swing at a branded enemy 10% to finish Lava Lash's cooldown, 1.5 sec apart), Slow Forge (Brands 30 sec; a burst
     only at the most, fewer stay; 50% more), Storm and Forge (the bridge: Nature spells landed and the Stormreaver's
     Discharges brand their target, once a second an enemy, `ForgeStorm`). No new button. Its tracker: the Brands on
-    the target. SQL: titan_forgebrand.sql. Its icon and card art (`Ability_Rune_Forgebrand`) are a placeholder made from
-    the game's own icons (Spell_Shaman_LavaFlow, Spell_Fire_SealOfFire, Spell_Fire_FlameTounge), to be replaced by a
-    painting.
+    the target. SQL: titan_forgebrand.sql. Its icon and card art (`Ability_Rune_Forgebrand`) are the owner's painting of
+    a flaming molten rock.
   - **Kindled Effigy** (94; Ranged, Shaman; Searing Totem and Flame Shock; new on 2026-12-25,
     `.agents/plans/shaman-runes`, `kindled_effigy.py`): the single-target fire caster of the Shaman pair (the Magma
     Heart the AoE one), a turret kept hot. Searing Totem becomes the Kindled Effigy (95650, `ReplaceAbility` and a
@@ -1643,8 +1642,7 @@ utility or a tradeoff) take one pick each, from three.
     plays, Quick Kindling (Flame Shock's ticks 2, cooling every 1.5 sec), Slow Burn (no cooling in combat, every
     other Fire hit stokes), Walking Flame (the Effigy follows the Hero, 4 yards behind: `MoveFollow`). Its tracker:
     the Heat (Blazing at 10). SQL: titan_kindled_effigy.sql. Its icon and card art (`Ability_Rune_KindledEffigy`) are
-    a placeholder made from the game's own icons (Spell_Shaman_LavaBurst, Spell_Fire_TotemOfWrath,
-    Spell_Fire_SearingTotem), to be replaced by a painting.
+    the owner's painting of a burning carved totem.
   - **Gathering Squall** (95; Ranged, Shaman; Lightning Bolt and Chain Lightning; new on 2026-12-25,
     `.agents/plans/shaman-runes`, `gathering_squall.py`): the AoE lightning caster of the Shaman pair (the Stormbound
     Conduit the single-target one), a storm that rains by itself; it uses no Shock (it pairs with the Magma Heart). No
@@ -1663,9 +1661,8 @@ utility or a tradeoff) take one pick each, from three.
     (Lightning Bolt 3 Static and a strike of 300% at once at its target); how it plays, Lingering Squall (fades 1
     every 5 sec), Racing Squall (twice as often, half the Static: 5, 7 with Heavy Static), Quickening Squall (every
     20th time it strikes, 95693: the next Lightning Bolt or Chain Lightning instant, one charge). Its tracker: the
-    Static. SQL: titan_gathering_squall.sql. Its icon and card art (`Ability_Rune_GatheringSquall`) are a placeholder
-    made from the game's own icons (Spell_Nature_EyeOfTheStorm, Spell_Nature_StormReach, Spell_Shaman_ThunderStorm),
-    to be replaced by a painting.
+    Static. SQL: titan_gathering_squall.sql. Its icon and card art (`Ability_Rune_GatheringSquall`) are the owner's
+    painting of a lightning storm swirl.
   - **Ember's Wrath** (44; Melee; Cat Form, Fire Blast, Rake or Rip): the Hero's own Fire Blast (every rank, its
     mana and cooldown) works in Cat Form: its "not while shapeshifted" rule is gone from both copies of the spell
     (patch_spells.RUNE_FREED, runes.cpp titan_runes_load) and `spell_titan_rune_embers_fire_blast` keeps it for
