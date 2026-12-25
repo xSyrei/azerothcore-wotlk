@@ -1378,24 +1378,24 @@ namespace
     // 6 more charges (9): Lightning Bolt adds 1 (2 cast instantly), Chain Lightning 1 for each enemy it hits,
     // Stormstrike 3. Fulmination: Earth Shock releases every charge above 3 at its target, each 40% of the Hero's
     // power (the higher of their Nature spell power and attack power) as Nature damage, the strike 10% stronger for
-    // each charge released (6: 6 x 35% x 1.6 = 336%; 40% until 2026-12-26). Full Charge: at 9, the next Earth Shock is free and its
+    // each charge released (6: 6 x 32% x 1.6 = 307%; 40%, then 35%, until 2026-12-26). Full Charge: at 9, the next Earth Shock is free and its
     // Fulmination 50% stronger. (Lightning Bolt's 20% arc to another enemy is gone.)
     constexpr uint8 CONDUIT_KEPT = 3, CONDUIT_MOST = 9, OVERFLOW_MOST = 12;
     constexpr uint8 BOLT_CHARGES = 1, CHAIN_CHARGES = 1, STORMSTRIKE_CHARGES = 3;
-    constexpr float FULMINATION_POWER = 0.35f, FULMINATION_STEP = 0.1f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.6f;
+    constexpr float FULMINATION_POWER = 0.32f, FULMINATION_STEP = 0.1f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.6f;
     constexpr float ARC_RANGE = 10.0f;
     // Its options, three a slot (2026-12-25). The pack: Chain Fulmination (Fulmination also strikes every other enemy
     // within 10 yards for 35% of it), Ball Lightning (Fulmination looses an orb for every 3 charges released, each to a
-    // different enemy within 10 yards of its target, bursting there for 94% of power on every enemy within 8 yards but
+    // different enemy within 10 yards of its target, bursting there for 85% of power on every enemy within 8 yards but
     // Fulmination's target), Forked Conduit (Chain Lightning jumps to 2 more enemies, each a charge as the rest, and
-    // each enemy it jumps to is struck for 200% of power: Stormbound Arc). Ball Lightning 100% until 2026-12-26, 110% for a day, 94% since (the owner) (the
+    // each enemy it jumps to is struck for 200% of power: Stormbound Arc). Ball Lightning 100% until 2026-12-26, 110% for a day, then 94%, 85% since (the owner) (the
     // weakest of the slot, with the plan's hand-tuned entry: tools/sim/plan.py PINNED). One enemy: Overflow (12 charges; Full Charge
     // 60% more), Galvanize (4% more Nature damage a charge over 3; 5% before the plan's re-solve, 2026-12-25: with it,
     // 7% over the slot), Maelstrom Conduit (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits).
     // How it plays: Static Surge (5 charges or more released: the next Lightning Bolt instant), Reflux (each charge
     // gained past full strikes the Hero's target at once for 50% of power), Grounded Current (Stormstrike 5 charges
     // instead of 3).
-    constexpr float CHAIN_FULMINATION_SHARE = 0.35f, BALL_BURST = 0.94f, FORKED_ARC = 2.0f;
+    constexpr float CHAIN_FULMINATION_SHARE = 0.35f, BALL_BURST = 0.85f, FORKED_ARC = 2.0f;
     constexpr int32 GALVANIZE_PCT = 4;                         // 93248's effect, a stack (patch_runes.py)
     constexpr float BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f, BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f;
     constexpr float REFLUX_POWER = 0.5f, REFLUX_RANGE = 40.0f;
@@ -18220,7 +18220,7 @@ namespace
         }
     }
 
-    // Each orb: reaching its enemy (or its time up, or the enemy gone), it bursts for 94% of power on every enemy
+    // Each orb: reaching its enemy (or its time up, or the enemy gone), it bursts for 85% of power on every enemy
     // within 8 yards but Fulmination's target.
     void BallTick(Player* player, uint32 /*diff*/)
     {

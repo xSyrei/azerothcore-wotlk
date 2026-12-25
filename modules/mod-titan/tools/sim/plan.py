@@ -61,7 +61,8 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 #   then Chain Lightning 110% and Lightning Bolt 80% above it. Then the owner's goal, 60-100K damage a second on a
 #   pack in game (it sat at 35-40K with the Gathering Squall): everything the Conduit does 2.5x (scale 1.6, Chain
 #   Lightning 5x, Lightning Bolt 4.5x, Earth Shock 2.5x), far above the other runes on purpose; then tightened in game:
-#   Chain Lightning 6x, Lightning Bolt 3.75x, Fulmination 35% a charge (runes.cpp, was 40%).
+#   Chain Lightning 6x, Lightning Bolt 3.75x, Fulmination 32% a charge (runes.cpp, was 40%, 35%), Ball
+#   Lightning 85%.
 PINNED = {
     'Stormbound Conduit': {'rune_scale': 1.6, 'amplify': 1.0, 'kit_bonus': 1.0,
                            'amplify_by': {'Chain Lightning': 6.0, 'Lightning Bolt': 3.75, 'Earth Shock': 2.5}},

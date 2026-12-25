@@ -764,12 +764,12 @@ utility or a tradeoff) take one pick each, from three.
   melee's through Stormstrike. Lightning Bolt adds a Lightning Shield charge (2 cast instantly), Chain Lightning 1 for
   each enemy it hits (`ConduitHit`), Stormstrike 3 (`ConduitStormstrike`, from Stormstrike's script; Thunderbomb's
   too, with the Stormreaver); the shield holds 9 (Overflow 12). Earth Shock releases every charge above 3 as
-  Fulmination (93240): 35% (40% until 2026-12-26) of the higher of Nature spell power and attack power each, the strike 10% stronger a
-  charge released (6: 336%), 50% more from a full shield (Overflow 60%); a full shield makes the next Earth Shock free
+  Fulmination (93240): 32% (40%, then 35%, until 2026-12-26) of the higher of Nature spell power and attack power each, the strike 10% stronger a
+  charge released (6: 307%), 50% more from a full shield (Overflow 60%); a full shield makes the next Earth Shock free
   (Full Charge 93246). Lightning Bolt's arc to another enemy and Static Field are gone. Its options, three a slot (the
   Layout; picks cleared by `titan_runes_zz_extended_reset28.sql`): the pack, Chain Fulmination (35% of each
   Fulmination on every other enemy within 10 yards), Ball Lightning (an orb, creature 910128, for every 3 charges
-  Fulmination releases, each to a different other enemy within 10 yards, bursting 93243 for 94% of power on every
+  Fulmination releases, each to a different other enemy within 10 yards, bursting 93243 for 85% of power on every
   enemy within 8 yards but Fulmination's target; no zap, 93242 retired), Forked Conduit (Chain Lightning jumps to 2
   more: a flat SPELLMOD_JUMP_TARGETS effect on its marker 93227; each enemy jumped to struck for 200% of power,
   Stormbound Arc 90752); one enemy, Overflow, Galvanize (93248, 4% a charge over 3), Maelstrom Conduit (2 charges a
@@ -781,7 +781,7 @@ utility or a tradeoff) take one pick each, from three.
   control sheets, melee and caster; scored on their mean). Its plan entry is hand-tuned (2026-12-26, `plan.py`'s
   `PINNED`, kept by a re-solve): amplify 1.0 (the solve's 1.077 lifted Lightning Bolt and Chain Lightning over the
   rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%. Then (the owner) rune scale 0.64, Ball Lightning
-  94%, and Chain Lightning 6x / Lightning Bolt 3.75x / Earth Shock 2.5x
+  85%, and Chain Lightning 6x / Lightning Bolt 3.75x / Earth Shock 2.5x
   its amplify and rune scale 1.6 (the owner: 60-100K damage a second on a pack) (rune_power.cpp KIT_TUNES, plan amplify_by).
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block

@@ -101,7 +101,7 @@ EmberforgeRunesArt = {
             core = "**Lightning Bolt** (1 charge, 2 if instant), **Chain Lightning** (1 an " ..
                     "enemy hit) and **Stormstrike** (3) charge your **Lightning Shield**, " ..
                     "up to **9**. **Earth Shock** releases every charge above 3 as " ..
-                    "**Fulmination**: **35%** of your power each as Nature damage, **10% " ..
+                    "**Fulmination**: **32%** of your power each as Nature damage, **10% " ..
                     "stronger** for each charge released. At 9, your next Earth Shock is " ..
                     "free and deals **50% more**.",
             asks = {
@@ -125,7 +125,7 @@ EmberforgeRunesArt = {
                         "target for 35% of its damage.",
                 "Fulmination looses a Ball Lightning for every 3 charges it releases (2 " ..
                         "at 6, 3 at 12 with Overflow). Each flies to a different enemy within " ..
-                        "10 yards of the target and bursts there for 94% of your power on " ..
+                        "10 yards of the target and bursts there for 85% of your power on " ..
                         "every enemy within 8 yards, except Fulmination's own target.",
                 "Chain Lightning jumps to 2 more enemies, and each enemy it jumps to is " ..
                         "also struck for 200% of your power as Nature damage. Every enemy it " ..

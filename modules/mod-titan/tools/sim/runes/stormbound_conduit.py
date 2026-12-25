@@ -43,13 +43,13 @@ SLOTS = [
 # runes.cpp CONDUIT_KEPT, CONDUIT_MOST, OVERFLOW_MOST; BOLT_CHARGES, CHAIN_CHARGES (a hit), STORMSTRIKE_CHARGES.
 CONDUIT_KEPT, CONDUIT_MOST, OVERFLOW_MOST = 3, 9, 12
 BOLT_CHARGES, CHAIN_CHARGES, STORMSTRIKE_CHARGES = 1, 1, 3
-FULM_POWER, FULM_STEP, FULL_CHARGE = 0.35, 0.1, 1.5           # FULMINATION_POWER, FULMINATION_STEP, FULL_CHARGE
+FULM_POWER, FULM_STEP, FULL_CHARGE = 0.32, 0.1, 1.5           # FULMINATION_POWER, FULMINATION_STEP, FULL_CHARGE
 # Slot 1, the pack: Chain Fulmination (CHAIN_FULMINATION_SHARE of the strike to every other enemy within 10 yards);
 # Ball Lightning (an orb for every BALL_CHARGES charges released, each bursting for BALL_BURST of power on every enemy
 # within 8 yards of the enemy it reaches but Fulmination's target); Forked Conduit (Chain Lightning FORKED_JUMPS more
 # enemies, each a charge like the rest, and each enemy it jumps to struck for FORKED_ARC of power: Stormbound Arc).
 CHAIN_FULMINATION_SHARE = 0.35
-BALL_CHARGES, BALL_BURST, BALL_FLIGHT = 3, 0.94, 1.0     # BALL_BURST 1.0, then 1.1, 0.94 since 2026-12-26 (PINNED)
+BALL_CHARGES, BALL_BURST, BALL_FLIGHT = 3, 0.85, 1.0     # BALL_BURST 1.0, 1.1, 0.94, 0.85 since 2026-12-26 (PINNED)
 FORKED_JUMPS, FORKED_ARC = 2, 2.0
 # Slot 2, one enemy: Overflow (12 charges, Full Charge OVERFLOW_FULL); Galvanize (GALVANIZE_PCT more Nature damage a
 # charge over 3); Maelstrom Conduit (a bolt MAELSTROM_CONDUIT_CHARGES, a crit one more).

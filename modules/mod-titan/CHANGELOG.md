@@ -10,7 +10,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **The Stormbound Conduit hits far harder: everything it does deals two and a half times as much.** Its own
   lightning (Fulmination, Ball Lightning, Reflux, the arcs) 2.5 times, and with it bound Chain Lightning deals 6 times
   its damage, Lightning Bolt 3.75 times and Earth Shock 2.5 times, Lightning Overload's copies included. Fulmination
-  strikes for 35% of your power a charge (was 40%), and Ball Lightning's orbs burst for 94% (was 110%).
+  strikes for 32% of your power a charge (was 40%), and Ball Lightning's orbs burst for 85% (was 110%).
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 
