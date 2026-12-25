@@ -3232,6 +3232,54 @@ BUILT.update({
     },
 })
 
+# The Rune of the Gathering Squall (95, .agents/plans/shaman-runes): its card's words and glyph (a storm cloud and its
+# bolt). Three choices a slot from the start.
+RUNES += [
+    (95, (135, 140, 255), 'Lightning · Gathering Squall',
+     'A storm cloud gathers over your enemies, and every bolt you throw makes it angrier.',
+     'Lightning Bolt and Chain Lightning',
+     'M7 14a3.5 3.5 0 0 1-.4-7 5 5 0 0 1 9.6-1.2A3.5 3.5 0 1 1 17 14ZM12.5 14 10 18h3l-2 4'),
+]
+BUILT.update({
+    95: {
+        'core': 'Your **Lightning Bolt** and **Chain Lightning** gather the **Squall** over the enemy they hit and '
+                'add **Static** (**Lightning Bolt 2**, each enemy **Chain Lightning** hits **1**), up to **10**. Once '
+                'every **2 sec** for every **2** Static, it strikes **every enemy within 10 yards** of its enemy for '
+                '**5%** of your Nature spell power. **No Shock** needed.',
+        'slots': ['Storm', 'Eye', 'Wind'],
+        'asks': [
+            'How the storm takes the pack',
+            'What makes it rage on one enemy',
+            'How the Static holds and runs',
+        ],
+        'texts': [
+            'The Squall strikes every enemy within 15 yards instead of 10, and its strikes deal 10% more for every '
+            'other enemy they strike.',
+            'Each strike forks to the nearest other enemy within 8 yards of it for 40% of its damage.',
+            'Chain Lightning jumps to 2 more enemies. The enemies it jumps to are Drenched for 6 sec: the '
+            "Squall's strikes on them deal 50% more.",
+            "The Squall's strikes on its own enemy deal 40% more.",
+            'Static goes up to 14 instead of 10 (7 strikes every 2 sec).',
+            'Lightning Bolt adds 3 Static instead of 2 and calls a strike at once on its target, for 300% of a strike.',
+            'Static fades 1 every 5 sec instead of every 2: move, heal, the storm stays.',
+            'The Squall strikes twice as often, but holds only half as much Static (5; 7 with Heavy Static).',
+            'Every 20th time the Squall strikes, your next Lightning Bolt or Chain Lightning is instant.',
+        ],
+        'abilities': [
+            '15 yards',
+            'Forks',
+            'Drenched',
+            'Own enemy',
+            '14 Static',
+            'Lightning Bolt',
+            'Slow fade',
+            'Twice as often',
+            'Instant cast',
+        ],
+        'icons': [],
+    },
+})
+
 # Every slot name a built rune uses, by name (the key its letters and digits only: the panel does the same).
 for _name in dict.fromkeys(name for built in BUILT.values() for name in built.get('slots', [])):
     _key = ''.join(c for c in _name if c.isalnum())

@@ -198,7 +198,7 @@ local function ById(id)
         end
     end
 end
-check(#EmberforgeRunesCatalog == 73 and EmberforgeRunesCatalog[1].id == 21 and not ById(1) and not ById(20)
+check(#EmberforgeRunesCatalog == 74 and EmberforgeRunesCatalog[1].id == 21 and not ById(1) and not ById(20)
     and ById(22).name == "Rune of the Sanctified Paragon" and ById(23).name == "Rune of the Stormbound Conduit"
     and ById(24).name == "Rune of Echoing Thunder" and ById(25).name == "Rune of the Wellspring"
     and ById(26).name == "Rune of the Wandering Mist" and ById(34).name == "Rune of Arcane Mind"
@@ -331,7 +331,8 @@ for id, firsts in pairs({ [82] = { "Greater Triad", "Raging Storm", "Earthen Fis
     [65] = { "Shadowy Apparitions", "Undertow", "Restless Whispers" },
     [33] = { "Return to Master", "Alpha Predator", "Call of the Pack" },
     [93] = { "Wildfire Sparks", "White-Hot", "Hot Hand" },
-    [94] = { "Spitfire", "White Heat", "Quick Kindling" } }) do
+    [94] = { "Spitfire", "White Heat", "Quick Kindling" },
+    [95] = { "Wide Squall", "Eye of the Squall", "Lingering Squall" } }) do
     local rune, entry = ById(id), EmberforgeRunesArt.runes[id]
     check(#rune.mods == 9 and #entry.texts == 9 and #entry.abilities == 9 and #entry.asks == 3
         and #rune.slots == 3 and rune.mods[1].name == firsts[1] and rune.mods[4].name == firsts[2]
@@ -416,8 +417,8 @@ local function listed()
     end
     return table.concat(ids, ",")
 end
-check(view.mode == "browse" and debug.browser.target == 1 and #browse.list == 73 and rows[1].shown and rows[4].shown
-    and debug.browser.count.text == "73 runes", "Browse lists every rune, four rows at a time")
+check(view.mode == "browse" and debug.browser.target == 1 and #browse.list == 74 and rows[1].shown and rows[4].shown
+    and debug.browser.count.text == "74 runes", "Browse lists every rune, four rows at a time")
 check(rows[1].rune.id == 21 and rows[1].status.text == "Usable now" and rows[2].status.text == "Coming soon",
     "the usable rune comes first; each row says where it stands")
 check(rows[1].choose.label.text == "Choose" and rows[1].choose.look == "primary" and rows[2].choose.look ~= "primary",
@@ -425,7 +426,7 @@ check(rows[1].choose.label.text == "Choose" and rows[1].choose.look == "primary"
 debug.browser.scripts.OnMouseWheel(debug.browser, -1)
 check(browse.offset == 1 and rows[1].rune == browse.list[2], "the mouse wheel scrolls the list")
 debug.browser.scripts.OnMouseWheel(debug.browser, -100)
-check(browse.offset == 69, "it stops at the end")
+check(browse.offset == 70, "it stops at the end")
 local search = debug.search
 for query, expected in pairs({ ["warlock glaive"] = "21", ["soothing heal"] = "25,26", ["rogue"] = "32,42,92,67,68",
     ["kill command"] = "33,90", ["prayer of mending"] = "38", ["icicle"] = "35" }) do
@@ -442,7 +443,7 @@ check(#browse.list == 0 and not rows[1].shown and debug.browser.empty.text:find(
     "nothing found says so")
 search.text = ""
 search.scripts.OnTextChanged(search)
-check(search.hint.shown and #browse.list == 73, "an empty search lists every rune again")
+check(search.hint.shown and #browse.list == 74, "an empty search lists every rune again")
 local chips = debug.chips
 chips[3]:Click()
 local healers = true
@@ -455,7 +456,7 @@ for _, rune in ipairs(browse.list) do
 end
 check(healers and #browse.list >= 3 and chips[3].on and not chips[1].on, "the Healing filter")
 chips[1]:Click()
-check(chips[1].on and #browse.list == 73, "All clears it")
+check(chips[1].on and #browse.list == 74, "All clears it")
 debug.toggle:Click()
 check(listed() == "21" and browse.usable, "Usable now: only the runes nothing is missing for")
 debug.toggle:Click()
@@ -782,7 +783,7 @@ for _, rune in ipairs(debug.browse.list) do
         hidden = false
     end
 end
-check(#retired == 1 and hidden and #debug.browse.list == 72 and debug.browser.count.text == "72 runes",
+check(#retired == 1 and hidden and #debug.browse.list == 73 and debug.browser.count.text == "73 runes",
     "retired runes are not listed, nor counted")
 frame:Hide()
 

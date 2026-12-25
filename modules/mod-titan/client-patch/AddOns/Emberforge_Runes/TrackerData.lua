@@ -41,6 +41,7 @@ T.CATALOG = {
     [43] = { { name = "Tempo", color = { 0.4, 0.7, 1 } } },
     [93] = { { name = "Brands", color = FIRE, marks = { { 5, "Burst" } } } },
     [94] = { { name = "Heat", color = FIRE, marks = { { 10, "Blazing" } } } },
+    [95] = { { name = "Static", color = { 0.53, 0.55, 1 } } },
     [44] = { { name = "Cinder Wound", color = FIRE, kind = "time" } },
     [45] = { { name = "Frozen Prey", color = FROST, kind = "time" } },
     [46] = { { name = "Crimson Links", color = BLOOD },

@@ -6041,3 +6041,52 @@ ICONS += [name for name in ('Spell_Fire_SearingTotem', 'Spell_Fire_Fire', 'Spell
 # The Kindled Effigy's painting: last, so every icon id before it stays put.
 BATCH2_PAINTINGS[95640] = EFFIGY_ICON
 ICONS += [EFFIGY_ICON]
+
+# ---- The Rune of the Gathering Squall (95680 on; runes.cpp's Gathering Squall section; .agents/plans/shaman-runes) --
+# Its modifier markers (95681 + slot x 3 + choice: three a slot from the start; Downpour's also lets Chain Lightning,
+# the Shaman's, jump to 2 more enemies), the Static on the Hero (14 at most: Heavy Static), the Squall's strike (one
+# meter line: forks and Thunderous Bolt's strike too; a strike from the sky), Downpour's Drenched (the Hero's own, on an
+# enemy) and Quickening Squall's instant Lightning Bolt or Chain Lightning (one charge). The cloud is a creature
+# (titan_gathering_squall.sql). Its painting: a placeholder made from the game's own icons (icons/spells), until the
+# owner's.
+SQUALL_ICON = 'Ability_Rune_GatheringSquall'
+SQUALL_MODIFIERS = [('Wide Squall', 'Forking Strikes', 'Downpour'),
+                    ('Eye of the Squall', 'Heavy Static', 'Thunderous Bolt'),
+                    ('Lingering Squall', 'Racing Squall', 'Quickening Squall')]
+SQUALL_SPELLS = [buff(95681 + slot * 3 + choice, name, SQUALL_ICON, '', DURATION_INFINITE,
+                      {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                 for slot, names in enumerate(SQUALL_MODIFIERS) for choice, name in enumerate(names)]
+_downpour = next(spell for spell in SQUALL_SPELLS if spell['id'] == 95683)
+_downpour['effects'] = {**_downpour['effects'],
+                        2: {**aura(AURA_ADD_FLAT_MODIFIER, 2, SPELLMOD_JUMP_TARGETS), 'Mask': CHAIN_LIGHTNING_FLAG}}
+_downpour['set'] = {**_downpour['set'], 'SpellFamilyName': SHAMAN_FAMILY}
+_squall_static = shown(95690, 'Static', 'Spell_Shaman_StaticShock',
+                       'Your Gathering Squall strikes once every 2 sec for every 2 Static. With none added for 3 sec, '
+                       'Static fades.', DURATION_INFINITE)
+_squall_static['set'] = {**_squall_static['set'], 'StackAmount': 14}
+_drenched = harmful(95692, 'Drenched', 'Spell_Nature_Tranquility',
+                    "Takes 50% more from the shaman's Gathering Squall.", DURATION_6S, aura(AURA_DUMMY, 1, 0), NATURE)
+SQUALL_SPELLS += [
+    buff(95680, 'Rune of the Gathering Squall', SQUALL_ICON,
+         'Your Lightning Bolt and Chain Lightning gather a storm cloud over the enemy they hit and add Static '
+         '(Lightning Bolt 2, each enemy Chain Lightning hits 1; up to 10). Once every 2 sec for every 2 Static, the '
+         'Squall strikes every enemy within 10 yards of its enemy for 5% of your Nature spell power.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    _squall_static,
+    strike(95691, 'Squall', 'Spell_Nature_CallStorm', NATURE, VISUAL_SKY_STRIKE),
+    _drenched,
+    family_mod(95693, 'Quickening Squall', 'Spell_Nature_UnrelentingStorm',
+               'Your next Lightning Bolt or Chain Lightning is instant.', DURATION_10S, SHAMAN_FAMILY,
+               (LIGHTNING_BOLT_FLAGS[0] | CHAIN_LIGHTNING_FLAG, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME,
+               -100),
+]
+for _spell in SQUALL_SPELLS:
+    if _spell['id'] == 95680:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += SQUALL_SPELLS
+ICONS += [name for name in ('Spell_Shaman_StaticShock', 'Spell_Nature_CallStorm', 'Spell_Nature_Tranquility',
+                            'Spell_Nature_UnrelentingStorm') if name not in ICONS]
+# The Gathering Squall's painting: last, so every icon id before it stays put.
+BATCH2_PAINTINGS[95680] = SQUALL_ICON
+ICONS += [SQUALL_ICON]

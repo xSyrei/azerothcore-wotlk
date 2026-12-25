@@ -4002,6 +4002,60 @@ EmberforgeRunesArt = {
                 "Kindling",
             },
         },
+        [95] = {
+            rgb = { 0.529, 0.549, 1 },
+            hot = { 0.835, 0.843, 1 },
+            ink = { 0.953, 0.957, 1 },
+            muted = { 0.718, 0.714, 0.918 },
+            hue = { 0.671, 0.694, 1 },
+            inner = { 0.914, 0.918, 1 },
+            built = true,
+            core = "Your **Lightning Bolt** and **Chain Lightning** gather the **Squall** " ..
+                    "over the enemy they hit and add **Static** (**Lightning Bolt 2**, each " ..
+                    "enemy **Chain Lightning** hits **1**), up to **10**. Once every **2 " ..
+                    "sec** for every **2** Static, it strikes **every enemy within 10 " ..
+                    "yards** of its enemy for **5%** of your Nature spell power. **No " ..
+                    "Shock** needed.",
+            asks = {
+                "How the storm takes the pack",
+                "What makes it rage on one enemy",
+                "How the Static holds and runs",
+            },
+            abilities = {
+                "15 yards",
+                "Forks",
+                "Drenched",
+                "Own enemy",
+                "14 Static",
+                "Lightning Bolt",
+                "Slow fade",
+                "Twice as often",
+                "Instant cast",
+            },
+            texts = {
+                "The Squall strikes every enemy within 15 yards instead of 10, and its " ..
+                        "strikes deal 10% more for every other enemy they strike.",
+                "Each strike forks to the nearest other enemy within 8 yards of it for " ..
+                        "40% of its damage.",
+                "Chain Lightning jumps to 2 more enemies. The enemies it jumps to are " ..
+                        "Drenched for 6 sec: the Squall's strikes on them deal 50% more.",
+                "The Squall's strikes on its own enemy deal 40% more.",
+                "Static goes up to 14 instead of 10 (7 strikes every 2 sec).",
+                "Lightning Bolt adds 3 Static instead of 2 and calls a strike at once " ..
+                        "on its target, for 300% of a strike.",
+                "Static fades 1 every 5 sec instead of every 2: move, heal, the storm " ..
+                        "stays.",
+                "The Squall strikes twice as often, but holds only half as much Static " ..
+                        "(5; 7 with Heavy Static).",
+                "Every 20th time the Squall strikes, your next Lightning Bolt or Chain " ..
+                        "Lightning is instant.",
+            },
+            slots = {
+                "Storm",
+                "Eye",
+                "Wind",
+            },
+        },
     },
     arcane = {
         rgb = { 0.725, 0.549, 1 },

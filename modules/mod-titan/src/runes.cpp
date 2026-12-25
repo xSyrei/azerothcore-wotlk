@@ -186,6 +186,7 @@ namespace
     constexpr uint8 RUNE_VEILBLADE = 92;            // its plan: .agents/plans/veilblade
     constexpr uint8 RUNE_FORGEBRAND = 93;           // its plan: .agents/plans/shaman-runes
     constexpr uint8 RUNE_KINDLED_EFFIGY = 94;       // its plan: .agents/plans/shaman-runes
+    constexpr uint8 RUNE_GATHERING_SQUALL = 95;     // its plan: .agents/plans/shaman-runes
     constexpr uint8 RUNE_FEL_TEMPEST = 71;
     constexpr uint8 RUNE_PLAGUEFIELD = 72;
 
@@ -4528,6 +4529,56 @@ namespace
     constexpr int32 BRANDING_MS = 6000;
     constexpr uint32 QUICK_COOL_MS = 1500;
 
+    // ---- The Rune of the Gathering Squall (95; .agents/plans/shaman-runes, drafts/new-lightning.md): its spells
+    // (95680 on), its modifiers and tuning ---------------------------------------------------------------------------
+    enum SquallSpells : uint32
+    {
+        SPELL_RUNE_GATHERING_SQUALL     = 95680,
+        SPELL_SQUALL_MODIFIER_FIRST     = 95681,    // its 9 markers: + slot x 3 + choice
+        SPELL_SQUALL_STATIC             = 95690,    // on the Hero: a stack a Static (the state's, shown)
+        SPELL_SQUALL_STRIKE             = 95691,    // every strike of the Squall's (forks and Thunderous Bolt's too)
+        SPELL_SQUALL_DRENCHED           = 95692,    // Downpour's, on an enemy: the strikes on it 50% more
+        SPELL_QUICKENING_SQUALL         = 95693,    // the next Lightning Bolt or Chain Lightning instant
+        SPELL_SQUALL_LAST               = 95719,    // the end of its block
+    };
+    constexpr uint32 NPC_SQUALL_CLOUD = 913941;
+
+    // The Gathering Squall's modifiers: slot (0 the pack, 1 one enemy, 2 how it plays) x 3 + choice, each its marker.
+    enum SquallModifier : uint8
+    {
+        MOD_SQUALL_WIDE, MOD_SQUALL_FORKING, MOD_SQUALL_DOWNPOUR,
+        MOD_SQUALL_EYE, MOD_SQUALL_HEAVY, MOD_SQUALL_THUNDEROUS,
+        MOD_SQUALL_LINGERING, MOD_SQUALL_RACING, MOD_SQUALL_QUICKENING,
+    };
+
+    // The Gathering Squall's tuning (the sim's tools/sim/runes/gathering_squall.py, same names): the AoE lightning
+    // caster of the Shaman pair (the Stormbound Conduit the single-target one), a storm that rains by itself; no Shock.
+    // Static (the Hero's, 10 at most): Lightning Bolt adds 2, each enemy Chain Lightning hits 1; with none added for 3
+    // sec it fades 1 every 2 sec. The Squall: a storm cloud over the enemy their last Lightning Bolt or Chain Lightning
+    // struck (one; it moves to the next and keeps the Static; it fades with the last Static). Once every 2 sec for
+    // every 2 Static (5 at 10; the time between them is even, a fraction runs on), it strikes every enemy within 10
+    // yards of its enemy for 5% of their Nature spell power. Draft: 10% once a second for every 2 Static, at one
+    // enemy at a time with a 3 yard splash: one enemy's Squall was worth the kit and a pack's only twice that.
+    constexpr uint8 SQUALL_STATIC_MOST = 10, SQUALL_BOLT_STATIC = 2, SQUALL_CHAIN_STATIC = 1;
+    constexpr uint32 SQUALL_FADE_AFTER_MS = 3000, SQUALL_FADE_MS = 2000, SQUALL_STRIKE_MS = 2000;
+    constexpr float SQUALL_REACH = 10.0f, SQUALL_STRIKE_POWER = 0.05f, SQUALL_HEIGHT = 9.0f, SQUALL_SPEED = 14.0f;
+    constexpr uint32 SQUALL_CLOUD_MS = 600000;      // the cloud's own end (the state's ends it long before)
+    // Its options (three a slot). The pack: Wide Squall (15 yards; its strikes 10% more for every other enemy it
+    // strikes: the draft's 15 yards and 5 yard splash alone did nothing on a clumped pack), Forking Strikes (each
+    // strike forks to the nearest other enemy within 8 yards of it for 40%; draft: the same damage, before the strikes
+    // fell on every enemy), Downpour (Chain Lightning jumps to 2 more enemies; those it jumps to are Drenched for 6
+    // sec, the Squall's strikes on them 50% more; draft: 2 Static each, nothing on a full Squall). One enemy: Eye of
+    // the Squall (its strikes on its own enemy 40% more; draft 50%), Heavy Static (14 at most), Thunderous Bolt
+    // (Lightning Bolt adds 3 Static and calls a strike of 300% at once at its target). How it plays: Lingering Squall
+    // (it fades 1 every 5 sec), Racing Squall (it strikes twice as often and holds half the Static; draft: every 0.5
+    // sec, fading 1 every second, which emptied it on one enemy), Quickening Squall (every 20th time it strikes, the
+    // next Lightning Bolt or Chain Lightning instant; draft 15th).
+    constexpr float WIDE_SQUALL_REACH = 15.0f, WIDE_SQUALL_STEP = 0.1f, FORKING_SHARE = 0.4f, FORKING_RADIUS = 8.0f;
+    constexpr float DRENCHED_MORE = 1.5f, SQUALL_EYE_MORE = 1.4f, THUNDEROUS_SHARE = 3.0f;
+    constexpr uint8 HEAVY_STATIC_MOST = 14, THUNDEROUS_STATIC = 3;     // Downpour's 2 jumps: its marker's own
+    constexpr int32 DRENCHED_MS = 6000;
+    constexpr uint32 LINGERING_FADE_MS = 5000, QUICKENING_EVERY = 20;
+
     // Ember's Wrath's modifiers (its Extended Options, a redesign): the Extended Options' index (slot x 5 + choice, its
     // marker); its picks reset (titan_runes_zz_extended_reset2.sql). Its Layout lays them out three a slot since
     // 2026-12-24 (the pack, one enemy: the Kindled Claw's, the build's play).
@@ -5149,6 +5200,10 @@ namespace
             { RUNE_KINDLED_EFFIGY, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_SEARING_TOTEM }, { SPELL_FLAME_SHOCK } }, SPELL_RUNE_KINDLED_EFFIGY,
               SPELL_EFFIGY_MODIFIER_FIRST },
+            // Ranged DPS: Lightning Bolt and Chain Lightning gather a storm cloud over the enemy; it strikes by itself.
+            { RUNE_GATHERING_SQUALL, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_LIGHTNING_BOLT }, { SPELL_CHAIN_LIGHTNING } }, SPELL_RUNE_GATHERING_SQUALL,
+              SPELL_SQUALL_MODIFIER_FIRST },
             // Melee DPS: Blade Dance and Eye Beam spin up fel storms that whirl through the pack.
             Laid({ RUNE_FEL_TEMPEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                   { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
@@ -5962,6 +6017,14 @@ namespace
         uint32 EffigyUntil = 0, EffigyBoltAt = 0, EffigyCooling = 0;
         uint8 Heat = 0;
         bool HeatSkipped = false;
+        // The Gathering Squall: the Static, when it was last added and last faded (game ms); its enemy and where it
+        // stands (the enemy's place, kept once it falls), on which map; the cloud and where it was last sent; the
+        // strikes owed (a fraction runs on) and how many times it has struck (Quickening Squall).
+        uint8 SquallStatic = 0;
+        uint32 StaticAddedAt = 0, StaticFadedAt = 0, SquallMap = 0, SquallRounds = 0;
+        ObjectGuid SquallEnemy, SquallCloud;
+        Position SquallCenter, SquallSentTo;
+        float SquallCredit = 0.0f;
 
         // Ember's Wrath: Blazing Rake's next extra hit; Ashen Pursuit's next bonus, its last victim and every one.
         uint32 BlazingRakeAt = 0, AshenReadyAt = 0;
@@ -13970,6 +14033,232 @@ namespace
         LegendaryRunes::ReplaceAbility(player, SPELL_KINDLED_EFFIGY, { SPELL_SEARING_TOTEM }, bound);
         if (!bound)
             ClearEffigy(player);
+    }
+
+    // ---- The Gathering Squall ---------------------------------------------------------------------------------
+
+    bool HasSquallMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_SQUALL_MODIFIER_FIRST, modifier);
+    }
+
+    // The most Static: 10 (Heavy Static 14); Racing Squall half of it.
+    uint8 StaticMost(Player* player)
+    {
+        uint8 most = HasSquallMarker(player, MOD_SQUALL_HEAVY) ? HEAVY_STATIC_MOST : SQUALL_STATIC_MOST;
+        return HasSquallMarker(player, MOD_SQUALL_RACING) ? most / 2 : most;
+    }
+
+    // The Static on the Hero's buff: its stacks (none at 0).
+    void ShowStatic(Player* player)
+    {
+        SetHeroStacks(player, player, SPELL_SQUALL_STATIC, StateOf(player).SquallStatic);
+    }
+
+    // The Squall's cloud while it stands on the Hero's map, else nullptr.
+    Creature* SquallCloud(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!state.SquallCloud)
+            return nullptr;
+        Creature* cloud = ObjectAccessor::GetCreature(*player, state.SquallCloud);
+        if (!cloud || !cloud->IsInMap(player))
+        {
+            state.SquallCloud.Clear();
+            return nullptr;
+        }
+        return cloud;
+    }
+
+    // The Squall gone: its cloud, its Static, its enemy (death, a map change, the rune unbound, the last Static faded).
+    void ClearSquall(Player* player)
+    {
+        State& state = StateOf(player);
+        Dismiss(player, state.SquallCloud);
+        state.SquallCloud.Clear();
+        state.SquallEnemy.Clear();
+        state.SquallStatic = 0;
+        state.SquallCredit = 0.0f;
+        state.StaticAddedAt = state.StaticFadedAt = state.SquallMap = state.SquallRounds = 0;
+        player->RemoveAurasDueToSpell(SPELL_SQUALL_STATIC);
+    }
+
+    // The cloud kept 9 yards over the Squall's place: raised there when it is not standing, sent on once the place has
+    // moved 2 yards.
+    void SquallDrift(Player* player)
+    {
+        State& state = StateOf(player);
+        float x = state.SquallCenter.GetPositionX(), y = state.SquallCenter.GetPositionY();
+        float z = state.SquallCenter.GetPositionZ();
+        player->UpdateGroundPositionZ(x, y, z);
+        Position sky(x, y, z + SQUALL_HEIGHT, 0.0f);
+        Creature* cloud = SquallCloud(player);
+        if (!cloud)
+        {
+            TempSummon* summon = player->GetMap()->SummonCreature(NPC_SQUALL_CLOUD, sky, nullptr, SQUALL_CLOUD_MS,
+                player);
+            if (!summon)
+                return;
+            summon->SetFaction(player->GetFaction());
+            summon->SetReactState(REACT_PASSIVE);
+            summon->SetCanFly(true);
+            summon->SetDisableGravity(true);
+            state.SquallCloud = summon->GetGUID();
+            state.SquallSentTo = sky;
+            return;
+        }
+        if (state.SquallSentTo.GetExactDist2d(&sky) < 2.0f)
+            return;
+        state.SquallSentTo = sky;
+        cloud->GetMotionMaster()->MovePoint(0, sky, FORCED_MOVEMENT_NONE, SQUALL_SPEED, false);
+    }
+
+    // The Squall over the enemy: its place, the cloud sent there.
+    void SquallOver(Player* player, Unit* enemy)
+    {
+        State& state = StateOf(player);
+        state.SquallEnemy = enemy->GetGUID();
+        state.SquallCenter = enemy->GetPosition();
+        state.SquallMap = player->GetMapId();
+        SquallDrift(player);
+    }
+
+    // Static added, up to the most; full, it only keeps from fading.
+    void AddStatic(Player* player, uint8 count)
+    {
+        State& state = StateOf(player);
+        uint8 most = StaticMost(player);
+        state.StaticAddedAt = state.StaticFadedAt = Now();
+        if (state.SquallStatic >= most)
+            return;
+        state.SquallStatic = uint8(std::min<uint32>(most, uint32(state.SquallStatic) + count));
+        ShowStatic(player);
+    }
+
+    // A strike's power: 5% of the Hero's Nature spell power.
+    float SquallPower(Player* player)
+    {
+        return RunePower(player, SPELL_SCHOOL_MASK_NATURE, SPELL_LIGHTNING_BOLT) * SQUALL_STRIKE_POWER;
+    }
+
+    // A strike of the Squall's at an enemy: Eye of the Squall's 40% more on its own enemy, Downpour's 50% more on one
+    // Drenched.
+    void SquallStrike(Player* player, Unit* enemy, float amount)
+    {
+        if (HasSquallMarker(player, MOD_SQUALL_EYE) && enemy->GetGUID() == StateOf(player).SquallEnemy)
+            amount *= SQUALL_EYE_MORE;
+        if (enemy->HasAura(SPELL_SQUALL_DRENCHED, player->GetGUID()))
+            amount *= DRENCHED_MORE;
+        Strike(player, enemy, SPELL_SQUALL_STRIKE, amount);
+    }
+
+    // The Squall strikes once: every enemy within 10 yards of its place (Wide Squall 15, and 10% more for every other
+    // enemy it strikes); Forking Strikes: from each, a fork at the nearest other enemy within 8 yards of it (40%).
+    // Quickening Squall: every 20th time, the next Lightning Bolt or Chain Lightning instant.
+    void SquallRound(Player* player)
+    {
+        State& state = StateOf(player);
+        bool wide = HasSquallMarker(player, MOD_SQUALL_WIDE), forking = HasSquallMarker(player, MOD_SQUALL_FORKING);
+        float reach = wide ? WIDE_SQUALL_REACH : SQUALL_REACH;
+        Shape cover = Circle(state.SquallCenter, reach);
+        std::vector<Unit*> near = EnemiesIn(player, Circle(state.SquallCenter, reach + (forking ? FORKING_RADIUS
+            : 0.0f)), UNCAPPED);
+        std::vector<Unit*> struck;
+        for (Unit* enemy : near)
+            if (cover.Holds(enemy))
+                struck.push_back(enemy);
+        if (struck.empty())
+            return;
+        float power = SquallPower(player) * (wide ? 1.0f + WIDE_SQUALL_STEP * float(struck.size() - 1) : 1.0f);
+        for (Unit* enemy : struck)
+        {
+            SquallStrike(player, enemy, power);
+            if (!forking)
+                continue;
+            Unit* fork = nullptr;
+            for (Unit* other : near)
+                if (other != enemy && other->IsWithinDist(enemy, FORKING_RADIUS)
+                    && (!fork || enemy->GetExactDist(other) < enemy->GetExactDist(fork)))
+                    fork = other;
+            if (fork)
+                SquallStrike(player, fork, power * FORKING_SHARE);
+        }
+        if (HasSquallMarker(player, MOD_SQUALL_QUICKENING) && ++state.SquallRounds % QUICKENING_EVERY == 0)
+            Renew(player, SPELL_QUICKENING_SQUALL);
+    }
+
+    // Each tick of the Hero with Static: it fades (with none added for 3 sec, 1 every 2 sec; Lingering Squall every 5);
+    // the Squall keeps over its enemy (its place kept once it falls) and strikes once every 2 sec for every 2 Static
+    // (Racing Squall twice as often), evenly; the last Static gone (or the Hero dead, elsewhere, the rune unbound), it
+    // is gone.
+    void SquallTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!player->HasAura(SPELL_RUNE_GATHERING_SQUALL) || !player->IsAlive()
+            || state.SquallMap != player->GetMapId())
+        {
+            ClearSquall(player);
+            return;
+        }
+        uint8 most = StaticMost(player);
+        uint32 now = Now();
+        uint32 fade = HasSquallMarker(player, MOD_SQUALL_LINGERING) ? LINGERING_FADE_MS : SQUALL_FADE_MS;
+        if (state.SquallStatic > most)              // Heavy Static taken off, Racing Squall taken
+        {
+            state.SquallStatic = most;
+            ShowStatic(player);
+        }
+        else if (now - state.StaticAddedAt >= SQUALL_FADE_AFTER_MS && now - state.StaticFadedAt >= fade)
+        {
+            state.StaticFadedAt = now;
+            if (state.SquallStatic)
+                --state.SquallStatic;
+            ShowStatic(player);
+        }
+        if (!state.SquallStatic)
+        {
+            ClearSquall(player);
+            return;
+        }
+        Unit* enemy = ProcUnit(player, state.SquallEnemy);
+        if (enemy && enemy->IsAlive() && enemy->IsInMap(player))
+            state.SquallCenter = enemy->GetPosition();
+        SquallDrift(player);
+        float every = float(SQUALL_STRIKE_MS) / (HasSquallMarker(player, MOD_SQUALL_RACING) ? 2.0f : 1.0f);
+        float owed = float(diff) * float(state.SquallStatic) / 2.0f / every;
+        state.SquallCredit = std::min(3.0f, state.SquallCredit + owed);  // a long pause owes 3 at most
+        while (state.SquallCredit >= 1.0f)
+        {
+            state.SquallCredit -= 1.0f;
+            SquallRound(player);
+        }
+    }
+
+    // The Hero's Lightning Bolt or Chain Lightning landing with the rune (their own casts): Static (Lightning Bolt 2,
+    // Thunderous Bolt 3 and its strike at once, 300%; each enemy Chain Lightning hits 1) and the Squall over the enemy
+    // struck (Chain Lightning's first); Downpour: the enemies Chain Lightning jumps to Drenched for 6 sec. A hit that
+    // killed its target counts: the Squall stands over the body.
+    void SquallHit(Player* player, Unit* target, Unit* aimed, uint32 firstRank)
+    {
+        if (!Hostile(player, target))
+            return;
+        if (firstRank == SPELL_LIGHTNING_BOLT)
+        {
+            bool thunderous = HasSquallMarker(player, MOD_SQUALL_THUNDEROUS);
+            AddStatic(player, thunderous ? THUNDEROUS_STATIC : SQUALL_BOLT_STATIC);
+            SquallOver(player, target);
+            if (thunderous)
+                SquallStrike(player, target, SquallPower(player) * THUNDEROUS_SHARE);
+        }
+        else if (firstRank == SPELL_CHAIN_LIGHTNING)
+        {
+            AddStatic(player, SQUALL_CHAIN_STATIC);
+            bool jumped = aimed && target != aimed;
+            if (!jumped || !StateOf(player).SquallEnemy)    // the hits' order: a jump may land before the first
+                SquallOver(player, target);
+            if (jumped && HasSquallMarker(player, MOD_SQUALL_DOWNPOUR) && target->IsAlive())
+                SetHeroStacks(player, target, SPELL_SQUALL_DRENCHED, 1, DRENCHED_MS);
+        }
     }
 
     // ---- The Infernal Legion -----------------------------------------------------------------------------------
@@ -23808,6 +24097,8 @@ namespace
             ForgeFireTick(player);
         if (state.Effigy || state.Heat)
             EffigyTick(player, diff);
+        if (state.SquallStatic || state.SquallCloud)
+            SquallTick(player, diff);
     }
 
     void ClearWildRunes(Player* player)
@@ -23829,6 +24120,7 @@ namespace
         ClearTide(player);
         ClearForge(player);
         ClearEffigy(player);
+        ClearSquall(player);
     }
 
     // ---- The rune's auras ------------------------------------------------------------------------------------
@@ -24931,6 +25223,10 @@ namespace LegendaryRunes
             case RUNE_KINDLED_EFFIGY:
                 // The Heat, against the most (Blazing at 10).
                 out.push_back({ 1, float(state.Heat), float(EffigyHeatMost(player)), 0.0f });
+                break;
+            case RUNE_GATHERING_SQUALL:
+                // The Static, against the most (5 strikes every 2 sec at 10).
+                out.push_back({ 1, float(state.SquallStatic), float(StaticMost(player)), 0.0f });
                 break;
             case RUNE_EMBERS_WRATH:
             {
@@ -27435,6 +27731,9 @@ class spell_titan_rune_extended_hit : public SpellScript
             WellTouch(player, target, first);
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && !GetSpell()->IsTriggered())
             ConduitHit(player, target, GetExplTargetUnit(), first, HitDamage(this), HitCrit(GetSpell(), target));
+        // The Gathering Squall: Lightning Bolt's and Chain Lightning's Static, the Squall over their enemy.
+        if (player->HasAura(SPELL_RUNE_GATHERING_SQUALL) && !GetSpell()->IsTriggered())
+            SquallHit(player, target, GetExplTargetUnit(), first);
         // The Stormreaver's Quickened Bolt: the quickened Lightning Bolt looses a Discharge at its target.
         if (_quickened && first == SPELL_LIGHTNING_BOLT && player->HasAura(SPELL_RUNE_STORMREAVER)
             && Hostile(player, target))

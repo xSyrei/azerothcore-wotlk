@@ -1495,6 +1495,55 @@ EmberforgeRunesCatalog = {
           text = "Lava Burst stokes it full, the Effigy walks with you, and its hottest bolts burst on the pack." },
       },
     },
+    { id = 95,
+      name = "Rune of the Gathering Squall",
+      role = "Ranged DPS (Shaman, Elemental)",
+      roles = { "DAMAGER" },
+      icon = "Ability_Rune_GatheringSquall",
+      keywords = "shaman elemental lightning nature storm cloud squall static lightning bolt chain lightning " ..
+          "aoe pack",
+      slots = { "Storm", "Eye", "Wind" },
+      builtFrom = "Lightning Bolt and Chain Lightning",
+      spentWith = "Nothing: the Squall strikes by itself",
+      resource = "Static, up to 10",
+      core = "Your Lightning Bolt and Chain Lightning gather a storm cloud, the Squall, over the enemy they hit " ..
+          "(you have one: it moves to your next enemy and keeps its strength). Lightning Bolt adds 2 Static, each " ..
+          "enemy Chain Lightning hits 1, up to 10; with none added for 3 sec, it fades 1 every 2 sec. Once every 2 " ..
+          "sec for every 2 Static (5 times at 10), the Squall strikes every enemy within 10 yards of its enemy for " ..
+          "5% of your Nature spell power. It uses no Shock.",
+      loop = "Chain Lightning on cooldown, Lightning Bolt between: keep the Static at 10 and let the storm rain.",
+      mods = {
+        { name = "Wide Squall",
+          text = "The Squall strikes every enemy within 15 yards instead of 10, and its strikes deal 10% more for " ..
+              "every other enemy they strike." },
+        { name = "Forking Strikes",
+          text = "Each strike forks to the nearest other enemy within 8 yards of it for 40% of its damage." },
+        { name = "Downpour",
+          text = "Chain Lightning jumps to 2 more enemies. The enemies it jumps to are Drenched for 6 sec: the " ..
+              "Squall's strikes on them deal 50% more." },
+        { name = "Eye of the Squall",
+          text = "The Squall's strikes on its own enemy deal 40% more." },
+        { name = "Heavy Static",
+          text = "Static goes up to 14 instead of 10 (7 strikes every 2 sec)." },
+        { name = "Thunderous Bolt",
+          text = "Lightning Bolt adds 3 Static instead of 2 and calls a strike at once on its target, for 300% of " ..
+              "a strike." },
+        { name = "Lingering Squall",
+          text = "Static fades 1 every 5 sec instead of every 2: move, heal, the storm stays." },
+        { name = "Racing Squall",
+          text = "The Squall strikes twice as often, but holds only half as much Static (5; 7 with Heavy Static)." },
+        { name = "Quickening Squall",
+          text = "Every 20th time the Squall strikes, your next Lightning Bolt or Chain Lightning is instant." },
+      },
+      builds = {
+        { name = "The Tempest", mods = { "Wide Squall", "Heavy Static", "Racing Squall" },
+          text = "A great storm over the whole pack, striking fast and hard." },
+        { name = "The Downpour", mods = { "Downpour", "Thunderous Bolt", "Quickening Squall" },
+          text = "Chain Lightning soaks the pack, every bolt thunders, and the storm hands you instant casts." },
+        { name = "The Stormwatch", mods = { "Forking Strikes", "Eye of the Squall", "Lingering Squall" },
+          text = "A patient storm that keeps its strength while you move, raging on the enemy beneath it." },
+      },
+    },
     { id = 44,
       name = "Rune of Ember's Wrath",
       role = "Melee DPS (Druid, Feral)",
