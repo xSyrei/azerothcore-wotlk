@@ -209,7 +209,8 @@ def main():
             k, g, rs = k ** 0.5, g ** 0.5, rs ** 0.5
         # a half step from a plan made before the rule (amplify 0.7) may land under it: AMPLIFY_LEAST at least
         plan[name] = {'role': role, 'rune_scale': round(prev['rune_scale'] * rs, 3),
-                      'amplify': round(max(AMPLIFY_LEAST, prev['amplify'] * k), 3), 'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
+                      'amplify': round(max(AMPLIFY_LEAST, prev['amplify'] * k), 3),
+                      'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
                       'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
     Path(sys.argv[2]).write_text(json.dumps(plan, indent=1))
     print(f'{len(plan)} runes planned -> {sys.argv[2]}')
