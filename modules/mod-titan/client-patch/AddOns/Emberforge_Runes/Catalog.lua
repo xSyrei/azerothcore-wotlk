@@ -117,7 +117,7 @@ EmberforgeRunesCatalog = {
           text = "Your shield holds up to 12 charges instead of 9. Full Charge then needs 12, and its Fulmination " ..
               "deals 60% more instead of 50%." },
         { name = "Galvanize",
-          text = "You deal 5% more Nature damage for each charge above 3 your shield holds (30% more at 9)." },
+          text = "You deal 4% more Nature damage for each charge above 3 your shield holds (24% more at 9)." },
         { name = "Maelstrom Conduit",
           text = "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A Lightning Bolt that crits " ..
               "adds 1 more." },
@@ -222,8 +222,8 @@ EmberforgeRunesCatalog = {
         { name = "Renewing Current",
           text = "Each ally the pour heals is healed for 25% of that heal again over 4 sec." },
         { name = "Wide Spring",
-          text = "The pour heals 25% more and reaches 2 more injured allies within 12.5 yards of the bearer, " ..
-              "beyond Chain Heal's targets." },
+          text = "The pour reaches 2 more injured allies within 12.5 yards of the bearer, beyond Chain Heal's " ..
+              "targets." },
         { name = "Deep Current",
           text = "Spring Burst comes when the bearer falls below 50% health instead of 40%, and heals 20% more." },
         { name = "Concentrated Current",
@@ -1364,7 +1364,7 @@ EmberforgeRunesCatalog = {
           text = "Your Discharges arc to every other enemy within 8 yards of their target instead of 2." },
         { name = "Thunderbomb",
           text = "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 yards away that bursts 1 " ..
-              "sec later for 100% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy " ..
+              "sec later for 150% of your weapon damage as Nature damage to every enemy within 8 yards. Each enemy " ..
               "hit counts as hit by Stormstrike, and Stormbringer resets it." },
         { name = "Thunderhead",
           text = "Each time Stormbringer resets Stormstrike, you gain a Thunderhead. At 3, your next Stormstrike " ..
@@ -1380,7 +1380,7 @@ EmberforgeRunesCatalog = {
         { name = "Overcharge",
           text = "Stormbringer's chance is 50% instead of 20%." },
         { name = "Long Charge",
-          text = "Storm Charged lasts 20 sec, but your Discharges come at most once every 2 sec and deal 60% more." },
+          text = "Storm Charged lasts 20 sec, but your Discharges come at most once every 2 sec and deal 80% more." },
         { name = "Quickened Bolt",
           text = "Every 4th Discharge makes your next Lightning Bolt instant and 50% stronger, and that bolt looses " ..
               "a Discharge at its target too." },
@@ -1424,12 +1424,12 @@ EmberforgeRunesCatalog = {
           text = "Flame Shock gives its target 3 Brands instead of 2, and every other enemy within 8 yards of it 2." },
         { name = "White-Hot",
           text = "Every Forge Burst leaves a Molten Wound, not only a burst of 5: 40% of your attack power for each " ..
-              "Brand it struck, over 6 sec, 25% more at 5. It takes the usual wound's place." },
+              "Brand it struck, over 6 sec, 50% more at 5. It takes the usual wound's place." },
         { name = "Tempered Steel",
-          text = "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and burns twice as hard: 400% of " ..
-              "your attack power over 6 sec." },
+          text = "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and burns two and a half times as " ..
+              "hard: 500% of your attack power over 6 sec." },
         { name = "Quench",
-          text = "Lava Lash deals 60% more for each Brand its Forge Burst strikes: 300% more at 5." },
+          text = "Lava Lash deals 50% more for each Brand its Forge Burst strikes: 250% more at 5." },
         { name = "Hot Hand",
           text = "Lava Lash strikes 1 Brand more than its target holds (up to the most). Your swings at a branded " ..
               "enemy have a 10% chance to finish Lava Lash's cooldown, at most once every 1.5 sec." },
@@ -1470,8 +1470,8 @@ EmberforgeRunesCatalog = {
         { name = "Spitfire",
           text = "Effigy Bolts splash 40% of their damage onto every other enemy within 5 yards of their target." },
         { name = "Wildfire Idol",
-          text = "With each bolt, the Effigy hurls a second, twice as strong, at the nearest enemy within 10 yards " ..
-              "of its target without your Flame Shock, and puts your Flame Shock on it." },
+          text = "With each bolt, the Effigy hurls a second, three times as strong, at the nearest enemy within 10 " ..
+              "yards of its target without your Flame Shock, and puts your Flame Shock on it." },
         { name = "Effigy Nova",
           text = "At 10 Heat, the Effigy's next bolt explodes instead: 200% of a bolt to its target and every " ..
               "enemy within 8 yards, and the Heat drops to 5." },

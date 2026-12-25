@@ -74,6 +74,17 @@ SPELL_OWNER = {
     # The Spellblade's second range, 94510-94563 (runes.cpp: Spellstrike and Unleashed for Nature, Shadow and Holy,
     # the Attuned heals, Sigil Burst), after the Void Knight's marker
     **{i: 'Spellblade' for i in range(94510, 94564)},
+    # Found by the step 8 audit (runes.cpp / tank_runes.cpp's enums against the blocks): spells laid out before their
+    # rune's marker, so their block reads the rune before. Their simulations named the live ones, so OWNED already had
+    # them right; these keep it so by id. The tanks' strikes, wards and commands (tank_runes.cpp) before 91490, 91510
+    # and 91530; Blood Reclamation (91485) stays out: the Red Communion's and the Black Covenant's both (by name).
+    **{i: 'Red Communion' for i in range(91480, 91489) if i != 91485},
+    **{i: 'Primal Worldwarden' for i in range(91500, 91509)},
+    **{i: 'Black Covenant' for i in range(91520, 91530)},
+    # The Scarlet Benediction's spells before its marker 93400 (Echo, Benediction, Crimson Burst, the retired
+    # stand-ins' heals: they read as the Trueshot's), and the Scarlet Craving's retired Lacerate (the Veilblade's).
+    **{i: 'Scarlet Benediction' for i in range(93386, 93400)},
+    95586: 'Scarlet Craving', 95587: 'Scarlet Craving',
 }
 BY_ID = {**OWN_KIT, **SPELL_OWNER}
 

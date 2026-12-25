@@ -46,7 +46,7 @@ ARC_TARGETS, ARC_SHARE = 2, 0.5
 # Slot 1, the pack: Chain Discharge (the arcs reach every enemy within 8 yards); Thunderbomb (Stormstrike's place:
 # THUNDERBOMB_WEAPON of weapon damage to all within 8 yards after THUNDERBOMB_FUSE); Thunderhead (a Stormbringer reset
 # a stack; at THUNDERHEAD_STACKS the next Stormstrike blasts all within 8 yards for THUNDERHEAD_AP of attack power).
-THUNDERBOMB_WEAPON, THUNDERBOMB_FUSE = 1.0, 1.0
+THUNDERBOMB_WEAPON, THUNDERBOMB_FUSE = 1.5, 1.0        # 100% before the plan's re-solve: 5% under the slot
 THUNDERHEAD_AP, THUNDERHEAD_STACKS, THUNDERHEAD_S = 2.0, 3, 30.0
 # Slot 2, one enemy: Static Strikes (Stormstrike STATIC_STRIKES Discharges at once, outside the limit); Rolling
 # Thunder (each Discharge at the same enemy as the last ROLLING_STEP more, up to ROLLING_MOST steps); Crackling Blade
@@ -59,7 +59,7 @@ CRACKLING_AP, CRACKLING_FREE_AP = 0.5, 1.0
 # QUICKENED_EVERY Discharges the next Lightning Bolt instant, QUICKENED_MORE, and a Discharge at its target outside
 # the limit, not counted toward the next).
 OVERCHARGE_CHANCE = 0.50
-LONG_CHARGE_S, LONG_EVERY, LONG_MORE = 20.0, 2.0, 1.6
+LONG_CHARGE_S, LONG_EVERY, LONG_MORE = 20.0, 2.0, 1.8   # 1.6 before the plan's re-solve: 3% under
 QUICKENED_EVERY, QUICKENED_MORE = 4, 1.5
 STORMSTRIKE_DEBUFF = 0.2                                        # 17364 effect 0
 

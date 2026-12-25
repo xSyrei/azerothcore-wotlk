@@ -54,7 +54,7 @@ FORKED_JUMPS, FORKED_ARC = 2, 2.0
 # Slot 2, one enemy: Overflow (12 charges, Full Charge OVERFLOW_FULL); Galvanize (GALVANIZE_PCT more Nature damage a
 # charge over 3); Maelstrom Conduit (a bolt MAELSTROM_CONDUIT_CHARGES, a crit one more).
 OVERFLOW_FULL = 1.6
-GALVANIZE_PCT = 0.05                                            # runes.cpp GALVANIZE_PCT: 5 (93248's effect)
+GALVANIZE_PCT = 0.04       # runes.cpp GALVANIZE_PCT: 4 (93248's effect; 5 before the re-solve: 7% over the slot)
 MAELSTROM_CONDUIT_CHARGES, MAELSTROM_CONDUIT_CRIT_CHARGES = 2, 1
 # Slot 3, how it plays: Static Surge (STATIC_SURGE_CHARGES or more released: the next Lightning Bolt instant); Reflux
 # (a charge past full strikes at once, REFLUX_POWER); Grounded Current (Stormstrike GROUNDED_CHARGES instead of 3;

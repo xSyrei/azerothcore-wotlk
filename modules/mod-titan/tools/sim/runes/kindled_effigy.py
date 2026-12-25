@@ -22,8 +22,8 @@ Tuned on the control sheet untuned (2026-12-25), from the draft (changes from it
 - It cools always, 1 every 3 sec (draft: after 4 sec without a Fire hit): Flame Shock's ticks every 3 sec kept the
   draft's Heat at 10 the whole fight, and the play slot's three did nothing.
 - Spitfire 40% (draft 50%: 10% ahead in the pack). Wildfire Idol: each bolt, while an enemy near the target lacks the
-  Hero's Flame Shock, a second bolt (200%) flies at it and lights it (draft: the Flame Shock only, 5% behind). Effigy
-  Nova 200% of the bolt (draft 150%).
+  Hero's Flame Shock, a second bolt (300%; 200% before the plan's re-solve) flies at it and lights it (draft: the
+  Flame Shock only, 5% behind). Effigy Nova 200% of the bolt (draft 150%).
 - Walking Flame: no weaker (draft 10%): nobody moves in the sim, so it was a trap by its 10%; its worth is the Effigy
   staying in reach.
 
@@ -56,7 +56,7 @@ BLAZING_HEAT, LAVA_BOLT_POWER = 10, 0.60
 # Effigy Nova (a bolt with BLAZING_HEAT Heat explodes on every enemy within 8 yards of its target, NOVA_SHARE of a bolt,
 # and the Heat drops to NOVA_LEFT) ------------------------------------------------------------------------------------
 SPITFIRE_SHARE = 0.4
-WILDFIRE_SHARE = 2.0
+WILDFIRE_SHARE = 3.0           # runes.cpp WILDFIRE_IDOL_SHARE (2.0 before the plan's re-solve: 8% under Nova)
 NOVA_SHARE, NOVA_LEFT = 2.0, 5
 # ---- slot 2, one enemy: White Heat (Heat up to WHITE_HEAT_MOST); Branding Bolts (each bolt: its target takes
 # BRANDING_STEP more of the Hero's Fire damage for BRANDING_SEC sec, up to BRANDING_MOST); Stoked Fury (Lava Burst

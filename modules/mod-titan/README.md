@@ -772,7 +772,7 @@ utility or a tradeoff) take one pick each, from three.
   Fulmination releases, each to a different other enemy within 10 yards, bursting 93243 for 100% of power on every
   enemy within 8 yards but Fulmination's target; no zap, 93242 retired), Forked Conduit (Chain Lightning jumps to 2
   more: a flat SPELLMOD_JUMP_TARGETS effect on its marker 93227; each enemy jumped to struck for 200% of power,
-  Stormbound Arc 90752); one enemy, Overflow, Galvanize (93248, 5% a charge over 3), Maelstrom Conduit (2 charges a
+  Stormbound Arc 90752); one enemy, Overflow, Galvanize (93248, 4% a charge over 3), Maelstrom Conduit (2 charges a
   Lightning Bolt, a crit 1 more); the play, Static Surge (93247: 5 charges or more released, the next Lightning Bolt
   instant), Reflux (charges past full struck at the Hero's target, 50% each), Grounded Current (Stormstrike 5
   charges; Static Field's marker; needs Stormstrike). Overload, Supercharge, Lightning Rod (95460), Storm Battery,
@@ -807,7 +807,7 @@ utility or a tradeoff) take one pick each, from three.
   it holds into Chain Heal's other targets (its hit list), split evenly (none: the bearer). The mark's stacks show
   how full it is (`ShowWell`). Three choices a slot (options in `WellFill`, `SpringBurst`, `PourWell`, `WellHeal`,
   the heal hook): the pour, Tidal Shelter (25% of each pour heal as a 4 sec shield), Renewing Current (25% again
-  over 4 sec), Wide Spring (in Brimming Current's marker: 2 more injured allies within 12.5 yards, 25% more); the
+  over 4 sec), Wide Spring (in Brimming Current's marker: 2 more injured allies within 12.5 yards); the
   burst, Deep Current (at 50%, 20% more), Concentrated Current (50% more), Still Waters (the Hero's heals on the
   bearer 20% stronger); how it plays, Lasting Spring (it holds 50% more), Ebb and Flow (after a burst or a pour half
   of what it spent flows back and the next Chain Heal is 50% faster, 93194), Overflow (50% of what does not fit heals
@@ -1584,12 +1584,12 @@ utility or a tradeoff) take one pick each, from three.
     Molten Charge (93090), Magma Surge, Eruption (91403) and the Lava Lash script are gone. Three choices a slot (its
     picks cleared by `titan_runes_zz_extended_reset28.sql`): the pack, Chain Discharge (the arcs reach every enemy
     within 8 yards; Violent Grounding's marker), Thunderbomb (Stormstrike's place, 93091, its fuse 93098 and burst
-    93092: 100% of weapon damage within 8 yards; the burst discharges as a melee hit), Thunderhead (96205: 3
+    93092: 150% of weapon damage within 8 yards; the burst discharges as a melee hit), Thunderhead (96205: 3
     Stormbringer resets, then a 200% AP blast within 8 yards, 96206); one enemy, Static Strikes (2 Discharges at once),
     Rolling Thunder (Tempo's marker and buff 93096: each Discharge at the same enemy 10% more, up to 80%),
     Crackling Blade (a Nature strike, 93097, of 50% AP with each Stormstrike, 100% when Stormbringer made it free:
     `CracklingReady` as it is cast); the play, Overcharge (Stormbringer 50%), Long Charge (20 sec, a Discharge at most
-    every 2 sec, 60% more), Quickened Bolt (93099: every 4th Discharge, the next Lightning Bolt instant and 50% more,
+    every 2 sec, 80% more), Quickened Bolt (93099: every 4th Discharge, the next Lightning Bolt instant and 50% more,
     and it looses a Discharge, uncounted; needs Lightning Bolt). The abilities it teaches: `TeachStormreaver`
     (Magma Breaker, 93093-93094, retired and taken back). Magma Breaker, White-Hot (91405-91406), Hot Hand, Tempo,
     Violent Grounding, Eye of the Tempest, Echoing Strike (91404), Molten Brand, Cinder Echo, Stormfront (91401, 91402)
@@ -1613,9 +1613,9 @@ utility or a tradeoff) take one pick each, from three.
     Options (markers 95601-95609, slot x 3 + choice, no Layout: three a slot from the start): the pack, Wildfire Sparks
     (12 yards, 2 Brands), Forge Fire (a burst of 5 lays ground 95614 for 6 sec, 15% AP a second within 8 yards, its
     tick 95615: `ForgeFireTick`), Searing Shock (Flame Shock 3 on its target, 2 on every other enemy within 8 yards;
-    needs Flame Shock); one enemy, White-Hot (every burst wounds, 40% AP a Brand struck, 25% more at the most, in the
-    wound's place), Tempered Steel (Brands up to 7, the wound needs 7 and is twice as strong), Quench (Lava Lash 60%
-    more a Brand struck); the rhythm, Hot Hand (Lava Lash strikes 1 Brand more than its target holds, up to the most;
+    needs Flame Shock); one enemy, White-Hot (every burst wounds, 40% AP a Brand struck, 50% more at the most, in the
+    wound's place), Tempered Steel (Brands up to 7, the wound needs 7 and is 2.5 times as strong), Quench (Lava Lash
+    50% more a Brand struck); the rhythm, Hot Hand (Lava Lash strikes 1 Brand more than its target holds, up to the most;
     a swing at a branded enemy 10% to finish Lava Lash's cooldown, 1.5 sec apart), Slow Forge (Brands 30 sec; a burst
     only at the most, fewer stay; 50% more), Storm and Forge (the bridge: Nature spells landed and the Stormreaver's
     Discharges brand their target, once a second an enemy, `ForgeStorm`). No new button. Its tracker: the Brands on
@@ -1635,7 +1635,7 @@ utility or a tradeoff) take one pick each, from three.
     in `ReworkedTick`, every Fire tick 1; spells 95640-95679 never), 10 at most; it cools 1 every 3 sec. Blazing: a
     Lava Burst landing on the Effigy's target at 10 Heat makes it hurl a Lava Bolt (95654, missile 95655), 60% of
     Fire spell power (`EffigyLavaBolt`, after the hit's procs). Options (markers 95641-95649, slot x 3 + choice): the
-    pack, Spitfire (40% to every other enemy within 5 yards), Wildfire Idol (a second bolt, 200%, at the nearest
+    pack, Spitfire (40% to every other enemy within 5 yards), Wildfire Idol (a second bolt, 300%, at the nearest
     enemy within 10 yards without the Hero's Flame Shock, lighting it: `SpreadShock`), Effigy Nova (a bolt at 10 Heat
     explodes, 95656 and Fire Nova's ring 95657: 200% to its target and every enemy within 8 yards, the Heat down to
     5); one enemy, White Heat (15), Branding Bolts (95658, the Hero's stacks on the target: 2% more of their Fire

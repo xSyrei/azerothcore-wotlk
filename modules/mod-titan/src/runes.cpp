@@ -1385,16 +1385,17 @@ namespace
     constexpr float FULMINATION_POWER = 0.4f, FULMINATION_STEP = 0.1f, FULL_CHARGE = 1.5f, OVERFLOW_FULL = 1.6f;
     constexpr float ARC_RANGE = 10.0f;
     // Its options, three a slot (2026-12-25). The pack: Chain Fulmination (Fulmination also strikes every other enemy
-    // within 10 yards for 35% of it), Ball Lightning (Fulmination looses an orb for every 3 charges released, each to
-    // a different enemy within 10 yards of its target, bursting there for 100% of power on every enemy within 8 yards
-    // but Fulmination's target), Forked Conduit (Chain Lightning jumps to 2 more enemies, each a charge as the rest,
-    // and each enemy it jumps to is struck for 200% of power: Stormbound Arc). One enemy: Overflow (12 charges; Full
-    // Charge 60% more), Galvanize (5% more Nature damage a charge over 3), Maelstrom Conduit (Lightning Bolt 2
-    // charges, 4 cast instantly, and one more when it crits). How it plays: Static Surge (5 charges or more released:
-    // the next Lightning Bolt instant), Reflux (each charge gained past full strikes the Hero's target at once for
-    // 50% of power), Grounded Current (Stormstrike 5 charges instead of 3).
+    // within 10 yards for 35% of it), Ball Lightning (Fulmination looses an orb for every 3 charges released, each to a
+    // different enemy within 10 yards of its target, bursting there for 100% of power on every enemy within 8 yards but
+    // Fulmination's target), Forked Conduit (Chain Lightning jumps to 2 more enemies, each a charge as the rest, and
+    // each enemy it jumps to is struck for 200% of power: Stormbound Arc). One enemy: Overflow (12 charges; Full Charge
+    // 60% more), Galvanize (4% more Nature damage a charge over 3; 5% before the plan's re-solve, 2026-12-25: with it,
+    // 7% over the slot), Maelstrom Conduit (Lightning Bolt 2 charges, 4 cast instantly, and one more when it crits).
+    // How it plays: Static Surge (5 charges or more released: the next Lightning Bolt instant), Reflux (each charge
+    // gained past full strikes the Hero's target at once for 50% of power), Grounded Current (Stormstrike 5 charges
+    // instead of 3).
     constexpr float CHAIN_FULMINATION_SHARE = 0.35f, BALL_BURST = 1.0f, FORKED_ARC = 2.0f;
-    constexpr int32 GALVANIZE_PCT = 5;                         // 93248's effect, a stack (patch_runes.py)
+    constexpr int32 GALVANIZE_PCT = 4;                         // 93248's effect, a stack (patch_runes.py)
     constexpr float BALL_RADIUS = 8.0f, BALL_SPEED = 7.0f, BALL_HEIGHT = 1.5f, BALL_REACHED = 2.0f;
     constexpr float REFLUX_POWER = 0.5f, REFLUX_RANGE = 40.0f;
     constexpr uint32 BALL_MOST_MS = 5000;
@@ -1484,15 +1485,16 @@ namespace
     constexpr float WELL_RANGE = 12.5f;
     constexpr int32 WELL_MS = 20000;
     constexpr uint32 WELL_BURST_EVERY_MS = 10000;
-    // Its options, three a slot. The pour: Tidal Shelter (an absorb of 25% of each heal, 4 sec), Renewing Current
-    // (25% again over 4 sec), Wide Spring (2 more injured allies within 12.5 yards of the bearer, and 25% more). The
-    // burst: Deep Current (below 50% instead, and 20% more), Concentrated Current (50% more), Still Waters (the Hero's
-    // heals on the bearer 20% stronger). How it plays: Lasting Spring (it holds 50% more), Ebb and Flow (after a burst
-    // or a pour, half of what it healed flows back in, and the next Chain Heal within 6 sec is cast 50% faster),
-    // Overflow (what it cannot hold: 50% of it to the most injured other ally within 12.5 yards at once).
+    // Its options, three a slot. The pour: Tidal Shelter (an absorb of 25% of each heal, 4 sec), Renewing Current (25%
+    // again over 4 sec), Wide Spring (2 more injured allies within 12.5 yards of the bearer; its 25% more went in the
+    // plan's re-solve, 2026-12-25: with the plan it was 8% over the slot on effective healing). The burst: Deep Current
+    // (below 50% instead, and 20% more), Concentrated Current (50% more), Still Waters (the Hero's heals on the bearer
+    // 20% stronger). How it plays: Lasting Spring (it holds 50% more), Ebb and Flow (after a burst or a pour, half of
+    // what it healed flows back in, and the next Chain Heal within 6 sec is cast 50% faster), Overflow (what it cannot
+    // hold: 50% of it to the most injured other ally within 12.5 yards at once).
     constexpr float LASTING_MOST = 1.5f, STILL_WATERS_MORE = 1.2f, DEEP_CURRENT_MORE = 1.2f;
     constexpr float DEEP_CURRENT_BELOW_PCT = 50.0f, CONCENTRATED_CURRENT = 1.5f, OVERFLOW_SHARE = 0.5f;
-    constexpr float WIDE_SPRING_MORE = 1.25f, EBB_BACK = 0.5f, WELL_TRAIL_SHARE = 0.25f;
+    constexpr float EBB_BACK = 0.5f, WELL_TRAIL_SHARE = 0.25f;
     constexpr std::size_t WIDE_SPRING_ALLIES = 2;
     constexpr int32 RENEWING_TICKS = 4;
 
@@ -4404,18 +4406,20 @@ namespace
     constexpr int32 STORM_CHARGED_MS = 10000;
     constexpr std::size_t ARC_TARGETS = 2;
     // Its options (three a slot). The pack: Chain Discharge (the arcs reach every enemy within 8 yards), Thunderbomb
-    // (Stormstrike's place: a bomb thrown up to 20 yards, bursting after 1 sec for 100% of weapon damage as Nature to
+    // (Stormstrike's place: a bomb thrown up to 20 yards, bursting after 1 sec for 150% of weapon damage as Nature to
     // every enemy within 8 yards; each counts as Stormstruck, Stormbringer resets it), Thunderhead (each Stormbringer
     // reset a stack; at 3 the next Stormstrike blasts all within 8 yards for 200% of attack power as Nature). One
     // enemy: Static Strikes (Stormstrike looses 2 Discharges at once, outside the limit), Rolling Thunder (each
     // Discharge at the same enemy as the last 10% more, up to 80%: 8 in a row; another enemy starts over), Crackling
     // Blade (Stormstrike also strikes its target for 50% of attack power as Nature, 100% when Stormbringer made it
     // free). How it plays: Overcharge (Stormbringer's chance 50%), Long Charge (charged 20 sec, a Discharge at most
-    // every 2 sec, 60% stronger), Quickened Bolt (every 4th Discharge makes the next Lightning Bolt instant and 50%
+    // every 2 sec, 80% stronger), Quickened Bolt (every 4th Discharge makes the next Lightning Bolt instant and 50%
     // stronger, and that bolt looses a Discharge at its target, outside the limit and not counted toward the next).
-    constexpr float THUNDERBOMB_WEAPON = 1.0f, THUNDERBOMB_RADIUS = 8.0f, OVERCHARGE_CHANCE = 50.0f;
+    // Thunderbomb 150% (was 100%) and Long Charge 80% (was 60%) in the plan's re-solve (2026-12-25): with the plan
+    // they were 5% and 3% under their slots.
+    constexpr float THUNDERBOMB_WEAPON = 1.5f, THUNDERBOMB_RADIUS = 8.0f, OVERCHARGE_CHANCE = 50.0f;
     constexpr float THUNDERHEAD_AP = 2.0f, THUNDERHEAD_RADIUS = 8.0f;
-    constexpr float ROLLING_STEP = 0.1f, CRACKLING_AP = 0.5f, CRACKLING_FREE_AP = 1.0f, LONG_MORE = 1.6f;
+    constexpr float ROLLING_STEP = 0.1f, CRACKLING_AP = 0.5f, CRACKLING_FREE_AP = 1.0f, LONG_MORE = 1.8f;
     constexpr float QUICKENED_BOLT_MORE = 1.5f;                // the sim's QUICKENED_MORE
     constexpr int32 THUNDERHEAD_MS = 30000, LONG_CHARGE_MS = 20000, ROLLING_MS = 10000;
     constexpr uint32 THUNDERBOMB_FUSE_MS = 1000, LONG_EVERY_MS = 2000;
@@ -4455,19 +4459,20 @@ namespace
     constexpr uint8 BRAND_MOST = 5, FLAME_SHOCK_BRANDS = 2, SPARK_BRANDS = 1;
     constexpr int32 BRAND_MS = 15000, WOUND_MS = 6000;
     constexpr float BURST_AP = 0.3f, SPARK_RADIUS = 8.0f, SPARK_SHARE = 0.5f, WOUND_AP = 2.0f;
-    // Its options (three a slot). The pack: Wildfire Sparks (the sparks leap to every enemy within 12 yards and give
-    // 2 Brands), Forge Fire (a burst of 5 lays burning ground under its target for 6 sec: 15% of attack power as Fire
+    // Its options (three a slot). The pack: Wildfire Sparks (the sparks leap to every enemy within 12 yards and give 2
+    // Brands), Forge Fire (a burst of 5 lays burning ground under its target for 6 sec: 15% of attack power as Fire
     // each second to every enemy within 8 yards), Searing Shock (Flame Shock brands its target with 3 and every other
     // enemy within 8 yards of it with 2). One enemy: White-Hot (every burst leaves a Molten Wound of 40% of attack
-    // power a Brand struck, 25% more at the most, in the wound's place), Tempered Steel (Brands up to 7; the wound
-    // needs 7 and burns twice as hard), Quench (Lava Lash 60% more for each Brand it strikes). How it plays: Hot Hand
-    // (Lava Lash strikes 1 Brand more than its target holds; a swing at a branded enemy has a 10% chance to finish
-    // Lava Lash's cooldown, 1.5 sec apart at least), Slow Forge (Brands last 30 sec; Lava Lash bursts only at the
-    // most, 50% stronger; fewer stay in place), Storm and Forge (the Hero's Nature spells that land, and the
-    // Stormreaver's Discharges, brand their target, once a second an enemy).
+    // power a Brand struck, 50% more at the most, in the wound's place), Tempered Steel (Brands up to 7; the wound
+    // needs 7 and burns two and a half times as hard), Quench (Lava Lash 50% more for each Brand it strikes). The
+    // plan's re-solve (2026-12-25) amplifies Lava Lash, so Quench (60%) ran 13% over White-Hot (25%) and Tempered Steel
+    // (twice). How it plays: Hot Hand (Lava Lash strikes 1 Brand more than its target holds; a swing at a branded enemy
+    // has a 10% chance to finish Lava Lash's cooldown, 1.5 sec apart at least), Slow Forge (Brands last 30 sec; Lava
+    // Lash bursts only at the most, 50% stronger; fewer stay in place), Storm and Forge (the Hero's Nature spells that
+    // land, and the Stormreaver's Discharges, brand their target, once a second an enemy).
     constexpr float WILDFIRE_SPARK_RADIUS = 12.0f, FORGE_FIRE_AP = 0.15f, FORGE_FIRE_RADIUS = 8.0f;
-    constexpr float SEARING_RADIUS = 8.0f, WHITE_HOT_AP = 0.4f, WHITE_HOT_FULL = 1.25f, TEMPERED_WOUND = 2.0f;
-    constexpr float QUENCH_STEP = 0.6f, HOT_HAND_CHANCE = 10.0f, SLOW_FORGE_MORE = 1.5f;
+    constexpr float SEARING_RADIUS = 8.0f, WHITE_HOT_AP = 0.4f, WHITE_HOT_FULL = 1.5f, TEMPERED_WOUND = 2.5f;
+    constexpr float QUENCH_STEP = 0.5f, HOT_HAND_CHANCE = 10.0f, SLOW_FORGE_MORE = 1.5f;
     constexpr uint8 WILDFIRE_BRANDS = 2, SEARING_BRANDS = 2, SEARING_TARGET_BRANDS = 3, TEMPERED_MOST = 7;
     constexpr uint8 HOT_HAND_EXTRA = 1;
     constexpr int32 FORGE_FIRE_MS = 6000, SLOW_FORGE_MS = 30000;
@@ -4517,15 +4522,16 @@ namespace
     constexpr float EFFIGY_LAVA_BOLT_POWER = 0.6f, EFFIGY_SCALE = 1.5f;
     constexpr uint8 EFFIGY_HEAT_MOST = 10, EFFIGY_LAVA_BURST_HEAT = 3, EFFIGY_BLAZING_HEAT = 10;
     // Its options (three a slot). The pack: Spitfire (the bolts splash 40% onto every other enemy within 5 yards of
-    // their target; draft 50%), Wildfire Idol (with each bolt, a second, twice as strong, at the nearest enemy within
-    // 10 yards of its target without the Hero's Flame Shock, lighting it; draft: the Flame Shock only), Effigy Nova (a
-    // bolt at 10 Heat explodes instead: 200% of it to its target and every enemy within 8 yards, the Heat down to 5;
-    // draft 150%). One enemy: White Heat (Heat up to 15), Branding Bolts (each bolt: its target takes 2% more of the
-    // Hero's Fire damage for 6 sec, 10% at most), Stoked Fury (Lava Burst stokes 5, the Lava Bolt 150%). How it plays:
-    // Quick Kindling (Flame Shock's ticks stoke 2; it cools twice as fast), Slow Burn (it never cools in combat; a Fire
-    // hit stokes only every other time), Walking Flame (the Effigy follows the Hero, 4 yards behind; draft 10% weaker
-    // bolts: none, its worth is the reach).
-    constexpr float SPITFIRE_SHARE = 0.4f, SPITFIRE_RADIUS = 5.0f, WILDFIRE_IDOL_SHARE = 2.0f;
+    // their target; draft 50%), Wildfire Idol (with each bolt, a second, three times as strong, at the nearest enemy
+    // within 10 yards of its target without the Hero's Flame Shock, lighting it; draft: the Flame Shock only; twice
+    // until the plan's re-solve, 2026-12-25: then 8% under Effigy Nova), Effigy Nova (a bolt at 10 Heat explodes
+    // instead: 200% of it to its target and every enemy within 8 yards, the Heat down to 5; draft 150%). One enemy:
+    // White Heat (Heat up to 15), Branding Bolts (each bolt: its target takes 2% more of the Hero's Fire damage for 6
+    // sec, 10% at most), Stoked Fury (Lava Burst stokes 5, the Lava Bolt 150%). How it plays: Quick Kindling (Flame
+    // Shock's ticks stoke 2; it cools twice as fast), Slow Burn (it never cools in combat; a Fire hit stokes only every
+    // other time), Walking Flame (the Effigy follows the Hero, 4 yards behind; draft 10% weaker bolts: none, its worth
+    // is the reach).
+    constexpr float SPITFIRE_SHARE = 0.4f, SPITFIRE_RADIUS = 5.0f, WILDFIRE_IDOL_SHARE = 3.0f;
     constexpr float WILDFIRE_IDOL_RADIUS = 10.0f, EFFIGY_NOVA_SHARE = 2.0f, EFFIGY_NOVA_RADIUS = 8.0f;
     constexpr float BRANDING_STEP = 0.02f, STOKED_MORE = 1.5f, WALKING_FLAME_DISTANCE = 4.0f;
     constexpr uint8 EFFIGY_NOVA_LEFT = 5, WHITE_HEAT_MOST = 15, BRANDING_MOST = 5, STOKED_HEAT = 5;
@@ -7119,7 +7125,7 @@ namespace
     }
 
     // Chain Heal cast on the bearer pours the Wellspring into its other targets (others), split evenly; no one else
-    // hit: onto the bearer. Wide Spring: 2 more injured allies within 12.5 yards of the bearer, and 25% more.
+    // hit: onto the bearer. Wide Spring: 2 more injured allies within 12.5 yards of the bearer.
     void PourWell(Player* player, Unit* bearer, std::vector<Unit*> others)
     {
         State& state = StateOf(player);
@@ -7130,7 +7136,6 @@ namespace
         float amount = spent;
         if (HasWellMarker(player, MOD_WIDE_SPRING))
         {
-            amount *= WIDE_SPRING_MORE;
             std::size_t added = 0;
             for (Unit* ally : InjuredAllies(player, bearer, WELL_RANGE, bearer))
             {

@@ -2439,8 +2439,8 @@ SPELLS += [
     family_mod(93247, 'Static Surge', 'Spell_Shaman_StaticShock', 'Your next Lightning Bolt is instant.',
                DURATION_10S, SHAMAN_FAMILY, (0x1, 0, 0), AURA_ADD_PCT_MODIFIER, SPELLMOD_CASTING_TIME, -100),
     # runes.cpp's GALVANIZE_PCT.
-    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 5% a stack.',
-         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 5, NATURE)}, stacks=9),
+    buff(93248, 'Galvanize', 'Spell_Nature_LightningOverload', 'Nature damage done increased by 4% a stack.',
+         DURATION_INFINITE, {1: aura(AURA_MOD_DAMAGE_PERCENT_DONE, 4, NATURE)}, stacks=9),
     # 93249: Thunderstorm Release's slow, retired by the rework; its new spells, 95460 on (the block was full):
     # Lightning Rod's mark, Aftershock's damage over time and its tick (all three retired with their options on
     # 2026-12-24, kept defined).

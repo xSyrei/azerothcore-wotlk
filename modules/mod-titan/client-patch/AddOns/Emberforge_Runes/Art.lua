@@ -132,8 +132,8 @@ EmberforgeRunesArt = {
                         "hits still adds a charge.",
                 "Your shield holds up to 12 charges instead of 9. Full Charge then " ..
                         "needs 12, and its Fulmination deals 60% more instead of 50%.",
-                "You deal 5% more Nature damage for each charge above 3 your shield " ..
-                        "holds (30% more at 9).",
+                "You deal 4% more Nature damage for each charge above 3 your shield " ..
+                        "holds (24% more at 9).",
                 "Lightning Bolt adds 2 charges instead of 1 (4 if cast instantly). A " ..
                         "Lightning Bolt that crits adds 1 more.",
                 "Releasing 5 or more charges with Fulmination makes your next Lightning " ..
@@ -241,8 +241,8 @@ EmberforgeRunesArt = {
                         "sec.",
                 "Each ally the pour heals is healed for 25% of that heal again over 4 " ..
                         "sec.",
-                "The pour heals 25% more and reaches 2 more injured allies within 12.5 " ..
-                        "yards of the bearer, beyond Chain Heal's targets.",
+                "The pour reaches 2 more injured allies within 12.5 yards of the " ..
+                        "bearer, beyond Chain Heal's targets.",
                 "Spring Burst comes when the bearer falls below 50% health instead of " ..
                         "40%, and heals 20% more.",
                 "Spring Burst heals 50% more.",
@@ -1295,7 +1295,7 @@ EmberforgeRunesArt = {
                 "Your Discharges arc to every other enemy within 8 yards of their " ..
                         "target instead of 2.",
                 "Stormstrike becomes Thunderbomb: you throw a bomb at an enemy up to 20 " ..
-                        "yards away that bursts 1 sec later for 100% of your weapon damage as " ..
+                        "yards away that bursts 1 sec later for 150% of your weapon damage as " ..
                         "Nature damage to every enemy within 8 yards. Each enemy hit counts as " ..
                         "hit by Stormstrike, and Stormbringer resets it.",
                 "Each time Stormbringer resets Stormstrike, you gain a Thunderhead. At " ..
@@ -1309,7 +1309,7 @@ EmberforgeRunesArt = {
                         "Nature damage, or 100% when Stormbringer made it free.",
                 "Stormbringer's chance is 50% instead of 20%.",
                 "Storm Charged lasts 20 sec, but your Discharges come at most once " ..
-                        "every 2 sec and deal 60% more.",
+                        "every 2 sec and deal 80% more.",
                 "Every 4th Discharge makes your next Lightning Bolt instant and 50% " ..
                         "stronger, and that bolt looses a Discharge at its target too.",
             },
@@ -3900,10 +3900,10 @@ EmberforgeRunesArt = {
             inner = { 1, 0.922, 0.851 },
             built = true,
             core = "Your swings brand their target (**1** Brand, up to **5**, **15 sec**); " ..
-                    "**Flame Shock** gives **2**. **Lava Lash** bursts them: **30%** of your " ..
-                    "attack power a Brand as Fire, and sparks leap to every enemy within **8 " ..
-                    "yards** for half. A burst of **5** leaves a **Molten Wound**: **200%** " ..
-                    "over **6 sec**.",
+                    "**Flame Shock** gives **2**. **Lava Lash** bursts them: **30%** of " ..
+                    "your attack power a Brand as Fire, and sparks leap to every enemy " ..
+                    "within **8 yards** for half. A burst of **5** leaves a **Molten " ..
+                    "Wound**: **200%** over **6 sec**.",
             asks = {
                 "What the sparks do in a pack",
                 "What the burst does to one enemy",
@@ -3921,19 +3921,20 @@ EmberforgeRunesArt = {
                 "Nature",
             },
             texts = {
-                "Your Forge Burst's sparks leap to every enemy within 12 yards instead of " ..
-                        "8, and give each 2 Brands instead of 1.",
+                "Your Forge Burst's sparks leap to every enemy within 12 yards instead " ..
+                        "of 8, and give each 2 Brands instead of 1.",
                 "A Forge Burst of 5 Brands lays burning ground under its target for 6 " ..
-                        "sec: 15% of your attack power as Fire damage each second to every enemy " ..
-                        "within 8 yards.",
+                        "sec: 15% of your attack power as Fire damage each second to every " ..
+                        "enemy within 8 yards.",
                 "Flame Shock gives its target 3 Brands instead of 2, and every other " ..
                         "enemy within 8 yards of it 2.",
                 "Every Forge Burst leaves a Molten Wound, not only a burst of 5: 40% of " ..
-                        "your attack power for each Brand it struck, over 6 sec, 25% more at 5. " ..
+                        "your attack power for each Brand it struck, over 6 sec, 50% more at 5. " ..
                         "It takes the usual wound's place.",
-                "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and burns " ..
-                        "twice as hard: 400% of your attack power over 6 sec.",
-                "Lava Lash deals 60% more for each Brand its Forge Burst strikes: 300% " ..
+                "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and " ..
+                        "burns two and a half times as hard: 500% of your attack power over 6 " ..
+                        "sec.",
+                "Lava Lash deals 50% more for each Brand its Forge Burst strikes: 250% " ..
                         "more at 5.",
                 "Lava Lash strikes 1 Brand more than its target holds (up to the most). " ..
                         "Your swings at a branded enemy have a 10% chance to finish Lava Lash's " ..
@@ -3941,8 +3942,8 @@ EmberforgeRunesArt = {
                 "Brands last 30 sec. Lava Lash bursts them only at the most (fewer stay " ..
                         "in place), and the burst deals 50% more.",
                 "Your Nature spells that land (Earth Shock, Lightning Bolt, Chain " ..
-                        "Lightning) and the Stormreaver's Discharges brand their target too, once " ..
-                        "a second for each enemy.",
+                        "Lightning) and the Stormreaver's Discharges brand their target too, " ..
+                        "once a second for each enemy.",
             },
             slots = {
                 "Sparks",
@@ -3982,9 +3983,9 @@ EmberforgeRunesArt = {
             texts = {
                 "Effigy Bolts splash 40% of their damage onto every other enemy within " ..
                         "5 yards of their target.",
-                "With each bolt, the Effigy hurls a second, twice as strong, at the " ..
-                        "nearest enemy within 10 yards of its target without your Flame Shock, " ..
-                        "and puts your Flame Shock on it.",
+                "With each bolt, the Effigy hurls a second, three times as strong, at " ..
+                        "the nearest enemy within 10 yards of its target without your Flame " ..
+                        "Shock, and puts your Flame Shock on it.",
                 "At 10 Heat, the Effigy's next bolt explodes instead: 200% of a bolt to " ..
                         "its target and every enemy within 8 yards, and the Heat drops to 5.",
                 "The Heat goes up to 15 instead of 10.",

@@ -13,7 +13,7 @@ after the WellspringModifier enum. The rework of 2026-12-25 (.agents/plans/shama
   else hit: onto the bearer).
 
 Three choices a slot: the pour (Tidal Shelter: a shield of 25% of each heal; Renewing Current: 25% again over 4 sec;
-Wide Spring, in Brimming Current's marker: 2 more injured allies and 25% more), the burst (Deep Current: at 50% and
+Wide Spring, in Brimming Current's marker: 2 more injured allies), the burst (Deep Current: at 50% and
 20% more; Concentrated Current: 50% more; Still Waters: the Hero's heals on the bearer 20% stronger) and how it plays
 (Lasting Spring: holds 50% more; Ebb and Flow: after a burst or a pour, half of what it healed flows back in and the
 next Chain Heal within 6 sec is 50% faster; Overflow: 50% of what does not fit heals the most injured other ally). The
@@ -63,7 +63,8 @@ STILL_WATERS = _e('WS_STILL', '1.2')            # Still Waters: the Hero's heals
 SHELTER_SHARE = _e('WS_SHELTER', '0.25')        # Tidal Shelter: a shield of 25% of each pour's heal
 RENEWING_SHARE = _e('WS_RENEW', '0.25')         # Renewing Current: 25% again over 4 sec
 RENEWING_TICKS = 4
-WIDE_ALLIES, WIDE_MORE = 2, _e('WS_WIDE', '1.25')   # Wide Spring: 2 more allies, 25% more
+# Wide Spring: 2 more allies (its 25% more went in the plan's re-solve, 2026-12-25: 8% over the slot, effective)
+WIDE_ALLIES, WIDE_MORE = 2, _e('WS_WIDE', '1.0')
 LASTING_MOST = _e('WS_LASTING', '1.5')          # Lasting Spring: holds 50% more
 EBB_FASTER, EBB_S = 0.5, 6.0                    # Ebb and Flow: the next Chain Heal within 6 sec 50% faster ...
 EBB_BACK = _e('WS_EBB_BACK', '0.5')             # ... and half of what the burst or pour healed flows back
@@ -168,7 +169,7 @@ def simulate(sim, picks):
             st['well'] = min(most, st['well'] + spent * EBB_BACK)
 
     def pour(others):
-        """PourWell: what it holds split evenly among Chain Heal's other targets (Wide Spring: 2 more, 25% more);
+        """PourWell: what it holds split evenly among Chain Heal's other targets (Wide Spring: 2 more);
         Ebb and Flow: half of it flows back."""
         amount, st['well'] = st['well'], 0.0
         if amount <= 0:

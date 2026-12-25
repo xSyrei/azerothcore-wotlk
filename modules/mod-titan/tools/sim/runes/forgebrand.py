@@ -21,10 +21,11 @@ target can hold for each build and scenario (a good player waits for 5 on one en
 more sparks): simulate tries each and plays the best.
 
 Tuned on the control sheets untuned (2026-12-25), from the draft: the sparks give 1 Brand (draft 2) and each spark
-bursts that enemy's own Brands (added: else the Brands the sparks and Searing Shock give did nothing where the Hero
-hits one enemy); Wildfire Sparks 12 yards and 2 Brands (draft: the full burst and 3, +15% over the slot); the wound
-200% (draft 100%: single target 3.2K); White-Hot 40% a Brand and 25% more at 5 (draft 20% and 50%); Tempered Steel's
-wound twice as strong; Quench 60% a Brand (draft 10%: Lava Lash itself is 5% of the damage); Hot Hand strikes a Brand
+bursts that enemy's own Brands (added: else the Brands the sparks and Searing Shock give did nothing where the Hero hits
+one enemy); Wildfire Sparks 12 yards and 2 Brands (draft: the full burst and 3, +15% over the slot); the wound 200%
+(draft 100%: single target 3.2K); White-Hot 40% a Brand and 50% more at 5 (draft 20% and 50%; 25% until the plan's
+re-solve); Tempered Steel's wound two and a half times as strong (twice until the re-solve); Quench 50% a Brand (draft
+10%: Lava Lash itself is 5% of the damage; 60% until the re-solve, which amplifies Lava Lash); Hot Hand strikes a Brand
 more (the draft's resets alone did nothing: Brands, not Lava Lash's cooldown, set the pace); Storm and Forge's Nature
 spells only (with Stormstrike, +14% over the slot).
 
@@ -64,9 +65,10 @@ SEARING_BRANDS, SEARING_TARGET_BRANDS = 2, 3
 # Slot 2, one enemy: White-Hot (every burst leaves a Molten Wound of WHITE_HOT_AP a Brand, a burst of the most
 # WHITE_HOT_FULL as much); Tempered Steel (Brands up to TEMPERED_MOST, the wound needs that many and burns
 # TEMPERED_WOUND as much); Quench (Lava Lash QUENCH_STEP more for each Brand it strikes).
-WHITE_HOT_AP, WHITE_HOT_FULL = 0.4, 1.25
-TEMPERED_MOST, TEMPERED_WOUND = 7, 2.0
-QUENCH_STEP = 0.6
+# The plan's re-solve (2026-12-25) amplifies Lava Lash: Quench (0.6) ran 13% over White-Hot (1.25) and Tempered (2.0).
+WHITE_HOT_AP, WHITE_HOT_FULL = 0.4, 1.5
+TEMPERED_MOST, TEMPERED_WOUND = 7, 2.5
+QUENCH_STEP = 0.5
 # Slot 3, how it plays: Hot Hand (Lava Lash strikes HOT_HAND_EXTRA Brand more than its target wears; a swing at a
 # branded enemy HOT_HAND_CHANCE to finish Lava Lash's cooldown, HOT_HAND_EVERY sec apart); Slow Forge (Brands
 # SLOW_FORGE_S sec, a burst only at 5, SLOW_FORGE_MORE as strong); Storm and Forge (the Hero's Nature spells and the

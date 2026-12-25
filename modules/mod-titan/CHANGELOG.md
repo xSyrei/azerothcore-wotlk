@@ -2,6 +2,94 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
+
+- **The Shaman's Legendary Runes, reworked, and three new ones:** two fire runes (the Magma Heart for packs, the new
+  Kindled Effigy for one enemy), two lightning runes (the Stormbound Conduit for one enemy, the new Gathering Squall
+  for packs), two melee runes (the Stormreaver's lightning and the new Forgebrand's fire), two healers (the Wellspring
+  for the tank, the Rising Tide for the group) and a tank (the Primal Worldwarden). Pairs that work: the Conduit and
+  the Stormreaver, the Magma Heart and the Gathering Squall, the Stormreaver and the Forgebrand, the Magma Heart and
+  the Kindled Effigy, the Wellspring and the Rising Tide.
+- **The Stormbound Conduit is reworked: you are the battery.** Stormstrike now adds 3 charges, so melee shamans can
+  play it; Chain Lightning adds 1 for each enemy it hits. Fulmination hits much harder: 40% of your power a charge,
+  10% stronger for each charge released. Lightning Bolt's small arc and Static Field are gone. Ball Lightning now
+  rides Fulmination: an orb for every 3 charges released, bursting on the enemies around your target. Forked
+  Conduit makes Chain Lightning jump to 2 more enemies and strike each for 200% of your power. Galvanize is 4% a
+  charge (was 3%). New: Grounded Current, Stormstrike adds 5 charges.
+- **The Stormreaver is reworked into pure lightning** and needs only Stormstrike (Lava Lash's half moves to the new
+  Forgebrand). While Stormstrike charges you, every melee hit, your swings included, looses a Discharge, and every
+  Discharge arcs to 2 more enemies. Molten Charge, Magma Surge, Eruption, Magma Breaker, White-Hot, Hot Hand and Tempo
+  are gone. New options: Chain Discharge (the arcs reach every enemy nearby), Rolling Thunder (Discharges on the same
+  enemy grow up to 80% stronger), Crackling Blade (Stormstrike also strikes with lightning, twice as hard when
+  free), Long Charge (a 20 sec charge, slower Discharges that deal 80% more) and Quickened Bolt (instant, stronger
+  Lightning Bolts that discharge too). Thunderbomb deals 150% of weapon damage, Thunderhead's blast 200% of attack
+  power, and Overcharge's chance is 50%. The two runes still play well together: every Stormstrike charges the
+  Conduit.
+- **New Legendary Rune: the Forgebrand** (Shaman, melee damage), the fire half of the old Stormreaver: your melee
+  swings brand their target (up to 5 Brands) and Flame Shock gives 2; Lava Lash bursts the Brands for 30% of your
+  attack power each as Fire, sparks leap to nearby enemies and burst their Brands too, and a burst of 5 leaves a
+  Molten Wound. Its options spread the sparks and fire through a pack, forge a bigger burst on one enemy (every burst
+  wounding, up to 7 Brands and a wound two and a half times as strong, or Lava Lash 50% stronger for each Brand), or
+  change its rhythm; Storm and Forge lets your Nature spells and the Stormreaver's Discharges brand as well.
+- **The Magma Heart's eruption options are three different bursts:** Aftershock erupts again for 35% (was 32%) and
+  shows as Eruption on the meter; new Seismic Eruption (in Violent Eruption's place) reaches 12 yards and deals 10%
+  more for each enemy it strikes; Molten Core stays the one-target burst. Conductive Pool also makes Chain Lightning
+  deal 30% more to enemies in the pool, and Smoldering Core adds up to 2 Magma a second (was 1).
+- **New Legendary Rune: the Kindled Effigy** (Shaman, ranged damage), the single-target fire half of the Magma Heart:
+  Searing Totem becomes the Kindled Effigy, a fire totem that hurls an Effigy Bolt at your target every 2 sec. Your
+  Fire hits stoke its Heat (up to 10, Lava Burst 3 at once), each Heat making its bolts 10% stronger; at 10 Heat your
+  Lava Burst makes it hurl a Lava Bolt too. The Heat cools when you stop feeding it. Its options carry the fire to a
+  pack (splashing bolts, a second bolt three times as strong that spreads your Flame Shock, or a nova), burn one
+  enemy harder (15 Heat, branding bolts, or a stronger Lava Burst and Lava Bolt), or change how the Heat rises and
+  cools; Walking Flame makes the Effigy follow you. No new button: it takes Searing Totem's place.
+- **New Legendary Rune: the Gathering Squall** (Shaman, ranged damage), the AoE lightning half of the Stormbound
+  Conduit: your Lightning Bolt and Chain Lightning gather a storm cloud over the enemy they hit and add Static (up to
+  10; Lightning Bolt 2, each enemy Chain Lightning hits 1). Once every 2 sec for every 2 Static, the Squall strikes
+  every enemy within 10 yards of its enemy for 5% of your Nature spell power, by itself, while you keep casting. It
+  uses no Shock, so it pairs freely with the Magma Heart. Its options widen the storm over a pack (15 yards, forking
+  strikes, or a Downpour that makes Chain Lightning jump farther and soak the enemies it reaches), make it rage on one
+  enemy (its own enemy struck harder, up to 14 Static, or thunderous Lightning Bolts), or change how the Static holds
+  (slow to fade, a smaller storm that strikes twice as often, or instant casts from the storm). No new button.
+- **The Wellspring is reworked into the tank's guardian spring** and no longer needs Riptide: Healing Wave, Lesser
+  Healing Wave or Riptide places it on your target. Every heal of yours on them fills it with 100% of the heal,
+  overhealing included, up to 600% of your spell power. When they fall below 40% health it bursts onto them (Spring
+  Burst, once every 10 sec, only as much as they are missing; the rest stays), or Chain Heal on them pours it into
+  Chain Heal's other targets. Chain Heal's 20% bonus on them and the Riptide charge are gone. Its options shape the
+  pour (Tidal Shelter, Renewing Current, or the new Wide Spring: the pour reaches 2 more injured allies), the burst
+  (Deep Current at 50% health and 20% stronger, Concentrated Current 50% stronger, or Still Waters: your heals on the
+  tank 20% stronger) and the spring (Lasting Spring holds 50% more; Ebb and Flow gives back half of what a burst or
+  pour spent; Overflow 50%).
+- **The Rising Tide's surge answers the damage**: it now also surges by itself the first time 3 allies near the
+  Tidewell fall below 60% health while the Tide is at least half full (the totem stays and fills again). The Tide
+  stores 100% of your heals (Healing Wave 200%) up to 1200% of your spell power, so the surge stops spilling into full
+  health bars. New options: Full Tide (a surge from 75% full heals 25% more and gives 3% mana) and High Water (holds
+  2400% and surges 30% stronger, but only when you let it). Rooted Spring moves to the third slot; Tidal Recall makes
+  a recalled surge 20% stronger; Lingering Swell 30%; Living Tide 300%; Wave Anchor 400%. Spring Tide and Deep Well
+  are gone.
+- **The Primal Worldwarden's totem walks in front of you**, between you and your target, so its commands and Lava
+  Lash's magma line reach the pack without Place Worldheart (now optional). Winter Command 10%, Wide Communion 2% an
+  enemy (10% at most), Flame Dominion heals 9% plus 2% an enemy, Stoneblood Lash 5%, Emberline Ward 1% a second (6%
+  at most), and Rippling Commands' window is 8 sec.
+- **Your options are reset once for the Stormbound Conduit, the Stormreaver, the Magma Heart, the Wellspring, the
+  Rising Tide and the Primal Worldwarden** (Rune I and Rune II): the runes stay bound; choose their options again.
+- **A rune never weakens the abilities it is built around.** The abilities a rune names (the Magma Heart's Lava
+  Burst, the Conduit's Lightning Bolt, Arcane Mind's Arcane Blast) now always hit at least as hard as they do with no
+  rune; before, a strong rune could hold them up to 30% below that. Strong runes are kept in line by their own
+  effects instead.
+- **Every rune is rebalanced** with that rule. The runes that held their abilities down hit harder now, about: Arcane
+  Mind, Astral Horizon and the Splintered Crown 30% more on one enemy (15-30% on a pack), the Ashen Pyre and the
+  Penitent Flame 25%, Elune's Guardian, the Infernal Legion, Scarlet Craving and Spirit Triad 15-20%, the Magma
+  Heart, the Shattered Sun and the Flame Speaker 15%; the Scarlet Benediction and the Wellspring heal 15-20% more, the
+  Seraphic Form 10%. Ember's Wrath deals about 30% more (melee hybrids are now tuned on a melee's sheet, not one with
+  spell power as well), and the Stormreaver and the Stormbound Conduit, reworked above, about 80% and 30% more on one
+  enemy.
+- **Two runes whose spells share a name keep their own tuning:** the Magma Heart's eruption no longer drops to the
+  Stormreaver's tuning (45% weaker) when both are bound, and the same for the other runes' "Eruption" and "Shatter".
+  **The Spellblade's** Nature, Shadow and Holy strikes and heals take its own tuning, not the Void Knight's (they hit
+  about 40% softer than planned). **Arctic Ascension:** the Glacial Guardian's Shatter now takes the rune's tuning
+  like its other spells (it hit about four times harder than planned); with Frostbolt back at full strength the rune
+  still deals a little more overall.
+
 ## 2026-12-24: Legendary Runes, three choices a slot
 
 - **Every Legendary Rune now offers three options a slot** (was five): the strongest three of each, reworked where
@@ -48,73 +136,6 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   live tooltip like the popular meters' (Shift: every spell, Ctrl: every target); joined meters resize together.
 - **New flying mount, the Zereth Overseer:** a golden Progenitor construct with a seat in its open top, its thrusters
   trailing fire. It is in the Collections window's Mounts tab, with its preview.
-- **Two runes whose spells share a name keep their own tuning:** the Magma Heart's eruption no longer drops to the
-  Stormreaver's tuning (45% weaker) when both are bound, and the same for the other runes' "Eruption" and "Shatter".
-  The Spellblade's Nature, Shadow and Holy strikes and heals take its own tuning, not the Void Knight's. **Arctic
-  Ascension:** the Glacial Guardian's Shatter now takes the rune's tuning like its other spells (it hit about four
-  times harder than planned).
-- **The Stormbound Conduit is reworked: you are the battery.** Stormstrike now adds 3 charges, so melee shamans can
-  play it; Chain Lightning adds 1 for each enemy it hits. Fulmination hits much harder: 40% of your power a charge,
-  10% stronger for each charge released. Lightning Bolt's small arc and Static Field are gone. Ball Lightning now
-  rides Fulmination: an orb for every 3 charges released, bursting on the enemies around your target. Forked
-  Conduit makes Chain Lightning jump to 2 more enemies and strike each for 200% of your power. Galvanize is 5% a
-  charge (was 3%). New: Grounded Current, Stormstrike adds 5 charges.
-- **The Stormreaver is reworked into pure lightning** and needs only Stormstrike (Lava Lash's half moves to a new fire
-  melee rune). While Stormstrike charges you, every melee hit, your swings included, looses a Discharge, and every
-  Discharge arcs to 2 more enemies. Molten Charge, Magma Surge, Eruption, Magma Breaker, White-Hot, Hot Hand and Tempo
-  are gone. New options: Chain Discharge (the arcs reach every enemy nearby), Rolling Thunder (Discharges on the same
-  enemy grow up to 80% stronger), Crackling Blade (Stormstrike also strikes with lightning, twice as hard when
-  free), Long Charge (a 20 sec charge, slower and heavier Discharges) and Quickened Bolt (instant, stronger Lightning
-  Bolts that discharge too). Thunderbomb deals 100% of weapon damage, Thunderhead's blast 200% of attack power, and
-  Overcharge's chance is 50%. The two runes still play well together: every Stormstrike charges the Conduit.
-- **New Legendary Rune: the Forgebrand** (Shaman, melee damage), the fire half of the Stormreaver: your melee swings
-  brand their target (up to 5 Brands) and Flame Shock gives 2; Lava Lash bursts the Brands for 30% of your attack
-  power each as Fire, sparks leap to nearby enemies and burst their Brands too, and a burst of 5 leaves a Molten
-  Wound. Its options spread the sparks and fire through a pack, forge a bigger burst on one enemy (up to 7 Brands, or
-  a heavier Lava Lash), or change its rhythm; Storm and Forge lets your Nature spells and the Stormreaver's
-  Discharges brand as well.
-- **Stormbound Conduit and Stormreaver options are reset once**: choose them again.
-- **The Magma Heart's eruption options are three different bursts:** Aftershock erupts again for 35% (was 32%) and
-  shows as Eruption on the meter; new Seismic Eruption (in Violent Eruption's place) reaches 12 yards and deals 10%
-  more for each enemy it strikes; Molten Core stays the one-target burst. Conductive Pool also makes Chain Lightning
-  deal 30% more to enemies in the pool, and Smoldering Core adds up to 2 Magma a second (was 1). Your Magma Heart
-  options are reset once: choose them again.
-- **New Legendary Rune: the Kindled Effigy** (Shaman, ranged damage), the single-target fire half of the Magma Heart:
-  Searing Totem becomes the Kindled Effigy, a fire totem that hurls an Effigy Bolt at your target every 2 sec. Your
-  Fire hits stoke its Heat (up to 10, Lava Burst 3 at once), each Heat making its bolts 10% stronger; at 10 Heat your
-  Lava Burst makes it hurl a Lava Bolt too. The Heat cools when you stop feeding it. Its options carry the fire to a
-  pack (splashing bolts, a second bolt that spreads your Flame Shock, or a nova), burn one enemy harder (15 Heat,
-  branding bolts, or a stronger Lava Burst and Lava Bolt), or change how the Heat rises and cools; Walking Flame makes
-  the Effigy follow you. No new button: it takes Searing Totem's place.
-- **New Legendary Rune: the Gathering Squall** (Shaman, ranged damage), the AoE lightning half of the Stormbound
-  Conduit: your Lightning Bolt and Chain Lightning gather a storm cloud over the enemy they hit and add Static (up to
-  10; Lightning Bolt 2, each enemy Chain Lightning hits 1). Once every 2 sec for every 2 Static, the Squall strikes
-  every enemy within 10 yards of its enemy for 5% of your Nature spell power, by itself, while you keep casting. It
-  uses no Shock, so it pairs freely with the Magma Heart. Its options widen the storm over a pack (15 yards, forking
-  strikes, or a Downpour that makes Chain Lightning jump farther and soak the enemies it reaches), make it rage on one
-  enemy (its own enemy struck harder, up to 14 Static, or thunderous Lightning Bolts), or change how the Static holds
-  (slow to fade, a smaller storm that strikes twice as often, or instant casts from the storm). No new button.
-- **The Wellspring is reworked into the tank's guardian spring** and no longer needs Riptide: Healing Wave, Lesser
-  Healing Wave or Riptide places it on your target. Every heal of yours on them fills it with 100% of the heal,
-  overhealing included, up to 600% of your spell power. When they fall below 40% health it bursts onto them (Spring
-  Burst, once every 10 sec, only as much as they are missing; the rest stays), or Chain Heal on them pours it into
-  Chain Heal's other targets. Chain Heal's 20% bonus on them and the Riptide charge are gone. Its options shape the
-  pour (Tidal Shelter, Renewing Current, or the new Wide Spring: 2 more allies and 25% more), the burst (Deep Current
-  at 50% health and 20% stronger, Concentrated Current 50% stronger, or Still Waters: your heals on the tank 20%
-  stronger) and the spring (Lasting Spring holds 50% more; Ebb and Flow gives back half of what a burst or pour
-  spent; Overflow 50%).
-- **The Rising Tide's surge answers the damage**: it now also surges by itself the first time 3 allies near the
-  Tidewell fall below 60% health while the Tide is at least half full (the totem stays and fills again). The Tide
-  stores 100% of your heals (Healing Wave 200%) up to 1200% of your spell power, so the surge stops spilling into full
-  health bars. New options: Full Tide (a surge from 75% full heals 25% more and gives 3% mana) and High Water (holds
-  2400% and surges 30% stronger, but only when you let it). Rooted Spring moves to the third slot; Tidal Recall makes
-  a recalled surge 20% stronger; Lingering Swell 30%; Living Tide 300%; Wave Anchor 400%. Spring Tide and Deep Well
-  are gone.
-- **The Primal Worldwarden's totem walks in front of you**, between you and your target, so its commands and Lava
-  Lash's magma line reach the pack without Place Worldheart (now optional). Winter Command 10%, Wide Communion 2% an
-  enemy (10% at most), Flame Dominion heals 9% plus 2% an enemy, Stoneblood Lash 5%, Emberline Ward 1% a second (6%
-  at most), and Rippling Commands' window is 8 sec.
-- **Wellspring, Rising Tide and Primal Worldwarden options are reset once**: choose them again.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
