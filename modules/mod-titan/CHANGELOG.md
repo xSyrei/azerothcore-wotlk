@@ -34,6 +34,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **New: Emberforge Meter**, a damage meter for you and your group: Damage Done, DPS, Healing Done and Damage Taken
   for the current fight, the last 10 and Overall, a breakdown of every ability (click a name) and reports to chat.
   Pets and totems count for their owner. `/meters` shows or hides it.
+- **Emberforge Meter, reworked:** bigger, clearer text and brighter bars; 27 modes in a menu that opens on hover
+  (healing taken, absorbs, interrupts, dispels, deaths with their last hits, buff uptime and more); as many windows as
+  you like (`/meters new`), dragged from anywhere and snapped together; a full breakdown with targets and per-hit
+  detail; and a settings window (`/meters`, or the cog on its title bar). Clearing the fights asks nothing.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

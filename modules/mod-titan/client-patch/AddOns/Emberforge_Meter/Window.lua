@@ -1,285 +1,297 @@
--- Emberforge Meter: the windows. The meter (a slim title bar with the mode and fight, its buttons, then a bar a
--- player, scaled to the top one) and the breakdown (a click on a player: their abilities as bars, a tooltip each).
--- Drag the title bar or the bars to move it, the grip (bottom right, shown under the cursor) to size it, the mouse
--- wheel to scroll; /meters lock fixes it in place. Position, size, lock, mode and shown or hidden are kept per
--- character.
---
--- The layout constants below are mirrored in client-patch/build_meter_art.py (its --preview draws the windows).
+-- Emberforge Meter: the meter windows. Each has its own mode and fight: a title bar (mode and fight on one line, the
+-- fight's clock, then the buttons: mode, fight and report open their menus on hover; settings, clear and close), a
+-- bar a row scaled to the top one, and while the cursor is over it the lock button and the resize grip (bottom
+-- right). Drag it from anywhere (the game starts a drag only once the mouse has moved a few pixels, so a click on a
+-- row still opens the breakdown) unless locked. Dropped within SNAP px of another window's edge, it snaps flush
+-- against it and joins it: joined windows move together until ungrouped. Everything is saved per character.
 local M = EmberforgeMeter
-local ART = "Interface\\AddOns\\Emberforge_Meter\\Art\\"
-local FLAT = "Interface\\Buttons\\WHITE8X8"
-local FONT, TITLE_FONT = "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF"
-local GENERIC_ICON, MELEE_ICON = "Interface\\Icons\\INV_Misc_QuestionMark", "Interface\\Icons\\INV_Sword_04"
-local MIN_W, MIN_H, MAX_W, MAX_H = 170, 60, 640, 800
-local TITLE_H, ROW_H, ROW_GAP, PAD = 18, 18, 1, 2
-local WIDTH = 260                               -- the meter's first size: 8 rows fill it
-local HEIGHT = TITLE_H + PAD * 2 + 8 * ROW_H + 7 * ROW_GAP + 2
-local BUTTON, BUTTON_GAP = 12, 6
-local TEXT_SIZE, TITLE_SIZE, SUMMARY_SIZE = 11, 9, 10
-local BREAKDOWN_W, SUMMARY_H, BREAKDOWN_ROWS = 340, 18, 12
-local BREAKDOWN_H = TITLE_H + SUMMARY_H + PAD * 2 + BREAKDOWN_ROWS * ROW_H + (BREAKDOWN_ROWS - 1) * ROW_GAP + 2
-local REFRESH = 0.25                            -- sec between redraws, at most
-local BACK = { 0.03, 0.028, 0.028, 0.72 }
-local EDGE = { 0.16, 0.155, 0.15, 0.9 }
-local TITLE_BACK = { 0.012, 0.011, 0.011, 0.88 } -- darker than the body
-local TITLE_LINE = { 1, 1, 1, 0.05 }
-local ROW_BACK = { 1, 1, 1, 0.022 }             -- the unfilled track
-local BAR_ALPHA = 0.92
-local SHADOW_ALPHA = 0.9
-local WHITE = { 0.93, 0.92, 0.89 }
-local MUTED = { 0.55, 0.53, 0.50 }
-local MUTED_CODE = "|cffc4c0b8"                 -- rank and brackets: dimmer than the total, readable on a bar
-local TITLE_MUTED_CODE = "|cff8c8780"           -- the fight in the title bar (dark under it)
-local SOFT_GOLD = { 0.90, 0.75, 0.45 }
-local GLYPH, GLYPH_HOVER = { 0.8, 0.8, 0.8, 0.6 }, { 1, 1, 1, 1 }
-local TIP_BACK, TIP_EDGE = { 0.03, 0.028, 0.028, 0.94 }, { 0.20, 0.19, 0.18, 1 }
-local TIP_LABEL = { 0.60, 0.58, 0.55 }
+local S = M.S
 
-EmberforgeMeterDB = EmberforgeMeterDB or {}
-local db = EmberforgeMeterDB
+local SNAP = 12                                  -- px from another window's edge to snap and join
+local MIN_W, MIN_H, MAX_W, MAX_H = 170, 60, 800, 900
+local MAX_WINDOWS = 10
+local ROWS_AT_FIRST = 8
 
--- Bars are the palette's colours, calmer: a little toward grey, then darker (your own a little less so).
-function M.Muted(r, g, b, mine)
-    local grey = (r + g + b) / 3
-    local scale = mine and 0.8 or 0.72
-    return (r * 0.8 + grey * 0.2) * scale, (g * 0.8 + grey * 0.2) * scale, (b * 0.8 + grey * 0.2) * scale
+M.windows = {}
+
+-- Snapping and groups (pure) ----------------------------------------------------------------------------------------
+
+-- rect and others: { left, bottom, width, height[, id] } in one coordinate space. If rect is within `dist` of an
+-- edge of one of `others` (and overlaps it along that edge), returns the left and bottom that put it flush against
+-- that edge (its other edge aligned when within `dist` too), the other's id and the side ("left", "right", "top",
+-- "bottom": where rect ends up). Else nil.
+function M.Snap(rect, others, dist)
+    local best, bestX, bestY, bestId, bestSide = dist + 0.001, nil, nil, nil, nil
+    local right, top = rect.left + rect.width, rect.bottom + rect.height
+    for _, o in ipairs(others) do
+        local oRight, oTop = o.left + o.width, o.bottom + o.height
+        local vertical = rect.bottom <= oTop + dist and top >= o.bottom - dist
+        local horizontal = rect.left <= oRight + dist and right >= o.left - dist
+        local function AlignY()
+            if math.abs(top - oTop) <= dist then
+                return oTop - rect.height
+            elseif math.abs(rect.bottom - o.bottom) <= dist then
+                return o.bottom
+            end
+            return rect.bottom
+        end
+        local function AlignX()
+            if math.abs(rect.left - o.left) <= dist then
+                return o.left
+            elseif math.abs(right - oRight) <= dist then
+                return oRight - rect.width
+            end
+            return rect.left
+        end
+        local function Try(d, x, y, side)
+            if d < best then
+                best, bestX, bestY, bestId, bestSide = d, x, y, o.id, side
+            end
+        end
+        if vertical then
+            Try(math.abs(rect.left - oRight), oRight, AlignY(), "right")
+            Try(math.abs(right - o.left), o.left - rect.width, AlignY(), "left")
+        end
+        if horizontal then
+            Try(math.abs(rect.bottom - oTop), AlignX(), oTop, "top")
+            Try(math.abs(top - o.bottom), AlignX(), o.bottom - rect.height, "bottom")
+        end
+    end
+    if bestId == nil then
+        return nil
+    end
+    return bestX, bestY, bestId, bestSide
 end
 
-local function Text(parent, size, color, font, layer)
-    local text = parent:CreateFontString(nil, layer or "OVERLAY")
-    text:SetFont(font or FONT, size or TEXT_SIZE)
-    text:SetShadowColor(0, 0, 0, SHADOW_ALPHA)
-    text:SetShadowOffset(1, -1)
-    text:SetTextColor(unpack(color or WHITE))
-    return text
-end
-
-local function Flat(parent, layer, color)
-    local texture = parent:CreateTexture(nil, layer or "BACKGROUND")
-    texture:SetTexture(FLAT)
-    texture:SetVertexColor(unpack(color))
-    return texture
-end
-
-local function Backdrop(frame)
-    frame:SetBackdrop({ bgFile = FLAT, edgeFile = FLAT, edgeSize = 1,
-        insets = { left = 1, right = 1, top = 1, bottom = 1 } })
-    frame:SetBackdropColor(unpack(BACK))
-    frame:SetBackdropBorderColor(unpack(EDGE))
-end
-
--- The meter's own tooltip, in its palette (the game's GameTooltip is left as it is).
-local tip = CreateFrame("GameTooltip", "EmberforgeMeterTooltip", UIParent, "GameTooltipTemplate")
-M.tip = tip
-local function TipStart(owner, point, relative, x)
-    tip:SetOwner(owner, "ANCHOR_NONE")
-    tip:ClearAllPoints()
-    tip:SetPoint(point, owner, relative, x or 0, 0)
-    tip:SetBackdrop({ bgFile = FLAT, edgeFile = FLAT, edgeSize = 1,
-        insets = { left = 1, right = 1, top = 1, bottom = 1 } })
-    tip:SetBackdropColor(unpack(TIP_BACK))         -- set each time: the template resets them on hide
-    tip:SetBackdropBorderColor(unpack(TIP_EDGE))
-end
-local function TipLine(label, value, r, g, b)
-    tip:AddDoubleLine(label, value, TIP_LABEL[1], TIP_LABEL[2], TIP_LABEL[3], r or WHITE[1], g or WHITE[2],
-        b or WHITE[3])
-end
-
--- A title bar button: a white glyph from Art, grey and half seen; white under the mouse.
-local function GlyphButton(parent, art, tipText, onClick)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetWidth(BUTTON)
-    button:SetHeight(BUTTON)
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    button.glyph = button:CreateTexture(nil, "ARTWORK")
-    button.glyph:SetAllPoints()
-    button.glyph:SetTexture(ART .. art)
-    button.glyph:SetVertexColor(unpack(GLYPH))
-    button:SetScript("OnEnter", function(self)
-        self.glyph:SetVertexColor(unpack(GLYPH_HOVER))
-        TipStart(self, "BOTTOM", "TOP")
-        tip:AddLine(tipText, WHITE[1], WHITE[2], WHITE[3])
-        tip:Show()
-    end)
-    button:SetScript("OnLeave", function(self)
-        self.glyph:SetVertexColor(unpack(GLYPH))
-        tip:Hide()
-    end)
-    button:SetScript("OnClick", onClick)
-    return button
-end
-
--- A bar row: a faint track, the icon (its border cropped, in a 1px dark inset), the bar with a soft vertical
--- gradient (lighter top, darker bottom, over the filled part only), and its texts. Used by both windows.
-local function NewRow(parent, name)
-    local row = CreateFrame("Button", name, parent)
-    row:SetHeight(ROW_H)
-    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    row:EnableMouseWheel(true)
-    row.back = Flat(row, "BACKGROUND", ROW_BACK)
-    row.back:SetAllPoints()
-    row.inset = Flat(row, "BORDER", { 0, 0, 0, 0.85 })
-    row.inset:SetWidth(ROW_H)
-    row.inset:SetHeight(ROW_H)
-    row.inset:SetPoint("LEFT")
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetWidth(ROW_H - 2)
-    row.icon:SetHeight(ROW_H - 2)
-    row.icon:SetPoint("LEFT", 1, 0)
-    row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    row.bar = CreateFrame("StatusBar", nil, row)
-    row.bar:SetPoint("TOPLEFT", row.inset, "TOPRIGHT", 1, 0)
-    row.bar:SetPoint("BOTTOMRIGHT")
-    row.bar:SetStatusBarTexture(FLAT)
-    row.bar:SetMinMaxValues(0, 1)
-    local fill = row.bar:GetStatusBarTexture()
-    row.shine = row.bar:CreateTexture(nil, "OVERLAY")
-    row.shine:SetTexture(FLAT)
-    row.shine:SetPoint("TOPLEFT", fill, "TOPLEFT")
-    row.shine:SetPoint("BOTTOMRIGHT", fill, "RIGHT")
-    row.shine:SetGradientAlpha("VERTICAL", 1, 1, 1, 0, 1, 1, 1, 0.09)
-    row.shade = row.bar:CreateTexture(nil, "OVERLAY")
-    row.shade:SetTexture(FLAT)
-    row.shade:SetPoint("TOPLEFT", fill, "LEFT")
-    row.shade:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
-    row.shade:SetGradientAlpha("VERTICAL", 0, 0, 0, 0.28, 0, 0, 0, 0)
-    row.glow = row.bar:CreateTexture(nil, "OVERLAY")
-    row.glow:SetTexture(FLAT)
-    row.glow:SetAllPoints()
-    row.glow:SetVertexColor(1, 1, 1, 0.06)
-    row.glow:Hide()
-    row.right = Text(row.bar, TEXT_SIZE)
-    row.right:SetPoint("RIGHT", -4, 0)
-    row.right:SetJustifyH("RIGHT")
-    row.left = Text(row.bar, TEXT_SIZE)
-    row.left:SetPoint("LEFT", 4, 0)
-    row.left:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
-    row.left:SetHeight(ROW_H)
-    row.left:SetJustifyH("LEFT")
-    row:Hide()
-    return row
-end
-
--- "|cgrey1.|r Name" and "1.31M |cgrey(13.4K, 22.6%)|r".
-local function RowTexts(row, rank, name, main, extra)
-    row.left:SetText(MUTED_CODE .. rank .. ".|r " .. name)
-    row.right:SetText(main .. " " .. MUTED_CODE .. extra .. "|r")
-end
-
-local function SetIcon(row, entry)
-    if entry and entry.icon then
-        row.icon:SetTexture(entry.icon)
-    elseif entry and entry.id == 0 then
-        row.icon:SetTexture(MELEE_ICON)
+-- confs: the saved windows; a group is a number shared by its members' `group`.
+function M.JoinGroups(confs, a, b)
+    local ga, gb = confs[a].group, confs[b].group
+    if ga and gb then
+        if ga ~= gb then
+            for _, conf in ipairs(confs) do
+                if conf.group == gb then
+                    conf.group = ga
+                end
+            end
+        end
+    elseif ga then
+        confs[b].group = ga
+    elseif gb then
+        confs[a].group = gb
     else
-        row.icon:SetTexture(GENERIC_ICON)
+        local id = 0
+        for _, conf in ipairs(confs) do
+            id = math.max(id, conf.group or 0)
+        end
+        confs[a].group, confs[b].group = id + 1, id + 1
     end
 end
 
-local function Percent(part, whole)
-    return string.format("%.1f%%", whole > 0 and part / whole * 100 or 0)
+-- Fills `out` with the indexes of the windows joined to window `index` (not itself).
+function M.GroupMembers(confs, index, out)
+    out = out or {}
+    for i = #out, 1, -1 do
+        out[i] = nil
+    end
+    local group = confs[index] and confs[index].group
+    if group then
+        for i, conf in ipairs(confs) do
+            if i ~= index and conf.group == group then
+                out[#out + 1] = i
+            end
+        end
+    end
+    return out
 end
 
--- The meter ---------------------------------------------------------------------------------------------------------
-
-local frame = CreateFrame("Frame", "EmberforgeMeterFrame", UIParent)
-frame:SetWidth(WIDTH)
-frame:SetHeight(HEIGHT)
-frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -40, 180)
-frame:SetFrameStrata("MEDIUM")
-frame:SetClampedToScreen(true)
-frame:SetMovable(true)
-frame:SetResizable(true)
-frame:SetMinResize(MIN_W, MIN_H)
-frame:SetMaxResize(MAX_W, MAX_H)
-frame:EnableMouse(true)
-frame:EnableMouseWheel(true)
-Backdrop(frame)
-M.frame = frame
-
-local view = { mode = 1, segment = 0, offset = 0, rows = {}, ranked = {}, visible = 0, sum = 0 }
-M.view = view
-
-local titleBar = CreateFrame("Button", "EmberforgeMeterTitle", frame)
-titleBar:SetHeight(TITLE_H)
-titleBar:SetPoint("TOPLEFT", 1, -1)
-titleBar:SetPoint("TOPRIGHT", -1, -1)
-titleBar:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-titleBar:RegisterForDrag("LeftButton")
-Flat(titleBar, "BACKGROUND", TITLE_BACK):SetAllPoints()
-local accent = Flat(titleBar, "BORDER", TITLE_LINE)
-accent:SetHeight(1)
-accent:SetPoint("BOTTOMLEFT")
-accent:SetPoint("BOTTOMRIGHT")
-local title = Text(titleBar, TITLE_SIZE, SOFT_GOLD, TITLE_FONT)
-title:SetPoint("LEFT", 6, 0)
-title:SetJustifyH("LEFT")
-title:SetHeight(TITLE_H)
-local empty = Text(frame, TEXT_SIZE, MUTED)
-empty:SetPoint("TOP", 0, -TITLE_H - 16)
-empty:SetText("No fights yet.")
-
-local function JustMoved()
-    return view.movedAt ~= nil and GetTime() - view.movedAt < 0.2
-end
-local function StartMove()
-    if not db.locked then
-        frame:StartMoving()
+-- A group of one is no group.
+function M.TidyGroups(confs)
+    local counts = {}
+    for _, conf in ipairs(confs) do
+        if conf.group then
+            counts[conf.group] = (counts[conf.group] or 0) + 1
+        end
+    end
+    for _, conf in ipairs(confs) do
+        if conf.group and counts[conf.group] < 2 then
+            conf.group = nil
+        end
     end
 end
-local function StopMove()
-    frame:StopMovingOrSizing()
-    view.movedAt = GetTime()                    -- the release after a drag is not a click
-    local point, _, relative, x, y = frame:GetPoint()
-    db.point = { point, relative, x, y }
-    db.width, db.height = frame:GetWidth(), frame:GetHeight()
-end
-titleBar:SetScript("OnDragStart", StartMove)
-titleBar:SetScript("OnDragStop", StopMove)
 
-local menu = CreateFrame("Frame", "EmberforgeMeterMenu", UIParent, "UIDropDownMenuTemplate")
-local function ShowMenu(items, anchor)
-    EasyMenu(items, menu, anchor, 0, 0, "MENU")
-end
-
-local Refresh                                   -- below
-
-local function SetMode(index)
-    view.mode, view.offset = index, 0
-    db.mode = index
-    Refresh()
-end
-
-local function SetSegment(index)
-    view.segment, view.offset = index, 0
-    db.segment = index ~= -1 and 0 or -1         -- a past fight is not kept across logins
-    Refresh()
-end
-
-local function ModeMenu(anchor)
-    local items = { { text = "Mode", isTitle = true, notCheckable = true } }
-    for index, mode in ipairs(M.MODES) do
-        items[#items + 1] = { text = mode.name, checked = view.mode == index, func = function() SetMode(index) end }
+-- Splits window `index`'s whole group.
+function M.Ungroup(confs, index)
+    local group = confs[index] and confs[index].group
+    if not group then
+        return
     end
-    items[#items + 1] = { text = db.locked and "Unlock window" or "Lock window", notCheckable = true,
-        func = function() M.SetLocked(not db.locked) end }
-    ShowMenu(items, anchor)
+    for _, conf in ipairs(confs) do
+        if conf.group == group then
+            conf.group = nil
+        end
+    end
 end
 
-local function SegmentMenu(anchor)
-    local items = { { text = "Fight", isTitle = true, notCheckable = true },
-        { text = "Current fight", checked = view.segment == 0, func = function() SetSegment(0) end },
-        { text = "Overall", checked = view.segment == -1, func = function() SetSegment(-1) end } }
+-- A window --------------------------------------------------------------------------------------------------------
+
+local W = {}
+W.__index = W
+
+local function Locked()
+    return M.db.window.locked
+end
+
+local function FirstHeight()
+    local b = M.db.bars
+    return S.TITLE_H + S.PAD * 2 + ROWS_AT_FIRST * b.height + (ROWS_AT_FIRST - 1) * b.spacing + 2
+end
+
+function W:Rect()
+    local frame = self.frame
+    return { left = frame:GetLeft() or 0, bottom = frame:GetBottom() or 0, width = frame:GetWidth() or 0,
+        height = frame:GetHeight() or 0, id = self.index }
+end
+
+-- Anchors the window by its bottom left corner and saves it there.
+function W:PlaceAt(x, y)
+    self.frame:ClearAllPoints()
+    self.frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x, y)
+    if self.conf then
+        self.conf.x, self.conf.y = x, y
+    end
+end
+
+function W:SavePlace()
+    local left, bottom = self.frame:GetLeft(), self.frame:GetBottom()
+    if left and bottom then
+        self:PlaceAt(left, bottom)
+    end
+    self.conf.width, self.conf.height = self.frame:GetWidth(), self.frame:GetHeight()
+end
+
+function W:StartDrag()
+    if Locked() or self.dragging then
+        return
+    end
+    M.MenuClose()
+    M.tip:Hide()
+    self.dragging = true
+    local left, bottom = self.frame:GetLeft() or 0, self.frame:GetBottom() or 0
+    self.followers = M.GroupMembers(M.db.windows, self.index, self.followers)
+    for _, i in ipairs(self.followers) do
+        local other = M.windows[i]
+        if other and other.frame:IsShown() then           -- joined windows ride along, anchored to this one
+            local x, y = (other.frame:GetLeft() or 0) - left, (other.frame:GetBottom() or 0) - bottom
+            other.frame:ClearAllPoints()
+            other.frame:SetPoint("BOTTOMLEFT", self.frame, "BOTTOMLEFT", x, y)
+        end
+    end
+    self.frame:StartMoving()
+end
+
+function W:StopDrag()
+    if not self.dragging then
+        return
+    end
+    self.dragging = false
+    self.frame:StopMovingOrSizing()
+    self.frame:SetUserPlaced(false)                 -- placed by the add-on, not the game's layout cache
+    self.movedAt = GetTime()                        -- the release after a drag is not a click
+    local rect = self:Rect()
+    local others = {}
+    local joined = {}
+    for _, i in ipairs(self.followers) do
+        joined[i] = true
+    end
+    for i, other in ipairs(M.windows) do
+        if i ~= self.index and not joined[i] and other.conf and other.frame:IsShown() then
+            others[#others + 1] = other:Rect()
+        end
+    end
+    local x, y, target = M.Snap(rect, others, SNAP)
+    self:PlaceAt(x or rect.left, y or rect.bottom)
+    for _, i in ipairs(self.followers) do
+        local other = M.windows[i]
+        if other and other.frame:IsShown() then
+            other:SavePlace()
+        end
+    end
+    if target then
+        M.JoinGroups(M.db.windows, self.index, target)
+    end
+end
+
+function W:JustMoved()
+    return self.movedAt ~= nil and GetTime() - self.movedAt < 0.2
+end
+
+function W:Mode()
+    return M.Mode(self.conf and self.conf.mode)
+end
+
+function W:SetMode(key)
+    self.conf.mode, self.offset = key, 0
+    self:Refresh()
+end
+
+function W:SetSegment(index)
+    self.segment, self.offset = index, 0
+    self.conf.segment = index ~= -1 and 0 or -1     -- a past fight is not kept across logins
+    self:Refresh()
+end
+
+-- Menus -----------------------------------------------------------------------------------------------------------
+
+function W:ModeMenu()
+    local items = {}
+    local current = self:Mode()
+    for _, category in ipairs(M.CATEGORIES) do
+        local sub = {}
+        for _, mode in ipairs(category.modes) do
+            sub[#sub + 1] = { text = mode.name, icon = mode.icon, checked = mode == current,
+                func = function() self:SetMode(mode.key) end }
+        end
+        items[#items + 1] = { text = category.name, icon = category.icon, sub = sub,
+            checked = category.key == current.category }
+    end
+    items[#items + 1] = { separator = true }
+    items[#items + 1] = { text = "New window", icon = "Interface\\Icons\\INV_Misc_Note_01",
+        func = function() M.NewWindow() end }
+    if self.conf.group then
+        items[#items + 1] = { text = "Ungroup", icon = "Interface\\Icons\\Ability_Rogue_Disguise",
+            func = function() M.Ungroup(M.db.windows, self.index) end }
+    end
+    items[#items + 1] = { text = Locked() and "Unlock windows" or "Lock windows",
+        icon = "Interface\\Icons\\INV_Misc_Key_03", func = function() M.SetLocked(not Locked()) end }
+    items[#items + 1] = { text = "Settings", icon = "Interface\\Icons\\INV_Misc_Gear_01",
+        func = function() M.OpenSettings() end }
+    return items
+end
+
+function W:SegmentMenu()
+    local items = {
+        { text = "Current fight", icon = "Interface\\Icons\\Ability_DualWield", checked = self.segment == 0,
+            right = M.Segment(0) and M.Clock(M.Duration(M.Segment(0))) or nil,
+            func = function() self:SetSegment(0) end },
+        { text = "Overall", icon = "Interface\\Icons\\INV_Misc_Book_09", checked = self.segment == -1,
+            right = M.Clock(M.Duration(M.overall)), func = function() self:SetSegment(-1) end },
+    }
+    if #M.history > 0 then
+        items[#items + 1] = { separator = true }
+    end
     for index, fight in ipairs(M.history) do
-        items[#items + 1] = { text = fight.name .. "  |cff999999" .. M.Clock(M.Duration(fight)) .. "|r",
-            checked = view.segment == index, func = function() SetSegment(index) end }
+        items[#items + 1] = { text = fight.name, checked = self.segment == index, right = M.Clock(M.Duration(fight)),
+            func = function() self:SetSegment(index) end }
     end
-    ShowMenu(items, anchor)
+    items[#items + 1] = { separator = true }
+    items[#items + 1] = { text = "Clear all fights", icon = "Interface\\Icons\\Spell_Shadow_SacrificialShield",
+        func = function() M.ClearAll() end }
+    return items
 end
 
--- Report: the top 10 of what is shown, to a channel.
-function M.Report(channel, target)
-    local lines = M.ReportLines(view.segment, view.mode, 10)
+-- Report: the top N of what this window shows, to a channel.
+function W:Report(channel, target)
+    local lines = M.ReportLines(self.segment, self.conf.mode, M.db.general.reportLines)
     if #lines == 0 then
         DEFAULT_CHAT_FRAME:AddMessage("|cffff8000Emberforge Meter|r: nothing to report.")
         return
@@ -289,453 +301,604 @@ function M.Report(channel, target)
     end
 end
 
-local function ReportMenu(anchor)
+function W:ReportMenu()
     local target = UnitIsPlayer("target") and UnitName("target")
-    local items = { { text = "Report top 10 to", isTitle = true, notCheckable = true },
-        { text = "Say", notCheckable = true, func = function() M.Report("SAY") end },
-        { text = "Party", notCheckable = true, disabled = GetNumPartyMembers() == 0,
-            func = function() M.Report("PARTY") end },
-        { text = "Raid", notCheckable = true, disabled = GetNumRaidMembers() == 0,
-            func = function() M.Report("RAID") end },
-        { text = "Guild", notCheckable = true, disabled = not IsInGuild(),
-            func = function() M.Report("GUILD") end },
-        { text = target and ("Whisper " .. target) or "Whisper (target a player)", notCheckable = true,
-            disabled = not target, func = function() M.Report("WHISPER", target) end } }
-    ShowMenu(items, anchor)
+    local lines = {}
+    for _, count in ipairs({ 3, 5, 10, 15, 25 }) do
+        lines[#lines + 1] = { text = "Top " .. count, checked = M.db.general.reportLines == count,
+            func = function() M.db.general.reportLines = count end }
+    end
+    return {
+        { text = "Report the top " .. M.db.general.reportLines, isTitle = true },
+        { text = "Say", icon = "Interface\\Icons\\Spell_Holy_Silence", func = function() self:Report("SAY") end },
+        { text = "Party", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore", disabled = GetNumPartyMembers() == 0,
+            func = function() self:Report("PARTY") end },
+        { text = "Raid", icon = "Interface\\Icons\\INV_Misc_GroupLooking", disabled = GetNumRaidMembers() == 0,
+            func = function() self:Report("RAID") end },
+        { text = "Guild", icon = "Interface\\Icons\\INV_Shirt_GuildTabard_01", disabled = not IsInGuild(),
+            func = function() self:Report("GUILD") end },
+        { text = target and ("Whisper " .. target) or "Whisper (target a player)",
+            icon = "Interface\\Icons\\INV_Letter_15", disabled = not target,
+            func = function() self:Report("WHISPER", target) end },
+        { separator = true },
+        { text = "How many", icon = "Interface\\Icons\\INV_Misc_Note_02", sub = lines },
+    }
 end
 
-StaticPopupDialogs["EMBERFORGE_METER_RESET"] = {
-    text = "Reset the Emberforge Meter? Every fight is cleared.",
-    button1 = ACCEPT,
-    button2 = CANCEL,
-    OnAccept = function() M.Reset() end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-}
+-- Rows and tooltips -----------------------------------------------------------------------------------------------
 
-local buttons = {}
-local function AddButton(art, tip, onClick)
-    local button = GlyphButton(titleBar, art, tip, onClick)
-    if #buttons == 0 then
-        button:SetPoint("RIGHT", -4, 0)
-    else
-        button:SetPoint("RIGHT", buttons[#buttons], "LEFT", -BUTTON_GAP, 0)
-    end
-    buttons[#buttons + 1] = button
-    return button
-end
--- Right to left.
-AddButton("Close", "Hide (/meters show brings it back)", function() M.SetShown(false) end)
-AddButton("Reset", "Reset every fight", function() StaticPopup_Show("EMBERFORGE_METER_RESET") end)
-AddButton("Report", "Report the top 10", function(self) ReportMenu(self) end)
-AddButton("Segment", "Choose the fight", function(self) SegmentMenu(self) end)
-AddButton("Mode", "Choose what to show", function(self) ModeMenu(self) end)
-title:SetPoint("RIGHT", buttons[#buttons], "LEFT", -4, 0)
-titleBar:SetScript("OnClick", function(self, mouse)
-    if JustMoved() then
-        return
-    elseif mouse == "RightButton" then
-        ModeMenu(self)
-    else
-        SegmentMenu(self)
-    end
-end)
-
-local grip = CreateFrame("Button", "EmberforgeMeterGrip", frame)
-grip:SetWidth(12)
-grip:SetHeight(12)
-grip:SetPoint("BOTTOMRIGHT", -1, 1)
-grip:SetFrameLevel(frame:GetFrameLevel() + 10)
-grip.glyph = grip:CreateTexture(nil, "OVERLAY")
-grip.glyph:SetAllPoints()
-grip.glyph:SetTexture(ART .. "Grip")
-grip.glyph:SetVertexColor(unpack(GLYPH))
-grip:SetScript("OnMouseDown", function()
-    if not db.locked then
-        frame:StartSizing("BOTTOMRIGHT")
-    end
-end)
-grip:SetScript("OnMouseUp", StopMove)
-grip:SetScript("OnEnter", function(self) self.glyph:SetVertexColor(unpack(GLYPH_HOVER)) end)
-grip:SetScript("OnLeave", function(self) self.glyph:SetVertexColor(unpack(GLYPH)) end)
-
-local function Scroll(_, delta)
-    local most = math.max(0, #view.ranked - view.visible)
-    view.offset = math.min(most, math.max(0, view.offset - delta))
-    Refresh()
-end
-frame:SetScript("OnMouseWheel", Scroll)
-
-local OpenBreakdown                             -- below
-
-local function RowTooltip(row)
-    local actor, segment = row.actor, M.Segment(view.segment)
-    if not actor or not segment then
+function W:RowTooltip(row)
+    local item, segment = row.item, M.Segment(self.segment)
+    if not item or not segment then
         return
     end
-    local mode = M.MODES[view.mode]
-    local color = M.NameColor(actor.name, actor.mine)
-    TipStart(row, "BOTTOMRIGHT", "TOPLEFT", -4)
-    tip:AddLine(actor.name, color[1], color[2], color[3])
-    local list = M.Abilities(actor, mode, view.tipList or {})
-    view.tipList = list
-    local total = actor[mode.field]
-    for index = 1, math.min(5, #list) do
+    local mode = self:Mode()
+    local tip, tips = M.tip, M.db.tooltips
+    local color = self:Color(item, mode)
+    M.TipStart(row, tips.anchor)
+    tip:AddDoubleLine(item.name, mode.name, color[1], color[2], color[3], S.MUTED[1], S.MUTED[2], S.MUTED[3])
+    local list = M.Abilities(item, mode, self.tipList)
+    local total = item[mode.field] or 0
+    local count = mode.unit == "deaths" and #list or math.min(tips.spells, #list)
+    for index = 1, count do
         local entry = list[index]
-        local icon = entry.icon or (entry.id == 0 and MELEE_ICON) or GENERIC_ICON
+        local main, extra = M.EntryText(segment, item, mode, entry, total)
         local r, g, b = M.SchoolColor(entry.school)
-        tip:AddDoubleLine("|T" .. icon .. ":14|t " .. entry.label, M.Abbrev(entry.total) .. " " .. MUTED_CODE
-            .. "(" .. Percent(entry.total, total) .. ")|r", r, g, b, WHITE[1], WHITE[2], WHITE[3])
+        if mode.unit == "deaths" then
+            main = string.format("-%.1fs  ", entry.ago or 0) .. main
+        end
+        tip:AddDoubleLine("|T" .. M.IconOf(entry) .. ":16|t " .. entry.label, main .. " " .. S.MUTED_CODE .. extra
+            .. "|r", r, g, b, S.WHITE[1], S.WHITE[2], S.WHITE[3])
     end
-    if mode.field == "healing" and actor.overheal > 0 then
-        TipLine("Overhealing", M.Abbrev(actor.overheal) .. " ("
-            .. Percent(actor.overheal, actor.overheal + actor.healing) .. ")")
+    if mode.field == "healing" and (item.overheal or 0) > 0 then
+        M.TipLine("Overhealing", M.Abbrev(item.overheal) .. " (" .. M.Percent(item.overheal, item.overheal
+            + item.healing) .. ")")
     end
-    tip:AddLine("Click: every ability", MUTED[1], MUTED[2], MUTED[3])
+    tip:AddLine("Click: breakdown", S.MUTED[1], S.MUTED[2], S.MUTED[3])
     tip:Show()
 end
 
-local function Row(index)
-    local row = view.rows[index]
+-- A row's colour: yours (the Bars page), a stable one per name, or the school's for a spell.
+function W:Color(item, mode)
+    if mode.pool == "spells" or mode.pool == "zones" then
+        local r, g, b = M.SchoolBar(item.school)
+        self.schoolColor = self.schoolColor or {}
+        self.schoolColor[1], self.schoolColor[2], self.schoolColor[3] = r, g, b
+        return self.schoolColor
+    end
+    return M.NameColor(item.name, item.mine)
+end
+
+function W:Row(index)
+    local row = self.rows[index]
     if row then
         return row
     end
-    row = NewRow(frame, "EmberforgeMeterRow" .. index)
-    row:SetPoint("TOPLEFT", PAD, -TITLE_H - PAD - (index - 1) * (ROW_H + ROW_GAP))
-    row:SetPoint("RIGHT", -PAD, 0)
+    row = M.NewRow(self.frame, self.frame:GetName() .. "Row" .. index)
     row:RegisterForDrag("LeftButton")
-    row:SetScript("OnDragStart", StartMove)
-    row:SetScript("OnDragStop", StopMove)
-    row:SetScript("OnMouseWheel", Scroll)
-    row:SetScript("OnClick", function(self, mouse)
-        if JustMoved() then
+    row:SetScript("OnDragStart", function() self:StartDrag() end)
+    row:SetScript("OnDragStop", function() self:StopDrag() end)
+    row:SetScript("OnMouseWheel", function(_, delta) self:Scroll(delta) end)
+    row:SetScript("OnClick", function(r, mouse)
+        if self:JustMoved() then
             return
         elseif mouse == "RightButton" then
-            ModeMenu(self)
-        elseif self.actor then
-            OpenBreakdown(self.actor.guid)
+            M.MenuOpen(self.modeButton, self:ModeMenu())
+        elseif r.item then
+            M.OpenBreakdown(self, r.item.guid)
         end
     end)
-    row:SetScript("OnEnter", function(self)
-        self.glow:Show()
-        RowTooltip(self)
+    row:SetScript("OnEnter", function(r)
+        r.glow:Show()
+        self:RowTooltip(r)
     end)
-    row:SetScript("OnLeave", function(self)
-        self.glow:Hide()
-        tip:Hide()
+    row:SetScript("OnLeave", function(r)
+        r.glow:Hide()
+        M.tip:Hide()
     end)
-    view.rows[index] = row
+    M.RowLook(row, M.db.bars)
+    self.rows[index] = row
     return row
 end
 
-local function Layout()
-    local height = frame:GetHeight() - TITLE_H - PAD * 2 + ROW_GAP
-    view.visible = math.max(1, math.floor(height / (ROW_H + ROW_GAP)))
-    for index = 1, view.visible do
-        Row(index)
+function W:Scroll(delta)
+    local most = math.max(0, #self.ranked - self.visible)
+    self.offset = math.min(most, math.max(0, self.offset - delta * M.db.general.wheel))
+    self:Refresh()
+end
+
+function W:Layout()
+    local b = M.db.bars
+    local height = (self.frame:GetHeight() or 0) - S.TITLE_H - S.PAD * 2 + b.spacing
+    self.visible = math.max(1, math.floor(height / (b.height + b.spacing)))
+    for index = 1, math.max(self.visible, #self.rows) do
+        local row = self:Row(index)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", self.frame, "TOPLEFT", S.PAD, -S.TITLE_H - S.PAD - (index - 1) * (b.height
+            + b.spacing))
+        row:SetPoint("RIGHT", self.frame, "RIGHT", -S.PAD, 0)
     end
 end
-frame:SetScript("OnSizeChanged", function()
-    Layout()
-    Refresh()
-end)
 
--- The breakdown -------------------------------------------------------------------------------------------------------
+-- Look and refresh --------------------------------------------------------------------------------------------------
 
-local breakdown = CreateFrame("Frame", "EmberforgeMeterBreakdown", UIParent)
-breakdown:SetWidth(BREAKDOWN_W)
-breakdown:SetHeight(BREAKDOWN_H)
-breakdown:SetPoint("RIGHT", frame, "LEFT", -8, 0)
-breakdown:SetFrameStrata("MEDIUM")
-breakdown:SetClampedToScreen(true)
-breakdown:SetMovable(true)
-breakdown:EnableMouse(true)
-breakdown:EnableMouseWheel(true)
-Backdrop(breakdown)
-breakdown:Hide()
-tinsert(UISpecialFrames, "EmberforgeMeterBreakdown")       -- Escape closes it
-M.breakdown = breakdown
+-- Applies every look setting (window, title bar, bars) to this window.
+function W:ApplyLook()
+    local db = M.db
+    local frame = self.frame
+    frame:SetScale(db.window.scale)
+    frame:SetBackdropColor(S.BACK[1], S.BACK[2], S.BACK[3], db.window.alpha)
+    frame:SetBackdropBorderColor(S.EDGE[1], S.EDGE[2], S.EDGE[3], db.window.border and S.EDGE[4] or 0)
+    local t = db.title
+    M.SetFont(self.title, t.fontSize, S.TITLE_FONT)
+    M.OneLine(self.title, t.fontSize)
+    M.SetFont(self.clock, t.fontSize - 1)
+    M.OneLine(self.clock, t.fontSize)
+    local last
+    for _, button in ipairs(self.buttons) do
+        button:ClearAllPoints()
+        if t[button.key] then
+            if last then
+                button:SetPoint("RIGHT", last, "LEFT", -S.BUTTON_GAP, 0)
+            else
+                button:SetPoint("RIGHT", self.titleBar, "RIGHT", -5, 0)
+            end
+            button:Show()
+            last = button
+        else
+            button:Hide()
+        end
+    end
+    self.clock:ClearAllPoints()
+    if last then
+        self.clock:SetPoint("RIGHT", last, "LEFT", -6, 0)
+    else
+        self.clock:SetPoint("RIGHT", self.titleBar, "RIGHT", -6, 0)
+    end
+    self.title:SetPoint("RIGHT", self.clock, "LEFT", -6, 0)
+    for _, row in ipairs(self.rows) do
+        M.RowLook(row, db.bars)
+    end
+    self:Layout()
+    self:SetClickable(not (db.window.clickThrough and self.inCombat))
+end
 
-local detail = { rows = {}, list = {}, offset = 0, visible = 0 }
-M.detail = detail
+function W:SetClickable(clickable)
+    self.frame:EnableMouse(clickable)
+    self.titleBar:EnableMouse(clickable)
+    for _, row in ipairs(self.rows) do
+        row:EnableMouse(clickable)
+    end
+    for _, button in ipairs(self.buttons) do
+        button:EnableMouse(clickable)
+    end
+end
 
-local bTitleBar = CreateFrame("Button", nil, breakdown)
-bTitleBar:SetHeight(TITLE_H)
-bTitleBar:SetPoint("TOPLEFT", 1, -1)
-bTitleBar:SetPoint("TOPRIGHT", -1, -1)
-bTitleBar:RegisterForDrag("LeftButton")
-bTitleBar:SetScript("OnDragStart", function() breakdown:StartMoving() end)
-bTitleBar:SetScript("OnDragStop", function() breakdown:StopMovingOrSizing() end)
-Flat(bTitleBar, "BACKGROUND", TITLE_BACK):SetAllPoints()
-local bAccent = Flat(bTitleBar, "BORDER", TITLE_LINE)
-bAccent:SetHeight(1)
-bAccent:SetPoint("BOTTOMLEFT")
-bAccent:SetPoint("BOTTOMRIGHT")
-local bTitle = Text(bTitleBar, TITLE_SIZE, SOFT_GOLD, TITLE_FONT)
-bTitle:SetPoint("LEFT", 6, 0)
-bTitle:SetPoint("RIGHT", -24, 0)
-bTitle:SetJustifyH("LEFT")
-bTitle:SetHeight(TITLE_H)
-local bClose = GlyphButton(bTitleBar, "Close", "Close", function() breakdown:Hide() end)
-bClose:SetPoint("RIGHT", -4, 0)
-local summary = Text(breakdown, SUMMARY_SIZE, MUTED)
-summary:SetPoint("TOPLEFT", 7, -TITLE_H - 4)
-summary:SetPoint("TOPRIGHT", -7, -TITLE_H - 4)
-summary:SetJustifyH("LEFT")
-local ROWS_TOP = TITLE_H + SUMMARY_H
-
-local MISS_NAMES = { { "MISS", "Misses" }, { "DODGE", "Dodges" }, { "PARRY", "Parries" }, { "BLOCK", "Blocks" },
-    { "RESIST", "Resists" }, { "ABSORB", "Absorbed" }, { "IMMUNE", "Immune" }, { "DEFLECT", "Deflects" },
-    { "EVADE", "Evades" }, { "REFLECT", "Reflects" } }
-
-local function AbilityTooltip(row)
-    local entry, actor = row.entry, detail.actor
-    local segment = M.Segment(view.segment)
-    if not entry or not actor or not segment then
+function W:Refresh()
+    if not self.conf then
         return
     end
-    local mode = M.MODES[view.mode]
-    local total = actor[mode.field]
-    local r, g, b, schoolName = M.SchoolColor(entry.school)
-    TipStart(row, "TOPLEFT", "TOPRIGHT", 8)
-    tip:AddDoubleLine(entry.label, schoolName, r, g, b, MUTED[1], MUTED[2], MUTED[3])
-    TipLine("Total", M.Abbrev(entry.total) .. " (" .. Percent(entry.total, total) .. ")")
-    TipLine("Per second", M.Abbrev(M.PerSecond(segment, actor, mode, entry.total)))
-    if entry.hits > 0 then
-        TipLine("Hits", entry.hits)
-        TipLine("Crits", entry.crits .. " (" .. Percent(entry.crits, entry.hits) .. ")")
-        TipLine("Average", M.Abbrev(entry.total / entry.hits))
-        TipLine("Min / Max", M.Abbrev(entry.min or 0) .. " / " .. M.Abbrev(entry.max))
-    end
-    if entry.overheal > 0 then
-        TipLine("Overhealing", M.Abbrev(entry.overheal) .. " ("
-            .. Percent(entry.overheal, entry.overheal + entry.total) .. ")")
-    end
-    if entry.missed then
-        local attempts = entry.hits
-        for _, count in pairs(entry.missed) do
-            attempts = attempts + count
-        end
-        for _, miss in ipairs(MISS_NAMES) do
-            local count = entry.missed[miss[1]]
-            if count then
-                TipLine(miss[2], count .. " (" .. Percent(count, attempts) .. ")", 0.86, 0.58, 0.50)
-            end
-        end
-    end
-    tip:Show()
-end
-
-local function DetailRow(index)
-    local row = detail.rows[index]
-    if row then
-        return row
-    end
-    row = NewRow(breakdown, "EmberforgeMeterSpell" .. index)
-    row:SetPoint("TOPLEFT", PAD, -ROWS_TOP - PAD - (index - 1) * (ROW_H + ROW_GAP))
-    row:SetPoint("RIGHT", -PAD, 0)
-    row:SetScript("OnMouseWheel", function(_, delta) breakdown:GetScript("OnMouseWheel")(breakdown, delta) end)
-    row:SetScript("OnEnter", function(self)
-        self.glow:Show()
-        AbilityTooltip(self)
-    end)
-    row:SetScript("OnLeave", function(self)
-        self.glow:Hide()
-        tip:Hide()
-    end)
-    detail.rows[index] = row
-    return row
-end
-
-detail.visible = math.floor((BREAKDOWN_H - ROWS_TOP - PAD * 2 + ROW_GAP) / (ROW_H + ROW_GAP))
-for index = 1, detail.visible do
-    DetailRow(index)
-end
-
-local function RefreshBreakdown()
-    local segment = M.Segment(view.segment)
-    local mode = M.MODES[view.mode]
-    local actor = segment and segment.actors[detail.guid]
-    detail.actor = actor
-    bTitle:SetText((actor and actor.name or detail.name or "?") .. "  " .. TITLE_MUTED_CODE .. mode.name .. ", "
-        .. M.SegmentName(view.segment) .. "|r")
-    M.Abilities(actor, mode, detail.list)
-    detail.offset = math.min(detail.offset, math.max(0, #detail.list - detail.visible))
-    if actor then
-        local value = actor[mode.field]
-        local text = "Total " .. M.Abbrev(value) .. "   ·   " .. M.Abbrev(M.PerSecond(segment, actor, mode, value))
-            .. " per sec"
-        if mode.act then
-            text = text .. "   ·   active " .. M.Clock(actor[mode.act])
-        end
-        if mode.field == "healing" and actor.overheal > 0 then
-            text = text .. "   ·   overheal " .. Percent(actor.overheal, actor.overheal + value)
-        end
-        summary:SetText(text .. "   ·   fight " .. M.Clock(M.Duration(segment)))
-    else
-        summary:SetText("Nothing in this fight.")
-    end
-    local top = detail.list[1] and detail.list[1].total or 0
-    local total = actor and actor[mode.field] or 0
-    for index = 1, detail.visible do
-        local row, entry = detail.rows[index], detail.list[detail.offset + index]
-        row.entry = entry
-        if entry then
-            SetIcon(row, entry)
-            local r, g, b = M.SchoolColor(entry.school)
-            local br, bg, bb = M.Muted(r, g, b)
-            row.bar:SetStatusBarColor(br, bg, bb, BAR_ALPHA)
-            row.bar:SetValue(top > 0 and entry.total / top or 0)
-            RowTexts(row, detail.offset + index, entry.label, M.Abbrev(entry.total),
-                "(" .. Percent(entry.total, total) .. ")")
-            row:Show()
-        else
-            row:Hide()
-        end
-    end
-end
-
-breakdown:SetScript("OnMouseWheel", function(_, delta)
-    local most = math.max(0, #detail.list - detail.visible)
-    detail.offset = math.min(most, math.max(0, detail.offset - delta))
-    RefreshBreakdown()
-end)
-
-function OpenBreakdown(guid)
-    local segment = M.Segment(view.segment)
-    local actor = segment and segment.actors[guid]
-    detail.guid, detail.name, detail.offset = guid, actor and actor.name, 0
-    breakdown:Show()
-    RefreshBreakdown()
-end
-M.OpenBreakdown = OpenBreakdown
-
--- Refresh -------------------------------------------------------------------------------------------------------------
-
-function Refresh()
-    M.dirty = false
-    local segment = M.Segment(view.segment)
-    local mode = M.MODES[view.mode]
-    local segmentText = M.SegmentName(view.segment)
-    if segment and view.segment == 0 and not segment.live then
-        segmentText = segment.name
-    end
-    if segment then
-        segmentText = segmentText .. " " .. M.Clock(M.Duration(segment))
-    end
-    title:SetText(mode.name .. "  " .. TITLE_MUTED_CODE .. segmentText .. "|r")
-    view.sum = M.Rank(segment, mode, view.ranked)
-    local ranked = view.ranked
-    view.offset = math.min(view.offset, math.max(0, #ranked - view.visible))
+    local db = M.db
+    self.serial = M.serial
+    local segment = M.Segment(self.segment)
+    local mode = self:Mode()
+    self.title:SetText(mode.name .. "  " .. S.TITLE_MUTED_CODE .. M.SegmentName(self.segment) .. "|r")
+    self.clock:SetText(segment and M.Clock(M.Duration(segment)) or "")
+    self.sum = M.Rank(segment, mode, self.ranked)
+    local ranked = self.ranked
+    self.offset = math.min(self.offset, math.max(0, #ranked - self.visible))
     local top = ranked[1] and ranked[1].sortValue or 0
-    for index, row in ipairs(view.rows) do
-        local actor = index <= view.visible and ranked[view.offset + index]
-        row.actor = actor or nil
-        if actor then
-            local color = M.NameColor(actor.name, actor.mine)
-            local r, g, b = M.Muted(color[1], color[2], color[3], actor.mine)
-            row.bar:SetStatusBarColor(r, g, b, BAR_ALPHA)
-            row.bar:SetValue(top > 0 and actor.sortValue / top or 0)
-            SetIcon(row, M.TopAbility(actor, mode))
-            local main, extra = M.ValueParts(segment, actor, mode, view.sum)
-            RowTexts(row, view.offset + index, actor.name, main, extra)
+    local b = db.bars
+    for index, row in ipairs(self.rows) do
+        local item = index <= self.visible and ranked[self.offset + index]
+        row.item = item or nil
+        if item then
+            local color = self:Color(item, mode)
+            row.bar:SetStatusBarColor(color[1], color[2], color[3], 1)
+            row.bar:SetValue(top > 0 and item.sortValue / top or 0)
+            if b.icons then
+                row.icon:SetTexture(M.IconOf(M.TopAbility(item, mode)))
+            end
+            local main, extra = M.ValueParts(segment, item, mode, self.sum, b)
+            M.RowTexts(row, b.rank and (self.offset + index) or nil, item.name, main, extra)
             row:Show()
         else
             row:Hide()
         end
     end
     if #ranked == 0 then
-        empty:SetText(segment and "Nothing yet." or "No fights yet.")
-        empty:Show()
+        self.empty:SetText(segment and "Nothing yet." or "No fights yet.")
+        self.empty:Show()
     else
-        empty:Hide()
+        self.empty:Hide()
     end
-    if breakdown:IsShown() then
-        RefreshBreakdown()
+    if M.BreakdownShows and M.BreakdownShows(self) then
+        M.RefreshBreakdown()
     end
 end
-M.Refresh = Refresh
 
--- Redraw when something changed, or each tick of a live fight (times move), at most every REFRESH sec.
-local wait = 0
-frame:SetScript("OnUpdate", function(_, elapsed)
-    wait = wait + elapsed
-    if wait < REFRESH then
+function W:UpdateHover()
+    local over = MouseIsOver(self.frame)
+    if over and not Locked() then
+        self.grip:Show()
+    else
+        self.grip:Hide()
+    end
+    if over then
+        local art = Locked() and "Lock" or "Unlock"
+        if self.lockArt ~= art then
+            self.lockArt = art
+            self.lock.glyph:SetTexture(S.ART .. art)
+        end
+        self.lock:Show()
+    else
+        self.lock:Hide()
+    end
+end
+
+-- Building a window -------------------------------------------------------------------------------------------------
+
+local function NewWindow(index)
+    local self = setmetatable({ index = index, rows = {}, ranked = {}, tipList = {}, offset = 0, visible = 0,
+        sum = 0, segment = 0, buttons = {} }, W)
+    local name = "EmberforgeMeterWindow" .. index
+    local frame = CreateFrame("Frame", name, UIParent)
+    self.frame = frame
+    frame:SetFrameStrata("MEDIUM")
+    frame:SetClampedToScreen(true)
+    frame:SetMovable(true)
+    frame:SetResizable(true)
+    frame:SetMinResize(MIN_W, MIN_H)
+    frame:SetMaxResize(MAX_W, MAX_H)
+    frame:EnableMouse(true)
+    frame:EnableMouseWheel(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function() self:StartDrag() end)
+    frame:SetScript("OnDragStop", function() self:StopDrag() end)
+    frame:SetScript("OnMouseWheel", function(_, delta) self:Scroll(delta) end)
+    frame:SetScript("OnMouseUp", function(_, mouse)
+        if mouse == "RightButton" and not self:JustMoved() then
+            M.MenuOpen(self.modeButton, self:ModeMenu())
+        end
+    end)
+    M.Backdrop(frame, { S.BACK[1], S.BACK[2], S.BACK[3], 0.8 }, S.EDGE)
+
+    local titleBar = CreateFrame("Button", name .. "Title", frame)
+    self.titleBar = titleBar
+    titleBar:SetHeight(S.TITLE_H)
+    titleBar:SetPoint("TOPLEFT", 1, -1)
+    titleBar:SetPoint("TOPRIGHT", -1, -1)
+    titleBar:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    titleBar:RegisterForDrag("LeftButton")
+    titleBar:SetScript("OnDragStart", function() self:StartDrag() end)
+    titleBar:SetScript("OnDragStop", function() self:StopDrag() end)
+    titleBar:SetScript("OnClick", function(_, mouse)
+        if self:JustMoved() then
+            return
+        elseif mouse == "RightButton" then
+            M.MenuOpen(self.modeButton, self:ModeMenu())
+        else
+            M.MenuOpen(self.segmentButton, self:SegmentMenu())
+        end
+    end)
+    M.Flat(titleBar, "BACKGROUND", S.TITLE_BACK):SetAllPoints()
+    local accent = M.Flat(titleBar, "BORDER", S.TITLE_LINE)
+    accent:SetHeight(1)
+    accent:SetPoint("BOTTOMLEFT")
+    accent:SetPoint("BOTTOMRIGHT")
+    self.title = M.Text(titleBar, 12, S.GOLD, S.TITLE_FONT)
+    self.title:SetPoint("LEFT", 6, 0)
+    self.title:SetJustifyH("LEFT")
+    self.clock = M.Text(titleBar, 11, S.MUTED)
+    self.clock:SetJustifyH("RIGHT")
+
+    -- Right to left.
+    local function Add(key, art, tipText, onClick)
+        local button = M.GlyphButton(titleBar, art, tipText, onClick)
+        button.key = key
+        self.buttons[#self.buttons + 1] = button
+        return button
+    end
+    Add("close", "Close", "Hide this window (/meters show brings it back)", function() M.SetShown(self, false) end)
+    Add("reset", "Reset", "Clear all fights", function() M.ClearAll() end)
+    Add("settings", "Settings", "Settings", function() M.OpenSettings() end)
+    self.reportButton = Add("report", "Report", nil)
+    self.segmentButton = Add("segment", "Segment", nil)
+    self.modeButton = Add("mode", "Mode", nil)
+    M.HoverMenu(self.reportButton, function() return self:ReportMenu() end)
+    M.HoverMenu(self.segmentButton, function() return self:SegmentMenu() end)
+    M.HoverMenu(self.modeButton, function() return self:ModeMenu() end)
+
+    self.empty = M.Text(frame, 12, S.MUTED)
+    self.empty:SetPoint("TOP", 0, -S.TITLE_H - 16)
+    self.empty:SetText("No fights yet.")
+
+    local grip = CreateFrame("Button", name .. "Grip", frame)
+    self.grip = grip
+    grip:SetWidth(14)
+    grip:SetHeight(14)
+    grip:SetPoint("BOTTOMRIGHT", -1, 1)
+    grip:SetFrameLevel(frame:GetFrameLevel() + 10)
+    grip.glyph = grip:CreateTexture(nil, "OVERLAY")
+    grip.glyph:SetAllPoints()
+    grip.glyph:SetTexture(S.ART .. "Grip")
+    grip.glyph:SetVertexColor(unpack(S.GLYPH))
+    grip:SetScript("OnMouseDown", function()
+        if not Locked() then
+            frame:StartSizing("BOTTOMRIGHT")
+        end
+    end)
+    grip:SetScript("OnMouseUp", function()
+        frame:StopMovingOrSizing()
+        frame:SetUserPlaced(false)
+        self:SavePlace()
+    end)
+    grip:SetScript("OnEnter", function(g) g.glyph:SetVertexColor(unpack(S.GLYPH_HOVER)) end)
+    grip:SetScript("OnLeave", function(g) g.glyph:SetVertexColor(unpack(S.GLYPH)) end)
+    grip:Hide()
+
+    local lock = M.GlyphButton(frame, "Unlock", "Lock or unlock the windows", function() M.SetLocked(not Locked()) end)
+    self.lock = lock
+    lock:SetPoint("BOTTOMRIGHT", -18, 1)
+    lock:SetFrameLevel(frame:GetFrameLevel() + 10)
+    lock:Hide()
+
+    frame:SetScript("OnSizeChanged", function()
+        self:Layout()
+        self:Refresh()
+    end)
+    local wait = 0
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        self:UpdateHover()
+        wait = wait + elapsed
+        if wait < M.db.general.interval then
+            return
+        end
+        wait = 0
+        if self.serial ~= M.serial or (M.Live() and self.segment <= 0) then
+            self:Refresh()
+        end
+    end)
+    return self
+end
+
+-- Puts saved window `conf` in this frame: mode, fight, size, place, shown.
+function W:Bind(conf, index)
+    self.conf, self.index = conf, index
+    self.segment, self.offset = conf.segment == -1 and -1 or 0, 0
+    local frame = self.frame
+    frame:SetWidth(math.min(MAX_W, math.max(MIN_W, conf.width or 300)))
+    frame:SetHeight(math.min(MAX_H, math.max(MIN_H, conf.height or FirstHeight())))
+    frame:ClearAllPoints()
+    if conf.x and conf.y then
+        self:PlaceAt(conf.x, conf.y)
+    else
+        if conf.oldPoint then
+            local p = conf.oldPoint
+            frame:SetPoint(p[1], UIParent, p[2], p[3], p[4])
+            conf.oldPoint = nil
+        else
+            frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -40 - (index - 1) * ((conf.width or 300) + 2),
+                180)
+        end
+        local left, bottom = frame:GetLeft(), frame:GetBottom()
+        if left and bottom then
+            self:PlaceAt(left, bottom)
+        end
+    end
+    self:ApplyLook()
+    if conf.hidden then
+        frame:Hide()
+    else
+        frame:Show()
+    end
+    self:Refresh()
+end
+
+-- Every saved window in a frame (made as needed), the frames left over hidden.
+function M.BindWindows()
+    local confs = M.db.windows
+    M.TidyGroups(confs)
+    for index, conf in ipairs(confs) do
+        local window = M.windows[index] or NewWindow(index)
+        M.windows[index] = window
+        window:Bind(conf, index)
+    end
+    for index = #confs + 1, #M.windows do
+        local window = M.windows[index]
+        window.conf = nil
+        window.frame:Hide()
+    end
+end
+
+-- Windows: new, delete, reset place, show, lock ---------------------------------------------------------------------
+
+local function Say(text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cffff8000Emberforge Meter|r: " .. text)
+end
+
+function M.WindowCount()
+    return #M.db.windows
+end
+
+-- A new window, left of the last one, showing what the last one does not (Healing Done beside Damage Done).
+function M.NewWindow(mode)
+    local confs = M.db.windows
+    if #confs >= MAX_WINDOWS then
+        Say("at most " .. MAX_WINDOWS .. " windows.")
+        return nil
+    end
+    local last = confs[#confs]
+    local conf = M.NewWindowConf(mode or (last and last.mode == "damage" and "healing") or "damage")
+    if last and last.x then
+        conf.width, conf.height = last.width, last.height
+        conf.x, conf.y = last.x - (conf.width or 300) - 24, last.y
+    end
+    confs[#confs + 1] = conf
+    M.BindWindows()
+    if M.RefreshOptions then
+        M.RefreshOptions()
+    end
+    return M.windows[#confs]
+end
+
+function M.DeleteWindow(index)
+    local confs = M.db.windows
+    if #confs <= 1 or not confs[index] then
+        Say("the last window cannot be deleted (hide it instead).")
         return
     end
-    wait = 0
-    -- The grip only while the cursor is over the meter (it would sit on the last row's numbers).
-    if not db.locked and MouseIsOver(frame) then
-        grip:Show()
-    else
-        grip:Hide()
+    if M.BreakdownShows and M.BreakdownShows(M.windows[index]) then
+        M.breakdown:Hide()
     end
-    if M.dirty or (M.Live() and view.segment <= 0) then
-        Refresh()
+    table.remove(confs, index)
+    M.BindWindows()
+    if M.RefreshOptions then
+        M.RefreshOptions()
     end
-end)
+end
 
--- Settings and slash --------------------------------------------------------------------------------------------------
+function M.ResetPosition(index)
+    local conf = M.db.windows[index]
+    if not conf then
+        return
+    end
+    M.Ungroup(M.db.windows, index)
+    conf.x, conf.y, conf.oldPoint = nil, nil, nil
+    conf.width, conf.height = 300, nil
+    M.BindWindows()
+end
+
+-- shown for one window, or every window when `window` is nil.
+function M.SetShown(window, shown)
+    local list = window and { window } or M.windows
+    for _, w in ipairs(list) do
+        if w.conf then
+            w.conf.hidden = not shown
+            if shown then
+                w.frame:Show()
+                w:Refresh()
+            else
+                w.frame:Hide()
+                if M.BreakdownShows and M.BreakdownShows(w) then
+                    M.breakdown:Hide()
+                end
+            end
+        end
+    end
+    if M.RefreshOptions then
+        M.RefreshOptions()
+    end
+end
 
 function M.SetLocked(locked)
-    db.locked = locked and true or false
-    if db.locked or not MouseIsOver(frame) then
-        grip:Hide()
-    else
-        grip:Show()
+    M.db.window.locked = locked and true or false
+    for _, window in ipairs(M.windows) do
+        if window.conf then
+            window:UpdateHover()
+        end
+    end
+    if M.RefreshOptions then
+        M.RefreshOptions()
     end
 end
 
-function M.SetShown(shown)
-    db.hidden = not shown
-    if shown then
-        frame:Show()
-        Refresh()
-    else
-        frame:Hide()
-        breakdown:Hide()
+-- Clears every fight at once, no question asked.
+function M.ClearAll()
+    M.Reset()
+    M.RefreshAll()
+end
+
+function M.RefreshAll()
+    for _, window in ipairs(M.windows) do
+        if window.conf then
+            window:Refresh()
+        end
     end
 end
 
-local function Apply()
-    db = EmberforgeMeterDB
-    frame:ClearAllPoints()
-    if db.point then
-        frame:SetPoint(db.point[1], UIParent, db.point[2], db.point[3], db.point[4])
-    else
-        frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -40, 180)
+function M.ApplyAll()
+    for _, window in ipairs(M.windows) do
+        if window.conf then
+            window:ApplyLook()
+            window:Refresh()
+        end
     end
-    frame:SetWidth(math.min(MAX_W, math.max(MIN_W, db.width or WIDTH)))
-    frame:SetHeight(math.min(MAX_H, math.max(MIN_H, db.height or HEIGHT)))
-    view.mode = M.MODES[db.mode or 1] and db.mode or 1
-    view.segment = db.segment == -1 and -1 or 0
-    M.SetLocked(db.locked)
-    Layout()
-    M.SetShown(not db.hidden)
+    if M.ApplyBreakdownLook then
+        M.ApplyBreakdownLook()
+    end
 end
+
+-- Click-through in combat (the Window page).
+function M.OnCombat(inCombat)
+    for _, window in ipairs(M.windows) do
+        window.inCombat = inCombat
+        if window.conf then
+            window:SetClickable(not (M.db.window.clickThrough and inCombat))
+        end
+    end
+end
+
+-- Erase data (the General page): on entering a new instance, clear, or ask.
+StaticPopupDialogs["EMBERFORGE_METER_ERASE"] = {
+    text = "Emberforge Meter: you entered an instance. Clear every fight?",
+    button1 = YES or "Yes",
+    button2 = NO or "No",
+    OnAccept = function() M.ClearAll() end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+}
+
+local lastInstance
+function M.OnZone()
+    local inside, kind = IsInInstance()
+    if not inside or kind == "none" then
+        lastInstance = nil
+        return
+    end
+    local name = GetInstanceInfo and GetInstanceInfo() or kind
+    if name == lastInstance then
+        return
+    end
+    lastInstance = name
+    local erase = M.db.general.erase
+    if erase == "instance" then
+        M.ClearAll()
+    elseif erase == "ask" then
+        StaticPopup_Show("EMBERFORGE_METER_ERASE")
+    end
+end
+
+-- Login and slash -----------------------------------------------------------------------------------------------------
 
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("PLAYER_LOGIN")
 loader:SetScript("OnEvent", function()
-    EmberforgeMeterDB = EmberforgeMeterDB or {}
-    Apply()
+    M.LoadSettings()
+    M.BindWindows()
 end)
-Layout()
 
-local HELP = "|cffff8000Emberforge Meter|r: /meters show, hide, toggle, reset, lock, unlock."
+local HELP = "|cffff8000Emberforge Meter|r: /meters (settings), /meters new, reset, show, hide, toggle, lock, unlock."
 SLASH_EMBERFORGEMETER1 = "/meters"
 SlashCmdList.EMBERFORGEMETER = function(text)
     text = strlower(strtrim(text or ""))
-    if text == "show" then
-        M.SetShown(true)
-    elseif text == "hide" then
-        M.SetShown(false)
-    elseif text == "" or text == "toggle" then
-        M.SetShown(not frame:IsShown())
+    if text == "" or text == "settings" or text == "options" then
+        M.OpenSettings()
+    elseif text == "new" then
+        M.NewWindow()
     elseif text == "reset" then
-        M.Reset()
-        Refresh()
+        M.ClearAll()
+    elseif text == "show" then
+        M.SetShown(nil, true)
+    elseif text == "hide" then
+        M.SetShown(nil, false)
+    elseif text == "toggle" then
+        local anyShown = false
+        for _, window in ipairs(M.windows) do
+            anyShown = anyShown or (window.conf ~= nil and window.frame:IsShown())
+        end
+        M.SetShown(nil, not anyShown)
     elseif text == "lock" then
         M.SetLocked(true)
     elseif text == "unlock" then

@@ -3082,40 +3082,86 @@ Combat logging, Warcraft Logs style, on for a character until turned off, across
 ## Emberforge Meter
 A damage meter in the client, laid out like the popular meters (the `Emberforge_Meter` add-on, client only: no
 server side, no prefix; shipped like every add-on, its own `--add` in the launcher's `prepare-client.js`). It reads the
-combat log (3.3.5a layout) and counts you, your party or raid and their pets.
+combat log (3.3.5a layout: no hideCaster, no raid flags) and counts you, your party or raid, their pets, and the
+enemies you fight. Files: `Emberforge_Meter.lua` (combat log, fights, tallies), `Modes.lua` (what each mode ranks and
+how a row and a breakdown read), `Settings.lua` (saved settings, migration), `Widgets.lua` (look, rows, hover menus),
+`Window.lua` (meter windows, snapping, slash), `Breakdown.lua`, `Options.lua` (settings window).
 
-- **Window**: dark and translucent with a 1px dark grey edge, a darker 18px title bar with the mode (soft gold) and
-  fight (grey) (click: the fight; right-click: the mode) and five small grey buttons that light up under the mouse
-  (mode, fight, report, reset, close); a bar per Hero, scaled to the top one, 1px apart, with the icon of their biggest
-  ability (border cropped, in a dark inset), rank, name and `total (per second, percent)` (`1.31M (13.4K, 22.6%)`,
-  numbers in K, M, B; rank and bracket in grey). The first size fits 8 rows. The mouse wheel scrolls; drag the title
-  bar or the bars to move it and the grip (bottom right, shown while the cursor is over the meter) to size it.
-  Position, size, lock, mode and shown or hidden are kept per character (`EmberforgeMeterDB`). Tooltips are the
-  meter's own (`EmberforgeMeterTooltip`, in its palette), not the game's.
-- **Colours**: every Hero is the same hidden class, so there are no class colours: your bar is a soft ember gold,
-  everyone else's a colour picked from their name (a fixed palette of 12); in the breakdown an ability's bar is its
-  school's colour (Physical, Holy, Fire, Nature, Frost, Shadow, Arcane, or mixed). Bars are calmed (a little toward
-  grey, about 72% bright) with a soft vertical gradient.
-- **Modes**: Damage Done, DPS (sorted by per second), Healing Done (effective: overhealing apart, in the tooltips) and
-  Damage Taken. Per second is over the Hero's active time (the gaps between their hits, each up to 3.5 sec; at least
-  1 sec), damage taken's over the fight. Pets, guardians and totems count for their owner (known from `SPELL_SUMMON`,
-  a summon's summon included, and the group's pet units; an unknown pet of yours is yours, an unknown pet of someone
-  else's is left out) and show in the breakdown as `Spell (Pet name)`.
+- **Windows**: as many as you like (up to 10, `/meters new`), each with its own mode and fight. Dark and translucent
+  with a 1px edge; a 22px title bar with the mode (gold, Friz Quadrata 12) and the fight on one line (cut with "..."
+  when too long, never wrapped), the fight's clock, then six grey buttons: mode, fight and report open their menus on
+  hover; settings, clear all fights (at once, no question) and close. A bar per row (20px, Arial Narrow 13 with a hard
+  shadow): icon, rank, name, `total (per second, percent)` (`644.8K (23.0K, 100.0%)`). Bars are flat and clean (a
+  gradient is a setting); your bar ember gold (a setting), everyone else's a stable colour picked from their name (no
+  class colours: every Hero is the same hidden class), spells their school's (a little deeper, so white text reads).
+  Drag from anywhere (title, bars, empty space; the game starts a drag only after the mouse moves a few pixels, so a
+  click on a row still opens the breakdown); the lock button and the resize grip show at the bottom right while the
+  cursor is over the window. Dropped within 12px of another window's edge, a window snaps flush against it (the other
+  edge aligned when close) and joins it: joined windows move together until ungrouped (mode menu, or the Windows
+  settings page). Right-click: the mode menu; the wheel scrolls.
+- **Hover menus** (the meter's own, not UIDropDownMenu): a menu opens when the cursor reaches its button, a submenu
+  when it reaches its entry; it stays while the cursor is over the button, the menu or a submenu, and closes 0.3 sec
+  after it leaves. Mode: Damage, Heal, Resources, Miscellaneous, each a submenu of modes with icons, then New window,
+  Ungroup, Lock and Settings. Fight: current, Overall, the past fights with their length, Clear all fights. Report:
+  Say, Party, Raid, Guild, whisper your target, and how many lines.
+- **Modes** (per second over the Hero's active time, the gaps between their hits up to 3.5 sec each, or the fight's:
+  a setting):
+  - Damage Done, DPS: damage to anyone outside the group, by ability (pets as `Spell (Pet)`) and target.
+  - Damage Taken: by group players, by source and ability. Friendly Fire: group members' damage to other group
+    members (not to themselves). Frags: killing blows (`PARTY_KILL`) by enemy name.
+  - Enemy Damage Taken: enemies (by name) ranked by the group's damage to them, by attacker and ability.
+  - Auras & Void Zones: damage to group players from periodic ticks of outsiders and from objects and unowned
+    guardians (ground effects' triggers), by spell. Damage Taken By Spell: every hit on group players, by spell, then
+    by source and player hit.
+  - Healing Done, HPS, Overhealing (by ability and target), Healing Taken (by healer), Enemy Healing Done.
+  - Damage Prevented: absorbs on group players (`SWING_MISSED`/`SPELL_MISSED` ABSORB amounts and the absorbed field of
+    damage events), credited to the last group member who put a known absorb (`M.ABSORBS`: Power Word: Shield,
+    Divine Aegis, Sacred Shield, Ice Barrier, wards, Anti-Magic Shell, ...; `M.ABSORB_IDS` for rune spells) on that
+    player, else to the player as "Absorbs". Heal Absorbed: the absorbed part of heals, by healer and spell.
+  - Mana Restored, Rage, Energy and Runic Power Generated: `SPELL_ENERGIZE` and `SPELL_PERIODIC_ENERGIZE` received, by
+    spell and giver.
+  - CC Breaks (`SPELL_AURA_BROKEN`, `_BROKEN_SPELL`: the aura and what broke it), Ress (`SPELL_RESURRECT`, counted in
+    the current or last fight, since most come after it), Interrupts (what interrupted, and what was interrupted),
+    Dispels (`SPELL_DISPEL`, `SPELL_STOLEN`: what was removed), Cooldowns (`SPELL_CAST_SUCCESS` of a list of defensive
+    and raid cooldowns, `M.COOLDOWNS` by name, `M.COOLDOWN_IDS` for rune spells).
+  - Deaths: group players' `UNIT_DIED`, first to fall first, with the killing blow; the tooltip and breakdown show the
+    last 10 hits and heals before it (time before death, amount, source, health after when the player is a group
+    unit; kept in a ring of reused slots, so nothing is allocated per event).
+  - Buff Uptime: buffs on group players (applied, refreshed, removed; those already up when a fight starts are read
+    from the units, and ones no longer there dropped). Debuff Uptime: debuffs group members keep on enemies (up while
+    on at least one). Both as a share of the fight.
+- **Limits of the 3.3.5a log**: absorbs are only seen as amounts on the hit, not per shield, so a player with two
+  shields credits the last one cast; buffs applied and removed out of combat log range (about 50 yards) are missed
+  until the next fight checks the units; void zones are told apart only by their source (periodic, object or
+  guardian), so an enemy's plain DoT counts as an aura; energize events only exist for effects that grant power (no
+  regeneration, no rage from hits); deaths out of a fight (a fall out of combat) are not kept; a Feign Death reads
+  as a death if the server logs one.
 - **Fights**: one starts on hostile damage dealt or taken by the group (or entering combat) and ends once nobody in
   the group (pets included) is in combat (`UnitAffectingCombat`, every 0.5 sec, at least 2 sec after the last hostile
-  hit); it lasts from the first hit to the last. It is named after the enemy that took the most damage. Kept: the
-  current fight (or the last), the last 10 and Overall, until a reset or a reload (fights are not saved). Healing out
-  of a fight is not counted, and a fight with nothing in it is dropped.
-- **Breakdown** (click a Hero): their abilities as bars (icon, name, total, percent), with total, per second, active
-  time and the fight's length on top; for Damage Taken, what hit them (`Spell (Source)`). An ability's tooltip:
-  total and share, per second, hits, crits and crit %, average, min / max, overhealing, and misses, dodges, parries,
-  blocks, resists, absorbs and immunes where there were any. Hovering a Hero in the meter shows their top 5.
-- **Report**: the top 10 of what is shown, a heading line then `1. Syrei 1.31M (13.4K, 22.6%)`, to Say, Party, Raid,
-  Guild or a whisper to your target.
-- **Slash**: `/meters` toggles it; `/meters show`, `hide`, `toggle`, `reset`, `lock`, `unlock`.
-- Redraws at most every 0.25 sec, and only while shown. The title bar glyphs and the grip are `Art/*.tga` (white,
-  tinted), drawn by `client-patch/build_meter_art.py`; `--preview DIR` draws both windows from the same layout. Check
-  changes offline with `cd client-patch/AddOns/tests && lua5.1 meter_test.lua`.
+  hit); it lasts from the first hit to the last and is named after the enemy that took the most damage. Kept: the
+  current fight, the last few (10, a setting) and Overall, until cleared or a reload. Healing out of a fight is not
+  counted, and a fight with nothing in it is dropped.
+- **Breakdown** (click a row): header with the portrait (group players) or icon, "Damage Done of" and the name, the
+  fight's summary; tabs Spells and Auras. Spells: the abilities as bars (12 rows, wheel to scroll; for Deaths the
+  last events), a section under them with the mode's targets (who was hit, who healed, what was interrupted...), and
+  on the right the detail of the selected ability: total and share, per second, hits of attempts, periodic ticks,
+  normal and critical hits (count, average, min / max, total) with a split bar, misses by type, overhealing. Auras:
+  the buffs on them and the debuffs they kept on enemies, with uptime.
+- **Settings** (`/meters`, or the cog; its own scale at the top): General (update interval, wheel speed, numbers
+  `12.3K` / `12.35K` / `12,345`, time measure active or fight, fights kept, erase data manually / on entering an
+  instance / ask in an instance), Bars (height, font size, spacing, flat or gradient, shadow or outline, icons, rank,
+  total, per second, percent, your bar colour), Title Bar (font size, which buttons show), Window (background,
+  border, scale, lock, click-through in combat), Tooltips (anchor, abilities shown), Windows (each window: show or
+  hide, reset place, ungroup, delete; create). Changes apply at once to every window.
+- **Saved** per character (`EmberforgeMeterDB`, version 2): the settings and each window's mode, fight (current or
+  Overall), place (bottom left corner), size, shown and group. The first version's single window (place, size, mode,
+  lock, shown) becomes window 1.
+- **Slash**: `/meters` (settings), `/meters new`, `reset` (clears every fight at once), `show`, `hide`, `toggle`,
+  `lock`, `unlock`.
+- Each window redraws at most every update interval (0.25 sec), only while shown and only after a change or during a
+  live fight. The glyphs are `Art/*.tga` (white, tinted), drawn by `client-patch/build_meter_art.py`; `--preview DIR
+  --scale N` draws the windows from the same layout (two joined meters, the mode menu, the breakdown, the settings).
+  Check changes offline with `cd client-patch/AddOns/tests && lua5.1 meter_test.lua`.
 
 ## Core changes this module relies on
 - `CombatLogObserver` (`Unit.h`): one module callback where the game builds the client's combat log

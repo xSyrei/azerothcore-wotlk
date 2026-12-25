@@ -1,7 +1,12 @@
 ## Interface: 30300
 ## Title: Emberforge Meter
-## Notes: Damage, DPS, healing and damage taken for you and your group, per fight. /meters shows or hides it.
+## Notes: Damage, healing, absorbs, interrupts, deaths and more for your group, per fight. /meters: settings.
 ## Author: Project Emberforge
 ## SavedVariablesPerCharacter: EmberforgeMeterDB
 Emberforge_Meter.lua
+Modes.lua
+Settings.lua
+Widgets.lua
 Window.lua
+Breakdown.lua
+Options.lua
