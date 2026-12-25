@@ -1,5 +1,5 @@
 {
-  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell, and section 4, the bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the thrusters' flame jets, beams and the light under it: the sprites' alpha is their shape) and section 0 the sparkle about the thrusters (progenitorbotmount_4325100): additive, unlit, two-sided, no depth write, the cards at 0.3 weight and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping jets burned white). Left out: the caustic scroll layers (progenitorbotmount_4325101) and the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
+  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell, and section 4, the bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the thrusters' flame jets, beams and the light under it: the sprites' alpha is their shape), two layers as retail's: the glow still on UV set 1, and on UV set 2 (which runs past 0-1 along each card) the atlas's own scroll strips (the streak bars and the caustic column at its right edge) flowing along the jets ('flow': white, their brightness in the alpha from 0.3 up, multiplied in; raw, they put the glow out), 0.75 texture heights a second; the converter puts the scroll first, as the client scrolls no second layer. Section 0 is the sparkle about the thrusters (progenitorbotmount_4325100). Sections 0-2: additive, unlit, two-sided, no depth write, the cards at 0.7 weight (0.3 before their flow dimmed them) and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping jets burned white). Left out: the caustic layers (progenitorbotmount_4325101) and the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
   "textures": [
     {
       "fileNameInternal": "creature/zerethoverseer/progenitorbotmount.blp"
@@ -69,7 +69,22 @@
         "textureCount": 1,
         "materialIndex": 1,
         "priority": 1,
-        "weight": 0.3
+        "weight": 0.7,
+        "layers": [
+          {
+            "texture": 0,
+            "uvSet": 0
+          },
+          {
+            "texture": 0,
+            "uvSet": 1,
+            "scroll": [
+              0,
+              0.75
+            ],
+            "flow": 0.3
+          }
+        ]
       },
       {
         "skinSectionIndex": 2,
@@ -77,7 +92,22 @@
         "textureCount": 1,
         "materialIndex": 1,
         "priority": 1,
-        "weight": 0.3
+        "weight": 0.7,
+        "layers": [
+          {
+            "texture": 0,
+            "uvSet": 0
+          },
+          {
+            "texture": 0,
+            "uvSet": 1,
+            "scroll": [
+              0,
+              0.75
+            ],
+            "flow": 0.3
+          }
+        ]
       }
     ]
   },
