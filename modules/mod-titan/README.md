@@ -796,21 +796,24 @@ utility or a tradeoff) take one pick each, from three.
   Rolling Front (the Clap charges 2.5% first), Revenge of the Storm (Revenge's ward 70% larger, 10 Rage). Bulwark
   Thunder, Reverberating Impact, Focused Peal, Grounding Echo (93218-93219), Heavy Peal (93220-93221) and Sheltering
   Reverberation are retired.
-- **The Rune of the Wellspring** (rune 25; Healers; Chain Heal and Riptide; reworked). Riptide places the Hero's
-  **Wellspring** (93190) on its target for 20 sec (renewed by Riptide there, moved by Riptide on another ally, what it
-  holds with it). Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing; up to 300%
-  of spell power; out of combat it runs dry). Chain Heal on the bearer heals them 20% more and releases it to the most
-  injured other allies within 12.5 yards (90792), at most 150% of spell power each, up to 3 (none: the bearer); the
-  rest stays. Chain Heal keeps the bearer's Riptide (the core's would consume it); the mark's stacks show how full the
-  Wellspring is, in percent (`ShowWell`); a Riptide makes the next release within 8 sec 20% stronger. Three choices
-  a slot (2026-12-24; options in `WellFill`, `ReleaseWell`, `WellHeal`, Chain Heal's script): group healing, Tidal
-  Shelter (25% of each release heal as a 4 sec shield), Renewing Current (25% again over 4 sec), Brimming Current (a
-  release from 75% full heals one more ally for 30%); single target, Deep Current (40% more below half health, else
-  10%), Concentrated Current (the first ally 50% more), Still Waters (Chain Heal on the bearer 100% more instead of
-  20%); how it plays, Lasting Spring (it holds 30% more), Ebb and Flow (a release that empties it heals 15% more and
-  the next Chain Heal is 50% faster, 93194), Overflow (70% of what does not fit heals the most injured other ally).
-  Flowing Waters, Widening Waters, Bursting Spring, Undying Tide, Split Tributary, Long Reach and Spillway Shield are
-  retired (93191-93193, 93195 with them). Earth Shield is no longer part of it.
+- **The Rune of the Wellspring** (rune 25; Healers; Chain Heal, and Healing Wave, Lesser Healing Wave or Riptide;
+  reworked again 2026-12-25, `wellspring.py`). Healing Wave, Lesser Healing Wave or Riptide places the Hero's
+  **Wellspring** (93190) on its target for 20 sec (renewed there, moved by one on another ally, what it holds with
+  it; `WellTouch` from the Extended Options' hit script, -8004 added). Every heal of theirs on the bearer fills it
+  with 100% of the heal, overhealing too, up to 600% of spell power (stored a third: rune power triples it; out of
+  combat it runs dry). **Spring Burst** (`SpringBurst`, the Hero's tick): the bearer below 40% health, it heals them
+  for all it holds at once (90792), up to their full health (what does not fit goes back in, read from the landed
+  heal), once every 10 sec. **The pour** (`PourWell`, Chain Heal's script): Chain Heal cast on the bearer pours all
+  it holds into Chain Heal's other targets (its hit list), split evenly (none: the bearer). The mark's stacks show
+  how full it is (`ShowWell`). Three choices a slot (options in `WellFill`, `SpringBurst`, `PourWell`, `WellHeal`,
+  the heal hook): the pour, Tidal Shelter (25% of each pour heal as a 4 sec shield), Renewing Current (25% again
+  over 4 sec), Wide Spring (in Brimming Current's marker: 2 more injured allies within 12.5 yards, 25% more); the
+  burst, Deep Current (at 50%, 20% more), Concentrated Current (50% more), Still Waters (the Hero's heals on the
+  bearer 20% stronger); how it plays, Lasting Spring (it holds 50% more), Ebb and Flow (after a burst or a pour half
+  of what it spent flows back and the next Chain Heal is 50% faster, 93194), Overflow (50% of what does not fit heals
+  the most injured other ally). The Riptide charge, Chain Heal's 20% on the bearer and its kept Riptide are gone.
+  Flowing Waters, Widening Waters, Bursting Spring, Undying Tide, Split Tributary, Long Reach, Spillway Shield and
+  Brimming Current are retired (93191-93193, 93195 with them). Picks cleared by `titan_runes_zz_extended_reset29.sql`.
 - **The Rune of the Wandering Mist** (rune 26; Healers; Soothing Mist; reworked). Every heal of the Hero's on their
   Soothing Mist target while they channel it (its ticks, Vivify and Enveloping Mist woven into it, anything) spills
   over: a **Wandering Mist** (90811) heals the most injured other ally within 20 yards for 60% of it (`Wander`, from
@@ -1015,19 +1018,22 @@ utility or a tradeoff) take one pick each, from three.
     - **Rising Tide** (87; Healer; Healing Stream Totem and Healing Wave; `rising_tide.py`): Healing Stream Totem
       becomes the Tidewell Totem (94806, a plain summon 913870 wearing the Hero's Healing Stream Totem rank, 15
       sec, 20 sec cooldown; on the totem bar in Healing Stream's place, `totem_bar.cpp`). While it stands, heals
-      the Hero casts on allies within 30 yards of it store Tide (150%, Healing Wave 300%, each Chain Heal jump its
-      own heal; overhealing too; Earth Shield no longer counts), up to 3600% of spell power, shown as 94807's stacks
-      in percent. As it fades, is
-      replanted or recalled (Totemic Recall, full strength) the Tidal Surge (94808, ring 94809) splits the Tide
-      among the 6 most injured allies within 30 yards, the lowest getting most; one from a Tide 75% full or more
-      also gives each ally it heals 2% of their mana. The core's multi-cast Calls skip a concealed base totem
-      (`SpellEffects.cpp`). Options (94791-94805), three a slot (2026-12-24): group healing, Living Tide (the
-      totem's own heals store 400%), Rooted Spring (25 sec), Breaking Wave (half the surge's overhealing a shield,
-      94811); single target, Lingering Swell (the 2 most injured healed 15% again over 6 sec, 96000), Wave Anchor (a
-      Healing Wave target counts as near the totem for 10 sec, its waves 540%), Swift Tide (a Healing Wave crit
-      stores five times); how it plays, Spring Tide (its last 5 sec store double), Tidal Recall (a recalled surge 5
-      sec off the cooldown), Deep Well (5400%). Overflow, Cresting Surge, Undertow (94812), Wandering Spring,
-      Cleansing Spring and Spring of Plenty (94814) are retired.
+      the Hero casts on allies within 30 yards of it store Tide (100%, Healing Wave 200%, each Chain Heal jump its
+      own heal; overhealing too; Earth Shield no longer counts), up to 1200% of spell power (stored a third), shown
+      as 94807's stacks in percent. The Tidal Surge (94808, ring 94809) splits the Tide among the 6 most injured
+      allies within 30 yards, the lowest getting most: as it fades, is replanted or recalled (Totemic Recall), and
+      by itself (since 2026-12-25, `TideAnswers` in `TideTick`) the first time 3 allies within 30 yards of it are
+      below 60% health while the Tide is at least half full (once a totem; it stands on, empty). One from a Tide 75%
+      full or more also gives each ally it heals 2% of their mana. The core's multi-cast Calls skip a concealed base
+      totem (`SpellEffects.cpp`). Options (94791-94805), three a slot (reworked 2026-12-25, picks cleared by
+      `titan_runes_zz_extended_reset29.sql`): group healing, Living Tide (the totem's own heals store 300%),
+      Breaking Wave (half the surge's overhealing a shield, 94811), Full Tide (in Spring Tide's marker: from 75%
+      full, 25% more and 3% mana); single target, Wave Anchor (a Healing Wave target counts as near the totem for 10
+      sec, its waves 400%), Lingering Swell (the 2 most injured healed 30% again over 6 sec, 96000), Swift Tide (a
+      Healing Wave crit stores five times); when the surge lands, Rooted Spring (25 sec), Tidal Recall (a recalled
+      surge 20% more), High Water (in Deep Well's marker: 2400%, 30% stronger, never by itself). Overflow, Cresting
+      Surge, Undertow (94812), Wandering Spring, Cleansing Spring, Spring of Plenty (94814), Spring Tide and Deep
+      Well are retired.
     - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
       Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
       sec, 2% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
@@ -1495,8 +1501,8 @@ utility or a tradeoff) take one pick each, from three.
     over time ticks and the ground's ticks stay without one (their aura or ground shows).
   - **Extended Options, the redesigns (Wellspring, Echoing Thunder, Stormbound Conduit, Shattered Sun, Dawnbound
     Crusader)**: markers 93175, 93200, 93225, 93250, 93275 (their 3-choice blocks retired); every pick cleared once by
-    `titan_runes_zz_extended_reset5.sql`. The Wellspring: its mark 93190 on the Riptide target (`PlaceWell`,
-    `ReleaseWell`, `WellTouch`, `WellFill`). Echoing Thunder (redesigned again: the avoidance tank, above):
+    `titan_runes_zz_extended_reset5.sql`. The Wellspring: its mark 93190 on its bearer (`PlaceWell`,
+    `SpringBurst`, `PourWell`, `WellTouch`, `WellFill`). Echoing Thunder (redesigned again: the avoidance tank, above):
     `ChargeThunder`, `ThunderAvoided`, `StormstepChance`, `ReleaseThunder`, `ThunderStrike`, `ThunderClap`,
     `ThunderAbility`, `ThunderTakenShare` (the Thunderfield ground 93215; 90772 unused). The Stormbound Conduit:
     its charges and release (`ConduitHit`, `ConduitCast`, `ConduitStormstrike`, `Fulminate`); its aura no longer
@@ -1716,21 +1722,25 @@ utility or a tradeoff) take one pick each, from three.
       Recall, Rapid Recall, Coagulated Throne, Bloodburst (50% AP). Bloodbound Court, Long Veins, Shared Weakness,
       Overflowing Veins, Pulse Ward and Blood for Blood are retired.
     - **Primal Worldwarden** (47; Tank; Earth, Flame or Frost Shock): Worldheart Totem (91500, taught; creature
-      910127, follows 4 yards behind, teleported back past 30) gives Worldguard (91502: +200% threat, 8% less damage)
-      while a shield is on. Original Shocks command it: Frost a hold on every enemy within 10 yards of it for 12
-      sec (91505, a 35% slow; 6% less damage to the Hero plus 1% an enemy held, 6% more at most, kept server-side as
-      it was set), Earth an absorb (91503, the larger kept), Flame 40% AP to 5 enemies within 8 yards of it (91504).
-      Stormstrike repeats the last command (10 sec) at 60%, once every 6 sec; Lava Lash lays a magma line to the
-      totem (91507 looks, 91506 ticks: 20% AP to 5 enemies within 1.5 yards, 4 sec). Place Worldheart (91501,
+      910127, follows 3 yards in front since 2026-12-25, teleported back past 30) gives Worldguard (91502: +200%
+      threat, 8% less damage) while a shield is on. Original Shocks command it: Frost a hold on every enemy within
+      10 yards of it for 12 sec (91505, a 35% slow; 6% less damage to the Hero plus 1% an enemy held, 6% more at
+      most, kept server-side as it was set), Earth an absorb (91503, the larger kept), Flame 40% AP to 5 enemies
+      within 8 yards of it (91504).
+      Stormstrike repeats the last command (10 sec) at 60%, once every 6 sec; Lava Lash lays a magma line through
+      the totem, 8 yards ahead while it follows, to it while anchored (91507 looks, 91506 ticks: 20% AP to every
+      enemy within 1.5 yards, 4 sec). Place Worldheart (91501,
       taught) anchors it at the target within 20 yards for 6 sec. Its options play on the totem, Shocks and Lava Lash
       only (no Blood Strike, Judgement, Consecration, Earth Shield or Death Coil): Rippling Commands (a different
-      Shock within 6 sec 20% stronger), Echoing Totem (Place Worldheart repeats the last command at 75%), Heartstone
+      Shock within 8 sec 20% stronger), Echoing Totem (Place Worldheart repeats the last command at 75%), Heartstone
       Ward (near the placed totem a 6% absorb, 93041), Worldguard Surge (a heavy hit makes the next command 20%
       stronger), Totemic Surge (Stormstrike near the totem repeats at 80%), Emberline Ward (the magma line's hits
       stack an absorb, 93040).
-      Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack,
-      Winter Command, Wide Communion, Flame Dominion (6% healed plus 2.1% an enemy); one big enemy, Earthen Command,
-      Stoneblood Lash, Emberline Ward; the commands, Rippling Commands (20%), Striding Heart (7%), Echoing Totem (75%).
+      Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`, again by
+      `titan_runes_zz_extended_reset29.sql` for the light rework of 2026-12-25): the pack, Winter Command (10%),
+      Wide Communion (2% an enemy, 10% at most), Flame Dominion (9% healed plus 2% an enemy); one big enemy,
+      Earthen Command, Stoneblood Lash (5%), Emberline Ward (1% a second, 6% at most); the commands, Rippling
+      Commands (20%, 8 sec), Striding Heart (7%), Echoing Totem (75%). Place Worldheart is optional now.
       Deepstone Heart, Heartstone Ward (93041), Worldguard Surge, Resonant Strikes, Molten Causeway and Totemic Surge
       are retired.
     - **Black Covenant** (48; Tank; Summon Voidwalker, Searing Pain): Summon Voidwalker's buttons become Bind:

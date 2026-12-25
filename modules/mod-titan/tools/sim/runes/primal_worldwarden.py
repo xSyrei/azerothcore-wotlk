@@ -4,10 +4,10 @@ tank_runes.cpp:1375-1385, patch_runes.py 91543).
 
 The Hero tanks as a Shaman: the Worldheart Totem (taught in Stoneskin Totem's place) out from the pull, a Shock on
 the shared 6 sec cooldown (Earth Shock; Flame Shock with Flame Dominion, Frost Shock with Winter Command: the
-command the pick is for), Stormstrike on cooldown (it echoes the last command), Place Worldheart on cooldown (off
-the global cooldown: the totem on the Hero's target 6 sec in 8). The baseline casts Stoneskin Totem instead (its
-rank at 60, 640 armor: 15924 -> 16564 armor against a level 60 attacker, Unit::CalcArmorReducedDamage, 2.85% less
-physical damage) and the same Shocks and strikes.
+command the pick is for), Stormstrike on cooldown (it echoes the last command), Place Worldheart on cooldown with
+Echoing Totem or Striding Heart only (off the global cooldown: the totem on the Hero's target 6 sec in 8). The
+baseline casts Stoneskin Totem instead (its rank at 60, 640 armor: 15924 -> 16564 armor against a level 60
+attacker, Unit::CalcArmorReducedDamage, 2.85% less physical damage) and the same Shocks and strikes.
 
 Worldguard (8% less damage taken) needs a shield in the off-hand (WorldwardenTick: Player::GetShield(true)); Lava
 Lash takes any weapon (hero_resources.cpp OnLoadSpellCustomAttr drops its off-hand requirement: it strikes with the
@@ -18,14 +18,21 @@ Resonant Strikes: Lava Lash echoes the last command too (Echo, on the same timer
 Tank model: see red_communion.py (the same block): 5% of maximum health a second raw, 80% physical; reductions,
 shields drained by it (a shield replaced or run out loses the rest), self-heals only into missing health.
 
-Approximations: every enemy of the pack within 8 yards of the totem (on the target, or 4 yards behind the Hero), so
-Wide Communion's 12 yards and 8 targets add nothing for a pack of 5; the magma line (Hero to the anchored totem on
-the target) crosses the target and one more of the pack (Molten Causeway's wider line: two more). Every option
-works on the rune's own kit (the own-kit pass). The Hero stays by the totem: within 8 yards of the anchored one
-(Heartstone Ward) and of the following one (Totemic Surge's Stormstrike repeats at 80%). Rippling Commands: Frost
-Shock and the other Shock alternate, so each command is a different Shock's. Worldguard Surge does nothing here:
-the incoming is steady, never a single hit worth 10% of maximum health. Mana and Rage never short; the kit's damage
-rough (threat context only).
+Approximations: every enemy of the pack within 8 yards of the totem (it walks 3 yards in front of the Hero, between
+the Hero and the target, since the rework of 2026-12-25: .agents/plans/shaman-runes/drafts/primal-worldwarden.md),
+so Wide Communion's 12 yards and 8 targets add nothing for a pack of 5; the magma line (Hero to the totem, into the
+pack) crosses the target and one more of the pack (Molten Causeway's wider line: two more), whether the totem follows
+or is anchored. Place Worldheart is pressed on cooldown only with Echoing Totem or Striding Heart (it is optional
+now). Every option works on the rune's own kit (the own-kit pass). The Hero stays by the totem: within 8 yards of the
+anchored one (Heartstone Ward) and of the following one (Totemic Surge's Stormstrike repeats at 80%). Rippling
+Commands: Frost Shock and the other Shock alternate, so each command is a different Shock's, within the 8 sec window
+(the shared 6 sec cooldown). Worldguard Surge does nothing here: the incoming is steady, never a single hit worth 10%
+of maximum health. Mana and Rage never short; the kit's damage rough (threat context only).
+
+The rework's numbers: Winter Command 10% (was 9%; the draft's 8% left it 5% behind on a pack once the totem stood
+in front), Wide Communion 2% an enemy up to 10% (was 1.6%, 9.6%), Flame Dominion heals 9% + 2% an enemy (was 6% +
+2.1%), Stoneblood Lash 5% (was 4.5%), Emberline Ward 1% a second up to 6% (was 1.5%; the draft's 2% was 7% ahead
+with the magma line always on), Rippling Commands' window 8 sec (was 6).
 """
 
 import data as D
@@ -132,20 +139,20 @@ RESONANT_SHARE = 0.6                                    # Resonant Strikes (reti
 ECHO_EVERY, RESONANT_EVERY = 6.0, 4.0                   # :236
 MAGMA_AP, MOLTEN_AP = 0.1, 0.16                         # :237
 MAGMA_TARGETS, MAGMA_TICKS = 5, 4                       # :239
-STONEBLOOD_PCT, STONEBLOOD_EVERY = 1.5, 4.0             # :240-241
+STONEBLOOD_PCT, STONEBLOOD_EVERY = 5.0 / 3.0, 4.0       # Stoneblood Lash: 5% (the card's; x3 rune power)
 PRIMAL_WARD_SEC = 4.0                                   # :249
 # ---- the own-kit pass (tank_runes.cpp:260-265) ----
-RIPPLING_WINDOW, RIPPLING_MORE = 6.0, 1.2               # Rippling Commands: another Shock's within 6 sec, 20%
+RIPPLING_WINDOW, RIPPLING_MORE = 8.0, 1.2               # Rippling Commands: another Shock's within 8 sec, 20%
 ECHOING_TOTEM_EVERY, ECHOING_TOTEM_SHARE = 8.0, 0.75    # Echoing Totem: placing repeats at 75%, 8 sec apart
 HEARTSTONE_EVERY, HEARTSTONE_PCT = 8.0, 2.0             # Heartstone Ward: 2% (x3: 6%) for 4 sec, 8 sec apart
 TOTEMIC_SURGE_SHARE = 0.8                               # Totemic Surge: Stormstrike's repeat at 80%
-EMBERLINE_PCT, EMBERLINE_CAP_PCT = 0.5, 2.0             # Emberline Ward: 0.5% (x3: 1.5%) a second, 2% (6%) most
+EMBERLINE_PCT, EMBERLINE_CAP_PCT = 1.0 / 3.0, 2.0       # Emberline Ward: 1% (x3) a second, 6% (x3) most
 STONESKIN_ARMOR = D.effect(10405, 0)                    # Stoneskin (rank 6, the totem at 60): 640 armor
 # ---- the rework (rune-rework/47_PrimalWorldwarden.md): control ----
-FROST_NEW_PCT, WINTER_NEW_PCT = 6.0, 9.0       # Frost's hold: 6% less damage (Winter Command 9%) ...
+FROST_NEW_PCT, WINTER_NEW_PCT = 6.0, 10.0      # Frost's hold: 6% less damage (Winter Command 10%) ...
 FROST_PER_ENEMY, FROST_MOST = 1.0, 6.0         # ... plus 1% for each enemy it holds (6% more at most)
-WIDE_NEW_PER_ENEMY = 1.6                       # Wide Communion: 1.6% for each instead (and 12 yards)
-DOMINION_HEAL_PCT, DOMINION_PER_ENEMY = 2.0, 0.7   # Flame Dominion: Flame's command heals 2% + 0.7% an enemy
+WIDE_NEW_PER_ENEMY, WIDE_NEW_MOST = 2.0, 10.0  # Wide Communion: 2% for each instead, 10% at most (and 12 yards)
+DOMINION_HEAL_PCT, DOMINION_PER_ENEMY = 3.0, 2.0 / 3.0   # Flame Dominion: heals 9% + 2% an enemy (x3 rune power)
 FLAME_AP, DOMINION_AP = 0.4, 0.6                   # Flame's command 25% -> 40% of AP (Dominion 40% -> 60%)
 MAGMA_AP, MOLTEN_AP = 0.2, 0.3                     # the magma line 10% -> 20% of AP a tick (Molten Causeway 30%)
 FROST_HOLD_SEC = 12.0                          # 4 -> 12 sec: Frost and the other Shock alternate, the hold stays
@@ -207,7 +214,7 @@ def simulate(sim, picks):
         elif kind == 3:
             reduction = (WINTER_NEW_PCT if pick(0, 'Winter Command') else FROST_NEW_PCT) * share
             per = WIDE_NEW_PER_ENEMY if wide else FROST_PER_ENEMY
-            reduction += min(FROST_MOST * per / FROST_PER_ENEMY, per * frost_n) * share
+            reduction += min(WIDE_NEW_MOST if wide else FROST_MOST, per * frost_n) * share
             # Per enemy: a hold run out or weaker takes the new one; either way 4 sec more (:806-809).
             if st['frost_until'] < sim.t or st['frost_pct'] < reduction:
                 st['frost_pct'] = reduction
@@ -255,7 +262,7 @@ def simulate(sim, picks):
         if pick(2, 'Stoneblood Lash') and sim.t - st['stoneblood_at'] >= STONEBLOOD_EVERY - 1e-9:
             st['stoneblood_at'] = sim.t
             tank.heal('Stoneblood Lash', pct(STONEBLOOD_PCT) * RUNE_HEALING)
-        if sim.t < st['anchor_until']:          # the line to the anchored totem (20 yards at most)
+        if True:                                # the line into the pack: the totem walks in front (or is anchored)
             molten = pick(2, 'Molten Causeway')
             per = ap * (MOLTEN_AP if molten else MAGMA_AP)
             hit = min(n, MOLTEN_LINE_HIT if molten else LINE_HIT, MAGMA_TARGETS)
@@ -297,7 +304,7 @@ def simulate(sim, picks):
             tank.reduce('Stoneskin Totem', 1.0 - armor_kept(sim, sim.p.armor + STONESKIN_ARMOR)
                         / armor_kept(sim, sim.p.armor), sim.duration + 1, 'physical')
             return lambda: sim.use('Stoneskin Totem', None)
-        if rune and sim.ready('Place Worldheart'):
+        if rune and sim.ready('Place Worldheart') and (pick(2, 'Echoing Totem') or pick(2, 'Striding Heart')):
             return lambda: sim.use('Place Worldheart', place, cooldown=PLACE_COOLDOWN, gcd=0)
         if sim.ready('Shock'):
             if rune:            # rework: Frost Shock and the other Shock (Earth; Flame with Flame Dominion) in turn

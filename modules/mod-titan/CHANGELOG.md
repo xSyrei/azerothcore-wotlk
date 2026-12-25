@@ -94,6 +94,27 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   strikes, or a Downpour that makes Chain Lightning jump farther and soak the enemies it reaches), make it rage on one
   enemy (its own enemy struck harder, up to 14 Static, or thunderous Lightning Bolts), or change how the Static holds
   (slow to fade, a smaller storm that strikes twice as often, or instant casts from the storm). No new button.
+- **The Wellspring is reworked into the tank's guardian spring** and no longer needs Riptide: Healing Wave, Lesser
+  Healing Wave or Riptide places it on your target. Every heal of yours on them fills it with 100% of the heal,
+  overhealing included, up to 600% of your spell power. When they fall below 40% health it bursts onto them (Spring
+  Burst, once every 10 sec, only as much as they are missing; the rest stays), or Chain Heal on them pours it into
+  Chain Heal's other targets. Chain Heal's 20% bonus on them and the Riptide charge are gone. Its options shape the
+  pour (Tidal Shelter, Renewing Current, or the new Wide Spring: 2 more allies and 25% more), the burst (Deep Current
+  at 50% health and 20% stronger, Concentrated Current 50% stronger, or Still Waters: your heals on the tank 20%
+  stronger) and the spring (Lasting Spring holds 50% more; Ebb and Flow gives back half of what a burst or pour
+  spent; Overflow 50%).
+- **The Rising Tide's surge answers the damage**: it now also surges by itself the first time 3 allies near the
+  Tidewell fall below 60% health while the Tide is at least half full (the totem stays and fills again). The Tide
+  stores 100% of your heals (Healing Wave 200%) up to 1200% of your spell power, so the surge stops spilling into full
+  health bars. New options: Full Tide (a surge from 75% full heals 25% more and gives 3% mana) and High Water (holds
+  2400% and surges 30% stronger, but only when you let it). Rooted Spring moves to the third slot; Tidal Recall makes
+  a recalled surge 20% stronger; Lingering Swell 30%; Living Tide 300%; Wave Anchor 400%. Spring Tide and Deep Well
+  are gone.
+- **The Primal Worldwarden's totem walks in front of you**, between you and your target, so its commands and Lava
+  Lash's magma line reach the pack without Place Worldheart (now optional). Winter Command 10%, Wide Communion 2% an
+  enemy (10% at most), Flame Dominion heals 9% plus 2% an enemy, Stoneblood Lash 5%, Emberline Ward 1% a second (6%
+  at most), and Rippling Commands' window is 8 sec.
+- **Wellspring, Rising Tide and Primal Worldwarden options are reset once**: choose them again.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 
