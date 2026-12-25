@@ -2357,19 +2357,20 @@ BUILT.update({
         'slots': ['Eruption', 'Pool', 'Heart'],
         'asks': ['What the eruption does', 'What the Lava Pool does', 'How the Heart fills and empties'],
         'texts': [
-            '2 sec after an eruption, the ground erupts again for 32% of its damage.',
-            'The eruption deals 33% more.',
+            '2 sec after an eruption, the ground erupts again for 35% of its damage.',
+            'The eruption reaches 12 yards instead of 8 and deals 10% more for each enemy it strikes.',
             "The eruption deals 70% more to Lava Burst's target.",
             'Your Lava Pool deals 80% more damage.',
-            'While your Lava Pool lasts, Chain Lightning jumps to every enemy in its reach.',
+            'While your Lava Pool burns, Chain Lightning jumps to every enemy in its reach and deals 30% more to '
+            'enemies in the pool.',
             'Enemies in your Lava Pool take 15% more Fire damage from you.',
             'Lightning Bolt on a Flame Shocked enemy adds 2 Magma instead of 1.',
-            'Your Flame Shock adds a Magma each time it deals its damage over time, at most once a second.',
+            'Your Flame Shock adds a Magma each time it deals its damage over time, up to 2 a second.',
             "Lava Burst's cooldown is 5 sec shorter.",
         ],
         'abilities': [
             'Twice',
-            'Stronger',
+            'Wider',
             'Lava Burst',
             'Hotter',
             'Chain Lightning',
@@ -3178,6 +3179,54 @@ BUILT.update({
             'Reset',
             '30 sec',
             'Nature',
+        ],
+        'icons': [],
+    },
+})
+
+# The Rune of the Kindled Effigy (94, .agents/plans/shaman-runes): its card's words and glyph (a totem crowned with
+# flame). Three choices a slot from the start.
+RUNES += [
+    (94, (255, 95, 55), 'Fire · Kindled Effigy',
+     'Searing Totem becomes an idol of living flame; every Fire hit of yours stokes it hotter.',
+     'Searing Totem and your Fire hits',
+     'M9 21h6M10 21V11h4v10M8 11h8M12 11V8M12 8c-2-1-2-3 0-5 2 2 2 4 0 5ZM10 15h4'),
+]
+BUILT.update({
+    94: {
+        'core': '**Searing Totem** becomes the **Kindled Effigy** (**1 min**): every **2 sec** it hurls an **Effigy '
+                'Bolt** at your target, **10%** of your Fire spell power, **10%** more a **Heat**. Your Fire hits '
+                'stoke **1** Heat (**Lava Burst 3**), up to **10**; it cools **1** every **3 sec**. At **10**, your '
+                'Lava Burst makes it hurl a **Lava Bolt** (**60%**).',
+        'slots': ['Blaze', 'Furnace', 'Kindling'],
+        'asks': [
+            'What the Effigy does to the pack',
+            'What makes it burn one enemy harder',
+            'How the Heat rises and cools',
+        ],
+        'texts': [
+            'Effigy Bolts splash 40% of their damage onto every other enemy within 5 yards of their target.',
+            'With each bolt, the Effigy hurls a second, twice as strong, at the nearest enemy within 10 yards of its '
+            'target without your Flame Shock, and puts your Flame Shock on it.',
+            "At 10 Heat, the Effigy's next bolt explodes instead: 200% of a bolt to its target and every enemy within "
+            '8 yards, and the Heat drops to 5.',
+            'The Heat goes up to 15 instead of 10.',
+            'Each Effigy Bolt makes its target take 2% more Fire damage from you for 6 sec, up to 10%.',
+            'Lava Burst stokes 5 Heat instead of 3, and the Lava Bolt deals 50% more.',
+            "Your Flame Shock's ticks stoke 2 Heat instead of 1, but the Heat cools twice as fast.",
+            'The Heat never cools in combat, but your Fire hits stoke it only every other time.',
+            'The Effigy follows you, 4 yards behind, instead of standing where you planted it.',
+        ],
+        'abilities': [
+            'Splash',
+            'Second bolt',
+            'Nova',
+            '15 Heat',
+            'Brand',
+            'Lava Burst',
+            'Flame Shock',
+            'No cooling',
+            'Follows',
         ],
         'icons': [],
     },

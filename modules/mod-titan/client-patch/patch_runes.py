@@ -4281,10 +4281,11 @@ CHAIN_LIGHTNING_FLAGS, LIGHTNING_BOLT_FLAGS, LAVA_BURST_FLAGS = (0x2, 0, 0), (0x
 SOUL_FIRE_FLAGS, SMITE_FLAGS, HOLY_FIRE_FLAGS = (0, 0x80, 0), (0x80, 0, 0), (0x100000, 0, 0)
 FIRE_AND_SHADOW = FIRE | SHADOW
 # The Magma Heart's 15 markers keep their places; three a slot, it plays nine of them (runes.cpp's Laid). Retired with
-# their options: Overcharge, Chain Reaction, Kindled Heart, Surging Magma, Shocking Pool, Heartfire Pool.
+# their options: Overcharge, Chain Reaction, Kindled Heart, Surging Magma, Shocking Pool, Heartfire Pool; Seismic
+# Eruption in Violent Eruption's marker (2026-12-25).
 SECOND_BATCH_MODIFIERS = [
     (94181, MAGMA_ICON, [('Overcharge', 'Smoldering Core', 'Chain Reaction', 'Kindled Heart', 'Fulgurite'),
-                         ('Violent Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
+                         ('Seismic Eruption', 'Molten Core', 'Surging Magma', 'Aftershock', 'Flowing Lava'),
                          ('Searing Pool', 'Obsidian Pool', 'Shocking Pool', 'Conductive Pool', 'Heartfire Pool')]),
     # The Infernal Legion, three a slot since 2026-12-24 (its Catalog Layout): Twin Summons, Culling Brood, Violent
     # Implosion, Soul Harvest, Burning Legion and Seared Mark retired (markers never worn).
@@ -4329,10 +4330,11 @@ SECOND_BATCH += [
     {key: value for key, value in ground(94199, 'Lava Pool', 'Spell_Shaman_LavaFlow', None, DURATION_8S).items()
      if key != 'visual'},
     strike(94200, 'Lava Pool', 'Spell_Shaman_LavaFlow', FIRE),
-    strike(94201, 'Aftershock', 'Spell_Nature_Earthquake', FIRE, 3445),
+    strike(94201, 'Aftershock', 'Spell_Nature_Earthquake', FIRE, 3445),    # retired: Aftershock strikes as 94197
     # 94202 (Surging Magma's instant casts): retired with it (three choices a slot).
     family_mod(94203, 'Conductive Pool', 'Spell_Nature_ChainLightning',
-               'Chain Lightning jumps to every enemy in its reach while your Lava Pool burns.', DURATION_8S,
+               'While your Lava Pool burns, Chain Lightning jumps to every enemy in its reach and deals 30% more to '
+               'enemies in the pool.', DURATION_8S,
                SHAMAN_FAMILY, CHAIN_LIGHTNING_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_JUMP_TARGETS, 20),
     harmful(94204, 'Obsidian Pool', 'Spell_Shaman_LavaFlow', "Takes 15% more of the shaman's Fire damage.",
             DURATION_2S, aura(AURA_DUMMY, 1, 0), FIRE),
@@ -5977,3 +5979,65 @@ ICONS += ['Spell_Fire_SealOfFire', 'Spell_Fire_FlameTounge', 'Spell_Fire_Immolat
 # The Forgebrand's painting: last, so every icon id before it stays put.
 BATCH2_PAINTINGS[95600] = FORGE_ICON
 ICONS += [FORGE_ICON]
+
+# ---- The Rune of the Kindled Effigy (95640 on; runes.cpp's Kindled Effigy section; .agents/plans/shaman-runes) -----
+# Its modifier markers (95641 + slot x 3 + choice: three a slot from the start), the Kindled Effigy in Searing Totem's
+# place (the fire totem: on the totem bar too, multi-cast, standing for the totem it replaces), the Heat on the Hero
+# (15 at most: White Heat), the Effigy's bolts and their missiles (Searing Totem's own flying fire, Lava Burst's for the
+# Lava Bolt), Effigy Nova (Fire Nova's ring about its target) and Branding Bolts (the Hero's own stacks on an enemy).
+# Its painting: a placeholder made from the game's own icons (icons/spells), until the owner's.
+EFFIGY_ICON = 'Ability_Rune_KindledEffigy'
+EFFIGY_MODIFIERS = [('Spitfire', 'Wildfire Idol', 'Effigy Nova'),
+                    ('White Heat', 'Branding Bolts', 'Stoked Fury'),
+                    ('Quick Kindling', 'Slow Burn', 'Walking Flame')]
+VISUAL_SEARING_TOTEM, VISUAL_SEARING_BOLT, VISUAL_LAVA_BURST = 221, 67, 11565
+EFFIGY_SPELLS = [buff(95641 + slot * 3 + choice, name, EFFIGY_ICON, '', DURATION_INFINITE,
+                      {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
+                 for slot, names in enumerate(EFFIGY_MODIFIERS) for choice, name in enumerate(names)]
+_effigy_button = action(95650, 'Kindled Effigy', 'Spell_Fire_SearingTotem',
+                        'Plant a Kindled Effigy for 1 min in place of your fire totem. Every 2 sec it hurls an Effigy '
+                        'Bolt at your target within 30 yards of it: 10% of your Fire spell power as Fire damage, 10% '
+                        'more for each Heat. Your Fire hits stoke the Heat; at 10, your Lava Burst on its target makes '
+                        'it hurl a Lava Bolt too.', 0, visual=VISUAL_SEARING_TOTEM)
+_effigy_button['set'] = {**_effigy_button['set'], 'ManaCost': 0, 'ManaCostPercentage': 7, 'SchoolMask': FIRE,
+                         'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
+                         'AttributesEx7': SPELL_ATTR7_CAN_BE_MULTI_CAST}
+_effigy_button['tooltip'] = _effigy_button['description']
+SPELL_CLASSES[95650] = 'SHAMAN'
+_effigy_heat = shown(95651, 'Heat', 'Spell_Fire_Fire',
+                     'Your Kindled Effigy burns hotter: its bolts deal 10% more for each Heat. At 10, your Lava Burst '
+                     'on its target makes it hurl a Lava Bolt.', DURATION_INFINITE)
+_effigy_heat['set'] = {**_effigy_heat['set'], 'StackAmount': 15}
+_effigy_bolt_look = look(95653, 'Effigy Bolt', 'Spell_Fire_SearingTotem', VISUAL_SEARING_BOLT, TARGET_UNIT_TARGET_ANY)
+_effigy_bolt_look['set'] = {**_effigy_bolt_look['set'], 'Speed': 19.0}          # Searing Totem's Attack's
+_lava_bolt_look = look(95655, 'Lava Bolt', 'Spell_Shaman_LavaBurst', VISUAL_LAVA_BURST, TARGET_UNIT_TARGET_ANY)
+_lava_bolt_look['set'] = {**_lava_bolt_look['set'], 'Speed': 24.0}              # Lava Burst's
+_branding = harmful(95658, 'Branding Bolts', 'Spell_Fire_Fireball',
+                    "Takes 2% more of the shaman's Fire damage for each stack.", DURATION_6S, aura(AURA_DUMMY, 1, 0),
+                    FIRE)
+_branding['set'] = {**_branding['set'], 'StackAmount': 5}
+EFFIGY_SPELLS += [
+    buff(95640, 'Rune of the Kindled Effigy', EFFIGY_ICON,
+         'Searing Totem becomes the Kindled Effigy: every 2 sec it hurls an Effigy Bolt at your target, stronger for '
+         'each Heat your Fire hits stoke (up to 10). At 10 Heat, your Lava Burst on its target makes it hurl a Lava '
+         'Bolt too. The Heat cools 1 every 3 sec.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
+    _effigy_button,
+    _effigy_heat,
+    strike(95652, 'Effigy Bolt', 'Spell_Fire_SearingTotem', FIRE),
+    _effigy_bolt_look,
+    strike(95654, 'Lava Bolt', 'Spell_Shaman_LavaBurst', FIRE),
+    _lava_bolt_look,
+    strike(95656, 'Effigy Nova', 'Spell_Fire_SealOfFire', FIRE),
+    look(95657, 'Effigy Nova', 'Spell_Fire_SealOfFire', VISUAL_FIRE_NOVA),
+    _branding,
+]
+for _spell in EFFIGY_SPELLS:
+    if _spell['id'] == 95640:                       # the rune's own aura: hidden, as every rune's
+        _spell['set'] = {**_spell['set'], 'Attributes': HIDDEN['Attributes']}
+    _spell['set'] = {**_spell.get('set', {}), 'FacingCasterFlags': 0}
+SPELLS += EFFIGY_SPELLS
+ICONS += [name for name in ('Spell_Fire_SearingTotem', 'Spell_Fire_Fire', 'Spell_Fire_Fireball') if name not in ICONS]
+# The Kindled Effigy's painting: last, so every icon id before it stays put.
+BATCH2_PAINTINGS[95640] = EFFIGY_ICON
+ICONS += [EFFIGY_ICON]

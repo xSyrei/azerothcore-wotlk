@@ -185,6 +185,7 @@ namespace
     constexpr uint8 RUNE_RADIANT_BLADE = 91;        // its plan: .agents/plans/radiant-blade
     constexpr uint8 RUNE_VEILBLADE = 92;            // its plan: .agents/plans/veilblade
     constexpr uint8 RUNE_FORGEBRAND = 93;           // its plan: .agents/plans/shaman-runes
+    constexpr uint8 RUNE_KINDLED_EFFIGY = 94;       // its plan: .agents/plans/shaman-runes
     constexpr uint8 RUNE_FEL_TEMPEST = 71;
     constexpr uint8 RUNE_PLAGUEFIELD = 72;
 
@@ -959,9 +960,9 @@ namespace
         SPELL_MAGMA_ERUPTION_LOOK       = 94198,    // Fire Nova's ring, cast by the enemy
         SPELL_LAVA_POOL                 = 94199,    // the ground; its strike 94200
         SPELL_LAVA_POOL_STRIKE          = 94200,
-        SPELL_MAGMA_AFTERSHOCK          = 94201,
+        SPELL_MAGMA_AFTERSHOCK          = 94201,    // retired (2026-12-25): Aftershock strikes as the eruption
         // 94202 (Surging Magma's instant casts): retired with it (three choices a slot).
-        SPELL_CONDUCTIVE_POOL           = 94203,    // Chain Lightning 2 more targets while the pool burns
+        SPELL_CONDUCTIVE_POOL           = 94203,    // Chain Lightning jumps uncapped while the pool burns
         SPELL_OBSIDIAN_POOL             = 94204,    // in the pool: 15% more of the Hero's Fire damage taken
         // The Infernal Legion (94210 on).
         SPELL_RUNE_INFERNAL_LEGION      = 94210,
@@ -2979,7 +2980,7 @@ namespace
     {
         MOD_MAGMA_OVERCHARGE_RETIRED, MOD_MAGMA_SMOLDERING, MOD_MAGMA_CHAIN_REACTION_RETIRED, MOD_MAGMA_KINDLED_RETIRED,
         MOD_MAGMA_FULGURITE,
-        MOD_MAGMA_VIOLENT, MOD_MAGMA_MOLTEN_CORE, MOD_MAGMA_SURGING_RETIRED, MOD_MAGMA_AFTERSHOCK, MOD_MAGMA_FLOWING,
+        MOD_MAGMA_SEISMIC, MOD_MAGMA_MOLTEN_CORE, MOD_MAGMA_SURGING_RETIRED, MOD_MAGMA_AFTERSHOCK, MOD_MAGMA_FLOWING,
         MOD_MAGMA_SEARING_POOL, MOD_MAGMA_OBSIDIAN, MOD_MAGMA_SHOCKING_RETIRED, MOD_MAGMA_CONDUCTIVE,
         MOD_MAGMA_HEARTFIRE_RETIRED,
     };
@@ -2995,17 +2996,18 @@ namespace
     constexpr int32 MAGMA_MS = 30000;
     constexpr uint32 LAVA_POOL_MS = 8000, LAVA_POOL_TICK_MS = 1000;
     constexpr std::size_t HEART_TARGETS = UNCAPPED;
-    // Its options, three a slot (2026-12-24; tools/sim/runes/magma_heart.py). The eruption (burst): Aftershock (2 sec
-    // later 32% again), Violent Eruption (33% more), Molten Core (70% more to Lava Burst's target). The pool
-    // (sustained): Searing Pool (80% more), Conductive Pool (Chain Lightning jumps uncapped while it burns: the buff's
-    // own), Obsidian Pool (15% more of the Hero's Fire damage taken there). How the Heart fills and empties: Fulgurite
-    // (Lightning Bolt 2), Smoldering Core (their Flame Shock's ticks, 1 a second at most), Flowing Lava (Lava Burst
-    // 5 sec sooner: its marker's own). Retired: Overcharge, Chain Reaction, Kindled Heart, Surging Magma, Shocking
-    // Pool, Heartfire Pool.
+    // Its options, three a slot (2026-12-25, shaman-runes step 4; tools/sim/runes/magma_heart.py). The eruption, three
+    // different bursts: Aftershock (2 sec later 35% again, struck as the eruption itself: one meter line), Molten Core
+    // (70% more to Lava Burst's target), Seismic Eruption (Violent Eruption's marker: 12 yards, 10% more for each
+    // enemy it strikes). The pool (sustained): Searing Pool (80% more), Conductive Pool (Chain Lightning jumps
+    // uncapped while it burns: the buff's own; and 30% more to enemies in it), Obsidian Pool (15% more of the Hero's
+    // Fire damage taken there). How the Heart fills and empties: Fulgurite (Lightning Bolt 2), Smoldering Core (their
+    // Flame Shock's ticks, 2 a second at most), Flowing Lava (Lava Burst 5 sec sooner: its marker's own). Retired:
+    // Overcharge, Chain Reaction, Kindled Heart, Surging Magma, Shocking Pool, Heartfire Pool, Violent Eruption.
     constexpr uint8 FULGURITE_MAGMA = 2;
-    constexpr float VIOLENT_ERUPTION = 1.33f, MOLTEN_CORE_MORE = 1.7f, MAGMA_AFTERSHOCK_SHARE = 0.32f;
-    constexpr float SEARING_POOL_MORE = 1.8f, OBSIDIAN_MORE = 1.15f;
-    constexpr uint32 SMOLDERING_CORE_MS = 1000, MAGMA_AFTERSHOCK_MS = 2000;
+    constexpr float MOLTEN_CORE_MORE = 1.7f, MAGMA_AFTERSHOCK_SHARE = 0.35f, SEISMIC_RANGE = 12.0f, SEISMIC_STEP = 0.1f;
+    constexpr float SEARING_POOL_MORE = 1.8f, OBSIDIAN_MORE = 1.15f, CONDUCTIVE_MORE = 1.3f;
+    constexpr uint32 SMOLDERING_CORE_MS = 500, MAGMA_AFTERSHOCK_MS = 2000;
     constexpr int32 OBSIDIAN_MS = 2000;
 
     // The Infernal Legion's modifiers: slot (0 Summoning, 1 Command, 2 Pact) x 5 + choice (each its marker; laid
@@ -4466,6 +4468,66 @@ namespace
     constexpr int32 FORGE_FIRE_MS = 6000, SLOW_FORGE_MS = 30000;
     constexpr uint32 FORGE_FIRE_TICK_MS = 1000, HOT_HAND_EVERY_MS = 1500, STORM_FORGE_EVERY_MS = 1000;
 
+    // ---- The Rune of the Kindled Effigy (94; .agents/plans/shaman-runes, drafts/new-fire.md): its spells (95640 on),
+    // its modifiers and tuning ------------------------------------------------------------------------------------
+    enum EffigySpells : uint32
+    {
+        SPELL_RUNE_KINDLED_EFFIGY       = 95640,
+        SPELL_EFFIGY_MODIFIER_FIRST     = 95641,    // its 9 markers: + slot x 3 + choice
+        SPELL_KINDLED_EFFIGY            = 95650,    // the button, in Searing Totem's place
+        SPELL_EFFIGY_HEAT               = 95651,    // on the Hero: a stack a Heat (the state's, shown)
+        SPELL_EFFIGY_BOLT               = 95652,    // Spitfire's splash and Wildfire Idol's second bolt strike as it
+        SPELL_EFFIGY_BOLT_LOOK          = 95653,    // the Effigy's missile
+        SPELL_EFFIGY_LAVA_BOLT          = 95654,
+        SPELL_EFFIGY_LAVA_BOLT_LOOK     = 95655,
+        SPELL_EFFIGY_NOVA               = 95656,
+        SPELL_EFFIGY_NOVA_LOOK          = 95657,    // Fire Nova's ring about the bolt's target
+        SPELL_BRANDING_BOLTS            = 95658,    // on an enemy: a stack 2% more of the Hero's Fire damage taken
+        SPELL_EFFIGY_LAST               = 95679,    // the end of its block: none of these stokes the Heat
+        // The Shaman's (first rank): what the rune plays into.
+        SPELL_SEARING_TOTEM             = 3599,
+    };
+    constexpr uint32 NPC_KINDLED_EFFIGY = 913940;
+    constexpr uint32 SUMMON_PROPERTIES_FIRE_TOTEM = 63;    // Searing Totem's (SummonProperties.dbc): the fire slot
+
+    // The Kindled Effigy's modifiers: slot (0 the pack, 1 one enemy, 2 how it plays) x 3 + choice, each its marker.
+    enum EffigyModifier : uint8
+    {
+        MOD_EFFIGY_SPITFIRE, MOD_EFFIGY_WILDFIRE, MOD_EFFIGY_NOVA,
+        MOD_EFFIGY_WHITE_HEAT, MOD_EFFIGY_BRANDING, MOD_EFFIGY_STOKED,
+        MOD_EFFIGY_QUICK, MOD_EFFIGY_SLOW_BURN, MOD_EFFIGY_WALKING,
+    };
+
+    // The Kindled Effigy's tuning (the sim's tools/sim/runes/kindled_effigy.py, same names): the single-target fire
+    // caster of the Shaman pair (the Magma Heart the AoE one), a turret kept hot. Searing Totem becomes the Kindled
+    // Effigy (the fire totem, 1 min): every 2 sec it hurls an Effigy Bolt at the Hero's target within 30 yards of it,
+    // 10% of their Fire spell power (draft 20%), 10% more a Heat. Heat (the Hero's, 10 at most, kept between
+    // Effigies): each Fire hit of theirs on an enemy stokes 1 (Lava Burst 3; each Flame Shock tick 1; the Effigy's own
+    // hits never); it cools 1 every 3 sec, always (draft: after 4 sec without a Fire hit; Flame Shock's ticks kept it
+    // full). Blazing: a Lava Burst landing on the Effigy's target at 10 Heat (its own stoked first) makes the Effigy
+    // hurl a Lava Bolt, 60% of Fire spell power (draft 100%).
+    constexpr int32 EFFIGY_MS = 60000;
+    constexpr uint32 EFFIGY_BOLT_MS = 2000, EFFIGY_COOL_MS = 3000;
+    constexpr float EFFIGY_REACH = 30.0f, EFFIGY_BOLT_POWER = 0.1f, EFFIGY_HEAT_STEP = 0.1f;
+    constexpr float EFFIGY_LAVA_BOLT_POWER = 0.6f, EFFIGY_SCALE = 1.5f;
+    constexpr uint8 EFFIGY_HEAT_MOST = 10, EFFIGY_LAVA_BURST_HEAT = 3, EFFIGY_BLAZING_HEAT = 10;
+    // Its options (three a slot). The pack: Spitfire (the bolts splash 40% onto every other enemy within 5 yards of
+    // their target; draft 50%), Wildfire Idol (with each bolt, a second, twice as strong, at the nearest enemy within
+    // 10 yards of its target without the Hero's Flame Shock, lighting it; draft: the Flame Shock only), Effigy Nova (a
+    // bolt at 10 Heat explodes instead: 200% of it to its target and every enemy within 8 yards, the Heat down to 5;
+    // draft 150%). One enemy: White Heat (Heat up to 15), Branding Bolts (each bolt: its target takes 2% more of the
+    // Hero's Fire damage for 6 sec, 10% at most), Stoked Fury (Lava Burst stokes 5, the Lava Bolt 150%). How it plays:
+    // Quick Kindling (Flame Shock's ticks stoke 2; it cools twice as fast), Slow Burn (it never cools in combat; a Fire
+    // hit stokes only every other time), Walking Flame (the Effigy follows the Hero, 4 yards behind; draft 10% weaker
+    // bolts: none, its worth is the reach).
+    constexpr float SPITFIRE_SHARE = 0.4f, SPITFIRE_RADIUS = 5.0f, WILDFIRE_IDOL_SHARE = 2.0f;
+    constexpr float WILDFIRE_IDOL_RADIUS = 10.0f, EFFIGY_NOVA_SHARE = 2.0f, EFFIGY_NOVA_RADIUS = 8.0f;
+    constexpr float BRANDING_STEP = 0.02f, STOKED_MORE = 1.5f, WALKING_FLAME_DISTANCE = 4.0f;
+    constexpr uint8 EFFIGY_NOVA_LEFT = 5, WHITE_HEAT_MOST = 15, BRANDING_MOST = 5, STOKED_HEAT = 5;
+    constexpr uint8 QUICK_TICK_HEAT = 2;
+    constexpr int32 BRANDING_MS = 6000;
+    constexpr uint32 QUICK_COOL_MS = 1500;
+
     // Ember's Wrath's modifiers (its Extended Options, a redesign): the Extended Options' index (slot x 5 + choice, its
     // marker); its picks reset (titan_runes_zz_extended_reset2.sql). Its Layout lays them out three a slot since
     // 2026-12-24 (the pack, one enemy: the Kindled Claw's, the build's play).
@@ -4962,7 +5024,7 @@ namespace
             Laid({ RUNE_MAGMA_HEART, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
               { { SPELL_FLAME_SHOCK }, { SPELL_LAVA_BURST }, { SPELL_CHAIN_LIGHTNING, SPELL_LIGHTNING_BOLT } },
               SPELL_RUNE_MAGMA_HEART, SPELL_MAGMA_MODIFIER_FIRST, MAX_CHOICES },
-              { MOD_MAGMA_AFTERSHOCK, MOD_MAGMA_VIOLENT, MOD_MAGMA_MOLTEN_CORE,
+              { MOD_MAGMA_AFTERSHOCK, MOD_MAGMA_SEISMIC, MOD_MAGMA_MOLTEN_CORE,
                 MOD_MAGMA_SEARING_POOL, MOD_MAGMA_CONDUCTIVE, MOD_MAGMA_OBSIDIAN,
                 MOD_MAGMA_FULGURITE, MOD_MAGMA_SMOLDERING, MOD_MAGMA_FLOWING }),
             // Ranged DPS: Shadow Bolt and Incinerate call Wild Imps, Soul Fire implodes them.
@@ -5083,6 +5145,10 @@ namespace
             // Melee DPS: the swings and Flame Shock brand, Lava Lash bursts the Brands in a forge-fire blast.
             { RUNE_FORGEBRAND, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)), { { SPELL_LAVA_LASH } },
               SPELL_RUNE_FORGEBRAND, SPELL_FORGE_MODIFIER_FIRST },
+            // Ranged DPS: Searing Totem becomes the Kindled Effigy, a turret the Hero's Fire hits keep hot.
+            { RUNE_KINDLED_EFFIGY, uint8(Wildcard::RoleMask(Wildcard::ROLE_RANGED)),
+              { { SPELL_SEARING_TOTEM }, { SPELL_FLAME_SHOCK } }, SPELL_RUNE_KINDLED_EFFIGY,
+              SPELL_EFFIGY_MODIFIER_FIRST },
             // Melee DPS: Blade Dance and Eye Beam spin up fel storms that whirl through the pack.
             Laid({ RUNE_FEL_TEMPEST, uint8(Wildcard::RoleMask(Wildcard::ROLE_MELEE)),
                   { { SPELL_FEL_TEMPEST_BLADE_DANCE }, { SPELL_EYE_BEAM } }, SPELL_RUNE_FEL_TEMPEST,
@@ -5275,6 +5341,9 @@ namespace
             }
         if (rune == RUNE_FORGEBRAND)
             return modifier == MOD_FORGE_SEARING ? std::vector<std::vector<uint32>> { { SPELL_FLAME_SHOCK } }
+                : std::vector<std::vector<uint32>> {};
+        if (rune == RUNE_KINDLED_EFFIGY)
+            return modifier == MOD_EFFIGY_STOKED ? std::vector<std::vector<uint32>> { { SPELL_LAVA_BURST } }
                 : std::vector<std::vector<uint32>> {};
         if (rune == RUNE_VEILBLADE)
             return modifier == MOD_VEIL_TEMPEST ? std::vector<std::vector<uint32>> { { SPELL_SLICE_AND_DICE } }
@@ -5887,6 +5956,12 @@ namespace
         float ForgeFireAmount = 0.0f;
         uint32 ForgeFireUntil = 0, ForgeFireTickAt = 0, ForgeFireMap = 0;
         Position ForgeFireAt;
+        // The Kindled Effigy: the totem while it stands (until, its next bolt in game ms); the Heat (kept between
+        // Effigies), its cooling (ms since the last Heat lost) and Slow Burn's every other Fire hit.
+        ObjectGuid Effigy;
+        uint32 EffigyUntil = 0, EffigyBoltAt = 0, EffigyCooling = 0;
+        uint8 Heat = 0;
+        bool HeatSkipped = false;
 
         // Ember's Wrath: Blazing Rake's next extra hit; Ashen Pursuit's next bonus, its last victim and every one.
         uint32 BlazingRakeAt = 0, AshenReadyAt = 0;
@@ -13523,32 +13598,34 @@ namespace
         player->RemoveAurasDueToSpell(SPELL_CONDUCTIVE_POOL);
     }
 
-    // An eruption about its enemy: main to it, each to the others within 8 yards (8 struck at most), the Hero's Flame
-    // Shock on those without it.
+    // An eruption about its enemy: main to it, each to the others within 8 yards (Seismic Eruption 12; 8 struck at
+    // most), the Hero's Flame Shock on those without it. Seismic Eruption: 10% more for each enemy it strikes.
     void MagmaBurst(Player* player, Unit* host, uint32 spellId, float main, float each)
     {
+        bool seismic = HasMagmaMarker(player, MOD_MAGMA_SEISMIC);
+        std::vector<Unit*> others;
+        for (Unit* enemy : EnemiesAround(player, host, seismic ? SEISMIC_RANGE : HEART_RANGE))
+            if (enemy != host && others.size() + 1 < HEART_TARGETS)
+                others.push_back(enemy);
+        float more = seismic ? 1.0f + SEISMIC_STEP * float(others.size() + 1) : 1.0f;
         host->CastSpell(host, SPELL_MAGMA_ERUPTION_LOOK, true);
-        Strike(player, host, spellId, main);
-        std::size_t struck = 1;
-        for (Unit* enemy : EnemiesAround(player, host, HEART_RANGE))
-            if (enemy != host && struck++ < HEART_TARGETS)
-            {
-                Strike(player, enemy, spellId, each);
-                SpreadShock(player, enemy);
-            }
+        Strike(player, host, spellId, main * more);
+        for (Unit* enemy : others)
+        {
+            Strike(player, enemy, spellId, each * more);
+            SpreadShock(player, enemy);
+        }
     }
 
-    // Lava Burst on a Flame Shocked enemy: the eruption (40% of Fire spell power and 18% a Magma; Violent Eruption 33%
-    // more, Molten Core 70% more to its enemy), the Magma spent, the Lava Pool laid there; Conductive Pool's buff for
-    // the pool's time, Aftershock's second eruption 2 sec later.
+    // Lava Burst on a Flame Shocked enemy: the eruption (40% of Fire spell power and 18% a Magma; Molten Core 70% more
+    // to its enemy), the Magma spent, the Lava Pool laid there; Conductive Pool's buff for the pool's time,
+    // Aftershock's second eruption 2 sec later (35%, struck as the eruption).
     void MagmaErupt(Player* player, Unit* host)
     {
         State& state = StateOf(player);
         uint8 magma = MagmaOf(player);
         float each = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_LAVA_BURST)
             * (MAGMA_ERUPT_BASE + MAGMA_ERUPT_PER * float(magma));
-        if (HasMagmaMarker(player, MOD_MAGMA_VIOLENT))
-            each *= VIOLENT_ERUPTION;
         float main = each * (HasMagmaMarker(player, MOD_MAGMA_MOLTEN_CORE) ? MOLTEN_CORE_MORE : 1.0f);
         MagmaBurst(player, host, SPELL_MAGMA_ERUPTION, main, each);
         player->RemoveAurasDueToSpell(SPELL_MAGMA);
@@ -13570,7 +13647,7 @@ namespace
                     return;
                 Unit* again = ObjectAccessor::GetUnit(*player, hostGuid);
                 if (Hostile(player, again))         // fallen since: it still erupts about the body
-                    MagmaBurst(player, again, SPELL_MAGMA_AFTERSHOCK, shockMain, shockEach);
+                    MagmaBurst(player, again, SPELL_MAGMA_ERUPTION, shockMain, shockEach);
             }, Milliseconds(MAGMA_AFTERSHOCK_MS));
         }
         Trace(player, Acore::StringFormat("Eruption: {} Magma, {:.0f}", magma, main));
@@ -13624,6 +13701,275 @@ namespace
             default:
                 break;
         }
+    }
+
+    // ---- The Kindled Effigy -----------------------------------------------------------------------------------
+
+    bool HasEffigyMarker(Unit* unit, uint8 modifier)
+    {
+        return Marked(unit, SPELL_EFFIGY_MODIFIER_FIRST, modifier);
+    }
+
+    // The most Heat: 10 (White Heat 15).
+    uint8 EffigyHeatMost(Player* player)
+    {
+        return HasEffigyMarker(player, MOD_EFFIGY_WHITE_HEAT) ? WHITE_HEAT_MOST : EFFIGY_HEAT_MOST;
+    }
+
+    // The Heat on the Hero's buff: its stacks (none at 0).
+    void ShowHeat(Player* player)
+    {
+        SetHeroStacks(player, player, SPELL_EFFIGY_HEAT, StateOf(player).Heat);
+    }
+
+    // The Hero's Kindled Effigy while it stands, else nullptr.
+    Creature* Effigy(Player* player)
+    {
+        State& state = StateOf(player);
+        if (!state.Effigy)
+            return nullptr;
+        Creature* totem = ObjectAccessor::GetCreature(*player, state.Effigy);
+        if (!totem || !totem->IsAlive() || !totem->IsInMap(player))
+        {
+            state.Effigy.Clear();
+            return nullptr;
+        }
+        return totem;
+    }
+
+    // The Effigy's target: the Hero's (the one they select, else the one they attack), alive and hostile, within 30
+    // yards of the Effigy and in its sight; else none.
+    Unit* EffigyTarget(Player* player, Creature* totem)
+    {
+        Unit* target = player->GetSelectedUnit();
+        if (!target || !target->IsAlive() || !Hostile(player, target))
+            target = player->GetVictim();
+        if (!target || !target->IsAlive() || !Hostile(player, target) || !totem->IsWithinDistInMap(target, EFFIGY_REACH)
+            || !totem->IsWithinLOSInMap(target))
+            return nullptr;
+        return target;
+    }
+
+    // Branding Bolts: the Hero's Fire damage on the enemy 2% more a stack of theirs (10% at most).
+    float EffigyBranded(Player* player, Unit* enemy)
+    {
+        return 1.0f + BRANDING_STEP * float(StacksOf(player, enemy, SPELL_BRANDING_BOLTS));
+    }
+
+    // The Effigy gone (its Heat kept: it is the Hero's).
+    void ClearEffigyTotem(Player* player)
+    {
+        State& state = StateOf(player);
+        if (Creature* totem = Effigy(player))
+            if (TempSummon* summon = totem->ToTempSummon())
+                summon->UnSummon();
+        state.Effigy.Clear();
+        state.EffigyUntil = state.EffigyBoltAt = 0;
+    }
+
+    // The Effigy and the Heat gone (death, a map change, the rune unbound).
+    void ClearEffigy(Player* player)
+    {
+        ClearEffigyTotem(player);
+        State& state = StateOf(player);
+        state.Heat = 0;
+        state.EffigyCooling = 0;
+        state.HeatSkipped = false;
+        player->RemoveAurasDueToSpell(SPELL_EFFIGY_HEAT);
+    }
+
+    // The Kindled Effigy cast: the last one gone, a new one stands 2 yards ahead of the Hero for 1 min in their fire
+    // totem's slot (Searing Totem's summon: an earlier fire totem goes; Totemic Recall, Fire Nova and the totem frame
+    // know it), larger than a Searing Totem. Walking Flame: it follows the Hero, 4 yards behind.
+    void PlantEffigy(Player* player)
+    {
+        ClearEffigyTotem(player);
+        SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(SUMMON_PROPERTIES_FIRE_TOTEM);
+        Position at = player->GetNearPosition(2.0f, 0.0f);
+        TempSummon* totem = player->GetMap()->SummonCreature(NPC_KINDLED_EFFIGY, at, properties, uint32(EFFIGY_MS),
+            player, SPELL_KINDLED_EFFIGY);
+        if (!totem)
+            return;
+        totem->SetObjectScale(EFFIGY_SCALE);
+        totem->SetFaction(player->GetFaction());
+        totem->SetReactState(REACT_PASSIVE);
+        if (HasEffigyMarker(player, MOD_EFFIGY_WALKING))
+            totem->GetMotionMaster()->MoveFollow(player, WALKING_FLAME_DISTANCE, float(M_PI));
+        State& state = StateOf(player);
+        state.Effigy = totem->GetGUID();
+        state.EffigyUntil = Now() + uint32(EFFIGY_MS);
+        state.EffigyBoltAt = Now() + EFFIGY_BOLT_MS;
+        Trace(player, "Kindled Effigy planted");
+    }
+
+    // Heat stoked (Slow Burn: every other Fire hit only), up to the most; shown once the hit's procs are done.
+    void StokeHeat(Player* player, uint8 heat)
+    {
+        State& state = StateOf(player);
+        if (HasEffigyMarker(player, MOD_EFFIGY_SLOW_BURN))
+        {
+            state.HeatSkipped = !state.HeatSkipped;
+            if (state.HeatSkipped)
+                return;
+        }
+        uint8 most = EffigyHeatMost(player);
+        if (state.Heat >= most)
+            return;
+        if (!state.Heat)
+            state.EffigyCooling = 0;                // it starts cooling from the first Heat
+        state.Heat = uint8(std::min<uint32>(most, uint32(state.Heat) + heat));
+        AfterProcs(player, [](Player* hero) { ShowHeat(hero); });
+    }
+
+    // Blazing: the Effigy hurls a Lava Bolt at the enemy Lava Burst struck (60% of Fire spell power; Stoked Fury 150%
+    // of it).
+    void EffigyLavaBolt(Player* player, ObjectGuid enemyGuid)
+    {
+        Creature* totem = Effigy(player);
+        Unit* enemy = ProcUnit(player, enemyGuid);
+        if (!totem || !enemy || !enemy->IsAlive() || !Hostile(player, enemy))
+            return;
+        float bolt = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_FLAME_SHOCK) * EFFIGY_LAVA_BOLT_POWER
+            * (HasEffigyMarker(player, MOD_EFFIGY_STOKED) ? STOKED_MORE : 1.0f);
+        totem->CastSpell(enemy, SPELL_EFFIGY_LAVA_BOLT_LOOK, true);
+        Strike(player, enemy, SPELL_EFFIGY_LAVA_BOLT, bolt);
+        Trace(player, Acore::StringFormat("Lava Bolt {:.0f}", bolt));
+    }
+
+    // A direct hit of the Hero's with the Kindled Effigy (the damage hook, as it lands): Branding Bolts' more Fire
+    // damage taken; a Fire hit stokes the Heat (Lava Burst 3, Stoked Fury 5; the Effigy's own never); Lava Burst on
+    // the Effigy's target at Blazing Heat (its own stoked first), the Lava Bolt.
+    void EffigyHit(Player* player, Unit* target, SpellInfo const* spellInfo, float& damage)
+    {
+        if (!(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE))
+            return;
+        damage *= EffigyBranded(player, target);
+        if (spellInfo->Id >= SPELL_RUNE_KINDLED_EFFIGY && spellInfo->Id <= SPELL_EFFIGY_LAST)
+            return;
+        bool lavaBurst = spellInfo->GetFirstRankSpell()->Id == SPELL_LAVA_BURST;
+        StokeHeat(player, !lavaBurst ? 1 : HasEffigyMarker(player, MOD_EFFIGY_STOKED) ? STOKED_HEAT
+            : EFFIGY_LAVA_BURST_HEAT);
+        if (!lavaBurst || StateOf(player).Heat < EFFIGY_BLAZING_HEAT)
+            return;
+        Creature* totem = Effigy(player);
+        if (!totem || EffigyTarget(player, totem) != target)
+            return;
+        AfterProcs(player, [guid = target->GetGUID()](Player* hero) { EffigyLavaBolt(hero, guid); });
+    }
+
+    // A tick of the Hero's damage over time with the Kindled Effigy: Branding Bolts' more Fire damage taken; a Fire
+    // tick stokes 1 (Quick Kindling: Flame Shock's 2).
+    void EffigyDotTick(Player* player, Unit* target, SpellInfo const* spellInfo, uint32& damage)
+    {
+        if (!(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE))
+            return;
+        damage = uint32(float(damage) * EffigyBranded(player, target));
+        if (spellInfo->Id >= SPELL_RUNE_KINDLED_EFFIGY && spellInfo->Id <= SPELL_EFFIGY_LAST)
+            return;
+        bool quick = spellInfo->GetFirstRankSpell()->Id == SPELL_FLAME_SHOCK
+            && HasEffigyMarker(player, MOD_EFFIGY_QUICK);
+        StokeHeat(player, quick ? QUICK_TICK_HEAT : 1);
+    }
+
+    // The Effigy's bolt at its target: 10% of Fire spell power, 10% more a Heat. Effigy Nova: at 10 Heat it explodes
+    // instead, 200% of it to its target and every other enemy within 8 yards, the Heat down to 5. Spitfire: 40% of it
+    // to every other enemy within 5 yards. Branding Bolts: a stack on its target (5 at most, 6 sec). Wildfire Idol: a
+    // second, twice as strong, at the nearest enemy within 10 yards of the target without the Hero's Flame Shock (in
+    // the Effigy's reach and sight), lighting it.
+    void EffigyBolt(Player* player, Creature* totem, Unit* target)
+    {
+        State& state = StateOf(player);
+        float bolt = RunePower(player, SPELL_SCHOOL_MASK_FIRE, SPELL_FLAME_SHOCK) * EFFIGY_BOLT_POWER
+            * (1.0f + EFFIGY_HEAT_STEP * float(state.Heat));
+        std::vector<Unit*> around = EnemiesAround(player, target,
+            std::max({ SPITFIRE_RADIUS, WILDFIRE_IDOL_RADIUS, EFFIGY_NOVA_RADIUS }));
+        if (HasEffigyMarker(player, MOD_EFFIGY_NOVA) && state.Heat >= EFFIGY_BLAZING_HEAT)
+        {
+            target->CastSpell(target, SPELL_EFFIGY_NOVA_LOOK, true);
+            Strike(player, target, SPELL_EFFIGY_NOVA, bolt * EFFIGY_NOVA_SHARE);
+            for (Unit* enemy : around)
+                if (enemy != target && enemy->IsWithinDist(target, EFFIGY_NOVA_RADIUS))
+                    Strike(player, enemy, SPELL_EFFIGY_NOVA, bolt * EFFIGY_NOVA_SHARE);
+            state.Heat = std::min(state.Heat, EFFIGY_NOVA_LEFT);
+            ShowHeat(player);
+        }
+        else
+        {
+            totem->CastSpell(target, SPELL_EFFIGY_BOLT_LOOK, true);
+            Strike(player, target, SPELL_EFFIGY_BOLT, bolt);
+            if (HasEffigyMarker(player, MOD_EFFIGY_SPITFIRE))
+                for (Unit* enemy : around)
+                    if (enemy != target && enemy->IsWithinDist(target, SPITFIRE_RADIUS))
+                        Strike(player, enemy, SPELL_EFFIGY_BOLT, bolt * SPITFIRE_SHARE);
+        }
+        if (HasEffigyMarker(player, MOD_EFFIGY_BRANDING) && target->IsAlive())
+        {
+            uint32 brands = std::min<uint32>(BRANDING_MOST, uint32(StacksOf(player, target, SPELL_BRANDING_BOLTS)) + 1);
+            SetHeroStacks(player, target, SPELL_BRANDING_BOLTS, brands, BRANDING_MS);
+        }
+        if (!HasEffigyMarker(player, MOD_EFFIGY_WILDFIRE))
+            return;
+        Unit* unlit = nullptr;
+        for (Unit* enemy : around)
+            if (enemy != target && enemy->IsAlive() && !Shocked(player, enemy)
+                && enemy->IsWithinDist(target, WILDFIRE_IDOL_RADIUS) && totem->IsWithinDistInMap(enemy, EFFIGY_REACH)
+                && totem->IsWithinLOSInMap(enemy)
+                && (!unlit || target->GetExactDist(enemy) < target->GetExactDist(unlit)))
+                unlit = enemy;
+        if (!unlit)
+            return;
+        totem->CastSpell(unlit, SPELL_EFFIGY_BOLT_LOOK, true);
+        Strike(player, unlit, SPELL_EFFIGY_BOLT, bolt * WILDFIRE_IDOL_SHARE);
+        SpreadShock(player, unlit);
+    }
+
+    // Each tick of the Hero with an Effigy or Heat: the Heat cools (1 every 3 sec; Quick Kindling 1.5; Slow Burn
+    // never in combat); the Effigy bolts every 2 sec while it has a target, and is forgotten once gone (its time up,
+    // Totemic Recall, another fire totem).
+    void EffigyTick(Player* player, uint32 diff)
+    {
+        State& state = StateOf(player);
+        if (!player->HasAura(SPELL_RUNE_KINDLED_EFFIGY))
+        {
+            ClearEffigy(player);
+            return;
+        }
+        uint8 most = EffigyHeatMost(player);
+        if (state.Heat > most)                      // White Heat taken off
+        {
+            state.Heat = most;
+            ShowHeat(player);
+        }
+        uint32 every = HasEffigyMarker(player, MOD_EFFIGY_QUICK) ? QUICK_COOL_MS : EFFIGY_COOL_MS;
+        if (state.Heat && !(HasEffigyMarker(player, MOD_EFFIGY_SLOW_BURN) && player->IsInCombat())
+            && (state.EffigyCooling += diff) >= every)
+        {
+            state.EffigyCooling = 0;
+            --state.Heat;
+            ShowHeat(player);
+        }
+        if (!state.Effigy)
+            return;
+        Creature* totem = Effigy(player);
+        if (!totem || Now() >= state.EffigyUntil)
+        {
+            ClearEffigyTotem(player);
+            return;
+        }
+        if (Now() < state.EffigyBoltAt)
+            return;
+        Unit* target = EffigyTarget(player, totem);
+        if (!target)
+            return;
+        state.EffigyBoltAt = Now() + EFFIGY_BOLT_MS;
+        EffigyBolt(player, totem, target);
+    }
+
+    void TeachEffigy(Player* player, bool bound)
+    {
+        LegendaryRunes::ReplaceAbility(player, SPELL_KINDLED_EFFIGY, { SPELL_SEARING_TOTEM }, bound);
+        if (!bound)
+            ClearEffigy(player);
     }
 
     // ---- The Infernal Legion -----------------------------------------------------------------------------------
@@ -14732,7 +15078,10 @@ namespace
         }
         if (player->HasAura(SPELL_RUNE_VOID_KNIGHT))
             KnightTick(player, target, first, damage);
-        // The Magma Heart: Smoldering Core's Magma from their Flame Shock (1 a second at most), Obsidian Pool's 15%
+        // The Kindled Effigy: a Fire tick stokes the Heat; Branding Bolts' more Fire damage taken.
+        if (player->HasAura(SPELL_RUNE_KINDLED_EFFIGY))
+            EffigyDotTick(player, target, spellInfo, damage);
+        // The Magma Heart: Smoldering Core's Magma from their Flame Shock (2 a second at most), Obsidian Pool's 15%
         // more Fire in the pool.
         if (player->HasAura(SPELL_RUNE_MAGMA_HEART))
         {
@@ -14797,11 +15146,18 @@ namespace
         if (!spellInfo)
             return;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
-        // The second batch: Obsidian Pool's 15% more Fire in the Lava Pool; Sacred Fire's Smite and Holy Fire 18%
-        // more on the Penitent enemy, Martyr's Mark's 12% more Holy.
+        // The second batch: Obsidian Pool's 15% more Fire in the Lava Pool, Conductive Pool's 30% more Chain
+        // Lightning there; Sacred Fire's Smite and Holy Fire 18% more on the Penitent enemy, Martyr's Mark's 12% more
+        // Holy.
         if ((spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && player->HasAura(SPELL_RUNE_MAGMA_HEART)
             && HasMagmaMarker(player, MOD_MAGMA_OBSIDIAN) && InLavaPool(player, target))
             damage *= OBSIDIAN_MORE;
+        if (first == SPELL_CHAIN_LIGHTNING && player->HasAura(SPELL_RUNE_MAGMA_HEART)
+            && HasMagmaMarker(player, MOD_MAGMA_CONDUCTIVE) && InLavaPool(player, target))
+            damage *= CONDUCTIVE_MORE;
+        // The Kindled Effigy: a Fire hit stokes the Heat (Lava Burst's Lava Bolt); Branding Bolts' more Fire damage.
+        if (player->HasAura(SPELL_RUNE_KINDLED_EFFIGY))
+            EffigyHit(player, target, spellInfo, damage);
         if ((first == SPELL_SMITE || first == SPELL_HOLY_FIRE) && player->HasAura(SPELL_RUNE_PENITENT_FLAME)
             && HasPenitentMarker(player, MOD_PENITENT_SACRED) && PenitentOf(player) == target)
             damage *= SACRED_FIRE;
@@ -23450,6 +23806,8 @@ namespace
             CoiledWatch(player, diff);
         if (state.ForgeFireUntil)
             ForgeFireTick(player);
+        if (state.Effigy || state.Heat)
+            EffigyTick(player, diff);
     }
 
     void ClearWildRunes(Player* player)
@@ -23470,6 +23828,7 @@ namespace
         ClearCoiled(player);
         ClearTide(player);
         ClearForge(player);
+        ClearEffigy(player);
     }
 
     // ---- The rune's auras ------------------------------------------------------------------------------------
@@ -23541,6 +23900,7 @@ namespace
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
         TeachTide(player, player->HasAura(SPELL_RUNE_RISING_TIDE));
+        TeachEffigy(player, player->HasAura(SPELL_RUNE_KINDLED_EFFIGY));
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
@@ -24275,7 +24635,7 @@ namespace LegendaryRunes
         uint32 Base;
         bool Taught;
     };
-    constexpr std::array<StandIn, 33> STAND_INS = { {
+    constexpr std::array<StandIn, 34> STAND_INS = { {
         { SPELL_TRUESHOT, SPELL_RAPID_FIRE, true }, { SPELL_LIGHT_SEAR, SPELL_HOLY_SHOCK, true },
         { SPELL_TRUESHOT_V1, SPELL_AIMED_SHOT, true },
         { SPELL_TRUESHOT_STEADY, SPELL_AIMED_SHOT, true },
@@ -24298,6 +24658,7 @@ namespace LegendaryRunes
         { SPELL_PHOENIX_STRIKE, SPELL_FIRE_BLAST, true }, { SPELL_PHOENIX_DASH, SPELL_FIREBALL, true },
         { SPELL_MIND_UNBOUND_CAST, SPELL_EVOCATION, true },
         { SPELL_TIDEWELL_TOTEM, SPELL_HEALING_STREAM_TOTEM, true },
+        { SPELL_KINDLED_EFFIGY, SPELL_SEARING_TOTEM, true },
     } };
 
     uint32 StandsFor(uint32 spellId)
@@ -24566,6 +24927,10 @@ namespace LegendaryRunes
             case RUNE_FORGEBRAND:
                 // The Brands on the target, against the most it holds.
                 out.push_back(Laid(player, target, 1, SPELL_FORGE_BRAND, float(ForgeMost(player))));
+                break;
+            case RUNE_KINDLED_EFFIGY:
+                // The Heat, against the most (Blazing at 10).
+                out.push_back({ 1, float(state.Heat), float(EffigyHeatMost(player)), 0.0f });
                 break;
             case RUNE_EMBERS_WRATH:
             {
@@ -25036,6 +25401,24 @@ class spell_titan_rune_chain_heal : public SpellScript
     bool _released = false;
     uint32 _riptide = 0;
     int32 _riptideMs = 0;
+};
+
+// The Kindled Effigy's button (cast, Searing Totem's place): the last Effigy gone, a new one stands.
+class spell_titan_rune_kindled_effigy : public SpellScript
+{
+    PrepareSpellScript(spell_titan_rune_kindled_effigy);
+
+    void Cast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && player->HasAura(SPELL_RUNE_KINDLED_EFFIGY))
+            PlantEffigy(player);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_titan_rune_kindled_effigy::Cast);
+    }
 };
 
 // The Rising Tide's Tidewell Totem (cast): the last one surges, a new one stands.
@@ -25671,6 +26054,7 @@ public:
         TeachStormreaver(player, player->HasAura(SPELL_RUNE_STORMREAVER));
         TeachConduit(player, player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT));
         TeachTide(player, player->HasAura(SPELL_RUNE_RISING_TIDE));
+        TeachEffigy(player, player->HasAura(SPELL_RUNE_KINDLED_EFFIGY));
         TeachScarlet(player, player->HasAura(SPELL_RUNE_SCARLET_BENEDICTION));
         TeachGlaive(player);
         TeachSeraph(player, player->HasAura(SPELL_RUNE_SERAPHIC_FORM));
@@ -29464,6 +29848,7 @@ void AddSC_runes()
     RegisterSpellScript(spell_titan_rune_thunder_clap);
     RegisterSpellScript(spell_titan_rune_chain_heal);
     RegisterSpellScript(spell_titan_rune_tidewell_totem);
+    RegisterSpellScript(spell_titan_rune_kindled_effigy);
     RegisterSpellScript(spell_titan_rune_totemic_recall);
     RegisterSpellScript(spell_titan_rune_soothing_mist);
     RegisterSpellScript(spell_titan_rune_mist_technique);
