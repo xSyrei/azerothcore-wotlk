@@ -39,6 +39,8 @@ heal without one goes to the most injured. Absorbs count whole. Every result car
 - `runes/<rune>.py`: one rune each. `runes/scarlet_benediction.py` is the reference.
 - `plan.py`: the balancing plan (each rune's rune scale, amplify and kit bonus) solved from a controlled run.
   Amplify is at least 1.0 (`AMPLIFY_LEAST`): a rune never makes the abilities it names weaker than no rune does.
+  `PINNED`: hand-tuned entries (rune scale, amplify, kit bonus) a re-solve keeps as they are, marked `"pinned": true`
+  in the plan (the Stormbound Conduit's since 2026-12-26: amplify 1.0, its total held by its scale).
 - `plan_to_server.py`: the plan for the server (`src/rune_plan.h`) and the Runes window (`Plan.lua`). A rune's own
   spells go by id (a name several runes share, "Eruption", to each rune its own); it warns on any amplify under 1.0.
 

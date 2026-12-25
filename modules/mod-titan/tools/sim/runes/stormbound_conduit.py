@@ -49,7 +49,7 @@ FULM_POWER, FULM_STEP, FULL_CHARGE = 0.4, 0.1, 1.5            # FULMINATION_POWE
 # within 8 yards of the enemy it reaches but Fulmination's target); Forked Conduit (Chain Lightning FORKED_JUMPS more
 # enemies, each a charge like the rest, and each enemy it jumps to struck for FORKED_ARC of power: Stormbound Arc).
 CHAIN_FULMINATION_SHARE = 0.35
-BALL_CHARGES, BALL_BURST, BALL_FLIGHT = 3, 1.0, 1.0
+BALL_CHARGES, BALL_BURST, BALL_FLIGHT = 3, 1.1, 1.0      # BALL_BURST 1.0 until 2026-12-26 (plan.py PINNED)
 FORKED_JUMPS, FORKED_ARC = 2, 2.0
 # Slot 2, one enemy: Overflow (12 charges, Full Charge OVERFLOW_FULL); Galvanize (GALVANIZE_PCT more Nature damage a
 # charge over 3); Maelstrom Conduit (a bolt MAELSTROM_CONDUIT_CHARGES, a crit one more).

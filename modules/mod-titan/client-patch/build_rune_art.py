@@ -391,7 +391,7 @@ BUILT = {
         'texts': [
             'Fulmination also strikes every other enemy within 10 yards of its target for 35% of its damage.',
             'Fulmination looses a Ball Lightning for every 3 charges it releases (2 at 6, 3 at 12 with Overflow). '
-            'Each flies to a different enemy within 10 yards of the target and bursts there for 100% of your power on '
+            'Each flies to a different enemy within 10 yards of the target and bursts there for 110% of your power on '
             "every enemy within 8 yards, except Fulmination's own target.",
             'Chain Lightning jumps to 2 more enemies, and each enemy it jumps to is also struck for 200% of your power '
             'as Nature damage. Every enemy it hits still adds a charge.',

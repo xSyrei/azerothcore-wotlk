@@ -49,6 +49,17 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
                 'Dawn Vow', 'Recall Glaive', 'Void Lash', 'Venom Burst', "Assassin's Edge", 'Shadow Ambush'}
 
 
+# Hand-tuned entries a re-solve keeps as they are (rune -> its levers; the amplified list is still found as usual).
+# - Stormbound Conduit (2026-12-26, the owner in game: Chain Lightning and Lightning Bolt out-damaged the rune's own
+#   Fulmination and Ball Lightning): the solve had amplify 1.077, rune scale 0.344; now amplify 1.0 and scale 0.365,
+#   the same total (best single 4,016 -> 4,029 on the controlled sheets), the 7% moved from the kit abilities to the
+#   rune's own strikes; Ball Lightning's burst 100% -> 110% (runes.cpp). The kit at full strength is its floor: on
+#   one enemy the rune's own share can't pass ~58% without the total rising.
+PINNED = {
+    'Stormbound Conduit': {'rune_scale': 0.365, 'amplify': 1.0, 'kit_bonus': 1.0},
+}
+
+
 REPLACEMENTS_ARE_KIT = False
 KIT_REPLACEMENTS = REPLACEMENTS if REPLACEMENTS_ARE_KIT else set()
 
@@ -212,6 +223,8 @@ def main():
                       'amplify': round(max(AMPLIFY_LEAST, prev['amplify'] * k), 3),
                       'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
                       'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
+        if name in PINNED:              # hand-tuned: kept through every re-solve (PINNED)
+            plan[name].update(PINNED[name], pinned=True)
     Path(sys.argv[2]).write_text(json.dumps(plan, indent=1))
     print(f'{len(plan)} runes planned -> {sys.argv[2]}')
 

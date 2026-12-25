@@ -99,7 +99,7 @@ EMBERFORGE_RUNE_PLAN = {
         own = { "Earth Spirit", "Fire Spirit", "Storm Spirit", "Triad" } },
     ["splintered crown"] = { role = "damage", scale = 0.199, amplify = 1.0, kit = 1.0, amplified = { "Frostbolt" },
         own = { "Crown Volley", "Frozen Field", "Ice Lance", "Ice Splinter", "Icicle" } },
-    ["stormbound conduit"] = { role = "damage", scale = 0.344, amplify = 1.077, kit = 1.0, amplified = { "Chain Lightning", "Earth Shock", "Lightning Bolt", "Stormstrike" },
+    ["stormbound conduit"] = { role = "damage", scale = 0.365, amplify = 1.0, kit = 1.0, amplified = { "Chain Lightning", "Earth Shock", "Lightning Bolt", "Stormstrike" },
         own = { "Aftershock", "Ball Lightning", "Ball Lightning Zap", "Fulmination", "Static Ward", "Storm Lance", "Stormbound Arc" } },
     ["stormreaver"] = { role = "damage", scale = 0.61, amplify = 2.0, kit = 1.5, amplified = { "Stormstrike" },
         own = { "Blazing Rake", "Crackling Blade", "Discharge", "Echoing Strike", "Eruption", "Magma Breaker", "Molten Bite", "Stormfront", "Thunderbomb", "Thunderhead", "White-Hot", "Wild Embers" } },

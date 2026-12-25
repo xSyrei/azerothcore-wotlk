@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-26: The Stormbound Conduit's own lightning carries it
+
+- **The Stormbound Conduit's damage leans on its own lightning**, at the same total: Lightning Bolt, Chain Lightning,
+  Earth Shock and Stormstrike no longer take its 8% bonus (they deal what they do without the rune), and Fulmination,
+  Reflux and the arcs deal 6% more in their place. Ball Lightning's orbs burst for 110% of your power (was 100%).
+
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 
 - **The Shaman's Legendary Runes, reworked, and three new ones:** two fire runes (the Magma Heart for packs, the new
