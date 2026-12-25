@@ -533,8 +533,8 @@ def absorb(spell_id, name, icon, duration):
 
 SPELLS += [
     buff(90790, 'Rune of the Wellspring', WELLSPRING_ICON,
-         'Riptide places your Wellspring on its target. Your heals on them fill it, and Chain Heal on them pours it '
-         'onto the most injured allies nearby.',
+         'Healing Wave, Lesser Healing Wave or Riptide places your Wellspring on its target. Your heals on them fill '
+         'it. Below 40% health it bursts onto them; Chain Heal on them pours it onto the group.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     {
         'id': 90792, 'copy': LESSER_HEAL, 'name': 'Wellspring', 'icon': 'Spell_Nature_HealingWaveGreater',
@@ -1853,8 +1853,8 @@ SPELLS += [
     # Primal Worldwarden: the totem and its anchor, Worldguard, the three commands, Magma Lash, Striding Heart and
     # Stoneblood Lash.
     tank_action(91500, 'Worldheart Totem', WORLDWARDEN_ICON,
-                'Summons the Worldheart Totem for 30 min: it follows 4 yards behind you. With a shield on, it gives '
-                'you Worldguard: 8% less damage taken and 200% more threat. Your Earth, Flame and Frost Shocks '
+                'Summons the Worldheart Totem for 30 min: it follows 3 yards in front of you. With a shield on, it '
+                'gives you Worldguard: 8% less damage taken and 200% more threat. Your Earth, Flame and Frost Shocks '
                 'command it.', 6000, gcd=True),
     tank_action(91501, 'Place Worldheart', 'Spell_Nature_StoneClawTotem',
                 'Moves the Worldheart Totem to your target, or to you, within 20 yards and anchors it there for 6 '
@@ -2113,12 +2113,12 @@ EXTENDED_MODIFIERS = [
     (93150, HUNT_ICON, [('Alpha Predator', 'Pack Ravager', 'Ghostfang', 'Pack Leader', 'Pack Tactics'),
                         ('Fixed Prey', 'Long Hunt', 'Scattering Volley', 'Volley Hunt', 'Call of the Pack'),
                         ('Final Pounce', 'Frenzied Farewell', 'Parting Howl', 'Return to Master', 'Spirit Bond')]),
-    # Three a slot (runes.cpp's Layout): Still Waters took Split Tributary's marker; Flowing Waters, Widening Waters,
-    # Bursting Spring, Undying Tide, Long Reach and Spillway Shield are retired.
+    # Three a slot (runes.cpp's Layout): Still Waters took Split Tributary's marker, Wide Spring Brimming Current's;
+    # Flowing Waters, Widening Waters, Bursting Spring, Undying Tide, Long Reach and Spillway Shield are retired.
     (93175, WELLSPRING_ICON, [('Flowing Waters', 'Lasting Spring', 'Widening Waters', 'Bursting Spring',
                                 'Undying Tide'),
                                ('Deep Current', 'Still Waters', 'Concentrated Current', 'Overflow',
-                                'Brimming Current'),
+                                'Wide Spring'),
                                ('Tidal Shelter', 'Long Reach', 'Renewing Current', 'Ebb and Flow',
                                 'Spillway Shield')]),
     (93200, THUNDER_ICON, [('Storm Reflexes', 'Bulwark Thunder', 'Rolling Front', 'Rumbling Heart',
@@ -2409,8 +2409,8 @@ SPELLS += [
     # heal, retired with it: three choices a slot).
     # The Wellspring.
     {**shown(93190, 'Wellspring', 'Spell_Nature_HealingWaveGreater',
-             "Your caster's heals here fill a Wellspring; their Chain Heal here releases it. The count: how full it "
-             "is, in percent.", DURATION_20S),
+             "Your caster's heals here fill a Wellspring. Below 40% health it bursts onto you; their Chain Heal here "
+             "pours it onto the group. The count: how full it is, in percent.", DURATION_20S),
      'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 100}},
     # 93191-93193 (Flowing Waters, Widening Waters, Bursting Spring) and 93195 (Spillway Shield): retired with their
     # options by the three choices.
@@ -5413,11 +5413,11 @@ ICONS += [COILED_ICON, 'Ability_Hunter_Quickshot', 'Ability_Hunter_ChimeraShot2'
 # bar too: it can be multi-cast, and stands for the water totem it replaces), its buff, surge, shield and
 # looks. Its icon: the user's painting of the rune; the button wears Healing Stream Totem's own.
 TIDE_ICON, TIDEWELL_ICON = 'Ability_Rune_RisingTide', 'INV_Spear_04'
-# Three a slot (runes.cpp's Layout): Overflow, Cresting Surge, Undertow, Wandering Spring, Cleansing Spring and
-# Spring of Plenty are retired.
-TIDE_MODIFIERS = [('Deep Well', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'),
+# Three a slot (runes.cpp's Layout): High Water took Deep Well's marker, Full Tide Spring Tide's; Overflow, Cresting
+# Surge, Undertow, Wandering Spring, Cleansing Spring and Spring of Plenty are retired.
+TIDE_MODIFIERS = [('High Water', 'Overflow', 'Wave Anchor', 'Swift Tide', 'Living Tide'),
                   ('Cresting Surge', 'Breaking Wave', 'Undertow', 'Lingering Swell', 'Tidal Recall'),
-                  ('Rooted Spring', 'Wandering Spring', 'Spring Tide', 'Cleansing Spring', 'Spring of Plenty')]
+                  ('Rooted Spring', 'Wandering Spring', 'Full Tide', 'Cleansing Spring', 'Spring of Plenty')]
 SPELL_ATTR7_CAN_BE_MULTI_CAST = 0x20
 VISUAL_HEALING_STREAM, VISUAL_HEALING_STREAM_TOTEM = 366, 319
 VISUAL_WATER_NOVA, VISUAL_GEYSER = 11731, 7680
@@ -5425,11 +5425,12 @@ TIDE_SPELLS = [buff(94791 + slot * 5 + choice, name, TIDE_ICON, '', DURATION_INF
                     {1: aura(AURA_DUMMY, 1, 0)}, hidden=True)
                for slot, names in enumerate(TIDE_MODIFIERS) for choice, name in enumerate(names)]
 TIDEWELL_TOTEM = action(94806, 'Tidewell Totem', TIDEWELL_ICON,
-                        'Plant a Tidewell Totem for 15 sec. It heals as your Healing Stream Totem does, and 150% of '
+                        'Plant a Tidewell Totem for 15 sec. It heals as your Healing Stream Totem does, and 100% of '
                         'every heal you cast on an ally within 30 yards of it is stored as Tide (Healing Wave '
-                        '300%), up to 3600% of your spell power. When it fades, or you plant '
-                        'another, the Tidal Surge heals the 6 most injured allies within 30 yards of it for the Tide, '
-                        'the most injured healed most.', 20000, visual=VISUAL_HEALING_STREAM_TOTEM)
+                        '200%), up to 1200% of your spell power. When it fades, or you plant another, or the first '
+                        'time 3 allies near it fall below 60% health with the Tide at least half full, the Tidal '
+                        'Surge heals the 6 most injured allies within 30 yards of it for the Tide, the most injured '
+                        'healed most.', 20000, visual=VISUAL_HEALING_STREAM_TOTEM)
 TIDEWELL_TOTEM['set'] = {**TIDEWELL_TOTEM['set'], 'ManaCost': 0, 'ManaCostPercentage': 3, 'SchoolMask': NATURE,
                          'StartRecoveryCategory': GCD_CATEGORY, 'StartRecoveryTime': 1000,
                          'AttributesEx7': SPELL_ATTR7_CAN_BE_MULTI_CAST}
@@ -5437,8 +5438,9 @@ TIDEWELL_TOTEM['tooltip'] = TIDEWELL_TOTEM['description']
 SPELL_CLASSES[94806] = 'SHAMAN'
 TIDE_SPELLS += [
     buff(94790, 'Rune of the Rising Tide', TIDE_ICON,
-         'Healing Stream Totem becomes the Tidewell Totem. Your heals on allies near it store Tide, and when it '
-         'fades or is planted again, the Tidal Surge pours the Tide onto the most injured allies around it.',
+         'Healing Stream Totem becomes the Tidewell Totem. Your heals on allies near it store Tide. When 3 allies '
+         'near it fall below 60% health, or it fades or is planted again, the Tidal Surge pours the Tide onto the '
+         'most injured allies around it.',
          DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     TIDEWELL_TOTEM,
     {**shown(94807, 'Tidewell', TIDEWELL_ICON,

@@ -106,7 +106,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (90774, 0, 0, 0, 0, 'Echoing Thunder - Thunder Strike'),
 (90776, 0, 0, 0, 0, 'Echoing Thunder - Thunder Ward');
 
--- The Rune of the Wellspring: Chain Heal (every rank) on the Wellspring's bearer releases it (Earth Shield's heal
+-- The Rune of the Wellspring: Chain Heal (every rank) on the Wellspring's bearer pours it (Earth Shield's heal
 -- script is gone: the rune no longer answers it).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_chain_heal',
     'spell_titan_rune_earth_shield_heal');
@@ -400,9 +400,9 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (91340, 0, 0, 0, 0, 0, 4, 0, 0, 12287, 0, 0, 0, 100, 0, 0);
 
 -- The Extended Options' other abilities, every rank: Lightning Bolt, Frostbolt, Lava Burst, Scorch, Arcane Shot,
--- Chain Heal and Holy Shock (their hits and heals, to the runes that answer them). Evocation's (Arcane Mind's
--- and Astral Horizon's options, retired) is gone. The first, Astral Convergence's, was
--- spell_titan_rune_convergence_hit.
+-- Chain Heal and Holy Shock (their hits and heals, to the runes that answer them; Healing Wave, Lesser Healing
+-- Wave and Riptide place the Wellspring). Evocation's (Arcane Mind's and Astral Horizon's options, retired) is gone.
+-- The first, Astral Convergence's, was spell_titan_rune_convergence_hit.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_titan_rune_convergence_hit',
     'spell_titan_rune_extended_hit', 'spell_titan_rune_evocation');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -469,7 +469,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-20243, 'spell_titan_rune_extended_hit'),
 (46968, 'spell_titan_rune_extended_hit'),
 (12809, 'spell_titan_rune_extended_hit'),
-(-331, 'spell_titan_rune_extended_hit');
+(-331, 'spell_titan_rune_extended_hit'),
+(-8004, 'spell_titan_rune_extended_hit');
 
 -- Blizzard's damage (every rank's): once the Splintered Crown's Hailstorm, now no rune's (its own-kit rework).
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_titan_rune_blizzard_hit';

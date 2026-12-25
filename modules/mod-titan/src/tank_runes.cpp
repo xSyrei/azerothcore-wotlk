@@ -52,19 +52,21 @@
 //   to 200% of a fresh one), Sovereign Bond (the selected linked enemy in range deals 4% less damage to the Hero),
 //   Crimson Feast (the leech 10%) (one big enemy); Rapid Recall (14 sec), Coagulated Throne (5%, 7% at most),
 //   Bloodburst (how it plays). An original Blood Strike on a link renews it (2 sec apart). Their numbers below.
-// - Primal Worldwarden (47): the Worldheart Totem (taught; 30 min, follows 4 yards behind; 6 sec) gives Worldguard
-//   while a shield is on (8% less damage taken, 200% more threat). An original Earth, Flame or Frost Shock commands
-//   it: Earth an absorb of 3% of maximum health for 4 sec (the larger of the old and new kept), Flame 40% of attack
-//   power as Fire damage to every enemy within 8 yards of the totem, Frost a hold on all within 10 yards for
-//   12 sec: slowed by 35%, dealing the Hero 6% less plus 1% for each enemy held (6% more at most). An original
-//   Stormstrike repeats the last command (10 sec remembered) at 60% once every 6 sec. Lava Lash while the totem is
-//   out draws a magma line from the Hero to it (20 yards at most) for 4 sec: every second 20% of attack power as Fire
-//   damage to every enemy within 1.5 yards of it. Place Worldheart (taught; 8 sec, off the global cooldown)
-//   anchors the totem at the Hero's target (or the Hero) within 20 yards for 6 sec. Modifiers, three a slot: Winter
-//   Command (the hold from 9%, 45% slow), Wide Communion (12 yards, the hold 1.6% an enemy), Flame Dominion (60%,
-//   and a heal of 2% plus 0.7% an enemy burned) (many enemies); Earthen Command (5%, the echo 3%), Stoneblood Lash
-//   (Lava Lash heals 1.5%, once every 4 sec), Emberline Ward (one big enemy); Rippling Commands, Striding Heart (5
-//   sec, 25% speed for 3 sec after, the held 7% less meanwhile), Echoing Totem (how it plays). Their numbers below.
+// - Primal Worldwarden (47): the Worldheart Totem (taught; 30 min, follows 3 yards in front, between the Hero and
+//   their target, since 2026-12-25; 6 sec) gives Worldguard while a shield is on (8% less damage taken, 200% more
+//   threat). An original Earth, Flame or Frost Shock commands it: Earth an absorb of 3% of maximum health for 4 sec
+//   (the larger of the old and new kept), Flame 40% of attack power as Fire damage to every enemy within 8 yards of
+//   the totem, Frost a hold on all within 10 yards for 12 sec: slowed by 35%, dealing the Hero 6% less plus 1% for
+//   each enemy held (6% more at most). An original Stormstrike repeats the last command (10 sec remembered) at 60%
+//   once every 6 sec. Lava Lash while the totem is out draws a magma line from the Hero through it (20 yards at most;
+//   following, 8 yards into the pack) for 4 sec: every second 20% of attack power as Fire damage to every enemy
+//   within 1.5 yards of it. Place Worldheart (taught; 8 sec, off the global cooldown) anchors the totem at the
+//   Hero's target (or the Hero) within 20 yards for 6 sec. Modifiers, three a slot: Winter Command (the hold from
+//   10%, 45% slow), Wide Communion (12 yards, the hold 2% an enemy, 10% at most), Flame Dominion (60%, and a heal of
+//   3% plus 2/3% an enemy burned) (many enemies); Earthen Command (5%, the echo 3%), Stoneblood Lash (Lava Lash
+//   heals 5/3%, once every 4 sec), Emberline Ward (one big enemy); Rippling Commands (8 sec), Striding Heart (5 sec,
+//   25% speed for 3 sec after, the held 7% less meanwhile), Echoing Totem (how it plays). Their numbers below (heals
+//   and absorbs a third of the tooltips': rune power triples them).
 // - Black Covenant (48): Summon Voidwalker's buttons become Bind: Voidwalker's (taught; 2 sec cast, 10 sec), which
 //   binds a Voidwalker to the Hero as Covenant Armor until cast again (a Voidwalker out is dismissed into it; any pet
 //   summoned meanwhile ends it): 50% more armor (see ARMOR_SHARE) and 2,500 armor at level 60, 15% more maximum
@@ -246,16 +248,16 @@ namespace
 
     // Primal Worldwarden's numbers.
     constexpr uint32 TOTEM_MS = 30 * MINUTE * IN_MILLISECONDS;
-    constexpr float TOTEM_FOLLOW = 4.0f, TOTEM_LEASH = 30.0f, PLACE_RANGE = 20.0f;
+    constexpr float TOTEM_FOLLOW = 3.0f, TOTEM_LEASH = 30.0f, PLACE_RANGE = 20.0f;     // in front (2026-12-25)
     constexpr int32 ANCHOR_MS = 6000, STRIDING_PLACE_MS = 3000;     // Striding Heart: 8 to 5 sec
     constexpr float WORLDGUARD_PCT = 8.0f, WORLDGUARD_THREAT = 200.0f;
     constexpr float EARTH_ABSORB = 3.0f, EARTHEN_ABSORB = 5.0f;
-    constexpr float FLAME_AP = 0.4f, DOMINION_AP = 0.6f, DOMINION_HEAL_PCT = 2.0f, DOMINION_PER_ENEMY = 0.7f;
-    constexpr float FROST_SLOW = 35.0f, WINTER_SLOW = 45.0f, FROST_REDUCTION = 6.0f, WINTER_REDUCTION = 9.0f;
+    constexpr float FLAME_AP = 0.4f, DOMINION_AP = 0.6f, DOMINION_HEAL_PCT = 3.0f, DOMINION_PER_ENEMY = 2.0f / 3.0f;
+    constexpr float FROST_SLOW = 35.0f, WINTER_SLOW = 45.0f, FROST_REDUCTION = 6.0f, WINTER_REDUCTION = 10.0f;
     // The Frost hold (its rework): every enemy within 10 yards of the totem for 12 sec, each dealing the Hero 6%
-    // less (Winter Command 9%) plus 1% for each enemy held (6% more at most; Wide Communion 1.6%, 9.6% at most),
-    // kept for the hold's time as it was set.
-    constexpr float FROST_PER_ENEMY = 1.0f, FROST_MOST = 6.0f, WIDE_PER_ENEMY = 1.6f, WIDE_MOST = 9.6f;
+    // less (Winter Command 10%) plus 1% for each enemy held (6% more at most; Wide Communion 2%, 10% at most), kept
+    // for the hold's time as it was set.
+    constexpr float FROST_PER_ENEMY = 1.0f, FROST_MOST = 6.0f, WIDE_PER_ENEMY = 2.0f, WIDE_MOST = 10.0f;
     constexpr float FROST_RADIUS = 10.0f, COMMAND_RADIUS = 8.0f, WIDE_RADIUS = 12.0f;
     // The tank runes' area hits: no cap, every enemy in reach (FROST_SHOWN: the tracker's full bar).
     constexpr uint32 UNCAPPED = 1000;
@@ -266,18 +268,18 @@ namespace
     constexpr float ECHO_SHARE = 0.6f;
     constexpr uint32 ECHO_EVERY_MS = 6000;
     constexpr float MAGMA_AP = 0.2f, MAGMA_HALF_WIDTH = 1.5f;
-    constexpr float MAGMA_RANGE = 20.0f, MAGMA_DECAL_STEP = 4.0f;
+    constexpr float MAGMA_RANGE = 20.0f, MAGMA_DECAL_STEP = 4.0f, MAGMA_FOLLOW_REACH = 8.0f;
     constexpr uint32 MAGMA_TARGETS = UNCAPPED, MAGMA_TICKS = 4;
-    constexpr float STONEBLOOD_PCT = 1.5f;
+    constexpr float STONEBLOOD_PCT = 5.0f / 3.0f;
     constexpr uint32 STONEBLOOD_EVERY_MS = 4000;
     // Its later options (the absorbs a third of the tooltips'): Rippling Commands (a command of another Shock within
-    // 6 sec of the last: 20% stronger), Echoing Totem (Place Worldheart: the last command again at 75% where it
-    // lands, 8 sec apart), Emberline Ward (a magma tick that hits: 0.5% absorb for 4 sec, what is left added, 2% at
-    // most).
-    constexpr uint32 RIPPLING_WINDOW_MS = 6000, ECHOING_TOTEM_EVERY_MS = 8000;
+    // 8 sec of the last: 20% stronger; 6 sec was the shared cooldown itself), Echoing Totem (Place Worldheart: the
+    // last command again at 75% where it lands, 8 sec apart), Emberline Ward (a magma tick that hits: 1/3% absorb
+    // for 4 sec, what is left added, 2% at most).
+    constexpr uint32 RIPPLING_WINDOW_MS = 8000, ECHOING_TOTEM_EVERY_MS = 8000;
     constexpr int32 PRIMAL_WARD_MS = 4000;
     constexpr float RIPPLING_MORE = 1.2f, ECHOING_TOTEM_SHARE = 0.75f;
-    constexpr float EMBERLINE_PCT = 0.5f, EMBERLINE_CAP_PCT = 2.0f;
+    constexpr float EMBERLINE_PCT = 1.0f / 3.0f, EMBERLINE_CAP_PCT = 2.0f;
 
     // Black Covenant's numbers.
     constexpr int32 PACT_THREAT = 200, INSULATION_PCT = 22;
@@ -773,27 +775,30 @@ namespace
         player->RemoveAurasDueToSpell(SPELL_WORLDGUARD);
     }
 
-    Position BehindHero(Player* player)
+    // A point the given distance in front of the Hero, on the ground.
+    Position AheadOfHero(Player* player, float distance)
     {
         Position at = player->GetPosition();
-        float angle = player->GetOrientation() + float(M_PI);
-        at.m_positionX += std::cos(angle) * TOTEM_FOLLOW;
-        at.m_positionY += std::sin(angle) * TOTEM_FOLLOW;
+        float angle = player->GetOrientation();
+        at.m_positionX += std::cos(angle) * distance;
+        at.m_positionY += std::sin(angle) * distance;
         player->UpdateGroundPositionZ(at.m_positionX, at.m_positionY, at.m_positionZ);
         return at;
     }
 
+    // The totem follows 3 yards in front of the Hero, between them and their target (it was 4 yards behind: its
+    // commands barely reached a melee pack).
     void Follow(Player* player, Creature* totem)
     {
         totem->GetMotionMaster()->Clear();
-        totem->GetMotionMaster()->MoveFollow(player, TOTEM_FOLLOW, float(M_PI));
+        totem->GetMotionMaster()->MoveFollow(player, TOTEM_FOLLOW, 0.0f);
     }
 
     void SummonTotem(Player* player)
     {
         DismissTotem(player);
-        TempSummon* totem = player->GetMap()->SummonCreature(NPC_WORLDHEART_TOTEM, BehindHero(player), nullptr,
-            TOTEM_MS, player);
+        TempSummon* totem = player->GetMap()->SummonCreature(NPC_WORLDHEART_TOTEM, AheadOfHero(player, TOTEM_FOLLOW),
+            nullptr, TOTEM_MS, player);
         if (!totem)
             return;
         totem->SetFaction(player->GetFaction());
@@ -927,7 +932,8 @@ namespace
         Command(player, state.Command, ECHO_SHARE, true);
     }
 
-    // Lava Lash with the totem out: the magma line (replacing the last) and Stoneblood Lash's heal.
+    // Lava Lash with the totem out: the magma line (replacing the last) and Stoneblood Lash's heal. The line runs
+    // from the Hero through the totem: to it while anchored, 8 yards into the pack ahead while it follows.
     void LavaLash(Player* player)
     {
         TankState& state = StateOf(player);
@@ -940,7 +946,7 @@ namespace
         if (!totem || player->GetExactDist(totem) > MAGMA_RANGE)
             return;
         state.MagmaFrom = player->GetPosition();
-        state.MagmaTo = totem->GetPosition();
+        state.MagmaTo = state.AnchorUntil ? totem->GetPosition() : AheadOfHero(player, MAGMA_FOLLOW_REACH);
         state.MagmaTicks = MAGMA_TICKS;
         state.MagmaTimer = 0;
         state.MagmaShare = MAGMA_AP;
@@ -987,7 +993,8 @@ namespace
             Strike(player, enemy, SPELL_MAGMA_STRIKE, damage);
             ++hit;
         }
-        // Emberline Ward: a tick that hit, an absorb for 4 sec, what is left added (before rune power), 2% at most.
+        // Emberline Ward: a tick that hit, an absorb for 4 sec, what is left added (before rune power), 2% at most
+        // (the card's 1% a second, 6% at most).
         if (hit && Worldwarden(player, MOD_EMBERLINE_WARD) && player->HasAura(SPELL_RUNE_PRIMAL_WORLDWARDEN))
         {
             int32 ward = PctOfHealth(player, EMBERLINE_PCT);
@@ -1032,7 +1039,7 @@ namespace
                 }
                 else if (!state.AnchorUntil && player->GetExactDist(totem) > TOTEM_LEASH)
                 {
-                    Position at = BehindHero(player);
+                    Position at = AheadOfHero(player, TOTEM_FOLLOW);
                     totem->NearTeleportTo(at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(),
                         player->GetOrientation());
                     Follow(player, totem);

@@ -1287,6 +1287,7 @@ namespace
         SPELL_CONSECRATION          = 26573,        // first rank
         SPELL_CHAIN_HEAL            = 1064,         // first ranks
         SPELL_HEALING_WAVE          = 331,
+        SPELL_LESSER_HEALING_WAVE   = 8004,
         SPELL_EARTH_SHIELD          = 974,
         SPELL_EARTH_SHIELD_HEAL     = 379,
         SPELL_SOOTHING_MIST         = 90300,        // the Monk's (patch_monk.py)
@@ -1455,7 +1456,8 @@ namespace
     constexpr uint32 RUMBLING_EVERY_MS = 2000, STORM_REVENGE_EVERY_MS = 8000, RESOUNDING_EVERY_MS = 6000;
 
     // The Wellspring's modifiers (its Extended Options' indices: their markers), laid out three a slot (2026-12-24).
-    // Still Waters took Split Tributary's place; the retired ones' markers are never reused.
+    // Still Waters took Split Tributary's place, Wide Spring Brimming Current's (2026-12-25); the retired ones'
+    // markers are never reused.
     enum WellspringModifier : uint8
     {
         MOD_FLOWING_WATERS,         // retired
@@ -1463,38 +1465,36 @@ namespace
         MOD_WIDENING_WATERS,        // retired
         MOD_BURSTING_SPRING,        // retired
         MOD_UNDYING_TIDE,           // retired
-        MOD_DEEP_CURRENT, MOD_STILL_WATERS, MOD_CONCENTRATED_CURRENT, MOD_WELL_OVERFLOW, MOD_BRIMMING_CURRENT,
+        MOD_DEEP_CURRENT, MOD_STILL_WATERS, MOD_CONCENTRATED_CURRENT, MOD_WELL_OVERFLOW, MOD_WIDE_SPRING,
         MOD_TIDAL_SHELTER,
         MOD_LONG_REACH,             // retired
         MOD_RENEWING_CURRENT, MOD_EBB_AND_FLOW,
         MOD_SPILLWAY_SHIELD,        // retired
     };
 
-    // The Wellspring's tuning (the rework: a reservoir). The Hero's Riptide places their Wellspring on its target
-    // for 20 sec (renewed by their next Riptide there; Riptide on another ally moves it, what it holds with it).
-    // Every heal of theirs on the bearer fills it with 60% of what it healed (no overhealing), up to 300% of their
-    // spell power. Chain Heal on the bearer heals them 20% more and releases it: it flows to the most injured other
-    // ally within 12.5 yards, at most 150% of spell power each, then on to the next, up to 3 allies (no one else
-    // there: the bearer); what is left stays. Chain Heal there keeps the Hero's Riptide (the core's Chain Heal would
-    // consume it, and the Wellspring with it as far as the player sees). Riptide on the bearer makes the next release
-    // 20% stronger (8 sec). Out of combat it drains. The Wellspring's stacks show how full it is (in percent). The
-    // shares are the tooltip's: rune power triples the release.
-    constexpr float WELL_FILL = 0.6f, WELL_MOST_POWER = 3.0f, WELL_FLOW_EACH = 1.5f, WEARER_BONUS = 1.2f;
-    constexpr float WELL_RIPTIDE = 1.2f, WELL_RANGE = 12.5f;
-    constexpr int32 WELL_MS = 20000, WELL_CHARGE_MS = 8000;
-    constexpr std::size_t WELL_FLOW_ALLIES = 3;
-    // Its options, three a slot. Group healing: Tidal Shelter (25% as a 4 sec absorb), Renewing Current (25% over 4
-    // sec), Brimming Current (a release from at least 75% full: one more ally for 30%). Single target: Deep Current
-    // (40% more below half health, else 10%), Concentrated Current (the first ally 50% more), Still Waters (Chain Heal
-    // on the bearer 100% more instead of 20%). How it plays: Lasting Spring (it holds 30% more), Ebb and Flow (a
-    // release that empties it, its allies taking all of it, heals 15% more, and the next Chain Heal within 6 sec is
-    // cast 50% faster), Overflow (what it cannot hold: 70% of it to the most injured other ally at once).
-    constexpr float LASTING_MOST = 1.3f, STILL_WATERS_BONUS = 2.0f;
-    constexpr float DEEP_CURRENT = 1.4f, DEEP_CURRENT_ABOVE = 1.1f, DEEP_CURRENT_BELOW_PCT = 50.0f;
-    constexpr float CONCENTRATED_CURRENT = 1.5f, OVERFLOW_SHARE = 0.7f, BRIMMING_SHARE = 0.3f;
-    constexpr float BRIMMING_FULL = 0.75f, EBB_MORE = 1.15f;
-    constexpr float UNDERTOW_SHARE = 0.25f;
-    constexpr int32 UNDERTOW_TICKS = 4;
+    // The Wellspring's tuning (the rework of 2026-12-25, tools/sim/runes/wellspring.py). The Hero's Healing Wave,
+    // Lesser Healing Wave or Riptide places their Wellspring on its target for 20 sec (renewed by the next there; one
+    // on another ally moves it, what it holds with it). Every heal of theirs on the bearer fills it with 100% of it,
+    // overhealing too, up to 600% of their spell power. Spring Burst: the bearer below 40% health, it heals them for
+    // all it holds at once, up to their full health (what does not fit stays), once every 10 sec. Chain Heal cast on
+    // the bearer pours it into Chain Heal's other targets, split evenly (no one else hit: onto the bearer). Out of
+    // combat it drains. Its stacks show how full it is (in percent). Stored a third: rune power triples what it heals,
+    // the card's numbers three times these.
+    constexpr float WELL_FILL = 1.0f / 3.0f, WELL_MOST_POWER = 6.0f / 3.0f, WELL_BURST_BELOW_PCT = 40.0f;
+    constexpr float WELL_RANGE = 12.5f;
+    constexpr int32 WELL_MS = 20000;
+    constexpr uint32 WELL_BURST_EVERY_MS = 10000;
+    // Its options, three a slot. The pour: Tidal Shelter (an absorb of 25% of each heal, 4 sec), Renewing Current
+    // (25% again over 4 sec), Wide Spring (2 more injured allies within 12.5 yards of the bearer, and 25% more). The
+    // burst: Deep Current (below 50% instead, and 20% more), Concentrated Current (50% more), Still Waters (the Hero's
+    // heals on the bearer 20% stronger). How it plays: Lasting Spring (it holds 50% more), Ebb and Flow (after a burst
+    // or a pour, half of what it healed flows back in, and the next Chain Heal within 6 sec is cast 50% faster),
+    // Overflow (what it cannot hold: 50% of it to the most injured other ally within 12.5 yards at once).
+    constexpr float LASTING_MOST = 1.5f, STILL_WATERS_MORE = 1.2f, DEEP_CURRENT_MORE = 1.2f;
+    constexpr float DEEP_CURRENT_BELOW_PCT = 50.0f, CONCENTRATED_CURRENT = 1.5f, OVERFLOW_SHARE = 0.5f;
+    constexpr float WIDE_SPRING_MORE = 1.25f, EBB_BACK = 0.5f, WELL_TRAIL_SHARE = 0.25f;
+    constexpr std::size_t WIDE_SPRING_ALLIES = 2;
+    constexpr int32 RENEWING_TICKS = 4;
 
     // ---- The Rune of the Rising Tide (87): its spells (94790 on), its modifiers and tuning -------------------------
     enum TideSpells : uint32
@@ -1517,10 +1517,11 @@ namespace
     constexpr uint32 NPC_TIDEWELL_TOTEM = 913870;
 
     // The Rising Tide's modifiers (its Extended Options' indices: their markers), laid out three a slot
-    // (2026-12-24); the retired ones' markers are never reused.
+    // (2026-12-24); High Water took Deep Well's marker, Full Tide Spring Tide's (2026-12-25); the retired ones'
+    // markers are never reused.
     enum TideModifier : uint8
     {
-        MOD_TIDE_DEEP_WELL,
+        MOD_TIDE_HIGH_WATER,
         MOD_TIDE_OVERFLOW,          // retired
         MOD_TIDE_WAVE_ANCHOR, MOD_TIDE_SWIFT, MOD_TIDE_LIVING,
         MOD_TIDE_CRESTING,          // retired
@@ -1528,36 +1529,39 @@ namespace
         MOD_TIDE_UNDERTOW,          // retired
         MOD_TIDE_LINGERING_SWELL, MOD_TIDE_RECALL, MOD_TIDE_ROOTED,
         MOD_TIDE_WANDERING,         // retired
-        MOD_TIDE_SPRING_TIDE,
+        MOD_TIDE_FULL,
         MOD_TIDE_CLEANSING,         // retired
         MOD_TIDE_PLENTY,            // retired
     };
 
-    // The Rising Tide's tuning (tools/sim/runes/rising_tide.py). Healing Stream Totem becomes the Tidewell Totem
-    // (20 sec cooldown): it stands 15 sec and heals as the Hero's Healing Stream Totem does (their rank's). 50% of
-    // every heal the Hero casts on an ally within 30 yards of it is stored as Tide, overhealing too but a heal over
-    // time's ticks' (Healing Wave 100%), up to 1200% of their spell power. When it fades or is planted again, or Totemic Recall takes it back,
-    // the Tidal Surge splits the Tide among the 6 most injured allies within 30 yards of it, the most injured healed
-    // most (shares 6:5:4:3:2:1). A surge from a Tide at least 75% full: every ally it heals regains 2% of their
-    // mana. The shares are the code's: rune power triples the surge, the card's numbers three times these (as the
-    // Wellspring's). The design's (25%, 50%, 100%) left the rune far behind the other healers in the sim: every share
-    // doubled, the most twice that.
-    constexpr float TIDE_SHARE = 0.5f, TIDE_WAVE_SHARE = 1.0f, TIDE_MANA_FULL = 0.75f;
-    constexpr float TIDE_MOST_POWER = 12.0f, TIDEWELL_RANGE = 30.0f, TIDEWELL_AHEAD = 2.0f, TIDE_MANA_PCT = 2.0f;
+    // The Rising Tide's tuning (tools/sim/runes/rising_tide.py; the rework of 2026-12-25). Healing Stream Totem
+    // becomes the Tidewell Totem (20 sec cooldown): it stands 15 sec and heals as the Hero's Healing Stream Totem does
+    // (their rank's). 100% of every heal the Hero casts on an ally within 30 yards of it is stored as Tide,
+    // overhealing too but a heal over time's ticks' (Healing Wave 200%), up to 1200% of their spell power. The Tidal
+    // Surge splits the Tide among the 6 most injured allies within 30 yards of it, the most injured healed most
+    // (shares 6:5:4:3:2:1): when it fades or is planted again, or Totemic Recall takes it back (the totem gone), and
+    // by itself the first time 3 or more allies within 30 yards of it are below 60% health while the Tide is at least
+    // half full (once a totem; the totem stays). A surge from a Tide at least 75% full: every ally it heals regains 2%
+    // of their mana. Stored a third: rune power triples the surge, the card's numbers three times these. The shares
+    // were doubled on raw healing; scored on effective healing the surge landed far beyond what the group missed.
+    constexpr float TIDE_SHARE = 1.0f / 3.0f, TIDE_WAVE_SHARE = 2.0f / 3.0f, TIDE_MANA_FULL = 0.75f;
+    constexpr float TIDE_MOST_POWER = 12.0f / 3.0f, TIDEWELL_RANGE = 30.0f, TIDEWELL_AHEAD = 2.0f;
+    constexpr float TIDE_MANA_PCT = 2.0f, TIDE_SURGE_BELOW_PCT = 60.0f, TIDE_SURGE_FULL = 0.5f;
     constexpr uint32 TIDEWELL_MS = 15000;
-    constexpr std::size_t TIDE_SURGE_ALLIES = 6;
-    // Its options, three a slot. Group healing: Living Tide (the totem's own healing stores 133%), Rooted Spring (25
-    // sec), Breaking Wave (half the surge's overhealing an absorb, 8 sec). Single target: Lingering Swell (the 2 most
-    // injured it heals: 15% of it again over 6 sec), Wave Anchor (an ally the Hero heals with Healing Wave counts as
-    // near the totem for 10 sec, and their Healing Waves there store 180%), Swift Tide (a Healing Wave that crits
-    // stores five times as much). How it plays: Spring Tide (its last 5 sec every heal stores twice as much), Tidal
-    // Recall (a surge Totemic Recall releases takes 5 sec off the Tidewell's cooldown), Deep Well (it holds 1800% of
-    // spell power).
-    constexpr float DEEP_WELL_POWER = 18.0f, WAVE_ANCHOR_SHARE = 1.8f, BREAKING_WAVE_SHARE = 0.5f;
-    constexpr float SWIFT_TIDE_MORE = 5.0f, LIVING_TIDE_SHARE = 4.0f / 3.0f, SPRING_TIDE_MORE = 2.0f;
-    constexpr float LINGERING_SWELL_SHARE = 0.15f;
-    constexpr uint32 ROOTED_SPRING_MS = 25000, SWIFT_TIDE_MS = 2000, WAVE_ANCHOR_MS = 10000, SPRING_TIDE_MS = 5000;
-    constexpr int32 TIDAL_RECALL_CUT_MS = 5000, LINGERING_SWELL_TICKS = 6;
+    constexpr std::size_t TIDE_SURGE_ALLIES = 6, TIDE_SURGE_LOW = 3;
+    // Its options, three a slot. Group healing: Living Tide (the totem's own healing stores 300%), Breaking Wave
+    // (half the surge's overhealing an absorb, 8 sec), Full Tide (a surge from a Tide at least 75% full heals 25% more
+    // and gives 3% mana). Single target: Wave Anchor (an ally the Hero heals with Healing Wave counts as near the
+    // totem for 10 sec, and their Healing Waves there store 400%), Lingering Swell (the 2 most injured it heals: 30%
+    // of it again over 6 sec), Swift Tide (a Healing Wave that crits stores five times as much). When the surge lands:
+    // Rooted Spring (25 sec), Tidal Recall (a surge Totemic Recall releases heals 20% more), High Water (it holds
+    // 2400% and surges 30% stronger, but never by itself).
+    constexpr float HIGH_WATER_POWER = 24.0f / 3.0f, HIGH_WATER_MORE = 1.3f, WAVE_ANCHOR_SHARE = 4.0f / 3.0f;
+    constexpr float BREAKING_WAVE_SHARE = 0.5f, SWIFT_TIDE_MORE = 5.0f, LIVING_TIDE_SHARE = 1.0f;
+    constexpr float LINGERING_SWELL_SHARE = 0.3f, TIDAL_RECALL_MORE = 1.2f, FULL_TIDE_MORE = 1.25f;
+    constexpr float FULL_TIDE_MANA_PCT = 3.0f;
+    constexpr uint32 ROOTED_SPRING_MS = 25000, SWIFT_TIDE_MS = 2000, WAVE_ANCHOR_MS = 10000;
+    constexpr int32 LINGERING_SWELL_TICKS = 6;
     constexpr std::size_t LINGERING_SWELL_ALLIES = 2;
 
     // The Wandering Mist's modifiers (its Extended Options' indices: their markers), laid out three a slot
@@ -4767,15 +4771,17 @@ namespace
               { { SPELL_THUNDER_CLAP }, { SPELL_REVENGE } }, SPELL_RUNE_ECHOING_THUNDER,
               SPELL_THUNDER_MODIFIER_FIRST, MAX_CHOICES },
                  { 4, 7, 12,  3, 0, 10,  14, 2, 13 }),
-            // Healers: Chain Heal releases the Wellspring Riptide places; Soothing Mist's channel.
+            // Healers: Chain Heal pours the Wellspring Healing Wave, Lesser Healing Wave or Riptide places; Soothing
+            // Mist's channel.
             Laid({ RUNE_WELLSPRING, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
-              { { SPELL_CHAIN_HEAL }, { SPELL_RIPTIDE } }, SPELL_RUNE_WELLSPRING,
+              { { SPELL_CHAIN_HEAL }, { SPELL_HEALING_WAVE, SPELL_LESSER_HEALING_WAVE, SPELL_RIPTIDE } },
+              SPELL_RUNE_WELLSPRING,
               SPELL_WELLSPRING_MODIFIER_FIRST, MAX_CHOICES },
             { 10, 12, 9,  5, 7, 6,  1, 13, 8 }),
             Laid({ RUNE_RISING_TIDE, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_HEALING_STREAM_TOTEM }, { SPELL_HEALING_WAVE } }, SPELL_RUNE_RISING_TIDE,
               SPELL_TIDE_MODIFIER_FIRST, MAX_CHOICES },
-            { 4, 10, 6,  8, 2, 3,  12, 9, 0 }),
+            { 4, 6, 12,  2, 8, 3,  10, 9, 0 }),
             Laid({ RUNE_WANDERING_MIST, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
               { { SPELL_SOOTHING_MIST } }, SPELL_RUNE_WANDERING_MIST, SPELL_MIST_MODIFIER_FIRST,
               MAX_CHOICES },
@@ -5600,7 +5606,7 @@ namespace
         // The Wellspring: its bearer and what it holds; Riptide's charge (until, game ms).
         ObjectGuid WellBearer;
         float WellStored = 0.0f;
-        uint32 WellRiptideUntil = 0;
+        uint32 WellBurstAt = 0;         // Spring Burst's last (10 sec apart)
         // The Rising Tide: its Tidewell Totem and when it fades (game ms), the Tide it holds (the surge's heal before
         // rune power), the columns shown (a quarter each), Swift Tide's charge (until: a Healing Wave's crit landing
         // now); Wave Anchor's allies (until).
@@ -5609,6 +5615,7 @@ namespace
         std::unordered_map<ObjectGuid, uint32> WaveAnchored;
         float Tide = 0.0f;
         uint8 TideColumns = 0;
+        bool TideSurged = false;                    // this totem's surge by itself (once a totem)
         ObjectGuid MistLast;                        // the last channel's target
         uint32 MistGoneAt = 0;                      // game ms
         uint32 SurgingThreadAt = 0, RollingAt = 0;
@@ -6961,7 +6968,7 @@ namespace
         return bearer && bearer->IsInMap(player) && WellOn(player, bearer) ? bearer : nullptr;
     }
 
-    // The most the Wellspring holds: 300% of spell power (Lasting Spring: 30% more).
+    // The most the Wellspring holds: 600% of spell power (Lasting Spring: 50% more).
     float WellMost(Player* player)
     {
         return WellPower(player) * WELL_MOST_POWER
@@ -6982,7 +6989,8 @@ namespace
             effect->ChangeAmount(int32(stored));
     }
 
-    // Riptide on an ally: the Wellspring there for 20 sec (renewed), moved off its last bearer with what it holds.
+    // Healing Wave, Lesser Healing Wave or Riptide on an ally: the Wellspring there for 20 sec (renewed), moved off
+    // its last bearer with what it holds.
     void PlaceWell(Player* player, Unit* ally)
     {
         State& state = StateOf(player);
@@ -7000,23 +7008,26 @@ namespace
         ShowWell(player);
     }
 
-    // One release's heal on an ally, Deep Current, and what it leaves (Tidal Shelter, Renewing Current).
-    void WellHeal(Player* player, Unit* from, Unit* ally, float amount)
+    // One heal of the Wellspring's on an ally (from: where its water comes from, the jump's bolt); what it healed as
+    // it landed (rune power and every bonus in it). The pour's leave Tidal Shelter or Renewing Current (25% of the
+    // heal as cast).
+    float WellHeal(Player* player, Unit* from, Unit* ally, float amount, bool poured)
     {
-        if (HasWellMarker(player, MOD_DEEP_CURRENT))
-            amount *= ally->GetHealthPct() < DEEP_CURRENT_BELOW_PCT ? DEEP_CURRENT : DEEP_CURRENT_ABOVE;
         int32 heal = std::max<int32>(1, int32(amount));
         int32 effective = Effective(ally, heal);
         if (from != ally)
             from->CastSpell(ally, SPELL_WELLSPRING_JUMP, true);
         player->CastCustomSpell(ally, SPELL_WELLSPRING_HEAL, &heal, nullptr, nullptr, true);
-        if (effective <= 0)
-            return;
-        if (HasWellMarker(player, MOD_TIDAL_SHELTER))
-            Refresh(player, ally, SPELL_TIDAL_SHELTER, int32(effective * UNDERTOW_SHARE));
-        if (HasWellMarker(player, MOD_RENEWING_CURRENT))
-            Refresh(player, ally, SPELL_RENEWING_CURRENT,
-                int32(TickBeforeHealingDone(player, effective * UNDERTOW_SHARE / UNDERTOW_TICKS)));
+        float landed = float(LegendaryRunes::LandedHeal(SPELL_WELLSPRING_HEAL));
+        if (poured && effective > 0)
+        {
+            if (HasWellMarker(player, MOD_TIDAL_SHELTER))
+                Refresh(player, ally, SPELL_TIDAL_SHELTER, int32(effective * WELL_TRAIL_SHARE));
+            if (HasWellMarker(player, MOD_RENEWING_CURRENT))
+                Refresh(player, ally, SPELL_RENEWING_CURRENT,
+                    int32(TickBeforeHealingDone(player, effective * WELL_TRAIL_SHARE / RENEWING_TICKS)));
+        }
+        return landed;
     }
 
     // The Wellspring's own heals (they never fill it).
@@ -7025,8 +7036,8 @@ namespace
         return spellId == SPELL_WELLSPRING_HEAL || spellId == SPELL_RENEWING_CURRENT;
     }
 
-    // A heal of the Hero's on the bearer (healed: what it healed, no overhealing) fills the Wellspring with 60% of
-    // it. Overflow: what it cannot hold, 70% of it to the most injured other ally at once.
+    // A heal of the Hero's on the bearer (healed: the heal as cast, overhealing too) fills the Wellspring with all of
+    // it. Overflow: what it cannot hold, 50% of it to the most injured other ally at once.
     void WellFill(Player* player, Unit* bearer, float healed)
     {
         if (healed <= 0.0f)
@@ -7039,73 +7050,105 @@ namespace
         if (more > room && HasWellMarker(player, MOD_WELL_OVERFLOW))
         {
             std::vector<Unit*> others = InjuredAllies(player, bearer, WELL_RANGE, bearer);
-            if (!others.empty())
-                WellHeal(player, bearer, others.front(), (more - room) * OVERFLOW_SHARE);
+            if (!others.empty() && !others.front()->IsFullHealth())
+                WellHeal(player, bearer, others.front(), (more - room) * OVERFLOW_SHARE, false);
         }
     }
 
-    // The Hero's Riptide (direct): the Wellspring placed there, the next release charged.
+    // The Hero's Healing Wave, Lesser Healing Wave or Riptide (cast, not triggered): the Wellspring placed there.
     void WellTouch(Player* player, Unit* ally, uint32 firstRank)
     {
-        if (firstRank != SPELL_RIPTIDE)
-            return;
-        State& state = StateOf(player);
-        PlaceWell(player, ally);
-        if (WellOn(player, ally))
-            state.WellRiptideUntil = Now() + WELL_CHARGE_MS;
+        if (firstRank == SPELL_HEALING_WAVE || firstRank == SPELL_LESSER_HEALING_WAVE || firstRank == SPELL_RIPTIDE)
+            PlaceWell(player, ally);
     }
 
-    // Each tick of the Hero with the Wellspring: out of combat the store drains.
+    // Ebb and Flow, after a burst or a pour (spent: what it held for them): half of it flows back in, and the next
+    // Chain Heal within 6 sec is cast 50% faster.
+    void WellEbb(Player* player, float spent)
+    {
+        if (!HasWellMarker(player, MOD_EBB_AND_FLOW) || spent <= 0.0f)
+            return;
+        State& state = StateOf(player);
+        state.WellStored = std::min(WellMost(player), state.WellStored + spent * EBB_BACK);
+        Renew(player, SPELL_EBB_AND_FLOW);
+        ShowWell(player);
+    }
+
+    // Spring Burst: the bearer below 40% health (Deep Current: 50%), the Wellspring heals them for all it holds at
+    // once (Deep Current 20% more, Concentrated Current 50% more), up to their full health: what does not fit stays.
+    // Once every 10 sec.
+    void SpringBurst(Player* player)
+    {
+        State& state = StateOf(player);
+        Unit* bearer = WellBearer(player);
+        if (!bearer || !bearer->IsAlive() || state.WellStored <= 0.0f
+            || (state.WellBurstAt && Now() - state.WellBurstAt < WELL_BURST_EVERY_MS))
+            return;
+        bool deep = HasWellMarker(player, MOD_DEEP_CURRENT);
+        if (bearer->GetHealthPct() >= (deep ? DEEP_CURRENT_BELOW_PCT : WELL_BURST_BELOW_PCT)
+            || !player->IsWithinDistInMap(bearer, 40.0f))
+            return;
+        float more = (deep ? DEEP_CURRENT_MORE : 1.0f)
+            * (HasWellMarker(player, MOD_CONCENTRATED_CURRENT) ? CONCENTRATED_CURRENT : 1.0f);
+        float spent = state.WellStored;
+        float missing = float(bearer->GetMaxHealth() - bearer->GetHealth());
+        state.WellStored = 0.0f;
+        state.WellBurstAt = std::max<uint32>(1, Now());
+        float landed = WellHeal(player, bearer, bearer, spent * more, false);
+        if (landed > missing && landed > 0.0f)     // what did not fit goes back in
+        {
+            float back = spent * (landed - missing) / landed;
+            state.WellStored = std::min(WellMost(player), back);
+            spent -= back;
+        }
+        ShowWell(player);
+        WellEbb(player, spent);
+    }
+
+    // Each tick of the Hero with the Wellspring: Spring Burst in combat; out of combat the store drains.
     void WellTick(Player* player)
     {
         State& state = StateOf(player);
-        if (!player->IsInCombat() && state.WellStored > 0.0f)
+        if (player->IsInCombat())
+            SpringBurst(player);
+        else if (state.WellStored > 0.0f)
         {
             state.WellStored = 0.0f;
             ShowWell(player);
         }
     }
 
-    // Chain Heal on the bearer releases the Wellspring: to the most injured other ally within 12.5 yards, at most
-    // 150% of spell power each, then on to the next, up to 3 (no one else there: the bearer themselves); what is left
-    // stays. Riptide's charge 20% more; Concentrated Current the first 50% more; Brimming Current (from at least 75%
-    // full) one more ally for 30%; Ebb and Flow, a release that empties it (its allies take all of it): 15% more and
-    // the next Chain Heal 50% faster.
-    void ReleaseWell(Player* player, Unit* bearer)
+    // Chain Heal cast on the bearer pours the Wellspring into its other targets (others), split evenly; no one else
+    // hit: onto the bearer. Wide Spring: 2 more injured allies within 12.5 yards of the bearer, and 25% more.
+    void PourWell(Player* player, Unit* bearer, std::vector<Unit*> others)
     {
         State& state = StateOf(player);
-        std::vector<Unit*> allies = InjuredAllies(player, bearer, WELL_RANGE, bearer);
-        if (allies.empty())
-            allies.push_back(bearer);
-        if (state.WellStored <= 0.0f)
+        float spent = state.WellStored;
+        if (spent <= 0.0f)
             return;
-        float amount = state.WellStored;
-        bool brimming = HasWellMarker(player, MOD_BRIMMING_CURRENT) && amount >= WellMost(player) * BRIMMING_FULL;
         state.WellStored = 0.0f;
-        if (state.WellRiptideUntil && Now() < state.WellRiptideUntil)
-            amount *= WELL_RIPTIDE;
-        state.WellRiptideUntil = 0;
-        float each = WellPower(player) * WELL_FLOW_EACH;
-        bool ebb = HasWellMarker(player, MOD_EBB_AND_FLOW)
-            && amount <= each * float(std::min(allies.size(), WELL_FLOW_ALLIES));
-        float left = amount;
-        std::size_t reached = 0;
-        for (Unit* ally : allies)
+        float amount = spent;
+        if (HasWellMarker(player, MOD_WIDE_SPRING))
         {
-            if (reached >= WELL_FLOW_ALLIES || left <= 0.0f)
-                break;
-            float give = std::min(left, each);
-            bool first = reached == 0 && HasWellMarker(player, MOD_CONCENTRATED_CURRENT);
-            WellHeal(player, bearer, ally, give * (first ? CONCENTRATED_CURRENT : 1.0f) * (ebb ? EBB_MORE : 1.0f));
-            left -= give;
-            ++reached;
+            amount *= WIDE_SPRING_MORE;
+            std::size_t added = 0;
+            for (Unit* ally : InjuredAllies(player, bearer, WELL_RANGE, bearer))
+            {
+                if (added >= WIDE_SPRING_ALLIES || ally->IsFullHealth())
+                    break;
+                if (std::find(others.begin(), others.end(), ally) != others.end())
+                    continue;
+                others.push_back(ally);
+                ++added;
+            }
         }
-        state.WellStored = std::min(WellMost(player), std::max(0.0f, left));
-        if (brimming && allies.size() > reached)
-            WellHeal(player, bearer, allies[reached], amount * BRIMMING_SHARE);
-        if (ebb)
-            Renew(player, SPELL_EBB_AND_FLOW);
+        if (others.empty())
+            others.push_back(bearer);
+        float each = amount / float(others.size());
+        for (Unit* ally : others)
+            WellHeal(player, bearer, ally, each, true);
         ShowWell(player);
+        WellEbb(player, spent);
     }
 
     // ---- The Rising Tide ---------------------------------------------------------------------------------------
@@ -7148,10 +7191,10 @@ namespace
         return totem;
     }
 
-    // The most Tide: 1200% of spell power (Deep Well 1800%).
+    // The most Tide: 1200% of spell power (High Water 2400%).
     float TideMost(Player* player)
     {
-        return WellPower(player) * (HasTideMarker(player, MOD_TIDE_DEEP_WELL) ? DEEP_WELL_POWER : TIDE_MOST_POWER);
+        return WellPower(player) * (HasTideMarker(player, MOD_TIDE_HIGH_WATER) ? HIGH_WATER_POWER : TIDE_MOST_POWER);
     }
 
     // The Tide on the Hero's Tidewell buff: its amount, and its stacks how full it is in percent (1 at empty: an aura
@@ -7185,6 +7228,7 @@ namespace
         state.WaveAnchored.clear();
         state.Tide = 0.0f;
         state.TideColumns = 0;
+        state.TideSurged = false;
         player->RemoveAurasDueToSpell(SPELL_TIDEWELL);
     }
 
@@ -7196,17 +7240,24 @@ namespace
     }
 
     // The Tidal Surge: the Tide split among the 6 most injured allies within 30 yards of the totem, the most injured
-    // healed most (n:n-1:...:1); from a Tide at least 75% full, 2% of their mana each. Tidal Recall: Totemic Recall's
-    // takes 5 sec off the Tidewell's cooldown. Breaking Wave: half the overhealing a shield. Lingering Swell: the 2
-    // most injured healed 15% of it again over 6 sec. Then the totem is gone.
-    void TidalSurge(Player* player, bool recalled)
+    // healed most (n:n-1:...:1); from a Tide at least 75% full, 2% of their mana each. Full Tide: from 75% full, 25%
+    // more and 3% mana. Tidal Recall: Totemic Recall's 20% more. High Water: 30% more. Breaking Wave: half the
+    // overhealing a shield. Lingering Swell: the 2 most injured healed 30% of it again over 6 sec. Then the totem is
+    // gone (ends), but after a surge by itself: the Tide empty, it stands on.
+    void TidalSurge(Player* player, bool recalled, bool ends = true)
     {
         State& state = StateOf(player);
         Creature* totem = Tidewell(player);
         float tide = state.Tide;
         bool brimming = tide >= TideMost(player) * TIDE_MANA_FULL;
-        if (totem && recalled && HasTideMarker(player, MOD_TIDE_RECALL))
-            player->ModifySpellCooldown(SPELL_TIDEWELL_TOTEM, -TIDAL_RECALL_CUT_MS);
+        bool full = brimming && HasTideMarker(player, MOD_TIDE_FULL);
+        if (full)
+            tide *= FULL_TIDE_MORE;
+        if (recalled && HasTideMarker(player, MOD_TIDE_RECALL))
+            tide *= TIDAL_RECALL_MORE;
+        if (HasTideMarker(player, MOD_TIDE_HIGH_WATER))
+            tide *= HIGH_WATER_MORE;
+        float manaPct = full ? FULL_TIDE_MANA_PCT : TIDE_MANA_PCT;
         if (totem && tide > 0.0f)
         {
             std::vector<Unit*> allies = InjuredAllies(player, totem, TIDEWELL_RANGE, nullptr);
@@ -7232,13 +7283,35 @@ namespace
                         / LegendaryRunes::ShieldPower(player, SPELL_BREAKING_WAVE));
                 if (brimming && ally->getPowerType() == POWER_MANA)
                     player->EnergizeBySpell(ally, SPELL_TIDAL_SURGE_MANA,
-                        uint32(ally->GetMaxPower(POWER_MANA) * TIDE_MANA_PCT / 100.0f), POWER_MANA);
+                        uint32(ally->GetMaxPower(POWER_MANA) * manaPct / 100.0f), POWER_MANA);
                 if (swell && i < LINGERING_SWELL_ALLIES)
                     Refresh(player, ally, SPELL_LINGERING_SWELL,
                         int32(TickBeforeHealingDone(player, give * LINGERING_SWELL_SHARE / LINGERING_SWELL_TICKS)));
             }
         }
-        ClearTide(player);
+        if (ends)
+        {
+            ClearTide(player);
+            return;
+        }
+        state.Tide = 0.0f;
+        state.TideColumns = 0;
+        ShowTide(player);
+    }
+
+    // The surge by itself (not with High Water): the first time 3 or more allies within 30 yards of the totem are
+    // below 60% health while the Tide is at least half full, once a totem.
+    bool TideAnswers(Player* player, Creature* totem)
+    {
+        State& state = StateOf(player);
+        if (state.TideSurged || HasTideMarker(player, MOD_TIDE_HIGH_WATER)
+            || state.Tide < TideMost(player) * TIDE_SURGE_FULL)
+            return false;
+        std::size_t low = 0;
+        for (Unit* ally : InjuredAllies(player, totem, TIDEWELL_RANGE, nullptr))
+            if (ally->GetHealthPct() < TIDE_SURGE_BELOW_PCT)
+                ++low;
+        return low >= TIDE_SURGE_LOW;
     }
 
     // The Tidewell Totem cast: the last one surges, a new one stands 2 yards ahead of the Hero for 15 sec (Rooted
@@ -7269,6 +7342,7 @@ namespace
         state.TidewellUntil = Now() + ms;
         state.Tide = 0.0f;
         state.TideColumns = 0;
+        state.TideSurged = false;
         player->RemoveAurasDueToSpell(SPELL_TIDEWELL);
         if (Aura* buff = player->AddAura(SPELL_TIDEWELL, player))
         {
@@ -7279,9 +7353,8 @@ namespace
     }
 
     // A heal of the Hero's (heal: as it lands, overhealing included) on an ally within 30 yards of the Tidewell
-    // stores its share as Tide: 50%, Healing Wave 100% (Swift Tide: a crit five times as much; Wave Anchor: an
-    // anchored ally counts as near, their Healing Waves 180%); stream: the totem's own heal (Living Tide, 133%).
-    // Spring Tide: twice as much in the totem's last 5 sec.
+    // stores its share as Tide: 100%, Healing Wave 200% (Swift Tide: a crit five times as much; Wave Anchor: an
+    // anchored ally counts as near, their Healing Waves 400%); stream: the totem's own heal (Living Tide, 300%).
     void TideFill(Player* player, Unit* ally, SpellInfo const* spellInfo, uint32 heal, bool stream = false)
     {
         Creature* totem = Tidewell(player);
@@ -7310,8 +7383,6 @@ namespace
         bool tick = spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) && !spellInfo->HasEffect(SPELL_EFFECT_HEAL);
         float overShare = tick ? 0.0f : share;
         float more = healed * share + over * overShare;
-        if (HasTideMarker(player, MOD_TIDE_SPRING_TIDE) && state.TidewellUntil <= Now() + SPRING_TIDE_MS)
-            more *= SPRING_TIDE_MORE;
         state.Tide = std::min(TideMost(player), state.Tide + more);
         ShowTide(player);
     }
@@ -7330,16 +7401,23 @@ namespace
             state.SwiftTideUntil = Now() + SWIFT_TIDE_MS;
     }
 
-    // Each tick of the Hero with a Tidewell: it surges as it fades; gone another way (a map change), no surge.
+    // Each tick of the Hero with a Tidewell: it surges as it fades, or by itself as the group falls (TideAnswers);
+    // gone another way (a map change), no surge.
     void TideTick(Player* player)
     {
         State& state = StateOf(player);
         if (!state.Tidewell)
             return;
-        if (!Tidewell(player))
+        Creature* totem = Tidewell(player);
+        if (!totem)
             ClearTide(player);
         else if (Now() >= state.TidewellUntil)
             TidalSurge(player, false);
+        else if (TideAnswers(player, totem))
+        {
+            state.TideSurged = true;
+            TidalSurge(player, false, false);
+        }
     }
 
     void TeachTide(Player* player, bool bound)
@@ -25645,58 +25723,35 @@ class spell_titan_rune_thunder_clap : public SpellScript
     }
 };
 
-// Chain Heal (every rank) with the Wellspring, the Hero's own cast: 20% more on their Wellspring's bearer; there it
-// releases the Wellspring first (once a cast; its own heal fills it again as it lands).
+// Chain Heal (every rank) with the Wellspring, the Hero's own cast on their Wellspring's bearer: it pours the
+// Wellspring into Chain Heal's other targets first (once a cast; Chain Heal's own heal on the bearer fills it again as
+// it lands).
 class spell_titan_rune_chain_heal : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_chain_heal);
 
-    // The bearer's Riptide as Chain Heal reaches them: the core's Chain Heal consumes it (25% more), and it is the
-    // Wellspring's own; Flow puts it back.
-    void Keep(SpellMissInfo missInfo)
+    void Pour()
     {
         Player* player = GetCaster()->ToPlayer();
         Unit* target = GetHitUnit();
-        if (missInfo != SPELL_MISS_NONE || !player || !target || !player->HasAura(SPELL_RUNE_WELLSPRING)
-            || target != WellBearer(player))
+        if (_poured || !player || !target || GetSpell()->IsTriggered() || target != GetExplTargetUnit()
+            || !player->HasAura(SPELL_RUNE_WELLSPRING) || target != WellBearer(player))
             return;
-        if (Aura* riptide = target->GetAuraOfRankedSpell(SPELL_RIPTIDE, player->GetGUID()))
-        {
-            _riptide = riptide->GetId();
-            _riptideMs = riptide->GetDuration();
-        }
-    }
-
-    void Flow()
-    {
-        Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetHitUnit();
-        if (!player || !target || !player->HasAura(SPELL_RUNE_WELLSPRING) || target != WellBearer(player))
-            return;
-        if (_riptide && !target->GetAuraOfRankedSpell(SPELL_RIPTIDE, player->GetGUID()))
-            if (Aura* riptide = player->AddAura(_riptide, target))
-                riptide->SetDuration(std::max(1, _riptideMs));
-        _riptide = 0;
-        if (GetSpell()->IsTriggered())
-            return;
-        // Still Waters: 100% more on the bearer instead of 20%.
-        SetHitHeal(int32(GetHitHeal() * (HasWellMarker(player, MOD_STILL_WATERS) ? STILL_WATERS_BONUS : WEARER_BONUS)));
-        if (!_released)
-        {
-            _released = true;
-            ReleaseWell(player, target);
-        }
+        _poured = true;
+        std::vector<Unit*> others;
+        for (TargetInfo const& info : *GetSpell()->GetUniqueTargetInfo())
+            if (info.targetGUID != target->GetGUID())
+                if (Unit* ally = ObjectAccessor::GetUnit(*player, info.targetGUID); ally && ally->IsAlive())
+                    others.push_back(ally);
+        PourWell(player, target, others);
     }
 
     void Register() override
     {
-        BeforeHit += BeforeSpellHitFn(spell_titan_rune_chain_heal::Keep);
-        OnHit += SpellHitFn(spell_titan_rune_chain_heal::Flow);
+        OnHit += SpellHitFn(spell_titan_rune_chain_heal::Pour);
     }
 
-    bool _released = false;
-    uint32 _riptide = 0;
-    int32 _riptideMs = 0;
+    bool _poured = false;
 };
 
 // The Kindled Effigy's button (cast, Searing Totem's place): the last Effigy gone, a new one stands.
@@ -25736,7 +25791,7 @@ class spell_titan_rune_tidewell_totem : public SpellScript
 };
 
 // Totemic Recall with the Rising Tide (cast): the Tidewell Totem comes back too, its surge released at once at
-// full strength (Tidal Recall: 20% more, and 10 sec off its cooldown).
+// full strength (Tidal Recall: 20% more).
 class spell_titan_rune_totemic_recall : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_totemic_recall);
@@ -26623,7 +26678,7 @@ public:
 
     // Peaceful Focus (the Wandering Mist): Soothing Mist 75% stronger on a target wearing the Hero's Enveloping Mist.
     // The Evergrove's Heartwood and Wild Bloom on the ticks of their Rejuvenation and Wild Growth. Every heal of the
-    // Hero's on their Wellspring's bearer fills it (what it heals, no overhealing).
+    // Hero's on their Wellspring's bearer fills it (the heal as cast, overhealing too).
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
         // Guiding Light: Greater Heal on the star's bearer 15% more.
@@ -26633,10 +26688,15 @@ public:
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
             && player->HasAura(SPELL_RUNE_EVERGROVE))
             heal = uint32(GroveTick(player, target, spellInfo->GetFirstRankSpell()->Id, float(heal)));
+        // The Wellspring: the Hero's heals on its bearer fill it (Still Waters: 20% stronger first).
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
             && player->HasAura(SPELL_RUNE_WELLSPRING))
             if (!WellOwnHeal(spellInfo->Id) && target == WellBearer(player))
+            {
+                if (HasWellMarker(player, MOD_STILL_WATERS))
+                    heal = uint32(float(heal) * STILL_WATERS_MORE);
                 WellFill(player, target, float(Effective(target, int32(heal))));
+            }
         // The Rising Tide: a heal of the Hero's near their Tidewell Totem stores its share as Tide.
         if (Player* player = healer ? healer->ToPlayer() : nullptr; player && target && spellInfo && heal
             && StateOf(player).Tidewell && player->HasAura(SPELL_RUNE_RISING_TIDE))
@@ -27712,7 +27772,8 @@ class spell_titan_rune_wrath : public SpellScript
 // Lightning Bolt (Astral Horizon's Orbital Lightning), Frostbolt (Frostfeather),
 // Lava Burst and Scorch (Phoenix Wake's Lava Flock, Hot Pursuit), Arcane Shot,
 // Aimed Shot and Steady Shot (Distant Spark, Command the Hunt, Hunter's Pursuit), Chain Heal and Holy Shock on an
-// ally (Guiding Light's Chain Guidance, Holy Passage).
+// ally (Guiding Light's Chain Guidance, Holy Passage), Healing Wave, Lesser Healing Wave and Riptide on an ally (the
+// Wellspring placed there).
 class spell_titan_rune_extended_hit : public SpellScript
 {
     PrepareSpellScript(spell_titan_rune_extended_hit);
@@ -27727,7 +27788,7 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (first == SPELL_REVENGE && LegendaryRunes::IsOriginal(GetSpell())
             && player->HasAura(SPELL_RUNE_ECHOING_THUNDER))
             ThunderAbility(player, target, first);
-        if (first == SPELL_RIPTIDE && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WELLSPRING))
+        if (!GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_WELLSPRING) && !Hostile(player, target))
             WellTouch(player, target, first);
         if (player->HasAura(SPELL_RUNE_STORMBOUND_CONDUIT) && !GetSpell()->IsTriggered())
             ConduitHit(player, target, GetExplTargetUnit(), first, HitDamage(this), HitCrit(GetSpell(), target));

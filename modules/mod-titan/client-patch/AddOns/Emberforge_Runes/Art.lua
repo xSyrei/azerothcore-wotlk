@@ -214,48 +214,50 @@ EmberforgeRunesArt = {
             hue = { 0.384, 1, 1 },
             inner = { 0.871, 0.973, 0.969 },
             built = true,
-            core = "**Riptide** places your **Wellspring** on its target for 20 sec. Your " ..
-                    "heals on them fill it with **180%** of each heal, up to **900%** of " ..
-                    "your spell power. **Chain Heal** on them heals them 20% more and pours " ..
-                    "it out: up to **450%** of your spell power each to the **3** most " ..
-                    "injured allies within 12.5 yards.",
+            core = "**Healing Wave**, **Lesser Healing Wave** or **Riptide** places your " ..
+                    "**Wellspring** on its target for 20 sec. Your heals on them fill it " ..
+                    "with **100%** of each heal, overhealing too, up to **600%** of your " ..
+                    "spell power. Below **40%** health it bursts onto them (**Spring " ..
+                    "Burst**, every 10 sec); **Chain Heal** on them pours it into Chain " ..
+                    "Heal's other targets.",
             asks = {
-                "What the release leaves the group",
-                "How hard the tank is healed",
-                "How full you run the Wellspring",
+                "What the pour leaves the group",
+                "How the spring saves the tank",
+                "How you fill and spend it",
             },
             abilities = {
                 "Shield",
                 "Over time",
-                "75% full",
-                "Low health",
-                "First ally",
-                "Chain Heal",
-                "30% more",
-                "Empties",
+                "Wide",
+                "Earlier",
+                "Bigger",
+                "Steadier",
+                "50% more",
+                "Flows back",
                 "Overflow",
             },
             texts = {
-                "Each ally the release heals is also shielded for 25% of that heal for " ..
-                        "4 sec.",
-                "Each ally the release heals is healed for 25% of that heal again over " ..
-                        "4 sec.",
-                "A release made while the Wellspring is at least 75% full also heals " ..
-                        "one more ally, for 30% of the release.",
-                "The release heals 40% more on an ally below half health and 10% more " ..
-                        "on anyone else.",
-                "The first ally the release reaches is healed 50% more.",
-                "Chain Heal on the bearer heals them 100% more instead of 20%. The " ..
-                        "bigger heal fills the Wellspring faster too.",
-                "The Wellspring holds 30% more: up to 1170% of your spell power.",
-                "A release that empties the Wellspring heals 15% more and makes your " ..
-                        "next Chain Heal within 6 sec cast 50% faster.",
-                "When a heal would overfill the Wellspring, 70% of what does not fit " ..
+                "Each ally the pour heals is also shielded for 25% of that heal for 4 " ..
+                        "sec.",
+                "Each ally the pour heals is healed for 25% of that heal again over 4 " ..
+                        "sec.",
+                "The pour heals 25% more and reaches 2 more injured allies within 12.5 " ..
+                        "yards of the bearer, beyond Chain Heal's targets.",
+                "Spring Burst comes when the bearer falls below 50% health instead of " ..
+                        "40%, and heals 20% more.",
+                "Spring Burst heals 50% more.",
+                "Your heals on the bearer are 20% stronger, so they fill the Wellspring " ..
+                        "faster too.",
+                "The Wellspring holds 50% more: up to 900% of your spell power.",
+                "After a Spring Burst or a pour, half of what it spent flows back into " ..
+                        "the Wellspring, and your next Chain Heal within 6 sec casts 50% " ..
+                        "faster.",
+                "When a heal would overfill the Wellspring, 50% of what does not fit " ..
                         "heals the most injured ally within 12.5 yards of the bearer at once.",
             },
             slots = {
-                "Undertow",
-                "Current",
+                "Pour",
+                "Burst",
                 "Spring",
             },
         },
@@ -268,44 +270,45 @@ EmberforgeRunesArt = {
             inner = { 0.863, 0.953, 0.984 },
             built = true,
             core = "**Healing Stream Totem** becomes the **Tidewell Totem**: **15 sec**, " ..
-                    "healing as your stream does. **150%** of every heal you cast on an " ..
+                    "healing as your stream does. **100%** of every heal you cast on an " ..
                     "ally within **30 yards** of it is stored as **Tide** (**Healing Wave " ..
-                    "300%**), up to **3600%** of your spell power. As it fades or is " ..
-                    "planted again, the **Tidal Surge** heals the **6** most injured allies " ..
-                    "near it for the Tide, the lowest most.",
+                    "200%**), up to **1200%** of your spell power. When **3** allies near " ..
+                    "it fall below **60%** health, or as it fades, the **Tidal Surge** " ..
+                    "heals the **6** most injured for the Tide.",
             asks = {
-                "How the totem heals the group",
+                "How the surge heals the group",
                 "How your heals on one ally fill it",
                 "When the surge lands",
             },
             abilities = {
                 "Totem heals",
-                "25 sec",
                 "Shield",
-                "Over time",
+                "Full Tide",
                 "Anchor",
+                "Over time",
                 "Crits",
-                "Last 5 sec",
+                "25 sec",
                 "Totemic Recall",
-                "5400%",
+                "High Water",
             },
             texts = {
-                "The Tidewell Totem's own healing stores Tide too, at 400% of each " ..
+                "The Tidewell Totem's own healing stores Tide too, at 300% of each " ..
                         "heal.",
-                "The Tidewell Totem stands for 25 sec.",
                 "Half of the surge's overhealing on each ally becomes a shield for 8 " ..
                         "sec.",
-                "The 2 most injured allies the surge heals are healed for 15% as much " ..
-                        "again over 6 sec.",
+                "A surge from a Tide at least 75% full heals 25% more and restores 3% " ..
+                        "mana instead of 2%.",
                 "An ally you heal with Healing Wave counts as near the totem wherever " ..
-                        "they are for 10 sec, and your Healing Waves on them store 540% instead " ..
-                        "of 300%.",
+                        "they are for 10 sec, and your Healing Waves on them store 400% instead " ..
+                        "of 200%.",
+                "The 2 most injured allies the surge heals are healed for 30% as much " ..
+                        "again over 6 sec.",
                 "A Healing Wave that crits stores five times as much.",
-                "For the last 5 sec before the Tidewell Totem fades, every heal near it " ..
-                        "stores twice as much.",
-                "A surge released by Totemic Recall takes 5 sec off the Tidewell " ..
-                        "Totem's cooldown.",
-                "The Tide holds up to 5400% of your spell power.",
+                "The Tidewell Totem stands for 25 sec.",
+                "A surge released by Totemic Recall heals 20% more.",
+                "The Tide holds up to 2400% of your spell power and surges 30% " ..
+                        "stronger, but never by itself: only when the totem fades, you plant a " ..
+                        "new one or you recall it.",
             },
             slots = {
                 "Spring",
@@ -1494,12 +1497,12 @@ EmberforgeRunesArt = {
             hue = { 1, 0.804, 0.408 },
             inner = { 0.973, 0.937, 0.875 },
             built = true,
-            core = "**Stoneskin Totem** becomes the **Worldheart Totem**, which follows " ..
-                    "you; with a shield equipped it gives you **Worldguard**, **8%** less " ..
+            core = "**Stoneskin Totem** becomes the **Worldheart Totem**, which walks " ..
+                    "before you; with a shield on it gives you **Worldguard**, **8%** less " ..
                     "damage taken. Your **Shocks** command it: **Earth** absorbs, **Flame** " ..
                     "burns, **Frost** holds the pack for **12 sec**. **Stormstrike** " ..
                     "repeats the last command at **60%**; **Lava Lash** lays a magma line " ..
-                    "to it.",
+                    "through it into the pack.",
             asks = {
                 "What your commands do to a pack",
                 "What keeps you standing against one enemy",
@@ -1517,21 +1520,21 @@ EmberforgeRunesArt = {
                 "Echo",
             },
             texts = {
-                "The Frost hold makes enemies deal you 9% less instead of 6% (plus 1% " ..
+                "The Frost hold makes enemies deal you 10% less instead of 6% (plus 1% " ..
                         "for each enemy held) and slows them by 45% instead of 35%. A repeat " ..
                         "gives 60% of that.",
                 "Your commands reach 12 yards from the totem, and the Frost hold grows " ..
-                        "by 1.6% for each enemy held instead of 1% (9.6% at most).",
+                        "by 2% for each enemy held instead of 1% (10% at most).",
                 "Flame Shock's command deals 60% of your attack power instead of 40% " ..
-                        "and heals you for 6% of your maximum health plus 2.1% for each enemy " ..
-                        "it hits. A repeat gives 60% of that.",
+                        "and heals you for 9% of your maximum health plus 2% for each enemy it " ..
+                        "hits. A repeat gives 60% of that.",
                 "Earth Shock's absorb is 15% of your maximum health instead of 9% (9% " ..
                         "from a repeat).",
-                "Lava Lash heals you for 4.5% of your maximum health, once every 4 sec.",
+                "Lava Lash heals you for 5% of your maximum health, once every 4 sec.",
                 "Each second your magma line hits at least one enemy, you get an absorb " ..
-                        "of 1.5% of your maximum health for 4 sec, added to what is left, up to " ..
+                        "of 1% of your maximum health for 4 sec, added to what is left, up to " ..
                         "6%.",
-                "A command of a different Shock than your last one, given within 6 sec " ..
+                "A command of a different Shock than your last one, given within 8 sec " ..
                         "of it, is 20% stronger.",
                 "Place Worldheart's cooldown is 5 sec instead of 8, and placing the " ..
                         "totem makes you move 25% faster for 3 sec; meanwhile enemies in your " ..
