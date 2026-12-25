@@ -15,9 +15,13 @@ and reductions are scored at that incoming, `Sim.tank_incoming`); `TITAN_SIM_PAC
 `striker`: that budget as attack power), to compare them on one Hero.
 
 `TITAN_SIM_CONTROL=1` is the controlled test: every rune of a role on one fixed sheet (`profiles.control_profile`):
-melee 3500 attack power, ranged 3000 spell power, hybrid runes (`CONTROL_HYBRID_RUNES`) both, healer 3000 spell power
-(no healer cut), tank 30,000 armor and 25% dodge, parry and block (`Profile.dodge` / `parry` / `block`, read by the
-tank modules that model avoidance).
+melee 3500 attack power, ranged 3000 spell power, healer 3000 spell power (no healer cut), tank 30,000 armor and 25%
+dodge, parry and block (`Profile.dodge` / `parry` / `block`, read by the tank modules that model avoidance). The hybrid
+runes (their damage reads attack power and spell power) are played on a one-stat sheet, as a Hero plays them
+(`profiles.HYBRID_PLAYED_AS`): melee, 3500 attack power and 450 spell power (`CONTROL_HYBRID_MELEE`); caster, the
+ranged sheet; a rune played either way (the Stormbound Conduit, the Spellblade) on both, scored on their mean (each
+combo's own under `sheets`, the baselines under `baseline_sheets`). Before 2026-12-25 they had both stats at once
+(`CONTROL_HYBRID`), which made them look up to twice as strong.
 
 `TITAN_SIM_EFFECTIVE=1` scores the healers on effective healing instead of raw: the group (5 allies, 12,000 health
 each) takes `TITAN_SIM_DTPS` damage a second (default 8,000; the tank 40%, the other four 15% each), and a heal fills

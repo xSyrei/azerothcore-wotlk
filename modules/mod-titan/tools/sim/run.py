@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from engine import Sim, Target   # noqa: E402
-from profiles import CONTROL, PROFILES, control_profile    # noqa: E402
+from profiles import CONTROL, PROFILES, control_profiles    # noqa: E402
 
 DURATION = 180.0
 SCENARIOS = {'single': Target(count=1), 'pack': Target(count=5)}
@@ -35,40 +35,68 @@ def metric(role, result):
 PLAN = json.loads(Path(os.environ['TITAN_SIM_PLAN']).read_text()) if os.environ.get('TITAN_SIM_PLAN') else {}
 
 
+def mean(results):
+    """The mean of several sheets' results (a hybrid rune played either way): every number and every source's."""
+    if len(results) == 1:
+        return results[0]
+    out = {}
+    for key, value in results[0].items():
+        if isinstance(value, dict):
+            names = {n for r in results for n in r[key]}
+            merged = {n: sum(r[key].get(n, 0.0) for r in results) / len(results) for n in names}
+            out[key] = dict(sorted(merged.items(), key=lambda kv: -kv[1]))
+        else:
+            out[key] = sum(r[key] for r in results) / len(results)
+    return out
+
+
 def run_module(module):
     # TITAN_SIM_PROFILE: every damage rune on that profile instead of its own (one Hero for all of them).
     forced = os.environ.get('TITAN_SIM_PROFILE')
-    profile = PROFILES[forced if forced and module.ROLE == 'damage' else module.PROFILE]
+    profiles = [PROFILES[forced if forced and module.ROLE == 'damage' else module.PROFILE]]
     if CONTROL:
-        profile = control_profile(module)
-    out = {'rune': module.RUNE, 'name': module.NAME, 'role': module.ROLE, 'profile': profile.name,
+        profiles = control_profiles(module)     # a hybrid played either way: both sheets, scored on their mean
+    out = {'rune': module.RUNE, 'name': module.NAME, 'role': module.ROLE,
+           'profile': ' + '.join(p.name for p in profiles) + (' (mean)' if len(profiles) > 1 else ''),
            'slots': module.SLOTS, 'scenarios': {}}
     plan = PLAN.get(module.NAME)
     # The kit: every source the Hero has without the rune, in any scenario (Starfire on one enemy is the kit's on a
     # pack too, where the kit alone casts Hurricane instead).
     bases, kit = {}, set()
     for scenario, target in SCENARIOS.items():
-        base = Sim(profile, target, DURATION)
-        module.simulate(base, None)
-        bases[scenario] = base.result()
-        kit |= set(base.damage) | set(base.healing) | set(base.absorbs) | set(base.reductions)
+        runs = []
+        for profile in profiles:
+            base = Sim(profile, target, DURATION)
+            module.simulate(base, None)
+            runs.append(base.result())
+            kit |= set(base.damage) | set(base.healing) | set(base.absorbs) | set(base.reductions)
+        bases[scenario] = runs
     for scenario, target in SCENARIOS.items():
-        base_result = bases[scenario]
+        base_result = mean(bases[scenario])
         combos = []
         for picks in itertools.product(*(range(len(s)) for s in module.SLOTS)):
-            sim = Sim(profile, target, DURATION)
-            if plan:
-                sim.kit_sources = kit | set(plan.get('replacements', []))
-                sim.rune_scale = plan['rune_scale']
-                sim.kit_bonus = plan.get('kit_bonus', 1.0)
-                sim.amplify = {name: plan['amplify'] for name in plan['amplified']}
-            module.simulate(sim, picks)
-            res = sim.result()
-            combos.append({'picks': list(picks), 'names': [module.SLOTS[i][p] for i, p in enumerate(picks)],
-                           'value': metric(module.ROLE, res), 'result': res})
+            runs = []
+            for profile in profiles:
+                sim = Sim(profile, target, DURATION)
+                if plan:
+                    sim.kit_sources = kit | set(plan.get('replacements', []))
+                    sim.rune_scale = plan['rune_scale']
+                    sim.kit_bonus = plan.get('kit_bonus', 1.0)
+                    sim.amplify = {name: plan['amplify'] for name in plan['amplified']}
+                module.simulate(sim, picks)
+                runs.append(sim.result())
+            res = mean(runs)
+            combo = {'picks': list(picks), 'names': [module.SLOTS[i][p] for i, p in enumerate(picks)],
+                     'value': metric(module.ROLE, res), 'result': res}
+            if len(profiles) > 1:
+                combo['sheets'] = {p.name: metric(module.ROLE, r) for p, r in zip(profiles, runs)}
+            combos.append(combo)
         combos.sort(key=lambda c: -c['value'])
         out['scenarios'][scenario] = {'baseline': metric(module.ROLE, base_result), 'baseline_result': base_result,
                                       'combos': combos}
+        if len(profiles) > 1:                   # each sheet's own: its baseline (each combo's under 'sheets')
+            out['scenarios'][scenario]['baseline_sheets'] = {p.name: metric(module.ROLE, r)
+                                                             for p, r in zip(profiles, bases[scenario])}
     return out
 
 

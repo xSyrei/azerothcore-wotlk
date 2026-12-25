@@ -66,8 +66,13 @@ STRIKER = Profile(
 
 # The controlled test (TITAN_SIM_CONTROL=1): every rune of a role on one sheet. Melee 3500 attack power (a two-hander,
 # its damage from it), ranged 3000 spell power, healer 3000 spell power (the healer nerfs reverted: no -30%), tank
-# 30,000 armor with 25% dodge, parry and block. Crit 23.27% and 16% haste for all (the healer's sheet). The hybrid
-# runes (their damage from both: CONTROL_HYBRID_RUNES) get the melee sheet with 3000 spell power too.
+# 30,000 armor with 25% dodge, parry and block. Crit 23.27% and 16% haste for all (the healer's sheet).
+# The hybrid runes (their damage reads both attack power and spell power: HYBRID_PLAYED_AS) are played on a one-stat
+# sheet, as a Hero plays them (Q4, 2026-12-25): melee, the melee sheet with a little spell power (CONTROL_HYBRID_MELEE:
+# 3500 attack power, 450 spell power, the ranged sheet's 388 attack power to 3000 spell power turned round); caster,
+# the ranged sheet (3000 spell power, 388 attack power). A rune played either way is run on both and scored on their
+# mean (run.py): the plan's one tuning serves both. They had CONTROL_HYBRID (3500 attack power and 3000 spell power,
+# no real Hero's), which made the runes that read the higher of the two, or both, look up to twice as strong.
 CONTROL = __import__('os').environ.get('TITAN_SIM_CONTROL') == '1'
 CONTROL_MELEE = Profile(
     name='Control: melee (3500 AP)', level=LEVEL, strength=229, agility=300, stamina=548, intellect=100, spirit=100,
@@ -79,7 +84,14 @@ CONTROL_HYBRID = Profile(
     name='Control: hybrid (3500 AP, 3000 SP)', level=LEVEL, strength=229, agility=300, stamina=548, intellect=400,
     spirit=100, armor=15924, attack_power=3500, weapon=CONTROL_MELEE.weapon, spell_power=3000, healing_power=3000,
     melee_crit=0.2327, spell_crit=0.2327, haste=HEALER.haste, max_health=health(548), max_mana=mana(400),
-    notes=['Level 60.', 'Controlled test: a hybrid rune, 3500 attack power and 3000 spell power.'])
+    notes=['Level 60.', 'Controlled test (before 2026-12-25): a hybrid rune, 3500 attack power and 3000 spell power.'])
+CONTROL_OFF_STAT = 450          # 3500 x 388 / 3000: the ranged sheet's attack power, in proportion
+CONTROL_HYBRID_MELEE = Profile(
+    name='Control: hybrid melee (3500 AP, 450 SP)', level=LEVEL, strength=229, agility=300, stamina=548,
+    intellect=100, spirit=100, armor=15924, attack_power=3500, weapon=CONTROL_MELEE.weapon,
+    spell_power=CONTROL_OFF_STAT, healing_power=CONTROL_OFF_STAT, melee_crit=0.2327, spell_crit=0.10,
+    haste=HEALER.haste, max_health=health(548), max_mana=mana(100),
+    notes=['Level 60.', 'Controlled test: a hybrid rune played in melee, 3500 attack power, 450 spell power.'])
 CONTROL_RANGED = Profile(
     name='Control: ranged (3000 SP)', level=LEVEL, strength=117, agility=77, stamina=444, intellect=788, spirit=215,
     armor=3857, attack_power=117 * 2 + 77 * 2, spell_power=3000, healing_power=3000, spell_crit=0.2327,
@@ -96,27 +108,41 @@ CONTROL_TANK = Profile(
     spell_power=DIXECUPS.spell_power, healing_power=DIXECUPS.healing_power, melee_crit=DIXECUPS.melee_crit,
     spell_crit=DIXECUPS.spell_crit, max_health=health(548), max_mana=mana(525), dodge=0.25, parry=0.25, block=0.25,
     notes=['Level 60.', 'Controlled test: 30,000 armor, 25% dodge, parry and block.'])
-CONTROL_HYBRID_RUNES = {"Ember's Wrath", 'Sanctified Paragon', 'Stormbound Conduit', 'Stormreaver', 'Spellblade',
-                        'Void Knight', 'Howling North', 'Whitefang', 'Duelist', 'Spectral Blade', 'Wild Hunt'}
+# How each hybrid rune is played (runes.cpp's role mask, and what its damage reads): 'melee', 'caster' or 'either'
+# (both sheets, their mean). The Void Knight is a melee rune whose damage is its shadow spells': a caster's stat,
+# in melee. Wild Hunt (melee or ranged) reads attack power only. The Sanctified Paragon heals or tanks (its sheets).
+HYBRID_PLAYED_AS = {"Ember's Wrath": 'melee', 'Stormreaver': 'melee', 'Howling North': 'melee', 'Whitefang': 'melee',
+                    'Duelist': 'melee', 'Spectral Blade': 'melee', 'Wild Hunt': 'melee', 'Void Knight': 'caster',
+                    'Stormbound Conduit': 'either', 'Spellblade': 'either'}
+CONTROL_HYBRID_RUNES = set(HYBRID_PLAYED_AS)
 
 PROFILES = {'dixecups': DIXECUPS, 'healer': HEALER, 'equal': EQUAL, 'striker': STRIKER,
-            'control_melee': CONTROL_MELEE, 'control_hybrid': CONTROL_HYBRID, 'control_ranged': CONTROL_RANGED,
+            'control_melee': CONTROL_MELEE, 'control_hybrid': CONTROL_HYBRID,
+            'control_hybrid_melee': CONTROL_HYBRID_MELEE, 'control_ranged': CONTROL_RANGED,
             'control_healer': CONTROL_HEALER, 'control_tank': CONTROL_TANK}
 
 
-def control_profile(module):
-    """The controlled test's sheet for a rune module: by role, damage by what its damage scales on."""
+def control_profiles(module):
+    """The controlled test's sheets for a rune module: by role, damage by what its damage scales on; a hybrid rune
+    played either way has two (run.py scores their mean)."""
     if module.ROLE == 'heal':
-        return CONTROL_HEALER
+        return [CONTROL_HEALER]
     if module.ROLE == 'tank':
-        return CONTROL_TANK
-    if module.NAME in CONTROL_HYBRID_RUNES:
-        return CONTROL_HYBRID
-    return CONTROL_MELEE if module.PROFILE == 'striker' or module.NAME == 'Trueshot' else CONTROL_RANGED
+        return [CONTROL_TANK]
+    played = HYBRID_PLAYED_AS.get(module.NAME)
+    if played:
+        return {'melee': [CONTROL_HYBRID_MELEE], 'caster': [CONTROL_RANGED],
+                'either': [CONTROL_HYBRID_MELEE, CONTROL_RANGED]}[played]
+    return [CONTROL_MELEE if module.PROFILE == 'striker' or module.NAME == 'Trueshot' else CONTROL_RANGED]
+
+
+def control_profile(module):
+    """The controlled test's (first) sheet for a rune module."""
+    return control_profiles(module)[0]
 
 
 # The melee Hero the physical runes copy (a Cat, a bow, daggers): Dixecups, or the forced profile's (the controlled
 # test's melee sheet).
 MELEE = CONTROL_MELEE if CONTROL else PROFILES.get(__import__('os').environ.get('TITAN_SIM_PROFILE', ''), DIXECUPS)
-# The hybrid runes' melee Hero (both attack power and spell power): the controlled test's hybrid sheet.
-MELEE_HYBRID = CONTROL_HYBRID if CONTROL else MELEE
+# The hybrid melee runes' Hero (they copy it: a Cat, a bow, daggers): the controlled test's one-stat melee sheet.
+MELEE_HYBRID = CONTROL_HYBRID_MELEE if CONTROL else MELEE
