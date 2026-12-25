@@ -47,10 +47,17 @@ function Widget:SetWidth(width) self.width = width end
 function Widget:SetHeight(height) self.height = height end
 function Widget:GetWidth() return self.width end
 function Widget:GetHeight() return self.height end
-function Widget:SetFont(font, size, flags) self.font, self.fontSize, self.flags = font, size, flags end
+function Widget:SetFont(font, size, flags)
+    self.font, self.fontSize, self.flags = font, size, flags
+    return 1
+end
+function Widget:SetShadowColor(r, g, b, a) self.shadow = { r, g, b, a } end
+function Widget:SetTextColor(r, g, b) self.textColor = { r, g, b } end
+function Widget:SetStatusBarTexture(path) self.barTexture = path end
+function Widget:SetVertexColor(r, g, b, a) self.vertex = { r, g, b, a } end
 function Widget:GetFrameLevel() return 1 end
 function Widget:SetValue(value) self.value = value end
-function Widget:SetStatusBarColor(r, g, b) self.color = { r, g, b } end
+function Widget:SetStatusBarColor(r, g, b, a) self.color = { r, g, b, a } end
 function Widget:SetScale(scale) self.scale = scale end
 function Widget:EnableMouse(on) self.mouse = on end
 function Widget:Click(mouse) self.scripts.OnClick(self, mouse or "LeftButton") end
@@ -113,6 +120,10 @@ function UnitBuff(unit, i)
     end
 end
 function SetPortraitTexture(texture, unit) texture.portrait = unit end
+local keys = { shift = false, ctrl = false }
+function IsShiftKeyDown() return keys.shift end
+function IsControlKeyDown() return keys.ctrl end
+function GetCursorPosition() return 500, 400 end
 
 -- bit.band for plain Lua 5.1.
 bit = { band = function(a, b)
@@ -205,10 +216,10 @@ check(M.Abbrev(1234567) == "1,234,567" and M.Abbrev(950) == "950", "full numbers
 M.opts.numbers = "short"
 check(M.Clock(102) == "1:42" and M.Clock(3725) == "1:02:05", "clock")
 check(SLASH_EMBERFORGEMETER1 == "/meters" and SLASH_EMBERFORGEMETER2 == nil, "the slash command is /meters")
-check(frame1.shown and #M.db.windows == 1 and M.db.version == 2, "one window, shown at first login")
+check(frame1.shown and #M.db.windows == 1 and M.db.version == 3, "one window, shown at first login")
 check(w1.visible == 8, "a fresh window fits 8 rows of 20 px")
-check(w1.rows[1].height == 20 and w1.rows[1].left.fontSize == 13 and w1.title.fontSize == 12,
-    "readable sizes: rows 20 px, text 13, title 12")
+check(w1.rows[1].height == 20 and w1.rows[1].left.fontSize == 13 and w1.title.fontSize == 13,
+    "readable sizes: rows 20 px, text 13, title 13")
 check(w1.title.height < w1.title.fontSize * 2 and w1.rows[1].left.height < 26,
     "the title and row texts are one line high: too long ends in ..., never wraps")
 
@@ -280,9 +291,15 @@ check(plain(row1.right.text) == "4.9K (2.5K, 61.3%)", "row text: total (per seco
 check(row1.left.text:find("^|c%x+1%.|r Syrei") and row1.right.text:find("^4%.9K |c%x+%(2%.5K"),
     "the rank and the bracket muted, name and total plain")
 check(row1.bar.value == 1 and math.abs(row2.bar.value - 3100 / 4920) < 1e-6, "bars scale to the top row")
-check(row1.bar.color[1] == M.SELF_COLOR[1] and row1.bar.color[2] == M.SELF_COLOR[2], "your bar: clean ember gold")
+local function near(a, b) return math.abs(a - b) < 1e-6 end
+local er, eg, eb, ea = M.BarColor(M.SELF_COLOR, M.db.bars)
+check(near(row1.bar.color[1], er) and near(row1.bar.color[2], eg) and near(row1.bar.color[4], ea)
+    and near(er, M.SELF_COLOR[1] * 0.6) and ea == 0.85, "your bar: ember gold, darkened to 60%, 85% opaque")
 local c = M.NameColor("Kaelith")
-check(row2.bar.color[1] == c[1] and M.NameColor("Kaelith") == c and c ~= M.SELF_COLOR, "others: a stable colour")
+check(near(row2.bar.color[1], M.BarColor(c, M.db.bars)) and M.NameColor("Kaelith") == c and c ~= M.SELF_COLOR,
+    "others: a stable colour")
+check(row1.left.font:find("BarlowSemiCondensed%-Regular") and row1.left.flags == "OUTLINE" and row1.left.shadow[4] > 0
+    and row1.left.textColor[1] == 1, "row text: white Barlow, a thin outline and a shadow")
 check(row1.icon.texture == icons[90001], "the row's icon is the top ability's")
 check(not EmberforgeMeterWindow1Row3.shown, "unused rows hidden")
 check(plain(w1.title.text) == "Damage Done  Current fight" and w1.clock.text == "0:03",
@@ -305,16 +322,22 @@ w1:SetMode("damage")
 
 -- Tooltip and breakdown.
 row1.scripts.OnEnter(row1)
-check(tooltip[1]:find("^Syrei") and tooltip[2]:find("Phantom Strike") and plain(tooltip[2]):find("4.0K %(81.3%%%)"),
-    "row tooltip: the top abilities")
+local rowTip = M.rowTip
+check(EmberforgeMeterRowTip.shown and rowTip.name.text == "Syrei" and rowTip.lines[1].label.text == "Phantom Strike"
+    and plain(rowTip.lines[1].value.text) == "4.0K (81.3%)" and rowTip.sections[1].title == "Spells"
+    and rowTip.sections[2].title == "Targets" and rowTip.sections[2].lines[1].label == "Hogger",
+    "row tooltip: Spells (icon, name, amount and share), then Targets")
+check(math.abs(rowTip.sections[1].lines[1].share - 4000 / 4920) < 1e-6 and rowTip.lines[1].icon.texture == icons[90001],
+    "each line: its share as a faint bar, its icon")
 row1:Click()
 check(EmberforgeMeterBreakdown.shown and plain(EmberforgeMeterSpell1.left.text) == "1. Phantom Strike",
     "a click opens the breakdown")
 check(plain(EmberforgeMeterSpell2.left.text) == "2. Melee" and EmberforgeMeterSpell3.left.text:find("Searing Totem"),
     "abilities by total, pets named")
 local sr, sg, sb = M.SchoolBar(32)
-check(EmberforgeMeterSpell1.bar.color[1] == sr and EmberforgeMeterSpell1.bar.color[3] == sb and sr < M.SchoolColor(32),
-    "coloured by school, a little deeper for white text")
+local br, _, bb = M.BarColor({ sr, sg, sb }, M.db.bars)
+check(near(EmberforgeMeterSpell1.bar.color[1], br) and near(EmberforgeMeterSpell1.bar.color[3], bb)
+    and sr < M.SchoolColor(32), "coloured by school, a little deeper, then the Bars page's brightness")
 check(M.bd.selected == strike and EmberforgeMeterSpell1.selected.shown, "the top ability is selected")
 check(plain(EmberforgeMeterTarget1.left.text) == "1. Hogger" and plain(EmberforgeMeterTarget1.right.text)
     == "4.5K (91.9%)" and plain(EmberforgeMeterTarget2.left.text) == "2. Riverpaw Gnoll", "the targets section")
@@ -463,7 +486,10 @@ check(rows("buffs"):find("^1%. Syrei | 2 auras"), "Buff Uptime rows (a buff from
 -- A death's tooltip: its recap.
 w1:SetMode("deaths")
 w1.rows[1].scripts.OnEnter(w1.rows[1])
-check(table.concat(tooltip, "\n"):find("Mortal Strike %(Hogger%) = %-%d%.%ds  %-5%.0K"), "the death tooltip: the recap")
+local recap = M.rowTip.sections[1]
+check(recap.title == "Last events" and #M.rowTip.sections == 1 and recap.lines[2].label == "Mortal Strike (Hogger)"
+    and recap.lines[2].main:find("^%-%d%.%ds  %-5%.0K"), "the death tooltip: the recap")
+w1.rows[1].scripts.OnLeave(w1.rows[1])
 -- A death's breakdown lists its events.
 w1.rows[1]:Click()
 check(plain(EmberforgeMeterSpell2.left.text) == "2. Mortal Strike (Hogger)" and plain(EmberforgeMeterSpell2.right.text)
@@ -687,7 +713,7 @@ spell("0x01", "Syrei", ME, "Hogger", 90001, "Phantom Strike", 32, 920)
 w1:SetSegment(0)
 M.SetOption("bars.height", 26)
 check(w1.rows[1].height == 26 and w2.rows[1].height == 26 and w1.visible == 6, "bar height: every window, at once")
-M.SetOption("bars.fontSize", 15)
+M.SetOption("text.size", 15)
 check(w1.rows[1].left.fontSize == 15 and w1.rows[1].left.height < 30, "font size")
 M.SetOption("bars.percent", false)
 check(plain(w1.rows[1].right.text) == "4.9K (4.9K)", "row text without percent: " .. w1.rows[1].right.text)
@@ -706,7 +732,7 @@ check(w1.rows[1].shine.shown and w1.rows[1].shade.shown, "gradient bars")
 M.SetOption("bars.texture", "flat")
 check(not w1.rows[1].shine.shown, "flat bars")
 M.SetOption("bars.ownColor", { 0.2, 0.4, 0.9 })
-check(w1.rows[1].bar.color[3] == 0.9, "your bar colour")
+check(near(w1.rows[1].bar.color[3], 0.9 * 0.6), "your bar colour")
 M.SetOption("title.settings", false)
 local settingsButton
 for _, button in ipairs(w1.buttons) do
@@ -777,7 +803,7 @@ instance = { false, "none" }
 -- Saved settings: per character, the first version's table migrated.
 local old = M.Migrate({ point = { "BOTTOMRIGHT", "BOTTOMRIGHT", -50, 200 }, width = 280, height = 200, mode = 3,
     segment = -1, locked = true, hidden = false })
-check(old.version == 2 and old.windows[1].mode == "healing" and old.windows[1].segment == -1
+check(old.version == 3 and old.windows[1].mode == "healing" and old.windows[1].segment == -1
     and old.windows[1].width == 280 and old.windows[1].oldPoint[3] == -50 and old.window.locked == true
     and old.point == nil and old.mode == nil and old.bars.height == 20, "the first version's table becomes window 1")
 local fresh = M.Migrate(nil)
@@ -793,6 +819,214 @@ frame1.scripts.OnUpdate(frame1, 0.1)
 check(w1.serial ~= M.serial, "no redraw within 0.25 sec")
 frame1.scripts.OnUpdate(frame1, 0.2)
 check(w1.serial == M.serial and w2.serial ~= M.serial, "redrawn after; each window on its own clock")
+
+-- Bars and Text pages ---------------------------------------------------------------------------------------------
+local D = M.DEFAULTS
+check(D.bars.brightness == 0.6 and D.bars.alpha == 0.85 and D.bars.saturation == 1 and D.text.outline == "thin"
+    and D.text.shadow and D.text.color[1] == 1 and D.text.font == "barlow" and D.title.size == 13,
+    "defaults: darker bars (60%, 85% opaque), white outlined row text, title 13")
+check(not D.title.report and not D.title.reset and D.title.settings and D.title.mode and D.title.segment,
+    "defaults: report and clear left off the title bar, room for the fight's name")
+-- Fonts: family + bold + italic to a file; the game's own fonts have one file (Bold: thick outline, no Italic).
+local FONTS_DIR = "Interface\\AddOns\\Emberforge_Meter\\Fonts\\"
+check(M.FontFile("barlow", false, false) == FONTS_DIR .. "BarlowSemiCondensed-Regular.ttf"
+    and M.FontFile("barlow", true, false) == FONTS_DIR .. "BarlowSemiCondensed-Bold.ttf"
+    and M.FontFile("barlow", false, true) == FONTS_DIR .. "BarlowSemiCondensed-Italic.ttf"
+    and M.FontFile("barlow", true, true) == FONTS_DIR .. "BarlowSemiCondensed-BoldItalic.ttf"
+    and M.FontFile("opensans", true, true) == FONTS_DIR .. "OpenSans-BoldItalic.ttf", "shipped fonts: a file per style")
+local fpath, fake = M.FontFile("friz", true, true)
+check(fpath == "Fonts\\FRIZQT__.TTF" and fake == true and select(2, M.FontFile("friz", false, false)) == false
+    and M.FontFile("nope") == "Fonts\\ARIALN.TTF" and not M.FontHasStyles("morpheus") and M.FontHasStyles("opensans"),
+    "game fonts: one file, bold faked, unknown keys fall back to Arial Narrow")
+local missing = {}
+for _, font in ipairs(M.FONTS) do
+    for _, file in ipairs(font.files or {}) do
+        local name = file:match("([^\\]+)$")
+        local handle = io.open(DIR .. "Fonts/" .. name, "rb")
+        if handle then
+            handle:close()
+        else
+            missing[#missing + 1] = name
+        end
+    end
+end
+local licences = io.open(DIR .. "Fonts/OFL-Barlow.txt") and io.open(DIR .. "Fonts/OFL-OpenSans.txt")
+check(#missing == 0 and licences,
+    "every mapped font file is shipped, licences beside them " .. table.concat(missing, " "))
+local _, flags, sx, sy, alpha = M.TextStyle({ font = "barlow", outline = "thick", shadow = true, shadowStrength = 0.5 })
+check(flags == "THICKOUTLINE" and sx == 1 and sy == -1 and alpha == 0.5, "text style: outline and shadow strength")
+check(select(2, M.TextStyle({ font = "friz", bold = true, outline = "none" })) == "THICKOUTLINE"
+    and select(2, M.TextStyle({ font = "barlow", bold = true, outline = "none" })) == ""
+    and select(2, M.TextStyle({ font = "arialn", outline = "mono" })) == "MONOCHROME"
+    and select(5, M.TextStyle({ font = "arialn", shadow = false, shadowStrength = 1 })) == 0,
+    "bold on a game font is a thick outline; monochrome; shadow off")
+-- Brightness, saturation and opacity.
+local r, g, b, a = M.BarColor({ 1, 0.5, 0 }, { brightness = 0.5, saturation = 1, alpha = 0.7 })
+check(near(r, 0.5) and near(g, 0.25) and near(b, 0) and near(a, 0.7), "brightness multiplies, opacity is the alpha")
+r, g, b = M.BarColor({ 1, 0.5, 0 }, { brightness = 1, saturation = 0, alpha = 1 })
+check(near(r, 0.5925) and near(g, r) and near(b, r), "saturation 0: the colour's own grey")
+r, g, b, a = M.BarColor({ 0.9, 0.5, 0.1 }, { brightness = 1.2, saturation = 1.5, alpha = 2 })
+check(r == 1 and b == 0 and g > 0 and g < 1 and a == 1, "kept within 0..1")
+check(M.ColorCode({ 1, 0.5, 0 }) == "|cffff8000", "colour codes")
+-- Migration from version 2: old defaults take the new ones, own choices kept.
+local v2 = M.Migrate({ version = 2, windows = { { mode = "dps" } }, bars = { height = 24, fontSize = 13,
+    outline = "outline", texture = "gradient", ownColor = { 0.1, 0.2, 0.3 } }, title = { fontSize = 12, mode = true,
+    segment = true, report = true, reset = true, settings = true, close = true } })
+check(v2.version == 3 and v2.text.size == 13 and v2.text.outline == "thin" and v2.bars.fontSize == nil
+    and v2.bars.outline == nil and v2.title.fontSize == nil and v2.title.size == 13 and not v2.title.report
+    and not v2.title.reset and v2.bars.height == 24 and v2.bars.texture == "gradient" and v2.bars.ownColor[3] == 0.3
+    and v2.bars.alpha == 0.85 and v2.bars.brightness == 0.6 and v2.windows[1].mode == "dps",
+    "version 2 to 3: text settings moved, old defaults renewed, choices kept")
+local v2b = M.Migrate({ version = 2, bars = { fontSize = 16, outline = "shadow" }, title = { fontSize = 14,
+    mode = true, segment = true, report = false, reset = true, settings = true, close = true },
+    text = { font = "gone" } })
+check(v2b.text.size == 16 and v2b.text.outline == "thin" and v2b.title.size == 14 and v2b.title.reset == true
+    and v2b.title.report == false and v2b.text.font == "barlow" and v2b.text.color ~= M.DEFAULTS.text.color,
+    "version 2 to 3: a chosen size and buttons kept; an unknown font reset; colours copied, not shared")
+-- Live: fonts, bold and italic, textures, colour by, track, icon size; the breakdown's rows follow.
+M.SetOption("bars.height", 22)
+M.SetOption("text.font", "friz")
+check(w1.rows[1].left.font == "Fonts\\FRIZQT__.TTF" and w2.rows[1].left.font == "Fonts\\FRIZQT__.TTF",
+    "row font: every window")
+M.OpenSettings("text")
+local italic, bold = EmberforgeMeterOption_text_italic, EmberforgeMeterOption_text_bold
+check(italic.mouse == false and italic.label.textColor[1] < 0.5 and bold.label.text == "Bold (thick outline)",
+    "a game font: Italic greyed out, Bold is a thick outline")
+bold:Click()
+check(M.db.text.bold and w1.rows[1].left.flags == "THICKOUTLINE", "bold on a game font: thick outline")
+EmberforgeMeterOption_text_font:Click()
+EmberforgeMeterMenu1Item1:Click()
+check(M.db.text.font == "barlow" and italic.mouse == true and bold.label.text == "Bold", "a shipped font: Italic on")
+italic:Click()
+check(w1.rows[1].left.font == FONTS_DIR .. "BarlowSemiCondensed-BoldItalic.ttf" and w1.rows[1].left.flags == "OUTLINE",
+    "bold and italic: the Bold Italic file, the outline kept")
+local preview = EmberforgeMeterOptionsPreviewtextRow1
+check(preview and preview.left.font == w1.rows[1].left.font, "the Text page's preview")
+EmberforgeMeterOption_text_size.scripts.OnValueChanged(EmberforgeMeterOption_text_size, 16)
+check(preview.left.fontSize == 16 and w1.rows[1].left.fontSize == 16, "the preview follows at once")
+bold:Click()
+italic:Click()
+M.SetOption("title.font", "opensans")
+M.SetOption("title.size", 14)
+check(w1.title.font == FONTS_DIR .. "OpenSans-Regular.ttf" and w1.title.fontSize == 14, "title font")
+M.ShowPage("bars")
+local barsPreview = EmberforgeMeterOptionsPreviewbarsRow1
+EmberforgeMeterOption_bars_alpha.scripts.OnValueChanged(EmberforgeMeterOption_bars_alpha, 0.5)
+check(M.db.bars.alpha == 0.5 and barsPreview.bar.color[4] == 0.5 and w1.rows[1].bar.color[4] == 0.5,
+    "opacity: the preview and the windows")
+M.SetOption("bars.texture", "raid")
+check(w1.rows[1].bar.barTexture == "Interface\\RaidFrame\\Raid-Bar-Hp-Fill" and not w1.rows[1].shine.shown
+    and EmberforgeMeterSpell1.bar.barTexture == w1.rows[1].bar.barTexture, "a game texture, on the breakdown too")
+M.SetOption("bars.colorBy", "single")
+M.SetOption("bars.singleColor", { 0.2, 0.3, 0.4 })
+w1:SetMode("healing")
+check(near(w1.rows[1].bar.color[1], 0.2 * 0.6), "colour by: one colour for everyone else")
+w1:SetMode("damage")
+check(near(w1.rows[1].bar.color[3], 0.9 * 0.6), "your own bar keeps its colour")
+M.SetOption("bars.ownColored", false)
+check(near(w1.rows[1].bar.color[3], 0.4 * 0.6), "or takes the one colour too")
+M.SetOption("bars.colorBy", "palette")
+M.SetOption("bars.ownColored", true)
+M.SetOption("bars.track", 0.2)
+M.SetOption("bars.iconSize", 0.5)
+check(w1.rows[1].back.vertex[4] == 0.2 and w1.rows[1].inset.width == 11 and EmberforgeMeterSpell1.inset.width == 10,
+    "background track and icon size")
+EmberforgeMeterOptions:Hide()
+local report
+for _, item in ipairs(w1:ModeMenu()) do
+    if item.text == "Report" then
+        report = item
+    end
+end
+check(report and report.sub and report.sub[2].text == "Say", "Report in the mode menu (its button is off)")
+
+-- Joined windows resize together -----------------------------------------------------------------------------------
+local function rect(left, bottom, width, height, id)
+    return { left = left, bottom = bottom, width = width, height = height, id = id }
+end
+local out = M.GroupResize({ rect(100, 100, 200, 150, 1), rect(300, 100, 200, 150, 2) }, 1, 250, 180)
+check(out[1].left == 100 and out[1].bottom == 70 and out[2].left == 350 and out[2].bottom == 70
+    and out[2].width == 250 and out[2].height == 180 and out[2].id == 2,
+    "side by side: the same size, flush, tops even, the resized one's top left fixed")
+out = M.GroupResize({ rect(100, 100, 200, 150, 1), rect(300, 100, 200, 150, 2) }, 2, 160, 150)
+check(out[2].left == 300 and out[1].left == 140 and out[1].width == 160, "resizing the right one moves the left one")
+out = M.GroupResize({ rect(100, 100, 200, 150, 1), rect(100, -50, 200, 150, 2) }, 1, 220, 120)
+check(out[2].left == 100 and out[2].bottom == 10 and out[2].width == 220 and out[1].bottom == 130,
+    "stacked: the same width, flush under it")
+out = M.GroupResize({ rect(0, 100, 100, 100, 1), rect(100, 100, 100, 100, 2), rect(0, 0, 100, 100, 3),
+    rect(101, 1, 100, 100, 4) }, 4, 120, 80)
+check(out[4].left == 101 and out[4].bottom == 21 and out[1].left == -19 and out[1].bottom == 101 and out[3].left == -19
+    and out[3].bottom == 21 and out[2].left == 101 and out[2].bottom == 101, "a 2x2 group keeps its grid")
+local cells = M.GroupGrid({ rect(0, 0, 10, 10), rect(10, 0, 10, 10), rect(0, -10, 10, 10) })
+check(cells[1].col == 0 and cells[2].col == 1 and cells[3].row == 1 and cells[2].row == 0, "the group's grid")
+-- In the windows: the grip resizes window 1, window 2 joined on its left follows.
+M.SetOption("window.scale", 1)
+frame1:SetWidth(300)
+EmberforgeMeterWindow2:SetWidth(300)
+frame1:SetHeight(180)
+EmberforgeMeterWindow2:SetHeight(180)
+w1:PlaceAt(1000, 200)
+w2:PlaceAt(700, 200)
+M.JoinGroups(M.db.windows, 1, 2)
+w1.grip.scripts.OnMouseDown(w1.grip)
+frame1:SetWidth(340)
+frame1:SetHeight(220)
+frame1.scripts.OnSizeChanged(frame1)
+check(EmberforgeMeterWindow2.width == 340 and EmberforgeMeterWindow2.height == 220, "the joined window resizes live")
+w1.grip.scripts.OnMouseUp(w1.grip)
+check(w2.conf.width == 340 and w2.conf.height == 220 and w2.conf.x == 660 and w2.conf.y == 160
+    and w1.conf.width == 340 and not w1.sizing, "saved: both sizes, the other one flush on the left, tops even")
+M.Ungroup(M.db.windows, 1)
+w1.grip.scripts.OnMouseDown(w1.grip)
+frame1:SetWidth(300)
+frame1.scripts.OnSizeChanged(frame1)
+w1.grip.scripts.OnMouseUp(w1.grip)
+check(EmberforgeMeterWindow2.width == 340, "a window on its own resizes alone")
+
+-- The row tooltip: headers per mode, Shift and Ctrl, live refresh ---------------------------------------------------
+local function heads(key) return table.concat({ M.TipHeaders(M.Mode(key)) }, "/") end
+check(heads("damage") == "Spells/Targets" and heads("taken") == "Abilities/Sources" and heads("healing")
+    == "Spells/Targets healed" and heads("spellsTaken") == "Sources/Players hit" and heads("deaths") == "Last events"
+    and heads("buffs") == "Auras" and heads("interrupts") == "Spells/Interrupted", "tooltip sections per mode")
+local seg0 = M.Segment(0)
+local me = seg0.actors["0x01"]
+me.dTargets["Gnoll A"], me.dTargets["Gnoll B"] = 1, 2
+spell("0x01", "Syrei", ME, "Hogger", 1752, "Sinister Strike", 1, 50)
+local folded = M.TipSections(seg0, me, M.Mode("damage"), { spells = 1, targets = 1 })
+check(#folded[1].lines == 1 and folded[1].more >= 1 and not folded[1].expanded and folded[1].hint == "Shift"
+    and #folded[2].lines == 1 and folded[2].more == 2 and folded[2].hint == "Ctrl", "folded: a few lines, +N more")
+local open = M.TipSections(seg0, me, M.Mode("damage"), { spells = 1, targets = 1, shift = true, ctrl = true })
+check(#open[1].lines == #folded[1].lines + folded[1].more and open[1].expanded and #open[2].lines == 3
+    and open[2].more == 0 and open[2].expanded, "Shift: every ability; Ctrl: every target")
+check(#M.TipSections(seg0, nil, M.Mode("damage"), {}) == 0, "no item: no sections")
+local st = {}
+check(M.TipTick(st, 0, 0.25, false, false) and not M.TipTick(st, 0.1, 0.25, false, false)
+    and M.TipTick(st, 0.2, 0.25, false, false) and M.TipTick(st, 0.01, 0.25, true, false)
+    and not M.TipTick(st, 0.01, 0.25, true, false) and M.TipTick(st, 0.01, 0.25, true, true),
+    "live refresh clock: every interval, at once on Shift or Ctrl")
+redraw()
+local hovered = w1.rows[1]
+hovered.scripts.OnEnter(hovered)
+local before = rowTip.lines[1].value.text
+rowTip.ClearAllPoints = function(self) self.moved = true end    -- a rebuild must not move it
+spell("0x01", "Syrei", ME, "Hogger", 90001, "Phantom Strike", 32, 5000)
+rowTip.scripts.OnUpdate(rowTip, 0.1)
+check(rowTip.lines[1].value.text == before, "not rebuilt before the update interval")
+rowTip.scripts.OnUpdate(rowTip, 0.2)
+check(rowTip.lines[1].value.text ~= before and rowTip.shown and not rowTip.moved,
+    "live: the numbers follow while the cursor stays, the panel stays put")
+local shown = #rowTip.sections[1].lines
+keys.shift = true
+rowTip.scripts.OnUpdate(rowTip, 0.01)
+check(rowTip.sections[1].expanded and #rowTip.sections[1].lines >= shown, "holding Shift expands at once")
+keys.shift = false
+hovered.scripts.OnLeave(hovered)
+check(not rowTip.shown, "leaving the row hides it")
+hovered.scripts.OnEnter(hovered)
+over[hovered] = false
+rowTip.scripts.OnUpdate(rowTip, 0.01)
+over[hovered] = nil
+check(not rowTip.shown, "and it hides itself once the cursor is off the row, even with no OnLeave")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

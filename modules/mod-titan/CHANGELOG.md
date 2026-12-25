@@ -38,6 +38,10 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   (healing taken, absorbs, interrupts, dispels, deaths with their last hits, buff uptime and more); as many windows as
   you like (`/meters new`), dragged from anywhere and snapped together; a full breakdown with targets and per-hit
   detail; and a settings window (`/meters`, or the cog on its title bar). Clearing the fights asks nothing.
+- **Emberforge Meter, easier to read and yours to style:** darker bars with white outlined text by default and more
+  room for the fight's name; new Bars and Text settings pages with a live preview (bar opacity, brightness,
+  saturation, thickness, spacing, texture and colours; fonts, size, bold, italic, outline, shadow and colours); a
+  live tooltip like the popular meters' (Shift: every spell, Ctrl: every target); joined meters resize together.
 
 ## 2026-12-23: Rogue damage, Veilblade and heroic dungeons
 

@@ -7,6 +7,7 @@ Emberforge_Meter.lua
 Modes.lua
 Settings.lua
 Widgets.lua
+Tooltip.lua
 Window.lua
 Breakdown.lua
 Options.lua

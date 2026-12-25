@@ -3084,21 +3084,37 @@ A damage meter in the client, laid out like the popular meters (the `Emberforge_
 server side, no prefix; shipped like every add-on, its own `--add` in the launcher's `prepare-client.js`). It reads the
 combat log (3.3.5a layout: no hideCaster, no raid flags) and counts you, your party or raid, their pets, and the
 enemies you fight. Files: `Emberforge_Meter.lua` (combat log, fights, tallies), `Modes.lua` (what each mode ranks and
-how a row and a breakdown read), `Settings.lua` (saved settings, migration), `Widgets.lua` (look, rows, hover menus),
-`Window.lua` (meter windows, snapping, slash), `Breakdown.lua`, `Options.lua` (settings window).
+how a row and a breakdown read), `Settings.lua` (saved settings, migration, fonts, bar colour maths), `Widgets.lua`
+(look, rows, hover menus), `Tooltip.lua` (the live row tooltip), `Window.lua` (meter windows, snapping, group
+resizing, slash), `Breakdown.lua`, `Options.lua` (settings window), `Fonts/` (shipped fonts and their licences).
 
 - **Windows**: as many as you like (up to 10, `/meters new`), each with its own mode and fight. Dark and translucent
-  with a 1px edge; a 22px title bar with the mode (gold, Friz Quadrata 12) and the fight on one line (cut with "..."
-  when too long, never wrapped), the fight's clock, then six grey buttons: mode, fight and report open their menus on
-  hover; settings, clear all fights (at once, no question) and close. A bar per row (20px, Arial Narrow 13 with a hard
-  shadow): icon, rank, name, `total (per second, percent)` (`644.8K (23.0K, 100.0%)`). Bars are flat and clean (a
-  gradient is a setting); your bar ember gold (a setting), everyone else's a stable colour picked from their name (no
-  class colours: every Hero is the same hidden class), spells their school's (a little deeper, so white text reads).
+  with a 1px edge; a 22px title bar with the mode (gold, Friz Quadrata 13) and the fight on one line (cut with "..."
+  when too long, never wrapped), the fight's clock, then grey buttons 4px apart: mode and fight open their menus on
+  hover, settings and close; report and clear all fights are off by default (Title Bar page) to leave the fight's name
+  room, and stay in the mode menu (Report submenu) and the fight menu (Clear all fights). A bar per row (20px; white
+  Barlow Semi Condensed 13 with a thin outline and a shadow, the rank and brackets muted): icon, rank, name,
+  `total (per second, percent)` (`644.8K (23.0K, 100.0%)`). Bars are flat and darkened by default (60% brightness,
+  85% opaque) so white text stands out; your bar ember gold (a setting), everyone else's a stable colour picked from
+  their name (no class colours: every Hero is the same hidden class), spells their school's (a little deeper).
   Drag from anywhere (title, bars, empty space; the game starts a drag only after the mouse moves a few pixels, so a
   click on a row still opens the breakdown); the lock button and the resize grip show at the bottom right while the
   cursor is over the window. Dropped within 12px of another window's edge, a window snaps flush against it (the other
   edge aligned when close) and joins it: joined windows move together until ungrouped (mode menu, or the Windows
-  settings page). Right-click: the mode menu; the wheel scrolls.
+  settings page). Resizing a joined window with its grip resizes the whole group live: every member takes the same
+  width and height and keeps its place in the group's grid (columns by left edge, rows by top edge), flush against
+  its neighbours, the resized window's top left corner fixed (`M.GroupGrid`, `M.GroupResize`); all sizes and places
+  are saved. The Window page's scale applies to every window. Right-click: the mode menu; the wheel scrolls.
+- **Row tooltip** (`Tooltip.lua`, laid out like the popular meters'): a dark panel attached beside the window at the
+  hovered row (toward the screen's middle; or above the row, or at the cursor: Tooltips page), the name in its colour
+  and the mode, then two sections under small header bars: the abilities (icon, name, amount and share in gold, a
+  faint bar in the school's colour behind each line for its share) and their targets (same format). Per mode:
+  Spells + Targets, Spells + Targets healed, Abilities + Sources (Damage Taken), Sources + Players hit (spell
+  modes), Spells + the mode's own list (Interrupted, Removed, From...), Last events for Deaths, Auras for uptimes
+  (`M.TipHeaders`). Folded to the Tooltips page's count (6) and 5 targets with "+N more"; holding Shift lists every
+  ability, Ctrl every target (up to 40; the headers' hints say so and light up). It follows the Text page's row
+  font and size. While the cursor stays on the row it is rebuilt in place at the update interval, and at once when
+  Shift or Ctrl changes (`M.TipTick`), following the row's current item; "Click: breakdown" is a faint footer.
 - **Hover menus** (the meter's own, not UIDropDownMenu): a menu opens when the cursor reaches its button, a submenu
   when it reaches its entry; it stays while the cursor is over the button, the menu or a submenu, and closes 0.3 sec
   after it leaves. Mode: Damage, Heal, Resources, Miscellaneous, each a submenu of modes with icons, then New window,
@@ -3149,18 +3165,40 @@ how a row and a breakdown read), `Settings.lua` (saved settings, migration), `Wi
   the buffs on them and the debuffs they kept on enemies, with uptime.
 - **Settings** (`/meters`, or the cog; its own scale at the top): General (update interval, wheel speed, numbers
   `12.3K` / `12.35K` / `12,345`, time measure active or fight, fights kept, erase data manually / on entering an
-  instance / ask in an instance), Bars (height, font size, spacing, flat or gradient, shadow or outline, icons, rank,
-  total, per second, percent, your bar colour), Title Bar (font size, which buttons show), Window (background,
-  border, scale, lock, click-through in combat), Tooltips (anchor, abilities shown), Windows (each window: show or
-  hide, reset place, ungroup, delete; create). Changes apply at once to every window.
-- **Saved** per character (`EmberforgeMeterDB`, version 2): the settings and each window's mode, fight (current or
+  instance / ask in an instance), Bars, Text, Title Bar (which buttons show), Window (background, border, scale,
+  lock, click-through in combat), Tooltips (anchor, abilities shown), Windows (each window: show or hide, reset
+  place, ungroup, delete; create). Changes apply at once to every window; the Bars and Text pages show a live
+  preview (a small meter with three sample rows).
+  - **Bars**: opacity (the fill's alpha), brightness and saturation (multipliers on the bar's colour: saturation
+    towards its Rec. 601 grey, then brightness, kept in 0..1: `M.BarColor`), thickness (row height), spacing,
+    background (the track behind each bar), texture (Flat, Gradient, and the game's
+    `TargetingFrame\UI-StatusBar`, `RaidFrame\Raid-Bar-Hp-Fill`, `PaperDollInfoFrame\UI-Character-Skills-Bar`),
+    colour by (player palette, or one colour for everyone), your bar in its own colour (and which), icons and their
+    size (a share of the row), rank, total, per second, percent.
+  - **Text**: row text and title text each: font (the add-on's Barlow Semi Condensed and Open Sans; the game's Friz
+    Quadrata, Arial Narrow, Skurri, Morpheus), size, bold, italic, outline (none, thin, thick, monochrome), shadow
+    (and its strength, for rows), colour (rows: name and total, and the rank and brackets' muted colour; colour
+    pickers use `ColorPickerFrame`). 3.3.5a FontStrings have no bold or italic, so the shipped families have a file
+    per style (`M.FontFile`: family + bold + italic); for a game font Bold falls back to a thick outline and Italic
+    is greyed out. A font the client cannot load falls back to Arial Narrow.
+  - The breakdown's lists take the Bars and Text pages' look too (opacity, brightness, saturation, texture,
+    background, icon size, row font), at their fixed 20px height and with their school colours.
+- **Fonts** (`Fonts/`, about 1 MB, shipped by the launcher like every add-on file): Barlow Semi Condensed by Jeremy
+  Tribby (The Barlow Project Authors, https://github.com/jpt/barlow) and Open Sans by Steve Matteson (The Open Sans
+  Project Authors, https://github.com/googlefonts/opensans), Regular, Bold, Italic and Bold Italic each, both under
+  the SIL Open Font License 1.1 (`OFL-Barlow.txt`, `OFL-OpenSans.txt`).
+- **Saved** per character (`EmberforgeMeterDB`, version 3): the settings and each window's mode, fight (current or
   Overall), place (bottom left corner), size, shown and group. The first version's single window (place, size, mode,
-  lock, shown) becomes window 1.
+  lock, shown) becomes window 1. Version 2's row font size and edge move to the Text page (`text`), its title size to
+  `title.size`; values left at the old defaults take the new ones (title 13, outlined row text, report and clear off
+  the title bar when all six buttons were on), choices are kept, and the new bar settings start at their defaults.
 - **Slash**: `/meters` (settings), `/meters new`, `reset` (clears every fight at once), `show`, `hide`, `toggle`,
   `lock`, `unlock`.
 - Each window redraws at most every update interval (0.25 sec), only while shown and only after a change or during a
   live fight. The glyphs are `Art/*.tga` (white, tinted), drawn by `client-patch/build_meter_art.py`; `--preview DIR
-  --scale N` draws the windows from the same layout (two joined meters, the mode menu, the breakdown, the settings).
+  --scale N [--compare PNG]` draws the windows from the same layout with the default settings and the shipped row
+  font (one meter, beside an in-game screenshot with `--compare`; two joined meters; the mode menu; the tooltip; the
+  breakdown; the Bars and Text settings pages).
   Check changes offline with `cd client-patch/AddOns/tests && lua5.1 meter_test.lua`.
 
 ## Core changes this module relies on

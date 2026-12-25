@@ -112,7 +112,7 @@ local function ListRow(rows, index, y, nameBase, onWheel)
     row = M.NewRow(frame, nameBase .. index)
     row:SetPoint("TOPLEFT", frame, "TOPLEFT", LIST_X, -y)
     row:SetWidth(LIST_W)
-    M.RowLook(row, { height = ROW_H, fontSize = TEXT, icons = true, texture = "flat", outline = "shadow" })
+    M.RowLook(row, M.db.bars, M.db.text, ROW_H)      -- the Bars and Text pages' look, at the list's fixed height
     row.selected = CreateFrame("Frame", nil, row)      -- a gold outline round the selected ability
     row.selected:SetAllPoints()
     row.selected:SetFrameLevel(row:GetFrameLevel() + 3)
@@ -236,8 +236,9 @@ local BUFFS, DEBUFFS = M.Mode("buffs"), M.Mode("debuffs")
 local function FillRow(row, rank, entry, value, top, main, extra, r, g, b)
     row.entry = entry
     row.icon:SetTexture(M.IconOf(entry))
-    row.bar:SetStatusBarColor(r, g, b, 1)
-    row.bar:SetValue(top > 0 and value / top or 0)
+    row.rgb = row.rgb or {}
+    row.rgb[1], row.rgb[2], row.rgb[3] = r, g, b
+    M.RowBar(row, row.rgb, M.db.bars, top > 0 and value / top or 0)
     M.RowTexts(row, rank, entry.label or entry.name, main, extra)
     if bd.selected == entry then
         row.selected:Show()
@@ -475,7 +476,14 @@ function M.OpenBreakdown(window, guid)
     Refresh()
 end
 
+-- The Bars and Text pages' look on the lists' rows (their height and icons stay: the layout is fixed).
 function M.ApplyBreakdownLook()
+    for _, row in ipairs(bd.rows) do
+        M.RowLook(row, M.db.bars, M.db.text, ROW_H)
+    end
+    for _, row in ipairs(bd.tRows) do
+        M.RowLook(row, M.db.bars, M.db.text, ROW_H)
+    end
     if frame:IsShown() then
         Refresh()
     end

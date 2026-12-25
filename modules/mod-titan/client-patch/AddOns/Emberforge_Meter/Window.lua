@@ -3,7 +3,8 @@
 -- bar a row scaled to the top one, and while the cursor is over it the lock button and the resize grip (bottom
 -- right). Drag it from anywhere (the game starts a drag only once the mouse has moved a few pixels, so a click on a
 -- row still opens the breakdown) unless locked. Dropped within SNAP px of another window's edge, it snaps flush
--- against it and joins it: joined windows move together until ungrouped. Everything is saved per character.
+-- against it and joins it: joined windows move together until ungrouped, and resizing one resizes them all (the same
+-- width and height each, kept flush: M.GroupResize). Everything is saved per character.
 local M = EmberforgeMeter
 local S = M.S
 
@@ -119,6 +120,61 @@ function M.TidyGroups(confs)
     end
 end
 
+-- Pure: the grid a group's windows sit in. rects: { left, bottom, width, height } each (one coordinate space); a
+-- window's column counts the distinct left edges left of its own, its row the distinct top edges above its own
+-- (edges within 2 px are one). Returns { col, row } per rect.
+function M.GroupGrid(rects)
+    local function Distinct(values, descending)
+        table.sort(values, function(a, b)
+            if descending then
+                return a > b
+            end
+            return a < b
+        end)
+        local out = {}
+        for _, v in ipairs(values) do
+            if #out == 0 or math.abs(v - out[#out]) > 2 then
+                out[#out + 1] = v
+            end
+        end
+        return out
+    end
+    local lefts, tops = {}, {}
+    for i, r in ipairs(rects) do
+        lefts[i], tops[i] = r.left, r.bottom + r.height
+    end
+    lefts, tops = Distinct(lefts), Distinct(tops, true)
+    local function Index(list, v)
+        for i, e in ipairs(list) do
+            if math.abs(v - e) <= 2 then
+                return i - 1
+            end
+        end
+        return 0
+    end
+    local cells = {}
+    for i, r in ipairs(rects) do
+        cells[i] = { col = Index(lefts, r.left), row = Index(tops, r.bottom + r.height) }
+    end
+    return cells
+end
+
+-- Pure: a joined group after window `index` of `rects` was resized to width x height (its top left corner fixed, as
+-- the grip leaves it): every window takes that size and its place in the grid, flush against its neighbours, side by
+-- side ones the same height and stacked ones the same width. Returns { left, bottom, width, height, id } per rect.
+function M.GroupResize(rects, index, width, height)
+    local cells = M.GroupGrid(rects)
+    local anchor, own = rects[index], cells[index]
+    local left0, top0 = anchor.left, anchor.bottom + anchor.height
+    local out = {}
+    for i, r in ipairs(rects) do
+        local left = left0 + (cells[i].col - own.col) * width
+        local top = top0 - (cells[i].row - own.row) * height
+        out[i] = { left = left, bottom = top - height, width = width, height = height, id = r.id }
+    end
+    return out
+end
+
 -- Splits window `index`'s whole group.
 function M.Ungroup(confs, index)
     local group = confs[index] and confs[index].group
@@ -175,6 +231,7 @@ function W:StartDrag()
     end
     M.MenuClose()
     M.tip:Hide()
+    M.HideRowTip()
     self.dragging = true
     local left, bottom = self.frame:GetLeft() or 0, self.frame:GetBottom() or 0
     self.followers = M.GroupMembers(M.db.windows, self.index, self.followers)
@@ -221,6 +278,54 @@ function W:StopDrag()
     end
 end
 
+-- Resizing with the grip: the windows joined to this one (shown) take its size as it changes, kept in their grid.
+function W:StartSizing()
+    M.MenuClose()
+    self.sizing = true
+    self.sizeRects = { self:Rect() }
+    for _, i in ipairs(M.GroupMembers(M.db.windows, self.index)) do
+        local other = M.windows[i]
+        if other and other.conf and other.frame:IsShown() then
+            self.sizeRects[#self.sizeRects + 1] = other:Rect()
+        end
+    end
+    self.frame:StartSizing("BOTTOMRIGHT")
+end
+
+function W:SizeGroup()
+    local rects = self.sizeRects
+    if not rects or #rects < 2 then
+        return
+    end
+    local width, height = self.frame:GetWidth() or 0, self.frame:GetHeight() or 0
+    for i, r in ipairs(M.GroupResize(rects, 1, width, height)) do
+        local other = i > 1 and M.windows[r.id]
+        if other then
+            other.frame:SetWidth(width)
+            other.frame:SetHeight(height)
+            other:PlaceAt(r.left, r.bottom)
+        end
+    end
+end
+
+function W:StopSizing()
+    if not self.sizing then
+        return
+    end
+    self.frame:StopMovingOrSizing()
+    self.frame:SetUserPlaced(false)
+    self:SizeGroup()
+    self.sizing = false
+    self:SavePlace()
+    for i = 2, #(self.sizeRects or {}) do
+        local other = M.windows[self.sizeRects[i].id]
+        if other then
+            other:SavePlace()
+        end
+    end
+    self.sizeRects = nil
+end
+
 function W:JustMoved()
     return self.movedAt ~= nil and GetTime() - self.movedAt < 0.2
 end
@@ -255,6 +360,7 @@ function W:ModeMenu()
             checked = category.key == current.category }
     end
     items[#items + 1] = { separator = true }
+    items[#items + 1] = { text = "Report", icon = "Interface\\Icons\\INV_Letter_15", sub = self:ReportMenu() }
     items[#items + 1] = { text = "New window", icon = "Interface\\Icons\\INV_Misc_Note_01",
         func = function() M.NewWindow() end }
     if self.conf.group then
@@ -325,48 +431,29 @@ function W:ReportMenu()
     }
 end
 
--- Rows and tooltips -----------------------------------------------------------------------------------------------
+-- Rows (their tooltip: Tooltip.lua) -------------------------------------------------------------------------------
 
-function W:RowTooltip(row)
-    local item, segment = row.item, M.Segment(self.segment)
-    if not item or not segment then
-        return
+-- A row's colour (before the Bars page's brightness and opacity): yours (the Bars page), a stable one per name, or
+-- the school's for a spell (`school`); with Colour by "One colour", the Bars page's colour for every row but yours.
+-- `out` is filled for a school's colour.
+function M.RowColor(name, mine, school, out)
+    local b = M.db.bars
+    if mine and b.ownColored then
+        return b.ownColor
+    elseif b.colorBy == "single" then
+        return b.singleColor
+    elseif school then
+        out = out or {}
+        out[1], out[2], out[3] = M.SchoolBar(school)
+        return out
     end
-    local mode = self:Mode()
-    local tip, tips = M.tip, M.db.tooltips
-    local color = self:Color(item, mode)
-    M.TipStart(row, tips.anchor)
-    tip:AddDoubleLine(item.name, mode.name, color[1], color[2], color[3], S.MUTED[1], S.MUTED[2], S.MUTED[3])
-    local list = M.Abilities(item, mode, self.tipList)
-    local total = item[mode.field] or 0
-    local count = mode.unit == "deaths" and #list or math.min(tips.spells, #list)
-    for index = 1, count do
-        local entry = list[index]
-        local main, extra = M.EntryText(segment, item, mode, entry, total)
-        local r, g, b = M.SchoolColor(entry.school)
-        if mode.unit == "deaths" then
-            main = string.format("-%.1fs  ", entry.ago or 0) .. main
-        end
-        tip:AddDoubleLine("|T" .. M.IconOf(entry) .. ":16|t " .. entry.label, main .. " " .. S.MUTED_CODE .. extra
-            .. "|r", r, g, b, S.WHITE[1], S.WHITE[2], S.WHITE[3])
-    end
-    if mode.field == "healing" and (item.overheal or 0) > 0 then
-        M.TipLine("Overhealing", M.Abbrev(item.overheal) .. " (" .. M.Percent(item.overheal, item.overheal
-            + item.healing) .. ")")
-    end
-    tip:AddLine("Click: breakdown", S.MUTED[1], S.MUTED[2], S.MUTED[3])
-    tip:Show()
+    return M.NameColor(name, false)
 end
 
--- A row's colour: yours (the Bars page), a stable one per name, or the school's for a spell.
 function W:Color(item, mode)
-    if mode.pool == "spells" or mode.pool == "zones" then
-        local r, g, b = M.SchoolBar(item.school)
-        self.schoolColor = self.schoolColor or {}
-        self.schoolColor[1], self.schoolColor[2], self.schoolColor[3] = r, g, b
-        return self.schoolColor
-    end
-    return M.NameColor(item.name, item.mine)
+    local spell = mode.pool == "spells" or mode.pool == "zones"
+    self.schoolColor = self.schoolColor or {}
+    return M.RowColor(item.name, item.mine, spell and (item.school or 1) or nil, self.schoolColor)
 end
 
 function W:Row(index)
@@ -390,13 +477,13 @@ function W:Row(index)
     end)
     row:SetScript("OnEnter", function(r)
         r.glow:Show()
-        self:RowTooltip(r)
+        M.ShowRowTip(self, r)
     end)
     row:SetScript("OnLeave", function(r)
         r.glow:Hide()
-        M.tip:Hide()
+        M.HideRowTip(r)
     end)
-    M.RowLook(row, M.db.bars)
+    M.RowLook(row, M.db.bars, M.db.text)
     self.rows[index] = row
     return row
 end
@@ -430,10 +517,8 @@ function W:ApplyLook()
     frame:SetBackdropColor(S.BACK[1], S.BACK[2], S.BACK[3], db.window.alpha)
     frame:SetBackdropBorderColor(S.EDGE[1], S.EDGE[2], S.EDGE[3], db.window.border and S.EDGE[4] or 0)
     local t = db.title
-    M.SetFont(self.title, t.fontSize, S.TITLE_FONT)
-    M.OneLine(self.title, t.fontSize)
-    M.SetFont(self.clock, t.fontSize - 1)
-    M.OneLine(self.clock, t.fontSize)
+    M.ApplyText(self.title, t)
+    M.ApplyText(self.clock, t, t.size - 1, S.MUTED)
     local last
     for _, button in ipairs(self.buttons) do
         button:ClearAllPoints()
@@ -451,13 +536,13 @@ function W:ApplyLook()
     end
     self.clock:ClearAllPoints()
     if last then
-        self.clock:SetPoint("RIGHT", last, "LEFT", -6, 0)
+        self.clock:SetPoint("RIGHT", last, "LEFT", -5, 0)
     else
         self.clock:SetPoint("RIGHT", self.titleBar, "RIGHT", -6, 0)
     end
-    self.title:SetPoint("RIGHT", self.clock, "LEFT", -6, 0)
+    self.title:SetPoint("RIGHT", self.clock, "LEFT", -5, 0)
     for _, row in ipairs(self.rows) do
-        M.RowLook(row, db.bars)
+        M.RowLook(row, db.bars, db.text)
     end
     self:Layout()
     self:SetClickable(not (db.window.clickThrough and self.inCombat))
@@ -493,9 +578,7 @@ function W:Refresh()
         local item = index <= self.visible and ranked[self.offset + index]
         row.item = item or nil
         if item then
-            local color = self:Color(item, mode)
-            row.bar:SetStatusBarColor(color[1], color[2], color[3], 1)
-            row.bar:SetValue(top > 0 and item.sortValue / top or 0)
+            M.RowBar(row, self:Color(item, mode), b, top > 0 and item.sortValue / top or 0)
             if b.icons then
                 row.icon:SetTexture(M.IconOf(M.TopAbility(item, mode)))
             end
@@ -625,14 +708,10 @@ local function NewWindow(index)
     grip.glyph:SetVertexColor(unpack(S.GLYPH))
     grip:SetScript("OnMouseDown", function()
         if not Locked() then
-            frame:StartSizing("BOTTOMRIGHT")
+            self:StartSizing()
         end
     end)
-    grip:SetScript("OnMouseUp", function()
-        frame:StopMovingOrSizing()
-        frame:SetUserPlaced(false)
-        self:SavePlace()
-    end)
+    grip:SetScript("OnMouseUp", function() self:StopSizing() end)
     grip:SetScript("OnEnter", function(g) g.glyph:SetVertexColor(unpack(S.GLYPH_HOVER)) end)
     grip:SetScript("OnLeave", function(g) g.glyph:SetVertexColor(unpack(S.GLYPH)) end)
     grip:Hide()
@@ -646,6 +725,9 @@ local function NewWindow(index)
     frame:SetScript("OnSizeChanged", function()
         self:Layout()
         self:Refresh()
+        if self.sizing then
+            self:SizeGroup()
+        end
     end)
     local wait = 0
     frame:SetScript("OnUpdate", function(_, elapsed)
@@ -877,6 +959,7 @@ loader:RegisterEvent("PLAYER_LOGIN")
 loader:SetScript("OnEvent", function()
     M.LoadSettings()
     M.BindWindows()
+    M.ApplyBreakdownLook()
 end)
 
 local HELP = "|cffff8000Emberforge Meter|r: /meters (settings), /meters new, reset, show, hide, toggle, lock, unlock."

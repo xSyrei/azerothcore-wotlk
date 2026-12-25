@@ -1,16 +1,17 @@
 -- Emberforge Meter: the settings window (/meters, or the cog on a meter's title bar). A list of sections on the left;
--- each is a page of checkboxes, sliders and dropdowns; its own scale and a close button at the top. Every change is
--- saved per character and applied to every window at once (M.SetOption). The Windows page lists the meter windows:
+-- each is a page of checkboxes, sliders, dropdowns and colour swatches; its own scale and a close button at the top.
+-- Every change is saved per character and applied to every window at once (M.SetOption). The Bars and Text pages
+-- show a live preview (a small meter drawn with the current settings). The Windows page lists the meter windows:
 -- create, show or hide, reset place, ungroup, delete.
 local M = EmberforgeMeter
 local S = M.S
 
-local W, H = 800, 470
+local W, H = 800, 540
 local TOP_H, NAV_W = 28, 170
 local PAGE_X = NAV_W + 28
 local COLUMN_2 = PAGE_X + 300
 local CONTROL_W = 170
-local LINE = 32
+local LINE = 30
 
 local opt = { pages = {}, nav = {}, controls = {} }
 M.optionsState = opt
@@ -102,12 +103,18 @@ local function Check(page, def, x, y)
     box.label = Label(page, def.label, x + 26, y - 4)
     box.def = def
     box:SetScript("OnClick", function(self) Set(self, not M.GetOption(def.path)) end)
+    -- def.disabled(): greyed out and not clickable (Italic for a game font); def.labelFor(): the label as it reads now.
     box.Update = function(self)
-        if M.GetOption(def.path) then
+        local off = def.disabled and def.disabled()
+        if M.GetOption(def.path) and not off then
             self.mark:Show()
         else
             self.mark:Hide()
         end
+        self:EnableMouse(not off)
+        local shade = off and 0.45 or 1
+        self.label:SetTextColor(S.WHITE[1] * shade, S.WHITE[2] * shade, S.WHITE[3] * shade)
+        self.label:SetText(def.labelFor and def.labelFor() or def.label)
     end
     return box
 end
@@ -211,8 +218,10 @@ local function Swatch(page, def, x, y)
             local r, g, b = ColorPickerFrame:GetColorRGB()
             Set(self, { r, g, b })
         end
+        ColorPickerFrame:Hide()                     -- a picker already open for another swatch is closed first
         ColorPickerFrame.hasOpacity = false
         ColorPickerFrame.func = Apply
+        ColorPickerFrame.opacityFunc = Apply
         ColorPickerFrame.cancelFunc = function() Set(self, previous) end
         ColorPickerFrame:SetColorRGB(color[1], color[2], color[3])
         ColorPickerFrame.previousValues = previous
@@ -225,6 +234,61 @@ local function Swatch(page, def, x, y)
     return button
 end
 
+-- A live preview: a small meter (title bar and three rows) drawn with the current Bars, Text and Window settings.
+local PREVIEW_W = 280
+local SAMPLES = {
+    { "Syrei", 1, true, "Interface\\Icons\\Spell_Shadow_ShadowWordPain", "644.8K", "(23.0K, 38.5%)" },
+    { "Kaelith", 0.79, false, "Interface\\Icons\\Spell_Fire_FlameBolt", "512.3K", "(18.7K, 30.6%)" },
+    { "Brannoc", 0.73, false, "Interface\\Icons\\Ability_Warrior_Cleave", "468.2K", "(18.0K, 27.9%)" },
+}
+
+local function Preview(page, def, x, y)
+    local box = CreateFrame("Frame", "EmberforgeMeterOptionsPreview" .. def.key, page)
+    box:SetPoint("TOPLEFT", x, y - 18)
+    box:SetWidth(PREVIEW_W)
+    M.Backdrop(box, { S.BACK[1], S.BACK[2], S.BACK[3], 0.8 }, S.EDGE)
+    Label(page, "Preview", x, y, 12, S.MUTED)
+    local titleBar = M.Flat(box, "BORDER", S.TITLE_BACK)
+    titleBar:SetPoint("TOPLEFT", 1, -1)
+    titleBar:SetPoint("TOPRIGHT", -1, -1)
+    titleBar:SetHeight(S.TITLE_H)
+    box.title = M.Text(box, 13)
+    box.title:SetPoint("LEFT", titleBar, "LEFT", 6, 0)
+    box.title:SetPoint("RIGHT", titleBar, "RIGHT", -40, 0)
+    box.title:SetJustifyH("LEFT")
+    box.clock = M.Text(box, 12, S.MUTED)
+    box.clock:SetPoint("RIGHT", titleBar, "RIGHT", -6, 0)
+    box.clock:SetText("1:42")
+    box.rows = {}
+    for index, sample in ipairs(SAMPLES) do
+        local row = M.NewRow(box, box:GetName() .. "Row" .. index)
+        row:EnableMouse(false)
+        row.icon:SetTexture(sample[4])
+        box.rows[index] = row
+    end
+    box.def = def
+    box.Update = function(self)
+        local db = M.db
+        local b, t = db.bars, db.title
+        self:SetBackdropColor(S.BACK[1], S.BACK[2], S.BACK[3], db.window.alpha)
+        M.ApplyText(self.title, t)
+        M.ApplyText(self.clock, t, t.size - 1, S.MUTED)
+        self.title:SetText("Damage Done  " .. S.TITLE_MUTED_CODE .. "Cleave Training Dummy|r")
+        for index, row in ipairs(self.rows) do
+            local sample = SAMPLES[index]
+            M.RowLook(row, b, db.text)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", self, "TOPLEFT", S.PAD, -S.TITLE_H - S.PAD - (index - 1) * (b.height + b.spacing))
+            row:SetPoint("RIGHT", self, "RIGHT", -S.PAD, 0)
+            M.RowBar(row, M.RowColor(sample[1], sample[3]), b, sample[2])
+            M.RowTexts(row, b.rank and index or nil, sample[1], sample[5], sample[6])
+            row:Show()
+        end
+        self:SetHeight(S.TITLE_H + S.PAD * 2 + 3 * b.height + 2 * b.spacing + 2)
+    end
+    return box
+end
+
 -- Pages ---------------------------------------------------------------------------------------------------------------
 
 local function Choices(...)
@@ -233,6 +297,20 @@ local function Choices(...)
         list[#list + 1] = { select(i, ...), select(i + 1, ...) }
     end
     return list
+end
+
+local OUTLINES = Choices("none", "None", "thin", "Thin", "thick", "Thick", "mono", "Monochrome")
+local FontChoices = {}
+for _, font in ipairs(M.FONTS) do
+    FontChoices[#FontChoices + 1] = { font.key, font.name }
+end
+local function BoldLabel(section)
+    return function()
+        return M.FontHasStyles(M.db[section].font) and "Bold" or "Bold (thick outline)"
+    end
+end
+local function NoItalic(section)
+    return function() return not M.FontHasStyles(M.db[section].font) end
 end
 
 local PAGES = {
@@ -255,36 +333,72 @@ local PAGES = {
                 "instance", "Entering an instance", "ask", "Ask in an instance") },
             { kind = "button", label = "Clear all fights now", func = function() M.ClearAll() end },
         } },
-    { key = "bars", name = "Bars", text = "The rows: size, font, texture, and what their text shows.", controls = {
-        { kind = "header", label = "Size and look" },
-        { kind = "slider", path = "bars.height", label = "Height", min = 14, max = 32, step = 1, format = "%d px" },
-        { kind = "slider", path = "bars.fontSize", label = "Font size", min = 9, max = 18, step = 1, format = "%d" },
-        { kind = "slider", path = "bars.spacing", label = "Spacing", min = 0, max = 4, step = 1, format = "%d px" },
-        { kind = "dropdown", path = "bars.texture", label = "Texture",
-            choices = Choices("flat", "Flat", "gradient", "Gradient") },
-        { kind = "dropdown", path = "bars.outline", label = "Text edge",
-            choices = Choices("shadow", "Shadow", "outline", "Outline") },
-        { kind = "swatch", path = "bars.ownColor", label = "Your bar colour" },
+    { key = "bars", name = "Bars", text = "The rows' bars: how strong, how thick, their texture and colours.",
+        controls = {
+            { kind = "header", label = "Look" },
+            { kind = "slider", path = "bars.alpha", label = "Opacity", min = 0.1, max = 1, step = 0.05,
+                format = "%d%%", shown = 100 },
+            { kind = "slider", path = "bars.brightness", label = "Brightness", min = 0.2, max = 1.2, step = 0.05,
+                format = "%d%%", shown = 100 },
+            { kind = "slider", path = "bars.saturation", label = "Saturation", min = 0, max = 1.5, step = 0.05,
+                format = "%d%%", shown = 100 },
+            { kind = "slider", path = "bars.height", label = "Thickness", min = 12, max = 32, step = 1,
+                format = "%d px" },
+            { kind = "slider", path = "bars.spacing", label = "Spacing", min = 0, max = 6, step = 1, format = "%d px" },
+            { kind = "slider", path = "bars.track", label = "Background", min = 0, max = 0.4, step = 0.01,
+                format = "%d%%", shown = 100 },
+            { kind = "dropdown", path = "bars.texture", label = "Texture", choices = Choices("flat", "Flat",
+                "gradient", "Gradient", "blizzard", "Blizzard", "raid", "Raid", "skills", "Skills") },
+            { kind = "preview", key = "bars" },
+            { kind = "column" },
+            { kind = "header", label = "Colour" },
+            { kind = "dropdown", path = "bars.colorBy", label = "Colour by",
+                choices = Choices("palette", "Player palette", "single", "One colour") },
+            { kind = "swatch", path = "bars.singleColor", label = "One colour" },
+            { kind = "check", path = "bars.ownColored", label = "Your bar in its own colour" },
+            { kind = "swatch", path = "bars.ownColor", label = "Your bar colour" },
+            { kind = "header", label = "Show" },
+            { kind = "check", path = "bars.icons", label = "Icons" },
+            { kind = "slider", path = "bars.iconSize", label = "Icon size", min = 0.5, max = 1, step = 0.05,
+                format = "%d%%", shown = 100 },
+            { kind = "check", path = "bars.rank", label = "Rank number" },
+            { kind = "check", path = "bars.total", label = "Total" },
+            { kind = "check", path = "bars.perSecond", label = "Per second" },
+            { kind = "check", path = "bars.percent", label = "Percent" },
+        } },
+    { key = "text", name = "Text", text = "Fonts, sizes and colours of the rows and the title bar.", controls = {
+        { kind = "header", label = "Row text" },
+        { kind = "dropdown", path = "text.font", label = "Font", choices = FontChoices },
+        { kind = "slider", path = "text.size", label = "Size", min = 8, max = 20, step = 1, format = "%d" },
+        { kind = "check", path = "text.bold", label = "Bold", labelFor = BoldLabel("text") },
+        { kind = "check", path = "text.italic", label = "Italic", disabled = NoItalic("text") },
+        { kind = "dropdown", path = "text.outline", label = "Outline", choices = OUTLINES },
+        { kind = "check", path = "text.shadow", label = "Shadow" },
+        { kind = "slider", path = "text.shadowStrength", label = "Shadow strength", min = 0.1, max = 1, step = 0.05,
+            format = "%d%%", shown = 100 },
+        { kind = "swatch", path = "text.color", label = "Name and total" },
+        { kind = "swatch", path = "text.muted", label = "Rank and brackets" },
         { kind = "column" },
-        { kind = "header", label = "Show" },
-        { kind = "check", path = "bars.icons", label = "Icons" },
-        { kind = "check", path = "bars.rank", label = "Rank number" },
-        { kind = "check", path = "bars.total", label = "Total" },
-        { kind = "check", path = "bars.perSecond", label = "Per second" },
-        { kind = "check", path = "bars.percent", label = "Percent" },
+        { kind = "header", label = "Title text" },
+        { kind = "dropdown", path = "title.font", label = "Font", choices = FontChoices },
+        { kind = "slider", path = "title.size", label = "Size", min = 8, max = 18, step = 1, format = "%d" },
+        { kind = "check", path = "title.bold", label = "Bold", labelFor = BoldLabel("title") },
+        { kind = "check", path = "title.italic", label = "Italic", disabled = NoItalic("title") },
+        { kind = "dropdown", path = "title.outline", label = "Outline", choices = OUTLINES },
+        { kind = "check", path = "title.shadow", label = "Shadow" },
+        { kind = "swatch", path = "title.color", label = "Colour" },
+        { kind = "preview", key = "text" },
     } },
-    { key = "title", name = "Title Bar", text = "The title bar's text and which buttons it shows.", controls = {
-        { kind = "header", label = "Text" },
-        { kind = "slider", path = "title.fontSize", label = "Font size", min = 9, max = 16, step = 1, format = "%d" },
-        { kind = "column" },
-        { kind = "header", label = "Buttons" },
-        { kind = "check", path = "title.mode", label = "Mode" },
-        { kind = "check", path = "title.segment", label = "Fight" },
-        { kind = "check", path = "title.report", label = "Report" },
-        { kind = "check", path = "title.settings", label = "Settings" },
-        { kind = "check", path = "title.reset", label = "Clear all fights" },
-        { kind = "check", path = "title.close", label = "Close" },
-    } },
+    { key = "title", name = "Title Bar", text = "Which buttons the title bar shows (its text: the Text page).",
+        controls = {
+            { kind = "header", label = "Buttons" },
+            { kind = "check", path = "title.mode", label = "Mode" },
+            { kind = "check", path = "title.segment", label = "Fight" },
+            { kind = "check", path = "title.report", label = "Report (also in the mode menu)" },
+            { kind = "check", path = "title.settings", label = "Settings" },
+            { kind = "check", path = "title.reset", label = "Clear all fights (also in the fight menu)" },
+            { kind = "check", path = "title.close", label = "Close" },
+        } },
     { key = "window", name = "Window", text = "Background, border, scale and mouse.", controls = {
         { kind = "header", label = "Look" },
         { kind = "slider", path = "window.alpha", label = "Background", min = 0, max = 1, step = 0.05,
@@ -308,7 +422,7 @@ local PAGES = {
 }
 M.OPTION_PAGES = PAGES
 
-local MAKERS = { check = Check, slider = Slider, dropdown = Dropdown, swatch = Swatch }
+local MAKERS = { check = Check, slider = Slider, dropdown = Dropdown, swatch = Swatch, preview = Preview }
 
 local function BuildPage(def)
     local page = CreateFrame("Frame", "EmberforgeMeterOptionsPage" .. def.key, frame)

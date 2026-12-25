@@ -7,15 +7,17 @@ Mode (three bars of falling length), Segment (a clock), Report (a speech bubble)
 Grip (dots in a corner), Settings (a cog), Lock and Unlock (a padlock, shut and open), Arrow (a submenu's
 pointer), Down (a dropdown's) and Check (a tick).
 
-`python3 build_meter_art.py --preview DIR [--scale N]` also draws the windows as they look in game, at N times the
-size the client shows at a UI scale of 1 (main.png: Healing Done and Damage Done joined side by side, the cursor over
-Damage Done so its lock button and grip show; menu.png: the mode menu open on Damage with its submenu;
-breakdown.png: one Hero's abilities, targets and the detail of the selected one; settings.png: the settings window
-on its Bars page). The layout below is copied from Widgets.lua, Window.lua, Breakdown.lua and Options.lua; the
-game's fonts are stood in for (Arial Narrow: Liberation Sans narrowed; Friz Quadrata: Marcellus) and spell icons
-are placeholders.
+`python3 build_meter_art.py --preview DIR [--scale N] [--compare PNG]` also draws the windows as they look in game,
+at N times the size the client shows at a UI scale of 1 with the default settings (main.png: Damage Done, the cursor
+over it so its lock button and grip show, and with --compare an in-game screenshot of the meter (its right part,
+scaled to match) beside it; joined.png: Healing Done and Damage Done joined; menu.png: the mode menu open on Damage
+with its submenu; tooltip.png: the live tooltip beside a hovered row; breakdown.png: one Hero's abilities, targets
+and the detail of the selected one; bars.png and text.png: the settings window on its Bars and Text pages, with the
+preview). The layout below is copied from Widgets.lua, Tooltip.lua, Window.lua, Breakdown.lua and Options.lua; the
+rows use the add-on's own Barlow Semi Condensed (Fonts/), the game's fonts are stood in for (Arial Narrow: Liberation
+Sans narrowed; Friz Quadrata: Marcellus) and spell icons are placeholders.
 
-Usage: python3 build_meter_art.py [--preview DIR] [--scale N]
+Usage: python3 build_meter_art.py [--preview DIR] [--scale N] [--compare PNG]
 """
 
 import math
@@ -152,8 +154,12 @@ def build():
 
 # Keep in step with Widgets.lua (S), Window.lua, Breakdown.lua and Options.lua: sizes in game pixels, colours 0..1.
 TITLE_H, PAD, ROW_H, ROW_GAP = 22, 2, 20, 1
-BUTTON, BUTTON_GAP = 14, 5
-TEXT_SIZE, TITLE_SIZE, CLOCK_SIZE = 13, 12, 11
+BUTTON, BUTTON_GAP = 14, 4
+TEXT_SIZE, TITLE_SIZE, CLOCK_SIZE = 13, 13, 12
+# Settings.lua's defaults: the Bars page (brightness, saturation, opacity, track) and the row text (white, a thin
+# outline and a shadow at 80%, the rank and brackets muted).
+BAR_BRIGHT, BAR_SAT, BAR_ALPHA, TRACK = 0.6, 1.0, 0.85, 0.05
+ROW_WHITE, ROW_MUTED, ROW_SHADOW = (1, 1, 1), (0.80, 0.78, 0.74), 0.8
 MENU_ROW, MENU_ICON = 20, 16
 METER_W = 300
 METER_H = TITLE_H + PAD * 2 + 8 * ROW_H + 7 * ROW_GAP + 2
@@ -178,6 +184,10 @@ MIXED = ('Mixed', 0.30, 0.85, 0.78)
 
 NARROW = '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf'
 SERIF = str(HERE / 'AddOns' / 'Emberforge_Runes' / 'Fonts' / 'Marcellus-Regular.ttf')
+FONTS = HERE / 'AddOns' / 'Emberforge_Meter' / 'Fonts'
+BARLOW = str(FONTS / 'BarlowSemiCondensed-Regular.ttf')
+BARLOW_BOLD = str(FONTS / 'BarlowSemiCondensed-Bold.ttf')
+OPEN_SANS = str(FONTS / 'OpenSans-Regular.ttf')
 ARIALN_WIDTH = 0.82                     # Arial Narrow against Arial
 
 
@@ -197,6 +207,13 @@ def school_color(school):
 def school_bar(school):
     """Widgets.lua's M.SchoolBar: the school's colour a little deeper, for white text on top."""
     return tuple(x * 0.74 for x in school_color(school))
+
+
+def bar_color(color, bright=BAR_BRIGHT, sat=BAR_SAT, alpha=BAR_ALPHA):
+    """Settings.lua's M.BarColor: saturation towards the colour's grey, then brightness; the fill's alpha."""
+    grey = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]
+    out = [min(1, max(0, (grey + (x - grey) * sat) * bright)) for x in color[:3]]
+    return tuple(out) + (alpha,)
 
 
 def abbrev(v):
@@ -242,40 +259,48 @@ class Canvas:
         self.rect(x, y, w, h, rgba(back or C['panel_back']))
         self.border(x, y, w, h, rgba(edge or C['panel_edge']))
 
-    def _layer(self, s, size, color, font, narrow):
+    def _layer(self, s, size, color, font, narrow, outline=0, shadow=1.0):
+        """outline: 0, 1 (OUTLINE) or 2 (THICKOUTLINE) game pixels; shadow: the (1, -1) shadow's alpha."""
         k = self.k
         f = ImageFont.truetype(font, round(size * k))
         box = f.getbbox(s or ' ')
-        tw, th = max(1, box[2]) + k, round(size * k * 1.6)
-        layer = Image.new('RGBA', (tw + k, th + k), (0, 0, 0, 0))
+        pad = k * (outline + 1)
+        tw, th = max(1, box[2]) + pad, round(size * k * 1.6)
+        layer = Image.new('RGBA', (tw + pad, th + pad), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
-        # The game's hard shadow: offset (1, -1) in game pixels, black.
-        ld.text((k, th // 2 + k), s, font=f, fill=(0, 0, 0, 255), anchor='lm')
-        ld.text((0, th // 2), s, font=f, fill=rgba(color), anchor='lm')
+        stroke = max(1, round(outline * k * 0.6)) if outline else 0
+        ox = stroke
+        if shadow > 0:
+            ld.text((ox + k, th // 2 + k), s, font=f, fill=(0, 0, 0, int(255 * shadow)), anchor='lm',
+                    stroke_width=stroke, stroke_fill=(0, 0, 0, int(255 * shadow)))
+        ld.text((ox, th // 2), s, font=f, fill=rgba(color), anchor='lm', stroke_width=stroke,
+                stroke_fill=(0, 0, 0, 255))
         return layer.resize((max(1, round(layer.width * narrow)), layer.height), Image.LANCZOS), th
 
-    def width(self, pieces, size, font=NARROW, narrow=ARIALN_WIDTH):
-        return sum(self._layer(s, size, c, font, narrow)[0].width for s, c in pieces) / self.k
+    def width(self, pieces, size, font=NARROW, narrow=ARIALN_WIDTH, outline=0, shadow=1.0):
+        return sum(self._layer(s, size, c, font, narrow, outline, shadow)[0].width for s, c in pieces) / self.k
 
-    def parts(self, x, y, pieces, size, font=NARROW, anchor='l', narrow=ARIALN_WIDTH, max_w=None):
+    def parts(self, x, y, pieces, size, font=NARROW, anchor='l', narrow=ARIALN_WIDTH, max_w=None, outline=0,
+              shadow=1.0):
         """(text, colour) pieces in a row, vertical centre at y; anchor l, r or c. Returns the width drawn.
         Too wide for max_w: the last piece is cut and ends in "...", as the game does (no wrapping)."""
         k = self.k
-        layers = [self._layer(s, size, c, font, narrow) for s, c in pieces]
+        layers = [self._layer(s, size, c, font, narrow, outline, shadow) for s, c in pieces]
         width = sum(layer.width for layer, _ in layers)
         if max_w is not None and width > max_w * k and len(pieces[-1][0]) > 1:
             text, color = pieces[-1]
             base = text[:-3] if text.endswith('...') else text
             return self.parts(x, y, pieces[:-1] + [(base[:-1].rstrip() + '...', color)], size, font, anchor,
-                              narrow, max_w)
+                              narrow, max_w, outline, shadow)
         px = round(x * k) - (0 if anchor == 'l' else width if anchor == 'r' else width // 2)
         for layer, th in layers:
             self.img.alpha_composite(layer, (px, round(y * k) - th // 2))
             px += layer.width
         return width / k
 
-    def text(self, x, y, s, size, color, font=NARROW, anchor='l', narrow=ARIALN_WIDTH, max_w=None):
-        return self.parts(x, y, [(s, color)], size, font, anchor, narrow, max_w)
+    def text(self, x, y, s, size, color, font=NARROW, anchor='l', narrow=ARIALN_WIDTH, max_w=None, outline=0,
+             shadow=1.0):
+        return self.parts(x, y, [(s, color)], size, font, anchor, narrow, max_w, outline, shadow)
 
     def top_text(self, x, y, s, size, color, font=NARROW, anchor='l', max_w=None):
         """A FontString anchored by its top (TOPLEFT): its line's centre sits about 0.65 size lower."""
@@ -313,23 +338,36 @@ class Canvas:
 
 # The meter ---------------------------------------------------------------------------------------------------------
 
-def bar_row(c, x, y, w, frac, color, rank, name, main, extra, school, letter, selected=False):
-    """Widgets.lua's row: track, icon in its inset, flat bar, rank and name left, value right."""
-    rh = ROW_H
-    c.rect(x, y, w, rh, rgba(C['row_back']))
-    c.icon(x, y, rh, school, letter)
-    bx, bw = x + rh + 1, w - rh - 1
-    c.rect(bx, y, bw * frac, rh, rgba(color, 1))
+# The row text's look (the Text page's defaults): Barlow Semi Condensed, a thin outline, a shadow.
+ROW_TEXT = {'font': BARLOW, 'narrow': 1.0, 'outline': 1, 'shadow': ROW_SHADOW}
+
+
+def bar_row(c, x, y, w, frac, color, rank, name, main, extra, school, letter, selected=False, rh=ROW_H,
+            look=None, text=None):
+    """Widgets.lua's row: track, icon in its inset, the bar (M.BarColor), rank and name left, value right.
+    look: the Bars page (bright, sat, alpha, track, icons); text: the row text style (font, size, outline...)."""
+    look = look or {}
+    t = dict(ROW_TEXT, size=TEXT_SIZE, white=ROW_WHITE, muted=ROW_MUTED)
+    t.update(text or {})
+    c.rect(x, y, w, rh, rgba((1, 1, 1, look.get('track', TRACK))))
+    if look.get('icons', True):
+        c.icon(x, y, rh, school, letter)
+        bx, bw = x + rh + 1, w - rh - 1
+    else:
+        bx, bw = x, w
+    c.rect(bx, y, bw * frac, rh, rgba(bar_color(color, look.get('bright', BAR_BRIGHT), look.get('sat', BAR_SAT),
+                                                look.get('alpha', BAR_ALPHA))))
     if selected:
         c.border(x, y, w, rh, rgba(C['gold']))
-    mc = C['muted_code']
-    pieces = [(main, C['white'])] + ([(' ' + extra, mc)] if extra else [])
-    rw = c.parts(bx + bw - 4, y + rh / 2, pieces, TEXT_SIZE, anchor='r')
-    left = ([(f'{rank}. ', mc)] if rank else []) + [(name, C['white'])]
-    c.parts(bx + 4, y + rh / 2, left, TEXT_SIZE, max_w=bw - 4 - rw - 6)
+    mc = t['muted']
+    kw = {'font': t['font'], 'narrow': t['narrow'], 'outline': t['outline'], 'shadow': t['shadow']}
+    pieces = [(main, t['white'])] + ([(' ' + extra, mc)] if extra else [])
+    rw = c.parts(bx + bw - 4, y + rh / 2, pieces, t['size'], anchor='r', **kw)
+    left = ([(f'{rank}. ', mc)] if rank else []) + [(name, t['white'])]
+    c.parts(bx + 4, y + rh / 2, left, t['size'], max_w=bw - 4 - rw - 6, **kw)
 
 
-BUTTONS = ['Close', 'Reset', 'Settings', 'Report', 'Segment', 'Mode']      # right to left
+BUTTONS = ['Close', 'Settings', 'Segment', 'Mode']      # right to left: Report and Clear are off by default
 
 
 def meter(c, x0, y0, mode, segment, clock, rows, hovered=False, w=METER_W, h=METER_H):
@@ -345,10 +383,11 @@ def meter(c, x0, y0, mode, segment, clock, rows, hovered=False, w=METER_W, h=MET
         if name == 'Mode':
             mode_box = (bx, by, BUTTON)
         bx -= BUTTON + BUTTON_GAP
-    clock_right = bx + BUTTON + BUTTON_GAP - 6
-    cw = c.text(clock_right, y0 + 1 + TITLE_H / 2, clock, CLOCK_SIZE, C['muted'], anchor='r')
+    clock_right = bx + BUTTON + BUTTON_GAP - 5
+    cw = c.text(clock_right, y0 + 1 + TITLE_H / 2, clock, CLOCK_SIZE, C['muted'], font=SERIF, narrow=1.0,
+                anchor='r')
     c.parts(x0 + 1 + 6, y0 + 1 + TITLE_H / 2, [(mode + '  ', C['gold']), (segment, C['title_muted'])], TITLE_SIZE,
-            font=SERIF, narrow=1.0, max_w=clock_right - cw - 6 - (x0 + 7))
+            font=SERIF, narrow=1.0, max_w=clock_right - cw - 5 - (x0 + 7))
     top = max(r[1] for r in rows) if rows else 1
     for i, (name, value, mine, school, letter, main, extra) in enumerate(rows):
         y = y0 + TITLE_H + PAD + i * (ROW_H + ROW_GAP)
@@ -377,12 +416,37 @@ def healing_rows():
     return [(n, v, m, s, l, abbrev(v), f'({abbrev(v / a)}, {v / total * 100:.1f}%)') for n, v, a, m, s, l in healers]
 
 
-def mock_main(out_dir, scale):
+def mock_joined(out_dir, scale):
     margin = 18
     c = Canvas(METER_W * 2 + margin * 2, METER_H + margin * 2, scale)
     # Joined: Healing Done flush against Damage Done's left edge (snapped within 12 px).
     meter(c, margin, margin, 'Healing Done', 'Current fight', '0:28', healing_rows())
     meter(c, margin + METER_W, margin, 'Damage Done', 'Cleave Training Dummy', '0:28', damage_rows(), hovered=True)
+    c.img.save(out_dir / 'joined.png')
+    print(f'  {out_dir / "joined.png"}')
+
+
+def mock_main(out_dir, scale, compare=None):
+    """One meter with the defaults; with `compare`, the in-game screenshot's meter (its right part) beside it,
+    scaled so a game pixel is as big as here."""
+    margin, gap = 18, 30
+    shot = None
+    if compare:
+        shot = Image.open(compare).convert('RGBA')
+        w, h = shot.size
+        left = w * 47 // 100
+        shot = shot.crop((left, 0, w, h)).resize(((w - left) * scale, h * scale), Image.LANCZOS)
+    head = 24
+    width = margin * 2 + METER_W + ((shot.width / scale + gap) if shot else 0)
+    height = margin * 2 + head + max(METER_H, shot.height / scale if shot else 0)
+    c = Canvas(int(width), int(height), scale)
+    x = margin
+    if shot:
+        c.text(x, margin + 8, 'Before (in game)', 13, C['muted'], font=BARLOW, narrow=1.0)
+        c.img.alpha_composite(shot, (x * scale, (margin + head) * scale))
+        x += shot.width / scale + gap
+        c.text(x, margin + 8, 'After (new defaults)', 13, C['gold'], font=BARLOW, narrow=1.0)
+    meter(c, x, margin + head, 'Damage Done', 'Cleave Training Dummy', '0:16', damage_rows(), hovered=True)
     c.img.save(out_dir / 'main.png')
     print(f'  {out_dir / "main.png"}')
 
@@ -561,16 +625,119 @@ def mock_breakdown(out_dir, scale):
     print(f'  {out_dir / "breakdown.png"}')
 
 
+# The tooltip -------------------------------------------------------------------------------------------------------
+
+def tooltip_panel(c, x, y, w, name, color, mode, sections, size=12):
+    """Tooltip.lua's panel at (x, y): name and mode, then each section's header bar (gold accent, title, its Shift
+    or Ctrl hint, "+N more") and lines (a faint bar for the share, icon, name, value). Returns its height."""
+    line_h, header_h, pad = max(16, size + 5), 18, 5
+    h = pad + (size + 1) * 1.3 + 3
+    for sec in sections:
+        h += header_h + 1 + len(sec['lines']) * line_h + 3
+    h += 14 + pad - 2
+    c.panel(x, y, w, h, (0.02, 0.02, 0.02, 0.94), (0.30, 0.28, 0.25, 1))
+    kw = {'font': BARLOW, 'narrow': 1.0, 'outline': 1, 'shadow': ROW_SHADOW}
+    yy = y + pad
+    c.text(x + pad + 1, yy + (size + 1) * 0.65, name, size + 1, color, **kw)
+    c.text(x + w - pad - 1, yy + (size + 1) * 0.65, mode, size - 1, C['muted'], anchor='r', **kw)
+    yy += (size + 1) * 1.3 + 3
+    for sec in sections:
+        c.rect(x + 1, yy, w - 2, header_h, rgba((1, 1, 1, 0.08)))
+        c.rect(x + 1, yy, 2, header_h, rgba(C['gold']))
+        c.text(x + 1 + pad + 3, yy + header_h / 2, sec['title'], size, C['gold'], **kw)
+        hx = x + w - 1 - pad - 34
+        c.panel(hx, yy + (header_h - 13) / 2, 34, 13, (0, 0, 0, 0.5), (1, 1, 1, 0.18))
+        c.text(hx + 17, yy + header_h / 2, sec['hint'], 10, C['muted'], anchor='c', **kw)
+        if sec.get('more'):
+            c.text(hx - 6, yy + header_h / 2, f"+{sec['more']} more", 10, C['muted'], anchor='r', **kw)
+        yy += header_h + 1
+        for line in sec['lines']:
+            label, value, share, col = line[0], line[1], line[2], line[3]
+            c.rect(x + 1, yy, (w - 2) * share, line_h - 1, rgba(col, 0.2))
+            lx = x + pad
+            if len(line) > 4:
+                c.icon(lx, yy + 1, line_h - 3, line[4], line[5], False)
+                lx += line_h
+            else:
+                lx += 3
+            vw = c.text(x + w - pad - 1, yy + (line_h - 1) / 2, value, size, (1.0, 0.86, 0.52), anchor='r', **kw)
+            c.text(lx, yy + (line_h - 1) / 2, label, size, C['white'], max_w=x + w - pad - 1 - vw - 8 - lx, **kw)
+            yy += line_h
+        yy += 3
+    c.text(x + pad + 1, yy + 1 + 10 * 0.65, 'Click: breakdown', 10, (0.55, 0.53, 0.50), **kw)
+    return h
+
+
+def mock_tooltip(out_dir, scale):
+    spells = [('Phantom Strike', 159300, 32, 'P'), ('Sinister Strike', 127000, 1, 'S'),
+              ('Pistol Shot', 106200, 1, 'P'), ('Broadside', 80200, 4, 'B'), ('Powder Keg', 77300, 4, 'K'),
+              ('Eviscerate', 51700, 1, 'E')]
+    total = 644800
+    lines = [(n, f'{abbrev(v)} ({v / total * 100:.1f}%)', v / total, school_color(sc), sc, l)
+             for n, v, sc, l in spells]
+    targets = [('Cleave Training Dummy', 601200), ('Cleave Training Dummy 2', 43600)]
+    tlines = [(n, f'{abbrev(v)} ({v / total * 100:.1f}%)', v / total, name_color(n)) for n, v in targets]
+    sections = [{'title': 'Spells', 'hint': 'Shift', 'more': 4, 'lines': lines},
+                {'title': 'Targets', 'hint': 'Ctrl', 'lines': tlines}]
+    tip_w, margin = 300, 18
+    c = Canvas(margin * 2 + tip_w + 5 + METER_W, margin * 2 + 330, scale)
+    mx, my = margin + tip_w + 5, margin + 40
+    meter(c, mx, my, 'Damage Done', 'Cleave Training Dummy', '0:28', damage_rows(), hovered=True)
+    # Hovered: the first row glows; the panel sits beside the window at the row (the window is on the right half).
+    row_y = my + TITLE_H + PAD
+    c.rect(mx + PAD, row_y, METER_W - PAD * 2, ROW_H, rgba((1, 1, 1, 0.08)))
+    tooltip_panel(c, mx + PAD - 3 - PAD - tip_w, row_y, tip_w, 'Syrei', SELF_COLOR, 'Damage Done', sections)
+    c.img.save(out_dir / 'tooltip.png')
+    print(f'  {out_dir / "tooltip.png"}')
+
+
 # The settings window -----------------------------------------------------------------------------------------------
 
-OPT_W, OPT_H, OPT_TOP, NAV_W = 800, 470, 28, 170
+OPT_W, OPT_H, OPT_TOP, NAV_W = 800, 540, 28, 170
 PAGE_X = NAV_W + 28
 COLUMN_2 = PAGE_X + 300
-LINE = 32
-SECTIONS = ['General', 'Bars', 'Title Bar', 'Window', 'Tooltips', 'Windows']
+LINE = 30
+SECTIONS = ['General', 'Bars', 'Text', 'Title Bar', 'Window', 'Tooltips', 'Windows']
+PREVIEW_W = 280
+
+BARS_PAGE = ('Bars', "The rows' bars: how strong, how thick, their texture and colours.", [
+    ('header', 'Look'), ('slider', 'Opacity', (0.85 - 0.1) / 0.9, '85%'),
+    ('slider', 'Brightness', (0.6 - 0.2) / 1.0, '60%'), ('slider', 'Saturation', 1 / 1.5, '100%'),
+    ('slider', 'Thickness', (20 - 12) / 20, '20 px'), ('slider', 'Spacing', 1 / 6, '1 px'),
+    ('slider', 'Background', 0.05 / 0.4, '5%'), ('dropdown', 'Texture', 'Flat'), ('preview',),
+    ('column',), ('header', 'Colour'), ('dropdown', 'Colour by', 'Player palette'),
+    ('swatch', 'One colour', (0.30, 0.45, 0.65)), ('check', 'Your bar in its own colour', True),
+    ('swatch', 'Your bar colour', SELF_COLOR), ('header', 'Show'), ('check', 'Icons', True),
+    ('slider', 'Icon size', 1.0, '100%'), ('check', 'Rank number', True), ('check', 'Total', True),
+    ('check', 'Per second', True), ('check', 'Percent', True)])
+TEXT_PAGE = ('Text', 'Fonts, sizes and colours of the rows and the title bar.', [
+    ('header', 'Row text'), ('dropdown', 'Font', 'Barlow Semi Condensed'), ('slider', 'Size', 5 / 12, '13'),
+    ('check', 'Bold', False), ('check', 'Italic', False), ('dropdown', 'Outline', 'Thin'),
+    ('check', 'Shadow', True), ('slider', 'Shadow strength', 0.7 / 0.9, '80%'),
+    ('swatch', 'Name and total', ROW_WHITE), ('swatch', 'Rank and brackets', ROW_MUTED),
+    ('column',), ('header', 'Title text'), ('dropdown', 'Font', 'Friz Quadrata'), ('slider', 'Size', 0.5, '13'),
+    ('check', 'Bold (thick outline)', False), ('check', 'Italic', False, True), ('dropdown', 'Outline', 'None'),
+    ('check', 'Shadow', True), ('swatch', 'Colour', C['gold']), ('preview',)])
 
 
-def mock_settings(out_dir, scale):
+def mini_meter(c, x, y, w=PREVIEW_W):
+    """Options.lua's preview: a title bar and three sample rows with the current settings."""
+    h = TITLE_H + PAD * 2 + 3 * ROW_H + 2 * ROW_GAP + 2
+    c.panel(x, y, w, h, C['back'], C['edge'])
+    c.rect(x + 1, y + 1, w - 2, TITLE_H, rgba(C['title_back']))
+    c.text(x + w - 6, y + 1 + TITLE_H / 2, '1:42', CLOCK_SIZE, C['muted'], font=SERIF, narrow=1.0, anchor='r')
+    c.parts(x + 1 + 6, y + 1 + TITLE_H / 2, [('Damage Done  ', C['gold']), ('Cleave Training Dummy',
+            C['title_muted'])], TITLE_SIZE, font=SERIF, narrow=1.0, max_w=w - 46)
+    samples = [('Syrei', 1, True, 32, 'P', '644.8K', '(23.0K, 38.5%)'),
+               ('Kaelith', 0.79, False, 4, 'F', '512.3K', '(18.7K, 30.6%)'),
+               ('Brannoc', 0.73, False, 1, 'C', '468.2K', '(18.0K, 27.9%)')]
+    for i, (name, frac, mine, school, letter, main, extra) in enumerate(samples):
+        bar_row(c, x + PAD, y + TITLE_H + PAD + i * (ROW_H + ROW_GAP), w - PAD * 2, frac, name_color(name, mine),
+                i + 1, name, main, extra, school, letter)
+
+
+def mock_page(out_dir, scale, page, current, filename):
+    title, text, controls = page
     margin = 16
     c = Canvas(OPT_W + margin * 2, OPT_H + margin * 2, scale)
     x0, y0 = margin, margin
@@ -579,92 +746,81 @@ def mock_settings(out_dir, scale):
     c.text(x0 + OPT_W / 2, y0 + 1 + OPT_TOP / 2, 'Emberforge Meter: Settings', 13, C['gold'], font=SERIF,
            anchor='c', narrow=1.0)
     c.paste(ART['Close'], x0 + OPT_W - 8 - BUTTON, y0 + 1 + (OPT_TOP - BUTTON) / 2, BUTTON, BUTTON, C['glyph'])
-    # Its own scale, top left.
     lw = c.top_text(x0 + 12, y0 + 7, 'Scale', 11, C['muted'])
     sx, sy = x0 + 12 + lw + 8, y0 + 1 + OPT_TOP / 2 - 6
     c.rect(sx, sy, 100, 12, rgba((1, 1, 1, 0.14)))
     c.rect(sx + 100 * (1 - 0.7) / 0.8 - 3, sy, 6, 12, rgba(C['gold']))
     c.text(sx + 106, sy + 6, '1.00', 11, C['gold'])
-    # Sections.
     c.rect(x0 + 1, y0 + OPT_TOP + 1, NAV_W, OPT_H - OPT_TOP - 2, rgba((0, 0, 0, 0.3)))
     for i, name in enumerate(SECTIONS):
         bx, by = x0 + 7, y0 + OPT_TOP + 12 + i * 28
-        if name == 'Bars':
+        if name == current:
             c.rect(bx, by, NAV_W - 12, 26, rgba(C['highlight']))
             c.rect(bx, by, 3, 26, rgba(C['gold']))
-        c.text(bx + 14, by + 13, name, 13, C['gold'] if name == 'Bars' else C['white'])
-    # The Bars page.
+        c.text(bx + 14, by + 13, name, 13, C['gold'] if name == current else C['white'])
     py = y0 + OPT_TOP
-    c.top_text(x0 + PAGE_X, py + 16, 'Bars', 17, C['gold'])
-    c.top_text(x0 + PAGE_X, py + 40, 'The rows: size, font, texture, and what their text shows.', 12, C['muted'])
+    c.top_text(x0 + PAGE_X, py + 16, title, 17, C['gold'])
+    c.top_text(x0 + PAGE_X, py + 40, text, 12, C['muted'])
 
-    def header(x, y, text):
-        c.top_text(x0 + x, py + y, text, 14, C['gold'])
+    def label(x, y, s, color=C['white']):
+        c.top_text(x0 + x, py + y + 4, s, 12, color)
 
-    def label(x, y, text):
-        c.top_text(x0 + x, py + y + 4, text, 12, C['white'])
-
-    def slider(x, y, text, frac, value):
-        label(x, y, text)
-        tx, ty = x0 + x + 120, py + y + 5
-        c.rect(tx, ty + 4, 120, 6, rgba((1, 1, 1, 0.14)))
-        c.rect(tx + 120 * frac - 4, ty, 8, 14, rgba(C['gold']))
-        c.text(tx + 120 + 10, ty + 7, value, 12, C['gold'])
-
-    def dropdown(x, y, text, value):
-        label(x, y, text)
-        bx, by = x0 + x + 120, py + y
-        c.panel(bx, by, 160, 22, (1, 1, 1, 0.07), (1, 1, 1, 0.16))
-        c.text(bx + 8, by + 11, value, 12, C['white'])
-        c.paste(ART['Down'], bx + 160 - 6 - 10, by + 6, 10, 10, C['white'])
-
-    def check(x, y, text, on):
-        bx, by = x0 + x, py + y + 2
-        c.panel(bx, by, 18, 18, (0, 0, 0, 0.6), (1, 1, 1, 0.3))
-        if on:
-            c.paste(ART['Check'], bx + 2, by + 2, 14, 14, C['gold'])
-        c.top_text(bx + 26, py + y + 4, text, 12, C['white'])
-
-    def swatch(x, y, text, color):
-        label(x, y, text)
-        bx, by = x0 + x + 120, py + y + 2
-        c.panel(bx, by, 40, 18, (0, 0, 0, 1), (1, 1, 1, 0.4))
-        c.rect(bx + 2, by + 2, 36, 14, rgba(color))
-
-    y = 80
-    header(PAGE_X, y, 'Size and look')
-    y += 28
-    slider(PAGE_X, y, 'Height', (20 - 14) / 18, '20 px')
-    y += LINE
-    slider(PAGE_X, y, 'Font size', (13 - 9) / 9, '13')
-    y += LINE
-    slider(PAGE_X, y, 'Spacing', 1 / 4, '1 px')
-    y += LINE
-    dropdown(PAGE_X, y, 'Texture', 'Flat')
-    y += LINE
-    dropdown(PAGE_X, y, 'Text edge', 'Shadow')
-    y += LINE
-    swatch(PAGE_X, y, 'Your bar colour', SELF_COLOR)
-    y = 80
-    header(COLUMN_2, y, 'Show')
-    y += 28
-    for text in ('Icons', 'Rank number', 'Total', 'Per second', 'Percent'):
-        check(COLUMN_2, y, text, True)
+    x, y = PAGE_X, 80
+    for ctl in controls:
+        kind = ctl[0]
+        if kind == 'column':
+            x, y = COLUMN_2, 80
+            continue
+        if kind == 'header':
+            c.top_text(x0 + x, py + y, ctl[1], 14, C['gold'])
+            y += 28
+            continue
+        if kind == 'slider':
+            label(x, y, ctl[1])
+            tx, ty = x0 + x + 120, py + y + 5
+            c.rect(tx, ty + 4, 120, 6, rgba((1, 1, 1, 0.14)))
+            c.rect(tx + 120 * ctl[2] - 4, ty, 8, 14, rgba(C['gold']))
+            c.text(tx + 120 + 10, ty + 7, ctl[3], 12, C['gold'])
+        elif kind == 'dropdown':
+            label(x, y, ctl[1])
+            bx, by = x0 + x + 120, py + y
+            c.panel(bx, by, 160, 22, (1, 1, 1, 0.07), (1, 1, 1, 0.16))
+            c.text(bx + 8, by + 11, ctl[2], 12, C['white'], max_w=136)
+            c.paste(ART['Down'], bx + 160 - 6 - 10, by + 6, 10, 10, C['white'])
+        elif kind == 'check':
+            off = len(ctl) > 3 and ctl[3]
+            bx, by = x0 + x, py + y + 2
+            c.panel(bx, by, 18, 18, (0, 0, 0, 0.6), (1, 1, 1, 0.3))
+            if ctl[2] and not off:
+                c.paste(ART['Check'], bx + 2, by + 2, 14, 14, C['gold'])
+            c.top_text(bx + 26, py + y + 4, ctl[1], 12, tuple(v * 0.45 for v in C['white']) if off else C['white'])
+        elif kind == 'swatch':
+            label(x, y, ctl[1])
+            bx, by = x0 + x + 120, py + y + 2
+            c.panel(bx, by, 40, 18, (0, 0, 0, 1), (1, 1, 1, 0.4))
+            c.rect(bx + 2, by + 2, 36, 14, rgba(ctl[2]))
+        elif kind == 'preview':
+            c.top_text(x0 + x, py + y, 'Preview', 12, C['muted'])
+            mini_meter(c, x0 + x, py + y + 18)
         y += LINE
-    c.img.save(out_dir / 'settings.png')
-    print(f'  {out_dir / "settings.png"}')
+    c.img.save(out_dir / filename)
+    print(f'  {out_dir / filename}')
 
 
-def preview(out_dir, scale):
+def preview(out_dir, scale, compare=None):
     out_dir.mkdir(parents=True, exist_ok=True)
-    mock_main(out_dir, scale)
+    mock_main(out_dir, scale, compare)
+    mock_joined(out_dir, scale)
     mock_menu(out_dir, scale)
+    mock_tooltip(out_dir, scale)
     mock_breakdown(out_dir, scale)
-    mock_settings(out_dir, scale)
+    mock_page(out_dir, scale, BARS_PAGE, 'Bars', 'bars.png')
+    mock_page(out_dir, scale, TEXT_PAGE, 'Text', 'text.png')
 
 
 if __name__ == '__main__':
     build()
     if '--preview' in sys.argv:
         scale = int(sys.argv[sys.argv.index('--scale') + 1]) if '--scale' in sys.argv else 2
-        preview(Path(sys.argv[sys.argv.index('--preview') + 1]), scale)
+        compare = sys.argv[sys.argv.index('--compare') + 1] if '--compare' in sys.argv else None
+        preview(Path(sys.argv[sys.argv.index('--preview') + 1]), scale, compare)

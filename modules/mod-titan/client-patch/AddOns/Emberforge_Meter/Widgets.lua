@@ -12,7 +12,7 @@ local S = {
     TITLE_FONT = "Fonts\\FRIZQT__.TTF",
     GENERIC_ICON = "Interface\\Icons\\INV_Misc_QuestionMark",
     MELEE_ICON = "Interface\\Icons\\INV_Sword_04",
-    TITLE_H = 22, PAD = 2, BUTTON = 14, BUTTON_GAP = 5, MENU_ROW = 20, MENU_ICON = 16, MENU_DELAY = 0.3,
+    TITLE_H = 22, PAD = 2, BUTTON = 14, BUTTON_GAP = 4, MENU_ROW = 20, MENU_ICON = 16, MENU_DELAY = 0.3,
     BACK = { 0.035, 0.032, 0.03 }, EDGE = { 0.22, 0.21, 0.20, 0.95 },
     TITLE_BACK = { 0.0, 0.0, 0.0, 0.55 }, TITLE_LINE = { 1, 1, 1, 0.07 },
     ROW_BACK = { 1, 1, 1, 0.035 },
@@ -24,8 +24,9 @@ local S = {
 }
 M.S = S
 
--- A FontString in the meter's look: a hard black shadow, or an outline (the Bars page). One line: a string too long
--- for its width ends in "..." instead of wrapping (its height fits one line only).
+-- A FontString in the meter's chrome look (menus, settings, labels): a hard black shadow, or an outline. One line: a
+-- string too long for its width ends in "..." instead of wrapping (its height fits one line only). Rows and title
+-- bars take the Text page's styles instead (M.ApplyText).
 function M.Text(parent, size, color, font, layer, outline)
     local text = parent:CreateFontString(nil, layer or "OVERLAY")
     M.SetFont(text, size, font, outline)
@@ -48,6 +49,22 @@ function M.SetFont(text, size, font, outline)
     text.fontSize = size
 end
 
+-- A text style from the Text page (M.TextStyle: font file, bold, italic, outline, shadow) on a FontString, at
+-- `size` (else the style's). A shipped font the client cannot load falls back to Arial Narrow.
+function M.ApplyText(text, style, size, color)
+    size = size or style.size
+    local path, flags, sx, sy, alpha = M.TextStyle(style)
+    if not text:SetFont(path, size, flags) then
+        text:SetFont(S.FONT, size, flags)
+    end
+    text:SetShadowColor(0, 0, 0, alpha)
+    text:SetShadowOffset(sx, sy)
+    color = color or style.color
+    text:SetTextColor(color[1], color[2], color[3])
+    text.fontSize = size
+    M.OneLine(text, size)
+end
+
 -- One line of `size`: tall enough for it, too short for two.
 function M.OneLine(text, size)
     text:SetHeight(math.floor(size * 1.3 + 0.5))
@@ -67,7 +84,8 @@ function M.Backdrop(frame, back, edge)
     frame:SetBackdropBorderColor(unpack(edge or S.PANEL_EDGE))
 end
 
--- A school's colour as a bar: a little deeper than the text colour, so white text stays readable on the pale ones.
+-- A school's colour as a bar: a little deeper than the text colour, so white text stays readable on the pale ones
+-- (the Bars page's brightness and opacity then apply to it like to any bar: M.BarColor).
 local BAR_DEPTH = 0.74
 function M.SchoolBar(school)
     local r, g, b = M.SchoolColor(school)
@@ -146,8 +164,34 @@ function M.GlyphButton(parent, art, tipText, onClick, size)
     return button
 end
 
--- A bar row: a faint track, the icon (its border cropped, in a 1px dark inset), the bar (flat, or with a soft
--- light-to-dark gradient over the filled part), rank and name on the left, the value on the right.
+-- Bar textures (the Bars page): the game's plain white (Flat, and Gradient with a soft light-to-dark sheen over the
+-- filled part) and three of its own status bar textures.
+M.TEXTURES = {
+    flat = S.FLAT,
+    gradient = S.FLAT,
+    blizzard = "Interface\\TargetingFrame\\UI-StatusBar",
+    raid = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill",
+    skills = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar",
+}
+
+-- The fill's texture; the gradient's sheen and shade follow the filled part.
+local function SetBarTexture(row, path)
+    if row.barTexture == path then
+        return
+    end
+    row.barTexture = path
+    row.bar:SetStatusBarTexture(path)
+    local fill = row.bar:GetStatusBarTexture()
+    row.shine:ClearAllPoints()
+    row.shine:SetPoint("TOPLEFT", fill, "TOPLEFT")
+    row.shine:SetPoint("BOTTOMRIGHT", fill, "RIGHT")
+    row.shade:ClearAllPoints()
+    row.shade:SetPoint("TOPLEFT", fill, "LEFT")
+    row.shade:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
+end
+
+-- A bar row: a faint track, the icon (its border cropped, in a 1px dark inset), the bar, rank and name on the left,
+-- the value on the right.
 function M.NewRow(parent, name)
     local row = CreateFrame("Button", name, parent)
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -155,24 +199,20 @@ function M.NewRow(parent, name)
     row.back = M.Flat(row, "BACKGROUND", S.ROW_BACK)
     row.back:SetAllPoints()
     row.inset = M.Flat(row, "BORDER", { 0, 0, 0, 0.9 })
-    row.inset:SetPoint("TOPLEFT")
+    row.inset:SetPoint("LEFT")
     row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetPoint("TOPLEFT", 1, -1)
+    row.icon:SetPoint("TOPLEFT", row.inset, "TOPLEFT", 1, -1)
+    row.icon:SetPoint("BOTTOMRIGHT", row.inset, "BOTTOMRIGHT", -1, 1)
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     row.bar = CreateFrame("StatusBar", nil, row)
-    row.bar:SetStatusBarTexture(S.FLAT)
     row.bar:SetMinMaxValues(0, 1)
-    local fill = row.bar:GetStatusBarTexture()
     row.shine = row.bar:CreateTexture(nil, "OVERLAY")
     row.shine:SetTexture(S.FLAT)
-    row.shine:SetPoint("TOPLEFT", fill, "TOPLEFT")
-    row.shine:SetPoint("BOTTOMRIGHT", fill, "RIGHT")
     row.shine:SetGradientAlpha("VERTICAL", 1, 1, 1, 0, 1, 1, 1, 0.14)
     row.shade = row.bar:CreateTexture(nil, "OVERLAY")
     row.shade:SetTexture(S.FLAT)
-    row.shade:SetPoint("TOPLEFT", fill, "LEFT")
-    row.shade:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
     row.shade:SetGradientAlpha("VERTICAL", 0, 0, 0, 0.22, 0, 0, 0, 0)
+    SetBarTexture(row, S.FLAT)
     row.glow = row.bar:CreateTexture(nil, "OVERLAY")
     row.glow:SetTexture(S.FLAT)
     row.glow:SetAllPoints(row)
@@ -189,25 +229,32 @@ function M.NewRow(parent, name)
     return row
 end
 
--- Sizes and look of a row from the Bars page (b): height, font, icon shown or not, flat or gradient.
-function M.RowLook(row, b)
-    local h = b.height
+-- Pure: the icon's side for a row `h` high at the Bars page's icon size (a share of the row, 2 px at the least).
+function M.IconSide(h, share)
+    return math.max(2, math.floor(h * math.min(1, math.max(0.3, share or 1)) + 0.5))
+end
+
+-- The look of a row from the Bars page (b) and the Text page's row style (t): height (fixed `height` for the
+-- breakdown's rows, which always show icons), icon, texture, track, text.
+function M.RowLook(row, b, t, height)
+    local h = height or b.height
+    local icons = height ~= nil or b.icons
     row:SetHeight(h)
-    row.inset:SetWidth(h)
-    row.inset:SetHeight(h)
-    row.icon:SetWidth(h - 2)
-    row.icon:SetHeight(h - 2)
+    local side = M.IconSide(h, b.iconSize)
+    row.inset:SetWidth(side)
+    row.inset:SetHeight(side)
     row.bar:ClearAllPoints()
-    if b.icons then
+    if icons then
         row.inset:Show()
         row.icon:Show()
-        row.bar:SetPoint("TOPLEFT", row, "TOPLEFT", h + 1, 0)
+        row.bar:SetPoint("TOPLEFT", row, "TOPLEFT", side + 1, 0)
     else
         row.inset:Hide()
         row.icon:Hide()
         row.bar:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
     end
     row.bar:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
+    SetBarTexture(row, M.TEXTURES[b.texture] or S.FLAT)
     if b.texture == "gradient" then
         row.shine:Show()
         row.shade:Show()
@@ -215,16 +262,24 @@ function M.RowLook(row, b)
         row.shine:Hide()
         row.shade:Hide()
     end
-    M.SetFont(row.left, b.fontSize, nil, b.outline)
-    M.SetFont(row.right, b.fontSize, nil, b.outline)
-    M.OneLine(row.left, b.fontSize)
-    M.OneLine(row.right, b.fontSize)
+    row.back:SetVertexColor(1, 1, 1, b.track or S.ROW_BACK[4])
+    M.ApplyText(row.left, t)
+    M.ApplyText(row.right, t)
+    row.mutedCode = M.ColorCode(t.muted)
 end
 
--- "|cmuted1.|r Name" and "1.31M |cmuted(13.4K, 22.6%)|r".
+-- A row's bar: `color` (0..1) after the Bars page's brightness, saturation and opacity, filled to `value` (0..1).
+function M.RowBar(row, color, b, value)
+    local r, g, bl, a = M.BarColor(color, b)
+    row.bar:SetStatusBarColor(r, g, bl, a)
+    row.bar:SetValue(value)
+end
+
+-- "|cmuted1.|r Name" and "1.31M |cmuted(13.4K, 22.6%)|r" (muted: the Text page's muted colour).
 function M.RowTexts(row, rank, name, main, extra)
-    row.left:SetText(rank and (S.MUTED_CODE .. rank .. ".|r " .. name) or name)
-    row.right:SetText(extra ~= "" and (main .. " " .. S.MUTED_CODE .. extra .. "|r") or main)
+    local muted = row.mutedCode or S.MUTED_CODE
+    row.left:SetText(rank and (muted .. rank .. ".|r " .. name) or name)
+    row.right:SetText(extra ~= "" and (main .. " " .. muted .. extra .. "|r") or main)
 end
 
 -- Hover menus --------------------------------------------------------------------------------------------------------
