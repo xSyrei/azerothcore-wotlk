@@ -763,7 +763,7 @@ utility or a tradeoff) take one pick each, from three.
   second redesign, then the rework: charge, then dump). A caster's rune, a hybrid's through Maelstrom Weapon.
   Lightning Bolt adds a Lightning Shield charge (2 cast instantly), Chain Lightning 2 a cast; the shield holds 9
   (Overflow 12). Earth Shock releases every charge above 3 as Fulmination (93240): 25% of the higher of Nature spell
-  power and attack power each, the strike 8% stronger a charge released, 50% more from a full shield (Overflow 75%).
+  power and attack power each, the strike 8% stronger a charge released, 50% more from a full shield (Overflow 65%).
   Lightning Bolt arcs 20% of its hit to another enemy (90752, its bolt 90753); a full shield makes the next Earth Shock
   free (Full Charge 93246). Its options, three a slot since 2026-12-24 (the Layout; picks kept by option): the
   pack, Forked Conduit (the arc 35% to every other enemy within 8 yards), Chain Fulmination (35% of each Fulmination
@@ -1646,7 +1646,7 @@ utility or a tradeoff) take one pick each, from three.
       totem (91507 looks, 91506 ticks: 20% AP to 5 enemies within 1.5 yards, 4 sec). Place Worldheart (91501,
       taught) anchors it at the target within 20 yards for 6 sec. Its options play on the totem, Shocks and Lava Lash
       only (no Blood Strike, Judgement, Consecration, Earth Shield or Death Coil): Rippling Commands (a different
-      Shock within 6 sec 25% stronger), Echoing Totem (Place Worldheart repeats the last command at half), Heartstone
+      Shock within 6 sec 20% stronger), Echoing Totem (Place Worldheart repeats the last command at 75%), Heartstone
       Ward (near the placed totem a 6% absorb, 93041), Worldguard Surge (a heavy hit makes the next command 20%
       stronger), Totemic Surge (Stormstrike near the totem repeats at 80%), Emberline Ward (the magma line's hits
       stack an absorb, 93040).

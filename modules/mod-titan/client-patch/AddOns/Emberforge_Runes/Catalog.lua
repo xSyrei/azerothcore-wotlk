@@ -1616,11 +1616,11 @@ EmberforgeRunesCatalog = {
     },
     { id = 47,
       name = "Rune of the Primal Worldwarden",
-      role = "Tank (Shaman, Enhancement; Druid, Guardian)",
+      role = "Tank (Shaman, Enhancement)",
       roles = { "TANK" },
       icon = "Ability_Rune_PrimalWorldwarden",
       keywords = "shaman enhancement earth shock flame shock frost shock stormstrike lava lash magma totem " ..
-          "worldheart shield druid guardian tank place worldheart ripple echo emberline",
+          "worldheart shield tank place worldheart ripple echo emberline",
       slots = { "Pack", "Worldheart", "Commands" },
       builtFrom = "Earth, Flame or Frost Shock",
       spentWith = "Stormstrike and Lava Lash (Magma Lash)",
@@ -1630,7 +1630,7 @@ EmberforgeRunesCatalog = {
           "and 200% more threat. Each Earth, Flame or Frost Shock also gives the totem a command that acts around " ..
           "it. Earth Shock: you get an absorb of 9% of your maximum health for 4 sec. Flame Shock: every enemy " ..
           "within 8 yards of it takes 40% of your attack power as Fire damage. Frost Shock: a Frost hold on every " ..
-          "enemies within 10 yards of it for 12 sec; they are slowed by 35% and deal you 6% less damage, plus 1% " ..
+          "enemy within 10 yards of it for 12 sec; they are slowed by 35% and deal you 6% less damage, plus 1% " ..
           "for each enemy held (12% at most). Stormstrike repeats your last command (if given within 10 sec) at 60% " ..
           "strength, once every 6 sec. Lava Lash, with the totem within 20 yards, lays a magma line from you to it " ..
           "for 4 sec: each second, every enemy on the line takes 20% of your attack power as Fire damage. " ..
@@ -1642,7 +1642,7 @@ EmberforgeRunesCatalog = {
       spells = {
         ["Stoneskin Totem"] = "Becomes Worldheart Totem.",
         ["Totemic Recall"] = "Becomes Place Worldheart.",
-        ["Earth Shock"] = "Commands the Worldheart: an absorb of 3% of your maximum health for 4 sec.",
+        ["Earth Shock"] = "Commands the Worldheart: an absorb of 9% of your maximum health for 4 sec.",
         ["Flame Shock"] = "Commands the Worldheart: 40% of your attack power as Fire damage to every enemy " ..
             "within 8 yards of it.",
         ["Frost Shock"] = "Commands the Worldheart: every enemy within 10 yards of it slowed 35% and dealing " ..
