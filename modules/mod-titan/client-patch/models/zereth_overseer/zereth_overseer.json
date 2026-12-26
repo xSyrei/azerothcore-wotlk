@@ -1,5 +1,5 @@
 {
-  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell and the carved bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Section 4 is not drawn: a sphere on the atlas's black corner lying on the carved bowl (its alpha there clear: retail cuts it away), drawn opaque it hid the bowl and the glow under it in black. Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the beams, the light under it and about the bowl: the sprites' alpha is their shape) and section 0 the sparkle about the thrusters (progenitorbotmount_4325100): additive, unlit, two-sided, no depth write, the cards at 0.3 weight and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping cards burned white). The thrusters' 16 flame jets (section 2's cards on the atlas's flame sprite, the split box) are split out as section 5, their own vertices: two layers as retail's (its caustic flowing along each jet over the still flame), the flow (progenitorbotmount_flow, from retail's caustic progenitorbotmount_4325101) first, on UV set 1, scrolling 0.5 texture heights a second towards the tails, and the flame sprite (progenitorbotmount_jet: the box cut out of the atlas, uvStretch) still on UV set 2 as the mask, its white-hot core at the nozzle fading out at the tail; the jets' UV sets are swapped (swapUV) since the client scrolls only a batch's first layer. jet_textures.py makes both textures. Left out: the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
+  "comment": "Written by hand (the export came without wow.export's meta data): retail's Progenitor bot mount (progenitorbotmount), Emberforge's Zereth Overseer. Section 3, its golden shell and the carved bowl under its seat, on progenitorbotmount, opaque, lit, two-sided (its thin fins; its alpha is retail's shine mask, not cut-outs); over the shell armorreflect4 environment mapped (UV set -1), unlit and additive at 0.6 weight, its alpha made from its brightness so only the streak of light adds (alone, without retail's shine mask, its grey would wash the whole shell). Section 4 is not drawn: a sphere on the atlas's black corner lying on the carved bowl (its alpha there clear: retail cuts it away), drawn opaque it hid the bowl and the glow under it in black. Sections 1 and 2 are retail's glow cards on progenitorbotmount's glow corner (the beams, the light under it and about the bowl: the sprites' alpha is their shape) and section 0 the sparkle about the thrusters (progenitorbotmount_4325100): additive, unlit, two-sided, no depth write, the cards at 0.3 weight and the sparkle at 0.8 (sections 1 and 2 draw some cards twice, and at full weight the overlapping cards burned white). The thrusters' 16 flame jets (section 2's cards on the atlas's flame sprite, the split box) are split out as section 5, their own vertices, set up exactly as Kil'jaeden's scrolling fires (KilJaeden.m2's batch 8, a stock 3.3.5a model): batch flags 10, priority plane -5, shader 0, two textures, texture coordinates UV set 1 then 2, the first layer's transform scrolling and the second's none, full weight, material 3 (flags 21: unlit, two-sided, no depth write; blending 2, alpha blended) followed by material 4 the same (Kil'jaeden's material 7 and 8). The scrolling layer is the flow (progenitorbotmount_flow, from retail's caustic progenitorbotmount_4325101: a pale grey, the caustic lines in its alpha), on UV set 1, 0.5 texture heights a second towards the tails; the still mask the flame sprite (progenitorbotmount_jet: the box cut out of the atlas, uvStretch) on UV set 2, its white-hot core at the nozzle fading out at the tail, its alpha at most 0.55 as Kil'jaeden's mask's (the client multiplies the two: the plume stays translucent, alpha blended it cannot burn white); the jets' UV sets are swapped (swapUV) since the client scrolls only a batch's first layer. Kil'jaeden's tint (its batch's colour) is in the sprite's own colour here. Additive (blending 4, material 1 followed by material 2, also additive), the jets drew as a blown-out white sheet in game. jet_textures.py makes both textures. Left out: the textures of retail's particles and ribbons (flare05_blendadd2_gold, dragonchromatic_ribbons, progenitorbotmount_4325102 / 4325103): the converter carries no emitters.",
   "textures": [
     {
       "fileNameInternal": "creature/zerethoverseer/progenitorbotmount.blp"
@@ -58,6 +58,14 @@
     {
       "flags": 17,
       "blendingMode": 4
+    },
+    {
+      "flags": 21,
+      "blendingMode": 2
+    },
+    {
+      "flags": 21,
+      "blendingMode": 2
     }
   ],
   "skin": {
@@ -106,8 +114,8 @@
         "skinSectionIndex": 5,
         "textureComboIndex": 3,
         "textureCount": 2,
-        "materialIndex": 1,
-        "priority": 1,
+        "materialIndex": 3,
+        "priority": -5,
         "layers": [
           {
             "texture": 3,
@@ -121,7 +129,8 @@
             "texture": 4,
             "uvSet": 1
           }
-        ]
+        ],
+        "batchFlags": 10
       }
     ]
   },

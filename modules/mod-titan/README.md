@@ -3055,10 +3055,11 @@ its model's preview) until learned. Its model is retail's golden Progenitor bot
 (`client-patch/models/zereth_overseer`: wow.export's glTF pruned to a mount's animations, meta data by hand): the shell
 opaque with an environment-mapped streak of light (retail's black inner sphere over the carved bowl left undrawn),
 the beams, the glow under it and the sparkle unlit additive glow cards (at 0.3 and 0.8 weight), the thrusters' 16
-flame jets a two-layer batch of their own (the meta's `split` / `swapUV`: retail's caustic flowing along each jet
-over its still flame sprite, `jet_textures.py`); mount flight on the Fly animations (`ZERETH_ANIMATIONS`), the
-rider seated in its open top (attachment 0 on its body, retail's seat helper: `ZERETH_ATTACHMENTS`), full size.
-Retail's particles and ribbons (its flare and ribbon glows) are not carried.
+flame jets a two-layer batch of their own set up as Kil'jaeden's scrolling fires (the meta's `split` / `swapUV` /
+`batchFlags`: retail's caustic flowing along each jet over its still flame sprite, alpha blended, `jet_textures.py`);
+mount flight on the Fly animations (`ZERETH_ANIMATIONS`), the rider seated in its open top (attachment 0 on its body,
+retail's seat helper: `ZERETH_ATTACHMENTS`), full size. Retail's particles and ribbons (its flare and ribbon glows)
+are not carried.
 
 ## Collections
 

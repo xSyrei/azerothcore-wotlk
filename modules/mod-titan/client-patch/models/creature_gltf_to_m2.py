@@ -472,8 +472,9 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
             layers = ((texture, unit.get('uvSet', uv_set), tuple(unit.get('scroll') or ())),)
         if len(layers) > 2 or [uv for _, uv, _ in layers] not in ([0], [1], [-1], [0, 1]):
             raise ValueError(f'texture unit {unit}: one layer, or two on UV sets 1 then 2')
+        # 'batchFlags': the batch's own flags (16 by default; Kil'jaeden's scrolling two-texture fires have 10)
         units.append((unit['skinSectionIndex'], layers, unit['materialIndex'], unit['priority'],
-                      float(unit.get('weight', 1.0))))
+                      float(unit.get('weight', 1.0)), unit.get('batchFlags', 16)))
     used_textures = sorted({t for u in units for t, _, _ in u[1]}, key=lambda t: texture_files.index(t))
     # Scrolling layers: their textures wrap, and each distinct scroll is a texture transform looping on its own global
     # sequence (one whole texture width or height a loop).
@@ -675,7 +676,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     combos_ref = blob.array('H', bone_combos)
     # Lookups: a batch names the first of as many consecutive entries as it has layers.
     texture_lookup, transform_lookup, unit_combos = list(range(len(texture_paths))), [NONE16], {}
-    for _, layers, _, _, _ in units:
+    for _, layers, _, _, _, _ in units:
         textures = [used_textures.index(t) for t, _, _ in layers]
         transforms = [scrolls.index(sc) if sc else NONE16 for _, _, sc in layers]
         if len(layers) == 1:
@@ -775,11 +776,11 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     sections_ref = skin.add(b''.join(section_records), len(section_records))
     batch_data = b''
     batch_count = 0
-    for section, layers, material, priority, weight in sorted(
+    for section, layers, material, priority, weight, flags in sorted(
             units, key=lambda u: meta['materials'][u[2]]['blendingMode'] not in (0, 1)):
         texture_at, transform_at = unit_combos[layers]
         for part in mesh_sections.get(section, []):
-            batch_data += struct.pack('<Bb11H', 16, priority, 0, part, part, NONE16, material, 0, len(layers),
+            batch_data += struct.pack('<Bb11H', flags, priority, 0, part, part, NONE16, material, 0, len(layers),
                                       texture_at, 2 if layers[0][1] < 0 else layers[0][1],
                                       weight_values.index(weight) + 1 if weight != 1.0 else 0, transform_at)
             batch_count += 1
