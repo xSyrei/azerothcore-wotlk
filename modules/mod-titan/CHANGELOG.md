@@ -24,7 +24,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Refocus** (the Hunter's item effect) resets Aimed Shot and Multi-Shot again.
 - **The Zereth Overseer looks like itself again:** its underside is no longer solid black (the carved golden bowl
   and the glow beneath it show), and its thrusters stream soft, translucent golden plumes that shimmer as they flow
-  back (no longer a blinding white sheet).
+  back, faint sparks drifting in them (no longer a blinding white sheet of blocky sparks).
 
 ## 2026-12-25: The Shaman runes reworked, three new Shaman runes, every rune rebalanced
 

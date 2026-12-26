@@ -11,6 +11,10 @@ the still T_VFX_FIRE03_A on UV set 2, alpha blended; the client multiplies the t
   meta's uvStretch maps onto the whole texture), held still on UV set 2 as the mask: a white-hot core at the nozzle
   fading out to nothing at the tail (its alpha), its orange made JET_PALE paler (retail's plume is a pale gold),
   its alpha at most JET_ALPHA (as T_VFX_FIRE03_A's, 139 of 255: the plume stays translucent).
+- progenitorbotmount_sparkmask: the still mask of the sparkle cards (section 0, the same setup: the sparkle,
+  progenitorbotmount_4325100, scrolling on UV set 1), drawn in their UV set 2 box (SPARK_BOX, every card's the
+  same): pale gold, its alpha at most SPARK_ALPHA at the nozzle end, fading out to the tail and to both long edges,
+  clear outside the box, so the sparkle reads as faint motes in the plume, never a sheet.
 
 Run from anywhere: writes both into textures/.
 """
@@ -25,6 +29,9 @@ JET_BOX = (0.6026, 0.1843, 0.6623, 0.4283)     # u, v, u, v: zereth_overseer.jso
 JET_SIZE = (64, 128)
 JET_ALPHA = 0.55                                # the mask's alpha at most (T_VFX_FIRE03_A's 139 of 255)
 JET_PALE = 0.3                                  # its orange made that much paler (retail's plume a pale gold)
+SPARK_BOX = (0.08, 0.2, 0.92, 0.8)              # u, v, u, v: the sparkle cards' UV set 2 (v grows to the nozzle)
+SPARK_ALPHA = 0.3
+SPARK_COLOUR = (255, 232, 176)
 FLOW_FLOOR = 0.35                               # the flow's alpha in its gaps
 FLOW_GREY = (0.7, 1.0)                          # the flow's brightness, from its gaps to its lines
 
@@ -48,6 +55,17 @@ def main():
     flow[..., :3] = 255 * (FLOW_GREY[0] + (FLOW_GREY[1] - FLOW_GREY[0]) * lines)[..., None]
     flow[..., 3] = 255 * (FLOW_FLOOR + (1 - FLOW_FLOOR) * lines)
     Image.fromarray(np.rint(flow).astype(np.uint8), 'RGBA').save(textures / 'progenitorbotmount_flow.png')
+
+
+    size = 64
+    centres = (np.arange(size) + 0.5) / size
+    across = np.clip((centres - SPARK_BOX[0]) / (SPARK_BOX[2] - SPARK_BOX[0]), 0, 1)
+    along = np.clip((centres - SPARK_BOX[1]) / (SPARK_BOX[3] - SPARK_BOX[1]), 0, 1)  # 0 at the tail, 1 the nozzle
+    alpha = SPARK_ALPHA * np.sin(np.pi * across)[None, :] ** 1.5 * (along ** 1.5)[:, None]
+    mask = np.zeros((size, size, 4))
+    mask[..., :3] = SPARK_COLOUR
+    mask[..., 3] = 255 * alpha
+    Image.fromarray(np.rint(mask).astype(np.uint8), 'RGBA').save(textures / 'progenitorbotmount_sparkmask.png')
 
 
 if __name__ == '__main__':
