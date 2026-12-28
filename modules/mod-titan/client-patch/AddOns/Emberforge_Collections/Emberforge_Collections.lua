@@ -32,7 +32,8 @@ local ART = "Interface\\AddOns\\Emberforge_Collections\\Art\\"
 local WIDTH, HEIGHT = 703, 606
 local ROWS, ROW_STEP = 11, 46
 local GRID_COLUMNS, GRID_ROWS = 6, 3
-local QUALITY_HEX = { [2] = "ff1eff00", [3] = "ff0070dd", [4] = "ffa335ee", [5] = "ffff8000", [7] = "ffe6cc80" }
+local QUALITY_HEX = { [0] = "ff9d9d9d", [1] = "ffffffff", [2] = "ff1eff00", [3] = "ff0070dd", [4] = "ffa335ee",
+    [5] = "ffff8000", [7] = "ffe6cc80" }
 local GOLD, WHITE, GREY = { 1, 0.82, 0 }, { 1, 1, 1 }, { 0.5, 0.5, 0.5 }
 local HEIRLOOM = { 0.9, 0.8, 0.5 }
 local SOURCE_NAMES = { Q = "Quest", V = "Vendor", D = "Drop", W = "World Drop" }
@@ -65,6 +66,7 @@ local DATA = EmberforgeCollectionsData or {}
 -- What the account has: heirloom and appearance item entries from the server.
 local collected = { heirlooms = {}, appearances = {} }
 local incoming                                          -- the lists being received (HELLO ... E)
+local collectedListeners = {}                           -- called with the lists each time a whole one is in
 local previewAsked = {}                                 -- creatures asked for with PREVIEW this session
 
 local function Send(message)
@@ -1001,6 +1003,7 @@ local WEAPON_ICON = {
     FIST = "INV_Gauntlets_04", POLEARM = "INV_Spear_04", STAFF = "INV_Staff_08", BOW = "INV_Weapon_Bow_07",
     CROSSBOW = "INV_Weapon_Crossbow_01", GUN = "INV_Weapon_Rifle_01", WAND = "INV_Wand_01",
     THROWN = "INV_ThrowingKnife_02", SHIELD = "INV_Shield_04", HELD = "INV_Misc_Book_09",
+    FISHING = "INV_Fishingpole_02", MISCWEAPON = "INV_Misc_Wrench_01",
 }
 local OFF_HAND = { SHIELD = true, HELD = true }
 
@@ -1012,18 +1015,19 @@ local function SlotIcon(key)
     return "Interface\\Icons\\" .. (WEAPON_ICON[key] or "INV_Misc_QuestionMark")
 end
 
-local lookOf                                              -- item entry -> its look (built once the catalog loads)
+local lookOf, keyOf                                       -- item entry -> its look, its section (once loaded)
 
 local function LoadLooks()
     if not DATA.looks then
         LoadAddOn(LOOKS_ADDON)
     end
     if DATA.looks and not lookOf then
-        lookOf = {}
-        for _, looks in pairs(DATA.looks) do
+        lookOf, keyOf = {}, {}
+        for key, looks in pairs(DATA.looks) do
             for _, look in ipairs(looks) do
                 for index = 4, #look do
                     lookOf[look[index]] = look
+                    keyOf[look[index]] = key
                 end
             end
         end
@@ -1052,6 +1056,43 @@ local function LookItems(look)
         end
     end
     return items
+end
+
+-- A look's tooltip (also the Transmogrifier's, through EmberforgeCollections_API): the item picked (pick, 1 ..),
+-- Collected or not, the other items with this look and where each comes from, and how to cycle them. Returns the pick
+-- (clamped to the items there are).
+local function FillLookTooltip(tooltip, look, pick, isCollected)
+    local items = LookItems(look)
+    pick = math.max(1, math.min(pick or 1, #items))
+    local hex = QUALITY_HEX[look[2]] or "ffffffff"
+    local shown = items[pick]
+    tooltip:AddLine("|c" .. hex .. (shown and shown.name or "?") .. "|r")
+    if isCollected then
+        tooltip:AddLine("Collected", 0.1, 1, 0.1)
+    else
+        tooltip:AddLine("Not collected", 0.5, 0.5, 0.5)
+    end
+    if #items > 0 then
+        tooltip:AddLine(" ")
+        tooltip:AddLine("Other items using this appearance:", 1, 0.82, 0)
+        for index, item in ipairs(items) do
+            local mark = index == pick and "|TInterface\\AddOns\\Emberforge_Collections\\Art\\Arrow:10|t " or "     "
+            if item.collected then
+                tooltip:AddDoubleLine(mark .. "|c" .. hex .. item.name .. "|r", "Collected", 1, 1, 1, 0.1, 1, 0.1)
+            else
+                tooltip:AddDoubleLine(mark .. "|c" .. hex .. item.name .. "|r", item.source, 1, 1, 1, 1, 1, 1)
+            end
+        end
+        local more = #look - 3 - #items
+        if more > 0 then
+            tooltip:AddLine("... and " .. more .. " more.", 0.5, 0.5, 0.5)
+        end
+    end
+    if #items > 1 then
+        tooltip:AddLine(" ")
+        tooltip:AddLine("Press Tab to cycle through items.", 0.5, 0.5, 0.5)
+    end
+    return pick
 end
 
 local function AppearancePage()
@@ -1117,43 +1158,11 @@ local function AppearancePage()
     end
 
     local function ShowTooltip(cell)
-        local look = cell.look
-        if not look then
+        if not cell.look then
             return
         end
-        local items = LookItems(look)
-        cell.pick = math.max(1, math.min(cell.pick or 1, #items))
-        local hex = QUALITY_HEX[look[2]] or "ffffffff"
-        local shown = items[cell.pick]
         GameTooltip:SetOwner(cell, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("|c" .. hex .. (shown and shown.name or "?") .. "|r")
-        if cell.collected then
-            GameTooltip:AddLine("Collected", 0.1, 1, 0.1)
-        else
-            GameTooltip:AddLine("Not collected", 0.5, 0.5, 0.5)
-        end
-        if #items > 0 then
-            GameTooltip:AddLine(" ")
-            GameTooltip:AddLine("Other items using this appearance:", 1, 0.82, 0)
-            for index, item in ipairs(items) do
-                local mark = index == cell.pick and "|TInterface\\AddOns\\Emberforge_Collections\\Art\\Arrow:10|t "
-                    or "     "
-                if item.collected then
-                    GameTooltip:AddDoubleLine(mark .. "|c" .. hex .. item.name .. "|r", "Collected", 1, 1, 1,
-                        0.1, 1, 0.1)
-                else
-                    GameTooltip:AddDoubleLine(mark .. "|c" .. hex .. item.name .. "|r", item.source, 1, 1, 1, 1, 1, 1)
-                end
-            end
-            local more = #look - 3 - #items
-            if more > 0 then
-                GameTooltip:AddLine("... and " .. more .. " more.", 0.5, 0.5, 0.5)
-            end
-        end
-        if #items > 1 then
-            GameTooltip:AddLine(" ")
-            GameTooltip:AddLine("Press Tab to cycle through items.", 0.5, 0.5, 0.5)
-        end
+        cell.pick = FillLookTooltip(GameTooltip, cell.look, cell.pick, cell.collected)
         GameTooltip:Show()
     end
     page.ShowTooltip = ShowTooltip
@@ -1481,6 +1490,9 @@ events:SetScript("OnEvent", function(_, event, prefix, message, channel, sender)
         if frame:IsShown() and current and pages[current] then
             pages[current]:Refresh()
         end
+        for _, listener in ipairs(collectedListeners) do
+            listener(collected)
+        end
     end
 end)
 
@@ -1504,6 +1516,24 @@ SlashCmdList.EMBERFORGECOLLECTIONS = function(message)
         EmberforgeCollections_Toggle()
     end
 end
+
+-- What the Transmogrifier's window (Emberforge_Transmog) reuses: the looks catalog, its cameras and tooltip, and the
+-- account's collected appearances (asked for with HELLO; OnCollected listeners run each time a whole list is in).
+EmberforgeCollections_API = {
+    ART = ART,
+    WEAPON_ICON = WEAPON_ICON,
+    Camera = Camera,
+    LoadLooks = LoadLooks,
+    LookOf = function(entry) return LoadLooks() and lookOf[entry] or nil end,
+    KeyOf = function(entry) return LoadLooks() and keyOf[entry] or nil end,
+    LookCollected = LookCollected,
+    LookItems = LookItems,
+    FillLookTooltip = FillLookTooltip,
+    Data = function() LoadLooks() return DATA end,
+    Collected = function() return collected end,
+    Request = function() Send("HELLO") end,
+    OnCollected = function(listener) collectedListeners[#collectedListeners + 1] = listener end,
+}
 
 -- For the tests.
 EmberforgeCollections_Pages = pages
