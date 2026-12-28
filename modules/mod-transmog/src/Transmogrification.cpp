@@ -24,7 +24,8 @@ void Transmogrification::PresetTransmog(Player* player, Item* itemTransmogrified
         return;
     if (slot >= EQUIPMENT_SLOT_END)
         return;
-    if (fakeEntry != HIDDEN_ITEM_ID && (!CanTransmogrifyItemWithItem(player, itemTransmogrified->GetTemplate(), sObjectMgr->GetItemTemplate(fakeEntry))))
+    if (fakeEntry != HIDDEN_ITEM_ID && (!CanTransmogrifyItemWithItem(player, itemTransmogrified->GetTemplate(),
+        sObjectMgr->GetItemTemplate(fakeEntry), slot)))
         return;
 
     // [AZTH] Custom
@@ -596,7 +597,8 @@ TransmogStrings Transmogrification::Transmogrify(Player* player, Item* itemTrans
     }
     else
     {
-        if (!CanTransmogrifyItemWithItem(player, itemTransmogrified->GetTemplate(), itemTransmogrifier->GetTemplate()))
+        if (!CanTransmogrifyItemWithItem(player, itemTransmogrified->GetTemplate(), itemTransmogrifier->GetTemplate(),
+            slot))
         {
             //TC_LOG_DEBUG(LOG_FILTER_NETWORKIO, "WORLD: HandleTransmogrifyItems - Player (GUID: {}, name: {}) failed CanTransmogrifyItemWithItem ({} with {}).", player->GetGUIDLow(), player->GetName(), itemTransmogrified->GetEntry(), itemTransmogrifier->GetEntry());
             return LANG_TRANSMOG_INVALID_ITEMS;
@@ -650,7 +652,8 @@ TransmogStrings Transmogrification::Transmogrify(Player* player, Item* itemTrans
     return LANG_TRANSMOG_OK;
 }
 
-bool Transmogrification::CanTransmogrifyItemWithItem(Player* player, ItemTemplate const* target, ItemTemplate const* source) const
+bool Transmogrification::CanTransmogrifyItemWithItem(Player* player, ItemTemplate const* target,
+    ItemTemplate const* source, uint8 slot) const
 {
 
     if (!target || !source)
@@ -662,7 +665,9 @@ bool Transmogrification::CanTransmogrifyItemWithItem(Player* player, ItemTemplat
     if (source->DisplayInfoID == target->DisplayInfoID)
         return false;
 
-    if (source->Class != target->Class)
+    // Emberforge: a weapon and a shield or held in off-hand item may swap looks in the off hand
+    bool const offhandMix = source->Class != target->Class && IsOffhandMixAllowed(source, target, slot);
+    if (source->Class != target->Class && !offhandMix)
         return false;
 
     if (source->InventoryType == INVTYPE_BAG ||
@@ -686,7 +691,11 @@ bool Transmogrification::CanTransmogrifyItemWithItem(Player* player, ItemTemplat
     if (!SuitableForTransmogrification(player, target) || !SuitableForTransmogrification(player, source))
         return false;
 
-    if (IsRangedWeapon(source->Class, source->SubClass) != IsRangedWeapon(target->Class, target->SubClass))
+    // the subclass and inventory type rules below compare items of one class
+    if (offhandMix)
+        return true;
+
+    if (IsRangedMismatch(source, target))
         return false;
 
     if (source->SubClass != target->SubClass && !IsSubclassMismatchAllowed(player, source, target))
@@ -696,6 +705,46 @@ bool Transmogrification::CanTransmogrifyItemWithItem(Player* player, ItemTemplat
         return false;
 
     return true;
+}
+
+bool Transmogrification::IsRangedSlotItem(ItemTemplate const* proto) const
+{
+    return proto->InventoryType == INVTYPE_RANGED || proto->InventoryType == INVTYPE_RANGEDRIGHT ||
+        proto->InventoryType == INVTYPE_THROWN;
+}
+
+bool Transmogrification::IsRangedMismatch(ItemTemplate const* source, ItemTemplate const* target) const
+{
+    if (AllowMixedWeaponTypes == MIXED_WEAPONS_LOOSE)
+        return IsRangedSlotItem(source) != IsRangedSlotItem(target);
+    return IsRangedWeapon(source->Class, source->SubClass) != IsRangedWeapon(target->Class, target->SubClass);
+}
+
+bool Transmogrification::IsOffhandMixAllowed(ItemTemplate const* source, ItemTemplate const* target, uint8 slot) const
+{
+    if (!AllowMixedOffhandWeapons || slot != EQUIPMENT_SLOT_OFFHAND)
+        return false;
+
+    // a melee weapon (any: a two-hander is in the off hand with Titan's Grip), or a shield or held in off-hand item
+    auto offhandLook = [this](ItemTemplate const* proto) -> int
+    {
+        if (proto->Class == ITEM_CLASS_WEAPON && !IsRangedSlotItem(proto))
+            return 1;
+        if (proto->Class == ITEM_CLASS_ARMOR &&
+            (proto->InventoryType == INVTYPE_SHIELD || proto->InventoryType == INVTYPE_HOLDABLE))
+            return 2;
+        return 0;
+    };
+    int const from = offhandLook(source);
+    int const to = offhandLook(target);
+    return from && to && from != to;
+}
+
+bool Transmogrification::IsFakeShownInSlot(ItemTemplate const* item, ItemTemplate const* fake, uint8 slot) const
+{
+    if (!item || !fake)
+        return true;
+    return item->Class == fake->Class || slot == EQUIPMENT_SLOT_OFFHAND;
 }
 
 bool Transmogrification::IsSubclassMismatchAllowed(Player *player, const ItemTemplate *source, const ItemTemplate *target) const
@@ -844,10 +893,10 @@ bool Transmogrification::SuitableForTransmogrification(Player* player, ItemTempl
         }
     }
 
-    if (proto->HasFlag2(ITEM_FLAG2_FACTION_HORDE) && player->GetTeamId() != TEAM_HORDE)
+    if (!IgnoreReqFaction && proto->HasFlag2(ITEM_FLAG2_FACTION_HORDE) && player->GetTeamId() != TEAM_HORDE)
         return false;
 
-    if (proto->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE) && player->GetTeamId() != TEAM_ALLIANCE)
+    if (!IgnoreReqFaction && proto->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE) && player->GetTeamId() != TEAM_ALLIANCE)
         return false;
 
     if (!IgnoreReqClass && (proto->AllowableClass & player->getClassMask()) == 0)
@@ -933,10 +982,10 @@ bool Transmogrification::SuitableForTransmogrification(ObjectGuid guid, ItemTemp
         }
     }
 
-    if (proto->HasFlag2(ITEM_FLAG2_FACTION_HORDE) && playerTeamId != TEAM_HORDE)
+    if (!IgnoreReqFaction && proto->HasFlag2(ITEM_FLAG2_FACTION_HORDE) && playerTeamId != TEAM_HORDE)
         return false;
 
-    if (proto->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE) && playerTeamId != TEAM_ALLIANCE)
+    if (!IgnoreReqFaction && proto->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE) && playerTeamId != TEAM_ALLIANCE)
         return false;
 
     if (!IgnoreReqClass && (proto->AllowableClass & playerClassMask) == 0)
@@ -1190,6 +1239,8 @@ void Transmogrification::LoadConfig(bool reload)
     IgnoreReqLevel = sConfigMgr->GetOption<bool>("Transmogrification.IgnoreReqLevel", false);
     IgnoreReqEvent = sConfigMgr->GetOption<bool>("Transmogrification.IgnoreReqEvent", false);
     IgnoreReqStats = sConfigMgr->GetOption<bool>("Transmogrification.IgnoreReqStats", false);
+    IgnoreReqFaction = sConfigMgr->GetOption<bool>("Transmogrification.IgnoreReqFaction", false);
+    AllowMixedOffhandWeapons = sConfigMgr->GetOption<bool>("Transmogrification.AllowMixedOffhandWeapons", false);
     UseCollectionSystem = sConfigMgr->GetOption<bool>("Transmogrification.UseCollectionSystem", true);
     UseVendorInterface = sConfigMgr->GetOption<bool>("Transmogrification.UseVendorInterface", false);
     AllowHiddenTransmog = sConfigMgr->GetOption<bool>("Transmogrification.AllowHiddenTransmog", true);

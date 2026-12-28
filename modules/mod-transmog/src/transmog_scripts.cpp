@@ -56,7 +56,7 @@ bool ValidForTransmog (Player* player, Item* target, Item* source, bool hasSearc
     ItemTemplate const* targetTemplate = target->GetTemplate();
     ItemTemplate const* sourceTemplate = source->GetTemplate();
 
-    if (!sT->CanTransmogrifyItemWithItem(player, targetTemplate, sourceTemplate))
+    if (!sT->CanTransmogrifyItemWithItem(player, targetTemplate, sourceTemplate, target->GetSlot()))
         return false;
     if (sT->GetFakeEntry(target->GetGUID()) == source->GetEntry())
         return false;
@@ -926,6 +926,10 @@ public:
 
         if (uint32 entry = sT->GetFakeEntry(item->GetGUID()))
         {
+            // Emberforge: an off-hand weapon wearing a shield's look shows itself once moved to the main hand
+            if (entry != HIDDEN_ITEM_ID &&
+                !sT->IsFakeShownInSlot(item->GetTemplate(), sObjectMgr->GetItemTemplate(entry), slot))
+                return;
             player->SetUInt32Value(PLAYER_VISIBLE_ITEM_1_ENTRYID + (slot * 2), entry);
         }
     }

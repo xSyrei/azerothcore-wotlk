@@ -274,6 +274,11 @@ public:
     bool IgnoreReqLevel;
     bool IgnoreReqEvent;
     bool IgnoreReqStats;
+    // Emberforge: Transmogrification.IgnoreReqFaction lets Horde-only and Alliance-only items be used by both sides.
+    bool IgnoreReqFaction;
+    // Emberforge: Transmogrification.AllowMixedOffhandWeapons: in the off-hand slot, weapons, shields and held in
+    // off-hand items take each other's looks (a shield's look stays out of the main hand).
+    bool AllowMixedOffhandWeapons;
 
     bool UseCollectionSystem;
     bool UseVendorInterface;
@@ -294,6 +299,17 @@ public:
     bool IsNotAllowed(uint32 entry) const;
     bool IsAllowedQuality(uint32 quality, ObjectGuid const & playerGuid) const;
     bool IsRangedWeapon(uint32 Class, uint32 SubClass) const;
+    // Emberforge: what sits in the ranged slot (bows, guns, crossbows, wands, thrown), by inventory type.
+    bool IsRangedSlotItem(ItemTemplate const* proto) const;
+    // Emberforge: whether a look crosses between the melee and the ranged slot (never allowed). With mixed weapon
+    // types FULL, wands and thrown weapons join bows, guns and crossbows; otherwise as before.
+    bool IsRangedMismatch(ItemTemplate const* source, ItemTemplate const* target) const;
+    // Emberforge: a shield's or held in off-hand item's look on an off-hand weapon, or the other way round, worn in
+    // the off-hand slot (AllowMixedOffhandWeapons).
+    bool IsOffhandMixAllowed(ItemTemplate const* source, ItemTemplate const* target, uint8 slot) const;
+    // Emberforge: whether a fake look can be shown on an item worn in a slot: a look of the other item class (an
+    // off-hand mix) only in the off hand, so a weapon moved to the main hand shows itself.
+    bool IsFakeShownInSlot(ItemTemplate const* item, ItemTemplate const* fake, uint8 slot) const;
     bool CanNeverTransmog(ItemTemplate const* itemTemplate);
 
     void LoadConfig(bool reload); // thread unsafe
@@ -316,7 +332,9 @@ public:
     TransmogStrings Transmogrify(Player* player, ObjectGuid itemGUID, uint8 slot, /*uint32 newEntry, */bool no_cost = false);
     TransmogStrings Transmogrify(Player* player, uint32 itemEntry, uint8 slot, /*uint32 newEntry, */bool no_cost = false);
     TransmogStrings Transmogrify(Player* player, Item* itemTransmogrifier, uint8 slot, /*uint32 newEntry, */bool no_cost = false, bool hidden_transmog = false);
-    bool CanTransmogrifyItemWithItem(Player* player, ItemTemplate const* destination, ItemTemplate const* source) const;
+    // slot: where the destination is worn (EQUIPMENT_SLOT_*), for the off-hand mix; NULL_SLOT if not known.
+    bool CanTransmogrifyItemWithItem(Player* player, ItemTemplate const* destination, ItemTemplate const* source,
+        uint8 slot = NULL_SLOT) const;
     bool SuitableForTransmogrification(Player* player, ItemTemplate const* proto) const;
     bool SuitableForTransmogrification(ObjectGuid guid, ItemTemplate const* proto) const;
     bool IsItemTransmogrifiable(ItemTemplate const* proto, ObjectGuid const &playerGuid) const;

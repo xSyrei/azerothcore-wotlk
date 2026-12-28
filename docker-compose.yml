@@ -110,10 +110,38 @@ services:
       AC_RATE_ENERGY: "1.25"
       # Creatures notice players from 30% less far (aggro radius x0.7: the game's was felt too wide).
       AC_RATE_CREATURE_AGGRO: "0.7"
-      # Transmogrification (modules/mod-transmog): every Hero is a Paladin to the game, so class-only items are
-      # allowed, and Heroes wear every armor type, so any armor's look goes on any armor of the same slot.
-      AC_TRANSMOGRIFICATION_IGNORE_REQ_CLASS: "1"
+      # Transmogrification (modules/mod-transmog): no limits but the collection. Any collected look goes on any
+      # piece of its kind: every armor type on every armor of the same slot, any melee weapon's look on any melee
+      # weapon (one- or two-handed, main or off hand), bows, guns, crossbows, wands and thrown among themselves,
+      # weapons, shields and held in off-hand items in the off hand; every quality; no class, race, skill, spell,
+      # level, holiday, stat or faction requirement (every Hero is a Paladin to the game).
+      AC_TRANSMOGRIFICATION_ALLOW_POOR: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_COMMON: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_UNCOMMON: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_RARE: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_EPIC: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_LEGENDARY: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_ARTIFACT: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_HEIRLOOM: "1"
       AC_TRANSMOGRIFICATION_ALLOW_MIXED_ARMOR_TYPES: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_MIXED_OFFHAND_ARMOR_TYPES: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_MIXED_WEAPON_TYPES: "2"
+      AC_TRANSMOGRIFICATION_ALLOW_MIXED_WEAPON_HANDEDNESS: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_MIXED_OFFHAND_WEAPONS: "1"
+      AC_TRANSMOGRIFICATION_ALLOW_FISHING_POLES: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_RACE: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_CLASS: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_SKILL: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_SPELL: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_LEVEL: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_EVENT: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_STATS: "1"
+      AC_TRANSMOGRIFICATION_IGNORE_REQ_FACTION: "1"
+      # Outfits (mod-transmog's sets): twenty a character, saved for free (a look costs when it is applied).
+      AC_TRANSMOGRIFICATION_ENABLE_SETS: "1"
+      AC_TRANSMOGRIFICATION_MAX_SETS: "20"
+      AC_TRANSMOGRIFICATION_SET_COST_MODIFIER: "0"
+      AC_TRANSMOGRIFICATION_SET_COPPER_COST: "0"
     ports:
       - ${DOCKER_WORLD_EXTERNAL_PORT:-8085}:8085
       - ${DOCKER_SOAP_EXTERNAL_PORT:-7878}:7878

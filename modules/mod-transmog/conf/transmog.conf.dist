@@ -213,6 +213,11 @@ Transmogrification.TokenAmount = 1
 #        Description: Allow fishing poles to be transmogrified
 #        Default:    0
 #
+#    Transmogrification.AllowMixedOffhandWeapons
+#        Description: In the off-hand slot, weapons, shields and held in off-hand items take each other's looks
+#                     (a shield's or held in off-hand item's look never goes on a main-hand weapon).
+#        Default:    0
+#
 #    Transmogrification.IgnoreReqRace
 #        Description: Ignore required race for source items
 #        Default:    0
@@ -240,6 +245,10 @@ Transmogrification.TokenAmount = 1
 #    Transmogrification.IgnoreReqStats
 #        Description: Ignore stat count > 0 requirement for source items
 #        Default:    0
+#
+#    Transmogrification.IgnoreReqFaction
+#        Description: Ignore Horde-only and Alliance-only item flags
+#        Default:    0
 
 
 Transmogrification.AllowPoor = 0
@@ -258,6 +267,7 @@ Transmogrification.AllowMixedOffhandArmorTypes = 0
 Transmogrification.AllowMixedWeaponTypes = 0
 Transmogrification.AllowMixedWeaponHandedness = 0
 Transmogrification.AllowFishingPoles = 0
+Transmogrification.AllowMixedOffhandWeapons = 0
 
 Transmogrification.IgnoreReqRace = 0
 Transmogrification.IgnoreReqClass = 0
@@ -266,6 +276,7 @@ Transmogrification.IgnoreReqSpell = 0
 Transmogrification.IgnoreReqLevel = 0
 Transmogrification.IgnoreReqEvent = 0
 Transmogrification.IgnoreReqStats = 0
+Transmogrification.IgnoreReqFaction = 0
 
 #
 #    SET FEATURE

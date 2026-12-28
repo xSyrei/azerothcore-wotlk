@@ -643,7 +643,10 @@ public:
             handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_IDS_SAME));
         pair.check(srcItem->DisplayInfoID != destItem->DisplayInfoID,
             handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_DISP_SAME));
-        pair.check(srcItem->Class == destItem->Class,
+        // Emberforge: a weapon and a shield or held in off-hand item may swap looks when worn in the off hand
+        bool const offhandMix = srcItem->Class != destItem->Class &&
+            sTransmogrification->IsOffhandMixAllowed(srcItem, destItem, EQUIPMENT_SLOT_OFFHAND);
+        pair.check(srcItem->Class == destItem->Class || offhandMix,
             handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_CLASS_FAIL));
 
         auto isForbiddenType = [](uint32 t) -> bool
@@ -657,18 +660,15 @@ public:
         pair.check(!isForbiddenType(srcItem->InventoryType),
             handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_SRC_TYPE_FAIL));
 
-        {
-            bool srcRanged  = sTransmogrification->IsRangedWeapon(srcItem->Class,  srcItem->SubClass);
-            bool destRanged = sTransmogrification->IsRangedWeapon(destItem->Class, destItem->SubClass);
-            pair.check(srcRanged == destRanged,
+        if (!offhandMix)
+            pair.check(!sTransmogrification->IsRangedMismatch(srcItem, destItem),
                 handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_RANGED_FAIL));
-        }
 
-        if (srcItem->SubClass != destItem->SubClass)
+        if (!offhandMix && srcItem->SubClass != destItem->SubClass)
             pair.check(sTransmogrification->IsSubclassMismatchAllowed(player, srcItem, destItem),
                 handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_SUB_DENIED));
 
-        if (srcItem->InventoryType != destItem->InventoryType)
+        if (!offhandMix && srcItem->InventoryType != destItem->InventoryType)
             pair.check(sTransmogrification->IsInvTypeMismatchAllowed(srcItem, destItem),
                 handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_PAIR_INV_DENIED));
 
@@ -727,10 +727,12 @@ public:
                 }
             }
 
-            if (proto->HasFlag2(ITEM_FLAG2_FACTION_HORDE))
+            // Emberforge: with IgnoreReqFaction both factions use either side's items
+            bool const factionMatters = !sTransmogrification->IgnoreReqFaction;
+            if (factionMatters && proto->HasFlag2(ITEM_FLAG2_FACTION_HORDE))
                 sec.check(teamId == TEAM_HORDE,
                     handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_ITEM_FACTION_FAIL));
-            else if (proto->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE))
+            else if (factionMatters && proto->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE))
                 sec.check(teamId == TEAM_ALLIANCE,
                     handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_ITEM_FACTION_FAIL));
 
