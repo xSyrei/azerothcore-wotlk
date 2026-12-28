@@ -2,6 +2,23 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-28: Transmogrify anything you have collected, in a new window
+
+- **No more armor or weapon limits on transmog.** Any look you have collected now fits any piece of its kind: plate on
+  cloth, cloth on plate, a sword's look on a staff, a one-hander's on a two-hander, a dagger's on a polearm, a bow's on
+  a wand or a gun, a shield's or an off-hand book's on an off-hand weapon (and the other way round), fishing poles too.
+  Quality, class, race, level, skill and faction no longer matter: if it's in your collection, you can wear its look.
+  Looks still stay with their kind of piece (a helm's look on a helm, a cloak's on a cloak, melee on melee weapons,
+  ranged on ranged).
+- **A new Transmogrify window.** Talking to the Transmogrifier (or typing `.transmog portable`) opens a full window in
+  place of the old menu: your character in the middle with every slot around it, your collected looks on the right
+  shown on your own character (search them, filter them by where they come from, press Tab over one to cycle the
+  items that share it), the game's item sets with how many pieces you have, and your outfits. Pick looks for as many
+  slots as you like, see them on your character, undo any of them, then Apply them all at once with the full cost
+  shown first. Hide a slot with the first look in its list.
+- **Outfits are free.** Save up to 20 outfits a character, rename or delete them, and put one on with a click (then
+  Apply). Walking away from the Transmogrifier closes the window.
+
 ## 2026-12-28: Every rune into one band, healing lowered
 
 - **Every Legendary Rune brought into one tight band.** Runes that fell behind the ones tuned in game hit much harder
