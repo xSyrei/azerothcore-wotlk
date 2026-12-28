@@ -1346,7 +1346,9 @@ utility or a tradeoff) take one pick each, from three.
     Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1; three a slot since
     2026-12-24, below)
     and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
-    heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min).
+    heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min; it needs
+    Guardian Spirit only since 2026-12-28: Tree of Life stays the Hero's own, the look button 93953 that stood in its
+    place is taken back and the seraph wears its wings).
     - The Rising Dragon in three choices (2026-12-24; single target; slots Dragon, Coils, Flow; markers 93841-93855
       by their Extended Options' index; `rising_dragon.py`): Dragon's Spirit (serpent 7.5% of attack power),
       Serpent's Wake (175% more), Dragon's Breath (50%); Coiling Dragon (93858/93862, 15% over 6 sec on every enemy

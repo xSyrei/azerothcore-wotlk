@@ -259,7 +259,7 @@ RUNES = [
      'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 12m-6 0a6 6 0 1 0 12 0M12 12m-9 0a9 9 0 0 1 18 0'),
     (66, (255, 230, 150), 'Holy & Restoration · Seraphic Form',
      'Every critical heal lights a feather; spread the wings and bathe the group in light.',
-     'Guardian Spirit or Tree of Life, and your critical heals',
+     'Guardian Spirit and your critical heals',
      'M12 6v12M12 9C9 5 5 5 3 7c2 0 4 1 5 3-2 0-4 1-5 3 3 0 6-1 9-4ZM12 9c3-4 7-4 9-2-2 0-4 1-5 3 2 0 4 1 5 3-3 '
      '0-6-1-9-4Z'),
     (82, (120, 215, 190), 'Windwalker · Spirit Triad',

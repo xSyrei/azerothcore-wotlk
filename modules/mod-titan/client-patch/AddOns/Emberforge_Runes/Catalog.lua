@@ -3085,7 +3085,7 @@ EmberforgeRunesCatalog = {
       role = "Healer (Priest / Druid)",
       roles = { "HEALER" },
       icon = "Ability_Rune_SeraphicForm",
-      keywords = "priest druid holy restoration healer seraph wings guardian spirit tree of life crit radiance " ..
+      keywords = "priest druid holy restoration healer seraph wings guardian spirit crit radiance " ..
           "flare seraphic form afterglow blessing",
       slots = { "Wings", "Blessing", "Radiance" },
       builtFrom = "Your critical heals",
@@ -3099,7 +3099,7 @@ EmberforgeRunesCatalog = {
           "Presence). Seraphic Flare, which replaces Guardian Spirit, spends all your Radiance: its target and the " ..
           "4 party members nearest it (within 30 yards) are each healed for 90% of your spell power per Radiance. " ..
           "Once every 5 min, a party member within 40 yards (not you) who would die is healed for 150% of their " ..
-          "maximum health instead (Guardian Seraph). Tree of Life's button changes your look.",
+          "maximum health instead (Guardian Seraph).",
       loop = "Heal as usual: your critical heals build Radiance; press Seraphic Flare at 5 Radiance to heal the " ..
           "group.",
       mods = {

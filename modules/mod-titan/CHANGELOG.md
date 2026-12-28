@@ -52,6 +52,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   less, the Dawnbound Crusader 12% less, the Crane's Teachings 7% less. A healer rune no longer makes your other heals
   stronger, and the heals a few runes name are now a little weaker with them (the Seraphic Form's 13% weaker, the Silver
   Aegis's Penance 14%, Scarlet Benediction's 28%).
+- **The Seraphic Form needs only Guardian Spirit now.** Tree of Life is no longer part of the rune: it stays your own
+  ability while the rune is bound (its look button is gone, and the seraph always wears its wings).
 - **The Spellblade's Shadow and Holy Spellstrikes heal half as much.** The **Runes of Enhancement's** extra strikes and
   Rune Mend no longer grow with the Wild Hunt bound (a fix: they took its strength, over three times as much).
 

@@ -5049,9 +5049,9 @@ namespace
               { MOD_SHADOWY_APPARITIONS, MOD_DEATHLY_SILENCE, MOD_ECHOING_MADNESS,
                 MOD_UNDERTOW, MOD_TIDE_OF_PAIN, MOD_INSIDIOUS_WHISPERS,
                 MOD_RESTLESS_WHISPERS, MOD_CONTAGION, MOD_DEEP_FLAY }),
-            // Healer: the seraph's form in Guardian Spirit's or Tree of Life's place; crits light the wings.
+            // Healer: the seraph's form in Guardian Spirit's place; crits light the wings.
             Laid({ RUNE_SERAPHIC_FORM, uint8(Wildcard::RoleMask(Wildcard::ROLE_HEALER)),
-              { { SPELL_GUARDIAN_SPIRIT, SPELL_TREE_OF_LIFE } }, SPELL_RUNE_SERAPHIC_FORM,
+              { { SPELL_GUARDIAN_SPIRIT } }, SPELL_RUNE_SERAPHIC_FORM,
               SPELL_SERAPH_MODIFIER_FIRST, MAX_CHOICES },
             { 5, 9, 12,  2, 6, 7,  11, 14, 4 }),
             // Melee DPS: the Windwalker's AoE strikes call the spirits of Fire, Storm and Earth; the third, the Triad.
@@ -13662,12 +13662,13 @@ namespace
         }
     }
 
-    // The form's buttons (Seraphic Flare in Guardian Spirit's place, its look in Tree of Life's; a Hero with neither
-    // still gets the Flare) and its look on the Hero (the wings, the Tree of Life's, none), while it is bound. Searing
-    // Halo's half on the Druid's heals (retired) comes off.
+    // The form's button (Seraphic Flare in Guardian Spirit's place; a Hero without it still gets the Flare) and its
+    // wings, while it is bound. Tree of Life is no longer part of the rune (2026-12-28): the look button that stood in
+    // its place is taken back (Tree of Life returns to its buttons) and the tree look comes off. Searing Halo's half on
+    // the Druid's heals (retired) comes off.
     void TeachSeraph(Player* player, bool bound)
     {
-        bool neither = !KnownRank(player, SPELL_GUARDIAN_SPIRIT) && !KnownRank(player, SPELL_TREE_OF_LIFE);
+        bool neither = !KnownRank(player, SPELL_GUARDIAN_SPIRIT);
         if (bound && neither)
         {
             if (!player->HasSpell(SPELL_SERAPHIC_FLARE))
@@ -13675,8 +13676,9 @@ namespace
         }
         else
             LegendaryRunes::ReplaceAbility(player, SPELL_SERAPHIC_FLARE, { SPELL_GUARDIAN_SPIRIT }, bound);
-        LegendaryRunes::ReplaceAbility(player, SPELL_SERAPHIC_LOOK, { SPELL_TREE_OF_LIFE }, bound);
-        uint8 look = StateOf(player).SeraphLook;
+        LegendaryRunes::ReplaceAbility(player, SPELL_SERAPHIC_LOOK, { SPELL_TREE_OF_LIFE }, false);
+        if (player->HasSpell(SPELL_SERAPHIC_LOOK))
+            player->removeSpell(SPELL_SERAPHIC_LOOK, SPEC_MASK_ALL, false);
         auto wear = [player](uint32 spellId, bool on)
         {
             if (on && !player->HasAura(spellId))
@@ -13684,8 +13686,8 @@ namespace
             else if (!on && player->HasAura(spellId))
                 player->RemoveAurasDueToSpell(spellId);
         };
-        wear(SPELL_SERAPH_WINGS, bound && look == 0);
-        wear(SPELL_SERAPH_TREE, bound && look == 1);
+        wear(SPELL_SERAPH_WINGS, bound);
+        wear(SPELL_SERAPH_TREE, false);
         wear(SPELL_SEARING_HALO_DRUID, false);
         if (!bound || !HasSeraphMarker(player, MOD_ASCENDING_LIGHT))
         {
