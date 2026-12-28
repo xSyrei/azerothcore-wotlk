@@ -68,7 +68,7 @@ namespace TransmogWindow
     constexpr size_t PART = 230;                    // an addon whisper carries 255 characters with the prefix
     constexpr uint8 NEW_OUTFIT = 255;
     constexpr float REACH = 15.0f;                  // how far from the Transmogrifier a change is still taken
-    constexpr size_t OUTFIT_NAME_MAX = 48;                 // bytes (the window allows 24 characters)
+    constexpr size_t OUTFIT_NAME_MAX = 48;          // bytes (the window allows 24 characters)
 
     constexpr std::array<uint8, 14> SLOTS =
     {
@@ -115,7 +115,7 @@ namespace TransmogWindow
         return name ? name : "slot";
     }
 
-    // mod-transmog's price for changing the look of an item (the gossip's GetTransmogPrice), Ethereal Connection off.
+    // mod-transmog's price for changing the look of an item (the gossip's), lowered by Ethereal Connection.
     uint32 Price(Player* player, ItemTemplate const* target)
     {
         auto* t = sTransmogrification;
