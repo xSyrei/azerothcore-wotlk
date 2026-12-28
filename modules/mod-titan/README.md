@@ -3057,9 +3057,10 @@ opaque with an environment-mapped streak of light (retail's black inner sphere o
 the beams and the glow under it unlit additive glow cards (at 0.3 weight), the thrusters' 16 flame jets and their
 sparkle two-layer batches set up as Kil'jaeden's scrolling fires (the meta's `split` / `swapUV` / `batchFlags`:
 retail's caustic flowing along each jet over its still flame sprite, the sparkle drifting under a soft mask, alpha
-blended, `jet_textures.py`); mount flight on the Fly animations (`ZERETH_ANIMATIONS`), the rider seated in its open
-top (attachment 0 on its body, retail's seat helper: `ZERETH_ATTACHMENTS`), full size. Retail's particles and
-ribbons (its flare and ribbon glows) are not carried.
+blended, `jet_textures.py`), the model carrying texture combiner combos as every stock model with two-texture batches
+does (`textureCombinerCombos` [1, 1]: without them the client draws such a batch's first texture alone); mount flight
+on the Fly animations (`ZERETH_ANIMATIONS`), the rider seated in its open top (attachment 0 on its body, retail's seat
+helper: `ZERETH_ATTACHMENTS`), full size. Retail's particles and ribbons (its flare and ribbon glows) are not carried.
 
 ## Collections
 

@@ -561,7 +561,13 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
         sequences.append((DEAD[0], 'dead', 0))
     sequences.sort(key=lambda s: (s[0], s[2]))
 
-    blob = Blob(0x130)
+    # 'textureCombinerCombos': [layer combiner, ...]: the M2's texture combiner combos (global flag 0x08, the array
+    # after the header), which a batch's shader id indexes, one entry a layer. The 3.3.5a client draws a batch's second
+    # texture only with them: every stock model with two-texture batches has them (Kil'jaeden's, Frostmourne's and
+    # Yogg-Saron's [1, 4]); without them it drew the first layer alone (no mask: a scrolling flow as a flat sheet).
+    combiner_combos = meta.get('textureCombinerCombos')
+    header_size = 0x138 if combiner_combos else 0x130
+    blob = Blob(header_size)
     name_ref = blob.add(name.encode() + b'\0', len(name) + 1)
 
     # Bone tracks: one key array per source animation, shared by every sequence made from it.
@@ -746,7 +752,7 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     collision_lo = meta['collisionBox']['min']
     collision_hi = meta['collisionBox']['max']
     header = struct.pack('<4sI', b'MD20', M2_VERSION)
-    header += struct.pack('<2I', *name_ref) + struct.pack('<I', 0)          # name, global flags
+    header += struct.pack('<2I', *name_ref) + struct.pack('<I', 0x08 if combiner_combos else 0)  # name, global flags
     header += struct.pack('<2I', *globals_ref)                              # global sequences
     header += struct.pack('<2I', *sequences_ref) + struct.pack('<2I', *lookup_ref)
     header += struct.pack('<2I', *bones_ref) + struct.pack('<2I', *key_lookup_ref)
@@ -764,8 +770,10 @@ def convert(export_dir, json_path, name, out_dir, client_dir, texture_name=None,
     header += struct.pack('<2I', 0, 0) * 2                                  # events, lights
     header += struct.pack('<2I', *cameras_ref) + struct.pack('<2I', *camera_lookup_ref)
     header += struct.pack('<2I', 0, 0) * 2                                  # ribbons, particles
-    assert len(header) == 0x130
-    blob.data[:0x130] = header
+    if combiner_combos:
+        header += struct.pack('<2I', *blob.array('H', combiner_combos))
+    assert len(header) == header_size
+    blob.data[:header_size] = header
     (out_dir / f'{name}.m2').write_bytes(bytes(blob.data))
 
     # Skin profile
