@@ -2485,13 +2485,24 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   **The balance pass (2026-12-28, `tools/sim/band.py`)** re-solved every rune not hand-tuned into one band a kind,
   calibrated on the owner's in-game readings (the game reads about 1.35x the controlled sim: a pack of 4 Cleave
   Training Dummies against the sim's 5): single-target damage runes 15,000 a second on one enemy (at most 25,000 on
-  a pack), runes for both 13,500 and 30,000, pack runes 33,000 on a pack (at least 9,000 on one), healers 10,500
-  healing a second (raw), tanks as before; the rune's own share 45-65% of its best build, its largest line kept
+  a pack), runes for both 13,500 and 30,000, pack runes 33,000 on a pack (at least 9,000 on one), healers by
+  their ceiling (below), tanks as before; the rune's own share 45-65% of its best build, its largest line kept
   under about 45% (55% on a pack); amplify and kit bonus 1.0-3.0 (an amplified Eviscerate is read "as dealt" by
   the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a pack in game (the
   owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's 2026-12-24 request), and
   the Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20% a Brand (its Lava Lash
   was 70% of it): the owner's pair keeps its total.
+  **Healers under 6,000 a second (2026-12-28, the owner: keeping a reckless tank alive should take real effort).**
+  The simulation scores a healer as the game counts it (`run.py`: heals after `HEALER_HEALING_POWER`'s 0.42,
+  shields whole; it counted heals uncut before). A healer binds two healer runes over one kit, so each rune's best
+  build is its kit alone plus 1,150 a second in game (`band.py` `HEAL_OWN`): one rune 3,500-4,600 in game, any two
+  4,700-5,700 (est.: no healing reading from the game, the damage readings' 1.35). A healer rune's kit bonus is 1.0,
+  so no kit heal the simulation leaves out climbs past it; where a rune's own options lift the kit's heals by
+  themselves (the Seraphic Form, the Scarlet Benediction, the Silver Aegis), its named heals are tuned under 1.0
+  (`amplify_by`); the Sanctified Paragon by its heals' and shield's own tuning (`own_by` 0.26), its scale kept for
+  its tank. The Spellblade's Shadow and Holy Mend at half (`own_by`: 15% of a Spellstrike they heal, the balance
+  pass had tripled them). The Runes of Enhancement's strikes and Rune Mend (91170-91184, in the Wild Hunt's id
+  block) no longer take the Wild Hunt's scale (`plan_to_server.py` `ENHANCEMENT`).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

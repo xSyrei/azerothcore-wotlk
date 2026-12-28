@@ -108,8 +108,8 @@
  },
  "Crane's Teachings": {
   "role": "heal",
-  "rune_scale": 0.71,
-  "amplify": 2.95,
+  "rune_scale": 0.43,
+  "amplify": 1.65,
   "kit_bonus": 1.0,
   "amplified": [
    "Enveloping Mist",
@@ -137,9 +137,9 @@
  },
  "Dawnbound Crusader": {
   "role": "heal",
-  "rune_scale": 0.97,
-  "amplify": 3.0,
-  "kit_bonus": 1.3,
+  "rune_scale": 0.68,
+  "amplify": 1.25,
+  "kit_bonus": 1.0,
   "amplified": [
    "Beacon of Light",
    "Holy Shock"
@@ -204,8 +204,8 @@
  },
  "Evergrove": {
   "role": "heal",
-  "rune_scale": 0.85,
-  "amplify": 1.0,
+  "rune_scale": 0.29,
+  "amplify": 1.05,
   "kit_bonus": 1.0,
   "amplified": [
    "Rejuvenation",
@@ -334,8 +334,8 @@
  },
  "Guiding Light": {
   "role": "heal",
-  "rune_scale": 0.91,
-  "amplify": 1.15,
+  "rune_scale": 0.47,
+  "amplify": 1.1,
   "kit_bonus": 1.0,
   "amplified": [
    "Chain Heal",
@@ -581,8 +581,8 @@
  },
  "Rising Tide": {
   "role": "heal",
-  "rune_scale": 0.94,
-  "amplify": 1.1,
+  "rune_scale": 0.38,
+  "amplify": 1.05,
   "kit_bonus": 1.0,
   "amplified": [
    "Healing Stream Totem",
@@ -602,7 +602,11 @@
    "Holy Shock"
   ],
   "replacements": [],
-  "whole_kit": true
+  "whole_kit": true,
+  "own_by": {
+   "Merciful Ground": 0.26,
+   "Shelter of the Paragon": 0.26
+  }
  },
  "Sanctified Paragon (tank)": {
   "role": "tank",
@@ -615,7 +619,7 @@
  },
  "Scarlet Benediction": {
   "role": "heal",
-  "rune_scale": 0.53,
+  "rune_scale": 0.2,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [
@@ -625,7 +629,13 @@
    "Renew"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "amplify_by": {
+   "Holy Light": 0.72,
+   "Holy Shock": 0.72,
+   "Power Word: Shield": 0.72,
+   "Renew": 0.72
+  }
  },
  "Scarlet Craving": {
   "role": "damage",
@@ -644,7 +654,7 @@
  },
  "The Seraphic Form": {
   "role": "heal",
-  "rune_scale": 0.48,
+  "rune_scale": 0.16,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [
@@ -656,7 +666,15 @@
    "Swiftmend"
   ],
   "replacements": [],
-  "whole_kit": true
+  "whole_kit": true,
+  "amplify_by": {
+   "Circle of Healing": 0.87,
+   "Nourish": 0.87,
+   "Prayer of Mending": 0.87,
+   "Rejuvenation": 0.87,
+   "Renew": 0.87,
+   "Swiftmend": 0.87
+  }
  },
  "Shattered Sun": {
   "role": "damage",
@@ -672,14 +690,17 @@
  },
  "The Silver Aegis": {
   "role": "heal",
-  "rune_scale": 0.53,
-  "amplify": 1.1,
+  "rune_scale": 0.08,
+  "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [
    "Penance"
   ],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "amplify_by": {
+   "Penance": 0.86
+  }
  },
  "Soul Harvest": {
   "role": "damage",
@@ -729,7 +750,11 @@
   ],
   "replacements": [],
   "whole_kit": true,
-  "band": "single"
+  "band": "single",
+  "own_by": {
+   "Holy Mend": 0.5,
+   "Shadow Mend": 0.5
+  }
  },
  "Spirit Triad": {
   "role": "damage",
@@ -909,7 +934,7 @@
  },
  "Wandering Mist": {
   "role": "heal",
-  "rune_scale": 0.8,
+  "rune_scale": 0.18,
   "amplify": 1.05,
   "kit_bonus": 1.0,
   "amplified": [
@@ -922,8 +947,8 @@
  },
  "Wellspring": {
   "role": "heal",
-  "rune_scale": 1.6,
-  "amplify": 1.05,
+  "rune_scale": 0.25,
+  "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [
    "Chain Heal",

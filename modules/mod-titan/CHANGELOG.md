@@ -2,27 +2,23 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
-## 2026-12-28: Every rune into one band
+## 2026-12-28: Every rune into one band, healing lowered
 
 - **Every Legendary Rune brought into one tight band.** Runes that fell behind the ones tuned in game hit much harder
   now, most two to four times as hard, and the few far ahead come down a little. Runes for one enemy, runes for packs
   and runes for both each sit close together, and with two runes bound a damage dealer lands near the Shaman pairs tuned
-  a few days ago. Healers are evened out against each other; tanks are unchanged. Inside each rune, its own effects and
-  the abilities it names stay close on the meter. The changes by class (damage or healing of the rune's strongest build,
-  on one enemy and on a pack):
-- **Paladin:** The Sanctified Paragon 7% less healing, the Dawnbound Crusader 30% more healing, the Final Verdict 276%
-  more damage (292% more on a pack), the Radiant Blade 181% more damage (203% more on a pack), the Exorcist 225% more
-  damage (287% more on a pack), Scarlet Benediction 19% more healing.
-- **Priest:** Guiding Light 7% less healing, the Hollow Congregation 208% more damage (182% more on a pack), the Silver
-  Aegis 13% more healing, the Thousand Whispers 121% more damage (137% more on a pack), the Seraphic Form 19% less
-  healing, the Penitent Flame 204% more damage, the Void Knight 239% more damage (272% more on a pack).
+  a few days ago. Tanks are unchanged; healers, below. Inside each rune, its own effects and the abilities it names stay
+  close on the meter. The changes by class (damage of the rune's strongest build, on one enemy and on a pack):
+- **Paladin:** The Final Verdict 276% more damage (292% more on a pack), the Radiant Blade 181% more damage (203% more
+  on a pack), the Exorcist 225% more damage (287% more on a pack).
+- **Priest:** The Hollow Congregation 208% more damage (182% more on a pack), the Thousand Whispers 121% more damage
+  (137% more on a pack), the Penitent Flame 204% more damage, the Void Knight 239% more damage (272% more on a pack).
 - **Shaman:** The Stormreaver's own strikes (Discharge, Thunderbomb and the rest) deal 58% more. The Forgebrand's Quench
   now makes Lava Lash 20% stronger for each Brand it strikes (was 50%): Lava Lash alone was over two thirds of the rune;
   the pair of the two deals about 6% more than before. The Gathering Squall's own lightning deals over three times as
-  much (Lightning Bolt and Chain Lightning as they are). The Wellspring 12% more healing, the Rising Tide 3% more
-  healing. The Stormbound Conduit, the Magma Heart and the Kindled Effigy are unchanged.
-- **Monk:** The Wandering Mist 16% more healing, the Crane's Teachings 56% more healing, the Rising Dragon 200% more
-  damage, the Spirit Triad 134% more damage (146% more on a pack).
+  much (Lightning Bolt and Chain Lightning as they are). The Stormbound Conduit, the Magma Heart and the Kindled Effigy
+  are unchanged.
+- **Monk:** The Rising Dragon 200% more damage, the Spirit Triad 134% more damage (146% more on a pack).
 - **Mage:** The Shattered Sun 121% more damage (166% more on a pack), Arcane Mind 52% more damage (182% more on a pack),
   the Splintered Crown 179% more damage (208% more on a pack), Arctic Ascension 202% more damage (173% more on a pack),
   the Flame Speaker 117% more damage (127% more on a pack), Phoenix Wake 300% more damage, Astral Horizon 124% more
@@ -34,7 +30,7 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   on a pack).
 - **Druid:** Elune's Guardian 176% more damage (198% more on a pack), Astral Convergence 206% more damage (226% more on
   a pack), Ember's Wrath 266% more damage (286% more on a pack), Whitefang 306% more damage (374% more on a pack), the
-  Evergrove 8% less healing, the Thornstorm 186% more damage (168% more on a pack).
+  Thornstorm 186% more damage (168% more on a pack).
 - **Death Knight:** Howling North 158% more damage (218% more on a pack), the Festering Host 104% more damage (191% more
   on a pack), the Deathcaller 165% more damage, the Plaguefield 163% more damage (179% more on a pack).
 - **Warlock:** The Hungering Rift 119% more damage (151% more on a pack), the Ashen Pyre 152% more damage (168% more on
@@ -47,6 +43,17 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **The Duelist no longer makes Sinister Strike, Eviscerate, Fire Blast or Arcane Shot stronger** (a fix: it had come
   back with the rebalance of December 25). Its own Pistol Shot, Broadside and Grapeshot carry it, and it deals 257% more
   damage (292% more on a pack).
+- **Healing lowered across the board, so keeping a reckless tank alive takes real effort.** With two healer runes bound,
+  a healer now heals about 4,700 to 5,700 a second (shields counted), and one healer rune with a damage rune less. Every
+  healer rune adds about the same on top of your own heals: The Sanctified Paragon's healing 43% less (its Merciful
+  Ground heals and its Shelter shields for a quarter of what they did; its damage is unchanged), the Silver Aegis 45%
+  less (its Silver Wards and Silver Nova far smaller), the Seraphic Form 42% less, the Wandering Mist 42% less, the
+  Wellspring 40% less, the Evergrove 35% less, Guiding Light 34% less, the Rising Tide 34% less, Scarlet Benediction 34%
+  less, the Dawnbound Crusader 12% less, the Crane's Teachings 7% less. A healer rune no longer makes your other heals
+  stronger, and the heals a few runes name are now a little weaker with them (the Seraphic Form's 13% weaker, the Silver
+  Aegis's Penance 14%, Scarlet Benediction's 28%).
+- **The Spellblade's Shadow and Holy Spellstrikes heal half as much.** The **Runes of Enhancement's** extra strikes and
+  Rune Mend no longer grow with the Wild Hunt bound (a fix: they took its strength, over three times as much).
 
 ## 2026-12-26: The Stormbound Conduit's own lightning carries it
 

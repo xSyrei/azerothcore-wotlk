@@ -46,6 +46,10 @@ SPELL_NAME, SPELL_FAMILY = 136, 208
 # The simulation's names for what the game names otherwise (the rune's spell, or the ability a rune ability casts)
 ALIASES = {'Shadow Ambush': 'Ambush'}
 FIREFORGED = range(93500, 93600)
+# The Runes of Enhancement's own spells (rune_effects.cpp: the Epics' and Rares' strikes, Rune Mend, Phoenix, ...,
+# 91170-91184): no Legendary Rune's, though in the Wild Hunt's id block (until 2026-12-28 they took its scale: its
+# holder's Enhancement strikes and heals 3.2 times).
+ENHANCEMENT = range(91170, 91185)
 
 # The own-kit rework's new spells (96000-96699, outside every rune's id block): each one's rune, by its plan name.
 OWN_KIT = {
@@ -163,7 +167,8 @@ def main():
     by_name = {norm(name): marker for marker, (name, _) in marks.items()}
     starts = blocks(marks)
     damage, healing, shields = kinds()
-    rune_output = [i for i in sorted(set(damage) | set(healing) | set(shields)) if i not in FIREFORGED]
+    rune_output = [i for i in sorted(set(damage) | set(healing) | set(shields)) if i not in FIREFORGED
+                   and i not in ENHANCEMENT]
     names = class_spells(sys.argv[3])
     id_names = spell_names(sys.argv[3])
 

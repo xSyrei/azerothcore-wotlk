@@ -10,8 +10,16 @@ controlled test's sheets (sim units; in game about 1.35 times that, the owner's 
 - damage, by what the rune is for (its best pack over its best single now: KIND_SINGLE_MOST / KIND_PACK_LEAST):
   single target 15,000 on one enemy (at most 25,000 on a pack); both 13,500 and 30,000; packs 33,000 on a pack (at
   least 9,000 on one enemy);
-- healers HEAL_TARGET healing a second; tanks TANK_TARGET % of maximum health a second on one enemy, at most
-  TANK_PACK_MOST on a pack (plan.py's scale alone).
+- healers as the game counts it (their heals after rune_power.cpp's healer cut, shields whole: run.py's metric), the
+  owner's ceiling (2026-12-28): under 6,000 a second in game, so keeping a reckless tank alive takes real effort. A
+  healer binds two healer runes, and each adds its own on top of one kit: each rune's best build (one enemy or a
+  pack) is its kit alone plus HEAL_OWN, so any two together read about the stronger kit plus twice HEAL_OWN, 4,700-
+  5,800 in game; one alone 3,500-4,600. No healing reading from the game yet: the damage readings' 1.35.
+  A healer rune's kit bonus stays 1.0, so no kit heal the simulation leaves out can climb past it; a rune whose own
+  spells also deal a tank's damage (the Sanctified Paragon) is cut by its heals' and shields' own tuning (own_by),
+  its scale kept;
+- tanks TANK_TARGET % of maximum health a second on one enemy, at most TANK_PACK_MOST on a pack (plan.py's scale
+  alone).
 Hand-tuned runes (plan.py PINNED) are kept as they are.
 
 Usage: python3 band.py <results.json (a controlled run of plan.json)> <plan.json> <out plan.json>
@@ -25,6 +33,7 @@ from pathlib import Path
 import numpy as np
 
 import plan as P
+from engine import HEALER_HEALING
 
 KIND_SINGLE_MOST, KIND_PACK_LEAST = 1.6, 2.6        # pack / single: under it a single-target rune, from it a pack one
 BANDS = {   # kind: (single target, pack target, pack most, single least)
@@ -33,7 +42,8 @@ BANDS = {   # kind: (single target, pack target, pack most, single least)
     'pack': (None, 33000.0, None, 9000.0),
 }
 SHARE_TARGET, SHARE_LEAST, SHARE_MOST, PACK_SHARE_MOST = 0.55, 0.45, 0.65, 0.80
-HEAL_TARGET = 10500.0
+GAME_PER_SIM = 1.35                                 # the owner's meter against the simulation (damage readings)
+HEAL_OWN = 1150.0 / GAME_PER_SIM                    # a healer rune's own over its kit: 1,150 in game (2026-12-28)
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
 AMPLIFY = (1.0, 3.0)        # a named ability at most 3 times (the owner's tuned runes reach 6, on one ability each)
 KIT_BONUS = (1.0, 3.0)
@@ -55,6 +65,16 @@ BOUNDS = {
     'Gathering Squall': {'amplify': (1.0, 1.0), 'kit_bonus': (1.0, 1.0)},
     'Arcane Mind': {'amplify': (1.0, 1.0)},
 }
+HEAL_KIT_BONUS = (1.0, 1.0)
+HEAL_SCALE = (0.03, 15.0)
+# Healer runes whose options lift the kit's heals by themselves (more casts, crits, echoes: not the plan's), so a
+# scale of nothing still leaves them over: their named heals tuned under the rune's 1.0 (the plan keeps amplify 1.0,
+# the cut written per heal in amplify_by, RunePlan::TUNES).
+HEAL_TUNED_UNDER = {'The Seraphic Form', 'Scarlet Benediction', 'The Silver Aegis'}
+HEAL_UNDER_AMPLIFY = (0.5, 1.0)
+# Healer runes cut by their own heals' and shields' tuning (own_by, on the sources its simulation names), their scale
+# kept: the Sanctified Paragon's scale is also its tank's (one marker), on the aura's damage.
+TUNE_HEALS = {'Sanctified Paragon'}
 
 
 def kind(single, pack):
@@ -75,8 +95,9 @@ def lines(r, amplified):
         row = []
         for k in keys:
             for name, v in (res.get(k) or {}).items():
-                if v > 0:
-                    row.append((v, 'n' if name not in kit else 'l' if name in amplified else 'o'))
+                if v > 0:       # a healer's heals as the game counts them (the healer cut), shields whole
+                    v *= HEALER_HEALING if k == 'healing' else 1.0
+                    row.append((v, 'n' if name not in kit else 'l' if name in amplified else 'o', name))
         out.append(row)
     return out
 
@@ -84,15 +105,18 @@ def lines(r, amplified):
 def solve(r, prev):
     single, pack = lines(r, set(prev['amplified']))
     pa, pg, pr = prev['amplify'], prev['kit_bonus'], prev['rune_scale']
-    bounds = {'amplify': AMPLIFY, 'kit_bonus': KIT_BONUS, 'rune_scale': SCALE, **BOUNDS.get(r['name'], {})}
+    heal = r['role'] != 'damage'
+    bounds = {'amplify': HEAL_UNDER_AMPLIFY if r['name'] in HEAL_TUNED_UNDER else AMPLIFY,
+              'kit_bonus': HEAL_KIT_BONUS if heal else KIT_BONUS, 'rune_scale': HEAL_SCALE if heal else SCALE,
+              **BOUNDS.get(r['name'], {})}
     a, g, s = np.meshgrid(np.geomspace(*bounds['amplify'], 70), np.linspace(*bounds['kit_bonus'], 41),
                           np.geomspace(*bounds['rune_scale'], 160), indexing='ij')
     lever = {'o': g / pg, 'l': a / pa, 'n': s / pr}
 
     def evaluate(row):
-        values = [v * lever[c] for v, c in row]
+        values = [v * lever[c] for v, c, _ in row]
         total = sum(values)
-        own = sum((x for x, (_, c) in zip(values, row) if c == 'n'), np.zeros_like(a))
+        own = sum((x for x, (_, c, _) in zip(values, row) if c == 'n'), np.zeros_like(a))
         top = np.max(np.stack(values), axis=0) if values else np.zeros_like(a)
         return total, own / np.maximum(total, 1e-9), top / np.maximum(total, 1e-9)
 
@@ -100,7 +124,7 @@ def solve(r, prev):
     t2, share2, top2 = evaluate(pack)
     score = np.zeros_like(a)
     if r['role'] == 'damage':
-        k = prev.get('band') or kind(sum(v for v, _ in single), sum(v for v, _ in pack))   # kept from the first pass
+        k = prev.get('band') or kind(sum(v for v, *_ in single), sum(v for v, *_ in pack))  # kept from the first pass
         st, pt, pmost, sleast = BANDS[k]
         if st:
             score += np.log(t1 / st) ** 2 * 40
@@ -112,11 +136,14 @@ def solve(r, prev):
             score += np.maximum(0.0, np.log(sleast / t1)) ** 2 * 40
         score += (np.maximum(0.0, share2 - PACK_SHARE_MOST) ** 2 + np.maximum(0.0, SHARE_LEAST - share2) ** 2) * 20
         score += np.maximum(0.0, top2 - TOP_LINE_MOST_PACK) ** 2 * 20
+        score += (share1 - SHARE_TARGET) ** 2 * 4
+        score += (np.maximum(0.0, share1 - SHARE_MOST) ** 2 + np.maximum(0.0, SHARE_LEAST - share1) ** 2) * 20
     else:
+        # A ceiling on every build (one enemy or a pack): the target held hard; the kit's heals at their floor are
+        # most of it, so the own share is what is left (no share terms).
         k = 'heal'
-        score += np.log(t1 / HEAL_TARGET) ** 2 * 40
-    score += (share1 - SHARE_TARGET) ** 2 * 4
-    score += (np.maximum(0.0, share1 - SHARE_MOST) ** 2 + np.maximum(0.0, SHARE_LEAST - share1) ** 2) * 20
+        target = max(r['scenarios'][sc]['baseline'] for sc in ('single', 'pack')) + HEAL_OWN
+        score += np.log(np.maximum(t1, t2) / target) ** 2 * 400
     # one line on the meter carrying the rune (tightly stacked: the owner's rule)
     score += np.maximum(0.0, top1 - TOP_LINE_MOST) ** 2 * 20
     # the smallest reshaping: the levers moving together, the kit bonus as little as it can
@@ -144,7 +171,16 @@ def main():
         k, a, g, s, t1, t2, share, top = solve(r, p)
         if DAMP:                        # a pass after the first: half the step (the best build can change)
             a, g, s = (a * p['amplify']) ** 0.5, (g * p['kit_bonus']) ** 0.5, (s * p['rune_scale']) ** 0.5
-        out[name].update(amplify=round(a, 2), kit_bonus=round(g, 2), rune_scale=round(s, 3))
+        if name in TUNE_HEALS:          # the scale's step on its own heals and shields alone
+            own = {n for row in lines(r, set(p['amplified'])) for _, c, n in row
+                   if c == 'n' and not n.startswith('Mana (')}       # its mana's worth: a score, no spell
+            by = dict(p.get('own_by', {}))
+            for n in sorted(own):
+                by[n] = round(by.get(n, 1.0) * s / p['rune_scale'], 3)
+            out[name]['own_by'] = by
+            out[name].update(amplify=round(a, 2), kit_bonus=round(g, 2))
+        else:
+            out[name].update(amplify=round(a, 2), kit_bonus=round(g, 2), rune_scale=round(s, 3))
         if r['role'] == 'damage':
             out[name]['band'] = k
         print(f'{name:<26} {k:<6} amp {p["amplify"]:.2f}->{a:.2f} kit {p["kit_bonus"]:.2f}->{g:.2f} '

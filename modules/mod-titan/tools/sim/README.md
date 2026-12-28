@@ -23,6 +23,9 @@ ranged sheet; a rune played either way (the Stormbound Conduit, the Spellblade) 
 combo's own under `sheets`, the baselines under `baseline_sheets`). Before 2026-12-25 they had both stats at once
 (`CONTROL_HYBRID`), which made them look up to twice as strong.
 
+A healer's score (`run.py` `metric`, from 2026-12-28) is what the game counts: their heals `engine.HEALER_HEALING`
+(0.42, `rune_power.cpp` `HEALER_HEALING_POWER`) times, their absorbs whole; `hps` and `aps` in the results stay raw.
+
 `TITAN_SIM_EFFECTIVE=1` scores the healers on effective healing instead of raw: the group (5 allies, 12,000 health
 each) takes `TITAN_SIM_DTPS` damage a second (default 8,000; the tank 40%, the other four 15% each), and a heal fills
 only what its ally is missing. `sim.heal(..., ally=)` names the ally (0 is the tank, 1-4 the others, or a list); a

@@ -14,6 +14,10 @@ from dataclasses import dataclass, field
 
 # Rune power (src/rune_power.cpp): the runes' own spells' damage, healing and shields.
 RUNE_DAMAGE, RUNE_HEALING, RUNE_SHIELD = 2.0, 3.0, 3.0
+# A healer's heals (their kit's healer heals and a healer rune's), after every other bonus: rune_power.cpp
+# HEALER_HEALING_POWER; shields are not cut. The heal role's score takes it (run.py metric, from 2026-12-28): the
+# controlled healer sheet has no healer cut of its own (before, the score counted heals uncut).
+HEALER_HEALING = 0.42
 # Everything else a player deals to a creature (their abilities, swings, pets): rune_power.cpp PLAYER_DAMAGE_POWER.
 PLAYER_DAMAGE = 1.3
 # A tank's incoming damage, for their score: this share of maximum health a second before mitigation (a hard Firepit

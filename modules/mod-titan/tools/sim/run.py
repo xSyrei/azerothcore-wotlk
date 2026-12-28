@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from engine import Sim, Target   # noqa: E402
+from engine import HEALER_HEALING, Sim, Target   # noqa: E402
 from profiles import CONTROL, PROFILES, control_profiles    # noqa: E402
 
 DURATION = 180.0
@@ -23,11 +23,12 @@ SCENARIOS = {'single': Target(count=1), 'pack': Target(count=5)}
 
 
 def metric(role, result):
-    # TITAN_SIM_EFFECTIVE=1: healers scored by the healing that lands on missing health (engine.py's effective view).
-    if role == 'heal' and os.environ.get('TITAN_SIM_EFFECTIVE') == '1':
-        return result['ehps'] + result['aps']
-    return {'damage': result['dps'], 'heal': result['hps'] + result['aps'],
-            'tank': result['mitigated_pct']}[role]
+    # A healer's score is what the game shows: their heals HEALER_HEALING times (rune_power.cpp's healer cut), their
+    # shields whole. TITAN_SIM_EFFECTIVE=1: by the healing that lands on missing health (engine.py's effective view).
+    if role == 'heal':
+        heals = result['ehps'] if os.environ.get('TITAN_SIM_EFFECTIVE') == '1' else result['hps']
+        return heals * HEALER_HEALING + result['aps']
+    return {'damage': result['dps'], 'tank': result['mitigated_pct']}[role]
 
 
 # TITAN_SIM_PLAN=<plan.json>: the balancing plan, by rune name: rune_scale (on every source the kit lacks: the rune's
