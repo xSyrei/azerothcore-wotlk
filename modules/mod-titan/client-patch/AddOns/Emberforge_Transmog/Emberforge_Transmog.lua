@@ -30,6 +30,7 @@ local COLUMNS, ROWS = 5, 4
 local OUTFIT_ROWS = 13
 local CARD_COLUMNS, CARD_ROWS = 3, 2
 local ZOOM_MAX = 2.4
+local SCALE_MAX = 1.3
 
 local WIDTH, HEIGHT = 950, 516
 -- The layout (x right, y down from the window's top left; x, y, width, height or size), read by
@@ -48,12 +49,12 @@ local L = {
     save = {9, 491, 72, 18},
     money = {85, 492, 90, 16},
     backdrop = {185, 18, 387, 495},
-    model = {232, 36, 292, 420},
+    model = {190, 22, 378, 470},
     tools = {336, 24, 17, 21},
     tools2 = {517, 50, 17, 21},
-    slotsLeft = {204, 146, 30, 38},
-    slotsRight = {522, 206, 30, 38},
-    weapons = {318, 458, 30, 42},
+    slotsLeft = {206, 112, 32, 44},
+    slotsRight = {520, 178, 32, 44},
+    weapons = {317, 448, 32, 46},
     apply = {484, 487, 82, 20},
     panel = {574, 35, 371, 475},
     tabs = {591, 18, 17, 3},
@@ -79,8 +80,8 @@ local function Font(name, size, color, flags)
     font:SetShadowOffset(1, -1)
     return font
 end
-local FONT_TITLE = Font("EmberforgeTransmogFontTitle", 11, { 0.96, 0.93, 0.86 })
-local FONT_GOLD = Font("EmberforgeTransmogFontGold", 10, GOLD)
+local FONT_TITLE = Font("EmberforgeTransmogFontTitle", 12, { 0.96, 0.93, 0.86 })
+local FONT_GOLD = Font("EmberforgeTransmogFontGold", 11, GOLD)
 local FONT_GOLD_SMALL = Font("EmberforgeTransmogFontGoldSmall", 10, GOLD)
 local FONT_WHITE = Font("EmberforgeTransmogFontWhite", 11, { 1, 1, 1 })
 local FONT_WHITE_SMALL = Font("EmberforgeTransmogFontWhiteSmall", 10, { 1, 1, 1 })
@@ -93,7 +94,7 @@ local state = T.New()
 local ui = {
     slot = 0, tab = "Items", page = 1, cardPage = 1, search = "", zoom = 0, facing = 0, outfitScroll = 0,
     weapon = {}, picks = {},
-    filter = { collected = true, missing = false, Q = true, V = true, D = true, W = true },
+    filter = { collected = true, missing = true, Q = true, V = true, D = true, W = true },
 }
 
 local function Send(message)
@@ -161,6 +162,7 @@ end
 -- A button drawn from our art: normal, lit (hover and pushed) and off textures; an optional label.
 local function ArtButton(parent, box, normal, lit, off, label, font)
     local button = CreateFrame("Button", nil, parent)
+    button:SetFrameLevel(parent:GetFrameLevel() + 5)      -- over the character's model, which spans the middle
     Place(button, parent, box)
     button:SetNormalTexture(ART .. normal)
     button:SetPushedTexture(ART .. (lit or normal))
@@ -195,6 +197,14 @@ local function Plate(frame)
     Line("BOTTOMLEFT", "BOTTOMRIGHT", true)
     Line("TOPLEFT", "BOTTOMLEFT")
     Line("TOPRIGHT", "BOTTOMRIGHT")
+end
+
+-- Every model in the window (each is set to the player again when the window opens).
+local models = {}
+local function NewModel(parent)
+    local dressed = CreateFrame("DressUpModel", nil, parent)
+    models[#models + 1] = dressed
+    return dressed
 end
 
 -- Our own tooltip (a private GameTooltip), so a UI replacement's tooltip skin isn't on it.
@@ -448,6 +458,13 @@ for index = 1, OUTFIT_ROWS do
     outfitRows[index] = row
 end
 
+local noOutfits = Text(frame, FONT_GREY)                    -- the list while it is empty
+noOutfits:SetPoint("TOPLEFT", frame, "TOPLEFT", rowX + 4, -(rowY + 8))
+noOutfits:SetWidth(L.rowBody[1] + L.rowBody[3] - 8)
+noOutfits:SetJustifyH("LEFT")
+noOutfits:SetText("No outfits yet.\n\nPick the looks you like, then New Outfit saves them under a name. "
+    .. "Outfits are free.")
+
 local scrollX, scrollY, scrollW, scrollH = unpack(L.scroll)
 local scroll = CreateFrame("Frame", nil, frame)
 Place(scroll, frame, L.scroll)
@@ -492,7 +509,7 @@ local moneyText = Text(frame, FONT_WHITE_SMALL)
 moneyText:SetPoint("RIGHT", money, "RIGHT", -4, 0)
 
 -- Middle: the character -----------------------------------------------------------------------------------------------
-local model = CreateFrame("DressUpModel", nil, frame)
+local model = NewModel(frame)
 Place(model, frame, L.model)
 model:EnableMouse(true)
 model:EnableMouseWheel(true)
@@ -500,6 +517,7 @@ local function PlaceModel()
     model:SetFacing(ui.facing)
     model:SetPosition(ui.zoom, 0, -ui.zoom * 0.25)
 end
+
 model:SetScript("OnMouseDown", function(self, button)
     if button == "LeftButton" then
         self.dragX = GetCursorPosition()
@@ -520,15 +538,95 @@ model:SetScript("OnMouseWheel", function(_, delta)
     PlaceModel()
 end)
 
-local function Dress(dressed, look)
-    dressed:SetUnit("player")
+-- Dressing a model. The client loads a unit's model a few frames after SetUnit, and what is done to it before
+-- (Undress, TryOn, SetPosition, SetFacing) is lost; an item it hasn't cached yet tries on as nothing. So a model is
+-- set to the player once per opening, the items asked for (a hidden tooltip queries the server), and the whole
+-- dressing done again a few times over the next seconds (RETRY), until the model and the items are surely in.
+local RETRY = { 0.05, 0.15, 0.35, 0.7, 1.2, 2, 3.5 }
+local scan = CreateFrame("GameTooltip", "EmberforgeTransmogScan", UIParent, "GameTooltipTemplate")
+local asked = {}                                         -- items queried this session
+local dressing = {}                                      -- model -> its job, while retries are left
+local dresser = CreateFrame("Frame")
+dresser:Hide()
+
+local function Query(entry)
+    if entry > T.HIDDEN and not asked[entry] and not GetItemInfo(entry) then
+        asked[entry] = true
+        scan:SetOwner(UIParent, "ANCHOR_NONE")
+        scan:SetHyperlink("item:" .. entry)
+        scan:Hide()
+    end
+end
+
+local function DressNow(dressed, job)
+    if not dressed.unitSet then
+        dressed:SetUnit("player")
+        dressed.unitSet = true
+    end
     dressed:Undress()
+    for _, entry in ipairs(job.items) do
+        dressed:TryOn("item:" .. entry)
+    end
+    job.place(dressed)
+end
+
+-- items: the entries to wear (nothing else); place(model): its camera. Unchanged jobs aren't restarted.
+local function DressModel(dressed, items, place, key)
+    key = key .. ":" .. table.concat(items, ",")
+    if dressed.dressKey == key and dressed.unitSet then
+        place(dressed)
+        return
+    end
+    dressed.dressKey = key
+    for _, entry in ipairs(items) do
+        Query(entry)
+    end
+    local job = { items = items, place = place, elapsed = 0, step = 1 }
+    DressNow(dressed, job)
+    dressing[dressed] = job
+    dresser:Show()
+end
+
+dresser:SetScript("OnUpdate", function(self, elapsed)
+    local busy = false
+    for dressed, job in pairs(dressing) do
+        job.elapsed = job.elapsed + elapsed
+        if job.elapsed >= RETRY[job.step] then
+            if dressed:IsVisible() then
+                DressNow(dressed, job)
+            end
+            job.step = job.step + 1
+        end
+        if job.step > #RETRY then
+            dressing[dressed] = nil
+        else
+            busy = true
+        end
+    end
+    if not busy then
+        self:Hide()
+    end
+end)
+
+-- A look ({ [slot] = entry }) as a list of items to wear (hidden slots left off).
+local function LookItems(look)
+    local list = {}
     for _, info in ipairs(T.SLOTS) do
         local value = look[info.slot]
         if value and value > T.HIDDEN then
-            dressed:TryOn("item:" .. value)
+            list[#list + 1] = value
         end
     end
+    return list
+end
+
+local function FullBody(dressed)
+    dressed:SetPosition(0, 0, 0)
+    dressed:SetFacing(0)
+end
+
+local function Dress(dressed, look)
+    DressModel(dressed, LookItems(look), FullBody, "body")
 end
 
 -- What the character shows: every worn item in its look (pending over applied), hidden slots left off.
@@ -627,18 +725,20 @@ end
 
 local function SlotButton(info, x, y, size)
     local button = CreateFrame("Button", nil, frame)
+    button:SetFrameLevel(frame:GetFrameLevel() + 5)
     Place(button, frame, { x, y, size })
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button.info = info
     button.icon = button:CreateTexture(nil, "ARTWORK")
-    button.icon:SetPoint("TOPLEFT", 3, -3)
-    button.icon:SetPoint("BOTTOMRIGHT", -3, 3)
+    button.icon:SetPoint("TOPLEFT", 1, -1)
+    button.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+    button.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)      -- the icon's own border trimmed
     button.frame = Art(button, "Slot", "OVERLAY")
-    button.frame:SetPoint("TOPLEFT", -3, 3)
-    button.frame:SetPoint("BOTTOMRIGHT", 3, -3)
+    button.frame:SetPoint("TOPLEFT", -4, 4)
+    button.frame:SetPoint("BOTTOMRIGHT", 4, -4)
     button.picked = Art(button, "SlotPicked", "OVERLAY")
-    button.picked:SetPoint("TOPLEFT", -7, 7)
-    button.picked:SetPoint("BOTTOMRIGHT", 7, -7)
+    button.picked:SetPoint("TOPLEFT", -8, 8)
+    button.picked:SetPoint("BOTTOMRIGHT", 8, -8)
     button:SetHighlightTexture(ART .. "SlotHilite", "ADD")
     local over = CreateFrame("Frame", nil, button)
     over:SetAllPoints()
@@ -837,20 +937,31 @@ end)
 local function Chip(index, icon, label, onClick, text)
     local x, y, w, h, step = unpack(L.chips)
     local chip = ArtButton(items, { x + (index - 1) * step, y, w, h }, "Chip", "ChipLit")
-    local picture = chip:CreateTexture(nil, "ARTWORK")
+    -- the round icon on a frame of its own: on the button itself the button's texture (same layer) could hide it
+    local over = CreateFrame("Frame", nil, chip)
+    over:SetAllPoints()
+    over:SetFrameLevel(chip:GetFrameLevel() + 2)
+    local picture = over:CreateTexture(nil, "ARTWORK")
     picture:SetWidth(h + 2)
     picture:SetHeight(h + 2)
     picture:SetPoint("LEFT", -3, 0)
-    if SetPortraitToTexture then
-        SetPortraitToTexture(picture, icon)
-    else
-        picture:SetTexture(icon)
+    function chip:SetIcon(path)
+        if path == self.iconPath then
+            return
+        end
+        self.iconPath = path
+        if SetPortraitToTexture then
+            SetPortraitToTexture(picture, path)
+        else
+            picture:SetTexture(path)
+        end
     end
-    local ring = Art(chip, "ChipRing", "OVERLAY")
+    chip:SetIcon(icon)
+    local ring = Art(over, "ChipRing", "OVERLAY")
     ring:SetWidth(h + 6)
     ring:SetHeight(h + 6)
     ring:SetPoint("CENTER", picture, "CENTER")
-    local caption = Text(chip, FONT_GOLD_SMALL)
+    local caption = Text(over, FONT_GOLD_SMALL)
     caption:SetPoint("LEFT", h + 6, 0)
     caption:SetText(label)
     ToolTip(chip, text)
@@ -863,7 +974,8 @@ local function Chip(index, icon, label, onClick, text)
 end
 Chip(1, "Interface\\Icons\\INV_Misc_QuestionMark", "Unassigned", function() T.Revert(state, ui.slot) end,
     "Undo this slot's change: it shows what it wears now.")
-Chip(2, "Interface\\Icons\\INV_Chest_Chain_15", "Show Equipped Gear", function() T.SetPending(state, ui.slot, 0) end,
+local equippedChip = Chip(2, "Interface\\Icons\\INV_Chest_Chain_15", "Show Equipped Gear",
+    function() T.SetPending(state, ui.slot, 0) end,
     "This slot shows its item's own look (removes its transmog).")
 
 -- Tab cycles a look's items in its tooltip (an override binding while the mouse is over a cell).
@@ -897,8 +1009,11 @@ cycler:SetScript("OnClick", function()
             ui.picks[hovered.look] = 1
         end
         local _, shown = CellItem(hovered.look)
-        hovered.model:Undress()
-        hovered.model:TryOn("item:" .. shown)
+        local x, y, z, facing = API.Camera(Section(ui.slot))
+        DressModel(hovered.model, { shown }, function(dressed)
+            dressed:SetFacing(facing)
+            dressed:SetPosition(x, y, z)
+        end, Section(ui.slot))
         ShowCellTooltip(hovered)
     end
 end)
@@ -935,7 +1050,7 @@ do
         cell.back:SetAllPoints()
         cell.missing = Art(cell, "CellMissing", "BACKGROUND")
         cell.missing:SetAllPoints()
-        cell.model = CreateFrame("DressUpModel", nil, cell)
+        cell.model = NewModel(cell)
         cell.model:SetPoint("TOPLEFT", 3, -3)
         cell.model:SetPoint("BOTTOMRIGHT", -3, 3)
         cell.model:EnableMouse(false)
@@ -1019,7 +1134,7 @@ do
         card:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         card.back = Art(card, "Cell", "BACKGROUND")
         card.back:SetAllPoints()
-        card.model = CreateFrame("DressUpModel", nil, card)
+        card.model = NewModel(card)
         card.model:SetPoint("TOPLEFT", 3, -3)
         card.model:SetPoint("BOTTOMRIGHT", -3, 40)
         card.model:EnableMouse(false)
@@ -1084,6 +1199,18 @@ end
 local function RefreshOutfits()
     local worn = T.WornOutfit(state)
     local outfits = state.outfits
+    local chest = state.slots[4]
+    if chest and chest.item ~= 0 then
+        equippedIcon:SetTexture(ItemIcon(T.Effective(state, 4) > T.HIDDEN and T.Effective(state, 4) or chest.item))
+    else
+        equippedIcon:SetTexture(GetInventoryItemTexture and GetInventoryItemTexture("player", 5)
+            or "Interface\\Icons\\INV_Chest_Chain_15")
+    end
+    if #outfits == 0 then
+        noOutfits:Show()
+    else
+        noOutfits:Hide()
+    end
     ui.outfitScroll = math.max(0, math.min(ui.outfitScroll, #outfits - OUTFIT_ROWS))
     for index, row in ipairs(outfitRows) do
         local outfit = outfits[index + ui.outfitScroll]
@@ -1174,8 +1301,7 @@ local function RefreshSlots()
 end
 
 local function RefreshModel()
-    Dress(model, ShownLook())
-    PlaceModel()
+    DressModel(model, LookItems(ShownLook()), PlaceModel, "center")
 end
 
 -- The cells' list for the slot: Hidden first (if hiding is on), then the looks that pass the search and Sources,
@@ -1239,6 +1365,13 @@ end
 local function RefreshItems()
     local info = T.BY_SLOT[ui.slot]
     header:SetText(info.label)
+    local worn = state.slots[ui.slot]
+    if worn and worn.item ~= 0 then
+        equippedChip:SetIcon(ItemIcon(worn.item))
+    else
+        local _, texture = GetInventorySlotInfo(info.art)
+        equippedChip:SetIcon(texture or "Interface\\Icons\\INV_Misc_QuestionMark")
+    end
     if info.weapon then
         weaponText:SetText(SectionLabel(Section(ui.slot)))
         weaponType:Show()
@@ -1289,11 +1422,10 @@ local function RefreshItems()
                     cell.tint:Show()
                 end
                 local _, shown = CellItem(entry)
-                cell.model:SetUnit("player")
-                cell.model:Undress()
-                cell.model:TryOn("item:" .. shown)
-                cell.model:SetFacing(facing)
-                cell.model:SetPosition(x, y, z)
+                DressModel(cell.model, { shown }, function(dressed)
+                    dressed:SetFacing(facing)
+                    dressed:SetPosition(x, y, z)
+                end, Section(ui.slot))
             end
             local key = cell.hidden and "hidden" or cell.look
             if key == picked then cell.glow:Show() else cell.glow:Hide() end
@@ -1368,8 +1500,6 @@ local function RefreshCards()
                 card.fill:Hide()
                 card.count:Hide()
             end
-            card.model:SetFacing(0)
-            card.model:SetPosition(0, 0, 0)
         end
     end
     if #list == 0 then
@@ -1415,9 +1545,20 @@ function Refresh()
     end
 end
 
+-- As large on screen as retail's (about two thirds of the screen's width at 16:9), within the user's UI scale.
+local function FitScale()
+    local height = UIParent:GetHeight() or 768
+    local width = UIParent:GetWidth() or 1024
+    frame:SetScale(math.max(0.6, math.min(SCALE_MAX, height * 0.84 / HEIGHT, width * 0.92 / WIDTH)))
+end
+
 frame:SetScript("OnShow", function()
     Sound("igCharacterInfoOpen")
+    FitScale()
     ui.zoom, ui.facing = 0, 0
+    for _, dressed in ipairs(models) do
+        dressed.unitSet, dressed.dressKey = nil, nil     -- the player's model again (it may have changed)
+    end
     Refresh()
 end)
 frame:SetScript("OnHide", function()

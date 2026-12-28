@@ -330,33 +330,42 @@ def chips():
 
 # --- slot buttons --------------------------------------------------------------------------------------------------
 
-def bracket_frame(color, light, size=128):
-    """A slot button's frame: a dark square with thick corner brackets (bronze, or purple once transmogrified)."""
+def bevel_frame(accent, accent_light, tint=None, size=128):
+    """A slot button's frame (drawn 4 px around the button at 1/8 of this size): black outside, a dark bevel lit from
+    the top left, a black line around the icon, and short corner accents (bronze, or purple once transmogrified)."""
     s = size
     image = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
-    d.rectangle((6, 6, s - 7, s - 7), outline=(8, 5, 4, 255), width=6)
-    d.rectangle((12, 12, s - 13, s - 13), outline=tuple(int(v * 0.55) for v in color) + (255,), width=3)
-    arm, t = 40, 13
-    for cx, cy, sx, sy in ((4, 4, 1, 1), (s - 5, 4, -1, 1), (4, s - 5, 1, -1), (s - 5, s - 5, -1, -1)):
-        for off, col in ((3, (10, 6, 4)), (0, color)):
-            d.polygon([(cx + off * sx, cy + off * sy), (cx + sx * arm + off * sx, cy + off * sy),
-                       (cx + sx * arm + off * sx, cy + sy * t + off * sy), (cx + sx * t + off * sx, cy + sy * t +
-                                                                            off * sy),
-                       (cx + sx * t + off * sx, cy + sy * arm + off * sy), (cx + off * sx, cy + sy * arm + off * sy)],
-                      fill=col + (255,))
-        d.line((cx + sx * 3, cy + sy * 3, cx + sx * (arm - 4), cy + sy * 3), fill=light + (255,), width=3)
-        d.line((cx + sx * 3, cy + sy * 3, cx + sx * 3, cy + sy * (arm - 4)), fill=light + (255,), width=3)
-    # the middle of each side: a small notch
-    for (x0, y0, x1, y1) in ((s / 2 - 8, 2, s / 2 + 8, 9), (s / 2 - 8, s - 10, s / 2 + 8, s - 3),
-                             (2, s / 2 - 8, 9, s / 2 + 8), (s - 10, s / 2 - 8, s - 3, s / 2 + 8)):
-        d.rectangle((x0, y0, x1, y1), fill=tuple(int(v * 0.7) for v in color) + (255,))
+    d.rectangle((0, 0, s - 1, s - 1), fill=(2, 1, 1, 255))
+    ring = 13                                   # the bevel's width
+    yy, xx = np.mgrid[0:s, 0:s]
+    k = 1 - (xx + yy) / (2 * s)                 # 1 at the top left, 0 at the bottom right
+    lo = np.array(tint or (24, 17, 12), float)
+    hi = np.array(tint and tuple(min(255, v + 70) for v in tint) or (96, 74, 52), float)
+    bevel = np.zeros((s, s, 4))
+    for c in range(3):
+        bevel[..., c] = lo[c] + (hi[c] - lo[c]) * k
+    bevel[..., 3] = 255
+    bevel_img = Image.fromarray(bevel.clip(0, 255).astype(np.uint8), 'RGBA')
+    mask = Image.new('L', (s, s), 0)
+    ImageDraw.Draw(mask).rectangle((4, 4, s - 5, s - 5), fill=255)
+    ImageDraw.Draw(mask).rectangle((4 + ring, 4 + ring, s - 5 - ring, s - 5 - ring), fill=0)
+    image.paste(bevel_img, (0, 0), mask)
+    d.rectangle((4 + ring, 4 + ring, s - 5 - ring, s - 5 - ring), outline=(0, 0, 0, 255), width=4)
+    d.rectangle((4 + ring + 4, 4 + ring + 4, s - 9 - ring, s - 9 - ring), fill=(0, 0, 0, 0))
+    # corner accents along the bevel
+    arm, t = 34, 7
+    for cx, cy, sx, sy in ((6, 6, 1, 1), (s - 7, 6, -1, 1), (6, s - 7, 1, -1), (s - 7, s - 7, -1, -1)):
+        d.polygon([(cx, cy), (cx + sx * arm, cy), (cx + sx * arm, cy + sy * t), (cx + sx * t, cy + sy * t),
+                   (cx + sx * t, cy + sy * arm), (cx, cy + sy * arm)], fill=accent + (255,))
+        d.line((cx, cy, cx + sx * (arm - 2), cy), fill=accent_light + (255,), width=2)
+        d.line((cx, cy, cx, cy + sy * (arm - 2)), fill=accent_light + (255,), width=2)
     return image.resize((64, 64), Image.LANCZOS)
 
 
 def slots():
-    save_tga(bracket_frame((150, 80, 28), (214, 140, 60)), 'Slot')
-    save_tga(bracket_frame((150, 60, 200), (220, 140, 255)), 'SlotApplied')
+    save_tga(bevel_frame((168, 92, 30), (232, 160, 70)), 'Slot')
+    save_tga(bevel_frame((176, 70, 230), (230, 160, 255), tint=(50, 18, 66)), 'SlotApplied')
     # picked: a bright gold square around the button with a soft glow
     s = 128
     glow = Image.new('RGBA', (s, s), (0, 0, 0, 0))

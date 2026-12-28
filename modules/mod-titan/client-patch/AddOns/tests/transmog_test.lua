@@ -161,6 +161,9 @@ function Widget:Hide()
     end
 end
 function Widget:IsShown() return self.shown end
+function Widget:IsVisible() return self.shown end
+function Widget:SetPosition(x, y, z) self.position = { x, y, z } self.placed = (self.placed or 0) + 1 end
+function Widget:SetUnit(unit) self.unit = unit self.units = (self.units or 0) + 1 end
 function Widget:SetText(text) self.text = text end
 function Widget:GetText() return self.text end
 function Widget:SetTexture(texture) self.texture = texture end
@@ -283,15 +286,36 @@ for _, widget in ipairs(created) do
 end
 check(#cells == 20, "five by four cells")
 check(cells[1].hidden and cells[1].shown, "the first cell hides the slot")
-check(cells[2].look and cells[2].look[1] == 10 and cells[3].look[1] == 11 and not cells[4].shown,
-    "then the collected looks only (Sources: Collected)")
+check(cells[2].look and cells[2].look[1] == 10 and cells[3].look[1] == 11 and cells[2].collected,
+    "then the collected looks")
+check(cells[4].shown and cells[4].look[1] == 12 and not cells[4].collected and cells[4].tint.shown,
+    "then the rest, dimmed")
 check(cells[2].model.tried[1] == "item:500", "each on the model")
+check(cells[2].model.unit == "player" and cells[2].model.position[1] > 0, "the player's own model, the camera on it")
+-- the model loads a few frames later: the dressing is done again until it surely took
+local dresser
+for _, widget in ipairs(created) do
+    if widget.kind == "Frame" and widget.scripts.OnUpdate and not widget.scripts.OnEvent and widget.shown then
+        dresser = widget
+    end
+end
+local placedBefore, unitsBefore = cells[2].model.placed, cells[2].model.units
+cells[2].model.tried = {}
+dresser.scripts.OnUpdate(dresser, 0.2)
+check(cells[2].model.tried[1] == "item:500" and cells[2].model.placed > placedBefore
+    and cells[2].model.units == unitsBefore, "dressed and placed again, the unit set once")
+for _ = 1, 40 do
+    dresser.scripts.OnUpdate(dresser, 0.2)
+end
+check(not dresser.shown, "then the retries stop")
 cells[3].scripts.OnClick(cells[3])
 check(state.pending[0] == 502, "clicking a collected look makes it pending")
 check(Sent("APPLY,0:502") == false, "nothing is sent before Apply")
+ui.filter.missing = false
+W.Refresh()
+check(not cells[4].shown, "Sources without Not Collected: collected looks only")
 ui.filter.missing = true
 W.Refresh()
-check(cells[4].look and cells[4].look[1] == 12 and not cells[4].collected, "Not Collected shows the rest, dimmed")
 cells[4].scripts.OnClick(cells[4])
 check(state.pending[0] == 502 and #errors == 1, "an uncollected look can't be picked")
 cells[1].scripts.OnClick(cells[1])

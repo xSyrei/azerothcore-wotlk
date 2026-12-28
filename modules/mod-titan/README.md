@@ -3175,7 +3175,12 @@ walking away, Escape or the X closes it. Without the add-on the Transmogrifier g
 Drawn after the later retail Transmogrify window with its own art (`Emberforge_Transmog/Art/`, drawn by
 `client-patch/build_transmog_art.py` with PIL from colors sampled off a reference screenshot, never cut or traced),
 its own fonts (the client's Friz Quadrata), menus, dialogs and tooltip, so it looks the same with or without a UI
-replacement. `python3 build_transmog_art.py --preview DIR [--reference PNG]` composes mockups of each tab (and a side
+replacement. It opens as large as retail's relative to the screen (scaled to about 84% of the UI's height, at most
+1.3 times its layout size, within the player's UI scale). Every model in it (the character, the cells, the cards) is
+set to the player when the window opens and dressed again a few times over the next seconds, with the items
+queried from the server first: the client loads a unit's model a few frames after `SetUnit` and drops what was done
+to it before (undressing, trying on, the camera), and an item it hasn't cached tries on as nothing.
+`python3 build_transmog_art.py --preview DIR [--reference PNG]` composes mockups of each tab (and a side
 by side with the reference) from that art at the positions of the add-on's own layout table `L`, which the art
 script reads from the Lua (the frame's insets are drawn where it says).
 
@@ -3194,8 +3199,8 @@ script reads from the Lua (the frame's insets are drawn where it says).
 - **Items**: the slot's name, a search box, Sources (Collected, Not Collected, Quest, Vendor, Drop, World Drop),
   "Unassigned" (undo this slot's change) and "Show Equipped Gear" (the item's own look); for a weapon slot a menu of
   the weapon types it takes (at first the worn weapon's). Twenty looks a page (5 x 4, "Page 1 / 3"), each on the
-  character with Collections' camera for that piece; the first cell hides the slot. Collected looks show (in full
-  color); with Not Collected on, the rest follow, dimmed, and can't be picked. Purple frame: the look picked; a small
+  character with Collections' camera for that piece; the first cell hides the slot. Collected looks first, in full
+  color, then the rest, dimmed (they can't be picked; Sources can hide them). Purple frame: the look picked; a small
   eye: the look worn now. Collections' tooltip (the items with that look and where each comes from; Tab cycles them
   on the model, and the one cycled to is the one used).
 - **Sets**: the game's item sets as cards (the set on the character, its name, "3 / 8" pieces collected). Click: the

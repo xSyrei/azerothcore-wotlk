@@ -126,13 +126,13 @@ def money(img, art, right, cy, g, s, c):
 def window(art, W, H, L, tab):
     img = Image.new('RGBA', (W, H), (0, 0, 0, 255))
     img.alpha_composite(art['Frame'].crop((0, 0, W, H)), (0, 0))
-    text(img, (W / 2, 2), 'Transmogrify', (245, 237, 220), 11, 'ma')
+    text(img, (W / 2, 2), 'Transmogrify', (245, 237, 220), 12, 'ma')
 
     # left: equipped row, outfit rows, buttons, money
     ex, ey, ew, eh = L['equipped']
     img.alpha_composite(icon(24, 99), (ex + 3, ey + 4))
     put(img, art, 'IconFrame', (ex + 1, ey + 2, 28, 28))
-    text(img, (ex + 36, ey + eh / 2), 'Show currently equipped gear', GOLD, 10, 'lm')
+    text(img, (ex + 36, ey + eh / 2), 'Show currently equipped gear', GOLD, 11, 'lm')
     rx, ry, ricon, rstep = L['rows']
     bx, by, bw, bh = L['rowBody']
     names = ['Sunfire Vestments', 'Wanderer', 'Grim Harvest', 'Tidecaller', 'Emberforged Plate', 'Moonlit Hunt',
@@ -144,10 +144,10 @@ def window(art, W, H, L, tab):
         put(img, art, 'IconFrameGold' if picked else 'IconFrame', (rx - 1, y - 1, ricon + 2, ricon + 2))
         put(img, art, 'RowPicked' if picked else 'Row', (rx + bx, y + by, bw, bh))
         if i == 4:
-            text(img, (rx + bx + 10, y + bh / 2), name, GOLD, 10, 'ls')
+            text(img, (rx + bx + 10, y + bh / 2), name, GOLD, 11, 'ls')
             text(img, (rx + bx + 10, y + bh / 2 + 1), 'Currently worn', GREY, 9, 'la')
         else:
-            text(img, (rx + bx + 10, y + bh / 2), name, GOLD, 10, 'lm')
+            text(img, (rx + bx + 10, y + bh / 2), name, GOLD, 11, 'lm')
     nx, ny, nw, nh = L['newOutfit']
     put(img, art, 'ButtonDark', L['newOutfit'])
     put(img, art, 'Plus', (nx + 10, ny + (nh - 13) // 2, 13, 13))
@@ -176,13 +176,13 @@ def window(art, W, H, L, tab):
 
     def slot(x, y, size, seed, applied=False, picked=False, pending=False, hidden=False, empty=False):
         if empty:
-            im = Image.new('RGBA', (size - 6, size - 6), (30, 26, 24, 255))
+            im = Image.new('RGBA', (size - 2, size - 2), (30, 26, 24, 255))
         else:
-            im = icon(size - 6, seed)
-        img.alpha_composite(im, (x + 3, y + 3))
-        put(img, art, 'SlotApplied' if applied else 'Slot', (x - 3, y - 3, size + 6, size + 6))
+            im = icon(size - 2, seed)
+        img.alpha_composite(im, (x + 1, y + 1))
+        put(img, art, 'SlotApplied' if applied else 'Slot', (x - 4, y - 4, size + 8, size + 8))
         if picked:
-            put(img, art, 'SlotPicked', (x - 7, y - 7, size + 14, size + 14))
+            put(img, art, 'SlotPicked', (x - 8, y - 8, size + 16, size + 16))
         if pending:
             put(img, art, 'Check', (x + size - 12, y - 8, 20, 20))
             put(img, art, 'Undo', (x - 9, y - 9, 16, 16))
@@ -201,7 +201,7 @@ def window(art, W, H, L, tab):
         slot(x + i * step, y, size, 40 + i, applied=i == 0, empty=i == 1)
     ax, ay, aw, ah = L['apply']
     put(img, art, 'ButtonRed', L['apply'])
-    text(img, (ax + aw / 2, ay + ah / 2), 'Apply', GOLD, 10, 'mm')
+    text(img, (ax + aw / 2, ay + ah / 2), 'Apply', GOLD, 11, 'mm')
     money(img, art, ax - 8, ay + ah / 2, 3, 12, 0)
 
     # right: tabs, search, Sources
