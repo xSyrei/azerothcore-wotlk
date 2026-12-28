@@ -73,7 +73,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.65
  },
  "Coiled Serpent": {
   "role": "damage",
@@ -176,7 +177,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.19
  },
  "Elune's Guardian": {
   "role": "damage",
@@ -402,7 +404,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.74
  },
  "The Infernal Legion": {
   "role": "damage",
@@ -423,7 +426,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.17
  },
  "Kindled Effigy": {
   "role": "damage",
@@ -517,7 +521,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.29
  },
  "Radiant Blade": {
   "role": "damage",
@@ -552,7 +557,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.19
  },
  "Returning Glaive": {
   "role": "damage",
@@ -615,7 +621,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.34
  },
  "Scarlet Benediction": {
   "role": "heal",
@@ -723,7 +730,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.17
  },
  "Spectral Blade": {
   "role": "damage",
@@ -824,7 +832,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.25
  },
  "Tempest of Steel": {
   "role": "damage",
@@ -890,7 +899,8 @@
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
-  "whole_kit": false
+  "whole_kit": false,
+  "sustain": 0.32
  },
  "Veilblade": {
   "role": "damage",

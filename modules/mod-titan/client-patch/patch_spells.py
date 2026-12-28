@@ -1941,6 +1941,9 @@ NATURES_GRACE, WARLOCK_FAMILY = (16880, 61345, 61346), 5
 VIGOR, VIGOR_ENERGY = 14983, 40           # +40 maximum Energy (and Glyph of Vigor's 10: 50 in all)
 VITALITY = {31122: 20, 31123: 40, 61329: 60}   # Energy regenerating 20/40/60% faster (8/16/25%)
 ENVENOM = (32645, 32684, 57992, 57993)     # any poison opens it (the server checks), not Deadly Poison's aura state
+# Holy Nova's damage (its spells, every rank) and its heal (linked: spell_linked_spell): half of each (2026-12-28).
+HOLY_NOVA = (15237, 15430, 15431, 27799, 27800, 27801, 25331, 48077, 48078,
+             23455, 23458, 23459, 27803, 27804, 27805, 25329, 48075, 48076)
 
 
 LAVA_LASH = 60103
@@ -2067,6 +2070,18 @@ def hero_tuning(spells):
     for rank in ENVENOM:
         row = list(spells.rows[rank])
         row[FIELDS['TargetAuraState']] = 0
+        spells.rows[rank] = tuple(row)
+    # Holy Nova: half its damage and half its healing, every rank (the server halves what lands, spell power's part
+    # too: hero_resources.cpp, titan_hero_damage_tuning); the tooltip's numbers ($s1, $23455s1) halved here.
+    for rank in HOLY_NOVA:
+        row = list(spells.rows[rank])
+        base, die = EFFECT_FIELDS['BasePoints'][0], EFFECT_FIELDS['DieSides'][0]
+        low = row[base] + 1
+        high = row[base] + max(1, row[die])
+        row[base] = round(low / 2) - 1
+        row[die] = max(1, round(high / 2) - row[base])
+        per_level = EFFECT_FIELDS['RealPointsPerLevel'][0]
+        row[per_level] = raw(struct.unpack('<f', struct.pack('<I', row[per_level]))[0] / 2)
         spells.rows[rank] = tuple(row)
 
 

@@ -55,7 +55,7 @@ namespace StatBreakdown
     constexpr char const* PREFIX = "EFST";
     constexpr size_t PART = 230;                    // an addon whisper carries 255 characters with the prefix
     // The tank rule (hero_resources.cpp, titan_tank_mitigation): the same numbers.
-    constexpr float MITIGATION_FULL = 0.2f, MITIGATION_PAST = 0.5f, ARMOR_MOST = 0.65f;
+    constexpr float MITIGATION_FULL = 0.15f, MITIGATION_PAST = 1.0f / 3.0f, ARMOR_MOST = 0.65f;
     constexpr uint32 OWN_FIRST = 90000, OWN_LAST = 99999;
 
     enum Source : uint8 { TALENTS, RUNES, GEAR, BUFFS, FORMS, OTHER, SOURCES };

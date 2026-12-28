@@ -31,6 +31,7 @@
 
 #include "fireforged.h"
 #include "fireforged_effects.h"
+#include "hero_tuning.h"
 #include "runes.h"
 #include "wildcard.h"
 #include "Chat.h"
@@ -322,7 +323,8 @@ public:
     void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
     {
         Player* player = healer ? healer->ToPlayer() : nullptr;
-        if (!player || !target || !heal || IsItemEffect(spellInfo))
+        // Holy Nova's heal (an area heal, on up to 5 at once) is no direct heal: neither raised nor a proc.
+        if (!player || !target || !heal || IsItemEffect(spellInfo) || HeroTuning::IsHolyNova(spellInfo))
             return;
         heal = uint32(float(heal) * Percent(player, SPECIAL_DIRECT_HEAL));
         bool low = target->HealthBelowPct(int32(LOW_HEALTH));

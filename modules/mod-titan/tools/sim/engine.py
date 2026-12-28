@@ -107,6 +107,13 @@ class Sim:
         self.amplify = {}
         self.own_by = {}                # a rune source's own tuning on top of rune_scale (rune_plan.h TUNES, generated)
         self.kit_bonus = 1.0
+        self.sustain = 1.0              # a tank rune's own heals and shields, on top (rune_plan.h Rune::Sustain)
+
+    def own_sustain(self, source):
+        """The plan's sustain on a tank rune's own heal or shield (not the kit's, not an amplified ability)."""
+        if self.kit_sources is None or source in self.amplify or source in self.kit_sources:
+            return 1.0
+        return self.sustain
 
     def planned(self, source):
         """The plan's multiplier on a source: an amplified kit ability's, the rune's scale on what the rune makes."""
@@ -338,13 +345,13 @@ class Sim:
             value *= self.p.healing_done
         if rune:
             value *= RUNE_HEALING
-        value *= self.planned(source)
+        value *= self.planned(source) * self.own_sustain(source)
         self.healing[source] += value
         self._land(source, value / targets, targets, ally)
         return value / targets
 
     def shield(self, source, amount, rune=False):
-        value = amount * (RUNE_SHIELD if rune else 1.0) * self.planned(source)
+        value = amount * (RUNE_SHIELD if rune else 1.0) * self.planned(source) * self.own_sustain(source)
         self.absorbs[source] += value
         return value
 

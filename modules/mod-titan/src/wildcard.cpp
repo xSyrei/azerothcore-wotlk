@@ -873,6 +873,41 @@ namespace
         return roles;
     }
 
+    // A passive defensive talent: dodge, parry, block, armor, health, Stamina, or "% less damage taken". Several
+    // classes share these names (Toughness in five trees, Anticipation and Deflection in four, Thick Hide in two),
+    // and a Hero rolling from every tree stacked them: a Hero holds one talent of each such name (BuildTalentPool,
+    // DropDuplicateDefenses).
+    bool DefensiveTalent(SpellInfo const* spellInfo)
+    {
+        if (!spellInfo || !spellInfo->IsPassive())
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_APPLY_AURA) || effect.SpellClassMask)
+                continue;
+            switch (effect.ApplyAuraName)
+            {
+                case SPELL_AURA_MOD_RESISTANCE_PCT:
+                case SPELL_AURA_MOD_BASE_RESISTANCE_PCT:
+                case SPELL_AURA_MOD_DODGE_PERCENT:
+                case SPELL_AURA_MOD_PARRY_PERCENT:
+                case SPELL_AURA_MOD_BLOCK_PERCENT:
+                case SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT:
+                case SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT:
+                case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
+                    return true;
+                case SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE:
+                case SPELL_AURA_MOD_PERCENT_STAT:
+                    if (effect.MiscValue == STAT_STAMINA)
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+
     // Every player always knows Pick Lock, with Lockpicking at its maximum for their level.
     constexpr uint32 SPELL_PICK_LOCK = 1804;
     constexpr uint32 SPELL_CALL_PET = 883;
@@ -1740,11 +1775,22 @@ namespace
             return 0;
         };
 
+        // The defensive talents' names the Hero holds (from any tree): no second of a name (DefensiveTalent).
+        std::unordered_set<std::string> heldDefenses;
+        for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
+            if (TalentEntry const* held = sTalentStore.LookupEntry(i); held && TalentRank(player, held)
+                && DefensiveTalent(sSpellMgr->GetSpellInfo(held->RankID[0])))
+                heldDefenses.insert(FirstRankName(held->RankID[0]));
+
         TalentPool pool;
         for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
         {
             TalentEntry const* talentInfo = sTalentStore.LookupEntry(i);
             if (!talentInfo || talentInfo->TalentID == excludedTalent)
+                continue;
+            // (its own next rank still comes: only another tree's of the name is skipped)
+            if (heldDefenses.count(FirstRankName(talentInfo->RankID[0])) && !TalentRank(player, talentInfo)
+                && DefensiveTalent(sSpellMgr->GetSpellInfo(talentInfo->RankID[0])))
                 continue;
 
             TalentTabEntry const* tabInfo = sTalentTabStore.LookupEntry(talentInfo->TalentTab);
@@ -2114,6 +2160,28 @@ namespace
         return true;
     }
 
+    // A Hero holding two or more defensive talents of one name (Toughness from the Warrior's and the Paladin's trees;
+    // DefensiveTalent) keeps the first in the talent list and loses the others: CatchUp rolls them anew.
+    bool DropDuplicateDefenses(Player* player)
+    {
+        std::unordered_set<std::string> held;
+        bool dropped = false;
+        for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
+        {
+            TalentEntry const* talentInfo = sTalentStore.LookupEntry(i);
+            if (!talentInfo || !TalentRank(player, talentInfo)
+                || !DefensiveTalent(sSpellMgr->GetSpellInfo(talentInfo->RankID[0])))
+                continue;
+            if (held.insert(FirstRankName(talentInfo->RankID[0])).second)
+                continue;
+            LOG_INFO("module", "mod-titan: {} loses a second {} (talent {}): one defensive talent of a name",
+                player->GetName(), FirstRankName(talentInfo->RankID[0]), talentInfo->TalentID);
+            Wildcard::RemoveTalent(player, talentInfo);
+            dropped = true;
+        }
+        return dropped;
+    }
+
     // Grants what the player's level is owed. Level-ups (levelUp) play a spin in the Classless window
     // for each ability and talent; catching up at login does not.
     void CatchUp(Player* player, bool grantAbilities, bool levelUp)
@@ -2182,10 +2250,13 @@ namespace
 
         UpgradeRanks(player);
 
+        // A second defensive talent of a name (rolled before 2026-12-28) goes; its roll is owed again (below).
+        bool talentsDropped = DropDuplicateDefenses(player);
+
         // Even levels from FIRST_ROLL_LEVEL (8, 10, ...), but CAPSTONE_LEVEL's (a capstone, above).
         uint32 lastTalentLevel = std::min<uint32>(level, CAPSTONE_LEVEL - 1);
         uint32 owedTalents = level >= FIRST_ROLL_LEVEL ? (lastTalentLevel - FIRST_ROLL_LEVEL) / 2 + 1 : 0;
-        bool talentsChanged = UpgradeTalents(player);
+        bool talentsChanged = UpgradeTalents(player) || talentsDropped;
         // The roll's level: the even ones from FIRST_ROLL_LEVEL, one each.
         for (uint32 spent = RolledTalents(player); spent < owedTalents; ++spent)
         {

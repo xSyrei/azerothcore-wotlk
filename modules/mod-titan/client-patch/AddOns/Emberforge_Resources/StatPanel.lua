@@ -265,7 +265,7 @@ local function AddMitigation()
         capped = capped or math.abs(taken.counted - taken.taken) > 0.0005
     end
     if capped then
-        GameTooltip:AddLine("Against creatures, damage reduction past 20% counts at half.", 0.6, 0.6, 0.6, true)
+        GameTooltip:AddLine("Against creatures, damage reduction past 15% counts at a third.", 0.6, 0.6, 0.6, true)
     end
 end
 

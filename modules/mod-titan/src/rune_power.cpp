@@ -173,9 +173,12 @@ namespace
                 continue;
             if (spellId && PlanHas(PLAN_OWNED, spellId, i))
             {
+                // A tank rune's own heals and shields: its sustain on top (2026-12-28: at most about 15% of what
+                // the tank takes; its damage and threat keep the scale).
+                float sustain = rune.RuneRole == RunePlan::ROLE_TANK && output != Output::Damage ? rune.Sustain : 1.0f;
                 if (spellId >= FIRST_EMBERFORGE_SPELL)      // a rune's own spell: its rune's scale alone
-                    return rune.Scale * SpellTunePower(rune.Marker, spellId);
-                own = std::max(own, rune.Scale);
+                    return rune.Scale * sustain * SpellTunePower(rune.Marker, spellId);
+                own = std::max(own, rune.Scale * sustain);
                 continue;
             }
             bool role = rune.RuneRole == RunePlan::ROLE_DAMAGE ? output == Output::Damage

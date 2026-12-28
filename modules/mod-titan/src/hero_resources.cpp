@@ -685,6 +685,11 @@ public:
             spellInfo->_GetEffect(EFFECT_0).Mechanic = MECHANIC_BLEED;
         if (spellInfo->Id == HEARTHSTONE)
             spellInfo->CategoryRecoveryTime = HEARTHSTONE_COOLDOWN_MS;
+        // Holy Nova's heal is an area heal, not a direct heal: nothing procs from it (its 5 targets set off every
+        // "critical heal" and "your heals" proc 5 times a cast: Divine Aegis, Inspiration, the Seraphic Form's
+        // Radiance...). Its damage still procs.
+        if (HeroTuning::IsHolyNova(spellInfo) && spellInfo->HasEffect(SPELL_EFFECT_HEAL))
+            spellInfo->AttributesEx3 |= SPELL_ATTR3_SUPPRESS_CASTER_PROCS;
         if (spellInfo->Id == VIGOR)
             spellInfo->_GetEffect(EFFECT_0).BasePoints = VIGOR_ENERGY - 1;
         for (auto const& [rank, pct] : VITALITY)
@@ -839,13 +844,25 @@ public:
 // Feral Combat ability 87.5% more (25%, then 50% on top), every Rogue ability 30% more and then 300% more on top
 // (x4; hero_tuning.h: not the runes' strikes, a Rogue family spell's only), Deep Wounds' bleed 50% less,
 // Flamestrike 15% more (its blast and its burning ground). Direct damage and ticks; by first rank, so every rank.
+// Holy Nova half its damage and half its healing (2026-12-28: a damage and healing AoE out-doing both kinds; spell
+// power's part too, every rank: the client's tooltip halves its numbers, patch_spells.py hero_tuning).
 class titan_hero_damage_tuning : public UnitScript
 {
 public:
     titan_hero_damage_tuning() : UnitScript("titan_hero_damage_tuning", true, {
         UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN,
-        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
+        UNITHOOK_MODIFY_HEAL_RECEIVED
     }) { }
+
+    static constexpr float HOLY_NOVA_SHARE = 0.5f;
+
+    void ModifyHealReceived(Unit* /*target*/, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        Player* player = healer ? healer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (heal && player && hero_resources::IsHero(player) && HeroTuning::IsHolyNova(spellInfo))
+            heal = std::max<uint32>(1, uint32(heal * HOLY_NOVA_SHARE + 0.5f));
+    }
 
     static constexpr uint32 SOUL_CLEAVE = 90125;
     static constexpr std::array<uint32, 3> BLADE_DANCE = { 90102, 90107, 90108 };
@@ -896,6 +913,8 @@ public:
             return FLAMESTRIKE_SHARE;
         if (first->Id == DEEP_WOUNDS_BLEED)
             return DEEP_WOUNDS_SHARE;
+        if (HeroTuning::IsHolyNova(spellInfo))
+            return HOLY_NOVA_SHARE;
         if (std::find(BLADE_DANCE.begin(), BLADE_DANCE.end(), first->Id) != BLADE_DANCE.end())
             return BLADE_DANCE_SHARE;
         if (HeroTuning::RogueBoosted(spellInfo))
@@ -1381,7 +1400,8 @@ class spell_titan_focused_rage : public AuraScript
 // Improved Defensive Stance, the Tank role's own 5%, Righteous Fury...) and wore armor well past the 75% cap; they
 // took almost nothing, and only a missing healer let one die. Against a creature (not another player):
 // - percent reductions (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN for the hit's school, multiplied as the core does)
-//   count in full up to MITIGATION_FULL, past it at MITIGATION_PAST: 40% stacked counts 30%, 60% 40%;
+//   count in full up to MITIGATION_FULL, past it at MITIGATION_PAST: 40% stacked counts 23%, 60% 30% (20% in full
+//   and half past it until 2026-12-28: 40% counted 30%);
 // - armor takes at most ARMOR_MOST of a blow (the core's cap 75%): past it, the armor still counts for Black
 //   Covenant's Overcap, not against the blow itself.
 // A hook may run before the core applies either (periodic damage) or after (a swing's auras): either way the
@@ -1392,7 +1412,7 @@ public:
     titan_tank_mitigation() : UnitScript("titan_tank_mitigation", true, { UNITHOOK_MODIFY_MELEE_DAMAGE,
         UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
 
-    static constexpr float MITIGATION_FULL = 0.2f, MITIGATION_PAST = 0.5f, ARMOR_MOST = 0.65f;
+    static constexpr float MITIGATION_FULL = 0.15f, MITIGATION_PAST = 1.0f / 3.0f, ARMOR_MOST = 0.65f;
 
     void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
     {

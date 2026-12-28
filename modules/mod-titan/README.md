@@ -90,7 +90,7 @@ set bonuses), buffs (anything that wears off or that someone else cast), stances
 class passives). Percent bonuses add up within a source, damage taken and done multiply (as the core does), and attack
 or spell power from a stat counts what that stat gives now. Each line's tooltip lists them under Blizzard's own;
 Armor and Defense also show what armor takes off a level-matched creature's blow (65% at most), the physical and
-spell damage taken by source, and what the tank rule (`titan_tank_mitigation`: past 20% at half) leaves of it. Not
+spell damage taken by source, and what the tank rule (`titan_tank_mitigation`: past 15% at a third) leaves of it. Not
 counted: talents that change one ability (spell modifiers) and bonuses the server adds in code (the Hero's own
 attack power from Strength and Agility). Test offline: `cd AddOns/tests && lua5.1 statpanel_test.lua`.
 
@@ -114,9 +114,11 @@ client (a Paladin's) neither toggles another class's forms nor lets a stance or 
 (`titan_hero_damage_tuning`, same file): Soul Cleave deals 25% less, Blade Dance's strikes 15% less, every Feral Combat
 ability 25% more and every Rogue ability 30% more and then 300% more on top (x4, `hero_tuning.h`; not a rune's
 own spell, and runes read a Rogue hit without it: `HitDamage`), Rising Sun Kick 20% less, Demon's Bite and
-Chaos Strike 25% less, Death and Decay 15% less, Deep Wounds' bleed 50% less (Soul Cleave heals, for each
-enemy struck, half of 8% and 3% a combo point of maximum health, never critically; Fel Rush dashes 15% farther and
-faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
+Chaos Strike 25% less, Death and Decay 15% less, Deep Wounds' bleed 50% less, Holy Nova's damage and healing 50%
+less (2026-12-28, every rank, spell power's part too; the client patch halves its tooltip's numbers: `hero_tuning`;
+its heal procs nothing, `SPELL_ATTR3_SUPPRESS_CASTER_PROCS`, and Fireforged's direct-heal effects skip it) (Soul
+Cleave heals, for each enemy struck, half of 8% and 3% a combo point of maximum health, never critically; Fel Rush
+dashes 15% farther and faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
 minutes (server and client patch: `hero_tuning`). Spell modifiers by family: the client applies a
 spell modifier (talents' cost, cooldown, cast time, range cuts) only to its own class's spells, and a Hero is a
 Paladin to it. The server sends every modifier the player has, totalled by class family, on opcode 0x51A whenever they
@@ -207,8 +209,11 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   scripted talent: one of its class's abilities), the rest are talents for everyone suiting the role (stats, all
   damage or healing, armor and avoidance, talents teaching an ability for the role); either pool stands in for the
   other. A talent whose spell modifiers reach no ability the Hero knows still comes for the role when it also does
-  something for everyone (Malediction's spell damage, Enlightenment's Spirit and haste); a melee-swing proc (Flurry,
-  Vengeance, Bloody Vengeance) comes for any Melee or Tank; and the class talents whose own half needs nothing
+  something for everyone (Malediction's spell damage, Enlightenment's Spirit and haste). One defensive talent of a
+  name (2026-12-28, `DefensiveTalent`: dodge, parry, block, armor, health, Stamina or "% less damage taken"): a Hero
+  holding Toughness from one tree no longer rolls another tree's Toughness (Anticipation, Deflection, Thick Hide...),
+  and one who held two loses the later ones at login, rolled again (`DropDuplicateDefenses`). A melee-swing proc
+  (Flurry, Vengeance, Bloody Vengeance) comes for any Melee or Tank; and the class talents whose own half needs nothing
   (Soul Rending, Demonic Tactics, Fel Vitality, Survival of the Fittest, Endurance Training, Quick Recovery...) are
   in `GENERAL_TALENTS` for their role. **"All means all"**: a talent whose words reach every spell of a kind ("all
   your healing spells", "your spells", "your Frost spells", and by name "your abilities", "your ranged abilities",
@@ -224,8 +229,11 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
   Ranged cause 50% less threat, Tank 200% more (and takes 5% less damage, with 5% more armor), Healer
   unchanged (its healing cut on the server: below).
 - **Mitigation** (`titan_tank_mitigation`, `src/hero_resources.cpp`): against creatures, stacked percent reductions
-  (every "% less damage taken" aura, multiplied) count in full to 20%, past it at half (40% counts 30%); armor takes
-  at most 65% of a blow (the core's 75%; armor past it still feeds Black Covenant's Overcap).
+  (every "% less damage taken" aura, multiplied) count in full to 15%, past it at a third (40% counts 23%); armor takes
+  at most 65% of a blow (the core's 75%; armor past it still feeds Black Covenant's Overcap). Dodge, parry and block
+  from what a Hero has passively (base chance, Agility, Defense, gear, talents) give at most 15% each (core
+  `StatSystem.cpp`, `PASSIVE_AVOIDANCE_CAP`; 25% until 2026-12-28); abilities and procs (Shield Block, Holy Shield,
+  Evasion) add on top.
   A Hero with no role is asked for one: the Classless addon's **role picker** (`EmberforgeRolePicker`) shows the
   four side by side, each with its stat priority (what `smoldering_cache.cpp`'s `StatWeight` favors), what it rolls,
   its armor types, what it holds and its buff, and a button that sends `ROLE`. It opens when the state (`S`) says
@@ -415,7 +423,7 @@ form in their Stances and stay usable out of form (`SPELL_ATTR2_ALLOW_WHILE_NOT_
 | 90129 | Torment | 6 (Vengeance) | Taunt, 30 yards, 8 sec cooldown |
 | 90127 | Demon Spikes | 10 (Vengeance) | 20% parry and 30% more armor for 6 sec, off the global cooldown; costs 20, 15 sec cooldown |
 | 90128 | Fiery Brand | 20 (Vengeance) | 50% of attack power as Fire damage, and the target deals 40% less damage for 8 sec; 60 sec cooldown |
-| 90135 | Spirit Bomb | 30 (Vengeance) | Finisher: spends every combo point for 30% of attack power each as Fire damage within 8 yards (90136) and Frailty for 8 sec (90137: damage you deal them heals you for 8%, `spell_titan_dh_frailty`); no Rage |
+| 90135 | Spirit Bomb | 30 (Vengeance) | Finisher: spends every combo point for 30% of attack power each as Fire damage within 8 yards (90136) and Frailty for 8 sec (90137: damage you deal them heals you for 8%, `spell_titan_dh_frailty`; every hit, triggered ones too: its `spell_proc` row since 2026-12-28); no Rage |
 | 90132 | Sigil of Chains | 16 (Vengeance) | Ground-targeted sigil, 30 yards; after 1.5 sec pulls every enemy within 8 yards to its center (90133, the core's pull to a point) and slows them 70% for 6 sec (`spell_titan_dh_sigil_of_chains`); 60 sec cooldown |
 | 90138 | Soul Barrier | 24 (Vengeance) | Absorbs 20% of maximum health for 12 sec, 5% more per combo point spent (all, `spell_titan_dh_soul_barrier`); 30 sec cooldown |
 
@@ -1045,13 +1053,13 @@ utility or a tradeoff) take one pick each, from three.
       Well are retired.
     - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
       Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
-      sec, 2% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
+      sec, 1% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
       2 Embers are branded (94847, 10 sec: 30% less damage to the Hero, 4% of attack power an Ember a second as
       Fire, 94848); a branded enemy dying passes its brand and time left to the nearest unbranded enemy within 10
       yards (look 94852). A branded enemy's blows add Embers even without Immolation Aura, and casting the aura adds
       one an enemy within 8 yards (3 at most); Shear, Demon Spikes, Torment and Sigil of Chains no longer feed it.
       Options (94831-94845), three a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`):
-      the pack, Banked Coals (14), Blazing Bastion (in the aura 15 Embers of 2.25%), Brand Wall (brands 20 sec; 3.5%
+      the pack, Banked Coals (14), Blazing Bastion (in the aura 15 Embers of 1.5%), Brand Wall (brands 20 sec; 3.5%
       less a branded enemy near, 14% at most); one big enemy, Molten Bulwark (94850, 4.8% an Ember shown), Cauterize
       (94851), Searing Brand (reworked: the selected enemy, branded, deals 42% less instead of 30%; Fiery Brand's brand
       on its target 15 sec at least); the furnace, Aura Brand (the aura brands 2 sec at the Embers held, unspent),
@@ -2479,7 +2487,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   (Eviscerate) the larger of what each bound rune gives it, one rune's scale if it counts it as its own beside the
   other's amplify or kit bonus (the first rune in the plan's order to own it won before: the Spectral Blade's
   amplified Eviscerate fell to the Nightmantle's 34% beside it). Damage on creatures only (as simulated); heals and
-  shields on anyone.
+  shields on anyone. A tank rune's **sustain** (2026-12-28, `Rune::Sustain`, `plan.py` `TANK_SUSTAIN`) multiplies
+  its own heals and shields on top of its scale, so they cover at most about 15% of what a tank takes
+  (`tools/sim/survive.py`): Black Covenant 0.65, Echoing Thunder 0.19, Infernal Bastion 0.74, Iron Reckoning 0.17,
+  Primal Worldwarden 0.29, Red Communion 0.19, Soul Reliquary 0.17, Sworn Aegis 0.25, Ursoc's Champion 0.32; their
+  damage and threat keep the scale (`band.py` keeps a tank rune with a sustain as it is).
   `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the Runes window's
   account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning). One ability's
   own tuning (a plan entry's `amplify_by` / `own_by`, by its Spell.dbc name) is written into the header too

@@ -2,6 +2,34 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-28: Tanks are mortal again, Holy Nova halved, Spirit Bomb heals
+
+- **Defensive talents no longer stack by name.** Many classes share a defensive talent's name (Toughness in five
+  trees, Anticipation and Deflection in four, Thick Hide in two), and a Hero could roll every copy. You now hold one
+  talent of each such name (dodge, parry, block, armor, health, Stamina or "less damage taken" talents). If you held
+  two or more, the extra copies are removed when you log in and you roll new talents in their place.
+- **Dodge, parry and block: 15% passive, more through play** (was 25%). What you have passively (base chance,
+  Agility, Defense, gear, talents) gives at most 15% of each. Abilities and procs (Shield Block, Holy Shield, Evasion,
+  a dodge trinket) still add on top.
+- **Stacked damage reduction counts for less.** Against creatures, "% less damage taken" effects multiplied together
+  count in full up to 15% and a third past that (was 20% and half): 40% stacked now counts 23% (was 30%).
+- **Tank runes heal and shield you less.** Their damage and threat are unchanged. Your own healing and shields from
+  them now cover about a seventh of what you take, not most of it: Black Covenant 35% less, Echoing Thunder 81% less,
+  Infernal Bastion 26% less, Iron Reckoning 83% less, Primal Worldwarden 71% less, Red Communion 81% less, Soul
+  Reliquary 83% less, Sworn Aegis 75% less, Ursoc's Champion 68% less. The Runes window shows the new share when you
+  hover a rune.
+- **Infernal Bastion:** each Ember makes you take 1% less damage (was 2%), 1.5% with Blazing Bastion (was 2.25%).
+- **What it adds up to:** a typical tank now takes about half of what a damage dealer takes in the same spot, and
+  without a healer falls to a boss or a pack in about 15 to 25 seconds (a damage dealer: about 5). A healer keeps
+  them up, but has to work for it.
+- **Holy Nova deals and heals half as much**, every rank (spell power's part too). Its heal no longer counts as a
+  direct heal: it sets off no "when you heal" or "when you critically heal" effects (Divine Aegis, Inspiration, the
+  Seraphic Form's Radiance...) and Fireforged direct-healing effects no longer raise it.
+- **Spirit Bomb heals as it should.** Frailty healed you only from your swings and the abilities you cast yourself;
+  Spirit Bomb's own blast, your runes' strikes, Immolation Aura's burning and other procs never healed. Now every hit
+  you land on a marked enemy heals you for 8% of its damage. The heal shows as "Frailty".
+- Client patch: update it (Holy Nova's and the Embers' tooltips).
+
 ## 2026-12-28: Transmogrify anything you have collected, in a new window
 
 - **No more armor or weapon limits on transmog.** Any look you have collected now fits any piece of its kind: plate on

@@ -9,7 +9,9 @@ three multipliers and what they reach:
   by name;
 - amplify: the kit abilities it names (the plan's amplified, by name: every rank and triggered spell of the class's);
 - kit bonus: the rest of the Hero's output of the rune's role (damage, or healing and shields).
-Tanks: the rune scale alone. And each ability tuned on its own (the plan's amplify_by and own_by: TUNES, by name).
+Tanks: the rune scale alone, and their own heals and shields its sustain on top (the plan's sustain: 2026-12-28, a
+tank's own heals at most about 15% of what it takes). And each ability tuned on its own (the plan's amplify_by and
+own_by: TUNES, by name).
 
 Also the Runes window's account of it (client-patch/AddOns/Emberforge_Runes/Plan.lua: each rune's multipliers and
 the abilities it amplifies, shown over its medallion).
@@ -232,7 +234,8 @@ def main():
             missing.append(f'{rune}: no marker')
             continue
         index = len(entries)
-        entries.append((marker, ROLES[p['role']], p['rune_scale'], p['amplify'], p['kit_bonus'], rune))
+        entries.append((marker, ROLES[p['role']], p['rune_scale'], p['amplify'], p['kit_bonus'],
+                        p.get('sustain', 1.0), rune))
         owned += [(i, index) for i in rune_output
                   if (norm(BY_ID[i]) == norm(rune) if i in BY_ID
                       else rune in named[i] if i in named else owner(i, starts) == marker)]
@@ -257,10 +260,12 @@ def main():
              'namespace RunePlan', '{',
              '    enum Role : uint8 { ROLE_DAMAGE, ROLE_HEAL, ROLE_TANK };', '',
              '    struct Rune', '    {', '        uint32 Marker;          // the bound rune\'s aura',
-             '        Role RuneRole;', '        float Scale, Amplify, KitBonus;', '    };', '',
+             '        Role RuneRole;', '        float Scale, Amplify, KitBonus;',
+             '        float Sustain;          // a tank rune\'s own heals and shields, on top of its scale',
+             '    };', '',
              '    constexpr Rune RUNES[] = {']
-    for marker, role, scale, amplify, bonus, rune in entries:
-        lines.append(f'        {{ {marker}, Role({role}), {scale}f, {amplify}f, {bonus}f }},   // {rune}')
+    for marker, role, scale, amplify, bonus, sustain, rune in entries:
+        lines.append(f'        {{ {marker}, Role({role}), {scale}f, {amplify}f, {bonus}f, {sustain}f }},   // {rune}')
     lines.append('    };')
 
     def pairs(name, items, comment):
@@ -286,7 +291,7 @@ def main():
               '        float Power;', '    };', '', '    constexpr Tune TUNES[] = {']
     tunes = 0
     known_names = set(id_names.values())
-    for marker, _, _, _, _, rune in entries:
+    for marker, _, _, _, _, _, rune in entries:
         p = plan[rune]
         for spell, power in sorted({**(p.get('amplify_by') or {}), **(p.get('own_by') or {})}.items()):
             lines.append(f'        {{ {marker}, "{spell}", {power}f }},   // {rune}')
@@ -307,7 +312,7 @@ def main():
     def quoted(items):
         return ', '.join('"' + n.replace('"', '\\"') + '"' for n in items)
 
-    index_of = {entry[5]: i for i, entry in enumerate(entries)}
+    index_of = {entry[6]: i for i, entry in enumerate(entries)}
     for rune, p in sorted(plan.items()):
         kit_names = sorted({base_name(n) for n in p.get('amplified') or []
                             if n.lower() not in ('auto attack', 'melee', 'auto shot', 'wand')})
@@ -318,8 +323,9 @@ def main():
                    f'amplify = {p["amplify"]}, kit = {p["kit_bonus"]}, amplified = {{ {quoted(kit_names)} }},')
         by = ', '.join(f'["{n}"] = {v}' for n, v in sorted((p.get('amplify_by') or {}).items()))
         own_by = ', '.join(f'["{n}"] = {v}' for n, v in sorted((p.get('own_by') or {}).items()))
+        sustain = f', sustain = {p["sustain"]}' if p.get('sustain', 1.0) != 1.0 else ''
         lua.append(f'        own = {{ {quoted(own_names)} }}' + (f', amplify_by = {{ {by} }}' if by else '')
-                   + (f', own_by = {{ {own_by} }}' if own_by else '') + ' },')
+                   + (f', own_by = {{ {own_by} }}' if own_by else '') + sustain + ' },')
     lua.append('}')
     ADDON_PLAN.write_text('\n'.join(lua) + '\n')
     print(f'Wrote {HEADER}: {len(entries)} runes, {len(owned)} own spells and {len(made)} abilities of theirs, '

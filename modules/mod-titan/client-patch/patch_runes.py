@@ -3763,12 +3763,13 @@ BASTION_SPELLS = [buff(94831 + slot * 5 + choice, name, BASTION_ICON, '', DURATI
 BASTION_SPELLS += [
     {**buff(94830, 'Rune of the Infernal Bastion', BASTION_ICON,
             'While Immolation Aura burns, each melee attack an enemy lands on you, or that you dodge or parry, adds '
-            'an Ember (up to 10). Each Ember: 2% less damage taken. Fiery Brand spends them all to brand its target '
+            'an Ember (up to 10). Each Ember: 1% less damage taken. Fiery Brand spends them all to brand its target '
             'and one more enemy for every 2 Embers: branded enemies deal you 30% less damage and burn.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      'procs': PROC_TAKEN_MELEE},
     {**buff(94846, 'Embers', 'Spell_Fire_Fire',
-            'Damage taken reduced by 2% for each Ember. Your next Fiery Brand spends them all.', DURATION_20S,
+            'Damage taken reduced by 1% for each Ember (1.5% with Blazing Bastion). Your next Fiery Brand spends them '
+            'all.', DURATION_20S,
             {1: aura(AURA_DUMMY, 1, 0)}, stacks=20),
      'set': {**SHOWN, 'DurationIndex': DURATION_20S, 'StackAmount': 20, 'SpellVisual': VISUAL_MOLTEN_ARMOR}},
     harmful(94847, 'Infernal Brand', 'Ability_DemonHunter_FieryBrand',

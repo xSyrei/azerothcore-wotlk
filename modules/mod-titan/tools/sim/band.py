@@ -19,7 +19,8 @@ controlled test's sheets (sim units; in game about 1.35 times that, the owner's 
   spells also deal a tank's damage (the Sanctified Paragon) is cut by its heals' and shields' own tuning (own_by),
   its scale kept;
 - tanks TANK_TARGET % of maximum health a second on one enemy, at most TANK_PACK_MOST on a pack (plan.py's scale
-  alone).
+  alone). A tank rune with a sustain (2026-12-28: its own heals and shields at most about 15% of what a tank takes,
+  survive.py) keeps its scale: its damage and threat stay, and the score's lower sustain is meant.
 Hand-tuned runes (plan.py PINNED) are kept as they are.
 
 Usage: python3 band.py <results.json (a controlled run of plan.json)> <plan.json> <out plan.json>
@@ -161,6 +162,9 @@ def main():
         name = r['name']
         p = plan.get(name)
         if not p or p.get('pinned') or name in P.PINNED:
+            continue
+        if r['role'] == 'tank' and 'sustain' in p:
+            print(f'{name:<26} tank   scale {p["rune_scale"]} kept (sustain {p["sustain"]})')
             continue
         if r['role'] == 'tank':
             m1, m2 = r['scenarios']['single']['combos'][0]['value'], r['scenarios']['pack']['combos'][0]['value']

@@ -2865,7 +2865,7 @@ namespace
 
     // The Infernal Bastion's tuning (tools/sim/runes/infernal_bastion.py). While Immolation Aura burns, each melee
     // attack an enemy lands on the Hero, or that the Hero dodges or parries, stokes an Ember (10 at most; all fade 20
-    // sec after the newest). Each Ember: 2% less damage taken (the dossier's 1%, doubled by the sim). Fiery Brand
+    // sec after the newest). Each Ember: 1% less damage taken (the dossier's; 2% until 2026-12-28). Fiery Brand
     // spends every Ember: it brands its target and one more enemy within 8 yards for every 2 Embers. A branded enemy
     // deals the Hero 30% less damage (on top of Fiery Brand's own 40% on its target) and burns for 4% of attack power
     // an Ember spent each second for 10 sec; dying, its brand leaps to the nearest unbranded enemy within 10 yards
@@ -2875,9 +2875,9 @@ namespace
     constexpr uint8 BASTION_EMBERS_MOST = 10, BASTION_EMBERS_PER_BRAND = 2, BASTION_AURA_EMBERS_MOST = 3;
     constexpr uint8 BASTION_BRANDS_SHOWN = 20;
     constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000;
-    constexpr float BASTION_EMBER_LESS = 0.02f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_AP = 0.04f;
+    constexpr float BASTION_EMBER_LESS = 0.01f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_AP = 0.04f;
     constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f, BASTION_AURA_REACH = 8.0f;
-    // Its options. Many enemies: Banked Coals (14 Embers), Blazing Bastion (in Immolation Aura 15 Embers, 2.25% less
+    // Its options. Many enemies: Banked Coals (14 Embers), Blazing Bastion (in Immolation Aura 15 Embers, 1.5% less
     // damage taken each), Brand Wall (Fiery Brand's brands 20 sec; 3.5% less damage taken for each branded enemy
     // within 10 yards, 14% at most). One big enemy: Molten Bulwark (a shield of 1.6% of maximum health an Ember spent,
     // 8 sec), Cauterize (a heal of 1.5% an Ember spent), Searing Brand (the Hero's selected enemy, branded, deals them
@@ -2890,7 +2890,7 @@ namespace
     constexpr uint32 BASTION_AURA_BRAND_MS = 2000, BASTION_WALL_BRAND_MS = 20000, BASTION_SEARING_BRAND_MS = 15000;
     constexpr float BASTION_SEARING_DEALT = 0.58f;
     constexpr float BASTION_BULWARK_PCT = 1.6f, BASTION_CAUTERIZE_PCT = 1.5f, BASTION_WALL_PER = 0.035f;
-    constexpr float BASTION_WALL_MOST = 0.14f, BASTION_WALL_REACH = 10.0f, BASTION_BLAZING_LESS = 0.0225f;
+    constexpr float BASTION_WALL_MOST = 0.14f, BASTION_WALL_REACH = 10.0f, BASTION_BLAZING_LESS = 0.015f;
 
     // The Thousand Whispers's modifiers: slot (0 Whispers, 1 Tide, 2 Madness) x 5 + choice.
     enum WhisperModifier : uint8
@@ -13116,7 +13116,7 @@ namespace
         return (hitMask & landed) && Branded(player, attacker) ? 1 : 0;
     }
 
-    // What the attacker deals the Hero: 2% less an Ember (Blazing Bastion 2.25%), 30% less from a branded enemy
+    // What the attacker deals the Hero: 1% less an Ember (Blazing Bastion 1.5%), 30% less from a branded enemy
     // (Searing Brand: 42% from their selected one); Brand Wall 3.5% less for each branded enemy within 10 yards (14%
     // at most).
     float BastionTakenShare(Player* player, Unit* attacker)

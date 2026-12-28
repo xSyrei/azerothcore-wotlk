@@ -474,6 +474,10 @@ local function RuneTuning(rune)
     for _, name in ipairs(names) do
         lines[#lines + 1] = { name, Share(plan.scale * ownBy[name]) }
     end
+    -- sustain: a tank rune's own heals and shields (the scale times it).
+    if plan.sustain and math.abs(plan.sustain - 1) > 0.005 then
+        lines[#lines + 1] = { "Its own heals and shields", Share(plan.scale * plan.sustain) }
+    end
     if plan.role ~= "tank" then
         -- amplify_by: a named ability tuned on its own (the plan's amplify times it), shown on its own line.
         local by, rest = plan.amplify_by or {}, {}

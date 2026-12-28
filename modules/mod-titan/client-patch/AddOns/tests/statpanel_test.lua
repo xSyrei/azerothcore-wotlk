@@ -117,7 +117,7 @@ check(Has("All together: 52.4%% less physical damage from creatures"),
 check(Has("^Fire, frost: 10%% less$") and Has("^Holy, nature, shadow, arcane: no reduction"),
     "Armor: spell damage taken, the schools that take the same together")
 check(Has("^Talents: 10%% less fire damage taken, 10%% less frost damage taken"), "Armor: spell reductions by source")
-check(Has("past 20%% counts at half"), "Armor: the tank rule is named when it cuts something")
+check(Has("past 15%% counts at a third"), "Armor: the tank rule is named when it cuts something")
 
 local defense = EmberforgeStatPanel2Row2
 defense.scripts.OnEnter(defense)

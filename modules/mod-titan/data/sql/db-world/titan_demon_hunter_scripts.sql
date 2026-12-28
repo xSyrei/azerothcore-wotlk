@@ -159,6 +159,15 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (90136, 90139);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (90136, 0, 0, 0, 0, 'Spirit Bomb - explosion'),
 (90139, 0, 0, 0, 0, 'Frailty - healing');
+-- Frailty (90137) heals off every hit the Demon Hunter lands on the marked enemy. Its generated proc entry (a dummy
+-- aura, SpellMgr::LoadSpellProcs) had no "triggered can proc" (PROC_ATTR_TRIGGERED_CAN_PROC, 2), so Aura::
+-- GetProcEffectMask dropped every triggered hit: Spirit Bomb's own blast (90136), the runes' strikes, Immolation
+-- Aura's ticks (90120), every proc. Only swings and directly cast abilities healed.
+DELETE FROM `spell_proc` WHERE `SpellId` = 90137;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(90137, 0, 0, 0, 0, 0, 1048576, 1, 2, 0, 2, 0, 0, 100, 0, 0);
 
 -- Vengeance talents (client-patch/patch_talents.py): the abilities whose scripts apply them; their helpers' amounts
 -- are the scripts' own.

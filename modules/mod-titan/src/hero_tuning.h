@@ -20,6 +20,8 @@
 
 #include "SharedDefines.h"
 #include "SpellInfo.h"
+#include <algorithm>
+#include <iterator>
 
 // A Hero's damage tuning shared by more than one file.
 namespace HeroTuning
@@ -33,6 +35,15 @@ namespace HeroTuning
     // The Scarlet Craving's Bloody poisons (runes.cpp BLOODY_POISONS): the poisons themselves as bleeds, boosted as
     // they are.
     constexpr uint32 FIRST_BLOODY_POISON = 95561, LAST_BLOODY_POISON = 95585;
+
+    // Holy Nova, every rank: its damage (15237's line) and its heal (23455's, linked to it: spell_linked_spell).
+    // Half of each (hero_resources.cpp); an area heal, never a direct heal (runes.cpp, the heal procs).
+    inline bool IsHolyNova(SpellInfo const* spellInfo)
+    {
+        static constexpr uint32 RANKS[] = { 15237, 15430, 15431, 27799, 27800, 27801, 25331, 48077, 48078,
+            23455, 23458, 23459, 27803, 27804, 27805, 25329, 48075, 48076 };
+        return spellInfo && std::find(std::begin(RANKS), std::end(RANKS), spellInfo->Id) != std::end(RANKS);
+    }
 
     // A spell the 300% is on: the game's own Rogue abilities (their bleeds and poisons too), never a rune's spell.
     inline bool RogueBoosted(SpellInfo const* spellInfo)

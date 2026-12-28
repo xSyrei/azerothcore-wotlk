@@ -84,7 +84,7 @@ class Tank:
 
 
 # ---- the rune (tuned; src/runes.cpp's BASTION_* constants) -------------------------------------------------------
-EMBERS_MOST, EMBER_SEC, EMBER_LESS = 10, 20.0, 0.02
+EMBERS_MOST, EMBER_SEC, EMBER_LESS = 10, 20.0, 0.01
 EMBERS_PER_BRAND, AURA_EMBERS_MOST = 2, 3
 BRAND_SEC, BRAND_LESS, BRAND_AP = 10.0, 0.30, 0.04
 BRAND_AT = 0.8
@@ -104,7 +104,7 @@ RETREAT_KEPT = 7                        # Smoldering Retreat: 7 of those spent k
 WALL_BRAND_SEC = 20.0                   # Brand Wall: Fiery Brand's brands 20 sec, and
 WALL_PER, WALL_MOST = 0.035, 0.14       # 3.5% less damage taken a branded enemy near, 14% at most
 SEARED_MORE, SEARED_SEC = 0.12, 15.0    # Searing Brand: the branded target 42% less (30% + 12%), its brand 15 sec
-BLAZING_MOST, BLAZING_LESS = 15, 0.0225  # Blazing Bastion: in Immolation Aura 15 Embers, 2.25% each
+BLAZING_MOST, BLAZING_LESS = 15, 0.015   # Blazing Bastion: in Immolation Aura 15 Embers, 1.5% each
 
 SHEAR, SOUL_CLEAVE, SPIRIT_BOMB = D.rank_at(90124), D.rank_at(90125), 90135
 IMMOLATION, FIERY_BRAND, DEMON_SPIKES, SOUL_BARRIER = 90119, 90128, 90127, 90138

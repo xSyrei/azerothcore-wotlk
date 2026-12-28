@@ -86,6 +86,16 @@ PINNED = {
                    'amplify_by': {'Lava Lash': 4.0, 'Flame Shock': 3.0}, 'own_by': {'Molten Wound': 1.5}},
 }
 
+# The tank runes' sustain (2026-12-28, the owner: tanks "virtually unkillable"): their own heals and shields times
+# this, on top of the scale (rune_plan.h Rune::Sustain), so they cover at most about 15% of what the typical tank
+# takes on one enemy and on a pack (survive.py, from the controlled run: 15% of the damage taken over the heals and
+# shields, the smaller of the two). Their damage and threat keep the scale.
+TANK_SUSTAIN = {
+    'Black Covenant': 0.65, 'Echoing Thunder': 0.19, 'Infernal Bastion': 0.74, 'Iron Reckoning': 0.17,
+    'Primal Worldwarden': 0.29, 'Red Communion': 0.19, 'Sanctified Paragon (tank)': 0.34, 'Soul Reliquary': 0.17,
+    'Sworn Aegis': 0.25, "Ursoc's Champion": 0.32,
+}
+
 # Runes that amplify nothing of the kit, whatever their Catalog names: the Duelist (2026-12-24, the owner: its own
 # Pistol Shot and Broadside carry it; the re-solve of 2026-12-25 had put Sinister Strike, Eviscerate, Fire Blast and
 # Arcane Shot back under its amplify, and Sinister Strike out-hit Pistol Shot again).
@@ -256,6 +266,8 @@ def main():
                       'amplify': round(max(AMPLIFY_LEAST, prev['amplify'] * k), 3),
                       'kit_bonus': round(prev.get('kit_bonus', 1.0) * g, 3),
                       'amplified': amplified, 'replacements': sorted(replacements), 'whole_kit': whole}
+        if name in TANK_SUSTAIN:
+            plan[name]['sustain'] = TANK_SUSTAIN[name]
         if name in PINNED:              # hand-tuned: kept through every re-solve (PINNED)
             plan[name].update(PINNED[name], pinned=True)
     Path(sys.argv[2]).write_text(json.dumps(plan, indent=1))

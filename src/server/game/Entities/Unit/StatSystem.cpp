@@ -633,9 +633,11 @@ void Player::UpdateDefenseBonusesMod()
 }
 
 // Project Emberforge: dodge, parry and block from what a Hero has passively (the base chance, agility, defense, gear
-// rating, talents and item effects) give at most 25% each. What they gain by playing goes on top, past it: the
-// effects of auras that are not passive (Evasion, Shield Block, procs, on-use trinkets), as a chance or as rating.
-static constexpr float PASSIVE_AVOIDANCE_CAP = 25.0f;
+// rating, talents and item effects) give at most 15% each (25% until 2026-12-28: with several classes' dodge and
+// parry talents a tank reached 25/25/25 and, with 5% misses, was all but never hit). What they gain by playing goes
+// on top, past it: the effects of auras that are not passive (Evasion, Shield Block, procs, on-use trinkets), as a
+// chance or as rating.
+static constexpr float PASSIVE_AVOIDANCE_CAP = 15.0f;
 
 // The share of an aura type's total from auras that are not passive (abilities, procs, buffs).
 static float ActiveAuraPercent(Player const* player, AuraType type)

@@ -2979,7 +2979,7 @@ EmberforgeRunesCatalog = {
       spentWith = "Fiery Brand (every Ember)",
       resource = "Embers, up to 10",
       core = "While Immolation Aura burns, each melee attack an enemy lands on you, or that you dodge or parry, " ..
-          "adds an Ember, up to 10. Embers last 20 sec, renewed each time you gain one, and each makes you take 2% " ..
+          "adds an Ember, up to 10. Embers last 20 sec, renewed each time you gain one, and each makes you take 1% " ..
           "less damage. Fiery Brand spends every Ember: it brands its target and one more enemy within 8 yards for " ..
           "every 2 Embers. Branded enemies deal you 30% less damage and burn for 4% of your attack power as Fire " ..
           "damage every second for each Ember spent, for 10 sec. When a branded enemy dies, its brand leaps with " ..
@@ -2992,7 +2992,7 @@ EmberforgeRunesCatalog = {
         { name = "Banked Coals",
           text = "You hold up to 14 Embers instead of 10." },
         { name = "Blazing Bastion",
-          text = "While Immolation Aura burns, Embers stack up to 15 and each makes you take 2.25% less damage." },
+          text = "While Immolation Aura burns, Embers stack up to 15 and each makes you take 1.5% less damage." },
         { name = "Brand Wall",
           text = "Your brands last 20 sec instead of 10, and you take 3.5% less damage for each branded enemy " ..
               "within 10 yards of you (14% at most)." },

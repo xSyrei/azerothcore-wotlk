@@ -2553,7 +2553,7 @@ EmberforgeRunesArt = {
             inner = { 1, 0.906, 0.847 },
             built = true,
             core = "While **Immolation Aura** burns, each melee attack on you, dodged or " ..
-                    "parried, adds an **Ember** (**10**, **20 sec**), each **2%** less " ..
+                    "parried, adds an **Ember** (**10**, **20 sec**), each **1%** less " ..
                     "damage taken. **Fiery Brand** spends them all to brand its target and " ..
                     "**1** more enemy per **2** Embers: **30%** less damage to you and " ..
                     "**4%** of your attack power as Fire each second per Ember, **10 sec**. " ..
@@ -2577,7 +2577,7 @@ EmberforgeRunesArt = {
             texts = {
                 "You hold up to 14 Embers instead of 10.",
                 "While Immolation Aura burns, Embers stack up to 15 and each makes you " ..
-                        "take 2.25% less damage.",
+                        "take 1.5% less damage.",
                 "Your brands last 20 sec instead of 10, and you take 3.5% less damage " ..
                         "for each branded enemy within 10 yards of you (14% at most).",
                 "Fiery Brand also shields you for 4.8% of your maximum health for each " ..
