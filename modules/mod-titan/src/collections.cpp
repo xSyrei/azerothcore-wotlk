@@ -253,11 +253,15 @@ public:
         if (request == "HELLO")
             Collections::Hello(player);
         else if (request.substr(0, 5) == "MAKE,")
+        {
             if (Optional<uint32> entry = Acore::StringTo<uint32>(request.substr(5)))
                 Collections::Make(player, *entry);
+        }
         else if (request.substr(0, 8) == "PREVIEW,")
+        {
             if (Optional<uint32> entry = Acore::StringTo<uint32>(request.substr(8)))
                 Preview(player, *entry);
+        }
         return false;
     }
 };
