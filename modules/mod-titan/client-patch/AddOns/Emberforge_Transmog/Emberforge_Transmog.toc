@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: Emberforge Transmog
+## Notes: The Transmogrifier's window: every look you have collected, on any piece of its kind, and your outfits.
+## Author: Project Emberforge
+## Dependencies: Emberforge_Collections
+Logic.lua
+Emberforge_Transmog.lua
