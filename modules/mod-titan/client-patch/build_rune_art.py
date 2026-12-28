@@ -3160,7 +3160,7 @@ BUILT.update({
             "it struck, over 6 sec, 50% more at 5. It takes the usual wound's place.",
             'Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and burns two and a half times as hard: '
             '500% of your attack power over 6 sec.',
-            'Lava Lash deals 50% more for each Brand its Forge Burst strikes: 250% more at 5.',
+            'Lava Lash deals 20% more for each Brand its Forge Burst strikes: 100% more at 5.',
             'Lava Lash strikes 1 Brand more than its target holds (up to the most). Your swings at a branded enemy '
             "have a 10% chance to finish Lava Lash's cooldown, at most once every 1.5 sec.",
             'Brands last 30 sec. Lava Lash bursts them only at the most (fewer stay in place), and the burst deals 50% '

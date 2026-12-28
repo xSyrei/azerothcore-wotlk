@@ -20,6 +20,7 @@ import data as D
 from runes.scarlet_craving import ROGUE, DAGGER_NORMALIZED
 
 ROGUE_SHARE = 1.3 * 4.0     # hero_tuning.h: every Rogue spell 30% more, then 300% more (the Veilblade's shares of it)
+ROGUE_BUILDER_MORE = 1.5    # hero_resources.cpp: Backstab 50% more on top (2026-12-28)
 
 RUNE, NAME, ROLE, PROFILE = 92, 'Veilblade', 'damage', 'striker'
 SLOTS = [
@@ -167,7 +168,7 @@ def simulate(sim, picks):
                 amount = dagger() * D.effect(AMBUSH, 1) / 100.0 + D.effect(AMBUSH, 0)
                 points = 2
                 st['stealth'] = False
-            amount *= ROGUE_SHARE * more()
+            amount *= ROGUE_SHARE * more() * (ROGUE_BUILDER_MORE if name == 'Backstab' else 1.0)
             if opportunity:
                 amount *= OPPORTUNITY_MORE
             dealt = sim.hit(name, amount, 'physical', 'melee')

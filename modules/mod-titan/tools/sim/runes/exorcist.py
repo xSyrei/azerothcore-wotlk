@@ -97,8 +97,8 @@ def simulate(sim, picks):
 
     def share(source, dealt, targets):
         # a share of the Hero's own hit as it landed (its bonuses and crit in it): off rune power, no second crit
-        if dealt > 0 and targets:
-            sim.damage[source] += dealt * targets
+        if dealt > 0 and targets:          # the rune's own spell: its scale (2026-12-28: was left out)
+            sim.damage[source] += dealt * targets * sim.planned(source)
 
     def ground_up():
         return rune and st['ground'] > sim.t + 1e-9

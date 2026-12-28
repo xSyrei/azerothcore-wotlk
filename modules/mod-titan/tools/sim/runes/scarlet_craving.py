@@ -37,6 +37,7 @@ ROGUE = dataclasses.replace(MELEE, name=MELEE.name + ' (daggers)', weapon=(_BARE
                             offhand=(_BARE[0], _BARE[1], 1.8))
 DAGGER_NORMALIZED = 1.7
 ROGUE_SHARE = 1.3 * 4.0         # hero_tuning.h: every Rogue ability 30% more, then 300% more
+ROGUE_BUILDER_MORE = 1.5        # hero_resources.cpp: Backstab 50% more on top (2026-12-28)
 
 # ---- the rune's numbers --------------------------------------------------------------------------------------------
 BLEED_MORE = 0.15
@@ -185,7 +186,7 @@ def simulate(sim, picks):
         def go():
             sim.spend('energy', ENERGY['Backstab'])
             base = sim.normalized('main', DAGGER_NORMALIZED) * D.effect(BS, 1) / 100.0 + D.effect(BS, 0)
-            dealt = sim.hit('Backstab', base * ROGUE_SHARE, 'physical', 'melee')
+            dealt = sim.hit('Backstab', base * ROGUE_SHARE * ROGUE_BUILDER_MORE, 'physical', 'melee')
             st['cp'] = min(5, st['cp'] + 1)
             proc(sim, 'main', sim.melee_land(True))
             if pick(0, 'Serrated Edge') and dealt > 0:

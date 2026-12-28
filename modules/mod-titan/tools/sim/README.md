@@ -43,6 +43,12 @@ heal without one goes to the most injured. Absorbs count whole. Every result car
   in the plan (the Stormbound Conduit's since 2026-12-26: amplify 1.0, its total held by its scale).
 - `plan_to_server.py`: the plan for the server (`src/rune_plan.h`) and the Runes window (`Plan.lua`). A rune's own
   spells go by id (a name several runes share, "Eruption", to each rune its own); it warns on any amplify under 1.0.
+  One ability's own tuning (`amplify_by` / `own_by`) goes into the header's `TUNES` by its Spell.dbc name (it warns
+  on a name Spell.dbc lacks).
+- `band.py`: the balance pass (2026-12-28): `python3 band.py <a controlled run of plan.json> <plan.json> <out>`
+  sets each rune's three levers to put its best build in its kind's band (single target, both, pack, by its pack
+  to single ratio; healers on healing; tanks as `plan.py` does), its own share and its largest line in bounds;
+  pinned runes kept. Run it, simulate its plan, run it again (`BAND_DAMP=1` takes half steps) until it settles.
 
 ## A rune module
 

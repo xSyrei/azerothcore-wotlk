@@ -43,7 +43,11 @@ SLOTS = [
 ]
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
-ROGUE_SHARE = 1.3               # hero_resources.cpp (Sinister Strike, Eviscerate: a Rogue ability's share)
+# hero_resources.cpp titan_hero_damage_tuning (Sinister Strike, Eviscerate): every Rogue ability 30% more, then 300%
+# more (hero_tuning.h ROGUE_ABILITY_SHARE x ROGUE_ABILITY_BOOST); a builder (Sinister Strike) 50% more on top
+# (ROGUE_BUILDER_MORE). Until 2026-12-28 this read 1.3 alone: the 300% (2026-12-23) had not reached the simulation.
+ROGUE_SHARE = 1.3 * 4.0
+ROGUE_BUILDER_MORE = 1.5
 TWO_HAND_NORMALIZED = 3.3
 
 # runes.cpp, the Duelist's tuning (after enum DuelistModifier)
@@ -129,8 +133,8 @@ def simulate(sim, picks):
         return st['cp'] - before
 
     def sinister(sim):
-        sim.hit('Sinister Strike', (sim.normalized('main', TWO_HAND_NORMALIZED) + D.effect(SS, 0)) * ROGUE_SHARE
-                * PLAYER_POWER, 'physical', 'melee')
+        sim.hit('Sinister Strike', (sim.normalized('main', TWO_HAND_NORMALIZED) + D.effect(SS, 0))
+                * ROGUE_SHARE * ROGUE_BUILDER_MORE * PLAYER_POWER, 'physical', 'melee')
         gain(1)
 
     def shot(sim):

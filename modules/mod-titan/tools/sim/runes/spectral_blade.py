@@ -46,6 +46,7 @@ USE_SND = True           # the baseline's Slice and Dice (the rune's rotation sp
 
 PLAYER_POWER = 1.0              # rune_power.cpp:35's 1.3 on a player's non-rune hits: the engine applies it
 ROGUE_SHARE = 1.3 * 4.0         # hero_tuning.h: every Rogue ability 30% more, then 300% more
+ROGUE_BUILDER_MORE = 1.5        # hero_resources.cpp: Sinister Strike and Backstab 50% more on top (2026-12-28)
 
 # runes.cpp:1451-1471
 PHANTOM_SHARE, EXECUTIONER, THOUSAND_CUTS = 0.7, 1.25, 1.25     # Executioner and Thousand Cuts multiply
@@ -180,10 +181,11 @@ def simulate(sim, picks):
             st['opening_until'] = -1.0
             if spell == SS:
                 sim.hit('Sinister Strike', (sim.normalized('main', DAGGER_NORMALIZED) + D.effect(SS, 0))
-                        * ROGUE_SHARE * PLAYER_POWER, 'physical', 'melee')
+                        * ROGUE_SHARE * ROGUE_BUILDER_MORE * PLAYER_POWER, 'physical', 'melee')
             else:
                 sim.hit('Backstab', (sim.normalized('main', DAGGER_NORMALIZED) + D.effect(BS, 0))
-                        * D.effect(BS, 1) / 100.0 * ROGUE_SHARE * PLAYER_POWER, 'physical', 'melee')
+                        * D.effect(BS, 1) / 100.0 * ROGUE_SHARE * ROGUE_BUILDER_MORE * PLAYER_POWER,
+                        'physical', 'melee')
             before = st['cp']
             gain = 1
             if st['tempo_until'] > sim.t and before + 1 < 5:

@@ -138,51 +138,17 @@ namespace
         return itr != map.end() && std::find(itr->second.begin(), itr->second.end(), rune) != itr->second.end();
     }
 
-    // Hand tuning, one ability at a time (the owner, in game), on top of the plan: a kit ability a bound rune names
-    // takes its amplify times this, a rune's own spell its scale times this. Matched by the spell's name, as the plan
-    // matches its abilities, so every rank and triggered copy (Lightning Overload's) counts. Mirrored by the plan's
-    // "amplify_by" and "own_by" (tools/sim/plan.py PINNED, read by tools/sim/run.py and shown in the rune panel).
-    struct SpellTune
-    {
-        uint32 Marker;
-        char const* Name;
-        float Power;
-    };
-
-    constexpr uint32 MARKER_STORMBOUND_CONDUIT = 90750, MARKER_MAGMA_HEART = 94180, MARKER_KINDLED_EFFIGY = 95640,
-        MARKER_STORMREAVER = 91400, MARKER_FORGEBRAND = 95600;
-
-    constexpr std::array<SpellTune, 14> SPELL_TUNES = { {
-        // The Stormbound Conduit (2026-12-26, the owner: 60-100K damage a second on a pack in game): Chain Lightning
-        // 5.1x, Lightning Bolt 3.75x, Earth Shock 2.5x its amplify (before: 1.5x/1.2x, 2.1x/1.8x, 5x/4.5x, 6x).
-        { MARKER_STORMBOUND_CONDUIT, "Chain Lightning", 5.1f },
-        { MARKER_STORMBOUND_CONDUIT, "Lightning Bolt", 3.75f },
-        { MARKER_STORMBOUND_CONDUIT, "Earth Shock", 2.5f },
-        // The Magma Heart and the Kindled Effigy (2026-12-26, the owner: Flame Shock, Lava Burst, the Effigy Bolt and
-        // Lava Pool up, the lines stacked tight; then 25% more on everything the runes touch, twice, in their scale
-        // and amplify). Each names Flame Shock and Lava Burst, so either alone lifts them as much.
-        { MARKER_MAGMA_HEART, "Lava Burst", 2.5f },
-        { MARKER_MAGMA_HEART, "Flame Shock", 3.0f },
-        { MARKER_MAGMA_HEART, "Lava Pool", 4.8f },
-        { MARKER_KINDLED_EFFIGY, "Lava Burst", 2.5f },
-        { MARKER_KINDLED_EFFIGY, "Flame Shock", 3.0f },
-        { MARKER_KINDLED_EFFIGY, "Effigy Bolt", 4.0f },
-        { MARKER_KINDLED_EFFIGY, "Lava Bolt", 1.5f },
-        // The Stormreaver and the Forgebrand (2026-12-26, the owner in game: 16.6K a second on a pack): Lava Lash 4x,
-        // Flame Shock 3x, Molten Wound and Thunderbomb 1.5x, the lines stacked tight; then 3x on everything the runes
-        // touch, in their scale and amplify.
-        { MARKER_STORMREAVER, "Thunderbomb", 1.5f },
-        { MARKER_FORGEBRAND, "Lava Lash", 4.0f },
-        { MARKER_FORGEBRAND, "Flame Shock", 3.0f },
-        { MARKER_FORGEBRAND, "Molten Wound", 1.5f },
-    } };
-
+    // Tuning one ability at a time, on top of the plan: a kit ability a bound rune names takes its amplify times this,
+    // a rune's own spell its scale times this. Matched by the spell's name, as the plan matches its abilities, so every
+    // rank and triggered copy (Lightning Overload's) counts. The plan's "amplify_by" and "own_by" (tools/sim/plan.py
+    // PINNED for the runes the owner tuned in game, the balance pass's per-ability tuning beside them), written to
+    // rune_plan.h's TUNES by tools/sim/plan_to_server.py; shown in the rune panel.
     float SpellTunePower(uint32 marker, uint32 spellId)
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
         if (!spellInfo || !spellInfo->SpellName[0])
             return 1.0f;
-        for (SpellTune const& tune : SPELL_TUNES)
+        for (RunePlan::Tune const& tune : RunePlan::TUNES)
             if (tune.Marker == marker && !std::strcmp(spellInfo->SpellName[0], tune.Name))
                 return tune.Power;
         return 1.0f;

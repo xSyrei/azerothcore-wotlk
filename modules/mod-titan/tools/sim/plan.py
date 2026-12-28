@@ -50,7 +50,7 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 
 
 # Hand-tuned entries a re-solve keeps as they are (rune -> its levers; the amplified list is still found as usual).
-# amplify_by / own_by: one ability's tuning on top of amplify / rune_scale (rune_power.cpp SPELL_TUNES, by name).
+# amplify_by / own_by: one ability's tuning on top of amplify / rune_scale (generated into rune_plan.h TUNES, by name).
 # - Stormbound Conduit (2026-12-26, the owner in game: Chain Lightning and Lightning Bolt out-damaged the rune's own
 #   Fulmination and Ball Lightning): the solve had amplify 1.077, rune scale 0.344; now amplify 1.0 and scale 0.365,
 #   the same total (best single 4,016 -> 4,029 on the controlled sheets), the 7% moved from the kit abilities to the
@@ -58,7 +58,7 @@ REPLACEMENTS = {'Trueshot', 'Pistol Shot', 'Sabre Slash', 'Broadside', 'Ball Lig
 #   one enemy the rune's own share can't pass ~58% without the total rising.
 #   Then the owner asked for its own strikes 75% stronger (scale 0.365 -> 0.64): best single 4,029 -> 5,770, best
 #   pack 8,995 -> 14,133 on the controlled sheets, deliberately above the other damage runes. Then Chain Lightning
-#   50% and Lightning Bolt 20% above its amplify (amplify_by; rune_power.cpp SPELL_TUNES), Ball Lightning 110% -> 94%;
+#   50% and Lightning Bolt 20% above its amplify (amplify_by), Ball Lightning 110% -> 94%;
 #   then Chain Lightning 110% and Lightning Bolt 80% above it. Then the owner's goal, 60-100K damage a second on a
 #   pack in game (it sat at 35-40K with the Gathering Squall): everything the Conduit does 2.5x (scale 1.6, Chain
 #   Lightning 5x, Lightning Bolt 4.5x, Earth Shock 2.5x), far above the other runes on purpose; then tightened in game:
@@ -78,11 +78,18 @@ PINNED = {
     # The Stormreaver and the Forgebrand (2026-12-26, the owner in game: 16.6K a second on a pack): Lava Lash 4x, Flame
     # Shock 3x, Molten Wound and Thunderbomb 1.5x, the lines stacked tight; then 3x on everything they touch (scale
     # 0.61 -> 1.83 and 0.74 -> 2.22, amplify 2.0 -> 6.0 and 1.709 -> 5.13).
-    'Stormreaver': {'rune_scale': 1.83, 'amplify': 6.0, 'kit_bonus': 1.5, 'own_by': {'Thunderbomb': 1.5}},
+    # The balance pass (2026-12-28): its own strikes 60% stronger (scale 1.83 -> 2.9), into the band of the runes
+    # that do both (it stood at half of it: 7.9K on one enemy, 17.7K on a pack in the controlled test), and the Forgebrand's
+    # Quench cut (runes.cpp QUENCH_STEP 0.5 -> 0.2): the pair stays in the owner's 70-100K on a pack.
+    'Stormreaver': {'rune_scale': 2.9, 'amplify': 6.0, 'kit_bonus': 1.5, 'own_by': {'Thunderbomb': 1.5}},
     'Forgebrand': {'rune_scale': 2.22, 'amplify': 5.13, 'kit_bonus': 1.237,
                    'amplify_by': {'Lava Lash': 4.0, 'Flame Shock': 3.0}, 'own_by': {'Molten Wound': 1.5}},
 }
 
+# Runes that amplify nothing of the kit, whatever their Catalog names: the Duelist (2026-12-24, the owner: its own
+# Pistol Shot and Broadside carry it; the re-solve of 2026-12-25 had put Sinister Strike, Eviscerate, Fire Blast and
+# Arcane Shot back under its amplify, and Sinister Strike out-hit Pistol Shot again).
+NO_AMPLIFY = {'Duelist'}
 
 REPLACEMENTS_ARE_KIT = False
 KIT_REPLACEMENTS = REPLACEMENTS if REPLACEMENTS_ARE_KIT else set()
@@ -229,7 +236,9 @@ def main():
         kit_names |= replacements
         amplified = prev['amplified']
         whole = prev.get('whole_kit', False)
-        if amplified is None:
+        if name in NO_AMPLIFY:
+            amplified = []
+        elif amplified is None:
             amplified = sorted(linked_sources(links.get(norm(name), []), kit_names))
             whole = False
             if not amplified or parts(role, sc['single'], set(amplified))[2] <= 0:

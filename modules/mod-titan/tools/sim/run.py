@@ -83,7 +83,7 @@ def run_module(module):
                     sim.rune_scale = plan['rune_scale']
                     sim.kit_bonus = plan.get('kit_bonus', 1.0)
                     sim.amplify = {name: plan['amplify'] * plan.get('amplify_by', {}).get(name, 1.0)
-                                   for name in plan['amplified']}   # amplify_by: rune_power.cpp SPELL_TUNES
+                                   for name in plan['amplified']}   # amplify_by: rune_plan.h TUNES
                     sim.own_by = plan.get('own_by', {})
                 module.simulate(sim, picks)
                 runs.append(sim.result())

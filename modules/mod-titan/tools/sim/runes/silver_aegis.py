@@ -148,7 +148,8 @@ def simulate(sim, picks):
                            'worth': worth, 'passes': passes})
 
     def ward(a, amount, source='Silver Ward', worth=1.0, passes=True, cap=None):
-        if rune:
+        if rune:        # a rune shield: the plan's scale on its size (2026-12-28: was left out, as on the server)
+            amount *= sim.planned(source)
             shield(a, source, amount, ward_sec, ward=True, worth=worth, passes=passes, cap=cap)
 
     def drain(s):

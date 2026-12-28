@@ -3934,7 +3934,7 @@ EmberforgeRunesArt = {
                 "Enemies hold up to 7 Brands. Molten Wound needs a burst of 7, and " ..
                         "burns two and a half times as hard: 500% of your attack power over 6 " ..
                         "sec.",
-                "Lava Lash deals 50% more for each Brand its Forge Burst strikes: 250% " ..
+                "Lava Lash deals 20% more for each Brand its Forge Burst strikes: 100% " ..
                         "more at 5.",
                 "Lava Lash strikes 1 Brand more than its target holds (up to the most). " ..
                         "Your swings at a branded enemy have a 10% chance to finish Lava Lash's " ..

@@ -24,8 +24,9 @@ Tuned on the control sheets untuned (2026-12-25), from the draft: the sparks giv
 bursts that enemy's own Brands (added: else the Brands the sparks and Searing Shock give did nothing where the Hero hits
 one enemy); Wildfire Sparks 12 yards and 2 Brands (draft: the full burst and 3, +15% over the slot); the wound 200%
 (draft 100%: single target 3.2K); White-Hot 40% a Brand and 50% more at 5 (draft 20% and 50%; 25% until the plan's
-re-solve); Tempered Steel's wound two and a half times as strong (twice until the re-solve); Quench 50% a Brand (draft
-10%: Lava Lash itself is 5% of the damage; 60% until the re-solve, which amplifies Lava Lash); Hot Hand strikes a Brand
+re-solve); Tempered Steel's wound two and a half times as strong (twice until the re-solve); Quench 20% a Brand (draft
+10%: Lava Lash itself is 5% of the damage; 60% until the re-solve, which amplifies Lava Lash; 50% until the balance
+pass of 2026-12-28, Lava Lash 70% of its best build on one enemy); Hot Hand strikes a Brand
 more (the draft's resets alone did nothing: Brands, not Lava Lash's cooldown, set the pace); Storm and Forge's Nature
 spells only (with Stormstrike, +14% over the slot).
 
@@ -68,7 +69,7 @@ SEARING_BRANDS, SEARING_TARGET_BRANDS = 2, 3
 # The plan's re-solve (2026-12-25) amplifies Lava Lash: Quench (0.6) ran 13% over White-Hot (1.25) and Tempered (2.0).
 WHITE_HOT_AP, WHITE_HOT_FULL = 0.4, 1.5
 TEMPERED_MOST, TEMPERED_WOUND = 7, 2.5
-QUENCH_STEP = 0.5
+QUENCH_STEP = 0.2
 # Slot 3, how it plays: Hot Hand (Lava Lash strikes HOT_HAND_EXTRA Brand more than its target wears; a swing at a
 # branded enemy HOT_HAND_CHANCE to finish Lava Lash's cooldown, HOT_HAND_EVERY sec apart); Slow Forge (Brands
 # SLOW_FORGE_S sec, a burst only at 5, SLOW_FORGE_MORE as strong); Storm and Forge (the Hero's Nature spells and the

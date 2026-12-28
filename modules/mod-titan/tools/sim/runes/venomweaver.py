@@ -64,7 +64,13 @@ _BARE = [(v - MELEE.attack_power / 14.0 * 3.3) * 1.8 / 3.3 + MELEE.attack_power 
 ROGUE = dataclasses.replace(MELEE, name=MELEE.name + ' (daggers)', weapon=(_BARE[0], _BARE[1], 1.8),
                             offhand=(_BARE[0], _BARE[1], 1.8))
 DAGGER_NORMALIZED = 1.7
-ROGUE_SHARE = 1.3
+# hero_resources.cpp titan_hero_damage_tuning: every Rogue ability (the poisons too) 30% more, then 300% more
+# (hero_tuning.h ROGUE_ABILITY_SHARE x ROGUE_ABILITY_BOOST); Mutilate and Envenom 50% more on top (ROGUE_BUILDER_MORE,
+# ENVENOM_MORE). The rune's own Rogue spell (Venom Burst) the 30% alone (VENOM_SHARE). Until 2026-12-28 every one
+# read 1.3: the 300% (2026-12-23) had not reached the simulation.
+ROGUE_SHARE = 1.3 * 4.0
+ROGUE_BUILDER_MORE = ENVENOM_MORE = 1.5
+VENOM_SHARE = 1.3
 
 # ---- the rune's numbers (the doc; runes.cpp's VENOM_* and the abilities') -------------------------------------------
 TOXIN_MOST = 12
@@ -268,8 +274,9 @@ def play(sim, picks, policy):
             sim.spend('energy', ENERGY['Mutilate'])
             poisoned = 1.2                      # its enemy poisoned (Deadly Poison, or the Toxin)
             base = sim.normalized('main', DAGGER_NORMALIZED)
-            sim.hit('Mutilate', (base + MUTILATE_HIT) * poisoned * ROGUE_SHARE, 'physical', 'melee')
-            sim.hit('Mutilate', (base * 0.5 + MUTILATE_HIT) * poisoned * ROGUE_SHARE, 'physical', 'melee')
+            more = poisoned * ROGUE_SHARE * ROGUE_BUILDER_MORE
+            sim.hit('Mutilate', (base + MUTILATE_HIT) * more, 'physical', 'melee')
+            sim.hit('Mutilate', (base * 0.5 + MUTILATE_HIT) * more, 'physical', 'melee')
             land = sim.melee_land(True)
             add_toxin((MUTILATING_TOXIN if pick('Mutilating Venom') else MUTILATE_TOXIN) * land)
             poison_proc(sim, 'main', p.weapon[2], land)
@@ -288,7 +295,7 @@ def play(sim, picks, policy):
             cp, st['cp'] = st['cp'], 0
             doses = min(cp, st['doses'])
             dosed = st['doses'] >= DOSED_AT - 1e-6
-            sim.hit('Envenom', (ENVENOM_DOSE * doses + ENVENOM_AP * ap * cp) * ROGUE_SHARE
+            sim.hit('Envenom', (ENVENOM_DOSE * doses + ENVENOM_AP * ap * cp) * ROGUE_SHARE * ENVENOM_MORE
                     * nature_more(st['toxin']), 'nature', 'spell')
             st['doses'] -= doses
             if rune:
@@ -317,10 +324,10 @@ def play(sim, picks, policy):
         def go():
             sim.spend('energy', ENERGY['Fan of Knives'])
             if rune:
-                sim.hit('Venom Burst', VENOM_BURST_AP * ap * ROGUE_SHARE * nature_more(st['toxin']), 'nature',
+                sim.hit('Venom Burst', VENOM_BURST_AP * ap * VENOM_SHARE * nature_more(st['toxin']), 'nature',
                         'spell', rune=True, landed=1.0, crit=0.0)
                 if others:
-                    sim.hit('Venom Burst', VENOM_BURST_AP * ap * ROGUE_SHARE * nature_more(st['other_toxin']),
+                    sim.hit('Venom Burst', VENOM_BURST_AP * ap * VENOM_SHARE * nature_more(st['other_toxin']),
                             'nature', 'spell', targets=others, rune=True, landed=1.0, crit=0.0)
                 land = 1.0
                 add_toxin(VENOM_BURST_TOXIN)

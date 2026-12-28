@@ -4465,15 +4465,17 @@ namespace
     // each second to every enemy within 8 yards), Searing Shock (Flame Shock brands its target with 3 and every other
     // enemy within 8 yards of it with 2). One enemy: White-Hot (every burst leaves a Molten Wound of 40% of attack
     // power a Brand struck, 50% more at the most, in the wound's place), Tempered Steel (Brands up to 7; the wound
-    // needs 7 and burns two and a half times as hard), Quench (Lava Lash 50% more for each Brand it strikes). The
+    // needs 7 and burns two and a half times as hard), Quench (Lava Lash 20% more for each Brand it strikes). The
     // plan's re-solve (2026-12-25) amplifies Lava Lash, so Quench (60%) ran 13% over White-Hot (25%) and Tempered Steel
-    // (twice). How it plays: Hot Hand (Lava Lash strikes 1 Brand more than its target holds; a swing at a branded enemy
-    // has a 10% chance to finish Lava Lash's cooldown, 1.5 sec apart at least), Slow Forge (Brands last 30 sec; Lava
+    // (twice); 50%, then 20% (2026-12-28: with Lava Lash 4 times the Forgebrand's amplify, Quench's Lava Lash was 70%
+    // of the best build on one enemy, the build 40% over the rest). How it plays: Hot Hand (Lava Lash strikes 1 Brand
+    // more than its target holds; a swing at a branded enemy has a 10% chance to finish Lava Lash's cooldown, 1.5 sec
+    // apart at least), Slow Forge (Brands last 30 sec; Lava
     // Lash bursts only at the most, 50% stronger; fewer stay in place), Storm and Forge (the Hero's Nature spells that
     // land, and the Stormreaver's Discharges, brand their target, once a second an enemy).
     constexpr float WILDFIRE_SPARK_RADIUS = 12.0f, FORGE_FIRE_AP = 0.15f, FORGE_FIRE_RADIUS = 8.0f;
     constexpr float SEARING_RADIUS = 8.0f, WHITE_HOT_AP = 0.4f, WHITE_HOT_FULL = 1.5f, TEMPERED_WOUND = 2.5f;
-    constexpr float QUENCH_STEP = 0.5f, HOT_HAND_CHANCE = 10.0f, SLOW_FORGE_MORE = 1.5f;
+    constexpr float QUENCH_STEP = 0.2f, HOT_HAND_CHANCE = 10.0f, SLOW_FORGE_MORE = 1.5f;
     constexpr uint8 WILDFIRE_BRANDS = 2, SEARING_BRANDS = 2, SEARING_TARGET_BRANDS = 3, TEMPERED_MOST = 7;
     constexpr uint8 HOT_HAND_EXTRA = 1;
     constexpr int32 FORGE_FIRE_MS = 6000, SLOW_FORGE_MS = 30000;
@@ -18375,7 +18377,7 @@ namespace
         return HasForgeMarker(player, MOD_FORGE_SLOW) && brands < most ? 0 : brands;
     }
 
-    // Quench: Lava Lash 60% more for each Brand its burst strikes.
+    // Quench: Lava Lash 20% more for each Brand its burst strikes.
     float ForgeQuench(Player* player, uint8 struck)
     {
         return HasForgeMarker(player, MOD_FORGE_QUENCH) ? 1.0f + QUENCH_STEP * float(struck) : 1.0f;

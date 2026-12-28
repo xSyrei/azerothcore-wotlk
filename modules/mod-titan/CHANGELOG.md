@@ -2,6 +2,52 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-28: Every rune into one band
+
+- **Every Legendary Rune brought into one tight band.** Runes that fell behind the ones tuned in game hit much harder
+  now, most two to four times as hard, and the few far ahead come down a little. Runes for one enemy, runes for packs
+  and runes for both each sit close together, and with two runes bound a damage dealer lands near the Shaman pairs tuned
+  a few days ago. Healers are evened out against each other; tanks are unchanged. Inside each rune, its own effects and
+  the abilities it names stay close on the meter. The changes by class (damage or healing of the rune's strongest build,
+  on one enemy and on a pack):
+- **Paladin:** The Sanctified Paragon 7% less healing, the Dawnbound Crusader 30% more healing, the Final Verdict 276%
+  more damage (292% more on a pack), the Radiant Blade 181% more damage (203% more on a pack), the Exorcist 225% more
+  damage (287% more on a pack), Scarlet Benediction 19% more healing.
+- **Priest:** Guiding Light 7% less healing, the Hollow Congregation 208% more damage (182% more on a pack), the Silver
+  Aegis 13% more healing, the Thousand Whispers 121% more damage (137% more on a pack), the Seraphic Form 19% less
+  healing, the Penitent Flame 204% more damage, the Void Knight 239% more damage (272% more on a pack).
+- **Shaman:** The Stormreaver's own strikes (Discharge, Thunderbomb and the rest) deal 58% more. The Forgebrand's Quench
+  now makes Lava Lash 20% stronger for each Brand it strikes (was 50%): Lava Lash alone was over two thirds of the rune;
+  the pair of the two deals about 6% more than before. The Gathering Squall's own lightning deals over three times as
+  much (Lightning Bolt and Chain Lightning as they are). The Wellspring 12% more healing, the Rising Tide 3% more
+  healing. The Stormbound Conduit, the Magma Heart and the Kindled Effigy are unchanged.
+- **Monk:** The Wandering Mist 16% more healing, the Crane's Teachings 56% more healing, the Rising Dragon 200% more
+  damage, the Spirit Triad 134% more damage (146% more on a pack).
+- **Mage:** The Shattered Sun 121% more damage (166% more on a pack), Arcane Mind 52% more damage (182% more on a pack),
+  the Splintered Crown 179% more damage (208% more on a pack), Arctic Ascension 202% more damage (173% more on a pack),
+  the Flame Speaker 117% more damage (127% more on a pack), Phoenix Wake 300% more damage, Astral Horizon 124% more
+  damage (150% more on a pack), the Spellblade 192% more damage.
+- **Rogue:** The Spectral Blade 200% more damage, the Veilblade 210% more damage (312% more on a pack), the Venomweaver
+  34% more damage (67% more on a pack), the Scarlet Craving 200% more damage.
+- **Hunter:** The Wild Hunt 178% more damage, Trueshot 254% more damage, the Coiled Serpent 264% more damage (244% more
+  on a pack), the Wildfire Trapper 290% more damage (263% more on a pack), the Raptor Pack 191% more damage (207% more
+  on a pack).
+- **Druid:** Elune's Guardian 176% more damage (198% more on a pack), Astral Convergence 206% more damage (226% more on
+  a pack), Ember's Wrath 266% more damage (286% more on a pack), Whitefang 306% more damage (374% more on a pack), the
+  Evergrove 8% less healing, the Thornstorm 186% more damage (168% more on a pack).
+- **Death Knight:** Howling North 158% more damage (218% more on a pack), the Festering Host 104% more damage (191% more
+  on a pack), the Deathcaller 165% more damage, the Plaguefield 163% more damage (179% more on a pack).
+- **Warlock:** The Hungering Rift 119% more damage (151% more on a pack), the Ashen Pyre 152% more damage (168% more on
+  a pack), the Infernal Legion 201% more damage (224% more on a pack), the Soul Harvest 114% more damage (141% more on a
+  pack).
+- **Warrior:** The Crimson Tempo 140% more damage, the Condemned 364% more damage (432% more on a pack), the Tempest of
+  Steel 210% more damage (250% more on a pack).
+- **Demon Hunter:** The Returning Glaive 171% more damage (157% more on a pack), the Fel Barrage 170% more damage (180%
+  more on a pack), the Fel Tempest 146% more damage (160% more on a pack).
+- **The Duelist no longer makes Sinister Strike, Eviscerate, Fire Blast or Arcane Shot stronger** (a fix: it had come
+  back with the rebalance of December 25). Its own Pistol Shot, Broadside and Grapeshot carry it, and it deals 257% more
+  damage (292% more on a pack).
+
 ## 2026-12-26: The Stormbound Conduit's own lightning carries it
 
 - **The Stormbound Conduit's damage leans on its own lightning**, at the same total: Lightning Bolt, Chain Lightning,

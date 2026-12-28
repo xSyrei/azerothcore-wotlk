@@ -101,7 +101,7 @@ class Sim:
         self.kit_sources = None
         self.rune_scale = 1.0
         self.amplify = {}
-        self.own_by = {}                # a rune source's own tuning on top of rune_scale (rune_power.cpp SPELL_TUNES)
+        self.own_by = {}                # a rune source's own tuning on top of rune_scale (rune_plan.h TUNES, generated)
         self.kit_bonus = 1.0
 
     def planned(self, source):

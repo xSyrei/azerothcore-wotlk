@@ -122,7 +122,9 @@ def simulate(sim, picks):
             for spirit in spirits():
                 more_echo = RAGING_MORE if spirit == 'storm' and has('Raging Storm') else 1.0
                 # A rune strike of the hit as dealt (the Hero's 1.3 in it), rune power's x2 on top.
-                sim.damage['Spirit echoes'] += dealt * share * more_echo * targets * 2.0
+                # The rune's own spell: its scale (2026-12-28: was left out, the plan's scale never reached it).
+                sim.damage['Spirit echoes'] += (dealt * share * more_echo * targets * 2.0
+                                                * sim.planned('Spirit echoes'))
         return dealt
 
     sim.start_autos()

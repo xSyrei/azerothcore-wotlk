@@ -782,11 +782,12 @@ utility or a tradeoff) take one pick each, from three.
   `PINNED`, kept by a re-solve): amplify 1.0 (the solve's 1.077 lifted Lightning Bolt and Chain Lightning over the
   rune's own strikes in game) and rune scale 0.365 (from 0.344: the same total), Ball Lightning 100% -> 110%. Then (the owner) rune scale 0.64, Ball Lightning
   85%, and Chain Lightning 5.1x / Lightning Bolt 3.75x / Earth Shock 2.5x
-  its amplify and rune scale 1.6 (the owner: 60-100K damage a second on a pack) (rune_power.cpp SPELL_TUNES, plan amplify_by).
-  The Magma Heart and the Kindled Effigy (2026-12-26, the owner): scale 0.84 / 2.83 and amplify 1.56 (25% more twice), Lava Burst 2.5x,
-  Flame Shock 3x (either rune), Lava Pool 4.8x, the Effigy Bolt 4x, Lava Bolt 1.5x (SPELL_TUNES, amplify_by/own_by).
-  The Stormreaver and the Forgebrand (2026-12-26, the owner): scale 1.83 / 2.22, amplify 6.0 / 5.13, Thunderbomb 1.5x,
-  Lava Lash 4x, Flame Shock 3x, Molten Wound 1.5x (SPELL_TUNES).
+  its amplify and rune scale 1.6 (the owner: 60-100K damage a second on a pack) (plan amplify_by,
+  rune_plan.h TUNES). The Magma Heart and the Kindled Effigy (2026-12-26, the owner): scale 0.84 / 2.83 and
+  amplify 1.56 (25% more twice), Lava Burst 2.5x, Flame Shock 3x (either rune), Lava Pool 4.8x, the Effigy Bolt
+  4x, Lava Bolt 1.5x (plan amplify_by/own_by, rune_plan.h TUNES). The Stormreaver and the Forgebrand (2026-12-26,
+  the owner): scale 1.83 / 2.22, amplify 6.0 / 5.13, Thunderbomb 1.5x, Lava Lash 4x, Flame Shock 3x, Molten
+  Wound 1.5x (plan amplify_by, rune_plan.h TUNES); the balance pass (2026-12-28): the Stormreaver's scale 2.9.
 - **The Rune of Echoing Thunder** (rune 24; Tanks; Revenge and Thunder Clap, and a shield; its redesign, the
   avoidance tank). Each attack the Hero dodges or parries charges Thunder with 27% of the blow, each one they block
   13% (40% as much from enemies other than their target; the rune's aura 90770 procs on them, `ThunderAvoided`);
@@ -1623,7 +1624,7 @@ utility or a tradeoff) take one pick each, from three.
     tick 95615: `ForgeFireTick`), Searing Shock (Flame Shock 3 on its target, 2 on every other enemy within 8 yards;
     needs Flame Shock); one enemy, White-Hot (every burst wounds, 40% AP a Brand struck, 50% more at the most, in the
     wound's place), Tempered Steel (Brands up to 7, the wound needs 7 and is 2.5 times as strong), Quench (Lava Lash
-    50% more a Brand struck); the rhythm, Hot Hand (Lava Lash strikes 1 Brand more than its target holds, up to the most;
+    20% more a Brand struck); the rhythm, Hot Hand (Lava Lash strikes 1 Brand more than its target holds, up to the most;
     a swing at a branded enemy 10% to finish Lava Lash's cooldown, 1.5 sec apart), Slow Forge (Brands 30 sec; a burst
     only at the most, fewer stay; 50% more), Storm and Forge (the bridge: Nature spells landed and the Stormreaver's
     Discharges brand their target, once a second an enemy, `ForgeStorm`). No new button. Its tracker: the Brands on
@@ -2478,7 +2479,19 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   amplified Eviscerate fell to the Nightmantle's 34% beside it). Damage on creatures only (as simulated); heals and
   shields on anyone.
   `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the Runes window's
-  account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning).
+  account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning). One ability's
+  own tuning (a plan entry's `amplify_by` / `own_by`, by its Spell.dbc name) is written into the header too
+  (`RunePlan::TUNES`; it was a hand-kept `SPELL_TUNES` table in `rune_power.cpp` before 2026-12-28).
+  **The balance pass (2026-12-28, `tools/sim/band.py`)** re-solved every rune not hand-tuned into one band a kind,
+  calibrated on the owner's in-game readings (the game reads about 1.35x the controlled sim: a pack of 4 Cleave
+  Training Dummies against the sim's 5): single-target damage runes 15,000 a second on one enemy (at most 25,000 on
+  a pack), runes for both 13,500 and 30,000, pack runes 33,000 on a pack (at least 9,000 on one), healers 10,500
+  healing a second (raw), tanks as before; the rune's own share 45-65% of its best build, its largest line kept
+  under about 45% (55% on a pack); amplify and kit bonus 1.0-3.0 (an amplified Eviscerate is read "as dealt" by
+  the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a pack in game (the
+  owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's 2026-12-24 request), and
+  the Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20% a Brand (its Lava Lash
+  was 70% of it): the owner's pair keeps its total.
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those
