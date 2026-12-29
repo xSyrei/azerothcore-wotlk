@@ -2,6 +2,23 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-29: Veilblade and Spectral Blade brought down, rune pairs evened out
+
+- **The Veilblade and the Spectral Blade together hit far too hard** (over 500K a second on two Creeping Sludges).
+  Both runes copy part of a hit you land (Secret Technique's cleave, Sweeping Shadows, Crimson Opening, Phantom
+  Strike), and that hit already carried both runes' boosts, so a "half of the hit" strike landed for several times
+  the hit. Now both runes' own effects deal 68% less, and neither raises the rest of your damage or the abilities it
+  names any more (they were tripled). Together they land near 75K a second
+  in that fight, with their lines close on the meter.
+- **No rune raises the rest of your damage by more than double** (some tripled it). With two runes bound, the
+  stronger boost applied to everything else you do, so a pair could triple both kits. Runes that tripled it make
+  their own effects a little stronger instead: alone they deal about what they did (within a few percent; the
+  Condemned 16% less on a pack, the Crimson Tempo 12% less on one enemy, the Wild Hunt 9% and the Raptor Pack 8% less
+  on one enemy, a little more on a pack), and the rune bound beside them no longer has its whole kit tripled. Changed:
+  Astral Convergence, the Condemned, the Crimson Tempo, the Deathcaller, the Duelist, Ember's Wrath, the Festering
+  Host, the Final Verdict, the Howling North, the Hungering Rift, Plaguefield, the Radiant Blade, the Raptor Pack,
+  Trueshot, Whitefang, the Wild Hunt and the Wildfire Trapper.
+
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 
 - **The Tempest of Steel and the Fel Tempest together dealt over four times what a pair of runes should** (about 327K

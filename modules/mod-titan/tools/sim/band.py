@@ -47,21 +47,18 @@ GAME_PER_SIM = 1.35                                 # the owner's meter against 
 HEAL_OWN = 1150.0 / GAME_PER_SIM                    # a healer rune's own over its kit: 1,150 in game (2026-12-28)
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
 AMPLIFY = (1.0, 3.0)        # a named ability at most 3 times (the owner's tuned runes reach 6, on one ability each)
-KIT_BONUS = (1.0, 3.0)
+KIT_BONUS = (1.0, 2.0)      # 2.0 at most (2026-12-29): a pair takes the larger kit bonus over both kits
 SCALE = (0.1, 15.0)
 DAMP = os.environ.get('BAND_DAMP') == '1'
 TOP_LINE_MOST, TOP_LINE_MOST_PACK = 0.45, 0.55     # the largest line's share of the best build
 
 
 # A rune's own bounds on a lever, where the shared ones mislead:
-# - the Spectral Blade's phantom strikes for a share of Eviscerate as dealt, so its amplify lifts both and keeps the
-#   owner's tuned shape (phantom against Eviscerate); its scale stays as it was;
 # - the Spellblade's best build turns to Fireball once it is amplified (79% of it at 6), and its kit is a sliver;
 # - the Gathering Squall carries itself: its Lightning Bolt, Chain Lightning and the rest of the kit as they are (the
 #   owner: "fine as is"; a kit bonus would lift a paired rune's kit too);
 # - Arcane Mind: Arcane Blast carried 64% of it on one enemy at 1.35, the rune's own echo 31%.
 BOUNDS = {
-    'Spectral Blade': {'rune_scale': (0.94, 0.94)},
     'Spellblade': {'amplify': (1.0, 1.5), 'kit_bonus': (1.0, 1.5)},
     'Gathering Squall': {'amplify': (1.0, 1.0), 'kit_bonus': (1.0, 1.0)},
     'Arcane Mind': {'amplify': (1.0, 1.0)},

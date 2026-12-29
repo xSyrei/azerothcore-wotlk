@@ -20,37 +20,37 @@ namespace RunePlan
     constexpr Rune RUNES[] = {
         { 91200, Role(0), 0.88f, 1.0f, 1.0f, 1.0f },   // Arcane Mind
         { 94610, Role(0), 1.15f, 3.0f, 1.05f, 1.0f },   // Arctic Ascension
-        { 91320, Role(0), 1.5f, 3.0f, 3.0f, 1.0f },   // Astral Convergence
+        { 91320, Role(0), 1.601f, 3.0f, 2.0f, 1.0f },   // Astral Convergence
         { 91260, Role(0), 0.55f, 2.15f, 1.0f, 1.0f },   // Astral Horizon
         { 91530, Role(2), 0.79f, 1.0f, 1.0f, 0.65f },   // Black Covenant
         { 94870, Role(0), 3.3f, 3.0f, 1.9f, 1.0f },   // Coiled Serpent
-        { 93690, Role(0), 5.3f, 3.0f, 3.0f, 1.0f },   // Condemned
+        { 93690, Role(0), 4.529f, 3.0f, 2.0f, 1.0f },   // Condemned
         { 94750, Role(1), 0.43f, 1.65f, 1.0f, 1.0f },   // Crane's Teachings
-        { 93600, Role(0), 2.35f, 1.6f, 3.0f, 1.0f },   // Crimson Tempo
+        { 93600, Role(0), 2.736f, 3.0f, 2.0f, 1.0f },   // Crimson Tempo
         { 90890, Role(1), 0.68f, 1.25f, 1.0f, 1.0f },   // Dawnbound Crusader
-        { 91380, Role(0), 1.25f, 1.0f, 3.0f, 1.0f },   // Duelist
+        { 91380, Role(0), 1.325f, 1.02f, 2.0f, 1.0f },   // Duelist
         { 90770, Role(2), 0.398f, 1.0f, 1.0f, 0.19f },   // Echoing Thunder
         { 91300, Role(0), 2.2f, 2.35f, 1.0f, 1.0f },   // Elune's Guardian
-        { 91430, Role(0), 2.8f, 3.0f, 3.0f, 1.0f },   // Ember's Wrath
+        { 91430, Role(0), 3.007f, 3.0f, 2.0f, 1.0f },   // Ember's Wrath
         { 93425, Role(1), 0.29f, 1.05f, 1.0f, 1.0f },   // Evergrove
         { 94390, Role(0), 3.3f, 3.0f, 1.9f, 1.0f },   // Fel Barrage
         { 94120, Role(0), 0.294f, 1.37f, 1.0f, 1.0f },   // Fel Tempest
-        { 93630, Role(0), 1.7f, 3.0f, 3.0f, 1.0f },   // Festering Host
-        { 93720, Role(0), 7.25f, 1.9f, 3.0f, 1.0f },   // Final Verdict
+        { 93630, Role(0), 1.934f, 3.0f, 2.0f, 1.0f },   // Festering Host
+        { 93720, Role(0), 7.499f, 2.64f, 2.0f, 1.0f },   // Final Verdict
         { 94650, Role(0), 1.6f, 1.55f, 1.05f, 1.0f },   // Flame Speaker
         { 95600, Role(0), 2.22f, 5.13f, 1.237f, 1.0f },   // Forgebrand
         { 95680, Role(0), 3.85f, 1.0f, 1.0f, 1.0f },   // Gathering Squall
         { 91280, Role(1), 0.47f, 1.1f, 1.0f, 1.0f },   // Guiding Light
         { 90920, Role(0), 2.0f, 3.0f, 1.05f, 1.0f },   // Hollow Congregation
-        { 93325, Role(0), 2.05f, 3.0f, 2.45f, 1.0f },   // Howling North
+        { 93325, Role(0), 2.06f, 3.0f, 2.0f, 1.0f },   // Howling North
         { 94830, Role(2), 1.135f, 1.0f, 1.0f, 0.74f },   // Infernal Bastion
         { 93450, Role(2), 1.244f, 1.0f, 1.0f, 0.17f },   // Iron Reckoning
         { 95640, Role(0), 2.83f, 1.56f, 1.0f, 1.0f },   // Kindled Effigy
         { 91240, Role(0), 1.05f, 3.0f, 1.0f, 1.0f },   // Phoenix Wake
-        { 94150, Role(0), 4.1f, 3.0f, 2.5f, 1.0f },   // Plaguefield
+        { 94150, Role(0), 4.253f, 3.0f, 2.0f, 1.0f },   // Plaguefield
         { 91510, Role(2), 1.086f, 1.0f, 1.0f, 0.29f },   // Primal Worldwarden
-        { 95470, Role(0), 3.3f, 3.0f, 2.75f, 1.0f },   // Radiant Blade
-        { 94910, Role(0), 1.3f, 3.0f, 3.0f, 1.0f },   // Raptor Pack
+        { 95470, Role(0), 3.52f, 3.0f, 2.0f, 1.0f },   // Radiant Blade
+        { 94910, Role(0), 1.457f, 3.0f, 2.0f, 1.0f },   // Raptor Pack
         { 91490, Role(2), 1.05f, 1.0f, 1.0f, 0.19f },   // Red Communion
         { 93660, Role(0), 1.5f, 3.0f, 1.55f, 1.0f },   // Returning Glaive
         { 93840, Role(0), 8.5f, 3.0f, 1.65f, 1.0f },   // Rising Dragon
@@ -61,7 +61,7 @@ namespace RunePlan
         { 90950, Role(0), 1.25f, 1.6f, 1.0f, 1.0f },   // Shattered Sun
         { 94360, Role(0), 2.55f, 2.1f, 1.3f, 1.0f },   // Soul Harvest
         { 93870, Role(2), 1.098f, 1.0f, 1.0f, 0.17f },   // Soul Reliquary
-        { 90980, Role(0), 0.94f, 3.0f, 3.0f, 1.0f },   // Spectral Blade
+        { 90980, Role(0), 0.3f, 1.0f, 1.0f, 1.0f },   // Spectral Blade
         { 94420, Role(0), 4.1f, 1.5f, 1.5f, 1.0f },   // Spellblade
         { 94450, Role(0), 1.6f, 2.8f, 2.0f, 1.0f },   // Spirit Triad
         { 91220, Role(0), 0.28f, 2.5f, 1.05f, 1.0f },   // Splintered Crown
@@ -70,9 +70,9 @@ namespace RunePlan
         { 93750, Role(2), 0.969f, 1.0f, 1.0f, 0.25f },   // Sworn Aegis
         { 94060, Role(0), 0.87f, 1.71f, 1.0f, 1.0f },   // Tempest of Steel
         { 93780, Role(0), 1.8f, 2.1f, 1.0f, 1.0f },   // The Ashen Pyre
-        { 94300, Role(0), 4.25f, 3.0f, 3.0f, 1.0f },   // The Deathcaller
+        { 94300, Role(0), 4.674f, 3.0f, 2.0f, 1.0f },   // The Deathcaller
         { 94270, Role(0), 1.6f, 3.0f, 1.05f, 1.0f },   // The Exorcist
-        { 93300, Role(0), 1.55f, 1.5f, 2.15f, 1.0f },   // The Hungering Rift
+        { 93300, Role(0), 1.551f, 1.56f, 2.0f, 1.0f },   // The Hungering Rift
         { 94210, Role(0), 1.65f, 3.0f, 1.0f, 1.0f },   // The Infernal Legion
         { 94180, Role(0), 0.84f, 1.56f, 1.0f, 1.0f },   // The Magma Heart
         { 94240, Role(0), 1.45f, 2.45f, 1.0f, 1.0f },   // The Penitent Flame
@@ -80,16 +80,16 @@ namespace RunePlan
         { 93810, Role(1), 0.08f, 1.0f, 1.0f, 1.0f },   // The Silver Aegis
         { 94330, Role(0), 1.8f, 3.0f, 1.0f, 1.0f },   // The Thornstorm
         { 93900, Role(0), 1.25f, 1.65f, 1.0f, 1.0f },   // The Thousand Whispers
-        { 93360, Role(0), 7.75f, 3.0f, 3.0f, 1.0f },   // Trueshot
+        { 93360, Role(0), 8.242f, 3.0f, 2.0f, 1.0f },   // Trueshot
         { 91340, Role(2), 0.57f, 1.0f, 1.0f, 0.32f },   // Ursoc's Champion
-        { 95510, Role(0), 4.65f, 3.0f, 3.0f, 1.0f },   // Veilblade
+        { 95510, Role(0), 1.5f, 1.0f, 1.0f, 1.0f },   // Veilblade
         { 94000, Role(0), 1.5f, 1.0f, 1.8f, 1.0f },   // Venomweaver
         { 94480, Role(0), 2.35f, 3.0f, 1.35f, 1.0f },   // Void Knight
         { 90810, Role(1), 0.18f, 1.05f, 1.0f, 1.0f },   // Wandering Mist
         { 90790, Role(1), 0.25f, 1.0f, 1.0f, 1.0f },   // Wellspring
-        { 91450, Role(0), 4.1f, 3.0f, 3.0f, 1.0f },   // Whitefang
-        { 91130, Role(0), 3.2f, 3.0f, 3.0f, 1.0f },   // Wild Hunt
-        { 94090, Role(0), 5.15f, 3.0f, 3.0f, 1.0f },   // Wildfire Trapper
+        { 91450, Role(0), 4.389f, 3.0f, 2.0f, 1.0f },   // Whitefang
+        { 91130, Role(0), 3.633f, 3.0f, 2.0f, 1.0f },   // Wild Hunt
+        { 94090, Role(0), 5.828f, 3.0f, 2.0f, 1.0f },   // Wildfire Trapper
     };
     // spell -> rune (RUNES index) whose own output it is: its spells, and the player abilities used only with it
     constexpr uint32 OWNED[][2] = {

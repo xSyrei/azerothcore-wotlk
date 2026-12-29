@@ -2502,11 +2502,11 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   Training Dummies against the sim's 5): single-target damage runes 15,000 a second on one enemy (at most 25,000 on
   a pack), runes for both 13,500 and 30,000, pack runes 33,000 on a pack (at least 9,000 on one), healers by
   their ceiling (below), tanks as before; the rune's own share 45-65% of its best build, its largest line kept
-  under about 45% (55% on a pack); amplify and kit bonus 1.0-3.0 (an amplified Eviscerate is read "as dealt" by
-  the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a pack in game (the
-  owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's 2026-12-24 request), and
-  the Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20% a Brand (its Lava Lash
-  was 70% of it): the owner's pair keeps its total.
+  under about 45% (55% on a pack); amplify 1.0-3.0, kit bonus 1.0-2.0 (3.0 until 2026-12-29) (an amplified Eviscerate
+  is read "as dealt" by the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a
+  pack in game (the owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's
+  2026-12-24 request), and the Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20%
+  a Brand (its Lava Lash was 70% of it): the owner's pair keeps its total.
   **Healers under 6,000 a second (2026-12-28, the owner: keeping a reckless tank alive should take real effort).**
   The simulation scores a healer as the game counts it (`run.py`: heals after `HEALER_HEALING_POWER`'s 0.42,
   shields whole; it counted heals uncut before). A healer binds two healer runes over one kit, so each rune's best
@@ -2524,7 +2524,12 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   12K, the rest 21K). Their simulations carry the reading's corrections (`GAME_CYCLONE` 1.9, `GAME_WHIRLWIND` 4.5,
   `GAME_STORM` 1.35): the controlled Warrior swings a two-hander, a Hero dual-wields with Windfury and the pair's
   Rage (whips on most cuts, Whirlwind about 2.8 times as often, both hands), and the Fel Storms were off in game
-  when the earlier readings were taken.
+  when the earlier readings were taken. **The Veilblade and the Spectral Blade (2026-12-29)** are pinned on the
+  owner's reading of the pair (4.21M in 8 sec of their own time on two Creeping Sludges, Maraudon): their strikes
+  copy a share of a hit as dealt (`HitDamage`: the other rune's amplify and the kit bonus already in it), then take
+  their own scale, so Secret Technique's half of an Eviscerate read 4.65 times it; scale 1.5 / 0.3, amplify and kit
+  bonus 1.0. **Kit bonus at most 2.0 (2026-12-29, `band.py` `KIT_BONUS`):** with two runes bound the larger one
+  lifts both kits; the 17 runes over it were re-solved (their scale or amplify up, each alone within a few percent).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

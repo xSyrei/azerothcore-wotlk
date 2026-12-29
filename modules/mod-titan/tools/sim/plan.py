@@ -89,6 +89,14 @@ PINNED = {
     # Windfury with them).
     'Tempest of Steel': {'rune_scale': 0.87, 'amplify': 1.71, 'kit_bonus': 1.0},
     'Fel Tempest': {'rune_scale': 0.294, 'amplify': 1.37, 'kit_bonus': 1.0},
+    # The Veilblade and the Spectral Blade (2026-12-29, the owner in game: the pair read 4.21M in 8 sec of their
+    # own time on two Creeping Sludges in Maraudon, 527K a second; Secret Technique's cleave 745K a hit): each
+    # copies a share of a hit as dealt, the kit's bonus and the other's amplify already in it, then takes its own
+    # scale on top (Secret Technique's "half the hit" read 4.65 times it). Kit bonus and amplify 1.0, scales cut
+    # so that reading lands near 78K with its lines close: Eviscerate 16K, Secret Technique 15K, Hemorrhage and
+    # Sweeping Shadows 14K, Phantom Strike 12K.
+    'Veilblade': {'rune_scale': 1.5, 'amplify': 1.0, 'kit_bonus': 1.0},
+    'Spectral Blade': {'rune_scale': 0.3, 'amplify': 1.0, 'kit_bonus': 1.0},
     'Stormreaver': {'rune_scale': 2.9, 'amplify': 6.0, 'kit_bonus': 1.5, 'own_by': {'Thunderbomb': 1.5}},
     'Forgebrand': {'rune_scale': 2.22, 'amplify': 5.13, 'kit_bonus': 1.237,
                    'amplify_by': {'Lava Lash': 4.0, 'Flame Shock': 3.0}, 'own_by': {'Molten Wound': 1.5}},
