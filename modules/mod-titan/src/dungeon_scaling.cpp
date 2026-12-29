@@ -877,6 +877,8 @@ public:
 
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
     {
+        if (HeroicDungeons::OwnSpell(attacker, spellInfo))
+            return;
         if (float vehicle = VehicleScale(target, attacker, false); vehicle > 0.0f)
         {
             Scale(damage, vehicle);
@@ -899,6 +901,8 @@ public:
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
         SpellInfo const* spellInfo) override
     {
+        if (HeroicDungeons::OwnSpell(attacker, spellInfo))
+            return;
         if (float vehicle = VehicleScale(target, attacker, false); vehicle > 0.0f)
         {
             Scale(damage, vehicle);

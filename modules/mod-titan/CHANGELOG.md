@@ -31,6 +31,12 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   else; Intellect beside Spirit; and beside Stamina the piece's own main stat (Intellect on cloth, Agility on
   leather and mail, Strength on plate). Its old stat stays, and the piece is raised to a full item's worth of
   stats for its level. If a tooltip still shows the old stats, delete the Cache folder in your game folder.
+- **Heroic trash fights back.** Every elite in a heroic dungeon now has a Heroic ability that suits what it is:
+  casters throw Shadow Bolts, Frostbolts, Fireballs or Lightning Bolts, heal or shield their allies (interrupt
+  them!); beasts rend, poison or enrage at half health; brutes cripple you; big creatures stomp the ground after a
+  warning (step away). The same creature always has the same ability, so you can learn them.
+- **Heroic Champions.** About one elite in five is a champion: bigger, tougher, harder-hitting, with two abilities.
+  Each one killed gives every Hero an Emblem of Heroism.
 
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 

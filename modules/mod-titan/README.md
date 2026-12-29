@@ -2069,6 +2069,16 @@ replaced mod-autobalance):
 - **Heroic bosses** (`src/heroic_dungeons.cpp`, every Hero at the cap): a fury from 3 minutes of fighting
   (`ENRAGE_MS`), +20% damage every 20 sec, at most +200% (Ashen Empowerment's look). (Until 2026-12-29 each boss
   also brought one of four warned floor circles; removed.) Announced at the pull and as the fury begins.
+- **Heroic trash** (`src/heroic_dungeons.cpp`, every elite but a boss): each knows one Heroic ability by its kind,
+  the same creature always the same (`PoolOf`): casters by type (undead and demons Shadow Bolt, Shadow Word: Pain or
+  Power Word: Shield; elementals and dragonkin Fireball, Lightning Bolt or Frostbolt; humanoids any of those or Heal),
+  fighters too (beasts Rend, Poison or Enrage; humanoids Rend, Crippling Strike or Enrage; undead Crippling Strike,
+  Poison or Rend; demons Crippling Strike, Enrage or Stomp; elementals, giants, mechanicals, dragonkin Stomp,
+  Crippling Strike or Enrage). Amounts are a share of the target's maximum health (bolts 12-15%, damage over time
+  12-18% in all, Crippling Strike 8% and a 40% slow, Stomp 12% around it after a 2 sec warning, Heal 20% of an ally
+  under 60%, a shield 15%, Enrage +20% damage and haste under half health), outside the dungeon's scaling
+  (`HeroicDungeons::OwnSpell`); casts can be interrupted. One elite in five is a **Heroic Champion**: 30% larger,
+  60% more health, 25% more damage, a second ability, and an Emblem of Heroism for every Hero when it dies.
 - **Classic's single-stat gear** (`SecondStats` in `src/dungeon_loot.cpp`, at start-up, before the dungeon copies):
   every Classic weapon or armor piece, uncommon to epic, with only one stat gets a second: Stamina beside a primary
   stat or anything else, Intellect beside Spirit, and beside Stamina the piece's own primary (cloth, wands, staves

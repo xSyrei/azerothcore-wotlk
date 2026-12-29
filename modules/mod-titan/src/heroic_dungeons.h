@@ -19,12 +19,17 @@
 #define MOD_TITAN_HEROIC_DUNGEONS_H
 
 class Creature;
+class SpellInfo;
+class Unit;
 
-// Heroic dungeons' bosses (heroic_dungeons.cpp): a fury past their enrage time and one Heroic mechanic each.
+// Heroic dungeons (heroic_dungeons.cpp): bosses' fury past their enrage time; trash's Heroic abilities and champions.
 namespace HeroicDungeons
 {
     // The multiplier on a heroic boss's damage from its fury (1 for any other creature, and before it).
+    // And a Heroic Champion's (CHAMPION_DAMAGE).
     float DamageMultiplier(Creature const* creature);
+    // Whether the spell is one of the attacker's Heroic abilities: its amounts are set already, unscaled.
+    bool OwnSpell(Unit const* attacker, SpellInfo const* spellInfo);
 }
 
 #endif
