@@ -2054,7 +2054,8 @@ replaced mod-autobalance):
 - **Heroic dungeons** (5-player, at the cap: health its own, `HEROIC_HEALTH_PASS` 70 for elites and non-elites
   (elites about 1.5M, some much more), `HEROIC_BOSS_HEALTH_PASS` 60 for bosses, at least 7.5M, all of it then 30% less
   (`HEROIC_HEALTH_CUT`: elites about 1M, bosses at least 5.25M); `HEROIC_DAMAGE` 3.4 over
-  the normal level 60's damage (4 until 2026-12-29): trash swings about 3.4K to 7K, a boss's 10K to 17K), for item level 120 gear. Classic
+  the normal level 60's damage (4 until 2026-12-29): trash swings about 3.4K to 7K; a boss and its summons a further
+  25% less (`HEROIC_BOSS_DAMAGE` 0.75), its swings about 7.5K to 13K), for item level 120 gear. Classic
   dungeons get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
   and DungeonEncounter.dbc; MapDifficulty.dbc through `hd/make_atmosphere.py`): each of the 28 Classic Dungeon Finder

@@ -126,6 +126,9 @@ namespace
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
     constexpr float BOSS_DAMAGE_OTHERS = 1.0f;
+    // A heroic 5-player dungeon's boss (and what it summons) at the cap: this share of its damage, on top of the
+    // heroic cut (HEROIC_DAMAGE 3.4): bosses still one-shot groups (2026-12-29).
+    constexpr float HEROIC_BOSS_DAMAGE = 0.75f;
     // A boss kill's experience: this share of the Hero's level, for every member alike.
     constexpr float BOSS_EXPERIENCE_SHARE = 0.75f;
     constexpr uint8 HEALTH_PROXY_CLASS = CLASS_WARRIOR;         // players' health by level: a warrior creature's
@@ -313,7 +316,7 @@ namespace
     }
 
     // A boss's damage on a player (or their pet) by the player's role: a tank (the player themself) takes
-    // BOSS_DAMAGE_TANK, anyone else BOSS_DAMAGE_OTHERS.
+    // BOSS_DAMAGE_TANK, anyone else BOSS_DAMAGE_OTHERS; in a heroic at the cap, HEROIC_BOSS_DAMAGE of that.
     float BossRoleScale(Unit* target, Unit* attacker)
     {
         Creature* enemy = attacker ? attacker->ToCreature() : nullptr;
@@ -321,7 +324,12 @@ namespace
             || !target->GetCharmerOrOwnerPlayerOrPlayerItself())
             return 1.0f;
         Player* player = target->ToPlayer();
-        return player && Wildcard::GetRole(player) == Wildcard::ROLE_TANK ? BOSS_DAMAGE_TANK : BOSS_DAMAGE_OTHERS;
+        Map const* map = enemy->GetMap();
+        Player const* owner = target->GetCharmerOrOwnerPlayerOrPlayerItself();
+        float heroic = map && map->IsHeroic() && !map->IsRaid() && AtCapDifficulty(map, owner->GetLevel())
+            ? HEROIC_BOSS_DAMAGE : 1.0f;
+        return heroic
+            * (player && Wildcard::GetRole(player) == Wildcard::ROLE_TANK ? BOSS_DAMAGE_TANK : BOSS_DAMAGE_OTHERS);
     }
 
     float DamageFactor(uint8 level)

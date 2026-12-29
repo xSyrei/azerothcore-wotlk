@@ -24,6 +24,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   entrance of the wing you're in, not the first wing's.
 - **Heroic bosses no longer bring the extra floor circles** (Molten Ground, Shadow Eruption, Shockwave, Searing
   Brand). They fight with their own abilities; the fury after 3 minutes stays.
+- **Heroic bosses hit 25% softer on top of that** (their swings, spells and summons): they were still one-shotting
+  groups. Together with the cut above, a heroic boss now deals about 36% less than before.
 
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 
