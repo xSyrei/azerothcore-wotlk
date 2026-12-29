@@ -2,7 +2,8 @@
 -- each hand: the off hand is checked by spell_titan_dh_dual_weapons (Fel Rush, which needs none, no longer).
 -- A negative id binds every rank (client-patch/patch_ranks.py); the DELETEs clear the single-rank rows from
 -- before too.
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (90100, -90100, 90101, 90102, 90105);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (90100, -90100, 90101, 90102, 90105)
+    AND `ScriptName` = 'spell_titan_dh_dual_weapons';
 DELETE FROM `spell_script_names` WHERE `spell_id` = 90103 AND `ScriptName` = 'spell_titan_dh_dual_weapons';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-90100, 'spell_titan_dh_dual_weapons'),

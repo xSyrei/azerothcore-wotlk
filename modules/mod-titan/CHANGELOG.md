@@ -29,6 +29,9 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Spirit Bomb's own blast, your runes' strikes, Immolation Aura's burning and other procs never healed. Now every hit
   you land on a marked enemy heals you for 8% of its damage. The heal shows as "Frailty".
 - Client patch: update it (Holy Nova's and the Embers' tooltips).
+- **The Fel Tempest spawns its storms again**, and the **Fel Barrage** fires from Eye Beam and Chaos Strike again (a fix:
+  an update to the Demon Hunter's spells kept switching them off; it can't anymore). Demon's Bite and Chaos Strike
+  get their rune tier and option hits back with it.
 
 ## 2026-12-28: Transmogrify anything you have collected, in a new window
 
