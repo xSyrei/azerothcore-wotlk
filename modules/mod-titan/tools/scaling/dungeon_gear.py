@@ -42,9 +42,9 @@ LEVELS = 60
 CAP_FIRST = 1200000
 NORMAL_CAP_ITEM_LEVEL, HEROIC_ITEM_LEVEL = 95, 120
 # A heroic boss's copy's upgrades (src/heroic_upgrades.cpp, "Heroic Dungeon 1/8" to "8/8"): a third block, UPGRADE_RANKS
-# an item (UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1), each rank UPGRADE_ITEM_LEVELS over the last, Epic.
+# an item (UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1), rising evenly to UPGRADE_TOP_ITEM_LEVEL, Epic.
 UPGRADE_FIRST = 1210000
-UPGRADE_RANKS, UPGRADE_ITEM_LEVELS = 8, 2
+UPGRADE_RANKS, UPGRADE_TOP_ITEM_LEVEL = 8, 150
 # The dungeons' BoEs: a fourth block, LEVELS entries an item (BOE_FIRST + index x LEVELS + level - 1); an uncommon's
 # copies only at every GREEN_STEP levels (its other entries unused).
 BOE_FIRST = 1300000
@@ -173,9 +173,15 @@ def main():
         '    enum CapKind : uint32 { CAP_NORMAL, CAP_HEROIC, CAP_KINDS };',
         f'    constexpr uint32 NORMAL_CAP_ITEM_LEVEL = {NORMAL_CAP_ITEM_LEVEL}, HEROIC_ITEM_LEVEL = {HEROIC_ITEM_LEVEL};',
         '    // A heroic copy\'s upgrades (heroic_upgrades.cpp): UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1, rank 1',
-        '    // to UPGRADE_RANKS, each UPGRADE_ITEM_LEVELS item levels over the last (rank 0: the CAP_HEROIC copy), Epic.',
+        '    // to UPGRADE_RANKS, rising evenly from HEROIC_ITEM_LEVEL (rank 0: the CAP_HEROIC copy) to UPGRADE_TOP_ITEM_LEVEL',
+        '    // at the last, each rank\'s rounded to a whole item level (UpgradeItemLevel), Epic.',
         f'    constexpr uint32 UPGRADE_FIRST = {UPGRADE_FIRST};',
-        f'    constexpr uint32 UPGRADE_RANKS = {UPGRADE_RANKS}, UPGRADE_ITEM_LEVELS = {UPGRADE_ITEM_LEVELS};',
+        f'    constexpr uint32 UPGRADE_RANKS = {UPGRADE_RANKS}, UPGRADE_TOP_ITEM_LEVEL = {UPGRADE_TOP_ITEM_LEVEL};',
+        '    constexpr uint32 UpgradeItemLevel(uint32 rank)',
+        '    {',
+        '        return HEROIC_ITEM_LEVEL + ((UPGRADE_TOP_ITEM_LEVEL - HEROIC_ITEM_LEVEL) * rank * 2 + UPGRADE_RANKS)',
+        '            / (UPGRADE_RANKS * 2);',
+        '    }',
         '    // The dungeons\' BoEs (BOES): BOE_FIRST + index x LEVELS + level - 1; an uncommon\'s only every',
         '    // GREEN_STEP levels from GREEN_STEP, a rare\'s or an epic\'s every level.',
         f'    constexpr uint32 BOE_FIRST = {BOE_FIRST};',

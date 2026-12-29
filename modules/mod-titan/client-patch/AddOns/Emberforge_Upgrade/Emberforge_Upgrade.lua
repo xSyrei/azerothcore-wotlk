@@ -1,12 +1,12 @@
 -- Emberforge Upgrade: the Item Upgrade window, opened by talking to an Upgrade Forgemaster (every capital, Shattrath
--- and Dalaran). Emblems of Heroism take a piece of Heroic Dungeon gear up from 0/8 to 8/8, +2 item levels a rank. Top:
+-- and Dalaran). Emblems of Heroism take a piece of Heroic Dungeon gear up from 0/8 to 8/8, item level 120 to 150. Top:
 -- the piece (click its icon for any Heroic piece you wear or carry), its name and rank, and "Upgrade To:" (any rank
 -- above it, several at once). Below: its numbers now and at that rank, the cost, and the Upgrade button; the Emblems
 -- held in the strip at the bottom. The look is the later Item Upgrade frame's, in this add-on's own art (Art/).
 --
 -- The server (mod-titan, src/heroic_upgrades.cpp) talks in addon whispers to the player, prefix EFUP:
 --   from server  S,<Emblems>,<cap first>,<cap kinds>,<cap heroic>,<upgrade first>,<ranks>,<items>,<item level at 0>,
---                  <item levels a rank>,<first rank's cost>,<cost step>     the state
+--                  <item level at the top rank>,<first rank's cost>,<cost step>     the state
 --                O   open the window
 --                R,<entry>,<rank>,<item level>,<armor>,<dps x10>,<stat>=<value>,...   a rank's numbers
 --                D,<entry>   all ranks sent        U,<entry>   the upgrade is done (the piece is now that entry)
@@ -28,9 +28,14 @@ local POPUP_FILL, POPUP_EDGE = { 0.03, 0.03, 0.04, 0.97 }, { 0.46, 0.43, 0.38, 1
 
 -- The server's numbers (S); these until it sends them (tools/scaling/dungeon_gear.py).
 local state = { emblems = 0, capFirst = 1200000, capKinds = 2, capHeroic = 1, upgradeFirst = 1210000, ranks = 8,
-    items = 10000, baseLevel = 120, levelStep = 2, firstCost = 5, costStep = 3 }
+    items = 10000, baseLevel = 120, topLevel = 150, firstCost = 5, costStep = 3 }
 -- The piece in the window: where it is, its entry and rank, the rank picked, and its numbers by rank (R).
 local selected = nil
+-- A rank's item level: even steps from the heroic copy's to the top rank's, rounded (DungeonGear::UpgradeItemLevel).
+local function LevelAt(rank)
+    return state.baseLevel + math.floor(((state.topLevel - state.baseLevel) * rank * 2 + state.ranks)
+        / (state.ranks * 2))
+end
 local preview = {}
 
 local STAT_NAMES = {
@@ -478,7 +483,7 @@ local function ShowRankPicker()
         local cost = Cost(selected.rank, rank)
         row.rankValue = rank
         row.name:SetText("Level " .. rank .. "/" .. state.ranks)
-        row.level:SetText("Item Level " .. (state.baseLevel + rank * state.levelStep))
+        row.level:SetText("Item Level " .. LevelAt(rank))
         row.cost:SetText(cost)
         row.cost:SetTextColor(unpack(cost <= state.emblems and { 1, 1, 1 } or RED))
         row.icon:SetTexture(EmblemIcon())
@@ -604,7 +609,7 @@ function Refresh()
         FillColumn(current, nil)
         FillColumn(upgrade, nil)
         hint:SetText("Heroic dungeon bosses drop Heroic Dungeon gear at item level " .. state.baseLevel
-            .. ". Each upgrade adds " .. state.levelStep .. " item levels, up to " .. state.ranks .. "/"
+            .. ". Each upgrade raises it, up to item level " .. state.topLevel .. " at " .. state.ranks .. "/"
             .. state.ranks .. ".")
         hint:Show()
         costText:SetText("--")
@@ -619,9 +624,9 @@ function Refresh()
     itemIcon:SetTexture(icon)
     itemName:SetText(GetItemInfo(selected.link) or selected.link:match("%[(.-)%]") or "?")
     itemName:SetTextColor(QualityColor(selected.link))
-    local top = state.baseLevel + state.ranks * state.levelStep
+    local top = state.topLevel
     itemRank:SetText("Level " .. selected.rank .. "/" .. state.ranks .. "  "
-        .. (state.baseLevel + selected.rank * state.levelStep) .. " |cff808080(" .. state.baseLevel .. "-" .. top
+        .. LevelAt(selected.rank) .. " |cff808080(" .. state.baseLevel .. "-" .. top
         .. ")|r")
     local target = selected.target
     local now = preview[selected.rank]
@@ -735,7 +740,7 @@ local function OnServerMessage(message)
     local kind = fields[1]
     if kind == "S" then
         local keys = { "emblems", "capFirst", "capKinds", "capHeroic", "upgradeFirst", "ranks", "items", "baseLevel",
-            "levelStep", "firstCost", "costStep" }
+            "topLevel", "firstCost", "costStep" }
         for index, key in ipairs(keys) do
             state[key] = tonumber(fields[index + 1]) or state[key]
         end

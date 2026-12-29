@@ -56,7 +56,7 @@
 // - at level 60 a dungeon's own items drop as their level 60 copies of a second block (DungeonGear::CAP_FIRST): item
 //   level NORMAL_CAP_ITEM_LEVEL (95) in a normal dungeon, and from a heroic dungeon's boss HEROIC_ITEM_LEVEL (120),
 //   always Epic (its trash still the normal ones). A heroic copy upgrades with Emblems of Heroism (heroic_upgrades.cpp)
-//   to a third block's copies, UPGRADE_ITEM_LEVELS item levels a rank;
+//   to a third block's copies, rising to UPGRADE_TOP_ITEM_LEVEL (150) at the last rank;
 // - the world's BoEs that drop in dungeons (the greens, blues and purples: DungeonGear::BOES) drop as their copy at
 //   that level, a fourth block's: an uncommon's at BOE_ITEM_LEVELS[0] over the level's item level (every
 //   GREEN_STEP levels: the step's at or under the level; under the first step, as any world piece), a rare's
@@ -780,11 +780,10 @@ public:
                 DungeonGear::NORMAL_CAP_ITEM_LEVEL));
             copies.push_back(DungeonCopy(*proto, cap + DungeonGear::CAP_HEROIC, DungeonGear::LEVELS,
                 DungeonGear::HEROIC_ITEM_LEVEL, ITEM_QUALITY_EPIC));
-            // Its upgrades (heroic_upgrades.cpp): rank by rank UPGRADE_ITEM_LEVELS over the heroic copy.
+            // Its upgrades (heroic_upgrades.cpp): rank by rank up to UPGRADE_TOP_ITEM_LEVEL.
             for (uint32 rank = 1; rank <= DungeonGear::UPGRADE_RANKS; ++rank)
                 copies.push_back(DungeonCopy(*proto, DungeonGear::UPGRADE_FIRST + i * DungeonGear::UPGRADE_RANKS
-                    + rank - 1, DungeonGear::LEVELS, DungeonGear::HEROIC_ITEM_LEVEL
-                    + rank * DungeonGear::UPGRADE_ITEM_LEVELS, ITEM_QUALITY_EPIC));
+                    + rank - 1, DungeonGear::LEVELS, DungeonGear::UpgradeItemLevel(rank), ITEM_QUALITY_EPIC));
         }
         for (ItemTemplate& copy : copies)
             DungeonBoost(copy);

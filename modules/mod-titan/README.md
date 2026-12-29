@@ -2143,7 +2143,8 @@ replaced mod-autobalance):
   satchels (51999-52002), item level 85 for the one at the cap (52003), under a normal dungeon's 95.
 - **Heroic Dungeon upgrades** (`src/heroic_upgrades.cpp`, `titan_heroic_upgrades.sql`, the `Emberforge_Upgrade`
   addon): a heroic boss's piece is **Heroic Dungeon 0/8** (its tooltip says so under its item level:
-  `Emberforge_Resources`), and Emblems of Heroism (40752) take it up to 8/8, +2 item levels a rank (122 to 136), its
+  `Emberforge_Resources`), and Emblems of Heroism (40752) take it up to 8/8, 3 or 4 item levels a rank (124, 128, 131, 135, 139, 143, 146, 150: `DungeonGear::UpgradeItemLevel`,
+  `UPGRADE_TOP_ITEM_LEVEL`; 2 a rank, to 136, before 2026-12-29), its
   stats, armor and damage those of the higher item level (a third block of copies, `DungeonGear::UPGRADE_FIRST`
   1210000 on, eight an item, made at start-up beside the others; the client's Item.dbc rows from
   `client-patch/patch_items.py`). A rank costs 5 Emblems, each next one 3 more (5, 8, 11 ... 26: 124 from 0 to 8);

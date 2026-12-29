@@ -137,7 +137,7 @@ local state = EmberforgeUpgrade_State
 local Selected = EmberforgeUpgrade_Selected
 
 check(not frame:IsShown(), "the window starts hidden")
-server("S,10,1200000,2,1,1210000,8,1878,120,2,5,3")
+server("S,10,1200000,2,1,1210000,8,1878,120,150,5,3")
 check(state.emblems == 10 and state.items == 1878 and state.firstCost == 5, "the state is read")
 server("O")
 check(frame:IsShown(), "O opens the window")
@@ -146,7 +146,7 @@ check(piece and piece.bag == -1 and piece.slot == 5 and piece.rank == 0, "the wo
 check(piece.target == 1, "the next rank is picked")
 check(sent[#sent][2] == "PV,-1,5,1200001", "its numbers are asked")
 server("R,1200001,0,120,1000,0,4=50,7=60")
-server("R,1200001,1,122,1020,0,4=52,7=62")
+server("R,1200001,1,124,1020,0,4=52,7=62")
 server("D,1200001")
 check(button.enabled == true, "5 Emblems for 0 to 1: the button is on")
 
@@ -158,7 +158,7 @@ EmberforgeUpgradeRanks:Hide()
 -- 0 -> 3 costs 5 + 8 + 11 = 24, more than 10
 local function refreshByRank(rank)
     piece.target = rank
-    server("S,10,1200000,2,1,1210000,8,1878,120,2,5,3")
+    server("S,10,1200000,2,1,1210000,8,1878,120,150,5,3")
 end
 refreshByRank(3)
 check(button.enabled == false, "24 Emblems for 0 to 3: too many")

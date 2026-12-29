@@ -2,6 +2,12 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-29: Heroic gear upgrades up to item level 150
+
+- **Upgrading Heroic Dungeon gear is worth it now.** Each upgrade adds 3 or 4 item levels instead of 2, so a piece goes
+  from item level 120 at 0/8 to **150 at 8/8** (was 136): 124, 128, 131, 135, 139, 143, 146, 150. Pieces you already
+  upgraded rise to their rank's new item level by themselves, with their stats. The Emblem costs are unchanged.
+
 ## 2026-12-28: Tanks are mortal again, Holy Nova halved, Spirit Bomb heals
 
 - **Defensive talents no longer stack by name.** Many classes share a defensive talent's name (Toughness in five

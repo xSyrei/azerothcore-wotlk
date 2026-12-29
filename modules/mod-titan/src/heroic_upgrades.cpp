@@ -36,8 +36,8 @@
 #include <unordered_map>
 
 // Heroic Dungeon gear upgrades. A heroic boss's piece (dungeon_loot.cpp's CAP_HEROIC copy, item level
-// HEROIC_ITEM_LEVEL) is "Heroic Dungeon 0/8"; Emblems of Heroism take it up a rank at a time, to 8/8, each rank
-// UPGRADE_ITEM_LEVELS item levels more (its stats, armor and damage those of the higher item level: the copies of
+// HEROIC_ITEM_LEVEL, 120) is "Heroic Dungeon 0/8"; Emblems of Heroism take it up a rank at a time, to 8/8 at
+// UPGRADE_TOP_ITEM_LEVEL (150), each rank 3 or 4 item levels more (DungeonGear::UpgradeItemLevel; its stats, armor and damage those of the higher item level: the copies of
 // DungeonGear::UPGRADE_FIRST's block, made at start-up). A rank costs FIRST_RANK_COST Emblems, every next one
 // RANK_COST_STEP more (5, 8, 11 ... 26: 124 from 0 to 8); several ranks go at once at their sum.
 // - Emblems: every heroic dungeon's boss gives each Hero in the dungeon BOSS_EMBLEMS, its last boss (the one that
@@ -119,7 +119,7 @@ namespace
         SendAddon(player, Acore::StringFormat("S,{},{},{},{},{},{},{},{},{},{},{}",
             player->GetItemCount(ITEM_EMBLEM_OF_HEROISM), DungeonGear::CAP_FIRST, uint32(DungeonGear::CAP_KINDS),
             uint32(DungeonGear::CAP_HEROIC), DungeonGear::UPGRADE_FIRST, DungeonGear::UPGRADE_RANKS,
-            uint32(std::size(DungeonGear::ITEMS)), DungeonGear::HEROIC_ITEM_LEVEL, DungeonGear::UPGRADE_ITEM_LEVELS,
+            uint32(std::size(DungeonGear::ITEMS)), DungeonGear::HEROIC_ITEM_LEVEL, DungeonGear::UPGRADE_TOP_ITEM_LEVEL,
             FIRST_RANK_COST, RANK_COST_STEP));
     }
 

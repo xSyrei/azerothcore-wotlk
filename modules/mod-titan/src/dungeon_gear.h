@@ -15,9 +15,15 @@ namespace DungeonGear
     enum CapKind : uint32 { CAP_NORMAL, CAP_HEROIC, CAP_KINDS };
     constexpr uint32 NORMAL_CAP_ITEM_LEVEL = 95, HEROIC_ITEM_LEVEL = 120;
     // A heroic copy's upgrades (heroic_upgrades.cpp): UPGRADE_FIRST + index x UPGRADE_RANKS + rank - 1, rank 1
-    // to UPGRADE_RANKS, each UPGRADE_ITEM_LEVELS item levels over the last (rank 0: the CAP_HEROIC copy), Epic.
+    // to UPGRADE_RANKS, rising evenly from HEROIC_ITEM_LEVEL (rank 0: the CAP_HEROIC copy) to UPGRADE_TOP_ITEM_LEVEL
+    // at the last, each rank's rounded to a whole item level (UpgradeItemLevel), Epic.
     constexpr uint32 UPGRADE_FIRST = 1210000;
-    constexpr uint32 UPGRADE_RANKS = 8, UPGRADE_ITEM_LEVELS = 2;
+    constexpr uint32 UPGRADE_RANKS = 8, UPGRADE_TOP_ITEM_LEVEL = 150;
+    constexpr uint32 UpgradeItemLevel(uint32 rank)
+    {
+        return HEROIC_ITEM_LEVEL + ((UPGRADE_TOP_ITEM_LEVEL - HEROIC_ITEM_LEVEL) * rank * 2 + UPGRADE_RANKS)
+            / (UPGRADE_RANKS * 2);
+    }
     // The dungeons' BoEs (BOES): BOE_FIRST + index x LEVELS + level - 1; an uncommon's only every
     // GREEN_STEP levels from GREEN_STEP, a rare's or an epic's every level.
     constexpr uint32 BOE_FIRST = 1300000;
