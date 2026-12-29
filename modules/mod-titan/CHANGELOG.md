@@ -22,6 +22,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   unchanged). They were taking groups apart now that tanks no longer shrug everything off.
 - **Releasing in a dungeon with several wings** (Scarlet Monastery, Dire Maul, Maraudon) brings you back at the
   entrance of the wing you're in, not the first wing's.
+- **Heroic bosses no longer bring the extra floor circles** (Molten Ground, Shadow Eruption, Shockwave, Searing
+  Brand). They fight with their own abilities; the fury after 3 minutes stays.
 
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 

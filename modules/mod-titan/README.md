@@ -2066,11 +2066,8 @@ replaced mod-autobalance):
   into at level 60 (`dungeon_access_template` 200-218, heroic, in `zzz_titan_dungeon_finder.sql`: the core had no door
   rule for them); `titan_heroic_dungeons_closed.sql` takes away the disables that kept them closed before release.
 - **Heroic bosses** (`src/heroic_dungeons.cpp`, every Hero at the cap): a fury from 3 minutes of fighting
-  (`ENRAGE_MS`), +20% damage every 20 sec, at most +200% (Ashen Empowerment's look), and one Heroic mechanic by the
-  boss's entry, a warned circle (the Firepit's decals) landing 3 sec later: Molten Ground (red under a random Hero:
-  35% of their health if still in it), Shadow Eruption (red under every Hero: spread, 25%), Shockwave (green about
-  the boss: 40% to anyone outside it) and Searing Brand (purple where a non-tank stands: 120% of a Hero's health shared
-  by those in it). Announced at the pull and as the fury begins.
+  (`ENRAGE_MS`), +20% damage every 20 sec, at most +200% (Ashen Empowerment's look). (Until 2026-12-29 each boss
+  also brought one of four warned floor circles; removed.) Announced at the pull and as the fury begins.
 - **Dungeon gear at 60** (`src/dungeon_loot.cpp`, `DungeonGear::CAP_FIRST`): with the party at the cap, a dungeon's own
   items drop as their level 60 copies of a second block (1200000 on, two an item): item level 95 with the item's own
   quality in a normal dungeon (and from a heroic one's trash), item level 120 and Epic from a heroic boss. Levels 1-59
