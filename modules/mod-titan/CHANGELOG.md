@@ -20,6 +20,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Trueshot, Whitefang, the Wild Hunt and the Wildfire Trapper.
 - **Heroic dungeon enemies hit 15% softer**: their swings, spells and area spells alike (bosses' enrage and Fury
   unchanged). They were taking groups apart now that tanks no longer shrug everything off.
+- **Releasing in a dungeon with several wings** (Scarlet Monastery, Dire Maul, Maraudon) brings you back at the
+  entrance of the wing you're in, not the first wing's.
 
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 

@@ -2077,7 +2077,9 @@ replaced mod-autobalance):
   keep level + 20 (the old level 60 copies, item level 80, stay as they are).
 - **Releasing in a dungeon** (`src/dungeon_release.cpp`): a Hero who releases their spirit in a 5-player dungeon
   (normal or heroic) comes back to life at its entrance, inside (its entrance area trigger's target), at full health
-  and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
+  and mana; in a dungeon of several wings on one map (Scarlet Monastery, Dire Maul, Maraudon) at the entrance they came
+  in by (the trigger target nearest where they arrived, remembered for the instance), else the one nearest where they
+  fell; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
 - **Area spells** (`AreaShare` in `src/dungeon_scaling.cpp`): a creature's spell that hits several (an area or a chain:
   Chain Lightning, Volatile Infection) takes 2.5x of the cap's 4x damage and 1.7x of heroic's 3.4x, and a non-boss's hits
   at most one and a half of its swings (a tick three quarters of one). In a heroic every other creature spell armor
