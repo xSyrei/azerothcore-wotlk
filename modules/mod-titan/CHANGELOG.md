@@ -26,6 +26,11 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Brand). They fight with their own abilities; the fury after 3 minutes stays.
 - **Heroic bosses hit 25% softer on top of that** (their swings, spells and summons): they were still one-shotting
   groups. Together with the cut above, a heroic boss now deals about 36% less than before.
+- **Classic gear with a single stat now has two.** Every Classic weapon and armor piece (green, blue or purple)
+  that had only one stat gets a second that suits it: Stamina beside Strength, Agility, Intellect or anything
+  else; Intellect beside Spirit; and beside Stamina the piece's own main stat (Intellect on cloth, Agility on
+  leather and mail, Strength on plate). Its old stat stays, and the piece is raised to a full item's worth of
+  stats for its level. If a tooltip still shows the old stats, delete the Cache folder in your game folder.
 
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 

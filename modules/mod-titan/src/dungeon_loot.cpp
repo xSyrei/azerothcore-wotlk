@@ -721,6 +721,100 @@ static void ScaleSquishedSpells()
     LOG_INFO("module", "mod-titan: {} squished items' Equip spells made their stats, scaled", scaled);
 }
 
+// Classic's single-stat gear (a green with only Stamina, a blue with only Spirit): every such piece, uncommon to
+// epic, gets a second stat, in place at start-up (so its dungeon copies have it too). Not the squished Burning
+// Crusade's and Wrath's (squishedItems) nor the module's own items. The second stat: Stamina beside a primary stat
+// or anything else; Intellect beside Spirit; beside Stamina the piece's own primary (cloth, wands and staves
+// Intellect; leather, mail, daggers, fist weapons and ranged Agility; plate, shields and other weapons Strength;
+// jewelry, cloaks and held items one of the three by the entry). It comes at SECOND_STAT_SHARE of the first's worth,
+// the first kept, and the two then raised together to the slot's whole budget if they spend less.
+namespace
+{
+    constexpr float SECOND_STAT_SHARE = 0.67f;
+    constexpr uint32 CLASSIC_LAST_ITEM = 100000;    // the module's own items are above
+
+    uint32 OwnPrimary(ItemTemplate const& item)
+    {
+        if (item.Class == ITEM_CLASS_WEAPON)
+            switch (item.SubClass)
+            {
+                case ITEM_SUBCLASS_WEAPON_WAND: case ITEM_SUBCLASS_WEAPON_STAFF:
+                    return ITEM_MOD_INTELLECT;
+                case ITEM_SUBCLASS_WEAPON_DAGGER: case ITEM_SUBCLASS_WEAPON_FIST: case ITEM_SUBCLASS_WEAPON_BOW:
+                case ITEM_SUBCLASS_WEAPON_GUN: case ITEM_SUBCLASS_WEAPON_CROSSBOW: case ITEM_SUBCLASS_WEAPON_THROWN:
+                    return ITEM_MOD_AGILITY;
+                default:
+                    return ITEM_MOD_STRENGTH;
+            }
+        switch (item.SubClass)
+        {
+            case ITEM_SUBCLASS_ARMOR_CLOTH:
+                if (item.InventoryType != INVTYPE_CLOAK)
+                    return ITEM_MOD_INTELLECT;
+                break;
+            case ITEM_SUBCLASS_ARMOR_LEATHER: case ITEM_SUBCLASS_ARMOR_MAIL:
+                return ITEM_MOD_AGILITY;
+            case ITEM_SUBCLASS_ARMOR_PLATE: case ITEM_SUBCLASS_ARMOR_SHIELD:
+                return ITEM_MOD_STRENGTH;
+            default:
+                break;
+        }
+        constexpr uint32 ANY[] = { ITEM_MOD_STRENGTH, ITEM_MOD_AGILITY, ITEM_MOD_INTELLECT };
+        return ANY[item.ItemId % std::size(ANY)];
+    }
+
+    bool SecondStat(ItemTemplate& item)
+    {
+        if (item.ItemId >= CLASSIC_LAST_ITEM || squishedItems.count(item.ItemId) || !IsGear(item.ItemId)
+            || item.InventoryType == INVTYPE_BODY || item.InventoryType == INVTYPE_TABARD)
+            return false;
+        float const budget = SlotBudget(item.ItemLevel, item.Quality, item.InventoryType);
+        if (budget <= 0.0f)
+            return false;
+        _ItemStat* only = nullptr;
+        uint32 count = 0;
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+            if (item.ItemStat[i].ItemStatValue > 0)
+            {
+                ++count;
+                only = &item.ItemStat[i];
+            }
+        if (count != 1 || item.StatsCount >= MAX_ITEM_PROTO_STATS)
+            return false;
+        uint32 second;
+        switch (only->ItemStatType)
+        {
+            case ITEM_MOD_STAMINA: second = OwnPrimary(item); break;
+            case ITEM_MOD_SPIRIT: second = ITEM_MOD_INTELLECT; break;
+            default: second = ITEM_MOD_STAMINA; break;
+        }
+        float const worth = float(only->ItemStatValue) * StatCost(only->ItemStatType);
+        int32 const value = std::max(1, int32(std::lround(worth * SECOND_STAT_SHARE / StatCost(second))));
+        // Its first free slot (a template's stats can sit anywhere among the ten).
+        uint32 slot = 0;
+        while (slot < MAX_ITEM_PROTO_STATS && item.ItemStat[slot].ItemStatValue > 0)
+            ++slot;
+        if (slot >= MAX_ITEM_PROTO_STATS)
+            return false;
+        item.ItemStat[slot] = { second, value };
+        item.StatsCount = std::max(item.StatsCount, slot + 1);
+        float const spent = Spent(item);
+        if (spent > 0.0f && spent < budget)
+            for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+                if (item.ItemStat[i].ItemStatValue > 0)
+                    item.ItemStat[i].ItemStatValue = Scaled(item.ItemStat[i].ItemStatValue, budget / spent);
+        return true;
+    }
+}
+
+static void SecondStats()
+{
+    uint32 given = 0;
+    for (auto const& [entry, proto] : *sObjectMgr->GetItemTemplateStore())
+        given += SecondStat(const_cast<ItemTemplate&>(proto)) ? 1 : 0;
+    LOG_INFO("module", "mod-titan: {} single-stat Classic items given a second stat", given);
+}
+
 // The dungeon finder's Satchel of Helpful Goods (the first random dungeon of the day's): its gear at the item level
 // of the levels each satchel is for, between the Smoldering Adventurer's Cache's (level + 5) and the dungeons' own
 // (level + 20); at the cap SATCHEL_CAP_ITEM_LEVEL, under a normal dungeon's 95. Rescaled in place, as a copy is.
@@ -759,6 +853,7 @@ public:
     {
         // First the templates the copies are made from: a squished item's spells as its stats are.
         ScaleSquishedSpells();
+        SecondStats();
         ScaleSatchels();
         std::vector<ItemTemplate> copies;
         copies.reserve(std::size(DungeonGear::ITEMS)

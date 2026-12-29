@@ -2069,6 +2069,12 @@ replaced mod-autobalance):
 - **Heroic bosses** (`src/heroic_dungeons.cpp`, every Hero at the cap): a fury from 3 minutes of fighting
   (`ENRAGE_MS`), +20% damage every 20 sec, at most +200% (Ashen Empowerment's look). (Until 2026-12-29 each boss
   also brought one of four warned floor circles; removed.) Announced at the pull and as the fury begins.
+- **Classic's single-stat gear** (`SecondStats` in `src/dungeon_loot.cpp`, at start-up, before the dungeon copies):
+  every Classic weapon or armor piece, uncommon to epic, with only one stat gets a second: Stamina beside a primary
+  stat or anything else, Intellect beside Spirit, and beside Stamina the piece's own primary (cloth, wands, staves
+  Intellect; leather, mail, daggers, fist weapons, ranged Agility; plate, shields, other weapons Strength; jewelry,
+  cloaks, held items one of the three by the entry), at two thirds of the first's worth, then both raised together
+  to the slot's whole stat budget if they spend less. Not the squished Burning Crusade and Wrath items.
 - **Dungeon gear at 60** (`src/dungeon_loot.cpp`, `DungeonGear::CAP_FIRST`): with the party at the cap, a dungeon's own
   items drop as their level 60 copies of a second block (1200000 on, two an item): item level 95 with the item's own
   quality in a normal dungeon (and from a heroic one's trash), item level 120 and Epic from a heroic boss. Levels 1-59
