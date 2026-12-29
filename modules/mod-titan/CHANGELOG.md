@@ -18,6 +18,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   Astral Convergence, the Condemned, the Crimson Tempo, the Deathcaller, the Duelist, Ember's Wrath, the Festering
   Host, the Final Verdict, the Howling North, the Hungering Rift, Plaguefield, the Radiant Blade, the Raptor Pack,
   Trueshot, Whitefang, the Wild Hunt and the Wildfire Trapper.
+- **Heroic dungeon enemies hit 15% softer**: their swings, spells and area spells alike (bosses' enrage and Fury
+  unchanged). They were taking groups apart now that tanks no longer shrug everything off.
 
 ## 2026-12-29: Tempest of Steel and Fel Tempest brought down
 

@@ -83,7 +83,9 @@ namespace
     // health 20% more, damage 18% more; a heroic one (from item level 120 gear) that again times HEROIC_*. Not the
     // Firepit's maps nor its test raid: they have their own.
     constexpr float CAP_HEALTH = 1.2f, CAP_DAMAGE = 1.18f;
-    constexpr float HEROIC_HEALTH = 4.0f, HEROIC_DAMAGE = 4.0f;
+    // HEROIC_DAMAGE 4 until 2026-12-29, then 15% less (3.4), as its area and spell shares (2 to 1.7): heroics owned
+    // the Heroes once tanks no longer shrugged everything off.
+    constexpr float HEROIC_HEALTH = 4.0f, HEROIC_DAMAGE = 3.4f;
     // A 5-player dungeon at the cap is the end game: its creatures' health (CapHealthOf) and damage (CAP_DAMAGE_PASS)
     // multiplied, every creature keeping its own; heroic damage again HEROIC_DAMAGE, its health its own
     // (HEROIC_*_PASS). Not raids (Onyxia's Lair has its
@@ -113,14 +115,14 @@ namespace
     // spells on top of its blows melted whole groups at once (a Utgarde Pinnacle burst 6K on everyone); none of the
     // passes left them at a hundred. A non-boss's at most AOE_HIT_SWINGS of its swings a hit (AOE_TICK_SWINGS a tick).
     constexpr float AOE_DAMAGE_PASS = 2.5f;
-    constexpr float AOE_HEROIC_DAMAGE = 2.0f;
+    constexpr float AOE_HEROIC_DAMAGE = 1.7f;
     constexpr float AOE_HIT_SWINGS = 1.5f;
     constexpr float AOE_TICK_SWINGS = 0.75f;
     // A heroic creature's spell of any school but Physical takes HEROIC_SPELL_DAMAGE of heroic's pass, not
     // HEROIC_DAMAGE: the pass was sized for blows, which the Hero's armor (their gear) cuts down, and a spell goes past
     // armor whole: at item level 120 (a damage dealer's 10-15K health) Grand Warlock Nethekurse's Death Coil hit for
     // 4K, a crit 6K, enraged 9K and more. A Physical one (Mortal Strike, a weapon strike) keeps it: armor takes it.
-    constexpr float HEROIC_SPELL_DAMAGE = 2.0f;
+    constexpr float HEROIC_SPELL_DAMAGE = 1.7f;
     // A boss's damage on a Hero by their role. Both 1: tanks took 2.25 times (others 85%), reverted.
     constexpr float BOSS_DAMAGE_TANK = 1.0f;
     constexpr float BOSS_DAMAGE_OTHERS = 1.0f;

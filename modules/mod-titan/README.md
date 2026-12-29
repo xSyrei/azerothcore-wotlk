@@ -2053,8 +2053,8 @@ replaced mod-autobalance):
   about 1K to 2K, some more; bosses about 3K to 5K). Their gear is item level 95 there.
 - **Heroic dungeons** (5-player, at the cap: health its own, `HEROIC_HEALTH_PASS` 70 for elites and non-elites
   (elites about 1.5M, some much more), `HEROIC_BOSS_HEALTH_PASS` 60 for bosses, at least 7.5M, all of it then 30% less
-  (`HEROIC_HEALTH_CUT`: elites about 1M, bosses at least 5.25M); `HEROIC_DAMAGE` 4 over
-  the normal level 60's damage: trash swings about 4K to 8K, a boss's 12K to 20K), for item level 120 gear. Classic
+  (`HEROIC_HEALTH_CUT`: elites about 1M, bosses at least 5.25M); `HEROIC_DAMAGE` 3.4 over
+  the normal level 60's damage (4 until 2026-12-29): trash swings about 3.4K to 7K, a boss's 10K to 17K), for item level 120 gear. Classic
   dungeons get a heroic mode of their own
   (`client-patch/patch_heroic_dungeons.py`, which writes `titan_heroic_dungeons.sql` and the client's LFGDungeons.dbc
   and DungeonEncounter.dbc; MapDifficulty.dbc through `hd/make_atmosphere.py`): each of the 28 Classic Dungeon Finder
@@ -2079,9 +2079,9 @@ replaced mod-autobalance):
   (normal or heroic) comes back to life at its entrance, inside (its entrance area trigger's target), at full health
   and mana; their corpse turns to bones. Not in raids, battlegrounds or the Firepit, nor when logging out dead.
 - **Area spells** (`AreaShare` in `src/dungeon_scaling.cpp`): a creature's spell that hits several (an area or a chain:
-  Chain Lightning, Volatile Infection) takes 2.5x of the cap's 4x damage and 2x of heroic's 4x, and a non-boss's hits
+  Chain Lightning, Volatile Infection) takes 2.5x of the cap's 4x damage and 1.7x of heroic's 3.4x, and a non-boss's hits
   at most one and a half of its swings (a tick three quarters of one). In a heroic every other creature spell armor
-  does not take (any school but Physical) takes 2x of heroic's 4x too (`HEROIC_SPELL_DAMAGE`): the pass was sized
+  does not take (any school but Physical) takes 1.7x of heroic's 3.4x too (`HEROIC_SPELL_DAMAGE`): the pass was sized
   for blows, which armor cuts; Nethekurse's Death Coil hit item level 120 Heroes for 4K to 9K. A squished creature's spells (the Burning Crusade's
   and Wrath's, whose levels the squish lowered but not their spells' amounts) scale from its original level
   (`titan_squish_creature_original`): a level 80's at 60 about a fifth. Boss mechanics a player casts on the others
