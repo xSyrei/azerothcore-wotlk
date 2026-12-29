@@ -81,6 +81,14 @@ PINNED = {
     # The balance pass (2026-12-28): its own strikes 60% stronger (scale 1.83 -> 2.9), into the band of the runes
     # that do both (it stood at half of it: 7.9K on one enemy, 17.7K on a pack in the controlled test), and the Forgebrand's
     # Quench cut (runes.cpp QUENCH_STEP 0.5 -> 0.2): the pair stays in the owner's 70-100K on a pack.
+    # The Tempest of Steel and the Fel Tempest (2026-12-29, the owner in game: the pair read 327K a second on 4
+    # dummies, Steel Cyclone 48% of it, Fel Storm 18%; the band's pair is about 75K): calibrated on that reading
+    # (the simulation's storms corrected: tempest_of_steel.py GAME_CYCLONE / GAME_WHIRLWIND, fel_tempest.py
+    # GAME_STORM), each line cut to stack close: Steel Cyclone 16K, Whirlwind 12K, Fel Storm 15K, Blade Dance 12K,
+    # the rest of the kit 21K (kit bonus 1.0: the Tempest's 3.0 raised both kits, Deep Wounds, Seal of Command and
+    # Windfury with them).
+    'Tempest of Steel': {'rune_scale': 0.87, 'amplify': 1.71, 'kit_bonus': 1.0},
+    'Fel Tempest': {'rune_scale': 0.294, 'amplify': 1.37, 'kit_bonus': 1.0},
     'Stormreaver': {'rune_scale': 2.9, 'amplify': 6.0, 'kit_bonus': 1.5, 'own_by': {'Thunderbomb': 1.5}},
     'Forgebrand': {'rune_scale': 2.22, 'amplify': 5.13, 'kit_bonus': 1.237,
                    'amplify_by': {'Lava Lash': 4.0, 'Flame Shock': 3.0}, 'own_by': {'Molten Wound': 1.5}},

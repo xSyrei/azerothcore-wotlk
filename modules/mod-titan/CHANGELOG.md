@@ -2,6 +2,19 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-29: Tempest of Steel and Fel Tempest brought down
+
+- **The Tempest of Steel and the Fel Tempest together dealt over four times what a pair of runes should** (about 327K
+  a second on 4 training dummies, the Steel Cyclone alone nearly half of it). Our numbers had the cyclones and storms
+  far weaker than they are: with two weapons, Windfury and plenty of Rage, Cleave whips nearly every cut and
+  Whirlwind comes round much more often, and the Fel Storms had been switched off in game when the runes were last
+  measured. The pair now lands near 75K on that pack, with each rune's own effects and the abilities it names close
+  together on the meter:
+- **Tempest of Steel:** Steel Cyclone 90% less damage, Whirlwind 43% less, the rest of your damage no longer raised
+  (it was tripled, and with the Fel Tempest bound that tripled both kits).
+- **Fel Tempest:** Fel Storm 74% less damage, Blade Dance 54% less, the rest of your damage no longer raised (it was
+  nearly doubled).
+
 ## 2026-12-29: Heroic gear upgrades up to item level 150
 
 - **Upgrading Heroic Dungeon gear is worth it now.** Each upgrade adds 3 or 4 item levels instead of 2, so a piece goes

@@ -2518,6 +2518,13 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   its tank. The Spellblade's Shadow and Holy Mend at half (`own_by`: 15% of a Spellstrike they heal, the balance
   pass had tripled them). The Runes of Enhancement's strikes and Rune Mend (91170-91184, in the Wild Hunt's id
   block) no longer take the Wild Hunt's scale (`plan_to_server.py` `ENHANCEMENT`).
+  **The Tempest of Steel and the Fel Tempest (2026-12-29)** are pinned on the owner's reading of the pair (327K a
+  second on 4 dummies, Steel Cyclone 48%, Fel Storm 18%; the band's pair about 75K): scale 0.87 / 0.294, amplify 1.71
+  / 1.37, kit bonus 1.0 each, its lines stacked close (Steel Cyclone 16K, Fel Storm 15K, Whirlwind and Blade Dance
+  12K, the rest 21K). Their simulations carry the reading's corrections (`GAME_CYCLONE` 1.9, `GAME_WHIRLWIND` 4.5,
+  `GAME_STORM` 1.35): the controlled Warrior swings a two-hander, a Hero dual-wields with Windfury and the pair's
+  Rage (whips on most cuts, Whirlwind about 2.8 times as often, both hands), and the Fel Storms were off in game
+  when the earlier readings were taken.
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

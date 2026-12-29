@@ -50,6 +50,16 @@ LASH_WHIPS, LASH_MOST = 2, 4    # Storm Lash: Heroic Strike and Cleave whip twic
 TAILWIND_EVERY, TAILWIND_WHIPS = 5.0, 2   # Tailwind: a fade frees the next Heroic Strike or Cleave, whips twice
 SQUALL_EVERY, SQUALL_S, SQUALL_RATE = 25.0, 4.0, 2.0   # Steel Squall: a Whirlwind every 25 sec, cuts twice a second
 
+# ---- the game's reading (2026-12-29) -------------------------------------------------------------------------------
+# The owner's Hero with the Tempest of Steel and the Fel Tempest on 4 Cleave Training Dummies: 327K a second, Steel
+# Cyclone 156K, Whirlwind 21K (two lines: the main hand's and the off hand's). Against this simulation (the game reads
+# 1.35x it, band.py), with the kit's lines (Cleave, Blade Dance, Immolation Aura, swings) all about 2.4x on top (that
+# Hero's sheet over the controlled one), the cyclones read 1.9x more and Whirlwind 4.5x: this simulation's Warrior
+# swings a two-hander (one Cleave, so one whip, a 3.4 sec swing; Whirlwind every 8 sec with Ceaseless Whirl), while
+# a Hero dual-wields, with Windfury and the other rune's Rage: Cleave whips most cuts, Whirlwind comes round about
+# 2.8 times as often (each pulling both cyclones in for a cut) and strikes with both hands (1.6x). Their worth here.
+GAME_CYCLONE, GAME_WHIRLWIND = 1.9, 4.5
+
 # ---- the kit (crimson_tempo.py's) ----------------------------------------------------------------------------------
 MS, WW, SLAM, OP, EXECUTE = D.rank_at(12294), D.rank_at(1680), D.rank_at(1464), D.rank_at(7384), D.rank_at(5308)
 HS, CLEAVE, REND = D.rank_at(78), D.rank_at(845), D.rank_at(772)
@@ -114,7 +124,7 @@ def simulate(sim, picks):
             cyclone['gather'] = min(GATHER_MOST, cyclone['gather'] + GATHER_STEP)
         if pick('Teeming Gale'):
             more *= 1.0 + TEEMING_STEP * (reach - 1)
-        amount = CUT_AP * ap * more * share * cyclone['share']
+        amount = CUT_AP * ap * more * share * cyclone['share'] * GAME_CYCLONE
         sim.hit('Steel Cyclone', amount, 'physical', 'spell', targets=reach, rune=True, landed=1.0, crit=0.0)
 
     def cyclone_tick(sim):
@@ -136,7 +146,7 @@ def simulate(sim, picks):
         deal('Mortal Strike', sim.normalized() + D.effect(MS, 1))
 
     def whirlwind(sim):
-        deal('Whirlwind', sim.normalized(), targets=min(n, 4))
+        deal('Whirlwind', sim.normalized() * (GAME_WHIRLWIND if rune else 1.0), targets=min(n, 4))
         if rune:
             for c in list(live()):
                 cut(sim, c)                     # pulled in: each cuts at once

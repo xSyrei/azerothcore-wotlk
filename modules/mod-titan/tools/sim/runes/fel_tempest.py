@@ -41,6 +41,11 @@ SLOTS = [
 # ---- the core -------------------------------------------------------------------------------------------------
 STORM_SEC, GREATER_SEC, STORMS = 6.0, 12.0, 3
 STORM_AP, GREATER_MORE = 0.0975, 1.5           # 2026-12-24: the rune-wide lift (back from 0.0244)
+# The game's reading (2026-12-29, tempest_of_steel.py's): Fel Storm 58.6K a second on 4 dummies, 1.35x more than
+# this simulation beside the kit's lines (Blade Dance, Immolation Aura, swings). The storms were off in game each time
+# titan_demon_hunter_scripts.sql ran again (it cleared the rune's scripts on its spells until 4d2ea9c), so the
+# readings before missed them.
+GAME_STORM = 1.35
 GROW, GROW_MOST = 0.20, 5
 REACH_HITS = {5: 3, 7: 4, 8: 5, 10: 5}               # a storm's reach (yards): the pack's enemies it first finds
 # ---- slot 1: burst --------------------------------------------------------------------------------------------
@@ -155,7 +160,7 @@ def simulate(sim, picks):
         storm['struck'] = 1 if n == 1 else min(n, hits + 2 * (storm['strikes'] - 1))
         size = max(storm['struck'], storm['strikes']) + storm['grown']                   # a strike grows it too
         grown = 1.0 + GROW * min(GROW_MOST, size)
-        amount = ap * STORM_AP * grown * share
+        amount = ap * STORM_AP * grown * share * GAME_STORM
         if storm['greater']:
             amount *= GREATER_MORE * (EYE_OF_CHAOS_GREATER if has('Eye of Chaos') else 1.0)
         if has('Gathering Storm') and size >= 5:

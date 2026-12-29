@@ -245,15 +245,16 @@
  },
  "Fel Tempest": {
   "role": "damage",
-  "rune_scale": 1.15,
-  "amplify": 3.0,
-  "kit_bonus": 1.95,
+  "rune_scale": 0.294,
+  "amplify": 1.37,
+  "kit_bonus": 1.0,
   "amplified": [
    "Blade Dance"
   ],
   "replacements": [],
   "whole_kit": false,
-  "band": "pack"
+  "band": "pack",
+  "pinned": true
  },
  "Festering Host": {
   "role": "damage",
@@ -837,15 +838,16 @@
  },
  "Tempest of Steel": {
   "role": "damage",
-  "rune_scale": 8.5,
-  "amplify": 3.0,
-  "kit_bonus": 3.0,
+  "rune_scale": 0.87,
+  "amplify": 1.71,
+  "kit_bonus": 1.0,
   "amplified": [
    "Whirlwind"
   ],
   "replacements": [],
   "whole_kit": false,
-  "band": "pack"
+  "band": "pack",
+  "pinned": true
  },
  "The Thornstorm": {
   "role": "damage",

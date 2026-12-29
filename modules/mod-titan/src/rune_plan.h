@@ -34,7 +34,7 @@ namespace RunePlan
         { 91430, Role(0), 2.8f, 3.0f, 3.0f, 1.0f },   // Ember's Wrath
         { 93425, Role(1), 0.29f, 1.05f, 1.0f, 1.0f },   // Evergrove
         { 94390, Role(0), 3.3f, 3.0f, 1.9f, 1.0f },   // Fel Barrage
-        { 94120, Role(0), 1.15f, 3.0f, 1.95f, 1.0f },   // Fel Tempest
+        { 94120, Role(0), 0.294f, 1.37f, 1.0f, 1.0f },   // Fel Tempest
         { 93630, Role(0), 1.7f, 3.0f, 3.0f, 1.0f },   // Festering Host
         { 93720, Role(0), 7.25f, 1.9f, 3.0f, 1.0f },   // Final Verdict
         { 94650, Role(0), 1.6f, 1.55f, 1.05f, 1.0f },   // Flame Speaker
@@ -68,7 +68,7 @@ namespace RunePlan
         { 90750, Role(0), 1.6f, 1.0f, 1.0f, 1.0f },   // Stormbound Conduit
         { 91400, Role(0), 2.9f, 6.0f, 1.5f, 1.0f },   // Stormreaver
         { 93750, Role(2), 0.969f, 1.0f, 1.0f, 0.25f },   // Sworn Aegis
-        { 94060, Role(0), 8.5f, 3.0f, 3.0f, 1.0f },   // Tempest of Steel
+        { 94060, Role(0), 0.87f, 1.71f, 1.0f, 1.0f },   // Tempest of Steel
         { 93780, Role(0), 1.8f, 2.1f, 1.0f, 1.0f },   // The Ashen Pyre
         { 94300, Role(0), 4.25f, 3.0f, 3.0f, 1.0f },   // The Deathcaller
         { 94270, Role(0), 1.6f, 3.0f, 1.05f, 1.0f },   // The Exorcist
