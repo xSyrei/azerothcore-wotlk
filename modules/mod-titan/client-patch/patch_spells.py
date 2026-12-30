@@ -1729,16 +1729,23 @@ def physical_forms(spells):
     """A Hero in Cat Form uses any class's Energy abilities (a Rogue's, a Monk's), in Bear or Dire Bear Form any
     class's Rage abilities (a Warrior's, a Death Knight's: Runic Power is Rage, convert_runic_power). Those the game
     keeps out of every form ("not while shapeshifted") are allowed in that form too, and still out of it; the others
-    already work in a form. The server does the same to its copy (hero_resources.cpp, PhysicalForms)."""
+    already work in a form. Emberforge's own that cost nothing work in every physical form. The server does the same to its copy (hero_resources.cpp, PhysicalForms)."""
     allowed = 0
     for key, row in spells.rows.items():
         family, power = row[FIELDS['SpellFamilyName']], row[FIELDS['PowerType']]
         if ((family in NON_CLASS_FAMILIES and key not in OWN_SPELLS) or family == SPELLFAMILY_DRUID
                 or row[FIELDS['Attributes']] & SPELL_ATTR0_PASSIVE
-                or not row[FIELDS['Attributes']] & SPELL_ATTR0_NOT_SHAPESHIFTED or power not in (RAGE, ENERGY)):
+                or not row[FIELDS['Attributes']] & SPELL_ATTR0_NOT_SHAPESHIFTED):
+            continue
+        # Emberforge's own costing nothing (the Demon Hunter's Immolation Aura, Fel Rush, Fiery Brand...): every
+        # physical form.
+        free = key in OWN_SPELLS and power == 0 and not row[FIELDS['ManaCost']] \
+            and not row[FIELDS['ManaCostPercentage']]
+        if power not in (RAGE, ENERGY) and not free:
             continue
         row = list(row)
-        row[STANCES_COLUMNS[0]] |= FORM_CAT_MASK if power == ENERGY else FORM_BEARS_MASK
+        row[STANCES_COLUMNS[0]] |= (FORM_CAT_MASK | FORM_BEARS_MASK) if free \
+            else FORM_CAT_MASK if power == ENERGY else FORM_BEARS_MASK
         row[FIELDS['AttributesEx2']] |= SPELL_ATTR2_ALLOW_WHILE_NOT_SHAPESHIFTED
         spells.rows[key] = tuple(row)
         allowed += 1
@@ -2018,6 +2025,9 @@ def point_blank(spells):
     return changed
 
 
+WRECKING_CREW = (46867, 56611, 56612, 56613, 56614, 57518, 57519, 57520, 57521, 57522)
+
+
 def hero_tuning(spells):
     """Thunder Clap (every rank) costs 10 Rage, not 20; Sinister Strike 30 Energy, not 45; the Hearthstone cools down
     in 5 minutes, not 30. Blink keeps its 15 second cooldown but leaves category 44: it shared it with Sprint and Dash,
@@ -2041,6 +2051,15 @@ def hero_tuning(spells):
         row = list(spells.rows[rank])
         row[EFFECT_FIELDS['BasePoints'][0]] = pct - 1
         spells.rows[rank] = tuple(row)
+    # Wrecking Crew's Enrage raises Physical damage only (its aura's school mask): its talent and buff text say so
+    # (they read "all damage").
+    for spell_id in WRECKING_CREW:
+        row = list(spells.rows[spell_id])
+        text = spells.string(row[DESCRIPTION])
+        if 'increasing all damage caused' in text:
+            row[DESCRIPTION] = spells.add_string(text.replace('increasing all damage caused',
+                                                              'increasing Physical damage caused'))
+            spells.rows[spell_id] = tuple(row)
     # Elemental Mastery's cooldown starts as it is cast (not once its instant cast is used: unused, it stayed unusable).
     row = list(spells.rows[ELEMENTAL_MASTERY])
     row[FIELDS['Attributes']] &= ~SPELL_ATTR0_COOLDOWN_ON_EVENT

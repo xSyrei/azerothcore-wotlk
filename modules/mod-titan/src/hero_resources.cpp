@@ -534,7 +534,8 @@ public:
 
     // A Hero in Cat Form uses any class's Energy abilities (a Rogue's, a Monk's), in Bear or Dire Bear Form any class's
     // Rage abilities (a Warrior's, a Death Knight's, Runic Power being Rage): those the game keeps out of every form
-    // ("not while shapeshifted") are allowed in that form too, and still out of it. The client patch does the same
+    // ("not while shapeshifted") are allowed in that form too, and still out of it; Emberforge's own that cost nothing
+    // in every physical form. The client patch does the same
     // (patch_spells.py, physical_forms).
     static void PhysicalForms(SpellInfo* spellInfo)
     {
@@ -543,7 +544,13 @@ public:
         if ((!IsClassFamily(spellInfo->SpellFamilyName) && !own) || spellInfo->SpellFamilyName == SPELLFAMILY_DRUID
             || spellInfo->IsPassive() || !spellInfo->HasAttribute(SPELL_ATTR0_NOT_SHAPESHIFTED))
             return;
-        if (spellInfo->PowerType == POWER_ENERGY)
+        // Emberforge's own costing nothing (the Demon Hunter's Immolation Aura, Fel Rush, Fiery Brand...): every
+        // physical form.
+        bool const free = own && spellInfo->PowerType == POWER_MANA && !spellInfo->ManaCost
+            && !spellInfo->ManaCostPercentage;
+        if (free)
+            spellInfo->Stances |= (1 << (FORM_CAT - 1)) | (1 << (FORM_BEAR - 1)) | (1 << (FORM_DIREBEAR - 1));
+        else if (spellInfo->PowerType == POWER_ENERGY)
             spellInfo->Stances |= 1 << (FORM_CAT - 1);
         else if (spellInfo->PowerType == POWER_RAGE)
             spellInfo->Stances |= (1 << (FORM_BEAR - 1)) | (1 << (FORM_DIREBEAR - 1));

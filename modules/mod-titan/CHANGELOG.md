@@ -2,6 +2,16 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2026-12-30: Bug fixes
+
+- **Immolation Aura works in Bear and Cat Form.** So do the other Demon Hunter abilities that cost nothing (Fel
+  Rush, Vengeful Retreat, Throw Glaive, Felblade, Darkness, Fiery Brand, Torment, Blur): they were kept out of every
+  form. Needs the new client patch.
+- **Growl is the Druid's taunt.** The Hunter pet's Growl could be rolled; whoever has it gets it taken away and a
+  new ability roll in its place at their next login.
+- **Wrecking Crew's tooltip** now says its Enrage raises Physical damage (it always did; the text said all damage).
+  Needs the new client patch.
+
 ## 2026-12-29: Veilblade and Spectral Blade brought down, rune pairs evened out
 
 - **The Veilblade and the Spectral Blade together hit far too hard** (over 500K a second on two Creeping Sludges).

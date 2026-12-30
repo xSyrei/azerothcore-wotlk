@@ -910,6 +910,7 @@ namespace
 
     // Every player always knows Pick Lock, with Lockpicking at its maximum for their level.
     constexpr uint32 SPELL_PICK_LOCK = 1804;
+    constexpr uint32 SPELL_DRUID_GROWL = 6795;
     constexpr uint32 SPELL_CALL_PET = 883;
 
     // Emberforge's own abilities (no trainer teaches them): the spells are in spell_dbc
@@ -2471,8 +2472,9 @@ namespace Wildcard
                         [](auto const& pair) { return pair.second->SkillLine == SKILL_RUNEFORGING; });
                 });
                 ability.Banned = matches(ability, BANNED_ABILITIES) || runeforging;
-                // A pet's own ability a Hunter's trainer lists (the pet's Growl): never the Hero's. The Druid's stays.
-                if (ability.ClassId == CLASS_HUNTER && hasName(ability, "Growl"))
+                // A pet's own ability a Hunter's trainer lists (the pet's Growl, 2649): never the Hero's, whatever
+                // class it was filed under. The Druid's (6795) stays.
+                if (hasName(ability, "Growl") && firstRank != SPELL_DRUID_GROWL)
                     ability.Banned = true;
                 bool levelOne = matches(ability, LEVEL_ONE_ABILITIES) || foundLevelOne.count(firstRank);
                 for (LevelOneClass const& only : LEVEL_ONE_CLASS_ONLY)
