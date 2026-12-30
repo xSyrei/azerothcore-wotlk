@@ -9,6 +9,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   form. Needs the new client patch.
 - **Growl is the Druid's taunt.** The Hunter pet's Growl could be rolled; whoever has it gets it taken away and a
   new ability roll in its place at their next login.
+- **Survival Instincts is a talent again**: it comes from a talent roll (once you know Bear, Dire Bear or Cat
+  Form), not an ability roll. Anyone who already has it keeps it.
 - **Wrecking Crew's tooltip** now says its Enrage raises Physical damage (it always did; the text said all damage).
   Needs the new client patch.
 

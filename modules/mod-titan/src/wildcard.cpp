@@ -212,7 +212,7 @@ namespace
         "Anti-Magic Zone", "Bone Shield", "Scourge Strike", "Summon Gargoyle", "Vampiric Blood",
         // Druid
         "Insect Swarm", "Moonkin Form", "Typhoon", "Force of Nature", "Starfall", "Feral Charge",
-        "Mangle", "Berserk", "Survival Instincts", "Nature's Swiftness", "Swiftmend", "Tree of Life", "Wild Growth",
+        "Mangle", "Berserk", "Nature's Swiftness", "Swiftmend", "Tree of Life", "Wild Growth",
         // Hunter
         "Intimidation", "Bestial Wrath", "Beast Mastery", "Aimed Shot", "Readiness", "Trueshot Aura", "Silencing Shot",
         "Chimera Shot", "Scatter Shot", "Counterattack", "Wyvern Sting", "Black Arrow", "Explosive Shot",
@@ -390,7 +390,6 @@ namespace
         { "Aspect of the Dragonhawk", HUNTER_SHOTS }, { "Aspect of the Hawk", HUNTER_SHOTS },
         { "Trueshot Aura", HUNTER_SHOTS }, { "Tidal Force", HEALS }, { "Divine Favor", HEALS },
         { "Divine Illumination", HEALS }, { "Preparation", ROGUE_COOLDOWNS }, { "Leader of the Pack", FERAL_FORMS },
-        { "Survival Instincts", FERAL_FORMS },
         { "Arcane Power", MAGE_SPELLS }, { "Presence of Mind", MAGE_SPELLS }, { "Icy Veins", MAGE_SPELLS },
         { "Combustion", MAGE_SPELLS },
         { "Conflagrate", IMMOLATES }, { "Ice Lance", FROST_CHILLS }, { "Deep Freeze", FROST_CHILLS },
