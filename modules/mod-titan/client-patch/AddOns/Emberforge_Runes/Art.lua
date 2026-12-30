@@ -1943,12 +1943,12 @@ EmberforgeRunesArt = {
             hue = { 0.824, 0.871, 0.957 },
             inner = { 0.941, 0.949, 0.961 },
             built = true,
-            core = "**Shield Block** raises the **Iron Bulwark** for **12 sec**, absorbing up to " ..
-                    "**10%** of your maximum health; each attack you block in it gives **1 Iron** " ..
-                    "(up to **10**). **Shield Slam** releases the **Iron impact** on its target and " ..
-                    "enemies within **8 yards**: **2%** of your maximum health for each Iron to the " ..
-                    "target, half to the others, healing you **1%** for each enemy hit. At most " ..
-                    "once every **6 sec**.",
+            core = "Each attack you **block**, **dodge** or **parry** gives **1 Iron**, and each " ..
+                    "**Shield Slam** **3** (up to **10**). **Shield Slam** releases the **Iron " ..
+                    "impact** on its target and enemies within **8 yards**: **6%** of your maximum " ..
+                    "health for each Iron to the target, half to the others, healing you **1%** for " ..
+                    "each enemy hit. At most once every **6 sec**. **Shield Block** raises the " ..
+                    "**Iron Bulwark**: **10%** of your maximum health for **12 sec**.",
             asks = {
                 "What the impact does to a pack",
                 "How the bulwark holds one big enemy",
@@ -1966,8 +1966,8 @@ EmberforgeRunesArt = {
                 "Second Slam",
             },
             texts = {
-                "While you are below 50% health, each attack you block in the bulwark gives you " ..
-                        "2 Iron.",
+                "While you are below 50% health, each attack you block, dodge or parry gives " ..
+                        "you 2 Iron.",
                 "The Iron impact causes 60% more threat, and the enemies it hits deal you 10% " ..
                         "less damage for 6 sec.",
                 "The other enemies the Iron impact hits take its full amount instead of half, " ..

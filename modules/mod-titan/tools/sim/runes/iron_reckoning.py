@@ -1,20 +1,21 @@
 """Rune of Iron Reckoning (54), tank: src/runes.cpp's Iron Reckoning section (RaiseBulwark, IronImpact, IronStrike,
-IronAbility, BulwarkEnded, IronBlocked), its redesign of 2026-12-30 (the owner's).
+IronAbility, BulwarkEnded, IronAvoided), its redesign of 2026-12-30 (the owner's, and their second pass the same day).
 
 One health payoff, the Iron impact; the rest feeds it Iron, a count. Shield Block raises the Iron Bulwark (12 sec,
-10% of maximum health, survival only). Each attack blocked while it holds gives 1 Iron (10 at most). Shield Slam
-releases the impact on its target and up to 5 others within 8 yards: 2% of maximum health an Iron on the target,
-half on the others, as it lands (HealthExact: every multiplier and armor left out), spending all the Iron, at most
-once every 6 sec; it heals 1% of maximum health an enemy hit (2 at least). Shield Slam takes 3 sec off Shield Block.
+10% of maximum health, survival only). Each attack blocked, dodged or parried gives 1 Iron at any time, each Shield
+Slam 3 (10 at most). Shield Slam releases the impact on its target and up to 5 others within 8 yards: 6% of maximum
+health an Iron on the target, half on the others, as it lands (HealthExact: every multiplier and armor left out),
+spending all the Iron, at most once every 6 sec; it heals 1% of maximum health an enemy hit (2 at least). Shield Slam
+takes 3 sec off Shield Block.
 
 The Hero tanks as a Warrior: Shield Block on cooldown (stock 60 sec, 100% block chance for 10 sec), Shield Slam,
 Shockwave, Revenge, Thunder Clap, Concussion Blow on cooldown, Devastate between; Last Stand and Shield Wall on
 cooldown in both runs. The baseline: the same, no rune.
 
-Blocks, honestly (the attack table, one roll a swing): every enemy swings every 2.0 sec at the Hero's front; a
+Avoidance, honestly (the attack table, one roll a swing): every enemy swings every 2.0 sec at the Hero's front; a
 swing is missed 5%, dodged and parried at the sheet's chances, blocked at the sheet's block chance (Shield Block:
 everything left after miss, dodge and parry); expected (fractional) Iron. The control sheet: 25% dodge, 25% parry,
-25% block, so 25% of swings are blocked (45% under Shield Block).
+25% block, so 75% of swings give Iron (95% under Shield Block).
 
 Tank model: see red_communion.py (the same block). The pack all within 8 yards of the Hero.
 """
@@ -116,8 +117,8 @@ def rune_strike(sim, source, amount, school, targets=1, cap=None):
 
 # runes.cpp's constants (the redesign). Heal and shield shares are thirds (rune power triples them).
 BULWARK_PCT, BULWARK_SEC = 10.0 / 3.0, 12.0             # the bulwark: 10% of maximum health, 12 sec
-PER_IRON, OTHERS_SHARE, OTHERS_MOST = 0.02, 0.5, 5      # the impact: 2% an Iron on the target, half on 5 others
-IRON_MOST, RETALIATION_MOST, LAST_BASTION_IRON = 10, 14, 2
+PER_IRON, OTHERS_SHARE, OTHERS_MOST = 0.06, 0.5, 5      # the impact: 6% an Iron on the target, half on 5 others
+IRON_MOST, RETALIATION_MOST, LAST_BASTION_IRON, SLAM_IRON = 10, 14, 2, 3     # Shield Slam: 3 Iron
 IMPACT_EVERY, SLAM_SOONER = 6.0, 3.0                    # once every 6 sec; Shield Slam 3 sec off Shield Block
 MEND_PCT, MEND_FLOOR = 1.0 / 3.0, 2                     # 1% an enemy hit, 2 at least (6 at most)
 WIDE_SOONER = 1.0                                       # Wide Reckoning: each other enemy 1 sec off Shield Block
@@ -136,10 +137,11 @@ CONCUSSION_BLOW, LAST_STAND, SHIELD_WALL = D.rank_at(12809), D.rank_at(12975), D
 LAST_STAND_SEC = 20.0                                   # Last Stand's 12976: 20 sec
 
 
-def block_share(p, shield_block):
-    """The share of an enemy's swings the Hero blocks (one roll: miss, dodge, parry, then block)."""
+def avoid_share(p, shield_block):
+    """The share of an enemy's swings the Hero blocks, dodges or parries (one roll: miss, dodge, parry, then block;
+    Shield Block: everything left after miss, dodge and parry is blocked)."""
     left = max(0.0, 1.0 - MISS - p.dodge - p.parry)
-    return left if shield_block else min(p.block, left)
+    return p.dodge + p.parry + (left if shield_block else min(p.block, left))
 
 
 def simulate(sim, picks):
@@ -162,14 +164,16 @@ def simulate(sim, picks):
     def below(share):
         return tank.missing > tank.hp * (1.0 - share)
 
-    def block_tick(sim):                        # IronBlocked: Iron from the blocks in the bulwark
-        if not rune or not in_bulwark():
-            return
-        blocks = n / SWING * block_share(sim.p, sim.t < st['block_until']) * 0.5     # this half second
-        per = LAST_BASTION_IRON if pick(0, 'Last Bastion') and below(LAST_BASTION_BELOW) else 1
-        gained = min(most - st['iron'], blocks * per)
+    def gain(iron):
+        gained = min(most - st['iron'], iron)
         st['iron'] += gained
         st['iron_gained'] += gained
+
+    def block_tick(sim):                        # IronAvoided: Iron from blocks, dodges and parries, at any time
+        if not rune:
+            return
+        avoided = n / SWING * avoid_share(sim.p, sim.t < st['block_until']) * 0.5     # this half second
+        gain(avoided * (LAST_BASTION_IRON if pick(0, 'Last Bastion') and below(LAST_BASTION_BELOW) else 1))
 
     sim.every(0.5, block_tick, first=0.5)
 
@@ -227,6 +231,7 @@ def simulate(sim, picks):
         if pick(1, 'Shielded Advance'):
             tank.shield('Shielded Advance', tank.hp * SHIELDED_ADVANCE_PCT / 100.0 * RUNE_SHIELD,
                         SHIELDED_ADVANCE_SEC)
+        gain(SLAM_IRON)
         if st['echo'] > 0 and sim.t < st['echo_until']:
             echo, st['echo'] = st['echo'], 0.0
             strike(echo, 1.0)

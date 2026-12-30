@@ -16,14 +16,15 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-30: Tank runes hit with your health, heal less
 
-- **Iron Reckoning is redesigned.** Shield Block raises the Iron Bulwark for 12 sec, absorbing up to 10% of your
-  maximum health. While it holds, each attack you block gives you 1 Iron (up to 10, shown on your buffs and on the
-  rune's tracker). Shield Slam releases the Iron impact on its target and up to 5 enemies within 8 yards: 2% of your
-  maximum health for each Iron to the target and half that to the others (20% and 10% with 10 Iron), exactly as
-  written, and it heals you 1% of your maximum health for each enemy hit (2% to 6%). The impact can happen at most
-  once every 6 sec, and each Shield Slam takes 3 sec off Shield Block's cooldown. Its options are reworked to match
-  (Last Bastion, Commanding Force, Wide Reckoning, Shielded Advance, Wall of Iron, Fortified Bulwark, Immovable,
-  Retaliation, Echoing Slam); your picks are kept. Needs the new client patch for the Iron buff.
+- **Iron Reckoning is redesigned.** Each attack you block, dodge or parry gives you 1 Iron, at any time, and each
+  Shield Slam gives you 3 (up to 10, shown on your buffs and on the rune's tracker). Shield Slam releases the Iron
+  impact on its target and up to 5 enemies within 8 yards, its own 3 Iron counted first: 6% of your maximum health for
+  each Iron to the target and half that to the others (60% and 30% with 10 Iron), exactly as written, and it heals you
+  1% of your maximum health for each enemy hit (2% to 6%). The impact can happen at most once every 6 sec; a Shield
+  Slam before then just adds its 3 Iron. Shield Block raises the Iron Bulwark for 12 sec, absorbing up to 10% of your
+  maximum health, and each Shield Slam takes 3 sec off its cooldown. Its options are reworked to match (Last Bastion,
+  Commanding Force, Wide Reckoning, Shielded Advance, Wall of Iron, Fortified Bulwark, Immovable, Retaliation, Echoing
+  Slam); your picks are kept. Needs the new client patch for the Iron buff.
 - **Hotfix: tank runes hit far too hard** (two tank runes together dealt over 1.2 million a second on a pack). A
   rune's health-based hit was raised many times over after its stated share of your health, and on a pack the shields
   feeding the hits filled up at once. Each such hit is now capped as it lands: Ursoc's Champion's impact 15% and 6% (its

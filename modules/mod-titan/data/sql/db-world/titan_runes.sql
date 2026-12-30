@@ -502,12 +502,13 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (93466, 'spell_titan_rune_iron_bulwark'),
 (93450, 'spell_titan_rune_iron_reckoning');
 
--- Iron Reckoning's procs: melee attacks on the Hero (swings and melee abilities) they block, in part or in full.
+-- Iron Reckoning's procs: melee attacks on the Hero (swings and melee abilities) they block (in part or in full),
+-- dodge or parry (2026-12-30: each gives Iron).
 DELETE FROM `spell_proc` WHERE `SpellId` = 93450;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(93450, 0, 0, 0, 0, 0, 40, 7, 0, 8256, 0, 0, 0, 100, 0, 0);
+(93450, 0, 0, 0, 0, 0, 40, 7, 0, 8304, 0, 0, 0, 100, 0, 0);
 
 -- The Extended Options' strikes, heals and shields: shares of the Hero's power and hits, no bonuses of their own.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (91636, 91637, 91638, 91639, 91641, 91660, 91661, 91662, 91663, 91688,

@@ -1459,53 +1459,54 @@ utility or a tradeoff) take one pick each, from three.
     _IronReckoning, and large/). Scarlet Benediction's redesign (The Firepit Ignites; the Preservation Evoker's Echo):
     the Echo 93386 (`AddEcho`, `TakeEcho`; the Hero's 4 in their state, oldest first), Benediction 93387
     (`GainBenediction`, `SpendBenediction`) and the Crimson Burst 93388 (`ScarletDirectHeal`, from `ScarletHit` in the
-    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches nothing
-    since the three choices: `TeachScarlet` takes back Verdant Embrace 93389 and Dream Breath 93393 (the own-kit
-    rework), Reversion 93391 and Spiritbloom 93396 (their scripts and heals, 93392, 93423, 93397, 93422, are
-    retired). Temporal Anomaly's bubble is 910157
-    (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and 93421 (one family each, kept in step by `SpendStasis`). Its
-    looks are the Evoker's (spells/EVO_*, icons/spells/Ability_Evoker_*), recolored the rune's reds (patch_runes
-    `SCARLET_CRIMSON`, `SCARLET_RED`, `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its shares are a third of
-    what the game shows (`RUNE_THIRD`: rune healing x3). A direct heal's amount is the one cast (`_castHeal`, taken in
-    the extended hit's OnHit): by AfterHit the core keeps only what it healed, nothing on a full ally, which spent no
-    Echo and built no Benediction. Holy Shock on an enemy places an Echo on the most injured ally within 15 yards.
-    Its options, three a slot (2026-12-24): group healing, Crimson Tide (the Burst reaches 8 and Echoes 2 of them),
-    Crimson Absolution (the Burst 90% more and a cleanse), Temporal Anomaly; single target, Echo Chamber (one Echo
-    stays, once every 6 sec), Vow of the Wounded (175% below 35%), Renewing Echo (a released Echo renews Renew); how it
-    plays, Echoing Shock (Holy Shock on an ally 400% of spell power more and echoes one near, once every 8 sec; 96301),
-    Drifting Petals (the first release drifts on to 2 new allies, once every 7 sec), Stasis. Resonant Echo, Scarlet
-    Bloom, Shielded Echo (96302), Reversion, Lingering Light (93419) and Spiritbloom are retired. The
+    extended hit, which also takes Holy Light, Flash of Light and Prayer of Mending's landing). It teaches nothing since
+    the three choices: `TeachScarlet` takes back Verdant Embrace 93389 and Dream Breath 93393 (the own-kit rework),
+    Reversion 93391 and Spiritbloom 93396 (their scripts and heals, 93392, 93423, 93397, 93422, are retired). Temporal
+    Anomaly's bubble is 910157 (`LaunchAnomaly`, `AnomalyTick`); Stasis is 93398 and 93421 (one family each, kept in
+    step by `SpendStasis`). Its looks are the Evoker's (spells/EVO_*, icons/spells/Ability_Evoker_*), recolored the
+    rune's reds (patch_runes `SCARLET_CRIMSON`, `SCARLET_RED`, `SCARLET_ROSE`; the retail meshes by `SCARLET_TINT`); its
+    shares are a third of what the game shows (`RUNE_THIRD`: rune healing x3). A direct heal's amount is the one cast
+    (`_castHeal`, taken in the extended hit's OnHit): by AfterHit the core keeps only what it healed, nothing on a full
+    ally, which spent no Echo and built no Benediction. Holy Shock on an enemy places an Echo on the most injured ally
+    within 15 yards. Its options, three a slot (2026-12-24): group healing, Crimson Tide (the Burst reaches 8 and Echoes
+    2 of them), Crimson Absolution (the Burst 90% more and a cleanse), Temporal Anomaly; single target, Echo Chamber
+    (one Echo stays, once every 6 sec), Vow of the Wounded (175% below 35%), Renewing Echo (a released Echo renews
+    Renew); how it plays, Echoing Shock (Holy Shock on an ally 400% of spell power more and echoes one near, once every
+    8 sec; 96301), Drifting Petals (the first release drifts on to 2 new allies, once every 7 sec), Stasis. Resonant
+    Echo, Scarlet Bloom, Shielded Echo (96302), Reversion, Lingering Light (93419) and Spiritbloom are retired. The
     Evergrove's extra Rejuvenations are their own heals over time (93441-93443, every 3 sec, half again as much as the
-    Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks taken
-    in the extended hit's BeforeHit; it no longer seeks the injured: it grows where it is cast); Swiftmend
-    sends a stack seeking. Lifebloom no longer plays a part (its bloom script is a
-    leftover the world database still binds). Three choices a slot (2026-12-24): group healing, Overgrowth (Swiftmend
-    on a full stack heals 4 more for 50%, 93445), Evergreen (18 sec), Seed Drift (an expiring extra drifts on with 9
-    sec); single target, Deep Roots (the extras 15% more), Heartwood (their own 25% more an extra), Verdant Swiftmend
-    (60% an extra); how it plays, Fourfold Grove (4 deep, and Swiftmend on a full stack seeks twice), Verdant Surge
-    (filling a stack frees the next Rejuvenation for 2 stacks, 96304), Quickening Grove (Swiftmend on a full stack
-    keeps their own). Tending Roots, Barkwoven, Far Seeking, Swift Seeding, Grove Shelter and Blooming Ground are
-    retired (93444 and 96303 with them). Iron Reckoning, redesigned 2026-12-30 (the owner's: one health payoff,
-    the Iron impact; everything else feeds it Iron, a count, never a health-scaled amount): Shield Block raises the
-    Iron Bulwark (93466, 12 sec, 10% of maximum health, survival only: its aura script `spell_titan_rune_iron_bulwark`
-    keeps only Immovable's release as it ends); each attack blocked while it holds gives 1 Iron (`IronBlocked`, the
-    rune's aura 93450 procs on the Hero's blocks; 10 at most; shown as the stacking aura Iron 96310 and on the rune's
-    tracker, Iron then the bulwark's time). Shield Slam releases the impact (`IronImpact`, `IronStrike`) on its target
-    and up to 5 others within 8 yards: 2% of maximum health an Iron on the target, half on the others, as it lands
+    Hero's Rejuvenation ticks: stored as thirds since the rework); `GrowStack`, `GroveRejuvenation` (its stacks taken in
+    the extended hit's BeforeHit; it no longer seeks the injured: it grows where it is cast); Swiftmend sends a stack
+    seeking. Lifebloom no longer plays a part (its bloom script is a leftover the world database still binds). Three
+    choices a slot (2026-12-24): group healing, Overgrowth (Swiftmend on a full stack heals 4 more for 50%, 93445),
+    Evergreen (18 sec), Seed Drift (an expiring extra drifts on with 9 sec); single target, Deep Roots (the extras 15%
+    more), Heartwood (their own 25% more an extra), Verdant Swiftmend (60% an extra); how it plays, Fourfold Grove (4
+    deep, and Swiftmend on a full stack seeks twice), Verdant Surge (filling a stack frees the next Rejuvenation for 2
+    stacks, 96304), Quickening Grove (Swiftmend on a full stack keeps their own). Tending Roots, Barkwoven, Far Seeking,
+    Swift Seeding, Grove Shelter and Blooming Ground are retired (93444 and 96303 with them). Iron Reckoning, redesigned
+    2026-12-30 (the owner's: one health payoff, the Iron impact; everything else feeds it Iron, a count, never a
+    health-scaled amount): Shield Block raises the Iron Bulwark (93466, 12 sec, 10% of maximum health, survival only:
+    its aura script `spell_titan_rune_iron_bulwark` keeps only Immovable's release as it ends); each attack the Hero
+    blocks, dodges or parries gives 1 Iron, at any time (`IronAvoided`, the rune's aura 93450 procs on them, its
+    `spell_proc` HitMask 8304), and each Shield Slam 3, before it releases (`GainIron`; 10 at most; shown as the
+    stacking aura Iron 96310 and on the rune's tracker, Iron then the bulwark's time). Shield Slam releases the impact
+    (`IronImpact`, `IronStrike`) on its target and up to 5 others within 8 yards: 6% of maximum health an Iron on the
+    target, half on the others (60% and 30% with 10 Iron; 2% until the owner's second pass the same day), as it lands
     (`HealthExact` divides out rune power, the tank's 15% and the plan's scale; 93467 ignores armor,
-    `titan_runes_iron_reckoning.sql`), spending all the Iron, at most once every 6 sec (a Shield Slam before keeps it);
-    it heals 1% of maximum health an enemy hit, 2 at least (2% to 6%, 93472, the plan's sustain 1.0). Every Shield
-    Slam takes 3 sec off Shield Block. Its options (the same nine, the same markers, picks kept): Last Bastion (2 Iron
-    a block below 50%), Commanding Force (60% more threat, 10% less from those hit for 6 sec, 93473), Wide Reckoning
-    (the others take the full amount, each 1 sec off Shield Block); Shielded Advance (unchanged), Wall of Iron (1%
-    more healing, 2% below 35%), Fortified Bulwark (25% more, 4 sec longer); Immovable (released as the bulwark ends,
-    timed out or broken, 25% stronger, its healing too), Retaliation (14 Iron), Echoing Slam (the next Shield Slam
-    within 6 sec strikes again for half the Iron spent, past the 6 sec, no healing). Its plan scale is 1.0 (`band.py`
-    `TANK_SCALE_KEPT`: nothing of it is scaled). The simulation models blocks from the attack table (every enemy
-    swings every 2.0 sec; 5% missed, the sheet's dodge and parry, then its block chance, everything left under Shield
-    Block); the bulwark ends Iron as it breaks. Before the redesign: blocks mended, the bulwark's absorbed total fed
-    the impact (twice it), blocks made it stronger and wider; Crushing Reprisal, Aftershock (96305), Iron Brand
-    (96306), Shaking Ground, Stored Force and Rending Impact were retired before.
+    `titan_runes_iron_reckoning.sql`), spending all the Iron, at most once every 6 sec (a Shield Slam before only adds
+    its 3 Iron); it heals 1% of maximum health an enemy hit, 2 at least (2% to 6%, 93472, the plan's sustain 1.0). Every
+    Shield Slam takes 3 sec off Shield Block. Its options (the same nine, the same markers, picks kept): Last Bastion (2
+    Iron a block, dodge or parry below 50%), Commanding Force (60% more threat, 10% less from those hit for 6 sec,
+    93473), Wide Reckoning (the others take the full amount, each 1 sec off Shield Block); Shielded Advance (unchanged),
+    Wall of Iron (1% more healing, 2% below 35%), Fortified Bulwark (25% more, 4 sec longer); Immovable (released as the
+    bulwark ends, timed out or broken, 25% stronger, its healing too), Retaliation (14 Iron), Echoing Slam (the next
+    Shield Slam within 6 sec strikes again for half the Iron spent, past the 6 sec, no healing). Its plan scale is 1.0
+    (`band.py` `TANK_SCALE_KEPT`: nothing of it is scaled). The simulation models Iron from the attack table (every
+    enemy swings every 2.0 sec; 5% missed, the sheet's dodge and parry, then its block chance, everything left under
+    Shield Block: 75% of swings give Iron on the control sheet, 95% under Shield Block). Before the redesign: blocks
+    mended, the bulwark's absorbed total fed the impact (twice it), blocks made it stronger and wider; Crushing
+    Reprisal, Aftershock (96305), Iron Brand (96306), Shaking Ground, Stored Force and Rending Impact were retired
+    before.
   - **School bonuses**: a rune strike ignores the Hero's damage modifiers (the share of a hit it repeats already
     carries them), so a strike from raw attack power or spell power is multiplied by `SchoolBonus` of its school at
     its source (tank_runes: `AttackPower` and `SpellPower` take the school); `RunePower` includes it already.

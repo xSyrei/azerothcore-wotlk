@@ -2249,20 +2249,21 @@ EmberforgeRunesCatalog = {
       keywords = "warrior protection tank shield block shield slam bulwark absorb block blocked retaliation " ..
           "iron reckoning impact",
       slots = { "Pack", "Bulwark", "Impact" },
-      builtFrom = "Shield Block (the Iron Bulwark: Iron from blocks)",
+      builtFrom = "Blocks, dodges, parries and Shield Slam (Iron)",
       spentWith = "Shield Slam (the Iron impact)",
-      resource = "Iron: 1 per attack blocked in the bulwark, up to 10",
-      core = "Shield Block raises the Iron Bulwark around you for 12 sec: a shield that absorbs up to 10% of your " ..
-          "maximum health. While it holds, each attack you block gives you 1 Iron (up to 10). Shield Slam releases " ..
-          "the Iron impact on its target and every enemy within 8 yards of you (5 others at most): 2% of your " ..
-          "maximum health for each Iron to the target and half that to each other enemy (with 10 Iron, 20% and " ..
-          "10%), spending all your Iron. The impact heals you for 1% of your maximum health for each enemy it hits " ..
-          "(counted as at least 2: 2% to 6%). It can be released at most once every 6 sec; a Shield Slam before " ..
-          "then keeps your Iron. Each Shield Slam takes 3 sec off Shield Block's cooldown.",
-      loop = "Shield Block, block to build Iron, then Shield Slam to release the impact.",
+      resource = "Iron: 1 per attack you block, dodge or parry and 3 per Shield Slam, up to 10",
+      core = "Each attack you block, dodge or parry gives you 1 Iron, at any time, and each Shield Slam gives 3 (up " ..
+          "to 10). Shield Block raises the Iron Bulwark around you for 12 sec: a shield that absorbs up to 10% of " ..
+          "your maximum health. Shield Slam releases the Iron impact on its target and every enemy within 8 yards " ..
+          "of you (5 others at most), its 3 Iron counted first: 6% of your maximum health for each Iron to the " ..
+          "target and half that to each other enemy (with 10 Iron, 60% and 30%), spending all your Iron. The impact " ..
+          "heals you for 1% of your maximum health for each enemy it hits (counted as at least 2: 2% to 6%). It can " ..
+          "be released at most once every 6 sec; a Shield Slam before then only adds its 3 Iron. Each Shield Slam " ..
+          "takes 3 sec off Shield Block's cooldown.",
+      loop = "Block, dodge and parry to build Iron, then Shield Slam to release the impact.",
       mods = {
         { name = "Last Bastion",
-          text = "While you are below 50% health, each attack you block in the bulwark gives you 2 Iron." },
+          text = "While you are below 50% health, each attack you block, dodge or parry gives you 2 Iron." },
         { name = "Commanding Force",
           text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 10% less damage for 6 " ..
               "sec." },
