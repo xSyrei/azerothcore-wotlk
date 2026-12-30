@@ -303,6 +303,12 @@ namespace LegendaryRunes
     {
         return DAMAGE.count(spellId) != 0;
     }
+
+    float DamagePowerOn(Unit* target, Player* player, uint32 spellId)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+        return DamagePower(target, player, spellInfo) * PlanDamage(target, player, spellInfo);
+    }
 }
 
 void AddSC_rune_power()

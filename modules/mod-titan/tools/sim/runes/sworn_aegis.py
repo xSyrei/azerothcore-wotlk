@@ -66,6 +66,8 @@ PARTY_PCT = 0.02
 OATH_SHARE = 0.10
 BURDEN_TARGET, BURDEN_OTHERS, BURDEN_MOST = 0.25, 0.03, 1.00
 STRIKE_SHARE = 0.10
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix)
+STRIKE_HIT = 1.0
 WARD_SELF, WARD_ALLY, WARD_SEC = 0.50, 0.025, 15.0
 AS_SOONER = 1.0                         # a Holy Shield charge spent
 RAISE_BURDEN, RAISE_PER_ENEMY, RAISE_MOST = 0.03, 0.01, 3
@@ -204,7 +206,8 @@ def simulate(sim, picks):
         burden = st['burden']
         strike = burden * STRIKE_SHARE * (RETURN_STRIKE if pick(1, "Avenger's Return") else 1.0) \
             * (1.0 + engine.defense_bonus(p))       # 2026-12-30: 1% more every 10 Defense rating, 30% at most
-        sim.hit('Aegis Strike', strike, 'holy', 'spell', targets=targets, rune=True, landed=1.0, can_crit=False)
+        sim.hit('Aegis Strike', strike, 'holy', 'spell', targets=targets, rune=True, landed=1.0, can_crit=False,
+                cap=STRIKE_HIT * hp * (1.0 + engine.defense_bonus(p)))      # HealthCapped (2026-12-30 hotfix)
         st['ward'] = (st['ward'] if sim.t < st['ward_until'] else 0.0) + burden * self_share * ward_more * RUNE_SHIELD
         st['ward_until'] = sim.t + ward_sec
         ally = burden * ally_share * ward_more * RUNE_SHIELD * ALLIES

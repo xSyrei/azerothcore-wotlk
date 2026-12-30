@@ -51,6 +51,8 @@ SLOTS = [
 # ---- runes.cpp's numbers -------------------------------------------------------------------------------------------
 PARAGON_SHARE, PARAGON_POWER = 1.0, 0.15
 PARAGON_HEALTH = 0.04                   # the tank's own power: 4% of maximum health a tick (2026-12-30)
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix) (the tank)
+PARAGON_TANK_HIT = 0.05
 DENSITY, BOUNDLESS_DENSITY, DENSITY_MOST = 0.05, 0.08, 4
 BURST, DWELL_TICKS, DWELL = 2.0, 3, 1.1
 SUPPORT_SHARE, SUPPORT_COEFFICIENT = 0.4, 0.08
@@ -138,7 +140,8 @@ def simulate(sim, picks, line):
         each = output * m * density
         if enemies:
             sim.hit('Sanctified Paragon', each * (DWELL if st['ticks'] > DWELL_TICKS else 1.0), 'holy', 'spell',
-                    targets=enemies, rune=True)
+                    targets=enemies, rune=True,
+                    cap=p.max_health * PARAGON_TANK_HIT * (1.0 + engine.defense_bonus(p)) if line == 'tank' else None)
         support = each / PARAGON_SHARE * SUPPORT_SHARE + p.healing_power * SUPPORT_COEFFICIENT * SUPPORT_SHARE
         if pick(0, 'Bulwark of the Paragon') and not heal_line:
             count = min(BULWARK_ENEMIES, enemies)

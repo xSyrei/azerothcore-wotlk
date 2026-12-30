@@ -1164,8 +1164,8 @@ EmberforgeRunesArt = {
             built = true,
             core = "**Barkskin** in Bear Form raises **Ursoc's Guard** for **16 sec**, " ..
                     "absorbing **48%** of your maximum health. **Maul** releases the " ..
-                    "**impact**: **9%** of your maximum health plus everything the guard has " ..
-                    "absorbed, on **every** enemy in front of you. The guard stays up.",
+                    "**impact**: **15%** of your maximum health on the first enemy in front " ..
+                    "of you and **6%** on **every** other. The guard stays up.",
             asks = {
                 "What the impact does to a pack",
                 "How the guard holds one big enemy",
@@ -1947,8 +1947,9 @@ EmberforgeRunesArt = {
                     "absorbs up to **10%** of your maximum health; each attack you block in " ..
                     "it heals you. Your first **Shield Slam** in it releases the **Iron " ..
                     "impact**: 20% of the slam plus twice all the bulwark absorbed, to every " ..
-                    "enemy within **8 yards**, healing you **1%** of your maximum health " ..
-                    "for each enemy hit.",
+                    "enemy within **8 yards** (at most **20%** of your maximum health on " ..
+                    "the first, **8%** on each other), healing you **1%** of your maximum " ..
+                    "health for each enemy hit.",
             asks = {
                 "What the impact does to a pack",
                 "How the bulwark holds one big enemy",
@@ -2520,8 +2521,8 @@ EmberforgeRunesArt = {
                 "Demon Spikes",
             },
             texts = {
-                "Spirit Bomb's fragments deal 2% of your maximum health each instead of " ..
-                        "1%, and heal you for 90% of a fragment's normal heal instead of half.",
+                "Spirit Bomb's fragments deal 20% of your maximum health each instead of " ..
+                        "10%, and heal you for 90% of a fragment's normal heal instead of half.",
                 "Raising Demon Spikes shatters a fragment from each enemy attacking you " ..
                         "other than your target (4 at most) after it consumes its own.",
                 "An enemy that dies within 3 sec of your Shear or Immolation Aura " ..

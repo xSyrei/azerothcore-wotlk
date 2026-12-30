@@ -70,6 +70,8 @@ SHROUD_PER, SHROUD_EVERY, SHROUD_SEC = 0.03, 60.0, 10.0   # Soul Shroud: all int
 GORGE_MORE = 0.20                       # Gorge: Soul Cleave's fragments heal 20% more
 LINGER_PER = 0.012                      # Lingering Feast: each fragment Soul Cleave consumes also 1.2% over 6 sec
 VOLATILE_HP, VOLATILE_HEAL = 0.02, 0.9  # Volatile Souls: 2% of max health each, heals 90%; on a boss too
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix) (a fragment)
+BOMB_HIT, VOLATILE_HIT = 0.1, 0.2
 BULWARK_PER, BULWARK_SOONER = 0.025, 10.0   # Bulwark of Souls: 2.5% each, Soul Barrier 10 sec sooner
 SPIKED_MOST, SPIKED_MORE = 5, 0.20      # Spiked Feast: Demon Spikes takes up to 5, 20% more
 
@@ -217,7 +219,8 @@ def simulate(sim, picks):
         was_full = full()
         count, ripe = take()
         per_hp, share = (VOLATILE_HP, VOLATILE_HEAL) if pick(2, 'Volatile Souls') else (BOMB_HP, BOMB_HEAL)
-        sim.hit('Soul Burst', per_hp * hp * count, 'fire', 'spell', targets=n, rune=True)
+        hit = VOLATILE_HIT if pick(2, 'Volatile Souls') else BOMB_HIT       # HealthCapped (2026-12-30 hotfix)
+        sim.hit('Soul Burst', per_hp * hp * count, 'fire', 'spell', targets=n, rune=True, cap=hit * hp * count)
         tank.heal('Soul Fragments (Spirit Bomb)', fragment_heal(count, ripe, 0.0, was_full) * share)
         if pick(0, 'Rekindled Souls') and count > 0:
             gather(min(n, HARVEST_MOST))

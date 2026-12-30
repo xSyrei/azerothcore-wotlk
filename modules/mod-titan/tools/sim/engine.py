@@ -300,9 +300,11 @@ class Sim:
         return bare + self.p.attack_power / 14.0 * speed
 
     def hit(self, source, amount, school='physical', kind='spell', targets=1, crit=None, rune=False,
-            can_crit=True, landed=None):
+            can_crit=True, landed=None, cap=None):
         """Damage to `targets` enemies: amount each before armor (physical) and crits. kind: melee (a special),
-        auto, ranged, spell or dot (ticks: spell or physical by school, never miss). Returns the expected damage."""
+        auto, ranged, spell or dot (ticks: spell or physical by school, never miss). cap: a tank rune's health-based
+        hit, at most this much each after rune power and the plan (runes.cpp HealthCapped, the 2026-12-30 hotfix).
+        Returns the expected damage."""
         targets = max(0, min(targets, self.target.count))
         if not targets or amount <= 0:
             return 0.0
@@ -316,9 +318,11 @@ class Sim:
         crit_factor = 1.0 + (crit * (mult - 1.0) if can_crit and kind != 'dot' else 0.0)
         if kind == 'auto':
             crit_factor -= 0.10 * 0.05                       # glancing blows (same level)
+        power = (RUNE_DAMAGE if rune else PLAYER_DAMAGE) * self.planned(source)
+        if cap is not None:
+            amount = min(amount, cap / power)
         value = amount * landed * crit_factor * (self.armor_factor() if physical else 1.0) * targets
-        value *= RUNE_DAMAGE if rune else PLAYER_DAMAGE
-        value *= self.planned(source)
+        value *= power
         self.damage[source] += value
         return value / targets if targets else 0.0
 

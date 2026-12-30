@@ -117,10 +117,11 @@ class Tank:
         self.missing += damage
 
 
-def rune_strike(sim, source, amount, school, targets=1):
-    """A rune strike (tank_runes.cpp Strike: always hits, ignores caster modifiers, rune power doubles it)."""
+def rune_strike(sim, source, amount, school, targets=1, cap=None):
+    """A rune strike (tank_runes.cpp Strike: always hits, ignores caster modifiers, rune power doubles it); cap: its
+    health-based hit at most that much as it lands (HealthCapped, the 2026-12-30 hotfix)."""
     if targets > 0:
-        sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0)
+        sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0, cap=cap)
 # -----------------------------------------------------------------------------------------------------------------
 
 GUARD_SEC, LONG_GUARD_SEC, SWIPE_GUARD_SEC = 16.0, 2.0, 1.0     # runes.cpp:1764
@@ -140,6 +141,8 @@ CHALLENGE_NEW_LESS = 0.16          # Ursoc's Challenge: the mark's 16% instead
 
 UNBROKEN_CHAMPION = 1.25                                # :1769
 MARK_HP, RENDING_SHARE = 0.02, 0.3                      # :1770 (the mark's strike: 2% of maximum health)
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix)
+URSOC_HIT_FIRST, URSOC_HIT_OTHER = 0.15, 0.06
 RESTORING_SHARE = 0.2                                   # :1771
 # ---- the own-kit pass ----
 HEAVY_PAWS_STEP, HEAVY_PAWS_SWINGS = 0.04, 6            # Heavy Paws: 4% a swing in the guard, 24% at most
@@ -193,7 +196,8 @@ def simulate(sim, picks):
         struck = n                              # every enemy in the cone (the pack all in it), no cap
         if pick(0, 'Packbreaker'):              # 10% more for each enemy past the first, 50% at most
             blow *= 1.0 + min(0.5, 0.1 * (struck - 1))
-        rune_strike(sim, "Ursoc's Impact", blow, 'physical', targets=struck)
+        rune_strike(sim, "Ursoc's Impact", blow, 'physical', cap=tank.hp * URSOC_HIT_FIRST)
+        rune_strike(sim, "Ursoc's Impact", blow, 'physical', targets=struck - 1, cap=tank.hp * URSOC_HIT_OTHER)
         if pick(1, 'Rending Maul'):             # each enemy struck: 30% of the impact over 6 sec
             rune_strike(sim, 'Rending Maul', blow * RENDING_SHARE, 'physical', targets=struck)
         if pick(0, 'Ursine Quake'):
@@ -312,7 +316,8 @@ def simulate(sim, picks):
                 'melee')
         sim.counts['Maul'] += 1
         if rune and sim.t < st['marked_until']:     # Maul on the marked: 20% of attack power to every other enemy
-            rune_strike(sim, "Ursoc's Impact (mark)", tank.hp * MARK_HP, 'physical', targets=min(n - 1, MARK_TARGETS))
+            rune_strike(sim, "Ursoc's Impact (mark)", tank.hp * MARK_HP, 'physical', targets=min(n - 1, MARK_TARGETS),
+                        cap=tank.hp * MARK_HP)
         if rune:
             if guard_up() and not unbroken and not st.get('released'):
                 release(1.0)

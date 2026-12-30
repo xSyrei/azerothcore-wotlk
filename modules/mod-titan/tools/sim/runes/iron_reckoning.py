@@ -116,10 +116,11 @@ class Tank:
         self.missing += damage
 
 
-def rune_strike(sim, source, amount, school, targets=1):
-    """A rune strike (tank_runes.cpp Strike: always hits, ignores caster modifiers, rune power doubles it)."""
+def rune_strike(sim, source, amount, school, targets=1, cap=None):
+    """A rune strike (tank_runes.cpp Strike: always hits, ignores caster modifiers, rune power doubles it); cap: its
+    health-based hit at most that much as it lands (HealthCapped, the 2026-12-30 hotfix)."""
     if targets > 0:
-        sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0)
+        sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0, cap=cap)
 # -----------------------------------------------------------------------------------------------------------------
 
 IRON_BULWARK_PCT, IRON_SLAM_SHARE, IRON_ABSORBED_SHARE, IRON_AP_CAP = 15.0, 0.2, 0.5, 0.5     # runes.cpp:1338
@@ -150,6 +151,8 @@ SHIELDED_ADVANCE_PCT = 1.0 / 3.0                        # Shielded Advance: 1%
 BULWARK_NEW_PCT = 10.0 / 3.0                            # the bulwark: 10% of maximum health (60% until 12-30)
 BASTION_PCT, BASTION_MOST = 0.5, 4.0                    # Last Bastion: Revenge in the bulwark mends 0.5% an enemy
 IRON_ABSORBED_SHARE, IRON_HP_CAP = 2.0, 0.2             # the impact: twice all it absorbed, up to 20% of max health
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix)
+IRON_HIT_FIRST, IRON_HIT_OTHER = 0.20, 0.08
                                                         # (150% of attack power until 2026-12-30)
 MEND_FLOOR = 2                                          # the mend counts at least 2 enemies (a lone foe: 7%)
 COMMANDING_LESS, COMMANDING_SEC = 0.10, 6.0             # Commanding Force: those the impact hits deal 10% less, 6 sec
@@ -221,8 +224,8 @@ def simulate(sim, picks):
         brand = pick(0, 'Iron Brand')
         first = damage + (tank.hp * IRON_BRAND_HP if brand else 0.0)
         others = damage * (WIDE_RECKONING if pick(0, 'Wide Reckoning') else 1.0)
-        rune_strike(sim, 'Iron Impact', first, 'physical')
-        rune_strike(sim, 'Iron Impact', others, 'physical', targets=n - 1)
+        rune_strike(sim, 'Iron Impact', first, 'physical', cap=tank.hp * IRON_HIT_FIRST)
+        rune_strike(sim, 'Iron Impact', others, 'physical', targets=n - 1, cap=tank.hp * IRON_HIT_OTHER)
         if brand:
             st['brand_until'] = sim.t + IRON_BRAND_SEC
         if pick(0, 'Aftershock'):

@@ -39,6 +39,8 @@ namespace LegendaryRunes
     float ShieldPower(Player* player, uint32 shieldSpell);
     // Any rune's own damage spell (rune_power.h's list: what rune power raises as rune damage).
     bool IsRuneDamage(uint32 spellId);
+    // Everything rune power and the balancing plan multiply a damage spell of the player's on this target by.
+    float DamagePowerOn(Unit* target, Player* player, uint32 spellId);
 
     // The active specialization changed: its rune's auras on, the last one's (stacks, summons) gone.
     void OnSpecChanged(Player* player);

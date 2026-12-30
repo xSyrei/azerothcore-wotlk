@@ -2529,43 +2529,53 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   most (`DefenseMore`: all the rating counts, the Defense skill itself sits at its cap); Red Communion, the Black
   Covenant and the Primal Worldwarden keep attack power. The simulation's tank modules lay the plan into their heals and
   shields as they land (a shield the plan cuts absorbs less, and what the Iron impact or Ursoc's impact releases with
-  it), and a tank rune's own damage reductions are not scaled (as in game). `tools/sim/plan_to_server.py <plan> <its
-  After run> <Spell.dbc dir>` writes the header and the Runes window's account of it
-  (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning). One ability's own tuning (a plan
-  entry's `amplify_by` / `own_by`, by its Spell.dbc name) is written into the header too (`RunePlan::TUNES`; it was a
-  hand-kept `SPELL_TUNES` table in `rune_power.cpp` before 2026-12-28). **The balance pass (2026-12-28,
-  `tools/sim/band.py`)** re-solved every rune not hand-tuned into one band a kind, calibrated on the owner's in-game
-  readings (the game reads about 1.35x the controlled sim: a pack of 4 Cleave Training Dummies against the sim's 5):
-  single-target damage runes 15,000 a second on one enemy (at most 25,000 on a pack), runes for both 13,500 and 30,000,
-  pack runes 33,000 on a pack (at least 9,000 on one), healers by their ceiling (below), tanks as before (their damage
-  band since 2026-12-30, above); the rune's own share 45-65% of its best build, its largest line kept under about 45%
-  (55% on a pack); amplify 1.0-3.0, kit bonus 1.0-2.0 (3.0 until 2026-12-29) (an amplified Eviscerate is read "as dealt"
-  by the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a pack in game (the
-  owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's 2026-12-24 request), and the
-  Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20% a Brand (its Lava Lash was 70% of
-  it): the owner's pair keeps its total. **Healers under 6,000 a second (2026-12-28, the owner: keeping a reckless tank
-  alive should take real effort).** The simulation scores a healer as the game counts it (`run.py`: heals after
-  `HEALER_HEALING_POWER`'s 0.42, shields whole; it counted heals uncut before). A healer binds two healer runes over one
-  kit, so each rune's best build is its kit alone plus 1,150 a second in game (`band.py` `HEAL_OWN`): one rune
-  3,500-4,600 in game, any two 4,700-5,700 (est.: no healing reading from the game, the damage readings' 1.35). A healer
-  rune's kit bonus is 1.0, so no kit heal the simulation leaves out climbs past it; where a rune's own options lift the
-  kit's heals by themselves (the Seraphic Form, the Scarlet Benediction, the Silver Aegis), its named heals are tuned
-  under 1.0 (`amplify_by`); the Sanctified Paragon by its heals' and shield's own tuning (`own_by` 0.26), its scale kept
-  for its tank. The Spellblade's Shadow and Holy Mend at half (`own_by`: 15% of a Spellstrike they heal, the balance
-  pass had tripled them). The Runes of Enhancement's strikes and Rune Mend (91170-91184, in the Wild Hunt's id block) no
-  longer take the Wild Hunt's scale (`plan_to_server.py` `ENHANCEMENT`). **The Tempest of Steel and the Fel Tempest
-  (2026-12-29)** are pinned on the owner's reading of the pair (327K a second on 4 dummies, Steel Cyclone 48%, Fel Storm
-  18%; the band's pair about 75K): scale 0.87 / 0.294, amplify 1.71 / 1.37, kit bonus 1.0 each, its lines stacked close
-  (Steel Cyclone 16K, Fel Storm 15K, Whirlwind and Blade Dance 12K, the rest 21K). Their simulations carry the reading's
-  corrections (`GAME_CYCLONE` 1.9, `GAME_WHIRLWIND` 4.5, `GAME_STORM` 1.35): the controlled Warrior swings a two-hander,
-  a Hero dual-wields with Windfury and the pair's Rage (whips on most cuts, Whirlwind about 2.8 times as often, both
-  hands), and the Fel Storms were off in game when the earlier readings were taken. **The Veilblade and the Spectral
-  Blade (2026-12-29)** are pinned on the owner's reading of the pair (4.21M in 8 sec of their own time on two Creeping
-  Sludges, Maraudon): their strikes copy a share of a hit as dealt (`HitDamage`: the other rune's amplify and the kit
-  bonus already in it), then take their own scale, so Secret Technique's half of an Eviscerate read 4.65 times it; scale
-  1.5 / 0.3, amplify and kit bonus 1.0. **Kit bonus at most 2.0 (2026-12-29, `band.py` `KIT_BONUS`):** with two runes
-  bound the larger one lifts both kits; the 17 runes over it were re-solved (their scale or amplify up, each alone
-  within a few percent).
+  it), and a tank rune's own damage reductions are not scaled (as in game). **The tank hotfix (2026-12-30, the same day;
+  `HealthCapped` in runes.cpp, `LegendaryRunes::DamagePowerOn` in rune_power.cpp, the sim's `hit(cap=...)`):** a
+  health-based tank rune hit is capped as it lands, after rune power, the tank's 15% and the plan's scale (the cap
+  divides them out): Iron Reckoning's impact 20% of maximum health on its first enemy, 8% on each other; Ursoc's impact
+  15% and 6%, its Mark's Maul 2%; Echoing Thunder's Thunder Strike 40%, Thunder Clap's 15%; Spirit Bomb's burst 10% a
+  fragment (Volatile Souls 20%); the Infernal Bastion's brand 1% an Ember a second; the Sworn Aegis's strike 100% (the
+  Defense bonus on it); the Paragon tank's tick 5% (and the bonus; its burst twice). Before it, a health share, and the
+  absorbed or stored amount feeding it (itself health-based: the bulwark, Ursoc's guard, Thunder, the Burden, fragments,
+  Embers), was capped before the x2, x1.15 and x15 multipliers: Iron Reckoning and Ursoc's Champion read 1.24M a second
+  on 5 enemies (Iron Reckoning 230K a hit, 58 hits in 17 sec, about 11 impacts where the sim has one every half minute
+  or so: the sim does not reproduce that cadence, and its bulwark and guard absorb little, so band.py had raised their
+  scales to 15 and 13). `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the
+  Runes window's account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning). One
+  ability's own tuning (a plan entry's `amplify_by` / `own_by`, by its Spell.dbc name) is written into the header too
+  (`RunePlan::TUNES`; it was a hand-kept `SPELL_TUNES` table in `rune_power.cpp` before 2026-12-28). **The balance pass
+  (2026-12-28, `tools/sim/band.py`)** re-solved every rune not hand-tuned into one band a kind, calibrated on the
+  owner's in-game readings (the game reads about 1.35x the controlled sim: a pack of 4 Cleave Training Dummies against
+  the sim's 5): single-target damage runes 15,000 a second on one enemy (at most 25,000 on a pack), runes for both
+  13,500 and 30,000, pack runes 33,000 on a pack (at least 9,000 on one), healers by their ceiling (below), tanks as
+  before (their damage band since 2026-12-30, above); the rune's own share 45-65% of its best build, its largest line
+  kept under about 45% (55% on a pack); amplify 1.0-3.0, kit bonus 1.0-2.0 (3.0 until 2026-12-29) (an amplified
+  Eviscerate is read "as dealt" by the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a
+  second on a pack in game (the owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's
+  2026-12-24 request), and the Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20% a
+  Brand (its Lava Lash was 70% of it): the owner's pair keeps its total. **Healers under 6,000 a second (2026-12-28, the
+  owner: keeping a reckless tank alive should take real effort).** The simulation scores a healer as the game counts it
+  (`run.py`: heals after `HEALER_HEALING_POWER`'s 0.42, shields whole; it counted heals uncut before). A healer binds
+  two healer runes over one kit, so each rune's best build is its kit alone plus 1,150 a second in game (`band.py`
+  `HEAL_OWN`): one rune 3,500-4,600 in game, any two 4,700-5,700 (est.: no healing reading from the game, the damage
+  readings' 1.35). A healer rune's kit bonus is 1.0, so no kit heal the simulation leaves out climbs past it; where a
+  rune's own options lift the kit's heals by themselves (the Seraphic Form, the Scarlet Benediction, the Silver Aegis),
+  its named heals are tuned under 1.0 (`amplify_by`); the Sanctified Paragon by its heals' and shield's own tuning
+  (`own_by` 0.26), its scale kept for its tank. The Spellblade's Shadow and Holy Mend at half (`own_by`: 15% of a
+  Spellstrike they heal, the balance pass had tripled them). The Runes of Enhancement's strikes and Rune Mend
+  (91170-91184, in the Wild Hunt's id block) no longer take the Wild Hunt's scale (`plan_to_server.py` `ENHANCEMENT`).
+  **The Tempest of Steel and the Fel Tempest (2026-12-29)** are pinned on the owner's reading of the pair (327K a second
+  on 4 dummies, Steel Cyclone 48%, Fel Storm 18%; the band's pair about 75K): scale 0.87 / 0.294, amplify 1.71 / 1.37,
+  kit bonus 1.0 each, its lines stacked close (Steel Cyclone 16K, Fel Storm 15K, Whirlwind and Blade Dance 12K, the rest
+  21K). Their simulations carry the reading's corrections (`GAME_CYCLONE` 1.9, `GAME_WHIRLWIND` 4.5, `GAME_STORM` 1.35):
+  the controlled Warrior swings a two-hander, a Hero dual-wields with Windfury and the pair's Rage (whips on most cuts,
+  Whirlwind about 2.8 times as often, both hands), and the Fel Storms were off in game when the earlier readings were
+  taken. **The Veilblade and the Spectral Blade (2026-12-29)** are pinned on the owner's reading of the pair (4.21M in 8
+  sec of their own time on two Creeping Sludges, Maraudon): their strikes copy a share of a hit as dealt (`HitDamage`:
+  the other rune's amplify and the kit bonus already in it), then take their own scale, so Secret Technique's half of an
+  Eviscerate read 4.65 times it; scale 1.5 / 0.3, amplify and kit bonus 1.0. **Kit bonus at most 2.0 (2026-12-29,
+  `band.py` `KIT_BONUS`):** with two runes bound the larger one lifts both kits; the 17 runes over it were re-solved
+  (their scale or amplify up, each alone within a few percent).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

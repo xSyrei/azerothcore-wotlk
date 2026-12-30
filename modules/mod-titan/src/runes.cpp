@@ -1440,6 +1440,9 @@ namespace
     constexpr float THUNDER_HOLD_PCT = 20.0f, FIELD_HOLD_PCT = 30.0f, THUNDERFIELD_RADIUS = 8.0f;
     constexpr int32 THUNDERFIELD_MS = 16000, THUNDER_WARD_MS = 10000, STORMSTEP_CHANCE = 300;     // hundredths of %
     constexpr float STRIKE_HEALTH = 0.06f, STRIKE_SHARE = 0.5f, CLAP_HEALTH = 0.03f, CLAP_SHARE = 0.25f;
+    // A hit as it lands at most this share of maximum health, after rune power and the plan (HealthCapped, the
+    // 2026-12-30 hotfix): Revenge's Thunder Strike 40%, Thunder Clap's 15% on each enemy.
+    constexpr float STRIKE_HIT = 0.4f, CLAP_HIT = 0.15f;
     constexpr float CLAP_RADIUS = 8.0f;
     constexpr std::size_t CLAP_TARGETS = UNCAPPED;
     constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
@@ -2046,6 +2049,9 @@ namespace
     // yards.
     constexpr float IRON_BULWARK_PCT = 10.0f * RUNE_THIRD, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 2.0f;
     constexpr float IRON_HEALTH_CAP = 0.2f;
+    // The impact's hit as it lands, after rune power and the plan (HealthCapped, the 2026-12-30 hotfix): at most 20%
+    // of maximum health on the first enemy, 8% on each other.
+    constexpr float IRON_HIT_FIRST = 0.2f, IRON_HIT_OTHER = 0.08f;
     constexpr float IRON_RANGE = 8.0f, IRON_BLOCKED_RANGE = 10.0f, IRON_BLOCK_MORE = 0.05f;
     constexpr uint8 IRON_BLOCKS_MOST = 8, IRON_BLOCKS_REACH = 4;
     constexpr uint32 IRON_BULWARK_MS = 14000, IRON_BLOCK_SOONER_EVERY_MS = 2000;
@@ -2558,6 +2564,9 @@ namespace
     // before rune power (rune_power.cpp makes it 3 times).
     constexpr float OATH_PCT = 10.0f, OATH_RANGE = 30.0f, BURDEN_TARGET = 0.25f, BURDEN_OTHERS = 0.03f;
     constexpr float AEGIS_STRIKE_SHARE = 0.10f, AEGIS_SELF_SHARE = 0.50f, AEGIS_PARTY_SHARE = 0.025f;
+    // A hit as it lands at most this share of maximum health, after rune power and the plan (HealthCapped, the
+    // 2026-12-30 hotfix): the strike all of it on each enemy (its Defense rating's bonus on top).
+    constexpr float AEGIS_STRIKE_HIT = 1.0f;
     constexpr float SWORN_MORE = 2.0f, RAISE_PCT = 3.0f, RAISE_PER_ENEMY_PCT = 1.0f;
     constexpr int32 AEGIS_MS = 15000, HOLY_SHIELD_SOONER_MS = 1000;
     constexpr uint32 OATH_CHECK_MS = 1000;
@@ -2834,6 +2843,9 @@ namespace
     constexpr uint8 DEATH_HARVEST_FRAGMENTS = 4, THORNED_ENEMIES_MOST = 4, FULL_RELIQUARY_AT = 8;
     constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, FULL_RELIQUARY_MORE = 1.4f;
     constexpr float LINGERING_FEAST_PCT = 1.2f, VOLATILE_HEALTH = 0.02f;
+    // A hit as it lands at most this share of maximum health, after rune power and the plan (HealthCapped, the
+    // 2026-12-30 hotfix): Spirit Bomb's burst 10% a fragment eaten (Volatile Souls 20%).
+    constexpr float SOUL_BURST_HIT = 0.1f, VOLATILE_HIT = 0.2f;
     constexpr float VOLATILE_HEAL_SHARE = 0.9f, SPIKED_MORE = 1.2f;
     constexpr uint32 RIPENED_MS = 4000, DEATH_HARVEST_MS = 3000;
     constexpr int32 LINGERING_FEAST_MS = 6000;
@@ -2885,6 +2897,9 @@ namespace
     constexpr uint8 BASTION_BRANDS_SHOWN = 20;
     constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000;
     constexpr float BASTION_EMBER_LESS = 0.01f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_HEALTH = 0.005f;
+    // A hit as it lands at most this share of maximum health, after rune power and the plan (HealthCapped, the
+    // 2026-12-30 hotfix): a brand's second 1% an Ember it burns with.
+    constexpr float BASTION_BRAND_HIT = 0.01f;
     constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f, BASTION_AURA_REACH = 8.0f;
     // Its options. Many enemies: Banked Coals (14 Embers), Blazing Bastion (in Immolation Aura 15 Embers, 1.5% less
     // damage taken each), Brand Wall (Fiery Brand's brands 20 sec; 3.5% less damage taken for each branded enemy
@@ -4312,6 +4327,9 @@ namespace
     constexpr float URSOC_HEALTH = 0.09f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f;
     constexpr float UNBROKEN_CHAMPION = 1.25f;
     constexpr float MARK_HEALTH = 0.02f, MARK_RADIUS = 8.0f;
+    // The impact's hit as it lands, after rune power and the plan (HealthCapped, the 2026-12-30 hotfix): at most 15%
+    // of maximum health on the first enemy, 6% on each other; the mark's Maul at most its 2%.
+    constexpr float URSOC_HIT_FIRST = 0.15f, URSOC_HIT_OTHER = 0.06f;
     // Hibernating Heart: 15% of what the guard absorbed, 8% of maximum health at most (rune healing's x3: 45%, 24%).
     constexpr float RESTORING_SHARE = 0.2f, HIBERNATING_SHARE = 0.15f, HIBERNATING_CAP_PCT = 8.0f;
     // The guard's top-ups (a swing's 0.5%, 3% a guard; Rolling Guard 2%, 18%; Packbreaker 3% an enemy struck past the
@@ -4705,6 +4723,7 @@ namespace
     constexpr float DENSITY = 0.05f, BOUNDLESS_DENSITY = 0.08f; // more for each other enemy in the aura
     constexpr std::size_t DENSITY_MOST = 4;
     constexpr float PARAGON_POWER = 0.15f;                      // spell power in a tick: 6% of it a second
+    constexpr float PARAGON_TANK_HIT = 0.05f;                   // a tank's tick at most, as it lands (HealthCapped)
     constexpr float PARAGON_HEALTH = 0.04f;                     // the tank's own power instead: of maximum health
     constexpr float UPKEEP_PCT = 1.0f;                          // of base mana, a second
     constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 1.0f;
@@ -6316,6 +6335,7 @@ namespace
     float SchoolBonus(Player* player, SpellSchoolMask school);
     float TankHealth(Player* player, bool defense = false);
     float DefenseMore(Player* player);
+    float HealthCapped(Player* player, Unit* target, uint32 spellId, float amount, float share);
     void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage);
 
     // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
@@ -6514,8 +6534,10 @@ namespace
             return;
         state.ParagonBurstAt = Now();
         float burst = ParagonTick(player) * PARAGON_SHARE * PARAGON_BURST * (rekindled ? REKINDLED_OUTPUT : 1.0f);
+        bool tank = Wildcard::GetRole(player) == Wildcard::ROLE_TANK;      // the 2026-12-30 hotfix (HealthCapped)
         for (Unit* enemy : EnemiesAround(player, ParagonCenter(player), ParagonRadius(player)))
-            Strike(player, enemy, SPELL_PARAGON_BURST, burst);
+            Strike(player, enemy, SPELL_PARAGON_BURST, !tank ? burst : HealthCapped(player, enemy, SPELL_PARAGON_BURST,
+                burst, PARAGON_TANK_HIT * PARAGON_BURST * DefenseMore(player)));
     }
 
     // A second of the aura (90731's tick): its upkeep (1% of base mana, half with Measured Devotion and half again
@@ -6626,6 +6648,9 @@ namespace
             if (ticks > PARAGON_DWELL_TICKS)
                 amount *= PARAGON_DWELL;
             weighed[enemy->GetGUID()] = ticks;
+            if (Wildcard::GetRole(player) == Wildcard::ROLE_TANK)      // the 2026-12-30 hotfix (HealthCapped)
+                amount = HealthCapped(player, enemy, SPELL_PARAGON_TICK, amount,
+                    PARAGON_TANK_HIT * DefenseMore(player));
             int32 damage = std::max<int32>(1, int32(amount));
             player->CastCustomSpell(enemy, SPELL_PARAGON_TICK, &damage, nullptr, nullptr, true);
             // Bulwark of the Paragon: 100% more threat, twice that on an enemy not attacking the Hero.
@@ -6885,7 +6910,8 @@ namespace
 
         for (Unit* enemy : targets)
         {
-            int32 points = std::max<int32>(1, int32(damage));
+            int32 points = std::max<int32>(1, int32(HealthCapped(player, enemy, SPELL_THUNDER_STRIKE, damage,
+                clap ? CLAP_HIT : STRIKE_HIT)));
             player->CastCustomSpell(enemy, SPELL_THUNDER_STRIKE, &points, nullptr, nullptr, true);
             if (!enemy->IsAlive())
                 continue;
@@ -10594,6 +10620,8 @@ namespace
             float hit = damage;
             if (wide && enemy != enemies.front())
                 hit *= WIDE_RECKONING;
+            hit = HealthCapped(player, enemy, SPELL_IRON_IMPACT, hit,
+                enemy == enemies.front() ? IRON_HIT_FIRST : IRON_HIT_OTHER);
             Strike(player, enemy, SPELL_IRON_IMPACT, hit);
             if (HasIronMarker(player, MOD_IRON_COMMANDING_FORCE) && enemy->IsAlive())
             {
@@ -11130,6 +11158,16 @@ namespace
     float TankHealth(Player* player, bool defense)
     {
         return float(player->GetMaxHealth()) * (defense ? DefenseMore(player) : 1.0f);
+    }
+
+    // A tank rune's health-based hit, capped after every multiplier (2026-12-30 hotfix): rune power, the tank's 15%
+    // and the plan's scale raise it, so the cap divides them out and what lands (before armor) is at most share of
+    // maximum health. The plan had scaled a health share past its card many times over (Iron Reckoning: its 20% cap
+    // came before rune power's x2, the tank's x1.15 and the scale's x15, 230K a hit on a pack).
+    float HealthCapped(Player* player, Unit* target, uint32 spellId, float amount, float share)
+    {
+        float power = std::max(1.0f, LegendaryRunes::DamagePowerOn(target, player, spellId));
+        return std::min(amount, TankHealth(player) * share / power);
     }
 
     float DefenseMore(Player* player)
@@ -13013,7 +13051,8 @@ namespace
                     float burst = TankHealth(player) * float(eaten)
                         * (explosive ? VOLATILE_HEALTH : SOUL_BURST_HEALTH);
                     for (Unit* enemy : EnemiesAround(player, player, SPIRIT_BOMB_RANGE))
-                        Strike(player, enemy, SPELL_SOUL_BURST, burst);
+                        Strike(player, enemy, SPELL_SOUL_BURST, HealthCapped(player, enemy, SPELL_SOUL_BURST, burst,
+                            float(eaten) * (explosive ? VOLATILE_HIT : SOUL_BURST_HIT)));
                     Mend(player, player, SPELL_FRAGMENT_HEAL,
                         PctOfHealth(player, pct * (explosive ? VOLATILE_HEAL_SHARE : BOMB_HEAL_SHARE)));
                 }
@@ -13197,7 +13236,8 @@ namespace
             return;
         float burn = TankHealth(player) * BASTION_BRAND_HEALTH * float(found->second.Embers)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
-        Strike(player, enemy, SPELL_INFERNAL_BRAND_BURN, burn);
+        Strike(player, enemy, SPELL_INFERNAL_BRAND_BURN, HealthCapped(player, enemy, SPELL_INFERNAL_BRAND_BURN, burn,
+            BASTION_BRAND_HIT * float(found->second.Embers)));
     }
 
     // Fiery Brand on its target with Embers held: every one spent, the target and one more enemy within 8 yards for
@@ -17679,8 +17719,10 @@ namespace
         float dealt = 0.0f;
         for (Unit* enemy : struck)
         {
-            Strike(player, enemy, SPELL_URSOC_BLOW, blow);
-            dealt += blow;
+            float hit = HealthCapped(player, enemy, SPELL_URSOC_BLOW, blow,
+                enemy == struck.front() ? URSOC_HIT_FIRST : URSOC_HIT_OTHER);
+            Strike(player, enemy, SPELL_URSOC_BLOW, hit);
+            dealt += hit;
             if (!enemy->IsAlive())
                 continue;
             Lasting(player, enemy, SPELL_URSOCS_MARK, URSOCS_MARK_MS);
@@ -17726,7 +17768,8 @@ namespace
         for (Unit* other : EnemiesAround(player, target, MARK_RADIUS))
             if (other != target && count)
             {
-                Strike(player, other, SPELL_URSOC_BLOW, mark);
+                float hit = HealthCapped(player, other, SPELL_URSOC_BLOW, mark, MARK_HEALTH);
+                Strike(player, other, SPELL_URSOC_BLOW, hit);
                 if (other->IsAlive())
                     other->GetThreatMgr().AddThreat(player, mark);
                 --count;
@@ -29130,7 +29173,8 @@ class spell_titan_rune_avengers_shield : public SpellScript
                 GatherBurden(player, PctOfHealth(player, RETURNING_PCT));
         }
         if (_burden >= 1.0f)        // its Defense rating's bonus on it (2026-12-30: the Burden is health already)
-            Strike(player, target, SPELL_AEGIS_STRIKE, _burden * AEGIS_STRIKE_SHARE * DefenseMore(player));
+            Strike(player, target, SPELL_AEGIS_STRIKE, HealthCapped(player, target, SPELL_AEGIS_STRIKE,
+                _burden * AEGIS_STRIKE_SHARE * DefenseMore(player), AEGIS_STRIKE_HIT * DefenseMore(player)));
     }
 
     void Returned()

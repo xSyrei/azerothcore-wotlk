@@ -104,10 +104,11 @@ class Tank:
         self.missing += damage
 
 
-def rune_strike(sim, source, amount, school, targets=1):
-    """A rune strike (tank_runes.cpp Strike: always hits, ignores caster modifiers, rune power doubles it)."""
+def rune_strike(sim, source, amount, school, targets=1, cap=None):
+    """A rune strike (tank_runes.cpp Strike: always hits, ignores caster modifiers, rune power doubles it); cap: its
+    health-based hit at most that much as it lands (HealthCapped, the 2026-12-30 hotfix)."""
     if targets > 0:
-        sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0)
+        sim.hit(source, amount, school, 'spell', targets=targets, rune=True, landed=1.0, cap=cap)
 # -----------------------------------------------------------------------------------------------------------------
 
 DODGE, PARRY, BLOCK, BLOCK_VALUE, SWING = 0.10, 0.10, 0.25, 300.0, 2.0     # the assumed sheet (see above)
@@ -121,6 +122,8 @@ HOLD_PCT, FIELD_HOLD_PCT = 20.0, 30.0       # Thunder holds 20% of maximum healt
 WARD_SEC = 10.0                 # Thunder Ward: the released Thunder as an absorb (rune power x3), what is left added
 STORMSTEP = 0.03                # while Thunder holds any: 3% more dodge and parry each, against the Hero's target
 STRIKE_HP, STRIKE_SHARE = 0.06, 0.5         # Revenge's release: its target, 6% of max health + 50% of the released
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix)
+STRIKE_HIT, CLAP_HIT = 0.4, 0.15
 CLAP_HP, CLAP_SHARE, CLAP_TARGETS = 0.03, 0.25, 5   # Thunder Clap's: every enemy it hits, 5 at most: 3% + 25%
 THUNDERFIELD_SEC = 16.0
 # options
@@ -228,12 +231,12 @@ def simulate(sim, picks):
             share = REVERB_SHARE if pick(1, 'Reverberating Impact') else CLAP_SHARE
             struck = min(n, REVERB_TARGETS if pick(1, 'Reverberating Impact') else CLAP_TARGETS)
             damage = hp * CLAP_HP + thunder * share
-            rune_strike(sim, 'Thunder Strike', damage, 'nature', targets=struck)
+            rune_strike(sim, 'Thunder Strike', damage, 'nature', targets=struck, cap=hp * CLAP_HIT)
         else:
             struck = 1
             damage = (hp * STRIKE_HP + thunder * STRIKE_SHARE) * (
                 COMMANDING_MORE if pick(2, 'Commanding Thunder') else 1.0)
-            rune_strike(sim, 'Thunder Strike', damage, 'nature')
+            rune_strike(sim, 'Thunder Strike', damage, 'nature', cap=hp * STRIKE_HIT)
             if pick(2, 'Commanding Thunder'):
                 tank.reduce('Commanding Thunder', COMMANDING_LESS / n, COMMANDING_SEC)
         if pick(1, 'Grounding Echo') and sim.t < st['field_until']:    # those struck stand in the field

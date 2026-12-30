@@ -6,6 +6,7 @@ Health: the level's base (player_class_stats: 1381) and the core's 20 + 10 a Sta
 and 15 an Intellect point past 20.
 """
 
+import os
 from engine import Profile
 
 LEVEL = 60
@@ -106,7 +107,8 @@ CONTROL_TANK = Profile(
     name='Control: tank (30,000 armor, 25% dodge/parry/block)', level=LEVEL, strength=229, agility=89, stamina=780,
     intellect=525, spirit=193, armor=30000, attack_power=DIXECUPS.attack_power, weapon=DIXECUPS.weapon,
     spell_power=DIXECUPS.spell_power, healing_power=DIXECUPS.healing_power, melee_crit=DIXECUPS.melee_crit,
-    spell_crit=DIXECUPS.spell_crit, max_health=9000, max_mana=mana(525), dodge=0.25, parry=0.25, block=0.25,
+    spell_crit=DIXECUPS.spell_crit, max_health=float(os.environ.get('TITAN_TANK_HEALTH', 9000)), max_mana=mana(525),
+    dodge=0.25, parry=0.25, block=0.25,
     notes=['Level 60.', 'Controlled test: 30,000 armor, 25% dodge, parry and block.',
            '9,000 health (2026-12-30): a level 60 tank in normal gear (survive.py TYPICAL), as the tank runes\' '
            'damage is a share of it; no Defense rating (its bonus on the Sworn Aegis and the Paragon is on top).'])

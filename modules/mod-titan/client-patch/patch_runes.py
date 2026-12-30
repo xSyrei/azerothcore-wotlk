@@ -1492,9 +1492,9 @@ SPELLS += [
     # Ursoc's Champion.
     {**buff(91340, "Rune of Ursoc's Champion", URSOC_ICON,
             "Barkskin in Bear Form raises Ursoc's Guard, a shield worth 48% of your maximum health for 16 sec; each "
-            'swing in Bear Form brings Barkskin back sooner. Maul during it releases the impact: 9% of your maximum '
-            'health plus all the guard absorbed. The guard stays up. Without Maul, the impact releases when the '
-            'guard ends.',
+            'swing in Bear Form brings Barkskin back sooner. Maul during it releases the impact: 15% of your maximum '
+            'health on the first enemy, 6% on each other. The guard stays up. Without Maul, the impact releases when '
+            'the guard ends.',
             DURATION_INFINITE,
             {1: aura(AURA_DUMMY, 1, 0)}),
      # Its procs: the Hero's swings (the script brings Barkskin back sooner in Bear Form).

@@ -16,14 +16,20 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-30: Tank runes hit with your health, heal less
 
+- **Hotfix: tank runes hit far too hard** (two tank runes together dealt over 1.2 million a second on a pack). A
+  rune's health-based hit was raised many times over after its stated share of your health, and on a pack the
+  shields feeding the hits filled up at once. Each such hit is now capped as it lands: Iron Reckoning's impact at most
+  20% of your maximum health on its target and 8% on each other enemy, Ursoc's Champion's impact 15% and 6% (its
+  Mark's Maul 2%), Echoing Thunder's Thunder Strike 40% (Thunder Clap's 15% an enemy), Spirit Bomb's fragments 10%
+  each (Volatile Souls 20%), the Infernal Bastion's brand 1% an Ember each second, the Sworn Aegis's strike at most
+  your maximum health, and the Sanctified Paragon in the Tank role 5% a second on each enemy. Two tank runes together
+  now deal about 15,000 a second on a pack and 6,000 on one enemy.
 - **Tank runes deal damage from your maximum health, not your attack power.** Echoing Thunder, Iron Reckoning,
   Ursoc's Champion, the Infernal Bastion and the Soul Reliquary now strike for a share of your maximum health, so
   Stamina gear raises your damage instead of attack power you never stack. Red Communion, the Black Covenant and the
   Primal Worldwarden still use attack power.
-- **Tank runes deal much more damage**, aimed at a third of a damage rune: most now deal about 3,000 to 7,500 a
-  second on one enemy and 11,000 to 19,000 on a pack (500 to 2,400 and 1,600 to 5,200 before). Iron Reckoning, the
-  Soul Reliquary and the Sworn Aegis were raised as far as they go and stay lower on one enemy: Iron Reckoning about
-  1,000 on one enemy and 13,700 on a pack, the Soul Reliquary 750 and 8,000, the Sworn Aegis 2,600 and 6,200.
+- **Tank runes deal more damage**, aimed at a third of a damage rune (most dealt 500 to 2,400 a second on one enemy
+  before); with the hotfix above, two together about 15,000 a second on a pack and 6,000 on one enemy.
 - **Defense rating raises the Sworn Aegis and the Sanctified Paragon (as a tank).** Their damage is 1% higher for
   every 10 Defense rating you have, up to 30% higher. In the Tank role the Paragon's aura adds 4% of your maximum
   health to each tick, in place of your spell power or attack power.

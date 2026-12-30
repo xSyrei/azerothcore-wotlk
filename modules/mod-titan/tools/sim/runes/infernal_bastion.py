@@ -90,6 +90,8 @@ class Tank:
 EMBERS_MOST, EMBER_SEC, EMBER_LESS = 10, 20.0, 0.01
 EMBERS_PER_BRAND, AURA_EMBERS_MOST = 2, 3
 BRAND_SEC, BRAND_LESS, BRAND_HP = 10.0, 0.30, 0.005     # the burn: 1% of max health for every 2 Embers
+# a hit as it lands at most this share of max health, after rune power and the plan (HealthCapped, 2026-12-30 hotfix) (an Ember)
+BRAND_HIT = 0.01
 BRAND_AT = 0.8
 # options
 STOKED_SEC = 6.0                        # Stoked Aura: Immolation Aura 6 sec longer
@@ -208,7 +210,8 @@ def simulate(sim, picks):
         for i in range(n):
             if branded(i) and st['brands'][i][1] > 0:
                 burn = BRAND_HP * hp * st['brands'][i][1] * (SEARING_BRAND if pick(1, 'Searing Brand') else 1.0)
-                sim.hit('Infernal Brand', burn * ruin(), 'fire', 'spell', rune=True, landed=1.0)
+                sim.hit('Infernal Brand', burn * ruin(), 'fire', 'spell', rune=True, landed=1.0,
+                        cap=BRAND_HIT * hp * st['brands'][i][1])      # HealthCapped (2026-12-30 hotfix)
 
     if rune:
         sim.every(1.0 / swings, swing_tick, first=0.0)
