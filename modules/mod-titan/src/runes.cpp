@@ -1432,13 +1432,15 @@ namespace
     // they block 13% (an enemy other than their target's, 40% as much); Thunder holds up to 20% of maximum health
     // (30% standing in their Thunderfield). While it holds any, Stormstep: they dodge and parry their target's
     // attacks 3% more often each. Revenge releases it all as Thunder Ward (an absorb of that much, tripled by rune
-    // power, 10 sec, added to what is left), and the release strikes its target for 50% of attack power plus 50% of
-    // the Thunder released, Nature. Thunder Clap releases it the same way, its strike on every enemy within 8 yards
-    // (up to 5) for 25% and 25%, and lays the Thunderfield where they stand for 16 sec (8 yards).
+    // power, 10 sec, added to what is left), and the release strikes its target for 6% of maximum health plus 50% of
+    // the Thunder released, Nature (50% of attack power until 2026-12-30). Thunder Clap releases it the same way, its
+    // strike on every enemy within 8 yards for 3% and 25%, and lays the Thunderfield where they stand for 16 sec (8
+    // yards).
     constexpr float CHARGE_AVOIDED = 0.27f, CHARGE_BLOCKED = 0.13f, OTHERS_CHARGE = 0.4f;
     constexpr float THUNDER_HOLD_PCT = 20.0f, FIELD_HOLD_PCT = 30.0f, THUNDERFIELD_RADIUS = 8.0f;
     constexpr int32 THUNDERFIELD_MS = 16000, THUNDER_WARD_MS = 10000, STORMSTEP_CHANCE = 300;     // hundredths of %
-    constexpr float STRIKE_AP = 0.5f, STRIKE_SHARE = 0.5f, CLAP_AP = 0.25f, CLAP_SHARE = 0.25f, CLAP_RADIUS = 8.0f;
+    constexpr float STRIKE_HEALTH = 0.06f, STRIKE_SHARE = 0.5f, CLAP_HEALTH = 0.03f, CLAP_SHARE = 0.25f;
+    constexpr float CLAP_RADIUS = 8.0f;
     constexpr std::size_t CLAP_TARGETS = UNCAPPED;
     constexpr float THUNDER_SHIELD_POWER = 3.0f;    // rune_power.cpp's RUNE_SHIELD_POWER (90776 is a rune shield)
     // Its options: Eye of the Storm (in their Thunderfield: 22% more), Deafening Peal (those a strike hits attack 9%
@@ -2032,35 +2034,40 @@ namespace
     };
 
     // Iron Reckoning's tuning (its rework: healing for each enemy that hits the shield): Shield Block raises a 14 sec
-    // Iron Bulwark about the Hero, absorbing up to 20% of their maximum health from every side (rune_power.cpp makes
-    // it 60%). Shield Slam takes 5 sec off Shield Block's cooldown, and each attack they block while the bulwark
-    // holds 1 sec (once every 2 sec), so it comes round. Each blocked attack also mends them for 0.4% of their maximum
-    // health (1.2% with rune power), no limit. Shield Slam in it releases an Iron impact once: 20% of Shield Slam's
-    // hit plus all the bulwark absorbed (that part at most 150% of their attack power), to every enemy within 8 yards
-    // (no limit); the bulwark stays. Each enemy it hits mends them for 3.5% of their maximum health, at least 2
-    // enemies' worth, 8 at most (7% to 28%; 21% to 84% with rune power's healing). Before it, each attack blocked in
-    // the bulwark makes the impact 5% stronger (40% at most), and with 4 blocked it reaches 10 yards.
-    constexpr float IRON_BULWARK_PCT = 20.0f, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 1.0f, IRON_AP_CAP = 1.5f;
+    // Iron Bulwark about the Hero, absorbing up to 10% of their maximum health from every side (as it lands: every
+    // share of a heal or a shield here is a third, rune power triples it; 2026-12-30: its sustain folded into these,
+    // rune_plan.h's 1.0, so the card reads what it does). Shield Slam takes 5 sec off Shield Block's cooldown, and
+    // each attack they block while the bulwark holds 1 sec (once every 2 sec), so it comes round. Each blocked attack
+    // also mends them for 0.25% of their maximum health, no limit. Shield Slam in it releases an Iron impact once:
+    // 20% of Shield Slam's hit plus twice all the bulwark absorbed (that part at most 20% of their maximum health;
+    // 150% of attack power until 2026-12-30), to every enemy within 8 yards (no limit); the bulwark stays. Each enemy
+    // it hits mends them for 1% of their maximum health, at least 2 enemies' worth, 8 at most (2% to 8%). Before it,
+    // each attack blocked in the bulwark makes the impact 5% stronger (40% at most), and with 4 blocked it reaches 10
+    // yards.
+    constexpr float IRON_BULWARK_PCT = 10.0f * RUNE_THIRD, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 2.0f;
+    constexpr float IRON_HEALTH_CAP = 0.2f;
     constexpr float IRON_RANGE = 8.0f, IRON_BLOCKED_RANGE = 10.0f, IRON_BLOCK_MORE = 0.05f;
     constexpr uint8 IRON_BLOCKS_MOST = 8, IRON_BLOCKS_REACH = 4;
     constexpr uint32 IRON_BULWARK_MS = 14000, IRON_BLOCK_SOONER_EVERY_MS = 2000;
     constexpr int32 IRON_SLAM_SOONER_MS = 5000, IRON_BLOCK_SOONER_MS = 1000;
-    constexpr float IRON_MEND_PCT = 3.5f, IRON_MEND_MOST_PCT = 28.0f, IRON_BLOCK_MEND_PCT = 0.4f;
+    constexpr float IRON_MEND_PCT = 1.0f * RUNE_THIRD, IRON_MEND_MOST_PCT = 8.0f * RUNE_THIRD;
+    constexpr float IRON_BLOCK_MEND_PCT = 0.25f * RUNE_THIRD;
     constexpr std::size_t IRON_MEND_FLOOR = 2;      // enemies counted at least
-    // Its options: Last Bastion (below half health, a block mends 2% instead of 1.2%), Commanding Force (60% more
-    // threat; its enemies deal them 10% less for 6 sec), Wide Reckoning (30% more to every enemy past the first, and
-    // each of them 2 sec off Shield Block's cooldown); Shielded Advance (Shield Slam: 20% faster and 3% of maximum
-    // health absorbed, 4 sec), Wall of Iron (the impact heals them 7.5% of maximum health, 15% below 35% health, 10
-    // sec apart), Fortified Bulwark (25% more); Immovable (released as the bulwark ends instead, 125% damage and
-    // mending), Retaliation (8% a block, 64% at most; its mending 10% a block, 80% at most), Echoing Slam (their
-    // second Shield Slam in the bulwark adds half of what it absorbed since the impact, at most 75% of attack power,
-    // and mends them again for 30% of the impact's mending). The mending shares are thirds (rune power triples them).
+    // Its options: Last Bastion (below half health, a block mends twice as much), Commanding Force (60% more threat;
+    // its enemies deal them 10% less for 6 sec), Wide Reckoning (30% more to every enemy past the first, and each of
+    // them 2 sec off Shield Block's cooldown); Shielded Advance (Shield Slam: 20% faster and 1% of maximum health
+    // absorbed, 4 sec), Wall of Iron (the impact heals them 1% of maximum health, 2% below 35% health, 10 sec apart),
+    // Fortified Bulwark (25% more); Immovable (released as the bulwark ends instead, 125% damage and mending),
+    // Retaliation (8% a block, 64% at most; its mending 10% a block, 80% at most), Echoing Slam (their second Shield
+    // Slam in the bulwark adds half of what it absorbed since the impact, at most 9% of maximum health, and mends them
+    // again for 30% of the impact's mending). The mending and shield shares are thirds (rune power triples them).
     constexpr float IMMOVABLE_MORE = 1.25f, RETALIATION_MORE = 0.08f, RETALIATION_MEND = 0.1f;
-    constexpr float ECHOING_SLAM_SHARE = 0.5f, ECHOING_SLAM_AP_CAP = 0.75f, ECHOING_SLAM_MEND = 0.3f;
-    constexpr float FORTIFIED_BULWARK = 1.25f, SHIELDED_ADVANCE_PCT = 1.0f;
+    constexpr float ECHOING_SLAM_SHARE = 0.5f, ECHOING_SLAM_HEALTH_CAP = 0.09f, ECHOING_SLAM_MEND = 0.3f;
+    constexpr float FORTIFIED_BULWARK = 1.25f, SHIELDED_ADVANCE_PCT = 1.0f * RUNE_THIRD;
     constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 10.0f;
-    constexpr float LAST_BASTION_MEND_PCT = 2.0f / 3.0f, LAST_BASTION_BELOW_PCT = 50.0f;
-    constexpr float WALL_OF_IRON_PCT = 2.5f, WALL_OF_IRON_LOW = 5.0f, WALL_OF_IRON_BELOW_PCT = 35.0f;
+    constexpr float LAST_BASTION_MEND_PCT = 0.5f * RUNE_THIRD, LAST_BASTION_BELOW_PCT = 50.0f;
+    constexpr float WALL_OF_IRON_PCT = 1.0f * RUNE_THIRD, WALL_OF_IRON_LOW = 2.0f * RUNE_THIRD;
+    constexpr float WALL_OF_IRON_BELOW_PCT = 35.0f;
     constexpr int32 COMMANDING_FORCE_MS = 6000, WIDE_RECKONING_SOONER_MS = 2000;
     constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
     constexpr float WIDE_RECKONING = 1.3f;
@@ -2542,12 +2549,13 @@ namespace
     // The Sworn Aegis's tuning (60_SwornAegis.md). While Holy Shield is on the Hero, the Oath takes 10% of the damage
     // each party member within 30 yards takes onto them. Burden builds from what the Hero takes: 25% of what their
     // target deals them, 3% of what other enemies deal, all they take for their party (the Oath, Hand of Sacrifice); up
-    // to their maximum health. Avenger's Shield strikes each enemy it hits for 10% of the Burden as Holy damage, then
-    // wards the Hero for 50% of it and each party member within 30 yards for 2.5%, 15 sec, added to what is left; the
-    // Burden empties. Each Holy Shield charge a block spends: 1 sec off Avenger's Shield. The party member who sent
-    // the Hero the most through the Oath since their last Avenger's Shield is Sworn (their next ward twice as large).
-    // Raising Holy Shield adds 3% of maximum health, 1% for each enemy attacking the Hero (3 at most). Every share of
-    // a ward or a heal here is the one before rune power (rune_power.cpp makes it 3 times).
+    // to their maximum health. Avenger's Shield strikes each enemy it hits for 10% of the Burden as Holy damage (1%
+    // more for every 10 Defense rating, 30% at most, since 2026-12-30: DefenseMore), then wards the Hero for 50% of it
+    // and each party member within 30 yards for 2.5%, 15 sec, added to what is left; the Burden empties. Each Holy
+    // Shield charge a block spends: 1 sec off Avenger's Shield. The party member who sent the Hero the most through the
+    // Oath since their last Avenger's Shield is Sworn (their next ward twice as large). Raising Holy Shield adds 3% of
+    // maximum health, 1% for each enemy attacking the Hero (3 at most). Every share of a ward or a heal here is the one
+    // before rune power (rune_power.cpp makes it 3 times).
     constexpr float OATH_PCT = 10.0f, OATH_RANGE = 30.0f, BURDEN_TARGET = 0.25f, BURDEN_OTHERS = 0.03f;
     constexpr float AEGIS_STRIKE_SHARE = 0.10f, AEGIS_SELF_SHARE = 0.50f, AEGIS_PARTY_SHARE = 0.025f;
     constexpr float SWORN_MORE = 2.0f, RAISE_PCT = 3.0f, RAISE_PER_ENEMY_PCT = 1.0f;
@@ -2809,14 +2817,14 @@ namespace
     // The Soul Reliquary's tuning (64_SoulReliquary.md). Shear shatters a Soul Fragment from its target; Immolation
     // Aura one from each enemy it burns at its first pulse and its last. Up to 10 circle the Hero, each 30 sec (past 10
     // the oldest is lost). Soul Cleave consumes every one: each heals 2% of maximum health. Demon Spikes consumes up to
-    // 3 so; Spirit Bomb every one for 8% of attack power as Fire to each enemy it hits and half a fragment's heal; Soul
-    // Barrier every one into a barrier of 2% of maximum health each. Shares before rune power (heals and shields 3
-    // times, the Fire twice).
+    // 3 so; Spirit Bomb every one for 1% of maximum health as Fire to each enemy it hits (8% of attack power until
+    // 2026-12-30) and half a fragment's heal; Soul Barrier every one into a barrier of 2% of maximum health each.
+    // Shares before rune power (heals and shields 3 times, the Fire twice).
     constexpr uint8 FRAGMENTS_MOST = 10, SPIKES_FRAGMENTS = 3;
-    constexpr float FRAGMENT_PCT = 2.0f, SOUL_BURST_AP = 0.08f, BOMB_HEAL_SHARE = 0.5f, BARRIER_PCT = 2.0f;
+    constexpr float FRAGMENT_PCT = 2.0f, SOUL_BURST_HEALTH = 0.01f, BOMB_HEAL_SHARE = 0.5f, BARRIER_PCT = 2.0f;
     constexpr float SPIRIT_BOMB_RANGE = 8.0f;
     constexpr uint32 FRAGMENT_MS = 30000;
-    // Its options: Volatile Souls (Spirit Bomb 14% of attack power each, 90% of a fragment's heal), Thorned Harvest
+    // Its options: Volatile Souls (Spirit Bomb 2% of maximum health each, 90% of a fragment's heal), Thorned Harvest
     // (Demon Spikes, after it consumes: 1 for each enemy attacking the Hero other than their target, 4 at most), Death
     // Harvest (an enemy dying within 3 sec of Shear or Immolation Aura hitting it 4); Searing Harvest (the middle
     // pulse: 2 from the target, 1 from each other), Rending Shear (35% a second), Lingering Feast (each also 1.2% over
@@ -2825,7 +2833,7 @@ namespace
     constexpr uint8 SEARING_FROM_TARGET = 2, SPIKED_FRAGMENTS = 5;
     constexpr uint8 DEATH_HARVEST_FRAGMENTS = 4, THORNED_ENEMIES_MOST = 4, FULL_RELIQUARY_AT = 8;
     constexpr float RENDING_SHEAR_CHANCE = 35.0f, RIPENED_MORE = 1.3f, FULL_RELIQUARY_MORE = 1.4f;
-    constexpr float LINGERING_FEAST_PCT = 1.2f, VOLATILE_AP = 0.14f;
+    constexpr float LINGERING_FEAST_PCT = 1.2f, VOLATILE_HEALTH = 0.02f;
     constexpr float VOLATILE_HEAL_SHARE = 0.9f, SPIKED_MORE = 1.2f;
     constexpr uint32 RIPENED_MS = 4000, DEATH_HARVEST_MS = 3000;
     constexpr int32 LINGERING_FEAST_MS = 6000;
@@ -2867,15 +2875,16 @@ namespace
     // attack an enemy lands on the Hero, or that the Hero dodges or parries, stokes an Ember (10 at most; all fade 20
     // sec after the newest). Each Ember: 1% less damage taken (the dossier's; 2% until 2026-12-28). Fiery Brand
     // spends every Ember: it brands its target and one more enemy within 8 yards for every 2 Embers. A branded enemy
-    // deals the Hero 30% less damage (on top of Fiery Brand's own 40% on its target) and burns for 4% of attack power
-    // an Ember spent each second for 10 sec; dying, its brand leaps to the nearest unbranded enemy within 10 yards
-    // with the time it had left. No Embers: Fiery Brand as it is. A melee attack a branded enemy lands on the Hero
-    // stokes one even without Immolation Aura; casting Immolation Aura one for each enemy within 8 yards (3 at most).
+    // deals the Hero 30% less damage (on top of Fiery Brand's own 40% on its target) and burns for 1% of maximum
+    // health for every 2 Embers spent each second for 10 sec (4% of attack power an Ember until 2026-12-30); dying,
+    // its brand leaps to the nearest unbranded enemy within 10 yards with the time it had left. No Embers: Fiery Brand
+    // as it is. A melee attack a branded enemy lands on the Hero stokes one even without Immolation Aura; casting
+    // Immolation Aura one for each enemy within 8 yards (3 at most).
     // Shares before rune power (the burns twice, the shield and the heal 3 times).
     constexpr uint8 BASTION_EMBERS_MOST = 10, BASTION_EMBERS_PER_BRAND = 2, BASTION_AURA_EMBERS_MOST = 3;
     constexpr uint8 BASTION_BRANDS_SHOWN = 20;
     constexpr uint32 BASTION_EMBER_MS = 20000, BASTION_BRAND_MS = 10000;
-    constexpr float BASTION_EMBER_LESS = 0.01f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_AP = 0.04f;
+    constexpr float BASTION_EMBER_LESS = 0.01f, BASTION_BRAND_DEALT = 0.7f, BASTION_BRAND_HEALTH = 0.005f;
     constexpr float BASTION_BRAND_REACH = 8.0f, BASTION_LEAP_REACH = 10.0f, BASTION_AURA_REACH = 8.0f;
     // Its options. Many enemies: Banked Coals (14 Embers), Blazing Bastion (in Immolation Aura 15 Embers, 1.5% less
     // damage taken each), Brand Wall (Fiery Brand's brands 20 sec; 3.5% less damage taken for each branded enemy
@@ -4284,15 +4293,14 @@ namespace
         MOD_BEARS_MOMENTUM,             // retired
         MOD_HIBERNATING_HEART, MOD_ROOTED_STANCE,
     };
-
     // Ursoc's Champion's tuning (its rework, sized by maximum health): Barkskin in Bear Form adds Ursoc's Guard (16
-    // sec, an absorb of 16% of maximum health) and comes back 30 sec sooner; each main-hand swing in Bear Form, Maul
-    // or not, takes 3 sec more off it. Maul in the guard releases the impact, once a guard: 75% of attack power plus
-    // all the guard absorbed (that part at most 40% of maximum health) to every enemy in a 10-yard cone in front; the
-    // guard stays up after it. Each main-hand swing in the guard (Maul's too) adds 0.5% of maximum health to it (3% a
-    // guard at most; rune power's x3 makes them 1.5% and 9%); the impact leaves Ursoc's Mark on every enemy it strikes
-    // for 6 sec (it deals the Hero 5% less; Maul on it: 20% of attack power to every other enemy within 8 yards of it,
-    // and threat).
+    // sec, an absorb of 16% of maximum health) and comes back 30 sec sooner; each main-hand swing in Bear Form, Maul or
+    // not, takes 3 sec more off it. Maul in the guard releases the impact, once a guard: 9% of maximum health (75% of
+    // attack power until 2026-12-30) plus all the guard absorbed (that part at most 40% of maximum health) to every
+    // enemy in a 10-yard cone in front; the guard stays up after it. Each main-hand swing in the guard (Maul's too)
+    // adds 0.5% of maximum health to it (3% a guard at most; rune power's x3 makes them 1.5% and 9%); the impact leaves
+    // Ursoc's Mark on every enemy it strikes for 6 sec (it deals the Hero 5% less; Maul on it: 2% of maximum health to
+    // every other enemy within 8 yards of it, and threat).
     constexpr int32 GUARD_MS = 16000, URSOCS_MARK_MS = 6000;
     constexpr int32 GUARD_END_MS = 150;
     constexpr int32 BARKSKIN_SOONER_MS = 30000, SWING_SOONER_MS = 3000, UNBROKEN_SOONER_MS = 5000;
@@ -4301,9 +4309,9 @@ namespace
     // Earthen Hide: the guard 15% more; Restoring Force: 20% of the impact's damage healed (before rune power, which
     // doubles the damage and triples the heal: 30% shown), 6% of maximum health at most (18%).
     constexpr float GUARD_PCT = 16.0f, EARTHEN_HIDE = 1.15f, RESTORING_CAP_PCT = 6.0f;
-    constexpr float URSOC_AP = 0.75f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f;
+    constexpr float URSOC_HEALTH = 0.09f, ABSORBED_SHARE = 1.0f, ABSORBED_MOST_PCT = 40.0f;
     constexpr float UNBROKEN_CHAMPION = 1.25f;
-    constexpr float MARK_AP = 0.2f, MARK_RADIUS = 8.0f;
+    constexpr float MARK_HEALTH = 0.02f, MARK_RADIUS = 8.0f;
     // Hibernating Heart: 15% of what the guard absorbed, 8% of maximum health at most (rune healing's x3: 45%, 24%).
     constexpr float RESTORING_SHARE = 0.2f, HIBERNATING_SHARE = 0.15f, HIBERNATING_CAP_PCT = 8.0f;
     // The guard's top-ups (a swing's 0.5%, 3% a guard; Rolling Guard 2%, 18%; Packbreaker 3% an enemy struck past the
@@ -4697,6 +4705,7 @@ namespace
     constexpr float DENSITY = 0.05f, BOUNDLESS_DENSITY = 0.08f; // more for each other enemy in the aura
     constexpr std::size_t DENSITY_MOST = 4;
     constexpr float PARAGON_POWER = 0.15f;                      // spell power in a tick: 6% of it a second
+    constexpr float PARAGON_HEALTH = 0.04f;                     // the tank's own power instead: of maximum health
     constexpr float UPKEEP_PCT = 1.0f;                          // of base mana, a second
     constexpr float PARAGON_RADIUS = 8.0f, BOUNDLESS_RADIUS = 12.0f, BOUNDLESS_OUTPUT = 1.0f;
     constexpr float SUPPORT_COEFFICIENT = 0.08f;                // healing power, a heal's or shield's tick
@@ -4707,6 +4716,9 @@ namespace
     constexpr uint32 SHELTER_MS = 5000;
     constexpr float SHELTER_TICKS = 2.5f;                       // a shield of 2.5 support pulses
     constexpr float DEVOTION_UPKEEP = 0.5f;
+
+    // The tank runes' damage on maximum health (TankHealth): the Defense rating bonus, 1% for every 10, 30% at most.
+    constexpr float DEFENSE_RATING_PER_PCT = 10.0f, DEFENSE_BONUS_MOST = 0.30f;
 
     constexpr uint32 RUNE_WATCH_MS = 5000;
 
@@ -6302,6 +6314,8 @@ namespace
     void Ward(Player* player, Unit* unit, uint32 spellId, float amount);
     void ExtendAura(Aura* aura, int32 ms, int32 most, int32 given = 0);
     float SchoolBonus(Player* player, SpellSchoolMask school);
+    float TankHealth(Player* player, bool defense = false);
+    float DefenseMore(Player* player);
     void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage);
 
     // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
@@ -6328,7 +6342,8 @@ namespace
     // A tick of the Hero's Consecration before the target's mitigation, as the core makes one: their rank's tick
     // with Consecration's share of spell power and attack power (spell_bonus_data, 4% each) and every talent, glyph
     // and bonus that raises Consecration or Holy damage; and the aura's own power on top, PARAGON_POWER of the
-    // higher of the Hero's Holy spell power and half their attack power, with their Holy damage bonuses. The damage,
+    // higher of the Hero's Holy spell power and half their attack power (a Tank's: PARAGON_HEALTH of their maximum
+    // health, their Defense rating's bonus on it, since 2026-12-30), with their Holy damage bonuses. The damage,
     // heal and shield spells add nothing of their own (spell_bonus_data 0, caster modifiers ignored): this is all.
     float ParagonTick(Player* player)
     {
@@ -6337,9 +6352,10 @@ namespace
             return 1.0f;
         int32 points = std::max(1, rank->Effects[EFFECT_0].CalcValue(player));
         float tick = float(player->SpellDamageBonusDone(player, rank, uint32(points), DOT, EFFECT_0));
-        float power = std::max(float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
-            player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f);
-        return tick + power * PARAGON_POWER
+        float power = Wildcard::GetRole(player) == Wildcard::ROLE_TANK ? TankHealth(player, true) * PARAGON_HEALTH
+            : std::max(float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
+                player->GetTotalAttackPowerValue(BASE_ATTACK) / 2.0f) * PARAGON_POWER;
+        return tick + power
             * player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_HOLY);
     }
 
@@ -6836,16 +6852,16 @@ namespace
         ChargeThunder(player, absorbed * RESOUNDING_WARD_SHARE);
     }
 
-    // The release's Thunder Strike, Nature damage: Revenge's on its target, 50% of attack power plus 50% of the
+    // The release's Thunder Strike, Nature damage: Revenge's on its target, 6% of maximum health plus 50% of the
     // Thunder released (Commanding Thunder: twice the threat, 10% more, and the target deals the Hero 10% less for 6
-    // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, 25% plus 25%. Deafening Peal on
+    // sec); Thunder Clap's on every enemy within its reach, the Hero's target first, 3% plus 25%. Deafening Peal on
     // those struck.
     void ThunderStrike(Player* player, Unit* target, float thunder, bool clap)
     {
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK) * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
+        float health = TankHealth(player) * SchoolBonus(player, SPELL_SCHOOL_MASK_NATURE);
         bool commanding = !clap && HasThunderMarker(player, MOD_COMMANDING_THUNDER);
-        float damage = clap ? ap * CLAP_AP + thunder * CLAP_SHARE
-            : (ap * STRIKE_AP + thunder * STRIKE_SHARE) * (commanding ? COMMANDING_MORE : 1.0f);
+        float damage = clap ? health * CLAP_HEALTH + thunder * CLAP_SHARE
+            : (health * STRIKE_HEALTH + thunder * STRIKE_SHARE) * (commanding ? COMMANDING_MORE : 1.0f);
 
         std::vector<Unit*> targets;
         if (!clap)
@@ -10523,7 +10539,8 @@ namespace
         return until && Now() < until;
     }
 
-    // Shield Block: the Iron Bulwark (14 sec, 20% of maximum health; Fortified 25% more), its window begun again.
+    // Shield Block: the Iron Bulwark (14 sec, 10% of maximum health as it lands; Fortified 25% more), its window
+    // begun again.
     void RaiseBulwark(Player* player)
     {
         player->RemoveAurasDueToSpell(SPELL_IRON_BULWARK, player->GetGUID());   // the last one ends first
@@ -10546,15 +10563,14 @@ namespace
         }
     }
 
-    // The Iron impact: 20% of Shield Slam's hit (slamHit) plus all the bulwark absorbed (at most 150% of their attack
-    // power), to every enemy around the Hero (8 yards; 10 with 4 attacks blocked before it), 5% stronger for each
-    // attack blocked before it (40% at most; Retaliation 8%, 64%, and its mending 10% a block). Its mending a share
-    // (mend) of 3.5% of maximum health an enemy hit (2 at least, 8 at most).
+    // The Iron impact: 20% of Shield Slam's hit (slamHit) plus twice all the bulwark absorbed (at most 20% of their
+    // maximum health), to every enemy around the Hero (8 yards; 10 with 4 attacks blocked before it), 5% stronger for
+    // each attack blocked before it (40% at most; Retaliation 8%, 64%, and its mending 10% a block). Its mending a
+    // share (mend) of 1% of maximum health an enemy hit (2 at least, 8 at most; rune power's in it).
     void IronImpact(Player* player, Unit* primary, float slamHit, float more, float mend)
     {
         State& state = StateOf(player);
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
-        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE, ap * IRON_AP_CAP)
+        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE, TankHealth(player) * IRON_HEALTH_CAP)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
         state.IronAbsorbedAtImpact = state.IronAbsorbed;
         uint8 blocks = std::min(state.IronBlocks, IRON_BLOCKS_MOST);
@@ -10588,7 +10604,7 @@ namespace
         // Wide Reckoning: each enemy past the first 2 sec off Shield Block's cooldown (the next bulwark sooner).
         if (wide && enemies.size() > 1)
             player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -WIDE_RECKONING_SOONER_MS * int32(enemies.size() - 1));
-        if (!enemies.empty())                       // the impact mends the Hero: 3.5% of their health an enemy hit
+        if (!enemies.empty())                       // the impact mends the Hero: 1% of their health an enemy hit
         {
             state.IronImpactMend = float(player->GetMaxHealth()) * mend
                 * std::min(IRON_MEND_PCT * float(std::max(enemies.size(), IRON_MEND_FLOOR)), IRON_MEND_MOST_PCT)
@@ -10645,7 +10661,7 @@ namespace
     }
 
     // Shield Slam as it lands: Echoing Slam (the second in the bulwark, after the impact) half of what the bulwark
-    // absorbed since the impact more (at most 75% of attack power).
+    // absorbed since the impact more (at most 9% of maximum health).
     float IronDamage(Player* player, Unit* /*target*/, uint32 firstRank, float damage)
     {
         if (firstRank != SPELL_SHIELD_SLAM)
@@ -10654,7 +10670,7 @@ namespace
         if (HasIronMarker(player, MOD_IRON_ECHOING_SLAM) && InBulwark(player) && state.IronReleased
             && state.IronSlams == 1)
             damage += std::min((state.IronAbsorbed - state.IronAbsorbedAtImpact) * ECHOING_SLAM_SHARE,
-                player->GetTotalAttackPowerValue(BASE_ATTACK) * ECHOING_SLAM_AP_CAP)
+                TankHealth(player) * ECHOING_SLAM_HEALTH_CAP)
                 * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
         return damage;
     }
@@ -11106,6 +11122,20 @@ namespace
     float SchoolBonus(Player* player, SpellSchoolMask school)
     {
         return player->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, school);
+    }
+
+    // A tank rune's damage (2026-12-30: tanks stack health, not attack power): the Hero's maximum health as the hit
+    // lands; with defense (the Sworn Aegis, the Sanctified Paragon's tank), 1% more for every 10 Defense rating, 30% at
+    // most (all of it counts: the Defense skill itself sits at its cap for the level).
+    float TankHealth(Player* player, bool defense)
+    {
+        return float(player->GetMaxHealth()) * (defense ? DefenseMore(player) : 1.0f);
+    }
+
+    float DefenseMore(Player* player)
+    {
+        float rating = float(player->GetUInt32Value(PLAYER_FIELD_COMBAT_RATING_1 + CR_DEFENSE_SKILL));
+        return 1.0f + std::min(DEFENSE_BONUS_MOST, rating / DEFENSE_RATING_PER_PCT / 100.0f);
     }
 
     // An aura ms longer, at most `most` over its application's own duration (a new cast starts again): its spell's
@@ -12980,8 +13010,8 @@ namespace
                 if (uint8 eaten = ConsumeSouls(player, 255, pct))
                 {
                     bool explosive = HasReliquaryMarker(player, MOD_VOLATILE_SOULS);
-                    float burst = player->GetTotalAttackPowerValue(BASE_ATTACK) * float(eaten)
-                        * (explosive ? VOLATILE_AP : SOUL_BURST_AP);
+                    float burst = TankHealth(player) * float(eaten)
+                        * (explosive ? VOLATILE_HEALTH : SOUL_BURST_HEALTH);
                     for (Unit* enemy : EnemiesAround(player, player, SPIRIT_BOMB_RANGE))
                         Strike(player, enemy, SPELL_SOUL_BURST, burst);
                     Mend(player, player, SPELL_FRAGMENT_HEAL,
@@ -13159,13 +13189,13 @@ namespace
         Trace(player, Acore::StringFormat("brands {} at {} Embers for {} ms", enemy->GetName(), embers, until - Now()));
     }
 
-    // A brand's second: 4% of attack power an Ember it burns with, as Fire.
+    // A brand's second: 0.5% of maximum health an Ember it burns with (1% for every 2), as Fire.
     void BrandBurn(Player* player, Unit* enemy)
     {
         auto found = StateOf(player).Brands.find(enemy->GetGUID());
         if (found == StateOf(player).Brands.end() || !found->second.Embers)
             return;
-        float burn = player->GetTotalAttackPowerValue(BASE_ATTACK) * BASTION_BRAND_AP * float(found->second.Embers)
+        float burn = TankHealth(player) * BASTION_BRAND_HEALTH * float(found->second.Embers)
             * SchoolBonus(player, SPELL_SCHOOL_MASK_FIRE);
         Strike(player, enemy, SPELL_INFERNAL_BRAND_BURN, burn);
     }
@@ -17625,7 +17655,7 @@ namespace
     }
 
     // The impact (Maul in the guard; Unbroken Champion: the guard used up or running out, 125%, and Barkskin 5 sec
-    // sooner), once a guard: 75% of attack power and all the guard absorbed (that part at most 40% of maximum health)
+    // sooner), once a guard: 9% of maximum health and all the guard absorbed (that part at most 40% of maximum health)
     // to every enemy in a 10-yard cone in front (Packbreaker: 10% more an enemy past the first, 50% at most, and each
     // of them 3% of maximum health more in what is left of the guard). It leaves Ursoc's Mark on each enemy it
     // strikes; Restoring Force. Maul's impact leaves the guard up to absorb on; Unbroken Champion's ends it.
@@ -17634,8 +17664,7 @@ namespace
         State& state = StateOf(player);
         float absorbed = float(std::max(0, state.GuardShield - std::max(0, left)));
         float most = float(player->GetMaxHealth()) * ABSORBED_MOST_PCT / 100.0f;
-        float blow = (player->GetTotalAttackPowerValue(BASE_ATTACK) * URSOC_AP
-            + std::min(absorbed * ABSORBED_SHARE, most)) * scale;
+        float blow = (TankHealth(player) * URSOC_HEALTH + std::min(absorbed * ABSORBED_SHARE, most)) * scale;
         Shape cone;
         cone.Cone = true;
         cone.From = player->GetPosition();
@@ -17686,20 +17715,20 @@ namespace
         Release(player, guard->GetAmount(), 1.0f, false);
     }
 
-    // Maul's hit on an enemy: on Ursoc's Mark (as it struck), 20% of attack power to every other enemy within 8
+    // Maul's hit on an enemy: on Ursoc's Mark (as it struck), 2% of maximum health to every other enemy within 8
     // yards of it, with that much threat.
     void UrsocMaulHit(Player* player, Unit* target, bool marked)
     {
         if (!marked)
             return;
-        float ap = player->GetTotalAttackPowerValue(BASE_ATTACK);
+        float mark = TankHealth(player) * MARK_HEALTH;
         std::size_t count = MARK_TARGETS;
         for (Unit* other : EnemiesAround(player, target, MARK_RADIUS))
             if (other != target && count)
             {
-                Strike(player, other, SPELL_URSOC_BLOW, ap * MARK_AP);
+                Strike(player, other, SPELL_URSOC_BLOW, mark);
                 if (other->IsAlive())
-                    other->GetThreatMgr().AddThreat(player, ap * MARK_AP);
+                    other->GetThreatMgr().AddThreat(player, mark);
                 --count;
             }
     }
@@ -29100,8 +29129,8 @@ class spell_titan_rune_avengers_shield : public SpellScript
             if (_released)
                 GatherBurden(player, PctOfHealth(player, RETURNING_PCT));
         }
-        if (_burden >= 1.0f)
-            Strike(player, target, SPELL_AEGIS_STRIKE, _burden * AEGIS_STRIKE_SHARE);
+        if (_burden >= 1.0f)        // its Defense rating's bonus on it (2026-12-30: the Burden is health already)
+            Strike(player, target, SPELL_AEGIS_STRIKE, _burden * AEGIS_STRIKE_SHARE * DefenseMore(player));
     }
 
     void Returned()

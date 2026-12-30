@@ -70,6 +70,7 @@ class Tank:
     def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
         """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
         incoming its school covers."""
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
@@ -80,10 +81,11 @@ class Tank:
         return s[0] if s and s[1] > self.sim.t else 0.0
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         done = min(amount, self.missing)
         self.missing -= done
         if done > 0:
-            self.sim.heal(name, done, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, done)
 
     def _tick(self, sim):
         t = sim.t
@@ -105,7 +107,7 @@ class Tank:
             if used > 0:
                 s[0] -= used
                 damage -= used
-                sim.shield(name, used)
+                sim.shield_landed(name, used)
                 if name in self.on_absorb:
                     self.on_absorb[name](used)
             if s[0] <= 1e-6:
@@ -126,7 +128,8 @@ CHALLENGE_SEC = 3.0                                     # :1765
 BARKSKIN_SOONER, MAUL_SOONER = 30.0, 3.0                # :1766
 GUARD_PCT, EARTHEN_HIDE, ROOTS_PCT, RESTORING_CAP_PCT = 30.0, 1.15, 3.0, 6.0    # Earthen Hide 15%, Restoring 6% (x3)
 GUARD_PCT = 16.0              # rework: 16% (x3), the swings' top-up on it
-URSOC_AP, ABSORBED_SHARE, ABSORBED_MOST_AP, CRUSHING_CHAMPION = 0.75, 1.0, 2.5, 1.3  # :1768
+URSOC_HP, ABSORBED_SHARE, ABSORBED_MOST_AP, CRUSHING_CHAMPION = 0.09, 1.0, 2.5, 1.3  # :1768
+# (the impact's own part: 9% of maximum health, 75% of attack power until 2026-12-30)
 # ---- the rework (rune-rework/41_UrsocsChampion.md) ----
 ABSORBED_MOST_PCT = 40.0      # the impact's absorbed part: at most 40% of maximum health (was 250% of attack power)
 # The guard's top-up (runes.cpp UrsocSwing): each main-hand swing in the guard, Maul's too, adds 0.5% of maximum
@@ -136,11 +139,11 @@ MARK_LESS, MARK_SEC = 0.05, 6.0     # Release: Ursoc's Mark on every enemy the i
 CHALLENGE_NEW_LESS = 0.16          # Ursoc's Challenge: the mark's 16% instead
 
 UNBROKEN_CHAMPION = 1.25                                # :1769
-MARK_AP, RENDING_SHARE = 0.2, 0.3                       # :1770
+MARK_HP, RENDING_SHARE = 0.02, 0.3                      # :1770 (the mark's strike: 2% of maximum health)
 RESTORING_SHARE = 0.2                                   # :1771
 # ---- the own-kit pass ----
 HEAVY_PAWS_STEP, HEAVY_PAWS_SWINGS = 0.04, 6            # Heavy Paws: 4% a swing in the guard, 24% at most
-QUAKE_AP, QUAKE_SEC = 0.1, 4                            # Ursine Quake: 10% of attack power a second, 4 sec
+QUAKE_HP, QUAKE_SEC = 0.01, 4                           # Ursine Quake (retired): 1% of max health a second
 MANTLE_PCT, MANTLE_SEC = 8.0, 6.0                       # Bark Mantle: 8% (x3 as it lands: 24%) for 6 sec
 HIBERNATING_SHARE, HIBERNATING_CAP_PCT = 0.15, 8.0       # Hibernating Heart: 15% / 8% (x3: 45% / 24%)
 ROOTED_LESS, ROOTED_STILL = 0.07, 2.0                   # Rooted Stance: 7% less from 2 sec standing still
@@ -182,7 +185,7 @@ def simulate(sim, picks):
         """Release (runes.cpp:9524-9598)."""
         left = tank.left("Ursoc's Guard")
         absorbed = max(0.0, st['guard'] - left)         # GuardShield (as raised) less what is left
-        blow = (ap * URSOC_AP + min(absorbed * ABSORBED_SHARE, tank.hp * ABSORBED_MOST_PCT / 100.0)) * scale
+        blow = (tank.hp * URSOC_HP + min(absorbed * ABSORBED_SHARE, tank.hp * ABSORBED_MOST_PCT / 100.0)) * scale
         if pick(0, 'Crushing Champion'):
             blow *= CRUSHING_CHAMPION
         if pick(0, 'Heavy Paws'):
@@ -195,7 +198,7 @@ def simulate(sim, picks):
             rune_strike(sim, 'Rending Maul', blow * RENDING_SHARE, 'physical', targets=struck)
         if pick(0, 'Ursine Quake'):
             for i in range(QUAKE_SEC):
-                sim.at(i + 1.0, lambda s, k=struck: rune_strike(s, 'Ursine Quake', ap * QUAKE_AP, 'physical',
+                sim.at(i + 1.0, lambda s, k=struck: rune_strike(s, 'Ursine Quake', tank.hp * QUAKE_HP, 'physical',
                                                                 targets=k))
         # Ursoc's Mark on every enemy it strikes: each deals 5% less (Ursoc's Challenge 14%), a share of the pack's
         # damage each.
@@ -242,7 +245,8 @@ def simulate(sim, picks):
             return
         end_guard()                             # RaiseGuard: EndGuard first
         seconds = GUARD_SEC
-        st['guard'] = guard_pre * RUNE_SHIELD     # GuardShield: the aura's amount (rune power's x3 in it)
+        # GuardShield: the aura's amount (rune power's x3 and the plan's sustain in it)
+        st['guard'] = guard_pre * RUNE_SHIELD * sim.sustain_planned("Ursoc's Guard")
         st['guard_until'] = sim.t + seconds
         st['guard_born'] = sim.t
         st['mantled'] = False
@@ -308,7 +312,7 @@ def simulate(sim, picks):
                 'melee')
         sim.counts['Maul'] += 1
         if rune and sim.t < st['marked_until']:     # Maul on the marked: 20% of attack power to every other enemy
-            rune_strike(sim, "Ursoc's Impact (mark)", ap * MARK_AP, 'physical', targets=min(n - 1, MARK_TARGETS))
+            rune_strike(sim, "Ursoc's Impact (mark)", tank.hp * MARK_HP, 'physical', targets=min(n - 1, MARK_TARGETS))
         if rune:
             if guard_up() and not unbroken and not st.get('released'):
                 release(1.0)

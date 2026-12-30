@@ -749,22 +749,23 @@ utility or a tradeoff) take one pick each, from three.
   nothing), and an enemy in it 3 sec in a row takes 10% more from it (`ParagonAwaken`, `ParagonTick`). Every second it
   always deals a Consecration tick to each enemy within 8 yards (90732; 5% more for each other enemy, up to 4; as the
   core makes one: the Hero's rank, Consecration's share of spell power and attack power, every talent and bonus raising
-  it); its heal and shield are 40% of that to one enemy plus 8% of healing power a tick (`ParagonSupport`; rune power's
-  damage x2 and healing and shields x3 make them the cards' 60% and, for Shelter's 2.5 pulses, 1.5 times).
-  Manifestation: Bulwark of the Paragon (Bastion of Faith's place and marker: 2% less Physical damage taken an enemy in
-  the aura, 10% at most, 90735; the aura's damage 100% more threat, 200% on an enemy not attacking the Hero), Merciful
-  Ground (every injured party member in it healed, 90734) or Paragon's Mercy (that heal 25% less, and Consecration cast
-  with a party member selected places the aura on them for up to 20 sec, once every 60 sec; cast again to bring it back;
-  `ParagonPlace`, `ParagonReturn`, `ParagonCenter`). Many or one: Boundless Sanctity (12 yards, 8% more an other enemy,
-  its healing and reduction too), Shelter of the Paragon (every 5 sec the most injured in it shielded for 2.5 pulses,
-  90737, one shield of the aura's at a time), Seat of the Paragon (still 3 sec: 20% more of all it does, 90738). How it
-  plays: Measured Devotion (half the upkeep), Rekindled Presence (turned on: free, 60% more for 6 sec, its burst every
-  10 sec), Tithe of the Throng (half the upkeep while it hits 3 or more). Hallowed Footsteps, Sanctified Condemnation,
-  Radiant Pulse, Weight of the Unworthy, Dawnward and Paragon's Aegis are gone (90733, 90736, 90739, 93066-93068 never
-  cast again). Spells 90730-90749
-  (`patch_runes.py`); its look: retail's Remorseless Winter (`client-patch/spells/PAL_SanctifiedParagon`, two
-  wow.export glTFs): the state's storm in its own smoke, blades of light and aura01's rising light, spread out to a low
-  wall at the aura's edge with the middle clear, gold and see-through, no floor; flakes of light tumbling up through
+  it, plus 15% of the higher of Holy spell power and half attack power; in the Tank role, since 2026-12-30, 4% of
+  maximum health instead, 1% more for every 10 Defense rating, 30% at most: `TankHealth`); its heal and shield are 40%
+  of that to one enemy plus 8% of healing power a tick (`ParagonSupport`; rune power's damage x2 and healing and shields
+  x3 make them the cards' 60% and, for Shelter's 2.5 pulses, 1.5 times). Manifestation: Bulwark of the Paragon (Bastion
+  of Faith's place and marker: 2% less Physical damage taken an enemy in the aura, 10% at most, 90735; the aura's damage
+  100% more threat, 200% on an enemy not attacking the Hero), Merciful Ground (every injured party member in it healed,
+  90734) or Paragon's Mercy (that heal 25% less, and Consecration cast with a party member selected places the aura on
+  them for up to 20 sec, once every 60 sec; cast again to bring it back; `ParagonPlace`, `ParagonReturn`,
+  `ParagonCenter`). Many or one: Boundless Sanctity (12 yards, 8% more an other enemy, its healing and reduction too),
+  Shelter of the Paragon (every 5 sec the most injured in it shielded for 2.5 pulses, 90737, one shield of the aura's at
+  a time), Seat of the Paragon (still 3 sec: 20% more of all it does, 90738). How it plays: Measured Devotion (half the
+  upkeep), Rekindled Presence (turned on: free, 60% more for 6 sec, its burst every 10 sec), Tithe of the Throng (half
+  the upkeep while it hits 3 or more). Hallowed Footsteps, Sanctified Condemnation, Radiant Pulse, Weight of the
+  Unworthy, Dawnward and Paragon's Aegis are gone (90733, 90736, 90739, 93066-93068 never cast again). Spells
+  90730-90749 (`patch_runes.py`); its look: retail's Remorseless Winter (`client-patch/spells/PAL_SanctifiedParagon`,
+  two wow.export glTFs): the state's storm in its own smoke, blades of light and aura01's rising light, spread out to a
+  low wall at the aura's edge with the middle clear, gold and see-through, no floor; flakes of light tumbling up through
   the aura (retail's flipping snowflake), embers and sparks, a crown of light above the head, a golden shockwave and
   flash as it turns on (90749); Seat's sigil and the footsteps' glyphs are ours (`client-patch/build_paragon_art.py`).
 - **The Rune of the Stormbound Conduit** (rune 23; DPS; needs Lightning Bolt, Lightning Shield and Earth Shock; its
@@ -802,8 +803,9 @@ utility or a tradeoff) take one pick each, from three.
   Thunder holds 20% of maximum health (30% in the Thunderfield), shown as stacks of 90771. While it holds any,
   Stormstep (90773): the Hero's dodge and parry against their target's swings 3% higher (the roll's
   `OnBeforeRollMeleeOutcomeAgainst` hook). Revenge releases it all as Thunder Ward (90776, tripled by rune power,
-  10 sec, what is left added) with a Thunder Strike on its target (90774: 50% AP + 50% of the Thunder); Thunder
-  Clap releases it the same way, its strike on every enemy about the Hero (25% + 25%), and lays the
+  10 sec, what is left added) with a Thunder Strike on its target (90774: 6% of maximum health + 50% of the Thunder;
+  50% AP until 2026-12-30); Thunder Clap releases it the same way, its strike on every enemy about the Hero (3% +
+  25%), and lays the
   Thunderfield (93215, 16 sec). Shield Slam is not the rune's. Deafening Peal 90777, Commanding Thunder 90778.
   Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Eye of
   the Storm (22% more Thunder in the Thunderfield), Deafening Peal (9% slower attacks), Deafening Impact (the Clap's
@@ -1052,19 +1054,19 @@ utility or a tradeoff) take one pick each, from three.
       Surge, Undertow (94812), Wandering Spring, Cleansing Spring, Spring of Plenty (94814), Spring Tide and Deep
       Well are retired.
     - **Infernal Bastion** (88; Tank; Immolation Aura and Fiery Brand; `infernal_bastion.py`): while Immolation
-      Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20
-      sec, 1% less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every
-      2 Embers are branded (94847, 10 sec: 30% less damage to the Hero, 4% of attack power an Ember a second as
-      Fire, 94848); a branded enemy dying passes its brand and time left to the nearest unbranded enemy within 10
-      yards (look 94852). A branded enemy's blows add Embers even without Immolation Aura, and casting the aura adds
-      one an enemy within 8 yards (3 at most); Shear, Demon Spikes, Torment and Sigil of Chains no longer feed it.
-      Options (94831-94845), three a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`):
-      the pack, Banked Coals (14), Blazing Bastion (in the aura 15 Embers of 1.5%), Brand Wall (brands 20 sec; 3.5%
-      less a branded enemy near, 14% at most); one big enemy, Molten Bulwark (94850, 4.8% an Ember shown), Cauterize
-      (94851), Searing Brand (reworked: the selected enemy, branded, deals 42% less instead of 30%; Fiery Brand's brand
-      on its target 15 sec at least); the furnace, Aura Brand (the aura brands 2 sec at the Embers held, unspent),
-      Smoldering Retreat (keeps 7), Stoked Aura (6 sec longer). Searing Skin (94849), Fanned Embers, Smoldering Coals,
-      Wide Brand, Brand of Ruin and Spreading Brand are retired.
+      Aura burns, every melee attack landed on the Hero, dodged or parried adds an Ember (94846, 10 at most, 20 sec, 1%
+      less damage taken each). Fiery Brand spends them: its target and one more enemy within 8 yards every 2 Embers are
+      branded (94847, 10 sec: 30% less damage to the Hero, 0.5% of maximum health an Ember a second as Fire, 94848: 1%
+      for every 2; 4% of attack power an Ember until 2026-12-30); a branded enemy dying passes its brand and time left
+      to the nearest unbranded enemy within 10 yards (look 94852). A branded enemy's blows add Embers even without
+      Immolation Aura, and casting the aura adds one an enemy within 8 yards (3 at most); Shear, Demon Spikes, Torment
+      and Sigil of Chains no longer feed it. Options (94831-94845), three a slot since 2026-12-24 (picks cleared by
+      `titan_runes_zz_three_choices_tanks.sql`): the pack, Banked Coals (14), Blazing Bastion (in the aura 15 Embers of
+      1.5%), Brand Wall (brands 20 sec; 3.5% less a branded enemy near, 14% at most); one big enemy, Molten Bulwark
+      (94850, 4.8% an Ember shown), Cauterize (94851), Searing Brand (reworked: the selected enemy, branded, deals 42%
+      less instead of 30%; Fiery Brand's brand on its target 15 sec at least); the furnace, Aura Brand (the aura brands
+      2 sec at the Embers held, unspent), Smoldering Retreat (keeps 7), Stoked Aura (6 sec longer). Searing Skin
+      (94849), Fanned Embers, Smoldering Coals, Wide Brand, Brand of Ruin and Spreading Brand are retired.
     - **Coiled Serpent** (89; Ranged; Serpent Sting and Chimera Shot; `coiled_serpent.py`): each Steady Shot hit
       casts the Hero's own Serpent Sting rank on its target (triggered, free, no periodic reset so it keeps
       ticking). Sting ticks and Arcane or Steady Shot hits on a stung enemy add Venom (94886, 10 at most, gone
@@ -1338,7 +1340,8 @@ utility or a tradeoff) take one pick each, from three.
     Judgement; three a slot: Storm Verdict, Consecrated Verdict (new, its ground 97000, ticks 97001), Storm of Zeal;
     Exorcist, Crusader and Echoing Verdict; Swift Judgement, Fervent Strikes, Hammer's Sentence), **Sworn
     Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that Avenger's Shield turns
-    into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells), **Ashen Pyre** (61; Warlock;
+    into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells; its strike 1% more for every 10
+    Defense rating since 2026-12-30, 30% at most, `DefenseMore`), **Ashen Pyre** (61; Warlock;
     Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it; three choices a slot
     since 2026-12-24, picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`: the pack, Wildfire 65%, Rain of
     Ash, Smoldering Ash 70%; one enemy, Cataclysm 35%, Kindled Soul 4% a Cinder to 20%, Roaring Pyre 150% more at 3;
@@ -1396,7 +1399,8 @@ utility or a tradeoff) take one pick each, from three.
       Bulwark of Faith (5%), Lasting Aegis; the Oath, Heavy Oath (its Burden 150%), Unbroken Vow (6%), Shared Aegis (in
       Renewed Aegis's place, judged by the party's kept health; with Bulwark of Faith the party's wards as before).
       Shield of Grace, Renewed Aegis, Avenger's Return, Oathbound (96402, still cleared), Vow of Shelter and Sanctified
-      Oath are retired. The Soul Reliquary, the same way: the pack, Volatile Souls (90% of a fragment's heal), Thorned
+      Oath are retired. The Soul Reliquary, the same way: the pack, Volatile Souls (2% of maximum health a fragment,
+      the core's 1%: 8% and 14% of attack power until 2026-12-30; 90% of a fragment's heal), Thorned
       Harvest (each attacker but the target, 4 at most), Death Harvest (4); one big enemy, Searing Harvest, Rending
       Shear, Lingering Feast (3.6%); the reliquary, Ripened Souls, Full Reliquary (40%), Spiked Feast. Rekindled Souls,
       Deep Reliquary, Soul Ward (93892), Soul Shroud (93890), Gorge and Bulwark of Souls are retired.
@@ -1484,15 +1488,20 @@ utility or a tradeoff) take one pick each, from three.
     retired (93444 and 96303 with them). Iron Reckoning's bulwark (93466)
     has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
     it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
-    Hero's blocks (`IronBlocked`: 0.4% of maximum health mended in the bulwark, no limit); Commanding Force 93473.
+    Hero's blocks (`IronBlocked`: 0.25% of maximum health mended in the bulwark, no limit); Commanding Force 93473.
+    Its heals and shields as the card reads them since 2026-12-30 (its sustain folded into its numbers, rune_plan.h's
+    1.0: before, the card's 60% bulwark and 10.5% an enemy were cut to a fifth by the plan, unshown): the bulwark 10%
+    of maximum health, the impact 20% of the slam plus twice all the bulwark absorbed (that part at most 20% of
+    maximum health; 150% of attack power before) and 1% of maximum health mended an enemy hit (2% to 8%).
     Its own-kit core: Shield Slam takes 5 sec off Shield Block and each block in the bulwark 1 sec (once every 2
     sec); blocks before the impact make it 5% stronger each (40% at most) and, from 4, reach 10 yards. Three choices a
-    slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Last Bastion (2% a
-    block below 50%), Commanding Force (10% less for 6 sec), Wide Reckoning (30% more past the first target, each of
-    them 2 sec off Shield Block); one big enemy, Shielded Advance (a 3% shield), Wall of Iron (the impact heals 7.5%,
-    15% below 35%, once every 10 sec), Fortified Bulwark (25% more); the impact's timing, Immovable (released as the
-    bulwark ends, 25% more damage and mending), Retaliation (8% a block, its mending 10% a block), Echoing Slam (the
-    second Shield Slam adds half of what was absorbed since and mends 30% of the impact's mending again). Crushing
+    slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Last Bastion (a
+    block twice as much below 50%), Commanding Force (10% less for 6 sec), Wide Reckoning (30% more past the first
+    target, each of them 2 sec off Shield Block); one big enemy, Shielded Advance (a 1% shield), Wall of Iron (the
+    impact heals 1%, 2% below 35%, once every 10 sec), Fortified Bulwark (25% more); the impact's timing, Immovable
+    (released as the bulwark ends, 25% more damage and mending), Retaliation (8% a block, its mending 10% a block),
+    Echoing Slam (the second Shield Slam adds half of what was absorbed since, at most 9% of maximum health, and
+    mends 30% of the impact's mending again). Crushing
     Reprisal, Aftershock (96305), Iron Brand (96306), Shaking Ground, Stored Force and Rending Impact are retired.
   - **School bonuses**: a rune strike ignores the Hero's damage modifiers (the share of a hit it repeats already
     carries them), so a strike from raw attack power or spell power is multiplied by `SchoolBonus` of its school at
@@ -1559,20 +1568,19 @@ utility or a tradeoff) take one pick each, from three.
     (90813, once Lingering Mist) on a channel begun on another ally within a second. Wild Hunt: no longer reads Arcane
     Shot (Arcane Hunt and Storm Hunt are gone).
   - **Ursoc's Champion** (41; Tank; Bear Form, Barkskin; Maul optional: without it the guard's end releases the
-    impact, as Unbroken Champion does at 100%): Barkskin in Bear Form raises Ursoc's Guard (91341,
-    16% of maximum health, 16 sec; Barkskin's cooldown 30 sec shorter, each main-hand swing in Bear Form 3 sec more:
-    the rune's aura 91340 procs on the Hero's swings, Maul's through its script); main-hand swings during the guard
-    grow it, 9% of maximum health at most (`GrowGuard`; no longer Swipe or Earth Shock); Maul releases the impact once a
-    guard (91342, a 10-yard cone, every enemy in it): 75% AP plus all it absorbed (that part at most 40% of maximum
-    health), and the guard stays. The impact leaves Ursoc's Mark (91910, 6 sec; once Mangle's) on every enemy it
-    strikes: 5% less to the Hero (`UrsocTakenShare`, the `titan_runes_taken` hooks), and Maul on a marked enemy hits
-    every enemy within 8 yards of it for 20% AP.
-    Three choices a slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Rooted
-    Stance (91917, 7% less), Restoring Force (18% at most), Packbreaker (also 9% of maximum health to the guard an enemy
-    past the first); one big enemy, Rolling Guard (6% a swing, 54% a guard), Earthen Hide (15%), Ursoc's Challenge
-    (16%); the guard's end, Unbroken Champion (Barkskin 5 sec sooner too), Hibernating Heart (45%, 24% at most), Bark
-    Mantle (24%). Crushing Champion, Heavy Paws, Ursine Quake, Rending Maul, Defiant Roar and Bear's Momentum are
-    retired.
+    impact, as Unbroken Champion does at 100%): Barkskin in Bear Form raises Ursoc's Guard (91341, 16% of maximum
+    health, 16 sec; Barkskin's cooldown 30 sec shorter, each main-hand swing in Bear Form 3 sec more: the rune's aura
+    91340 procs on the Hero's swings, Maul's through its script); main-hand swings during the guard grow it, 9% of
+    maximum health at most (`GrowGuard`; no longer Swipe or Earth Shock); Maul releases the impact once a guard (91342,
+    a 10-yard cone, every enemy in it): 9% of maximum health (75% AP until 2026-12-30) plus all it absorbed (that part
+    at most 40% of maximum health), and the guard stays. The impact leaves Ursoc's Mark (91910, 6 sec; once Mangle's) on
+    every enemy it strikes: 5% less to the Hero (`UrsocTakenShare`, the `titan_runes_taken` hooks), and Maul on a marked
+    enemy hits every enemy within 8 yards of it for 2% of maximum health (20% AP until 2026-12-30). Three choices a slot
+    since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Rooted Stance (91917, 7%
+    less), Restoring Force (18% at most), Packbreaker (also 9% of maximum health to the guard an enemy past the first);
+    one big enemy, Rolling Guard (6% a swing, 54% a guard), Earthen Hide (15%), Ursoc's Challenge (16%); the guard's
+    end, Unbroken Champion (Barkskin 5 sec sooner too), Hibernating Heart (45%, 24% at most), Bark Mantle (24%).
+    Crushing Champion, Heavy Paws, Ursine Quake, Rending Maul, Defiant Roar and Bear's Momentum are retired.
   - **Duelist** (42; Melee; Arcane Shot and Rapid Fire; reworked 2026-12-24, three choices a slot): it feeds on any
     rune's combo points and finishers. The rune teaches Pistol Shot (91382, Arcane Shot's place: 40 Energy, no
     cooldown, 20 yards; 500% AP as Physical, 91383, and a combo point) and Broadside (91371, Rapid Fire's place: no
@@ -2497,55 +2505,67 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
 - **The balancing plan** (`src/rune_plan.h`, applied in `rune_power.cpp` on top of the Hero power): each rune solved
   against the controlled test by `tools/sim/plan.py` (`tools/sim/plan_1201.json`: damage runes 4,000 a second on one
   enemy and at most 12,000 on a pack, healers twice their kit, the rune's own share about half), three multipliers a
-  rune, while it is bound: its **rune scale** on its own output (its spells, by id block or by the name its
-  simulation gives them, and the player abilities used only with it), its **amplify** on the kit abilities it names,
-  its **kit bonus** on the rest of the Hero's output of its role (damage, or healing and shields); a tank rune its
-  scale alone. Two runes bound: a rune's own spell (Emberforge's, 90000 on) takes its rune's scale; a class ability
-  (Eviscerate) the larger of what each bound rune gives it, one rune's scale if it counts it as its own beside the
-  other's amplify or kit bonus (the first rune in the plan's order to own it won before: the Spectral Blade's
-  amplified Eviscerate fell to the Nightmantle's 34% beside it). Damage on creatures only (as simulated); heals and
-  shields on anyone. A tank rune's **sustain** (2026-12-28, `Rune::Sustain`, `plan.py` `TANK_SUSTAIN`) multiplies
-  its own heals and shields on top of its scale, so they cover at most about 15% of what a tank takes
-  (`tools/sim/survive.py`): Black Covenant 0.65, Echoing Thunder 0.19, Infernal Bastion 0.74, Iron Reckoning 0.17,
-  Primal Worldwarden 0.29, Red Communion 0.19, Soul Reliquary 0.17, Sworn Aegis 0.25, Ursoc's Champion 0.32; their
-  damage and threat keep the scale (`band.py` keeps a tank rune with a sustain as it is).
-  `tools/sim/plan_to_server.py <plan> <its After run> <Spell.dbc dir>` writes the header and the Runes window's
-  account of it (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning). One ability's
-  own tuning (a plan entry's `amplify_by` / `own_by`, by its Spell.dbc name) is written into the header too
-  (`RunePlan::TUNES`; it was a hand-kept `SPELL_TUNES` table in `rune_power.cpp` before 2026-12-28).
-  **The balance pass (2026-12-28, `tools/sim/band.py`)** re-solved every rune not hand-tuned into one band a kind,
-  calibrated on the owner's in-game readings (the game reads about 1.35x the controlled sim: a pack of 4 Cleave
-  Training Dummies against the sim's 5): single-target damage runes 15,000 a second on one enemy (at most 25,000 on
-  a pack), runes for both 13,500 and 30,000, pack runes 33,000 on a pack (at least 9,000 on one), healers by
-  their ceiling (below), tanks as before; the rune's own share 45-65% of its best build, its largest line kept
-  under about 45% (55% on a pack); amplify 1.0-3.0, kit bonus 1.0-2.0 (3.0 until 2026-12-29) (an amplified Eviscerate
-  is read "as dealt" by the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a
-  pack in game (the owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's
-  2026-12-24 request), and the Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20%
-  a Brand (its Lava Lash was 70% of it): the owner's pair keeps its total.
-  **Healers under 6,000 a second (2026-12-28, the owner: keeping a reckless tank alive should take real effort).**
-  The simulation scores a healer as the game counts it (`run.py`: heals after `HEALER_HEALING_POWER`'s 0.42,
-  shields whole; it counted heals uncut before). A healer binds two healer runes over one kit, so each rune's best
-  build is its kit alone plus 1,150 a second in game (`band.py` `HEAL_OWN`): one rune 3,500-4,600 in game, any two
-  4,700-5,700 (est.: no healing reading from the game, the damage readings' 1.35). A healer rune's kit bonus is 1.0,
-  so no kit heal the simulation leaves out climbs past it; where a rune's own options lift the kit's heals by
-  themselves (the Seraphic Form, the Scarlet Benediction, the Silver Aegis), its named heals are tuned under 1.0
-  (`amplify_by`); the Sanctified Paragon by its heals' and shield's own tuning (`own_by` 0.26), its scale kept for
-  its tank. The Spellblade's Shadow and Holy Mend at half (`own_by`: 15% of a Spellstrike they heal, the balance
-  pass had tripled them). The Runes of Enhancement's strikes and Rune Mend (91170-91184, in the Wild Hunt's id
-  block) no longer take the Wild Hunt's scale (`plan_to_server.py` `ENHANCEMENT`).
-  **The Tempest of Steel and the Fel Tempest (2026-12-29)** are pinned on the owner's reading of the pair (327K a
-  second on 4 dummies, Steel Cyclone 48%, Fel Storm 18%; the band's pair about 75K): scale 0.87 / 0.294, amplify 1.71
-  / 1.37, kit bonus 1.0 each, its lines stacked close (Steel Cyclone 16K, Fel Storm 15K, Whirlwind and Blade Dance
-  12K, the rest 21K). Their simulations carry the reading's corrections (`GAME_CYCLONE` 1.9, `GAME_WHIRLWIND` 4.5,
-  `GAME_STORM` 1.35): the controlled Warrior swings a two-hander, a Hero dual-wields with Windfury and the pair's
-  Rage (whips on most cuts, Whirlwind about 2.8 times as often, both hands), and the Fel Storms were off in game
-  when the earlier readings were taken. **The Veilblade and the Spectral Blade (2026-12-29)** are pinned on the
-  owner's reading of the pair (4.21M in 8 sec of their own time on two Creeping Sludges, Maraudon): their strikes
-  copy a share of a hit as dealt (`HitDamage`: the other rune's amplify and the kit bonus already in it), then take
-  their own scale, so Secret Technique's half of an Eviscerate read 4.65 times it; scale 1.5 / 0.3, amplify and kit
-  bonus 1.0. **Kit bonus at most 2.0 (2026-12-29, `band.py` `KIT_BONUS`):** with two runes bound the larger one
-  lifts both kits; the 17 runes over it were re-solved (their scale or amplify up, each alone within a few percent).
+  rune, while it is bound: its **rune scale** on its own output (its spells, by id block or by the name its simulation
+  gives them, and the player abilities used only with it), its **amplify** on the kit abilities it names, its **kit
+  bonus** on the rest of the Hero's output of its role (damage, or healing and shields); a tank rune its scale alone.
+  Two runes bound: a rune's own spell (Emberforge's, 90000 on) takes its rune's scale; a class ability (Eviscerate) the
+  larger of what each bound rune gives it, one rune's scale if it counts it as its own beside the other's amplify or kit
+  bonus (the first rune in the plan's order to own it won before: the Spectral Blade's amplified Eviscerate fell to the
+  Nightmantle's 34% beside it). Damage on creatures only (as simulated); heals and shields on anyone. A tank rune's
+  **sustain** (`Rune::Sustain`, `plan.py` `TANK_SUSTAIN`) multiplies its own heals and shields in place of its scale
+  (2026-12-30; on top of it since 2026-12-28), so they cover about 10% of what a typical tank takes, the mean of a boss
+  and a pack (`tools/sim/survive.py`; about 15% before): Black Covenant 0.41, Echoing Thunder 0.037, Infernal Bastion
+  0.7, Iron Reckoning 1.0 (folded into its own numbers: its card reads what it heals and shields), Primal Worldwarden
+  0.275, Red Communion 0.111, Soul Reliquary 0.117, Sworn Aegis 0.222, Ursoc's Champion 0.116. The scale then moves a
+  tank rune's damage and threat alone: `band.py` sets it so the best build (by the tank score) deals the **tank damage
+  band**, a third of the 'both' damage band (4,500 a second on one enemy, 10,000 on a pack, controlled sim; about 6,000
+  and 13,500 in game), within the scale's 0.1-15: Black Covenant 2.672, Echoing Thunder 6.263, Infernal Bastion 5.588,
+  Iron Reckoning 15, Primal Worldwarden 11.146, Red Communion 11.472, Soul Reliquary 15, Sworn Aegis 15, Ursoc's
+  Champion 13.317 (the Sanctified Paragon's tank keeps the healer entry's 1.8, what the game gives it, its damage set by
+  its own share of health). Since 2026-12-30 the damage of Echoing Thunder, Iron Reckoning, Ursoc's Champion, the
+  Infernal Bastion and the Soul Reliquary is a share of the Hero's maximum health as the hit lands (`TankHealth`, in
+  place of attack power, which tanks do not stack; converted at equal damage on the controlled tank sheet, 9,000 health
+  and 1,028 attack power), and the Sworn Aegis's and the Paragon tank's take 1% more for every 10 Defense rating, 30% at
+  most (`DefenseMore`: all the rating counts, the Defense skill itself sits at its cap); Red Communion, the Black
+  Covenant and the Primal Worldwarden keep attack power. The simulation's tank modules lay the plan into their heals and
+  shields as they land (a shield the plan cuts absorbs less, and what the Iron impact or Ursoc's impact releases with
+  it), and a tank rune's own damage reductions are not scaled (as in game). `tools/sim/plan_to_server.py <plan> <its
+  After run> <Spell.dbc dir>` writes the header and the Runes window's account of it
+  (`AddOns/Emberforge_Runes/Plan.lua`: hovering a rune's medallion shows its tuning). One ability's own tuning (a plan
+  entry's `amplify_by` / `own_by`, by its Spell.dbc name) is written into the header too (`RunePlan::TUNES`; it was a
+  hand-kept `SPELL_TUNES` table in `rune_power.cpp` before 2026-12-28). **The balance pass (2026-12-28,
+  `tools/sim/band.py`)** re-solved every rune not hand-tuned into one band a kind, calibrated on the owner's in-game
+  readings (the game reads about 1.35x the controlled sim: a pack of 4 Cleave Training Dummies against the sim's 5):
+  single-target damage runes 15,000 a second on one enemy (at most 25,000 on a pack), runes for both 13,500 and 30,000,
+  pack runes 33,000 on a pack (at least 9,000 on one), healers by their ceiling (below), tanks as before (their damage
+  band since 2026-12-30, above); the rune's own share 45-65% of its best build, its largest line kept under about 45%
+  (55% on a pack); amplify 1.0-3.0, kit bonus 1.0-2.0 (3.0 until 2026-12-29) (an amplified Eviscerate is read "as dealt"
+  by the Spectral Blade and the Veilblade). Two runes of the band bound read 75-90K a second on a pack in game (the
+  owner's 70-100K). The Duelist names no kit ability (`plan.py` `NO_AMPLIFY`, the owner's 2026-12-24 request), and the
+  Stormreaver's scale went 1.83 -> 2.9 while the Forgebrand's Quench went 50% -> 20% a Brand (its Lava Lash was 70% of
+  it): the owner's pair keeps its total. **Healers under 6,000 a second (2026-12-28, the owner: keeping a reckless tank
+  alive should take real effort).** The simulation scores a healer as the game counts it (`run.py`: heals after
+  `HEALER_HEALING_POWER`'s 0.42, shields whole; it counted heals uncut before). A healer binds two healer runes over one
+  kit, so each rune's best build is its kit alone plus 1,150 a second in game (`band.py` `HEAL_OWN`): one rune
+  3,500-4,600 in game, any two 4,700-5,700 (est.: no healing reading from the game, the damage readings' 1.35). A healer
+  rune's kit bonus is 1.0, so no kit heal the simulation leaves out climbs past it; where a rune's own options lift the
+  kit's heals by themselves (the Seraphic Form, the Scarlet Benediction, the Silver Aegis), its named heals are tuned
+  under 1.0 (`amplify_by`); the Sanctified Paragon by its heals' and shield's own tuning (`own_by` 0.26), its scale kept
+  for its tank. The Spellblade's Shadow and Holy Mend at half (`own_by`: 15% of a Spellstrike they heal, the balance
+  pass had tripled them). The Runes of Enhancement's strikes and Rune Mend (91170-91184, in the Wild Hunt's id block) no
+  longer take the Wild Hunt's scale (`plan_to_server.py` `ENHANCEMENT`). **The Tempest of Steel and the Fel Tempest
+  (2026-12-29)** are pinned on the owner's reading of the pair (327K a second on 4 dummies, Steel Cyclone 48%, Fel Storm
+  18%; the band's pair about 75K): scale 0.87 / 0.294, amplify 1.71 / 1.37, kit bonus 1.0 each, its lines stacked close
+  (Steel Cyclone 16K, Fel Storm 15K, Whirlwind and Blade Dance 12K, the rest 21K). Their simulations carry the reading's
+  corrections (`GAME_CYCLONE` 1.9, `GAME_WHIRLWIND` 4.5, `GAME_STORM` 1.35): the controlled Warrior swings a two-hander,
+  a Hero dual-wields with Windfury and the pair's Rage (whips on most cuts, Whirlwind about 2.8 times as often, both
+  hands), and the Fel Storms were off in game when the earlier readings were taken. **The Veilblade and the Spectral
+  Blade (2026-12-29)** are pinned on the owner's reading of the pair (4.21M in 8 sec of their own time on two Creeping
+  Sludges, Maraudon): their strikes copy a share of a hit as dealt (`HitDamage`: the other rune's amplify and the kit
+  bonus already in it), then take their own scale, so Secret Technique's half of an Eviscerate read 4.65 times it; scale
+  1.5 / 0.3, amplify and kit bonus 1.0. **Kit bonus at most 2.0 (2026-12-29, `band.py` `KIT_BONUS`):** with two runes
+  bound the larger one lifts both kits; the 17 runes over it were re-solved (their scale or amplify up, each alone
+  within a few percent).
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

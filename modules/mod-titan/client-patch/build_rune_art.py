@@ -1204,7 +1204,7 @@ BUILT = {
     },
     41: {
         'core': "**Barkskin** in Bear Form raises **Ursoc's Guard** for **16 sec**, absorbing **48%** of your maximum "
-                'health. **Maul** releases the **impact**: **75%** of your attack power plus everything the guard has '
+                'health. **Maul** releases the **impact**: **9%** of your maximum health plus everything the guard has '
                 'absorbed, on **every** enemy in front of you. The guard stays up.',
         'slots': ['Pack', 'Guard', "Guard's End"],
         'asks': ['What the impact does to a pack', 'How the guard holds one big enemy', 'How the guard ends'],
@@ -1772,10 +1772,10 @@ BUILT.update({
         'icons': [],
     },
     54: {
-        'core': '**Shield Block** raises an **Iron Bulwark** for **14 sec** that absorbs up to **60%** of your '
+        'core': '**Shield Block** raises an **Iron Bulwark** for **14 sec** that absorbs up to **10%** of your '
                 'maximum health; each attack you block in it heals you. Your first **Shield Slam** in it releases the '
-                '**Iron impact**: 20% of the slam plus all the bulwark absorbed, to every enemy within **8 yards**, '
-                'healing you **10.5%** of your maximum health for each enemy hit.',
+                '**Iron impact**: 20% of the slam plus twice all the bulwark absorbed, to every enemy within **8 '
+                'yards**, healing you **1%** of your maximum health for each enemy hit.',
         'slots': ['Pack', 'Bulwark', 'Impact'],
         'asks': [
             'What the impact does to a pack',
@@ -1783,22 +1783,21 @@ BUILT.update({
             'When and how the impact lands',
         ],
         'texts': [
-            'While you are below 50% health, each attack you block in the bulwark heals you for 2% of your maximum '
-            'health instead of 1.2%.',
+            'While you are below 50% health, each attack you block in the bulwark heals you twice as much.',
             'The Iron impact causes 60% more threat, and the enemies it hits deal you 10% less damage for 6 sec.',
             'The Iron impact deals 30% more damage to every enemy it hits other than its first target, and each of '
             "them takes 2 sec off Shield Block's cooldown.",
-            'Shield Slam gives you 20% movement speed and a shield that absorbs 3% of your maximum health, both for 4 '
+            'Shield Slam gives you 20% movement speed and a shield that absorbs 1% of your maximum health, both for 4 '
             'sec.',
-            'The Iron impact also heals you for 7.5% of your maximum health (15% while you are below 35% health), '
+            'The Iron impact also heals you for 1% of your maximum health (2% while you are below 35% health), '
             'once every 10 sec.',
-            'The Iron Bulwark absorbs 25% more (up to 75% of your maximum health).',
+            'The Iron Bulwark absorbs 25% more.',
             'The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of on '
             'Shield Slam, for 25% more damage and healing. Shield Slam in the bulwark still adds 20% of its damage.',
             'Each attack you block before the impact makes it 8% stronger instead of 5% (up to 64%), and its healing '
             '10% stronger (up to 80%).',
             'Your second Shield Slam in the same bulwark adds half of what the bulwark has absorbed since the impact '
-            "(at most 75% of your attack power) to its damage, and heals you again for 30% of the impact's healing.",
+            "(at most 9% of your maximum health) to its damage, and heals you again for 30% of the impact's healing.",
         ],
         'abilities': [
             'Below 50%',
@@ -2140,7 +2139,7 @@ BUILT.update({
         'slots': ['Pack', 'Harvest', 'Reliquary'],
         'asks': ['What a pack gives your fragments', 'What one big enemy gives', 'How you hold and spend them'],
         'texts': [
-            "Spirit Bomb's fragments deal 14% of your attack power each instead of 8%, and heal you for 90% of a "
+            "Spirit Bomb's fragments deal 2% of your maximum health each instead of 1%, and heal you for 90% of a "
             "fragment's normal heal instead of half.",
             'Raising Demon Spikes shatters a fragment from each enemy attacking you other than your target (4 at '
             'most) after it consumes its own.',

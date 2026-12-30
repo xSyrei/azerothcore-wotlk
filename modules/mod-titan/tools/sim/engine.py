@@ -35,6 +35,15 @@ GCD = 1.5
 GROUP_DTPS = float(os.environ.get('TITAN_SIM_DTPS', '8000'))
 TANK_SHARE, GROUP, ALLY_HEALTH = 0.4, 5, 12000.0
 MELEE_CRIT_MULT, SPELL_CRIT_MULT, HEAL_CRIT_MULT = 2.0, 1.5, 1.5
+# The tank runes' damage (2026-12-30): a share of maximum health; the Sworn Aegis, the Silver Aegis and the Sanctified
+# Paragon's tank also 1% more for every DEFENSE_PER_PCT Defense rating (all of it: the skill itself sits at its cap),
+# DEFENSE_MOST at most (runes.cpp TankHealth, DefenseBonus).
+DEFENSE_PER_PCT, DEFENSE_MOST = 10.0, 0.30
+
+
+def defense_bonus(p):
+    """The defense-rating bonus on a tank rune's damage: 1% every DEFENSE_PER_PCT rating, DEFENSE_MOST at most."""
+    return min(DEFENSE_MOST, p.defense_rating / DEFENSE_PER_PCT / 100.0)
 
 
 @dataclass
@@ -66,6 +75,7 @@ class Profile:
     dodge: float = None                 # a tank's avoidance (fractions); None: the tank module's assumed sheet
     parry: float = None
     block: float = None
+    defense_rating: float = 0           # Defense rating (the tank runes' bonus on it: defense_bonus)
     notes: list = field(default_factory=list)
 
 
@@ -107,12 +117,14 @@ class Sim:
         self.amplify = {}
         self.own_by = {}                # a rune source's own tuning on top of rune_scale (rune_plan.h TUNES, generated)
         self.kit_bonus = 1.0
-        self.sustain = 1.0              # a tank rune's own heals and shields, on top (rune_plan.h Rune::Sustain)
+        self.sustain = None             # a tank rune's own heals and shields (rune_plan.h Rune::Sustain): in place
+                                        # of its scale (2026-12-30), so the scale moves its damage alone
 
-    def own_sustain(self, source):
-        """The plan's sustain on a tank rune's own heal or shield (not the kit's, not an amplified ability)."""
-        if self.kit_sources is None or source in self.amplify or source in self.kit_sources:
-            return 1.0
+    def sustain_planned(self, source):
+        """The plan's multiplier on a heal or shield: a tank rune's own take its sustain alone (not its scale), anything
+        else the plan's multiplier (planned)."""
+        if self.sustain is None or self.kit_sources is None or source in self.amplify or source in self.kit_sources:
+            return self.planned(source)
         return self.sustain
 
     def planned(self, source):
@@ -345,23 +357,34 @@ class Sim:
             value *= self.p.healing_done
         if rune:
             value *= RUNE_HEALING
-        value *= self.planned(source) * self.own_sustain(source)
+        value *= self.sustain_planned(source)
         self.healing[source] += value
         self._land(source, value / targets, targets, ally)
         return value / targets
 
     def shield(self, source, amount, rune=False):
-        value = amount * (RUNE_SHIELD if rune else 1.0) * self.planned(source) * self.own_sustain(source)
+        value = amount * (RUNE_SHIELD if rune else 1.0) * self.sustain_planned(source)
         self.absorbs[source] += value
         return value
+
+    def heal_landed(self, source, value):
+        """A heal on the tank as it landed (a tank module's: the plan already in its amount, what was missing)."""
+        self.healing[source] += value
+        self._land(source, value, 1, None)
+
+    def shield_landed(self, source, value):
+        """What a tank module's shield absorbed (the plan already in the shield as it was laid)."""
+        self.absorbs[source] += value
 
     def tank_incoming(self):
         """A tank's raw incoming, a share of maximum health a second: TANK_INCOMING_PCT, grown by the pack model."""
         return TANK_INCOMING_PCT / 100.0 * (1.0 + TANK_PACK_GROWTH * (self.target.count - 1))
 
     def reduce(self, source, fraction, seconds):
-        """Damage taken reduced by fraction for seconds (from now; clipped at the fight's end)."""
-        fraction *= self.planned(source)
+        """Damage taken reduced by fraction for seconds (from now; clipped at the fight's end). A tank rune with a
+        sustain keeps its own reductions as they are (the game's plan scales damage, heals and shields, not them)."""
+        if self.sustain is None or self.kit_sources is None or source in self.amplify or source in self.kit_sources:
+            fraction *= self.planned(source)
         self.reductions[source] += fraction * max(0.0, min(seconds, self.duration - self.t))
 
     # ---- autos ----------------------------------------------------------------------------------------------------

@@ -17,7 +17,8 @@ EmberforgeRunesCatalog = {
           "it on (paying its mana and cooldown), and again to turn it off for free. While on, it follows you and " ..
           "costs 1% of your base mana each second, ending if you run out. Every second it deals Holy damage to each " ..
           "enemy within 8 yards: one second of your Consecration's damage plus 15% of your power (your Holy spell " ..
-          "power, or half your attack power if higher), 5% more for each other enemy in it (20% more with 4). " ..
+          "power, or half your attack power if higher; in the Tank role 4% of your maximum health instead, 1% more " ..
+          "for every 10 Defense rating, up to 30% more), 5% more for each other enemy in it (20% more with 4). " ..
           "Turning the aura on bursts for 2 seconds of its damage on every enemy within 8 yards, at most once " ..
           "every 15 sec (so toggling it off and on between attacks does nothing). An enemy that stays in the aura " ..
           "for 3 sec in a row takes 10% more damage from it while it stays in.",
@@ -156,10 +157,10 @@ EmberforgeRunesCatalog = {
           "health (30% while you stand in your Thunderfield); its buff shows 1 stack per 1%. Stormstep: while you " ..
           "hold any Thunder, you dodge and parry your target's attacks 3% more often each. Revenge releases all " ..
           "your Thunder as Thunder Ward, a shield that absorbs three times that much damage for 10 sec (added to " ..
-          "what is left of your last one), and a Thunder Strike on its target for 50% of your attack power plus 50% " ..
-          "of the Thunder released, as Nature damage. Thunder Clap releases it the same way, its Thunder Strike " ..
-          "hitting every enemy within 8 yards for 25% of your attack power plus 25% of the Thunder released, " ..
-          "and lays a Thunderfield 8 yards around you for 16 sec.",
+          "what is left of your last one), and a Thunder Strike on its target for 6% of your maximum health plus " ..
+          "50% of the Thunder released, as Nature damage. Thunder Clap releases it the same way, its Thunder " ..
+          "Strike hitting every enemy within 8 yards for 3% of your maximum health plus 25% of the Thunder " ..
+          "released, and lays a Thunderfield 8 yards around you for 16 sec.",
       loop = "Dodge, parry and block to charge Thunder; Revenge and Thunder Clap turn it into a shield and a " ..
           "strike.",
       mods = {
@@ -1244,11 +1245,11 @@ EmberforgeRunesCatalog = {
           "48% of your maximum health. That Barkskin comes back 30 sec sooner, and each main-hand swing in Bear " ..
           "Form (Maul included) brings it back 3 sec sooner. Each main-hand swing during the guard (Maul included) " ..
           "adds 1.5% of your maximum health to it, up to 9% per guard. Maul during the guard releases the impact, " ..
-          "once per guard: every enemy in a 10-yard cone in front of you takes 75% of your attack power plus all " ..
+          "once per guard: every enemy in a 10-yard cone in front of you takes 9% of your maximum health plus all " ..
           "the damage the guard has absorbed so far (that part at most 40% of your maximum health). The guard stays " ..
           "up afterwards until it is used up or runs out; leaving Bear Form ends it. The impact leaves Ursoc's Mark " ..
           "on every enemy it strikes for 6 sec: each deals you 5% less damage, and your Maul on a marked enemy also " ..
-          "deals 20% of your attack power, with extra threat, to every enemy within 8 yards of it.",
+          "deals 2% of your maximum health, with extra threat, to every enemy within 8 yards of it.",
       loop = "Barkskin in Bear Form, swing while the guard soaks and grows, then Maul for the impact and Maul the " ..
           "marked.",
       mods = {
@@ -2253,20 +2254,19 @@ EmberforgeRunesCatalog = {
       spentWith = "Shield Slam (the Iron impact)",
       resource = "What the bulwark absorbed, for 14 sec",
       core = "Shield Block raises an Iron Bulwark around you for 14 sec: a shield that absorbs damage from every " ..
-          "side, up to 60% of your maximum health. Each attack you block while it holds heals you for 1.2% of your " ..
-          "maximum health. Shield Slam takes 5 sec off Shield Block's cooldown, and each attack you block while the " ..
-          "bulwark holds takes 1 sec off it, once every 2 sec. " ..
+          "side, up to 10% of your maximum health. Each attack you block while it holds heals you a little: 1% of " ..
+          "your maximum health for every 4 blocked. Shield Slam takes 5 sec off Shield Block's cooldown, and each " ..
+          "attack you block while the bulwark holds takes 1 sec off it, once every 2 sec. " ..
           "Your first Shield Slam within those 14 sec releases the Iron impact: 20% of that Shield Slam's damage " ..
-          "plus everything the bulwark has absorbed (that part at most 150% of your attack power), dealt to its " ..
-          "target and every enemy within 8 yards of you. The bulwark stays up. The impact heals you for 10.5% of " ..
-          "your maximum health for each enemy it hits (counted as at least 2 and at most 8: 21% to 84%). Before " ..
+          "plus twice everything the bulwark has absorbed (that part at most 20% of your maximum health), dealt " ..
+          "to its target and every enemy within 8 yards of you. The bulwark stays up. The impact heals you for 1% " ..
+          "of your maximum health for each enemy it hits (counted as at least 2 and at most 8: 2% to 8%). Before " ..
           "that Shield Slam, each attack you block makes the impact 5% stronger (up to 40%), and once you have " ..
           "blocked 4 it reaches 10 yards.",
       loop = "Shield Block, block attacks while the bulwark holds, then Shield Slam to release the impact.",
       mods = {
         { name = "Last Bastion",
-          text = "While you are below 50% health, each attack you block in the bulwark heals you for 2% of your " ..
-              "maximum health instead of 1.2%." },
+          text = "While you are below 50% health, each attack you block in the bulwark heals you twice as much." },
         { name = "Commanding Force",
           text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 10% less damage for 6 " ..
               "sec." },
@@ -2274,13 +2274,13 @@ EmberforgeRunesCatalog = {
           text = "The Iron impact deals 30% more damage to every enemy it hits other than its first target, and " ..
               "each of them takes 2 sec off Shield Block's cooldown." },
         { name = "Shielded Advance",
-          text = "Shield Slam gives you 20% movement speed and a shield that absorbs 3% of your maximum health, " ..
+          text = "Shield Slam gives you 20% movement speed and a shield that absorbs 1% of your maximum health, " ..
               "both for 4 sec." },
         { name = "Wall of Iron",
-          text = "The Iron impact also heals you for 7.5% of your maximum health (15% while you are below 35% " ..
+          text = "The Iron impact also heals you for 1% of your maximum health (2% while you are below 35% " ..
               "health), once every 10 sec." },
         { name = "Fortified Bulwark",
-          text = "The Iron Bulwark absorbs 25% more (up to 75% of your maximum health)." },
+          text = "The Iron Bulwark absorbs 25% more." },
         { name = "Immovable",
           text = "The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of " ..
               "on Shield Slam, for 25% more damage and healing. Shield Slam in the bulwark still adds 20% of its " ..
@@ -2290,8 +2290,8 @@ EmberforgeRunesCatalog = {
               "healing 10% stronger (up to 80%)." },
         { name = "Echoing Slam",
           text = "Your second Shield Slam in the same bulwark adds half of what the bulwark has absorbed since the " ..
-              "impact (at most 75% of your attack power) to its damage, and heals you again for 30% of the impact's " ..
-              "healing." },
+              "impact (at most 9% of your maximum health) to its damage, and heals you again for 30% of the " ..
+              "impact's healing." },
       },
       builds = {
         { name = "The Anvil", mods = { "Last Bastion", "Fortified Bulwark", "Immovable" },
@@ -2767,12 +2767,13 @@ EmberforgeRunesCatalog = {
       core = "While Holy Shield is on you, the Oath moves 10% of the damage each party member within 30 yards takes " ..
           "onto you. Damage you take fills your Burden, up to your maximum health: 25% of what your current target " ..
           "deals you, 3% of what other enemies deal you, and all of what you take for your party. Avenger's Shield " ..
-          "releases it: 10% of the Burden as Holy damage to each enemy it hits, then an Aegis Ward (a 15 sec " ..
-          "shield, added to any left) on you worth 150% of the Burden and on each party member within 30 yards " ..
-          "worth 7.5%. Each Holy Shield charge you spend by blocking takes 1 sec off Avenger's Shield's cooldown. " ..
-          "The party member who sent you the most damage through the Oath since your last Avenger's Shield is " ..
-          "Sworn: their next Aegis Ward is twice as large. Raising Holy Shield adds 3% of your maximum health to " ..
-          "the Burden, plus 1% for each enemy attacking you (up to 3).",
+          "releases it: 10% of the Burden as Holy damage to each enemy it hits (1% more for every 10 Defense rating " ..
+          "you have, up to 30% more), then an Aegis Ward (a 15 sec shield, added to any left) on you worth 150% of " ..
+          "the Burden and on each party member within 30 yards worth 7.5%. Each Holy Shield charge you spend by " ..
+          "blocking takes 1 sec off Avenger's Shield's cooldown. The party member who sent you the most damage " ..
+          "through the Oath since your last Avenger's Shield is Sworn: their next Aegis Ward is twice as large. " ..
+          "Raising Holy Shield adds 3% of your maximum health to the Burden, plus 1% for each enemy attacking you " ..
+          "(up to 3).",
       loop = "Keep Holy Shield up and take the hits, then throw Avenger's Shield to turn the Burden into shields.",
       mods = {
         { name = "Many Hands",
@@ -2929,15 +2930,15 @@ EmberforgeRunesCatalog = {
           "enemy it burns with its first burn (as you cast it) and with its last. Fragments circle you, up to 10; " ..
           "each fades 30 sec after it was shattered, and past 10 the oldest is lost. Soul Cleave consumes every " ..
           "fragment you hold, each healing you for 6% of your maximum health. Demon Spikes consumes up to 3 the " ..
-          "same way, oldest first. Spirit Bomb consumes them all for damage instead: each deals 8% of your attack " ..
-          "power as Fire damage to every enemy within 8 yards of you and heals you for 3%. Soul Barrier consumes " ..
-          "them all into an absorb shield of 6% of your maximum health each.",
+          "same way, oldest first. Spirit Bomb consumes them all for damage instead: each deals 1% of your " ..
+          "maximum health as Fire damage to every enemy within 8 yards of you and heals you for 3%. Soul Barrier " ..
+          "consumes them all into an absorb shield of 6% of your maximum health each.",
       loop = "Shear and Immolation Aura to gather fragments; Soul Cleave or Demon Spikes to heal when you take " ..
           "damage.",
       mods = {
         { name = "Volatile Souls",
-          text = "Spirit Bomb's fragments deal 14% of your attack power each instead of 8%, and heal you for 90% of " ..
-              "a fragment's normal heal instead of half." },
+          text = "Spirit Bomb's fragments deal 2% of your maximum health each instead of 1%, and heal you for 90% " ..
+              "of a fragment's normal heal instead of half." },
         { name = "Thorned Harvest",
           text = "Raising Demon Spikes shatters a fragment from each enemy attacking you other than your target (4 " ..
               "at most) after it consumes its own." },
@@ -2981,11 +2982,11 @@ EmberforgeRunesCatalog = {
       core = "While Immolation Aura burns, each melee attack an enemy lands on you, or that you dodge or parry, " ..
           "adds an Ember, up to 10. Embers last 20 sec, renewed each time you gain one, and each makes you take 1% " ..
           "less damage. Fiery Brand spends every Ember: it brands its target and one more enemy within 8 yards for " ..
-          "every 2 Embers. Branded enemies deal you 30% less damage and burn for 4% of your attack power as Fire " ..
-          "damage every second for each Ember spent, for 10 sec. When a branded enemy dies, its brand leaps with " ..
-          "the time it had left to the nearest unbranded enemy within 10 yards. With no Embers, Fiery Brand works " ..
-          "as usual. Each melee attack a branded enemy lands on you adds an Ember, even without Immolation Aura. " ..
-          "Casting Immolation Aura adds an Ember for each enemy within 8 yards of you (3 at most).",
+          "every 2 Embers. Branded enemies deal you 30% less damage and burn for 1% of your maximum health as " ..
+          "Fire damage every second for every 2 Embers spent, for 10 sec. When a branded enemy dies, its brand " ..
+          "leaps with the time it had left to the nearest unbranded enemy within 10 yards. With no Embers, Fiery " ..
+          "Brand works as usual. Each melee attack a branded enemy lands on you adds an Ember, even without " ..
+          "Immolation Aura. Casting Immolation Aura adds an Ember for each enemy within 8 yards of you (3 at most).",
       loop = "Keep Immolation Aura up while the pack hits you to stack Embers, then Fiery Brand to brand the pack " ..
           "and turn its blows aside.",
       mods = {

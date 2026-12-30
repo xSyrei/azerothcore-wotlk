@@ -57,6 +57,7 @@ class Tank:
     def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
         """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
         incoming its school covers."""
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
@@ -67,10 +68,11 @@ class Tank:
         return s[0] if s and s[1] > self.sim.t else 0.0
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         done = min(amount, self.missing)
         self.missing -= done
         if done > 0:
-            self.sim.heal(name, done, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, done)
 
     def _tick(self, sim):
         t = sim.t
@@ -92,7 +94,7 @@ class Tank:
             if used > 0:
                 s[0] -= used
                 damage -= used
-                sim.shield(name, used)
+                sim.shield_landed(name, used)
                 if name in self.on_absorb:
                     self.on_absorb[name](used)
             if s[0] <= 1e-6:
@@ -118,8 +120,8 @@ OTHERS_SHARE = 0.4              # attacks from enemies other than the Hero's tar
 HOLD_PCT, FIELD_HOLD_PCT = 20.0, 30.0       # Thunder holds 20% of maximum health, 30% in the Thunderfield
 WARD_SEC = 10.0                 # Thunder Ward: the released Thunder as an absorb (rune power x3), what is left added
 STORMSTEP = 0.03                # while Thunder holds any: 3% more dodge and parry each, against the Hero's target
-STRIKE_AP, STRIKE_SHARE = 0.5, 0.5          # Revenge's release: its target, 50% of AP + 50% of the released, Nature
-CLAP_AP, CLAP_SHARE, CLAP_TARGETS = 0.25, 0.25, 5   # Thunder Clap's: every enemy it hits, 5 at most, a quarter each
+STRIKE_HP, STRIKE_SHARE = 0.06, 0.5         # Revenge's release: its target, 6% of max health + 50% of the released
+CLAP_HP, CLAP_SHARE, CLAP_TARGETS = 0.03, 0.25, 5   # Thunder Clap's: every enemy it hits, 5 at most: 3% + 25%
 THUNDERFIELD_SEC = 16.0
 # options
 REFLEX_STORMSTEP = 0.07                     # Storm Reflexes: 7% each
@@ -132,7 +134,7 @@ REVERB_SHARE, REVERB_TARGETS = 0.5, 8       # Reverberating Impact: Thunder Clap
 FOCUSED_MORE = 1.3                          # Focused Peal (retired)
 DEAFENING_LESS, DEAFENING_SEC = 0.09, 6.0   # Deafening Peal: those a Thunder Strike hits attack 9% slower
 GROUNDING_SHARE = 0.4                       # Grounding Echo: an enemy in the field shocked for 40% of the strike
-HEAVY_PEAL_AP, HEAVY_PEAL_PCT = 0.25, 10.0  # Heavy Peal: a release of 10% of health or more: 25% of AP as Nature
+HEAVY_PEAL_HP, HEAVY_PEAL_PCT = 0.03, 10.0  # Heavy Peal (retired): a release of 10% of health or more: 3% of it
 COMMANDING_MORE = 1.1                       # Commanding Thunder: Revenge's strike twice the threat, 10% more
 COMMANDING_LESS, COMMANDING_SEC = 0.10, 6.0     # ... and the target deals 10% less to the Hero for 6 sec
 SHELTER_MORE = 1.15                         # Sheltering Reverberation: Thunder Ward 15% more
@@ -161,7 +163,7 @@ def simulate(sim, picks):
     rune = picks is not None
     pick = (lambda slot, name: rune and name in [SLOTS[s][picks[s]] for s in range(len(SLOTS))])
     tank = Tank(sim)
-    ap, sp = sim.p.attack_power, sim.p.spell_power
+    ap, sp, hp = sim.p.attack_power, sim.p.spell_power, sim.p.max_health
     n = sim.target.count
     st = sim.state
     st.update(thunder=0.0, field_until=-1e9, rumbling_at=-1e9, resounding_at=-1e9, last_ward=0.0)
@@ -213,22 +215,23 @@ def simulate(sim, picks):
                 and sim.t - st['resounding_at'] >= RESOUNDING_EVERY - 1e-9:
             st['resounding_at'] = sim.t             # the last ward taken as used up by now
             st['thunder'] = min(hold(), st['last_ward'] * RESOUNDING_SHARE)
-        st['last_ward'] = (tank.left('Thunder Ward') + ward * RUNE_SHIELD)
+        # what is left taken back before the plan (Tank.shield lays it in again)
+        st['last_ward'] = (tank.left('Thunder Ward') / sim.sustain_planned('Thunder Ward') + ward * RUNE_SHIELD)
         tank.shield('Thunder Ward', st['last_ward'], WARD_SEC)
         return thunder
 
     def strike(sim, thunder, clap):
-        """The release's Thunder Strike (Nature, rune power): Revenge's on its target, 50% of attack power + 50% of the
-        released Thunder; Thunder Clap's on every enemy it hits (5 at most; Reverberating Impact 8), 25% + 25%
-        (Reverberating Impact: 50% of the Thunder)."""
+        """The release's Thunder Strike (Nature, rune power): Revenge's on its target, 6% of maximum health (attack
+        power's 50% until 2026-12-30) + 50% of the released Thunder; Thunder Clap's on every enemy it hits (5 at
+        most; Reverberating Impact 8), 3% + 25% (Reverberating Impact: 50% of the Thunder)."""
         if clap:
             share = REVERB_SHARE if pick(1, 'Reverberating Impact') else CLAP_SHARE
             struck = min(n, REVERB_TARGETS if pick(1, 'Reverberating Impact') else CLAP_TARGETS)
-            damage = ap * CLAP_AP + thunder * share
+            damage = hp * CLAP_HP + thunder * share
             rune_strike(sim, 'Thunder Strike', damage, 'nature', targets=struck)
         else:
             struck = 1
-            damage = (ap * STRIKE_AP + thunder * STRIKE_SHARE) * (
+            damage = (hp * STRIKE_HP + thunder * STRIKE_SHARE) * (
                 COMMANDING_MORE if pick(2, 'Commanding Thunder') else 1.0)
             rune_strike(sim, 'Thunder Strike', damage, 'nature')
             if pick(2, 'Commanding Thunder'):
@@ -236,7 +239,7 @@ def simulate(sim, picks):
         if pick(1, 'Grounding Echo') and sim.t < st['field_until']:    # those struck stand in the field
             rune_strike(sim, 'Grounding Echo', damage * GROUNDING_SHARE, 'nature', targets=struck)
         if pick(1, 'Heavy Peal') and thunder >= tank.hp * HEAVY_PEAL_PCT / 100.0:
-            rune_strike(sim, 'Heavy Peal', ap * HEAVY_PEAL_AP, 'nature', targets=struck)
+            rune_strike(sim, 'Heavy Peal', hp * HEAVY_PEAL_HP, 'nature', targets=struck)
         if pick(1, 'Deafening Peal'):
             tank.reduce('Deafening Peal', DEAFENING_LESS * struck / n, DEAFENING_SEC, 'physical')
 

@@ -50,6 +50,7 @@ SLOTS = [
 
 # ---- runes.cpp's numbers -------------------------------------------------------------------------------------------
 PARAGON_SHARE, PARAGON_POWER = 1.0, 0.15
+PARAGON_HEALTH = 0.04                   # the tank's own power: 4% of maximum health a tick (2026-12-30)
 DENSITY, BOUNDLESS_DENSITY, DENSITY_MOST = 0.05, 0.08, 4
 BURST, DWELL_TICKS, DWELL = 2.0, 3, 1.1
 SUPPORT_SHARE, SUPPORT_COEFFICIENT = 0.4, 0.08
@@ -95,7 +96,11 @@ def simulate(sim, picks, line):
     heal_line = line == 'heal'
     cons_tick = D.effect(CONSECRATION, 0) + D.coefficient(CONSECRATION, 'dot') * p.spell_power \
         + D.coefficient(CONSECRATION, 'ap_dot') * p.attack_power
-    output = (cons_tick + max(p.spell_power, p.attack_power / 2.0) * PARAGON_POWER) * PARAGON_SHARE
+    # The aura's own power: the healer's the higher of spell power and half attack power; the tank's (2026-12-30) a
+    # share of maximum health, its Defense rating's bonus on it (runes.cpp ParagonTick).
+    power = (p.max_health * PARAGON_HEALTH * (1.0 + engine.defense_bonus(p)) if line == 'tank'
+             else max(p.spell_power, p.attack_power / 2.0) * PARAGON_POWER)
+    output = (cons_tick + power) * PARAGON_SHARE
     hl_heal = D.effect(HOLY_LIGHT, 0) + coef(HOLY_LIGHT) * p.healing_power
     fol_heal = D.effect(FLASH_OF_LIGHT, 0) + coef(FLASH_OF_LIGHT) * p.healing_power
     per_mana = (hl_heal * p.healing_done * (1.0 + BEACON_OTHERS) / mana_cost(HOLY_LIGHT) if heal_line

@@ -202,7 +202,8 @@ def simulate(sim, picks):
         if not rune:
             return
         burden = st['burden']
-        strike = burden * STRIKE_SHARE * (RETURN_STRIKE if pick(1, "Avenger's Return") else 1.0)
+        strike = burden * STRIKE_SHARE * (RETURN_STRIKE if pick(1, "Avenger's Return") else 1.0) \
+            * (1.0 + engine.defense_bonus(p))       # 2026-12-30: 1% more every 10 Defense rating, 30% at most
         sim.hit('Aegis Strike', strike, 'holy', 'spell', targets=targets, rune=True, landed=1.0, can_crit=False)
         st['ward'] = (st['ward'] if sim.t < st['ward_until'] else 0.0) + burden * self_share * ward_more * RUNE_SHIELD
         st['ward_until'] = sim.t + ward_sec

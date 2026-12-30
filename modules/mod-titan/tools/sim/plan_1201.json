@@ -68,13 +68,13 @@
  },
  "Black Covenant": {
   "role": "tank",
-  "rune_scale": 0.79,
+  "rune_scale": 2.672,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.65
+  "sustain": 0.41
  },
  "Coiled Serpent": {
   "role": "damage",
@@ -172,13 +172,13 @@
  },
  "Echoing Thunder": {
   "role": "tank",
-  "rune_scale": 0.398,
+  "rune_scale": 6.263,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.19
+  "sustain": 0.037
  },
  "Elune's Guardian": {
   "role": "damage",
@@ -400,13 +400,13 @@
  },
  "Infernal Bastion": {
   "role": "tank",
-  "rune_scale": 1.135,
+  "rune_scale": 5.588,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.74
+  "sustain": 0.7
  },
  "The Infernal Legion": {
   "role": "damage",
@@ -422,13 +422,13 @@
  },
  "Iron Reckoning": {
   "role": "tank",
-  "rune_scale": 1.244,
+  "rune_scale": 15.0,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.17
+  "sustain": 1.0
  },
  "Kindled Effigy": {
   "role": "damage",
@@ -517,13 +517,13 @@
  },
  "Primal Worldwarden": {
   "role": "tank",
-  "rune_scale": 1.086,
+  "rune_scale": 11.146,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.29
+  "sustain": 0.275
  },
  "Radiant Blade": {
   "role": "damage",
@@ -553,13 +553,13 @@
  },
  "Red Communion": {
   "role": "tank",
-  "rune_scale": 1.05,
+  "rune_scale": 11.472,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.19
+  "sustain": 0.111
  },
  "Returning Glaive": {
   "role": "damage",
@@ -617,13 +617,13 @@
  },
  "Sanctified Paragon (tank)": {
   "role": "tank",
-  "rune_scale": 0.24,
+  "rune_scale": 1.8,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.34
+  "sustain": 0.072
  },
  "Scarlet Benediction": {
   "role": "heal",
@@ -726,13 +726,13 @@
  },
  "Soul Reliquary": {
   "role": "tank",
-  "rune_scale": 1.098,
+  "rune_scale": 15.0,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.17
+  "sustain": 0.117
  },
  "Spectral Blade": {
   "role": "damage",
@@ -829,13 +829,13 @@
  },
  "Sworn Aegis": {
   "role": "tank",
-  "rune_scale": 0.969,
+  "rune_scale": 15.0,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.25
+  "sustain": 0.222
  },
  "Tempest of Steel": {
   "role": "damage",
@@ -897,13 +897,13 @@
  },
  "Ursoc's Champion": {
   "role": "tank",
-  "rune_scale": 0.57,
+  "rune_scale": 13.317,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
   "replacements": [],
   "whole_kit": false,
-  "sustain": 0.32
+  "sustain": 0.116
  },
  "Veilblade": {
   "role": "damage",

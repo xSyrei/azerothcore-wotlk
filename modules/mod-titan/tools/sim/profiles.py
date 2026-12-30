@@ -103,11 +103,13 @@ CONTROL_HEALER = Profile(
     melee_crit=0.05, haste=HEALER.haste, max_health=health(444), max_mana=mana(788), healing_done=1.0,
     weapon=(150, 250, 2.6), notes=['Level 60.', 'Controlled test: 3000 spell power, no healer cut.'])
 CONTROL_TANK = Profile(
-    name='Control: tank (30,000 armor, 25% dodge/parry/block)', level=LEVEL, strength=229, agility=89, stamina=548,
+    name='Control: tank (30,000 armor, 25% dodge/parry/block)', level=LEVEL, strength=229, agility=89, stamina=780,
     intellect=525, spirit=193, armor=30000, attack_power=DIXECUPS.attack_power, weapon=DIXECUPS.weapon,
     spell_power=DIXECUPS.spell_power, healing_power=DIXECUPS.healing_power, melee_crit=DIXECUPS.melee_crit,
-    spell_crit=DIXECUPS.spell_crit, max_health=health(548), max_mana=mana(525), dodge=0.25, parry=0.25, block=0.25,
-    notes=['Level 60.', 'Controlled test: 30,000 armor, 25% dodge, parry and block.'])
+    spell_crit=DIXECUPS.spell_crit, max_health=9000, max_mana=mana(525), dodge=0.25, parry=0.25, block=0.25,
+    notes=['Level 60.', 'Controlled test: 30,000 armor, 25% dodge, parry and block.',
+           '9,000 health (2026-12-30): a level 60 tank in normal gear (survive.py TYPICAL), as the tank runes\' '
+           'damage is a share of it; no Defense rating (its bonus on the Sworn Aegis and the Paragon is on top).'])
 # How each hybrid rune is played (runes.cpp's role mask, and what its damage reads): 'melee', 'caster' or 'either'
 # (both sheets, their mean). The Void Knight is a melee rune whose damage is its shadow spells': a caster's stat,
 # in melee. Wild Hunt (melee or ranged) reads attack power only. The Sanctified Paragon heals or tanks (its sheets).

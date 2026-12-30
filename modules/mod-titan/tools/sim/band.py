@@ -19,8 +19,10 @@ controlled test's sheets (sim units; in game about 1.35 times that, the owner's 
   spells also deal a tank's damage (the Sanctified Paragon) is cut by its heals' and shields' own tuning (own_by),
   its scale kept;
 - tanks TANK_TARGET % of maximum health a second on one enemy, at most TANK_PACK_MOST on a pack (plan.py's scale
-  alone). A tank rune with a sustain (2026-12-28: its own heals and shields at most about 15% of what a tank takes,
-  survive.py) keeps its scale: its damage and threat stay, and the score's lower sustain is meant.
+  alone). A tank rune with a sustain (its own heals and shields, in place of its scale: 2026-12-30, about 10% of what
+  a typical tank takes, survive.py) has its scale set on its damage instead: its best build TANK_DAMAGE (a third of
+  the 'both' damage band: 4,500 on one enemy, 10,000 on a pack), its damage a share of the tank's maximum health
+  since 2026-12-30 (on the controlled tank sheet's 9,000).
 Hand-tuned runes (plan.py PINNED) are kept as they are.
 
 Usage: python3 band.py <results.json (a controlled run of plan.json)> <plan.json> <out plan.json>
@@ -46,6 +48,7 @@ SHARE_TARGET, SHARE_LEAST, SHARE_MOST, PACK_SHARE_MOST = 0.55, 0.45, 0.65, 0.80
 GAME_PER_SIM = 1.35                                 # the owner's meter against the simulation (damage readings)
 HEAL_OWN = 1150.0 / GAME_PER_SIM                    # a healer rune's own over its kit: 1,150 in game (2026-12-28)
 TANK_TARGET, TANK_PACK_MOST = 6.0, 9.0
+TANK_DAMAGE = (BANDS['both'][0] / 3.0, BANDS['both'][1] / 3.0)    # a tank rune's damage: one enemy, a pack
 AMPLIFY = (1.0, 3.0)        # a named ability at most 3 times (the owner's tuned runes reach 6, on one ability each)
 KIT_BONUS = (1.0, 2.0)      # 2.0 at most (2026-12-29): a pair takes the larger kit bonus over both kits
 SCALE = (0.1, 15.0)
@@ -73,6 +76,9 @@ HEAL_UNDER_AMPLIFY = (0.5, 1.0)
 # Healer runes cut by their own heals' and shields' tuning (own_by, on the sources its simulation names), their scale
 # kept: the Sanctified Paragon's scale is also its tank's (one marker), on the aura's damage.
 TUNE_HEALS = {'Sanctified Paragon'}
+# The Sanctified Paragon's tank plays on its healer entry's scale in game (one marker): its tank entry keeps that scale
+# (1.8), its damage set by its own share of maximum health instead (runes.cpp PARAGON_HEALTH, 4% a tick).
+TANK_SCALE_KEPT = {'Sanctified Paragon (tank)'}
 
 
 def kind(single, pack):
@@ -151,6 +157,22 @@ def solve(r, prev):
             float(top1[i]))
 
 
+def tank_damage(r, prev):
+    """A tank rune's scale on its damage: its best build's (by the tank score) kit and own damage, the own lines
+    scaled to bring one enemy and a pack nearest TANK_DAMAGE (in log terms, both alike)."""
+    rows = []
+    for sc in ('single', 'pack'):
+        res = r['scenarios'][sc]['combos'][0]['result']
+        base = r['scenarios'][sc]['baseline_result']['damage']
+        own = sum(v for k, v in res['damage'].items() if k not in base)
+        rows.append((res['dps'] - own, own))
+    s = np.geomspace(*SCALE, 4000)
+    t = [kit + own * s / prev['rune_scale'] for kit, own in rows]
+    score = sum(np.log(x / target) ** 2 for x, target in zip(t, TANK_DAMAGE))
+    i = int(np.argmin(score))
+    return float(s[i]), float(t[0][i]), float(t[1][i])
+
+
 def main():
     results = json.loads(Path(sys.argv[1]).read_text())
     plan = json.loads(Path(sys.argv[2]).read_text())
@@ -160,8 +182,14 @@ def main():
         p = plan.get(name)
         if not p or p.get('pinned') or name in P.PINNED:
             continue
+        if r['role'] == 'tank' and 'sustain' in p and name in TANK_SCALE_KEPT:
+            print(f'{name:<26} tank   scale {p["rune_scale"]} kept (the healer entry\'s, in game)')
+            continue
         if r['role'] == 'tank' and 'sustain' in p:
-            print(f'{name:<26} tank   scale {p["rune_scale"]} kept (sustain {p["sustain"]})')
+            s, t1, t2 = tank_damage(r, p)
+            out[name]['rune_scale'] = round(s, 3)
+            print(f'{name:<26} tank   scale {p["rune_scale"]:.3f}->{s:.3f}  single {t1:7.0f} pack {t2:7.0f} '
+                  f'(sustain {p["sustain"]})')
             continue
         if r['role'] == 'tank':
             m1, m2 = r['scenarios']['single']['combos'][0]['value'], r['scenarios']['pack']['combos'][0]['value']

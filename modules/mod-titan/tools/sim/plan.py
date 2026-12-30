@@ -102,14 +102,16 @@ PINNED = {
                    'amplify_by': {'Lava Lash': 4.0, 'Flame Shock': 3.0}, 'own_by': {'Molten Wound': 1.5}},
 }
 
-# The tank runes' sustain (2026-12-28, the owner: tanks "virtually unkillable"): their own heals and shields times
-# this, on top of the scale (rune_plan.h Rune::Sustain), so they cover at most about 15% of what the typical tank
-# takes on one enemy and on a pack (survive.py, from the controlled run: 15% of the damage taken over the heals and
-# shields, the smaller of the two). Their damage and threat keep the scale.
+# The tank runes' sustain: their own heals and shields times this (rune_plan.h Rune::Sustain). 2026-12-28 (the owner:
+# tanks "virtually unkillable"): on top of the scale, at most about 15% of what the typical tank takes. 2026-12-30 (the
+# owner: tanks trade survival for damage): in place of the scale, which now moves their damage alone (band.py, the
+# tank damage band), so they cover about 10% of what the typical tank takes, the mean of one enemy and a pack
+# (survive.py on the controlled run). Iron Reckoning's is folded into its own numbers (1.0: its card reads what it
+# heals and shields).
 TANK_SUSTAIN = {
-    'Black Covenant': 0.65, 'Echoing Thunder': 0.19, 'Infernal Bastion': 0.74, 'Iron Reckoning': 0.17,
-    'Primal Worldwarden': 0.29, 'Red Communion': 0.19, 'Sanctified Paragon (tank)': 0.34, 'Soul Reliquary': 0.17,
-    'Sworn Aegis': 0.25, "Ursoc's Champion": 0.32,
+    'Black Covenant': 0.41, 'Echoing Thunder': 0.037, 'Infernal Bastion': 0.7, 'Iron Reckoning': 1.0,
+    'Primal Worldwarden': 0.275, 'Red Communion': 0.111, 'Sanctified Paragon (tank)': 0.072, 'Soul Reliquary': 0.117,
+    'Sworn Aegis': 0.222, "Ursoc's Champion": 0.116,
 }
 
 # Runes that amplify nothing of the kit, whatever their Catalog names: the Duelist (2026-12-24, the owner: its own

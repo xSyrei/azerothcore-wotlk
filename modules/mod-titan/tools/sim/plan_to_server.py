@@ -9,9 +9,9 @@ three multipliers and what they reach:
   by name;
 - amplify: the kit abilities it names (the plan's amplified, by name: every rank and triggered spell of the class's);
 - kit bonus: the rest of the Hero's output of the rune's role (damage, or healing and shields).
-Tanks: the rune scale alone, and their own heals and shields its sustain on top (the plan's sustain: 2026-12-28, a
-tank's own heals at most about 15% of what it takes). And each ability tuned on its own (the plan's amplify_by and
-own_by: TUNES, by name).
+Tanks: the rune scale alone on their damage, and their own heals and shields its sustain in place of it (the plan's
+sustain: 2026-12-30, a tank's own heals and shields about 10% of what it takes). And each ability tuned on its own
+(the plan's amplify_by and own_by: TUNES, by name).
 
 Also the Runes window's account of it (client-patch/AddOns/Emberforge_Runes/Plan.lua: each rune's multipliers and
 the abilities it amplifies, shown over its medallion).
@@ -261,7 +261,7 @@ def main():
              '    enum Role : uint8 { ROLE_DAMAGE, ROLE_HEAL, ROLE_TANK };', '',
              '    struct Rune', '    {', '        uint32 Marker;          // the bound rune\'s aura',
              '        Role RuneRole;', '        float Scale, Amplify, KitBonus;',
-             '        float Sustain;          // a tank rune\'s own heals and shields, on top of its scale',
+             '        float Sustain;          // a tank rune\'s own heals and shields, in place of its scale',
              '    };', '',
              '    constexpr Rune RUNES[] = {']
     for marker, role, scale, amplify, bonus, sustain, rune in entries:

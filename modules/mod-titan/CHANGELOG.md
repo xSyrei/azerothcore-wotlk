@@ -14,6 +14,29 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 - **Wrecking Crew's tooltip** now says its Enrage raises Physical damage (it always did; the text said all damage).
   Needs the new client patch.
 
+## 2026-12-30: Tank runes hit with your health, heal less
+
+- **Tank runes deal damage from your maximum health, not your attack power.** Echoing Thunder, Iron Reckoning,
+  Ursoc's Champion, the Infernal Bastion and the Soul Reliquary now strike for a share of your maximum health, so
+  Stamina gear raises your damage instead of attack power you never stack. Red Communion, the Black Covenant and the
+  Primal Worldwarden still use attack power.
+- **Tank runes deal much more damage**, aimed at a third of a damage rune: most now deal about 3,000 to 7,500 a
+  second on one enemy and 11,000 to 19,000 on a pack (500 to 2,400 and 1,600 to 5,200 before). Iron Reckoning, the
+  Soul Reliquary and the Sworn Aegis were raised as far as they go and stay lower on one enemy: Iron Reckoning about
+  1,000 on one enemy and 13,700 on a pack, the Soul Reliquary 750 and 8,000, the Sworn Aegis 2,600 and 6,200.
+- **Defense rating raises the Sworn Aegis and the Sanctified Paragon (as a tank).** Their damage is 1% higher for
+  every 10 Defense rating you have, up to 30% higher. In the Tank role the Paragon's aura adds 4% of your maximum
+  health to each tick, in place of your spell power or attack power.
+- **Tank runes heal and shield you less.** Their own heals and shields now cover about a tenth of the damage a tank
+  takes (about a sixth before), so healers matter again. The cut is largest on Echoing Thunder, Red Communion and the
+  Soul Reliquary.
+- **Iron Reckoning's heals and shields now match their text.** They were quietly cut to a fifth of what the card
+  said (at 9,000 health its impact healed about 400 in all, where the text read 10% of your health an enemy). The card
+  now shows what it really does: the Iron Bulwark absorbs 10% of your maximum health, each enemy the Iron impact hits
+  heals you for 1% of it (2% to 8% in all), and the impact deals twice what the bulwark absorbed (at most 20% of your
+  maximum health). The options say their real numbers too (Shielded Advance, Wall of Iron, Last Bastion, Fortified
+  Bulwark).
+
 ## 2026-12-29: Veilblade and Spectral Blade brought down, rune pairs evened out
 
 - **The Veilblade and the Spectral Blade together hit far too hard** (over 500K a second on two Creeping Sludges).

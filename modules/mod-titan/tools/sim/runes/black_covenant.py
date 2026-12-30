@@ -66,6 +66,7 @@ class Tank:
     def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
         """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
         incoming its school covers."""
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
@@ -76,10 +77,11 @@ class Tank:
         return s[0] if s and s[1] > self.sim.t else 0.0
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         done = min(amount, self.missing)
         self.missing -= done
         if done > 0:
-            self.sim.heal(name, done, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, done)
 
     def _tick(self, sim):
         t = sim.t
@@ -101,7 +103,7 @@ class Tank:
             if used > 0:
                 s[0] -= used
                 damage -= used
-                sim.shield(name, used)
+                sim.shield_landed(name, used)
                 if name in self.on_absorb:
                     self.on_absorb[name](used)
             if s[0] <= 1e-6:
@@ -240,7 +242,8 @@ def simulate(sim, picks):
         if pick(1, 'Siphoning Ward'):
             # What is left (the aura's amount, tripled) taken back before rune power, added to a fresh 1% before
             # the cap (SiphonTick, as Shield's keepLarger).
-            ward = min(pct(SIPHON_WARD_PCT) + tank.left('Siphoning Ward') / RUNE_SHIELD, pct(SIPHON_WARD_CAP))
+            ward = min(pct(SIPHON_WARD_PCT) + tank.left('Siphoning Ward') / RUNE_SHIELD
+                       / sim.sustain_planned('Siphoning Ward'), pct(SIPHON_WARD_CAP))
             tank.shield('Siphoning Ward', ward * RUNE_SHIELD, SIPHON_WARD_SEC)
 
     def intercession(sim):

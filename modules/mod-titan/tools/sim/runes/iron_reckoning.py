@@ -69,6 +69,7 @@ class Tank:
     def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
         """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
         incoming its school covers."""
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
@@ -79,10 +80,11 @@ class Tank:
         return s[0] if s and s[1] > self.sim.t else 0.0
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         done = min(amount, self.missing)
         self.missing -= done
         if done > 0:
-            self.sim.heal(name, done, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, done)
 
     def _tick(self, sim):
         t = sim.t
@@ -104,7 +106,7 @@ class Tank:
             if used > 0:
                 s[0] -= used
                 damage -= used
-                sim.shield(name, used)
+                sim.shield_landed(name, used)
                 if name in self.on_absorb:
                     self.on_absorb[name](used)
             if s[0] <= 1e-6:
@@ -138,26 +140,30 @@ IMMOVABLE_MEND = 1.25                                   # Immovable: its mend 25
 # the second slam mends 30% of a release's
 RETALIATION_MEND, WIDE_SOONER, ECHO_MEND = 0.10, 2.0, 0.3
 # ---- the rework ----
-IRON_MEND_PCT, IRON_MEND_MOST_PCT = 3.5, 28.0           # 2% an enemy, 10% at most -> 3.5% an enemy, 28% (8 enemies)
-BLOCK_MEND_PCT = 0.4                                    # a blocked attack in the bulwark mends 0.4% (x3: 1.2%)
+# 2026-12-30: its sustain folded into its own numbers (rune_plan.h's sustain 1.0 for it), so its card reads what it
+# does: every share here is a third (rune power x3), the card's number in the comment.
+IRON_MEND_PCT, IRON_MEND_MOST_PCT = 1.0 / 3.0, 8.0 / 3.0    # the impact: 1% an enemy, 8% at most (8 enemies)
+BLOCK_MEND_PCT = 0.25 / 3.0                             # a blocked attack in the bulwark mends 0.25% (1% every 4)
 BLOCK_MEND_EVERY = 0.0                                  # no limit: more attackers, more blocks, more mending
 BLOCK, SWING, SHIELD_BLOCK_SEC = 0.25, 2.0, 10.0        # the assumed sheet (see above); Shield Block's 100%, 10 sec
-SHIELDED_ADVANCE_PCT = 1.0                              # Shielded Advance: 1%
-BULWARK_NEW_PCT = 20.0                                  # the bulwark: 15% -> 20% of maximum health (x3: 60%)
+SHIELDED_ADVANCE_PCT = 1.0 / 3.0                        # Shielded Advance: 1%
+BULWARK_NEW_PCT = 10.0 / 3.0                            # the bulwark: 10% of maximum health (60% until 12-30)
 BASTION_PCT, BASTION_MOST = 0.5, 4.0                    # Last Bastion: Revenge in the bulwark mends 0.5% an enemy
-IRON_ABSORBED_SHARE, IRON_AP_CAP = 1.0, 1.5             # the impact: all it absorbed, up to 150% of AP (was half, 50%)
+IRON_ABSORBED_SHARE, IRON_HP_CAP = 2.0, 0.2             # the impact: twice all it absorbed, up to 20% of max health
+                                                        # (150% of attack power until 2026-12-30)
 MEND_FLOOR = 2                                          # the mend counts at least 2 enemies (a lone foe: 7%)
 COMMANDING_LESS, COMMANDING_SEC = 0.10, 6.0             # Commanding Force: those the impact hits deal 10% less, 6 sec
 IRON_SLAM_SOONER, IRON_REVENGE_SOONER, IRON_DEVASTATE_SOONER = 5.0, 3.0, 2.0   # 4/2/1 -> 5/3/2 sec sooner
 # ---- its own kit ----
 BLOCK_SOONER, BLOCK_SOONER_EVERY = 1.0, 2.0             # a block in the bulwark: Shield Block 1 sec sooner, 2 sec apart
 BLOCK_MORE, RETALIATION_MORE, BLOCKS_MOST = 0.05, 0.08, 8   # the impact 5% (8%) stronger a block before it, 8 at most
-STORED_FORCE_CAP = 2.0                                  # Stored Force: the absorbed part up to 200% of AP
+STORED_FORCE_CAP = 0.23                                 # Stored Force (retired): the absorbed part up to 23%
 AFTERSHOCK_SHARE, AFTERSHOCK_TICKS = 0.15, 4            # Aftershock: 15% of the impact each second for 4 sec
-IRON_BRAND_AP, IRON_BRAND_MORE, IRON_BRAND_SEC = 0.25, 1.1, 6.0
-ECHOING_SLAM_SHARE, ECHOING_SLAM_AP_CAP = 0.5, 0.75
-LAST_BASTION_PCT, LAST_BASTION_BELOW = 2.0 / 3.0, 0.5   # a block below half health: 2% (a third, x3)
-WALL_OF_IRON_LOW, WALL_OF_IRON_BELOW = 5.0, 0.35        # Wall of Iron: 15% (x3) below 35% health
+IRON_BRAND_HP, IRON_BRAND_MORE, IRON_BRAND_SEC = 0.03, 1.1, 6.0     # Iron Brand (retired)
+ECHOING_SLAM_SHARE, ECHOING_SLAM_HP_CAP = 0.5, 0.09  # at most 9% of max health
+LAST_BASTION_PCT, LAST_BASTION_BELOW = 0.5 / 3.0, 0.5   # a block below half health: twice (0.5%)
+WALL_OF_IRON_PCT = 1.0 / 3.0                            # Wall of Iron: 1%
+WALL_OF_IRON_LOW, WALL_OF_IRON_BELOW = 2.0 / 3.0, 0.35  # Wall of Iron: 2% below 35% health
 
 SHIELD_BLOCK, SHIELD_SLAM, REVENGE = D.rank_at(2565), D.rank_at(23922), D.rank_at(6572)
 DEVASTATE, THUNDER_CLAP, SHOCKWAVE = D.rank_at(20243), D.rank_at(6343), D.rank_at(46968)
@@ -203,8 +209,8 @@ def simulate(sim, picks):
 
     def impact(slam_hit, more, mend=1.0):
         """IronImpact (runes.cpp:6680-6729)."""
-        cap = STORED_FORCE_CAP if pick(1, 'Stored Force') else IRON_AP_CAP
-        absorbed = min(st['absorbed'] * IRON_ABSORBED_SHARE, ap * cap)
+        cap = STORED_FORCE_CAP if pick(1, 'Stored Force') else IRON_HP_CAP
+        absorbed = min(st['absorbed'] * IRON_ABSORBED_SHARE, tank.hp * cap)
         st['absorbed_at'] = st['absorbed']
         damage = (slam_hit * IRON_SLAM_SHARE + absorbed) * more
         damage *= 1.0 + st['blocks'] * (RETALIATION_MORE if pick(1, 'Retaliation') else BLOCK_MORE)
@@ -213,7 +219,7 @@ def simulate(sim, picks):
         if damage < 1.0:
             return
         brand = pick(0, 'Iron Brand')
-        first = damage + (ap * IRON_BRAND_AP if brand else 0.0)
+        first = damage + (tank.hp * IRON_BRAND_HP if brand else 0.0)
         others = damage * (WIDE_RECKONING if pick(0, 'Wide Reckoning') else 1.0)
         rune_strike(sim, 'Iron Impact', first, 'physical')
         rune_strike(sim, 'Iron Impact', others, 'physical', targets=n - 1)
@@ -271,7 +277,7 @@ def simulate(sim, picks):
         if rune and sim.t < st['brand_until']:                          # IronDamage: Iron Brand
             slam *= IRON_BRAND_MORE
         if pick(1, 'Echoing Slam') and in_bulwark() and st['released'] and st['slams'] == 1:
-            slam += min((st['absorbed'] - st['absorbed_at']) * ECHOING_SLAM_SHARE, ap * ECHOING_SLAM_AP_CAP)
+            slam += min((st['absorbed'] - st['absorbed_at']) * ECHOING_SLAM_SHARE, tank.hp * ECHOING_SLAM_HP_CAP)
         hit = slam * crit * sim.melee_land(True) * sim.armor_factor()     # GetHitDamage: after armor
         sim.hit('Shield Slam', slam, 'physical', 'melee')
         if not rune:

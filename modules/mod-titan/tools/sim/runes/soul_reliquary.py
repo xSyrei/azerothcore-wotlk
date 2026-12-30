@@ -18,7 +18,7 @@ lasts STORE_SEC).
   burns, at its first pulse and its last (2 an enemy, a cast).
 - Spent on demand: Soul Cleave consumes every stored fragment, each healing FRAGMENT_HEAL of maximum health (rune
   power: x3). Demon Spikes consumes up to SPIKES_MOST, each healing as much. Spirit Bomb consumes them for damage
-  instead (BOMB_AP of attack power each, Fire, a rune hit: x2, to every enemy it hits), each healing BOMB_HEAL of a
+  instead (BOMB_HP of maximum health each, Fire, a rune hit: x2, to every enemy it hits), each healing BOMB_HEAL of a
   fragment's heal. Soul Barrier consumes them into the barrier: BARRIER_PER
   of maximum health each (a rune shield: x3).
 
@@ -53,7 +53,7 @@ STORE_MOST, STORE_SEC = 10, 30.0
 SHEAR_FRAGMENTS = 1.0
 FRAGMENT_HEAL = 0.02
 SPIKES_MOST = 3
-BOMB_AP, BOMB_HEAL = 0.08, 0.5        # Spirit Bomb: 8% of AP each, and half a fragment's heal
+BOMB_HP, BOMB_HEAL = 0.01, 0.5        # Spirit Bomb: 1% of max health each (8% of AP until 2026-12-30), half a heal
 BARRIER_PER = 0.02
 # options
 REND_SECOND = 0.35                      # Rending Shear: a 35% chance of a second fragment
@@ -69,7 +69,7 @@ FULL_GATHER = 1                         # each Shear shatters one more
 SHROUD_PER, SHROUD_EVERY, SHROUD_SEC = 0.03, 60.0, 10.0   # Soul Shroud: all into an absorb, 3% each (x3)
 GORGE_MORE = 0.20                       # Gorge: Soul Cleave's fragments heal 20% more
 LINGER_PER = 0.012                      # Lingering Feast: each fragment Soul Cleave consumes also 1.2% over 6 sec
-VOLATILE_AP, VOLATILE_HEAL = 0.14, 0.9  # Volatile Souls: 14% of AP each, heals 90%; Spirit Bomb on a boss too
+VOLATILE_HP, VOLATILE_HEAL = 0.02, 0.9  # Volatile Souls: 2% of max health each, heals 90%; on a boss too
 BULWARK_PER, BULWARK_SOONER = 0.025, 10.0   # Bulwark of Souls: 2.5% each, Soul Barrier 10 sec sooner
 SPIKED_MOST, SPIKED_MORE = 5, 0.20      # Spiked Feast: Demon Spikes takes up to 5, 20% more
 
@@ -91,13 +91,15 @@ class Tank:
         sim.every(TICK, self._tick)
 
     def shield(self, name, amount, seconds):
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         old = self.shields.get(name)
         left = old[0] if old and old[1] > self.sim.t else 0.0
         self.shields[name] = [left + amount, self.sim.t + seconds]
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         if amount > 0:
-            self.sim.heal(name, amount, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, amount)
 
     def _tick(self, sim):
         damage = self.rate * self.hp * TICK
@@ -114,7 +116,7 @@ class Tank:
             if used > 0:
                 s[0] -= used
                 damage -= used
-                sim.shield(name, used)
+                sim.shield_landed(name, used)
 
 
 def simulate(sim, picks):
@@ -214,8 +216,8 @@ def simulate(sim, picks):
             return
         was_full = full()
         count, ripe = take()
-        per_ap, share = (VOLATILE_AP, VOLATILE_HEAL) if pick(2, 'Volatile Souls') else (BOMB_AP, BOMB_HEAL)
-        sim.hit('Soul Burst', per_ap * ap * count, 'fire', 'spell', targets=n, rune=True)
+        per_hp, share = (VOLATILE_HP, VOLATILE_HEAL) if pick(2, 'Volatile Souls') else (BOMB_HP, BOMB_HEAL)
+        sim.hit('Soul Burst', per_hp * hp * count, 'fire', 'spell', targets=n, rune=True)
         tank.heal('Soul Fragments (Spirit Bomb)', fragment_heal(count, ripe, 0.0, was_full) * share)
         if pick(0, 'Rekindled Souls') and count > 0:
             gather(min(n, HARVEST_MOST))

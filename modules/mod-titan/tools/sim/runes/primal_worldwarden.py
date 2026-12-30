@@ -76,6 +76,7 @@ class Tank:
     def shield(self, name, amount, seconds, keep_larger=False, share=1.0):
         """An absorb as it lands (rune power already in), replacing the last of its name; share: the part of the
         incoming its school covers."""
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         old = self.shields.get(name)
         if keep_larger and old and old[1] > self.sim.t:
             amount = max(amount, old[0])
@@ -86,10 +87,11 @@ class Tank:
         return s[0] if s and s[1] > self.sim.t else 0.0
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         done = min(amount, self.missing)
         self.missing -= done
         if done > 0:
-            self.sim.heal(name, done, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, done)
 
     def _tick(self, sim):
         t = sim.t
@@ -111,7 +113,7 @@ class Tank:
             if used > 0:
                 s[0] -= used
                 damage -= used
-                sim.shield(name, used)
+                sim.shield_landed(name, used)
                 if name in self.on_absorb:
                     self.on_absorb[name](used)
             if s[0] <= 1e-6:
@@ -273,7 +275,8 @@ def simulate(sim, picks):
         rune_strike(sim, 'Magma Lash', per, 'fire', targets=hit)
         if pick(2, 'Emberline Ward') and hit:       # added to what is left, 6% at most
             cap = pct(EMBERLINE_CAP_PCT) * RUNE_SHIELD
-            tank.shield('Emberline Ward', min(cap, tank.left('Emberline Ward') + pct(EMBERLINE_PCT) * RUNE_SHIELD),
+            tank.shield('Emberline Ward', min(cap, tank.left('Emberline Ward') / sim.sustain_planned('Emberline Ward')
+                                               + pct(EMBERLINE_PCT) * RUNE_SHIELD),
                         PRIMAL_WARD_SEC)
 
     def place(sim):

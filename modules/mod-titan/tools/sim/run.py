@@ -86,7 +86,7 @@ def run_module(module):
                     sim.amplify = {name: plan['amplify'] * plan.get('amplify_by', {}).get(name, 1.0)
                                    for name in plan['amplified']}   # amplify_by: rune_plan.h TUNES
                     sim.own_by = plan.get('own_by', {})
-                    sim.sustain = plan.get('sustain', 1.0) if module.ROLE == 'tank' else 1.0
+                    sim.sustain = plan.get('sustain') if module.ROLE == 'tank' else None
                 module.simulate(sim, picks)
                 runs.append(sim.result())
             res = mean(runs)

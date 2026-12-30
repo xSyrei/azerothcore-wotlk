@@ -463,7 +463,8 @@ local function RuneTuning(rune)
     end
     local lines = {}
     if math.abs(plan.scale - 1) > 0.005 then
-        lines[#lines + 1] = { "Its own effects", Share(plan.scale) }
+        -- a tank rune's scale is on its damage alone (its heals and shields take its sustain instead)
+        lines[#lines + 1] = { plan.role == "tank" and "Its own damage" or "Its own effects", Share(plan.scale) }
     end
     -- own_by: one of its own effects tuned on its own (the scale times it).
     local ownBy, names = plan.own_by or {}, {}
@@ -474,9 +475,9 @@ local function RuneTuning(rune)
     for _, name in ipairs(names) do
         lines[#lines + 1] = { name, Share(plan.scale * ownBy[name]) }
     end
-    -- sustain: a tank rune's own heals and shields (the scale times it).
+    -- sustain: a tank rune's own heals and shields, in place of its scale (2026-12-30).
     if plan.sustain and math.abs(plan.sustain - 1) > 0.005 then
-        lines[#lines + 1] = { "Its own heals and shields", Share(plan.scale * plan.sustain) }
+        lines[#lines + 1] = { "Its own heals and shields", Share(plan.sustain) }
     end
     if plan.role ~= "tank" then
         -- amplify_by: a named ability tuned on its own (the plan's amplify times it), shown on its own line.

@@ -1492,8 +1492,8 @@ SPELLS += [
     # Ursoc's Champion.
     {**buff(91340, "Rune of Ursoc's Champion", URSOC_ICON,
             "Barkskin in Bear Form raises Ursoc's Guard, a shield worth 48% of your maximum health for 16 sec; each "
-            'swing in Bear Form brings Barkskin back sooner. Maul during it releases the impact: 75% of your attack '
-            'power plus all the guard absorbed. The guard stays up. Without Maul, the impact releases when the '
+            'swing in Bear Form brings Barkskin back sooner. Maul during it releases the impact: 9% of your maximum '
+            'health plus all the guard absorbed. The guard stays up. Without Maul, the impact releases when the '
             'guard ends.',
             DURATION_INFINITE,
             {1: aura(AURA_DUMMY, 1, 0)}),
@@ -3478,7 +3478,7 @@ SPELLS += [
     # Iron Reckoning.
     {**buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
             'Shield Block raises an Iron Bulwark that absorbs damage, and each attack you block in it heals you. Your '
-            'first Shield Slam in it releases the Iron impact on nearby enemies: part of the slam plus all the '
+            'first Shield Slam in it releases the Iron impact on nearby enemies: part of the slam plus twice all the '
             'bulwark absorbed, healing you for each enemy hit.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      # Its procs: melee attacks on the Hero (the script keeps the blocked).

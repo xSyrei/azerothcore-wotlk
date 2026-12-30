@@ -14,7 +14,8 @@ Hero, fading EMBER_SEC after the newest), each EMBER_LESS less damage taken.
   most).
 - Spent: Fiery Brand spends them all, branding its target and one more enemy for every EMBERS_PER_BRAND for
   BRAND_SEC: a branded enemy deals the Hero BRAND_LESS less (on top of the kit's Fiery Brand on its target) and
-  burns for BRAND_AP of attack power an Ember spent each second (a rune hit: x2).
+  burns for BRAND_HP of maximum health an Ember spent each second (a rune hit: x2; attack power's 4% until
+  2026-12-30).
 
 The tank model is the Echoing Thunder module's (the pack model's incoming, reductions and shields scored; heals fill
 only what is missing). Every enemy swings every SWING sec at the sheet's 10% dodge and 10% parry; a pack enemy's share
@@ -53,13 +54,15 @@ class Tank:
         sim.every(TICK, self._tick)
 
     def shield(self, name, amount, seconds):
+        amount *= self.sim.sustain_planned(name)     # the plan in the shield as it is laid (2026-12-30)
         self.shields[name] = [amount, self.sim.t + seconds]
 
     def heal(self, name, amount):
+        amount *= self.sim.sustain_planned(name)     # the plan in the heal as it lands
         done = min(amount, self.missing)
         self.missing -= done
         if done > 0:
-            self.sim.heal(name, done, modifiers=False, can_crit=False)
+            self.sim.heal_landed(name, done)
 
     def _tick(self, sim):
         t = sim.t
@@ -79,19 +82,19 @@ class Tank:
             used = min(s[0], damage)
             s[0] -= used
             damage -= used
-            sim.shield(name, used)
+            sim.shield_landed(name, used)
         self.missing += damage
 
 
 # ---- the rune (tuned; src/runes.cpp's BASTION_* constants) -------------------------------------------------------
 EMBERS_MOST, EMBER_SEC, EMBER_LESS = 10, 20.0, 0.01
 EMBERS_PER_BRAND, AURA_EMBERS_MOST = 2, 3
-BRAND_SEC, BRAND_LESS, BRAND_AP = 10.0, 0.30, 0.04
+BRAND_SEC, BRAND_LESS, BRAND_HP = 10.0, 0.30, 0.005     # the burn: 1% of max health for every 2 Embers
 BRAND_AT = 0.8
 # options
 STOKED_SEC = 6.0                        # Stoked Aura: Immolation Aura 6 sec longer
 BANKED_MOST = 14                        # Banked Coals: 14 Embers
-SEARING_SKIN_AP = 0.06                  # Searing Skin: each Ember burns its giver for 6% of attack power
+SEARING_SKIN_HP = 0.007                 # Searing Skin (retired): each Ember burns its giver for 0.7% of health
 FANNED_EMBERS, FANNED_OUT = 2, 2.0      # Fanned Embers (retired)
 COALS_SEC = 40.0                        # Smoldering Coals (retired)
 SEARING_BRAND = 1.5                     # (the old Searing Brand's: retired)
@@ -148,7 +151,7 @@ def simulate(sim, picks):
         st['embers'] = min(most(), embers() + count)
         st['ember_at'] = sim.t
         if pick(0, 'Searing Skin') and givers > 0:
-            sim.hit('Searing Skin', SEARING_SKIN_AP * ap * count, 'fire', 'spell', rune=True, landed=1.0)
+            sim.hit('Searing Skin', SEARING_SKIN_HP * hp * count, 'fire', 'spell', rune=True, landed=1.0)
 
     def branded(i):
         return sim.t < st['brands'][i][0]
@@ -204,7 +207,7 @@ def simulate(sim, picks):
             return
         for i in range(n):
             if branded(i) and st['brands'][i][1] > 0:
-                burn = BRAND_AP * ap * st['brands'][i][1] * (SEARING_BRAND if pick(1, 'Searing Brand') else 1.0)
+                burn = BRAND_HP * hp * st['brands'][i][1] * (SEARING_BRAND if pick(1, 'Searing Brand') else 1.0)
                 sim.hit('Infernal Brand', burn * ruin(), 'fire', 'spell', rune=True, landed=1.0)
 
     if rune:
