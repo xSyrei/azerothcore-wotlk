@@ -44,7 +44,7 @@ namespace RunePlan
         { 90920, Role(0), 2.0f, 3.0f, 1.05f, 1.0f },   // Hollow Congregation
         { 93325, Role(0), 2.06f, 3.0f, 2.0f, 1.0f },   // Howling North
         { 94830, Role(2), 5.588f, 1.0f, 1.0f, 0.7f },   // Infernal Bastion
-        { 93450, Role(2), 15.0f, 1.0f, 1.0f, 1.0f },   // Iron Reckoning
+        { 93450, Role(2), 1.0f, 1.0f, 1.0f, 1.0f },   // Iron Reckoning
         { 95640, Role(0), 2.83f, 1.56f, 1.0f, 1.0f },   // Kindled Effigy
         { 91240, Role(0), 1.05f, 3.0f, 1.0f, 1.0f },   // Phoenix Wake
         { 94150, Role(0), 4.253f, 3.0f, 2.0f, 1.0f },   // Plaguefield

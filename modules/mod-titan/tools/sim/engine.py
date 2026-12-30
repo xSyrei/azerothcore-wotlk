@@ -300,14 +300,18 @@ class Sim:
         return bare + self.p.attack_power / 14.0 * speed
 
     def hit(self, source, amount, school='physical', kind='spell', targets=1, crit=None, rune=False,
-            can_crit=True, landed=None, cap=None):
+            can_crit=True, landed=None, cap=None, exact=False):
         """Damage to `targets` enemies: amount each before armor (physical) and crits. kind: melee (a special),
         auto, ranged, spell or dot (ticks: spell or physical by school, never miss). cap: a tank rune's health-based
         hit, at most this much each after rune power and the plan (runes.cpp HealthCapped, the 2026-12-30 hotfix).
-        Returns the expected damage."""
+        exact: amount is what lands on each, every multiplier, armor and crit left out (runes.cpp HealthExact: Iron
+        Reckoning's impact, through no armor). Returns the expected damage."""
         targets = max(0, min(targets, self.target.count))
         if not targets or amount <= 0:
             return 0.0
+        if exact:
+            self.damage[source] += amount * targets
+            return amount
         if landed is None:
             landed = {'melee': self.melee_land(True), 'auto': self.melee_land(False), 'ranged': self.melee_land(True),
                       'spell': self.spell_land(), 'dot': 1.0}[kind]

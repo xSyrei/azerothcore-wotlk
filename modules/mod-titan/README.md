@@ -1485,24 +1485,27 @@ utility or a tradeoff) take one pick each, from three.
     (60% an extra); how it plays, Fourfold Grove (4 deep, and Swiftmend on a full stack seeks twice), Verdant Surge
     (filling a stack frees the next Rejuvenation for 2 stacks, 96304), Quickening Grove (Swiftmend on a full stack
     keeps their own). Tending Roots, Barkwoven, Far Seeking, Swift Seeding, Grove Shelter and Blooming Ground are
-    retired (93444 and 96303 with them). Iron Reckoning's bulwark (93466)
-    has an aura script (`spell_titan_rune_iron_bulwark`: only from the front, its absorbed total, Immovable's release as
-    it ends); the impact in `IronImpact`, the interactions in `IronAbility`; the rune's aura 93450 procs on the
-    Hero's blocks (`IronBlocked`: 0.25% of maximum health mended in the bulwark, no limit); Commanding Force 93473.
-    Its heals and shields as the card reads them since 2026-12-30 (its sustain folded into its numbers, rune_plan.h's
-    1.0: before, the card's 60% bulwark and 10.5% an enemy were cut to a fifth by the plan, unshown): the bulwark 10%
-    of maximum health, the impact 20% of the slam plus twice all the bulwark absorbed (that part at most 20% of
-    maximum health; 150% of attack power before) and 1% of maximum health mended an enemy hit (2% to 8%).
-    Its own-kit core: Shield Slam takes 5 sec off Shield Block and each block in the bulwark 1 sec (once every 2
-    sec); blocks before the impact make it 5% stronger each (40% at most) and, from 4, reach 10 yards. Three choices a
-    slot since 2026-12-24 (picks cleared by `titan_runes_zz_three_choices_tanks.sql`): the pack, Last Bastion (a
-    block twice as much below 50%), Commanding Force (10% less for 6 sec), Wide Reckoning (30% more past the first
-    target, each of them 2 sec off Shield Block); one big enemy, Shielded Advance (a 1% shield), Wall of Iron (the
-    impact heals 1%, 2% below 35%, once every 10 sec), Fortified Bulwark (25% more); the impact's timing, Immovable
-    (released as the bulwark ends, 25% more damage and mending), Retaliation (8% a block, its mending 10% a block),
-    Echoing Slam (the second Shield Slam adds half of what was absorbed since, at most 9% of maximum health, and
-    mends 30% of the impact's mending again). Crushing
-    Reprisal, Aftershock (96305), Iron Brand (96306), Shaking Ground, Stored Force and Rending Impact are retired.
+    retired (93444 and 96303 with them). Iron Reckoning, redesigned 2026-12-30 (the owner's: one health payoff,
+    the Iron impact; everything else feeds it Iron, a count, never a health-scaled amount): Shield Block raises the
+    Iron Bulwark (93466, 12 sec, 10% of maximum health, survival only: its aura script `spell_titan_rune_iron_bulwark`
+    keeps only Immovable's release as it ends); each attack blocked while it holds gives 1 Iron (`IronBlocked`, the
+    rune's aura 93450 procs on the Hero's blocks; 10 at most; shown as the stacking aura Iron 96310 and on the rune's
+    tracker, Iron then the bulwark's time). Shield Slam releases the impact (`IronImpact`, `IronStrike`) on its target
+    and up to 5 others within 8 yards: 2% of maximum health an Iron on the target, half on the others, as it lands
+    (`HealthExact` divides out rune power, the tank's 15% and the plan's scale; 93467 ignores armor,
+    `titan_runes_iron_reckoning.sql`), spending all the Iron, at most once every 6 sec (a Shield Slam before keeps it);
+    it heals 1% of maximum health an enemy hit, 2 at least (2% to 6%, 93472, the plan's sustain 1.0). Every Shield
+    Slam takes 3 sec off Shield Block. Its options (the same nine, the same markers, picks kept): Last Bastion (2 Iron
+    a block below 50%), Commanding Force (60% more threat, 10% less from those hit for 6 sec, 93473), Wide Reckoning
+    (the others take the full amount, each 1 sec off Shield Block); Shielded Advance (unchanged), Wall of Iron (1%
+    more healing, 2% below 35%), Fortified Bulwark (25% more, 4 sec longer); Immovable (released as the bulwark ends,
+    timed out or broken, 25% stronger, its healing too), Retaliation (14 Iron), Echoing Slam (the next Shield Slam
+    within 6 sec strikes again for half the Iron spent, past the 6 sec, no healing). Its plan scale is 1.0 (`band.py`
+    `TANK_SCALE_KEPT`: nothing of it is scaled). The simulation models blocks from the attack table (every enemy
+    swings every 2.0 sec; 5% missed, the sheet's dodge and parry, then its block chance, everything left under Shield
+    Block); the bulwark ends Iron as it breaks. Before the redesign: blocks mended, the bulwark's absorbed total fed
+    the impact (twice it), blocks made it stronger and wider; Crushing Reprisal, Aftershock (96305), Iron Brand
+    (96306), Shaking Ground, Stored Force and Rending Impact were retired before.
   - **School bonuses**: a rune strike ignores the Hero's damage modifiers (the share of a hit it repeats already
     carries them), so a strike from raw attack power or spell power is multiplied by `SchoolBonus` of its school at
     its source (tank_runes: `AttackPower` and `SpellPower` take the school); `RunePower` includes it already.
@@ -2532,7 +2535,7 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   it), and a tank rune's own damage reductions are not scaled (as in game). **The tank hotfix (2026-12-30, the same day;
   `HealthCapped` in runes.cpp, `LegendaryRunes::DamagePowerOn` in rune_power.cpp, the sim's `hit(cap=...)`):** a
   health-based tank rune hit is capped as it lands, after rune power, the tank's 15% and the plan's scale (the cap
-  divides them out): Iron Reckoning's impact 20% of maximum health on its first enemy, 8% on each other; Ursoc's impact
+  divides them out): Iron Reckoning's impact 20% / 8% (its redesign the same day made it exact, above); Ursoc's impact
   15% and 6%, its Mark's Maul 2%; Echoing Thunder's Thunder Strike 40%, Thunder Clap's 15%; Spirit Bomb's burst 10% a
   fragment (Volatile Souls 20%); the Infernal Bastion's brand 1% an Ember a second; the Sworn Aegis's strike 100% (the
   Defense bonus on it); the Paragon tank's tick 5% (and the bonus; its burst twice). Before it, a health share, and the

@@ -55,7 +55,7 @@ EMBERFORGE_RUNE_PLAN = {
         own = { "Howling North", "Howling Storm", "Icy Wound", "Northern Field", "Northwind Gale", "Rime Shards", "Rimeblade", "Shattering Sentence" } },
     ["infernal bastion"] = { role = "tank", scale = 5.588, amplify = 1.0, kit = 1.0, amplified = {  },
         own = { "Cauterize", "Infernal Brand", "Molten Bulwark", "Searing Skin" }, sustain = 0.7 },
-    ["iron reckoning"] = { role = "tank", scale = 15.0, amplify = 1.0, kit = 1.0, amplified = {  },
+    ["iron reckoning"] = { role = "tank", scale = 1.0, amplify = 1.0, kit = 1.0, amplified = {  },
         own = { "Aftershock", "Cinder Shield", "Closing Grave", "Iron Bulwark", "Iron Mending", "Iron Reckoning", "Ossuary Collapse", "Rending Impact", "Shielded Advance" } },
     ["kindled effigy"] = { role = "damage", scale = 2.83, amplify = 1.56, kit = 1.0, amplified = { "Flame Shock", "Lava Burst", "Searing Totem" },
         own = { "Effigy Bolt", "Effigy Nova", "Lava Bolt" }, amplify_by = { ["Flame Shock"] = 3.0, ["Lava Burst"] = 2.5 }, own_by = { ["Effigy Bolt"] = 4.0, ["Lava Bolt"] = 1.5 } },

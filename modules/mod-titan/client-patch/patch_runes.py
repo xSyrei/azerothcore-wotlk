@@ -3477,9 +3477,9 @@ SPELLS += [
                AURA_ADD_PCT_MODIFIER, SPELLMOD_COST, -100),
     # Iron Reckoning.
     {**buff(93450, 'Rune of Iron Reckoning', IRON_ICON,
-            'Shield Block raises an Iron Bulwark that absorbs damage, and each attack you block in it heals you. Your '
-            'first Shield Slam in it releases the Iron impact on nearby enemies: part of the slam plus twice all the '
-            'bulwark absorbed, healing you for each enemy hit.',
+            'Shield Block raises an Iron Bulwark; each attack you block in it gives Iron. Shield Slam releases the '
+            'Iron impact on its target and nearby enemies: 2% of your maximum health for each Iron, half that to the '
+            'others, healing you for each enemy hit.',
             DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
      # Its procs: melee attacks on the Hero (the script keeps the blocked).
      'procs': PROC_TAKEN_MELEE_ATTACKS},
@@ -3494,8 +3494,11 @@ SPELLS += [
     strike(96305, 'Aftershock', IRON_ICON, PHYSICAL),
     harmful(96306, 'Iron Brand', IRON_ICON, "Taking 10% more damage from the warrior's Shield Slam.", DURATION_6S,
             aura(AURA_DUMMY, 1, 0), PHYSICAL),
-    harmful(93473, 'Commanding Force', 'Ability_Warrior_ShieldWall', 'Damage dealt to the warrior reduced by 4%.',
+    harmful(93473, 'Commanding Force', 'Ability_Warrior_ShieldWall', 'Damage dealt to the warrior reduced by 10%.',
             DURATION_6S, aura(AURA_DUMMY, 1, 0), PHYSICAL),
+    # Its redesign (2026-12-30): the Iron held, a stack an Iron (10, Retaliation 14), spent by the Iron impact.
+    buff(96310, 'Iron', IRON_ICON, 'Iron: your next Iron impact deals 2% of your maximum health for each.',
+         DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}, stacks=14),
 ]
 for _spell in SPELLS:
     if 93441 <= _spell['id'] <= 93443:              # as Rejuvenation: every 3 sec

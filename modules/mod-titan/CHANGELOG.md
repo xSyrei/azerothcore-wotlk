@@ -16,20 +16,26 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
 
 ## 2026-12-30: Tank runes hit with your health, heal less
 
+- **Iron Reckoning is redesigned.** Shield Block raises the Iron Bulwark for 12 sec, absorbing up to 10% of your
+  maximum health. While it holds, each attack you block gives you 1 Iron (up to 10, shown on your buffs and on the
+  rune's tracker). Shield Slam releases the Iron impact on its target and up to 5 enemies within 8 yards: 2% of your
+  maximum health for each Iron to the target and half that to the others (20% and 10% with 10 Iron), exactly as
+  written, and it heals you 1% of your maximum health for each enemy hit (2% to 6%). The impact can happen at most
+  once every 6 sec, and each Shield Slam takes 3 sec off Shield Block's cooldown. Its options are reworked to match
+  (Last Bastion, Commanding Force, Wide Reckoning, Shielded Advance, Wall of Iron, Fortified Bulwark, Immovable,
+  Retaliation, Echoing Slam); your picks are kept. Needs the new client patch for the Iron buff.
 - **Hotfix: tank runes hit far too hard** (two tank runes together dealt over 1.2 million a second on a pack). A
-  rune's health-based hit was raised many times over after its stated share of your health, and on a pack the
-  shields feeding the hits filled up at once. Each such hit is now capped as it lands: Iron Reckoning's impact at most
-  20% of your maximum health on its target and 8% on each other enemy, Ursoc's Champion's impact 15% and 6% (its
-  Mark's Maul 2%), Echoing Thunder's Thunder Strike 40% (Thunder Clap's 15% an enemy), Spirit Bomb's fragments 10%
-  each (Volatile Souls 20%), the Infernal Bastion's brand 1% an Ember each second, the Sworn Aegis's strike at most
-  your maximum health, and the Sanctified Paragon in the Tank role 5% a second on each enemy. Two tank runes together
-  now deal about 15,000 a second on a pack and 6,000 on one enemy.
+  rune's health-based hit was raised many times over after its stated share of your health, and on a pack the shields
+  feeding the hits filled up at once. Each such hit is now capped as it lands: Ursoc's Champion's impact 15% and 6% (its
+  Mark's Maul 2%), Echoing Thunder's Thunder Strike 40% (Thunder Clap's 15% an enemy), Spirit Bomb's fragments 10% each
+  (Volatile Souls 20%), the Infernal Bastion's brand 1% an Ember each second, the Sworn Aegis's strike at most your
+  maximum health, and the Sanctified Paragon in the Tank role 5% a second on each enemy.
 - **Tank runes deal damage from your maximum health, not your attack power.** Echoing Thunder, Iron Reckoning,
   Ursoc's Champion, the Infernal Bastion and the Soul Reliquary now strike for a share of your maximum health, so
   Stamina gear raises your damage instead of attack power you never stack. Red Communion, the Black Covenant and the
   Primal Worldwarden still use attack power.
 - **Tank runes deal more damage**, aimed at a third of a damage rune (most dealt 500 to 2,400 a second on one enemy
-  before); with the hotfix above, two together about 15,000 a second on a pack and 6,000 on one enemy.
+  before).
 - **Defense rating raises the Sworn Aegis and the Sanctified Paragon (as a tank).** Their damage is 1% higher for
   every 10 Defense rating you have, up to 30% higher. In the Tank role the Paragon's aura adds 4% of your maximum
   health to each tick, in place of your spell power or attack power.
@@ -37,11 +43,8 @@ Player-facing changes to Emberforge, newest first. Each entry is also posted as 
   takes (about a sixth before), so healers matter again. The cut is largest on Echoing Thunder, Red Communion and the
   Soul Reliquary.
 - **Iron Reckoning's heals and shields now match their text.** They were quietly cut to a fifth of what the card
-  said (at 9,000 health its impact healed about 400 in all, where the text read 10% of your health an enemy). The card
-  now shows what it really does: the Iron Bulwark absorbs 10% of your maximum health, each enemy the Iron impact hits
-  heals you for 1% of it (2% to 8% in all), and the impact deals twice what the bulwark absorbed (at most 20% of your
-  maximum health). The options say their real numbers too (Shielded Advance, Wall of Iron, Last Bastion, Fortified
-  Bulwark).
+  said (at 9,000 health its impact healed about 400 in all, where the text read 10% of your health an enemy); the
+  redesigned card shows what lands.
 
 ## 2026-12-29: Veilblade and Spectral Blade brought down, rune pairs evened out
 

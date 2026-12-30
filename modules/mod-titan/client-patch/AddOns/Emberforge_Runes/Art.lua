@@ -1943,13 +1943,12 @@ EmberforgeRunesArt = {
             hue = { 0.824, 0.871, 0.957 },
             inner = { 0.941, 0.949, 0.961 },
             built = true,
-            core = "**Shield Block** raises an **Iron Bulwark** for **14 sec** that " ..
-                    "absorbs up to **10%** of your maximum health; each attack you block in " ..
-                    "it heals you. Your first **Shield Slam** in it releases the **Iron " ..
-                    "impact**: 20% of the slam plus twice all the bulwark absorbed, to every " ..
-                    "enemy within **8 yards** (at most **20%** of your maximum health on " ..
-                    "the first, **8%** on each other), healing you **1%** of your maximum " ..
-                    "health for each enemy hit.",
+            core = "**Shield Block** raises the **Iron Bulwark** for **12 sec**, absorbing up to " ..
+                    "**10%** of your maximum health; each attack you block in it gives **1 Iron** " ..
+                    "(up to **10**). **Shield Slam** releases the **Iron impact** on its target and " ..
+                    "enemies within **8 yards**: **2%** of your maximum health for each Iron to the " ..
+                    "target, half to the others, healing you **1%** for each enemy hit. At most " ..
+                    "once every **6 sec**.",
             asks = {
                 "What the impact does to a pack",
                 "How the bulwark holds one big enemy",
@@ -1961,33 +1960,29 @@ EmberforgeRunesArt = {
                 "Wide",
                 "Shield Slam",
                 "Heal",
-                "Stronger",
+                "Bigger bulwark",
                 "Bulwark ends",
-                "Blocks",
+                "More Iron",
                 "Second Slam",
             },
             texts = {
-                "While you are below 50% health, each attack you block in the bulwark " ..
-                        "heals you twice as much.",
-                "The Iron impact causes 60% more threat, and the enemies it hits deal " ..
-                        "you 10% less damage for 6 sec.",
-                "The Iron impact deals 30% more damage to every enemy it hits other " ..
-                        "than its first target, and each of them takes 2 sec off Shield Block's " ..
-                        "cooldown.",
-                "Shield Slam gives you 20% movement speed and a shield that absorbs 1% " ..
-                        "of your maximum health, both for 4 sec.",
-                "The Iron impact also heals you for 1% of your maximum health (2% " ..
-                        "while you are below 35% health), once every 10 sec.",
-                "The Iron Bulwark absorbs 25% more.",
-                "The Iron impact is released when the bulwark ends (time runs out or " ..
-                        "its shield breaks) instead of on Shield Slam, for 25% more damage and " ..
-                        "healing. Shield Slam in the bulwark still adds 20% of its damage.",
-                "Each attack you block before the impact makes it 8% stronger instead " ..
-                        "of 5% (up to 64%), and its healing 10% stronger (up to 80%).",
-                "Your second Shield Slam in the same bulwark adds half of what the " ..
-                        "bulwark has absorbed since the impact (at most 9% of your maximum " ..
-                        "health) to its damage, and heals you again for 30% of the impact's " ..
-                        "healing.",
+                "While you are below 50% health, each attack you block in the bulwark gives you " ..
+                        "2 Iron.",
+                "The Iron impact causes 60% more threat, and the enemies it hits deal you 10% " ..
+                        "less damage for 6 sec.",
+                "The other enemies the Iron impact hits take its full amount instead of half, " ..
+                        "and each of them takes 1 sec off Shield Block's cooldown.",
+                "Shield Slam gives you 20% movement speed and a shield that absorbs 1% of your " ..
+                        "maximum health, both for 4 sec.",
+                "The Iron impact heals you for 1% of your maximum health more (2% while you are " ..
+                        "below 35% health).",
+                "The Iron Bulwark absorbs 25% more and lasts 4 sec longer.",
+                "The Iron impact is released when the bulwark ends (time runs out or its shield " ..
+                        "breaks) instead of on Shield Slam, 25% stronger (its damage and its healing).",
+                "You can hold up to 14 Iron instead of 10.",
+                "Your next Shield Slam within 6 sec after an Iron impact strikes its target and " ..
+                        "the enemies within 8 yards again for half the Iron you spent (not held back by " ..
+                        "the impact's 6 sec; no healing).",
             },
             slots = {
                 "Pack",

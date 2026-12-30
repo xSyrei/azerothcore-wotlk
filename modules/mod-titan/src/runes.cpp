@@ -665,6 +665,7 @@ namespace
         SPELL_SHIELDED_ADVANCE_WARD     = 93471,
         SPELL_IRON_MENDING              = 93472,
         SPELL_COMMANDING_FORCE          = 93473,    // the impact's enemies deal the Hero 10% less
+        SPELL_IRON                      = 96310,    // the Iron held: a stack an Iron (2026-12-30)
         // The new runes (93600 on, 30 ids a rune by its number: its aura, its 15 markers, its spells).
         // The Crimson Tempo.
         SPELL_RUNE_CRIMSON_TEMPO        = 93600,
@@ -2036,47 +2037,39 @@ namespace
         MOD_IRON_WALL_OF_IRON,
     };
 
-    // Iron Reckoning's tuning (its rework: healing for each enemy that hits the shield): Shield Block raises a 14 sec
-    // Iron Bulwark about the Hero, absorbing up to 10% of their maximum health from every side (as it lands: every
-    // share of a heal or a shield here is a third, rune power triples it; 2026-12-30: its sustain folded into these,
-    // rune_plan.h's 1.0, so the card reads what it does). Shield Slam takes 5 sec off Shield Block's cooldown, and
-    // each attack they block while the bulwark holds 1 sec (once every 2 sec), so it comes round. Each blocked attack
-    // also mends them for 0.25% of their maximum health, no limit. Shield Slam in it releases an Iron impact once:
-    // 20% of Shield Slam's hit plus twice all the bulwark absorbed (that part at most 20% of their maximum health;
-    // 150% of attack power until 2026-12-30), to every enemy within 8 yards (no limit); the bulwark stays. Each enemy
-    // it hits mends them for 1% of their maximum health, at least 2 enemies' worth, 8 at most (2% to 8%). Before it,
-    // each attack blocked in the bulwark makes the impact 5% stronger (40% at most), and with 4 blocked it reaches 10
-    // yards.
-    constexpr float IRON_BULWARK_PCT = 10.0f * RUNE_THIRD, IRON_SLAM_SHARE = 0.2f, IRON_ABSORBED_SHARE = 2.0f;
-    constexpr float IRON_HEALTH_CAP = 0.2f;
-    // The impact's hit as it lands, after rune power and the plan (HealthCapped, the 2026-12-30 hotfix): at most 20%
-    // of maximum health on the first enemy, 8% on each other.
-    constexpr float IRON_HIT_FIRST = 0.2f, IRON_HIT_OTHER = 0.08f;
-    constexpr float IRON_RANGE = 8.0f, IRON_BLOCKED_RANGE = 10.0f, IRON_BLOCK_MORE = 0.05f;
-    constexpr uint8 IRON_BLOCKS_MOST = 8, IRON_BLOCKS_REACH = 4;
-    constexpr uint32 IRON_BULWARK_MS = 14000, IRON_BLOCK_SOONER_EVERY_MS = 2000;
-    constexpr int32 IRON_SLAM_SOONER_MS = 5000, IRON_BLOCK_SOONER_MS = 1000;
-    constexpr float IRON_MEND_PCT = 1.0f * RUNE_THIRD, IRON_MEND_MOST_PCT = 8.0f * RUNE_THIRD;
-    constexpr float IRON_BLOCK_MEND_PCT = 0.25f * RUNE_THIRD;
-    constexpr std::size_t IRON_MEND_FLOOR = 2;      // enemies counted at least
-    // Its options: Last Bastion (below half health, a block mends twice as much), Commanding Force (60% more threat;
-    // its enemies deal them 10% less for 6 sec), Wide Reckoning (30% more to every enemy past the first, and each of
-    // them 2 sec off Shield Block's cooldown); Shielded Advance (Shield Slam: 20% faster and 1% of maximum health
-    // absorbed, 4 sec), Wall of Iron (the impact heals them 1% of maximum health, 2% below 35% health, 10 sec apart),
-    // Fortified Bulwark (25% more); Immovable (released as the bulwark ends instead, 125% damage and mending),
-    // Retaliation (8% a block, 64% at most; its mending 10% a block, 80% at most), Echoing Slam (their second Shield
-    // Slam in the bulwark adds half of what it absorbed since the impact, at most 9% of maximum health, and mends them
-    // again for 30% of the impact's mending). The mending and shield shares are thirds (rune power triples them).
-    constexpr float IMMOVABLE_MORE = 1.25f, RETALIATION_MORE = 0.08f, RETALIATION_MEND = 0.1f;
-    constexpr float ECHOING_SLAM_SHARE = 0.5f, ECHOING_SLAM_HEALTH_CAP = 0.09f, ECHOING_SLAM_MEND = 0.3f;
+    // Iron Reckoning's tuning (its redesign, 2026-12-30, the owner's: one health payoff, the Iron impact; the rest
+    // feeds it a count, Iron). Shield Block raises the Iron Bulwark for 12 sec, absorbing up to 10% of maximum health
+    // (survival alone: it feeds nothing). Each attack blocked while it holds gives 1 Iron (10 at most). Shield Slam
+    // releases the Iron impact on its target and every enemy within 8 yards of the Hero (5 others at most): 2% of
+    // maximum health an Iron on the target, half that on each other, as it lands (HealthExact divides out rune power,
+    // the tank's 15% and the plan's scale), spending all the Iron; it heals the Hero 1% of maximum health an enemy hit
+    // (2 at least: 2% to 6%). At most one impact every 6 sec (a Shield Slam inside it spends nothing); every Shield
+    // Slam takes 3 sec off Shield Block's cooldown. Heal and shield shares are thirds (rune power triples them; its
+    // plan sustain is 1.0, so the card reads what lands).
+    constexpr float IRON_BULWARK_PCT = 10.0f * RUNE_THIRD, IRON_PER_IRON = 0.02f, IRON_OTHERS_SHARE = 0.5f;
+    constexpr float IRON_RANGE = 8.0f;
+    constexpr uint8 IRON_MOST = 10, IRON_OTHERS_MOST = 5;
+    constexpr uint32 IRON_BULWARK_MS = 12000, IRON_IMPACT_EVERY_MS = 6000;
+    constexpr int32 IRON_SLAM_SOONER_MS = 3000;
+    constexpr float IRON_MEND_PCT = 1.0f * RUNE_THIRD;
+    constexpr std::size_t IRON_MEND_FLOOR = 2;      // enemies counted at least (6 at most: the target and 5 others)
+    // Its options: Last Bastion (below 50% health a block gives 2 Iron), Commanding Force (the impact 60% more
+    // threat; its enemies deal the Hero 10% less for 6 sec), Wide Reckoning (the others take the full amount, and
+    // each 1 sec off Shield Block's cooldown); Shielded Advance (Shield Slam: 20% faster and 1% of maximum health
+    // absorbed, 4 sec), Wall of Iron (the impact heals 1% of maximum health more, 2% below 35% health), Fortified
+    // Bulwark (25% more, 4 sec longer); Immovable (the impact released as the bulwark ends, timed out or broken,
+    // instead of by Shield Slam, 25% stronger, its healing too), Retaliation (14 Iron at most), Echoing Slam (the next
+    // Shield Slam within 6 sec of an impact strikes its target and those within 8 yards again for half the Iron spent,
+    // past the impact's 6 sec; no healing).
+    constexpr float IMMOVABLE_MORE = 1.25f, ECHOING_SLAM_SHARE = 0.5f;
+    constexpr uint8 RETALIATION_MOST = 14, LAST_BASTION_IRON = 2;
+    constexpr uint32 ECHOING_SLAM_MS = 6000, FORTIFIED_BULWARK_MS = 4000;
     constexpr float FORTIFIED_BULWARK = 1.25f, SHIELDED_ADVANCE_PCT = 1.0f * RUNE_THIRD;
     constexpr float IRON_COMMANDING_THREAT = 0.6f, COMMANDING_FORCE_LESS_PCT = 10.0f;
-    constexpr float LAST_BASTION_MEND_PCT = 0.5f * RUNE_THIRD, LAST_BASTION_BELOW_PCT = 50.0f;
+    constexpr float LAST_BASTION_BELOW_PCT = 50.0f;
     constexpr float WALL_OF_IRON_PCT = 1.0f * RUNE_THIRD, WALL_OF_IRON_LOW = 2.0f * RUNE_THIRD;
     constexpr float WALL_OF_IRON_BELOW_PCT = 35.0f;
-    constexpr int32 COMMANDING_FORCE_MS = 6000, WIDE_RECKONING_SOONER_MS = 2000;
-    constexpr uint32 WALL_OF_IRON_EVERY_MS = 10000;
-    constexpr float WIDE_RECKONING = 1.3f;
+    constexpr int32 COMMANDING_FORCE_MS = 6000, WIDE_RECKONING_SOONER_MS = 1000;
 
     // The Crimson Tempo's modifiers: slot (0 Rhythm, 1 Crescendo, 2 Cadence) x 5 + choice; laid out in three a slot
     // by its Catalog entry. Retired (2026-12-24): Fifth Beat, Sweeping Rhythm, Bloodied Crescendo, Battle Trance,
@@ -5729,14 +5722,12 @@ namespace
         };
         std::map<std::pair<ObjectGuid, uint32>, GroveSeed> GroveSeeds;
         uint32 VerdantSurgeUntil = 0, VerdantSurgeAt = 0, GroveTimer = 0;
-        // Iron Reckoning: the bulwark's window and what it holds (game ms); the attacks blocked in it before the
-        // impact, its Shield Slams, the last block that cut Shield Block's cooldown; what it had absorbed at the
-        // impact and what the impact mended (Echoing Slam).
-        uint32 IronUntil = 0, IronMendAt = 0, IronBlockSoonerAt = 0;
-        float IronAbsorbed = 0.0f, IronSlamHit = 0.0f, IronAbsorbedAtImpact = 0.0f, IronImpactMend = 0.0f;
+        // Iron Reckoning: the bulwark's window, the last impact, Echoing Slam's window (game ms); the Iron held, the
+        // Iron Echoing Slam strikes with; the last Shield Slam's target (Immovable's impact).
+        uint32 IronUntil = 0, IronImpactAt = 0, IronEchoUntil = 0;
+        float IronEcho = 0.0f;
+        uint8 Iron = 0;
         ObjectGuid IronSlamTarget;
-        uint8 IronBlocks = 0, IronSlams = 0;
-        bool IronReleased = false;
 
         // The Crimson Tempo: the Tempo's end and its last ability (a first rank), what it has had (game ms).
         uint32 TempoUntil = 0, TempoAbility = 0, TempoLingerAt = 0;
@@ -6336,6 +6327,7 @@ namespace
     float TankHealth(Player* player, bool defense = false);
     float DefenseMore(Player* player);
     float HealthCapped(Player* player, Unit* target, uint32 spellId, float amount, float share);
+    void SetHeroStacks(Player* player, Unit* unit, uint32 spellId, uint32 stacks, int32 ms = 0);
     void KnightTick(Player* player, Unit* target, uint32 firstRank, uint32& damage);
 
     // A heal over time's tick made from healing the Hero's healing done bonuses are already in (a share of a heal
@@ -10565,91 +10557,116 @@ namespace
         return until && Now() < until;
     }
 
-    // Shield Block: the Iron Bulwark (14 sec, 10% of maximum health as it lands; Fortified 25% more), its window
-    // begun again.
+    uint8 IronMost(Player* player)
+    {
+        return HasIronMarker(player, MOD_IRON_RETALIATION) ? RETALIATION_MOST : IRON_MOST;
+    }
+
+    uint32 IronBulwarkMs(Player* player)
+    {
+        return IRON_BULWARK_MS + (HasIronMarker(player, MOD_IRON_FORTIFIED_BULWARK) ? FORTIFIED_BULWARK_MS : 0);
+    }
+
+    // The Iron held, and its stacking aura (what the Hero sees on their buffs).
+    void SetIron(Player* player, uint8 iron)
+    {
+        StateOf(player).Iron = iron;
+        SetHeroStacks(player, player, SPELL_IRON, iron);
+    }
+
+    // Shield Block: the Iron Bulwark (12 sec, 10% of maximum health as it lands; Fortified 25% more and 4 sec longer).
+    // The last one ends first (Immovable's impact, if it holds Iron).
     void RaiseBulwark(Player* player)
     {
-        player->RemoveAurasDueToSpell(SPELL_IRON_BULWARK, player->GetGUID());   // the last one ends first
+        player->RemoveAurasDueToSpell(SPELL_IRON_BULWARK, player->GetGUID());
         State& state = StateOf(player);
-        state.IronUntil = Now() + IRON_BULWARK_MS;
-        state.IronAbsorbed = 0.0f;
-        state.IronSlamHit = 0.0f;
-        state.IronSlamTarget.Clear();
-        state.IronReleased = false;
-        state.IronBlocks = state.IronSlams = 0;
-        state.IronAbsorbedAtImpact = state.IronImpactMend = 0.0f;
+        uint32 ms = IronBulwarkMs(player);
+        state.IronUntil = Now() + ms;
         float amount = float(player->GetMaxHealth()) * IRON_BULWARK_PCT / 100.0f;
         if (HasIronMarker(player, MOD_IRON_FORTIFIED_BULWARK))
             amount *= FORTIFIED_BULWARK;
         Ward(player, player, SPELL_IRON_BULWARK, amount);
         if (Aura* bulwark = player->GetAura(SPELL_IRON_BULWARK, player->GetGUID()))
         {
-            bulwark->SetMaxDuration(int32(IRON_BULWARK_MS));    // the spell's own is 4 sec
-            bulwark->SetDuration(int32(IRON_BULWARK_MS));
+            bulwark->SetMaxDuration(int32(ms));     // the spell's own is 4 sec
+            bulwark->SetDuration(int32(ms));
         }
     }
 
-    // The Iron impact: 20% of Shield Slam's hit (slamHit) plus twice all the bulwark absorbed (at most 20% of their
-    // maximum health), to every enemy around the Hero (8 yards; 10 with 4 attacks blocked before it), 5% stronger for
-    // each attack blocked before it (40% at most; Retaliation 8%, 64%, and its mending 10% a block). Its mending a
-    // share (mend) of 1% of maximum health an enemy hit (2 at least, 8 at most; rune power's in it).
-    void IronImpact(Player* player, Unit* primary, float slamHit, float more, float mend)
+    // A strike of the rune's that lands as share of the Hero's maximum health (before armor; the impact ignores it):
+    // rune power, the tank's 15% and the plan's scale divided out.
+    float HealthExact(Player* player, Unit* target, uint32 spellId, float share)
     {
-        State& state = StateOf(player);
-        float absorbed = std::min(state.IronAbsorbed * IRON_ABSORBED_SHARE, TankHealth(player) * IRON_HEALTH_CAP)
-            * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
-        state.IronAbsorbedAtImpact = state.IronAbsorbed;
-        uint8 blocks = std::min(state.IronBlocks, IRON_BLOCKS_MOST);
-        bool retaliation = HasIronMarker(player, MOD_IRON_RETALIATION);
-        float damage = (slamHit * IRON_SLAM_SHARE + absorbed) * more;
-        damage *= 1.0f + float(blocks) * (retaliation ? RETALIATION_MORE : IRON_BLOCK_MORE);
-        if (retaliation)
-            mend *= 1.0f + float(blocks) * RETALIATION_MEND;
-        if (damage < 1.0f)
-            return;
-        float range = blocks >= IRON_BLOCKS_REACH ? IRON_BLOCKED_RANGE : IRON_RANGE;
-        bool wide = HasIronMarker(player, MOD_IRON_WIDE_RECKONING);
+        return TankHealth(player) * share / std::max(0.01f, LegendaryRunes::DamagePowerOn(target, player, spellId));
+    }
+
+    // The enemies an impact (or Echoing Slam) strikes: its target first, then up to 5 others within 8 yards.
+    std::vector<Unit*> IronEnemies(Player* player, Unit* primary)
+    {
         std::vector<Unit*> enemies;
         if (primary && primary->IsAlive() && player->IsValidAttackTarget(primary))
             enemies.push_back(primary);
-        for (Unit* enemy : EnemiesAround(player, player, range))
-            if (enemy != primary)
+        for (Unit* enemy : EnemiesAround(player, player, IRON_RANGE))
+            if (enemy != primary && enemies.size() <= std::size_t(IRON_OTHERS_MOST))
                 enemies.push_back(enemy);
+        return enemies;
+    }
+
+    // iron's worth on its enemies: 2% of maximum health an Iron on the first, half on the others (Wide Reckoning:
+    // all of it, and each 1 sec off Shield Block); Commanding Force's threat and weakening. Returns those struck.
+    std::size_t IronStrike(Player* player, Unit* primary, float iron, float more)
+    {
+        std::vector<Unit*> enemies = IronEnemies(player, primary);
+        bool wide = HasIronMarker(player, MOD_IRON_WIDE_RECKONING);
+        bool commanding = HasIronMarker(player, MOD_IRON_COMMANDING_FORCE);
         for (Unit* enemy : enemies)
         {
-            float hit = damage;
-            if (wide && enemy != enemies.front())
-                hit *= WIDE_RECKONING;
-            hit = HealthCapped(player, enemy, SPELL_IRON_IMPACT, hit,
-                enemy == enemies.front() ? IRON_HIT_FIRST : IRON_HIT_OTHER);
+            float share = IRON_PER_IRON * iron * more;
+            if (enemy != enemies.front() && !wide)
+                share *= IRON_OTHERS_SHARE;
+            float hit = HealthExact(player, enemy, SPELL_IRON_IMPACT, share);
             Strike(player, enemy, SPELL_IRON_IMPACT, hit);
-            if (HasIronMarker(player, MOD_IRON_COMMANDING_FORCE) && enemy->IsAlive())
+            if (commanding && enemy->IsAlive())
             {
-                enemy->AddThreat(player, hit * IRON_COMMANDING_THREAT, SPELL_SCHOOL_MASK_NORMAL);
+                enemy->AddThreat(player, TankHealth(player) * share * IRON_COMMANDING_THREAT,
+                    SPELL_SCHOOL_MASK_NORMAL);
                 Lasting(player, enemy, SPELL_COMMANDING_FORCE, COMMANDING_FORCE_MS);
             }
         }
-        // Wide Reckoning: each enemy past the first 2 sec off Shield Block's cooldown (the next bulwark sooner).
         if (wide && enemies.size() > 1)
             player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -WIDE_RECKONING_SOONER_MS * int32(enemies.size() - 1));
-        if (!enemies.empty())                       // the impact mends the Hero: 1% of their health an enemy hit
+        return enemies.size();
+    }
+
+    // The Iron impact: all the Iron held, on primary and those around (more: Immovable's 25%), once every 6 sec;
+    // it heals the Hero 1% of maximum health an enemy hit (2 at least), Wall of Iron 1% more (2% below 35%); Echoing
+    // Slam's window opens.
+    void IronImpact(Player* player, Unit* primary, float more)
+    {
+        State& state = StateOf(player);
+        if (!state.Iron || !Ready(state.IronImpactAt, IRON_IMPACT_EVERY_MS))
+            return;
+        float iron = float(state.Iron);
+        std::size_t struck = IronStrike(player, primary, iron, more);
+        if (!struck)
+            return;                                 // nobody about: the Iron is kept
+        state.IronImpactAt = Now();
+        SetIron(player, 0);
+        float pct = IRON_MEND_PCT * float(std::max(struck, IRON_MEND_FLOOR));
+        if (HasIronMarker(player, MOD_IRON_WALL_OF_IRON))
+            pct += player->HealthBelowPct(int32(WALL_OF_IRON_BELOW_PCT)) ? WALL_OF_IRON_LOW : WALL_OF_IRON_PCT;
+        Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct * more / 100.0f);
+        if (HasIronMarker(player, MOD_IRON_ECHOING_SLAM))
         {
-            state.IronImpactMend = float(player->GetMaxHealth()) * mend
-                * std::min(IRON_MEND_PCT * float(std::max(enemies.size(), IRON_MEND_FLOOR)), IRON_MEND_MOST_PCT)
-                / 100.0f;
-            Mend(player, player, SPELL_IRON_MENDING, state.IronImpactMend);
-        }
-        if (!enemies.empty() && HasIronMarker(player, MOD_IRON_WALL_OF_IRON) && Ready(state.IronMendAt,
-            WALL_OF_IRON_EVERY_MS))
-        {
-            state.IronMendAt = Now();
-            float pct = player->HealthBelowPct(int32(WALL_OF_IRON_BELOW_PCT)) ? WALL_OF_IRON_LOW : WALL_OF_IRON_PCT;
-            Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
+            state.IronEcho = iron * more * ECHOING_SLAM_SHARE;
+            state.IronEchoUntil = Now() + ECHOING_SLAM_MS;
         }
     }
 
-    // The Hero's warrior abilities with Iron Reckoning (direct, not triggered).
-    void IronAbility(Player* player, Unit* target, uint32 firstRank, float hit)
+    // The Hero's warrior abilities with Iron Reckoning (direct, not triggered): Shield Block raises the bulwark;
+    // Shield Slam takes 3 sec off it, gives Shielded Advance, then strikes Echoing Slam's again or releases the impact
+    // (not with Immovable).
+    void IronAbility(Player* player, Unit* target, uint32 firstRank, float /*hit*/)
     {
         State& state = StateOf(player);
         if (firstRank == SPELL_SHIELD_BLOCK)
@@ -10659,80 +10676,51 @@ namespace
         }
         if (firstRank != SPELL_SHIELD_SLAM)
             return;
-        // A slam that kills its target still releases (the target is dead by now: not a valid attack target).
+        // A slam that kills its target still counts (the target is dead by now: not a valid attack target).
         if (target == player || (!player->IsValidAttackTarget(target) && (target->IsAlive()
             || !player->IsHostileTo(target))))
             return;
-        player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -IRON_SLAM_SOONER_MS);     // Shield Block comes round sooner
+        player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -IRON_SLAM_SOONER_MS);
         if (HasIronMarker(player, MOD_IRON_SHIELDED_ADVANCE))
         {
             player->CastSpell(player, SPELL_SHIELDED_ADVANCE, true);
             Ward(player, player, SPELL_SHIELDED_ADVANCE_WARD,
                 float(player->GetMaxHealth()) * SHIELDED_ADVANCE_PCT / 100.0f);
         }
-        if (!InBulwark(player))
-            return;
-        // Its hit kept for Immovable's impact; the slams counted for Echoing Slam (the second, after the impact:
-        // mended again for 30% of the impact's mending).
-        state.IronSlamHit = hit;
         state.IronSlamTarget = target->GetGUID();
-        bool echo = state.IronReleased && state.IronSlams == 1;
-        if (state.IronSlams < 2)
-            ++state.IronSlams;
-        if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) && !state.IronReleased)
+        if (state.IronEcho > 0.0f && Now() < state.IronEchoUntil)
         {
-            state.IronReleased = true;
-            IronImpact(player, target, hit, 1.0f, 1.0f);
+            float echo = state.IronEcho;
+            state.IronEcho = 0.0f;
+            IronStrike(player, target, echo, 1.0f);
+            return;
         }
-        else if (echo && HasIronMarker(player, MOD_IRON_ECHOING_SLAM) && state.IronImpactMend > 0.0f)
-            Mend(player, player, SPELL_IRON_MENDING, state.IronImpactMend * ECHOING_SLAM_MEND);
+        if (!HasIronMarker(player, MOD_IRON_IMMOVABLE))
+            IronImpact(player, target, 1.0f);
     }
 
-    // Shield Slam as it lands: Echoing Slam (the second in the bulwark, after the impact) half of what the bulwark
-    // absorbed since the impact more (at most 9% of maximum health).
-    float IronDamage(Player* player, Unit* /*target*/, uint32 firstRank, float damage)
-    {
-        if (firstRank != SPELL_SHIELD_SLAM)
-            return damage;
-        State& state = StateOf(player);
-        if (HasIronMarker(player, MOD_IRON_ECHOING_SLAM) && InBulwark(player) && state.IronReleased
-            && state.IronSlams == 1)
-            damage += std::min((state.IronAbsorbed - state.IronAbsorbedAtImpact) * ECHOING_SLAM_SHARE,
-                TankHealth(player) * ECHOING_SLAM_HEALTH_CAP)
-                * SchoolBonus(player, SPELL_SCHOOL_MASK_NORMAL);
-        return damage;
-    }
-
-    // The bulwark gone: Immovable's impact (125%, its mending too) at the Shield Slam target held, else the nearest
-    // before them.
+    // The bulwark gone (timed out, broken or raised again): Immovable's impact, 125%, at the last Shield Slam's
+    // target, else the Hero's victim, else the nearest.
     void BulwarkEnded(Player* player)
     {
-        State& state = StateOf(player);
-        if (!HasIronMarker(player, MOD_IRON_IMMOVABLE) || state.IronReleased || !state.IronUntil)
+        if (!player->IsAlive() || !HasIronMarker(player, MOD_IRON_IMMOVABLE))
             return;
-        state.IronReleased = true;
+        State& state = StateOf(player);
         Unit* primary = state.IronSlamTarget ? ObjectAccessor::GetUnit(*player, state.IronSlamTarget) : nullptr;
-        IronImpact(player, primary, state.IronSlamHit, IMMOVABLE_MORE, IMMOVABLE_MORE);
+        if (!primary || !primary->IsAlive() || !player->IsWithinDistInMap(primary, IRON_RANGE))
+            primary = player->GetVictim();
+        IronImpact(player, primary, IMMOVABLE_MORE);
     }
 
-    // An attack the Hero blocks while the bulwark holds: 0.4% of their maximum health mended, no limit (Last
-    // Bastion: below half health 2% / 3); 1 sec off Shield Block's cooldown, once every 2 sec; before the impact,
-    // counted (it grows stronger, and wider).
+    // An attack the Hero blocks while the bulwark holds: 1 Iron (Last Bastion: 2 below 50% health), 10 at most
+    // (Retaliation 14).
     void IronBlocked(Player* player)
     {
         if (!player->HasAura(SPELL_IRON_BULWARK, player->GetGUID()))
             return;
-        State& state = StateOf(player);
-        float pct = HasIronMarker(player, MOD_IRON_LAST_BASTION)
-            && player->HealthBelowPct(int32(LAST_BASTION_BELOW_PCT)) ? LAST_BASTION_MEND_PCT : IRON_BLOCK_MEND_PCT;
-        Mend(player, player, SPELL_IRON_MENDING, float(player->GetMaxHealth()) * pct / 100.0f);
-        if (Ready(state.IronBlockSoonerAt, IRON_BLOCK_SOONER_EVERY_MS))
-        {
-            state.IronBlockSoonerAt = Now();
-            player->ModifySpellCooldown(SPELL_SHIELD_BLOCK, -IRON_BLOCK_SOONER_MS);
-        }
-        if (!state.IronReleased && state.IronBlocks < IRON_BLOCKS_MOST)
-            ++state.IronBlocks;
+        uint8 gained = HasIronMarker(player, MOD_IRON_LAST_BASTION)
+            && player->HealthBelowPct(int32(LAST_BASTION_BELOW_PCT)) ? LAST_BASTION_IRON : 1;
+        SetIron(player, uint8(std::min<uint32>(uint32(StateOf(player).Iron) + gained, IronMost(player))));
     }
 
     // The share of an enemy's damage the Hero takes: Commanding Force's 10% less from the impact's enemies.
@@ -11341,7 +11329,7 @@ namespace
         return unit && unit->IsInWorld() ? unit : nullptr;
     }
 
-    void SetHeroStacks(Player* player, Unit* unit, uint32 spellId, uint32 stacks, int32 ms = 0)
+    void SetHeroStacks(Player* player, Unit* unit, uint32 spellId, uint32 stacks, int32 ms)
     {
         Aura* aura = unit->GetAura(spellId, player->GetGUID());
         if (!stacks)
@@ -15480,6 +15468,9 @@ namespace
         state.Wards.clear();
         state.Fragments.clear();
         ClearBastion(player);
+        state.Iron = 0;                             // Iron Reckoning's Iron (2026-12-30)
+        state.IronEcho = 0.0f;
+        player->RemoveAurasDueToSpell(SPELL_IRON);
         state.Radiance = 0.0f;
         for (uint32 spell : { SPELL_BURDEN, SPELL_KINDLED_SOUL, SPELL_VIGIL,
                               SPELL_SOUL_FRAGMENTS, SPELL_SOUL_WARD, SPELL_RADIANCE })
@@ -25428,7 +25419,8 @@ namespace LegendaryRunes
                 break;
             }
             case RUNE_IRON_RECKONING:
-                out.push_back(Window(1, SecondsUntil(state.IronUntil), IRON_BULWARK_MS / 1000.0f));
+                out.push_back({ 1, float(state.Iron), float(IronMost(player)) });
+                out.push_back(Window(2, SecondsUntil(state.IronUntil), IronBulwarkMs(player) / 1000.0f));
                 break;
             case RUNE_CRIMSON_TEMPO:
                 out.push_back(Worn(player, 1, SPELL_TEMPO_BEAT, TEMPO_BEATS));
@@ -27969,8 +27961,6 @@ class spell_titan_rune_extended_hit : public SpellScript
         if (!player || !target || GetHitDamage() <= 0)
             return;
         uint32 first = GetSpellInfo()->GetFirstRankSpell()->Id;
-        if (first == SPELL_SHIELD_SLAM && !GetSpell()->IsTriggered() && player->HasAura(SPELL_RUNE_IRON_RECKONING))
-            SetHitDamage(int32(IronDamage(player, target, first, float(GetHitDamage()))));
         float damage = float(GetHitDamage()) * StrikerDamage(player, target, GetSpell(), _striker);
         if ((first == SPELL_FROSTBOLT || first == SPELL_ICE_LANCE) && player->HasAura(SPELL_RUNE_SPLINTERED_CROWN))
             damage = CrownBoltDamage(player, target, first, damage);
@@ -28323,16 +28313,10 @@ class spell_titan_rune_lifebloom_bloom : public SpellScript
     void Register() override { }
 };
 
-// Iron Reckoning's bulwark: what it absorbs (from every side) feeds the impact; Immovable's impact as it ends.
+// Iron Reckoning's bulwark: Immovable's impact as it ends (it feeds nothing else since the 2026-12-30 redesign).
 class spell_titan_rune_iron_bulwark : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_iron_bulwark);
-
-    void Absorbed(AuraEffect* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
-    {
-        if (Player* player = GetTarget()->ToPlayer())
-            StateOf(player).IronAbsorbed += float(absorbAmount);
-    }
 
     void Gone(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
@@ -28342,7 +28326,6 @@ class spell_titan_rune_iron_bulwark : public AuraScript
 
     void Register() override
     {
-        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_titan_rune_iron_bulwark::Absorbed, EFFECT_0);
         AfterEffectRemove += AuraEffectRemoveFn(spell_titan_rune_iron_bulwark::Gone, EFFECT_0,
             SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
     }
@@ -29419,7 +29402,7 @@ class spell_titan_rune_echoing_thunder : public AuraScript
     }
 };
 
-// The Rune of Iron Reckoning's aura (93450): an attack the Hero blocks in the bulwark mends them.
+// The Rune of Iron Reckoning's aura (93450): an attack the Hero blocks in the bulwark gives Iron.
 class spell_titan_rune_iron_reckoning : public AuraScript
 {
     PrepareAuraScript(spell_titan_rune_iron_reckoning);
@@ -29430,7 +29413,7 @@ class spell_titan_rune_iron_reckoning : public AuraScript
         if (player && eventInfo.GetActionTarget() == player
             && (eventInfo.GetHitMask() & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK)))
             AfterProcs(player, [](Player* hero) { IronBlocked(hero); });
-        return false;                               // mended after the procs; nothing else to proc
+        return false;                               // Iron after the procs; nothing else to proc
     }
 
     void Register() override

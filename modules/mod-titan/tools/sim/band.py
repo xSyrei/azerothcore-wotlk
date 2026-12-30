@@ -78,7 +78,8 @@ HEAL_UNDER_AMPLIFY = (0.5, 1.0)
 TUNE_HEALS = {'Sanctified Paragon'}
 # The Sanctified Paragon's tank plays on its healer entry's scale in game (one marker): its tank entry keeps that scale
 # (1.8), its damage set by its own share of maximum health instead (runes.cpp PARAGON_HEALTH, 4% a tick).
-TANK_SCALE_KEPT = {'Sanctified Paragon (tank)'}
+# Iron Reckoning (2026-12-30 redesign): its impact lands exact (HealthExact), its heals at sustain: no scale.
+TANK_SCALE_KEPT = {'Sanctified Paragon (tank)', 'Iron Reckoning'}
 
 
 def kind(single, pack):

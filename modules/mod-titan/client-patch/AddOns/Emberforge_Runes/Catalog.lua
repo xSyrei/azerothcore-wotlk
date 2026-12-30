@@ -2247,58 +2247,53 @@ EmberforgeRunesCatalog = {
       roles = { "TANK" },
       icon = "Ability_Rune_IronReckoning",
       keywords = "warrior protection tank shield block shield slam bulwark absorb block blocked retaliation " ..
-          "iron reckoning",
+          "iron reckoning impact",
       slots = { "Pack", "Bulwark", "Impact" },
-      builtFrom = "Shield Block (the Iron Bulwark)",
+      builtFrom = "Shield Block (the Iron Bulwark: Iron from blocks)",
       spentWith = "Shield Slam (the Iron impact)",
-      resource = "What the bulwark absorbed, for 14 sec",
-      core = "Shield Block raises an Iron Bulwark around you for 14 sec: a shield that absorbs damage from every " ..
-          "side, up to 10% of your maximum health. Each attack you block while it holds heals you a little: 1% of " ..
-          "your maximum health for every 4 blocked. Shield Slam takes 5 sec off Shield Block's cooldown, and each " ..
-          "attack you block while the bulwark holds takes 1 sec off it, once every 2 sec. Your first Shield Slam " ..
-          "within those 14 sec releases the Iron impact: 20% of that Shield Slam's damage plus twice everything the " ..
-          "bulwark has absorbed, dealt to its target and every enemy within 8 yards of you, at most 20% of your " ..
-          "maximum health to the target and 8% to each other enemy. The bulwark stays up. The impact heals you for " ..
-          "1% of your maximum health for each enemy it hits (counted as at least 2 and at most 8: 2% to 8%). Before " ..
-          "that Shield Slam, each attack you block makes the impact 5% stronger (up to 40%), and once you have " ..
-          "blocked 4 it reaches 10 yards.",
-      loop = "Shield Block, block attacks while the bulwark holds, then Shield Slam to release the impact.",
+      resource = "Iron: 1 per attack blocked in the bulwark, up to 10",
+      core = "Shield Block raises the Iron Bulwark around you for 12 sec: a shield that absorbs up to 10% of your " ..
+          "maximum health. While it holds, each attack you block gives you 1 Iron (up to 10). Shield Slam releases " ..
+          "the Iron impact on its target and every enemy within 8 yards of you (5 others at most): 2% of your " ..
+          "maximum health for each Iron to the target and half that to each other enemy (with 10 Iron, 20% and " ..
+          "10%), spending all your Iron. The impact heals you for 1% of your maximum health for each enemy it hits " ..
+          "(counted as at least 2: 2% to 6%). It can be released at most once every 6 sec; a Shield Slam before " ..
+          "then keeps your Iron. Each Shield Slam takes 3 sec off Shield Block's cooldown.",
+      loop = "Shield Block, block to build Iron, then Shield Slam to release the impact.",
       mods = {
         { name = "Last Bastion",
-          text = "While you are below 50% health, each attack you block in the bulwark heals you twice as much." },
+          text = "While you are below 50% health, each attack you block in the bulwark gives you 2 Iron." },
         { name = "Commanding Force",
           text = "The Iron impact causes 60% more threat, and the enemies it hits deal you 10% less damage for 6 " ..
               "sec." },
         { name = "Wide Reckoning",
-          text = "The Iron impact deals 30% more damage to every enemy it hits other than its first target, and " ..
-              "each of them takes 2 sec off Shield Block's cooldown." },
+          text = "The other enemies the Iron impact hits take its full amount instead of half, and each of them " ..
+              "takes 1 sec off Shield Block's cooldown." },
         { name = "Shielded Advance",
           text = "Shield Slam gives you 20% movement speed and a shield that absorbs 1% of your maximum health, " ..
               "both for 4 sec." },
         { name = "Wall of Iron",
-          text = "The Iron impact also heals you for 1% of your maximum health (2% while you are below 35% " ..
-              "health), once every 10 sec." },
+          text = "The Iron impact heals you for 1% of your maximum health more (2% while you are below 35% " ..
+              "health)." },
         { name = "Fortified Bulwark",
-          text = "The Iron Bulwark absorbs 25% more." },
+          text = "The Iron Bulwark absorbs 25% more and lasts 4 sec longer." },
         { name = "Immovable",
           text = "The Iron impact is released when the bulwark ends (time runs out or its shield breaks) instead of " ..
-              "on Shield Slam, for 25% more damage and healing. Shield Slam in the bulwark still adds 20% of its " ..
-              "damage." },
+              "on Shield Slam, 25% stronger (its damage and its healing)." },
         { name = "Retaliation",
-          text = "Each attack you block before the impact makes it 8% stronger instead of 5% (up to 64%), and its " ..
-              "healing 10% stronger (up to 80%)." },
+          text = "You can hold up to 14 Iron instead of 10." },
         { name = "Echoing Slam",
-          text = "Your second Shield Slam in the same bulwark adds half of what the bulwark has absorbed since the " ..
-              "impact (at most 9% of your maximum health) to its damage, and heals you again for 30% of the " ..
-              "impact's healing." },
+          text = "Your next Shield Slam within 6 sec after an Iron impact strikes its target and the enemies " ..
+              "within 8 yards again for half the Iron you spent (not held back by the impact's 6 sec; no " ..
+              "healing)." },
       },
       builds = {
         { name = "The Anvil", mods = { "Last Bastion", "Fortified Bulwark", "Immovable" },
-          text = "Let the bulwark soak hits, then release a stronger impact when it ends." },
+          text = "Soak hits in the bulwark, then release one big impact when it ends." },
         { name = "The Earthshaker", mods = { "Wide Reckoning", "Shielded Advance", "Echoing Slam" },
-          text = "Strike the whole pack to bring the next bulwark sooner, and Shield Slam twice in each." },
+          text = "Hit the whole pack, bring Shield Block back sooner, and Slam twice." },
         { name = "The Iron Wall", mods = { "Commanding Force", "Wall of Iron", "Retaliation" },
-          text = "Block before you Slam for a stronger impact that heals you and makes its enemies hit softer." },
+          text = "Build more Iron for a bigger impact that heals you and softens the enemies it hits." },
       },
     },
     { id = 55,

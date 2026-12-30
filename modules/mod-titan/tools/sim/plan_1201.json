@@ -422,7 +422,7 @@
  },
  "Iron Reckoning": {
   "role": "tank",
-  "rune_scale": 15.0,
+  "rune_scale": 1.0,
   "amplify": 1.0,
   "kit_bonus": 1.0,
   "amplified": [],
