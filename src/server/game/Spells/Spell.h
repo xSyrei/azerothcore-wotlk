@@ -883,10 +883,10 @@ class ReflectEvent : public BasicEvent
 
 // Project Emberforge (mod-titan): a module may stop a spell's hit from setting off the caster's weapon procs (poisons,
 // weapon enchants: Player::CastItemCombatSpell), as the runes' own melee-class hits, cast for the Hero by a script,
-// must not apply their poisons. Allow, when set, is asked before each such proc.
+// must not apply their poisons. Allow, when set, is asked before each such proc, with the target the hit landed on.
 namespace WeaponProcFilter
 {
-    using AllowFn = bool (*)(Spell const* spell);
+    using AllowFn = bool (*)(Spell* spell, Unit const* target);
     extern AllowFn Allow;
 }
 

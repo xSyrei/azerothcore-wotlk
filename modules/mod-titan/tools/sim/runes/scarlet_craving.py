@@ -2,7 +2,7 @@
 "Scarlet Craving" block (BLEED_MORE and the options' constants) holds the same numbers.
 
 The rune: each different bleed of the Hero's on an enemy (Rupture, Serrated Edge's, each Bloody poison:
-one each, whatever its stacks) makes their bleeds on it deal 15% more. Shadow Dance becomes Bloody Dosage (1 min,
+one each, whatever its stacks) makes their bleeds on it deal 20% more. Shadow Dance becomes Bloody Dosage (1 min,
 10 sec): the poisons they apply land as bleeds, Physical (the Bloody poisons, their poison's rank copied): Deadly
 Poison's doses bleed as its own would (a tick every 3 sec, 12 sec, 5 doses; the poison's doses on the enemy join them
 as the first lands); Instant Poison's hit bleeds over 4 sec.
@@ -10,8 +10,8 @@ as the first lands); Instant Poison's hit bleeds over 4 sec.
 The Hero (level 60): daggers in both hands (spectral_blade.py's weapon at 1.8 sec), from behind, Instant Poison VI on
 the main hand, Deadly Poison V on the off hand (venomweaver.py's numbers: Instant 8.53 a minute, Deadly 30% a hit).
 Backstab (60 Energy), Rupture (25 Energy, 3 ticks + 1 a combo point, 2 sec apart), Eviscerate (35 Energy); no Slice
-and Dice (10 Energy a second keeps only Rupture up). Every Rogue spell, the poisons and their Bloody copies too, 30%
-more, then 300% more (hero_tuning.h).
+and Dice (10 Energy a second keeps only Rupture up). Every Rogue spell 30% more, then 300% more (hero_tuning.h); the
+poisons and their Bloody copies 100% more on top of their 30% (2027-01-01).
 Energy 10 a second, 100 most. Rotation: at 5 points Rupture when it is about to fall off, else Eviscerate; Backstab
 to 5 points; Bloody Dosage on cooldown.
 
@@ -37,10 +37,11 @@ ROGUE = dataclasses.replace(MELEE, name=MELEE.name + ' (daggers)', weapon=(_BARE
                             offhand=(_BARE[0], _BARE[1], 1.8))
 DAGGER_NORMALIZED = 1.7
 ROGUE_SHARE = 1.3 * 4.0         # hero_tuning.h: every Rogue ability 30% more, then 300% more
+POISON_SHARE = 1.3 * 2.0        # the poisons (and their Bloody copies) 100% more on top (x2, 2027-01-01)
 ROGUE_BUILDER_MORE = 1.5        # hero_resources.cpp: Backstab 50% more on top (2026-12-28)
 
 # ---- the rune's numbers --------------------------------------------------------------------------------------------
-BLEED_MORE = 0.15
+BLEED_MORE = 0.2                # 15% to 2027-01-01
 DOSAGE_S, DOSAGE_EVERY = 10.0, 60.0
 BLOODY_INSTANT_S = 4.0
 # Burst
@@ -48,8 +49,8 @@ HEMORRHAGIC_FEVER = 1.2
 RED_HARVEST_AP = 0.8
 BLOOD_WATER_MORE, BLOOD_WATER_BELOW = 1.25, 0.35
 # Sustained
-SERRATED_SHARE, BLEED_S = 0.2, 6.0
-SANGUINE_PACT_MORE = 0.25
+SERRATED_SHARE, BLEED_S = 0.25, 6.0     # 20% to 2027-01-01
+SANGUINE_PACT_MORE = 0.3               # 25% to 2027-01-01
 VIRULENT_BLOOD = 1.3
 # How it plays
 LINGERING_S, QUICKENED_EVERY = 15.0, 40.0
@@ -123,7 +124,7 @@ def simulate(sim, picks):
 
     # ---- poisons ---------------------------------------------------------------------------------------------------
     def instant(sim, chance):
-        hit = (INSTANT_HIT + INSTANT_AP * ap) * ROGUE_SHARE * chance * sim.spell_land()
+        hit = (INSTANT_HIT + INSTANT_AP * ap) * POISON_SHARE * chance * sim.spell_land()
         if dosed():
             lay('Bloody Instant Poison', hit, BLOODY_INSTANT_S)
         else:
@@ -141,7 +142,7 @@ def simulate(sim, picks):
             st['deadly_until'] = sim.t + DEADLY_S
 
     def deadly_tick(sim):
-        each = (DEADLY_TICK + DEADLY_AP * ap) * ROGUE_SHARE
+        each = (DEADLY_TICK + DEADLY_AP * ap) * POISON_SHARE
         if st['deadly_until'] > sim.t:
             sim.hit('Deadly Poison', each * st['doses'], 'nature', 'dot')
         else:

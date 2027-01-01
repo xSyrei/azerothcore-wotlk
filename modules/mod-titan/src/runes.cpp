@@ -2167,22 +2167,23 @@ namespace
     // The Venomweaver's tuning: each poison of the Hero's landing on an enemy (an Instant Poison hit, a Deadly Poison
     // dose, a Wound Poison) and each Mutilate adds a Toxin to it, 12 at most (20 sec, renewed). Envenom bursts its
     // target's (the Toxin Burst): 25% of attack power a Toxin as Nature, each Toxin 10% more for every one with it (12:
-    // 120% more), 3 Energy back a Toxin; every other enemy within 8 yards of it has its own burst at 35%; a Venom Cloud
+    // 120% more), 3 Energy back a Toxin; every other enemy within 8 yards of it has its own burst at 50%; a Venom Cloud
     // rises there for 3 sec and as it settles coats every other enemy within 8 yards of it with a dose of the Hero's
-    // Deadly Poison. The Hero's Deadly Poison at 5 doses on the target bursts it 10% more.
+    // Deadly Poison. The Hero's Deadly Poison at 5 doses on the target bursts it 10% more. 2027-01-01, the poisons'
+    // boost halved (hero_tuning.h): the others' burst 50% (was 35%), Poison Bomb 35% (was 22%).
     constexpr uint8 TOXIN_MOST = 12, VENOM_DOSED_AT = 5;
     constexpr int32 TOXIN_MS = 20000, VENOM_CLOUD_MS = 3000;
-    constexpr float VENOM_BURST_AP = 0.25f, VENOM_OTHERS = 0.35f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
+    constexpr float VENOM_BURST_AP = 0.25f, VENOM_OTHERS = 0.5f, VENOM_RANGE = 8.0f, VENOM_DOSED = 1.1f;
     constexpr float TOXIN_RAMP = 0.1f;
     constexpr uint32 VENOM_BURST_ENERGY = 3;
-    // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 10% of attack
+    // Its abilities. Venom Burst (Fan of Knives' place, its cost): every enemy within 10 yards takes 15% of attack
     // power as Nature, 2 Toxin and both weapons' poisons. Poison Bomb: an 8 yard cloud for 6 sec where it lands, each
-    // second 16% of attack power as Nature and a Toxin to every enemy in it. Lethal Dosage: its target's Toxin doubled,
+    // second 35% of attack power as Nature and a Toxin to every enemy in it. Lethal Dosage: its target's Toxin doubled,
     // the Hero's Deadly Poison there at 5 doses. Assassin's Edge (Hunger for Blood's place, 10 sec), the burst
     // window: every Rogue ability's hit on an enemy applies every poison the Hero can use, each its Toxin, fills its
     // Toxin to 12 (every Envenom a full burst), and discharges: 6% of attack power a Toxin to every enemy within 8
     // yards of it.
-    constexpr float VENOM_STRIKE_AP = 0.15f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.22f;
+    constexpr float VENOM_STRIKE_AP = 0.15f, VENOM_STRIKE_RANGE = 10.0f, POISON_BOMB_AP = 0.35f;
     constexpr float EDGE_DISCHARGE_AP = 0.06f;
     constexpr float POISON_BOMB_RANGE = 8.0f;
     constexpr uint8 VENOM_STRIKE_TOXIN = 2, POISON_BOMB_TICKS = 6, DOSAGE_DOSES = 5;
@@ -2217,23 +2218,24 @@ namespace
 
     // The Scarlet Craving's tuning (it was the Nightmantle; its Cravings and Scarlet Clones gone, 2026-12-23): each
     // different bleed of the Hero's on an enemy (every periodic bleed, the runes' own and the Bloody poisons too: one
-    // each, whatever its stacks) makes their bleeds on it deal 15% more; the Hero wears the count on their target
+    // each, whatever its stacks) makes their bleeds on it deal 20% more; the Hero wears the count on their target
     // (Open Wounds). Shadow Dance becomes Bloody Dosage (1 min, 10 sec): the poisons they apply (Instant, Deadly and
     // Wound Poison: their weapon procs, and any cast of them) land as bleeds, red copies of their ranks
     // (BLOODY_POISONS): Deadly Poison's doses bleed as its own did; Instant and Wound Poison's hit bleeds over 4 sec.
-    constexpr float BLEED_MORE = 0.15f;
+    // 2027-01-01, the poisons' boost halved (hero_tuning.h): 20% a bleed (was 15%), Serrated Edge 25% (was 20%).
+    constexpr float BLEED_MORE = 0.2f;
     constexpr uint32 WOUNDS_EVERY_MS = 500;         // the tracker's count read again
     constexpr uint8 WOUNDS_SHOWN = 10;
     constexpr int32 BLOODY_DOSAGE_MS = 10000;
     // Its options, three a slot (2026-12-24). Burst: Hemorrhagic Fever (bleeds 20% more during Bloody Dosage), Red
     // Harvest (Bloody Dosage ending: 80% of attack power a bleed on the Hero's target), Blood in the Water (bleeds 25%
-    // more below 35% health). Sustained: Serrated Edge (a generator's enemy bleeds 20% of the hit over 6 sec),
-    // Sanguine Pact (25% a bleed), Virulent Blood (the Bloody poisons 30% more). How it plays: Quickened Dosage (40
+    // more below 35% health). Sustained: Serrated Edge (a generator's enemy bleeds 25% of the hit over 6 sec),
+    // Sanguine Pact (30% a bleed), Virulent Blood (the Bloody poisons 30% more). How it plays: Quickened Dosage (40
     // sec cooldown), Lingering Dosage (15 sec), Sanguine Toxin (a Bloody poison counts as 2 bleeds).
     constexpr int32 SERRATED_MS = 6000, LINGERING_DOSAGE_MS = 15000;
     constexpr int32 QUICKENED_DOSAGE_CUT_MS = 20000;
-    constexpr float SERRATED_SHARE = 0.2f;
-    constexpr float VIRULENT_BLOOD = 1.3f, HEMORRHAGIC_FEVER = 1.2f, SANGUINE_PACT_MORE = 0.25f;
+    constexpr float SERRATED_SHARE = 0.25f;
+    constexpr float VIRULENT_BLOOD = 1.3f, HEMORRHAGIC_FEVER = 1.2f, SANGUINE_PACT_MORE = 0.3f;
     constexpr float BLOOD_WATER_MORE = 1.25f, BLOOD_WATER_BELOW = 35.0f;
     constexpr float RED_HARVEST_AP = 0.8f;
     constexpr uint8 SANGUINE_TOXIN_COUNT = 2;
@@ -2303,18 +2305,18 @@ namespace
     };
 
     // The Festering Host's tuning: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a
-    // diseased enemy, raises a Festering Ghoul (a Husk) by that enemy for 15 sec, swinging every 2 sec for 10.8% of
-    // attack power as Shadow; when its enemy falls it turns on another nearby. 25 at most (HUSKS_GUARD: a new one
-    // takes the oldest's place). Death Coil and Blood Boil each consume up to 5 Ghouls (the nearest its target,
-    // the Hero's), 25% more damage a Ghoul; Death Coil also deals 60% of attack power more a Ghoul it consumes (a Ghoul
-    // eaten is worth more than the swings it had left). With 8 or more Ghouls out they frenzy: 150% faster swings for
-    // 5 sec, once every 30 sec. A Death Coil that consumes 5 is a full feast: a volley of 3 coils (the target and up
-    // to 2 enemies near it), each carrying another disease: Frost Fever, Blood Plague, Rotting Plague.
-    // A volley's coil gives its disease only to an enemy with none of the Hero's (Frost Fever, Blood Plague,
+    // diseased enemy, raises a Festering Ghoul (a Husk) by that enemy for 15 sec, swinging every 2 sec for 9% of attack
+    // power as Shadow (10.8% until 2027-01-01); when its enemy falls it turns on another nearby. 25 at most
+    // (HUSKS_GUARD: a new one takes the oldest's place). Death Coil and Blood Boil each consume up to 5 Ghouls (the
+    // nearest its target, the Hero's), 25% more damage a Ghoul; Death Coil also deals 60% of attack power more a Ghoul
+    // it consumes (a Ghoul eaten is worth more than the swings it had left). With 8 or more Ghouls out they frenzy:
+    // 150% faster swings for 5 sec, once every 30 sec. A Death Coil that consumes 5 is a full feast: a volley of 3
+    // coils (the target and up to 2 enemies near it), each carrying another disease: Frost Fever, Blood Plague, Rotting
+    // Plague. A volley's coil gives its disease only to an enemy with none of the Hero's (Frost Fever, Blood Plague,
     // Rotting Plague; 2026-12-24: the volleys kept a pack's diseases up, and every feast fed the next).
     constexpr uint32 HUSK_MS = 15000, HUSK_SWING_MS = 2000, HUSK_HASTE_MS = 6000;
     constexpr std::size_t HUSKS_GUARD = 25, HOST_FEAST = 5, HOST_FRENZY_AT = 8;
-    constexpr float HUSK_SWING_AP = 0.108f, HUSK_BURST_AP = 0.2f, HUSK_SPLASH = 0.4f, HUSK_SPLASH_RANGE = 6.0f;
+    constexpr float HUSK_SWING_AP = 0.09f, HUSK_BURST_AP = 0.2f, HUSK_SPLASH = 0.4f, HUSK_SPLASH_RANGE = 6.0f;
     constexpr float HUSK_HASTE = 1.2f, HUSK_RETARGET_RANGE = 30.0f, HOST_FEAST_PER = 0.25f;
     constexpr float HOST_FRENZY_RATE = 2.5f, VOLLEY_RANGE = 15.0f, HOST_COIL_AP = 0.6f;
     constexpr uint32 NPC_FESTERING_HUSK = 913560;
@@ -11233,12 +11235,12 @@ namespace
     // A spell's hit as the Hero dealt it, before a dungeon's scaling (DungeonScaling::Unscaled): an after-hit
     // handler's damage that a rune takes a share of.
     // The hit's damage as a rune reads it (every rune reads it AfterHit: the damage dealt), the dungeon's scaling and a
-    // Rogue ability's 300% (hero_tuning.h: not the runes') taken back out.
+    // Rogue ability's 300% (a poison's 100%; hero_tuning.h: not the runes') taken back out.
     float HitDamage(SpellScript* script)
     {
         float dealt = DungeonScaling::Unscaled(script->GetHitUnit(), script->GetCaster(),
             float(script->GetHitDamage()));
-        return HeroTuning::RogueBoosted(script->GetSpellInfo()) ? dealt / HeroTuning::ROGUE_ABILITY_BOOST : dealt;
+        return dealt / HeroTuning::RogueBoost(script->GetSpellInfo());
     }
 
     // A rune's hit on the target (none on a fallen one: a payoff about it still strikes the others).
@@ -20053,8 +20055,7 @@ namespace
         uint32 first = LegendaryRunes::CountsAs(info);
         if (damage < 1.0f || target == player || !target->IsAlive() || !player->IsValidAttackTarget(target))
             return;
-        if (HeroTuning::RogueBoosted(info))
-            damage *= HeroTuning::ROGUE_ABILITY_BOOST;      // the bleed a share of the hit as dealt
+        damage *= HeroTuning::RogueBoost(info);             // the bleed a share of the hit as dealt
         if (IsVeilGenerator(first) && HasCravingMarker(player, MOD_CRAVING_SERRATED))
             AddDot(player, target, SPELL_SERRATED_EDGE, damage * SERRATED_SHARE, SERRATED_MS,
                 DotLeft(player, target, SPELL_SERRATED_EDGE) + damage * SERRATED_SHARE);
@@ -20454,7 +20455,7 @@ namespace
             HostFrenzy(player);
     }
 
-    // The Ghouls' swings (12% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy),
+    // The Ghouls' swings (9% of attack power every 2 sec: 20% faster after the ghoul's Claw, 150% in a frenzy),
     // their ends and new enemies; the frenzy's end.
     void HostTick(Player* player)
     {

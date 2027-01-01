@@ -849,7 +849,8 @@ public:
 
 // A Hero's damage tuning by ability (players' reports): Soul Cleave 25% less, Blade Dance (its strikes) 15% less, every
 // Feral Combat ability 87.5% more (25%, then 50% on top), every Rogue ability 30% more and then 300% more on top
-// (x4; hero_tuning.h: not the runes' strikes, a Rogue family spell's only), Deep Wounds' bleed 50% less,
+// (x4; its poisons 100% more, x2 since 2027-01-01; hero_tuning.h: not the runes' strikes, a Rogue family spell's
+// only), Deep Wounds' bleed 50% less,
 // Flamestrike 15% more (its blast and its burning ground). Direct damage and ticks; by first rank, so every rank.
 // Holy Nova half its damage and half its healing (2026-12-28: a damage and healing AoE out-doing both kinds; spell
 // power's part too, every rank: the client's tooltip halves its numbers, patch_spells.py hero_tuning).
@@ -881,10 +882,11 @@ public:
     static constexpr float RISING_SUN_KICK_SHARE = 0.8f, DEMON_HUNTER_STRIKE_SHARE = 0.75f;
     static constexpr float DEATH_AND_DECAY_SHARE = 0.85f;
     static constexpr float FERAL_SHARE = 1.25f * 1.5f;
-    static constexpr float ROGUE_SHARE = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::ROGUE_ABILITY_BOOST;
-    // The Rogue's builders (first ranks: Sinister Strike, Backstab, Hemorrhage, Ghostly Strike, Mutilate's two hits)
-    // and Envenom 50% more on top: they trailed the finishers and the runes' payoffs on every meter.
-    static constexpr std::array<uint32, 6> ROGUE_BUILDERS = { 1752, 53, 16511, 14278, 5374, 27576 };
+    // The Rogue's builders (first ranks: Sinister Strike, Backstab, Ghostly Strike, Mutilate's two hits) and Envenom
+    // 50% more on top: they trailed the finishers and the runes' payoffs on every meter. Hemorrhage left it on
+    // 2027-01-01: on a Hero's spare Energy in any build it topped the meters with no Rogue rune (no rune's simulation
+    // has it).
+    static constexpr std::array<uint32, 5> ROGUE_BUILDERS = { 1752, 53, 14278, 5374, 27576 };
     static constexpr uint32 ENVENOM = 32645;
     static constexpr float ROGUE_BUILDER_MORE = 1.5f, ENVENOM_MORE = 1.5f;
     static constexpr uint32 FLAMESTRIKE = 2120;
@@ -926,11 +928,12 @@ public:
             return BLADE_DANCE_SHARE;
         if (HeroTuning::RogueBoosted(spellInfo))
         {
+            float share = HeroTuning::ROGUE_ABILITY_SHARE * HeroTuning::RogueBoost(spellInfo);
             if (std::find(ROGUE_BUILDERS.begin(), ROGUE_BUILDERS.end(), first->Id) != ROGUE_BUILDERS.end())
-                return ROGUE_SHARE * ROGUE_BUILDER_MORE;
+                return share * ROGUE_BUILDER_MORE;
             if (first->Id == ENVENOM)
-                return ROGUE_SHARE * ENVENOM_MORE;
-            return ROGUE_SHARE;
+                return share * ENVENOM_MORE;
+            return share;
         }
         if (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE)
             return HeroTuning::ROGUE_ABILITY_SHARE;     // a rune's own Rogue spell (Sabre Slash...): no 300%

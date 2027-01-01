@@ -94,49 +94,47 @@ spell damage taken by source, and what the tank rule (`titan_tank_mitigation`: p
 counted: talents that change one ability (spell modifiers) and bonuses the server adds in code (the Hero's own
 attack power from Strength and Agility). Test offline: `cd AddOns/tests && lua5.1 statpanel_test.lua`.
 
-Heroes **equip anything**: every weapon type (one- and two-handed, daggers, fist weapons, staves,
-polearms, bows, guns, crossbows, thrown, wands), every armor type (cloth, leather, mail, plate,
-shields, and librams, idols, totems and sigils in the relic slot), a weapon in each hand (Dual
-Wield) and a ranged weapon with ammo. `src/hero_equipment.cpp` teaches the proficiencies and sets
-the weapon and armor skills at every login and level (the core drops the ones a Paladin cannot
-have); `Emberforge_Resources` shows the ammo slot, which the character sheet hides for a Paladin.
-Fishing poles still need the Fishing profession. Runes recharge on the server, but the client only shows a
-real Death Knight's recharging, so `hero_runes` (`src/hero_resources.cpp`) sends a Hero's rune state while any is
-cooling down (every half second, and at once when one is spent or ready) and each rune as it comes back. Death Knight abilities come
-from level 1 but hit like a level-55 class's, so below level 40 a Hero's Death Knight abilities deal a share of their
-damage (`titan_dk_low_level`, same file): the spells (Icy Touch, Death Coil, Death and Decay) 15% at level 1, 25% at
-10, 45% at 20, 70% at 30; the weapon strikes (Plague Strike, Blood Strike...) 35%, 50%, 70%, 85%; all from 40. The
-diseases (their ticks are attack power's) and the heals stay whole. Unholy Presence's 0.5 sec off the global cooldown
-reaches the client through the spell modifiers by family (below). Stances, presences and forms (every
-class's, Stealth and Shadowform too) toggle off for a Hero, in or out of combat: casting one again while in it, or
-right-clicking its buff, has the Classless addon ask the server to leave it (`CANCEL`, `classless.cpp`), since the
-client (a Paladin's) neither toggles another class's forms nor lets a stance or presence go. Tuning by ability
-(`titan_hero_damage_tuning`, same file): Soul Cleave deals 25% less, Blade Dance's strikes 15% less, every Feral Combat
-ability 25% more and every Rogue ability 30% more and then 300% more on top (x4, `hero_tuning.h`; not a rune's
-own spell, and runes read a Rogue hit without it: `HitDamage`), Rising Sun Kick 20% less, Demon's Bite and
-Chaos Strike 25% less, Death and Decay 15% less, Deep Wounds' bleed 50% less, Holy Nova's damage and healing 50%
-less (2026-12-28, every rank, spell power's part too; the client patch halves its tooltip's numbers: `hero_tuning`;
-its heal procs nothing, `SPELL_ATTR3_SUPPRESS_CASTER_PROCS`, and Fireforged's direct-heal effects skip it) (Soul
-Cleave heals, for each enemy struck, half of 8% and 3% a combo point of maximum health, never critically; Fel Rush
-dashes 15% farther and faster); Thunder Clap costs 10 Rage and the Hearthstone cools down in 5
-minutes (server and client patch: `hero_tuning`). Spell modifiers by family: the client applies a
-spell modifier (talents' cost, cooldown, cast time, range cuts) only to its own class's spells, and a Hero is a
-Paladin to it. The server sends every modifier the player has, totalled by class family, on opcode 0x51A whenever they
+Heroes **equip anything**: every weapon type (one- and two-handed, daggers, fist weapons, staves, polearms, bows, guns,
+crossbows, thrown, wands), every armor type (cloth, leather, mail, plate, shields, and librams, idols, totems and sigils
+in the relic slot), a weapon in each hand (Dual Wield) and a ranged weapon with ammo. `src/hero_equipment.cpp` teaches
+the proficiencies and sets the weapon and armor skills at every login and level (the core drops the ones a Paladin
+cannot have); `Emberforge_Resources` shows the ammo slot, which the character sheet hides for a Paladin. Fishing poles
+still need the Fishing profession. Runes recharge on the server, but the client only shows a real Death Knight's
+recharging, so `hero_runes` (`src/hero_resources.cpp`) sends a Hero's rune state while any is cooling down (every half
+second, and at once when one is spent or ready) and each rune as it comes back. Death Knight abilities come from level 1
+but hit like a level-55 class's, so below level 40 a Hero's Death Knight abilities deal a share of their damage
+(`titan_dk_low_level`, same file): the spells (Icy Touch, Death Coil, Death and Decay) 15% at level 1, 25% at 10, 45% at
+20, 70% at 30; the weapon strikes (Plague Strike, Blood Strike...) 35%, 50%, 70%, 85%; all from 40. The diseases (their
+ticks are attack power's) and the heals stay whole. Unholy Presence's 0.5 sec off the global cooldown reaches the client
+through the spell modifiers by family (below). Stances, presences and forms (every class's, Stealth and Shadowform too)
+toggle off for a Hero, in or out of combat: casting one again while in it, or right-clicking its buff, has the Classless
+addon ask the server to leave it (`CANCEL`, `classless.cpp`), since the client (a Paladin's) neither toggles another
+class's forms nor lets a stance or presence go. Tuning by ability (`titan_hero_damage_tuning`, same file): Soul Cleave
+deals 25% less, Blade Dance's strikes 15% less, every Feral Combat ability 25% more and every Rogue ability 30% more and
+then 300% more on top (x4, `hero_tuning.h`; not a rune's own spell, and runes read a Rogue hit without it: `HitDamage`,
+`RogueBoost`; the poisons 100% more, x2, since 2027-01-01: `RoguePoison`; the builders 50% more again, Hemorrhage out of
+them since 2027-01-01), Rising Sun Kick 20% less, Demon's Bite and Chaos Strike 25% less, Death and Decay 15% less, Deep
+Wounds' bleed 50% less, Holy Nova's damage and healing 50% less (2026-12-28, every rank, spell power's part too; the
+client patch halves its tooltip's numbers: `hero_tuning`; its heal procs nothing, `SPELL_ATTR3_SUPPRESS_CASTER_PROCS`,
+and Fireforged's direct-heal effects skip it) (Soul Cleave heals, for each enemy struck, half of 8% and 3% a combo point
+of maximum health, never critically; Fel Rush dashes 15% farther and faster); Thunder Clap costs 10 Rage and the
+Hearthstone cools down in 5 minutes (server and client patch: `hero_tuning`). Spell modifiers by family: the client
+applies a spell modifier (talents' cost, cooldown, cast time, range cuts) only to its own class's spells, and a Hero is
+a Paladin to it. The server sends every modifier the player has, totalled by class family, on opcode 0x51A whenever they
 change (`Player::SendSpellModifiersByFamily`), and the Emberforge engine (`client-patch/engine/src/spellmods.cpp`)
-replaces the client's lookup with one by the spell's own family: tooltips, buttons, the client's resource check and
-its cooldowns show the talents. Talents made global on the server ("all means all") are not mirrored. Focused Rage
-cuts a Hero's other classes' offensive Rage abilities too (Bear Form's, the Death Knight's, the Demon Hunter's) with
-real modifiers of their families, so the client shows those (`hero_resources.cpp`, `spell_titan_focused_rage`). As
-a fallback for clients without the engine, the server tells the client a cooldown once more just after a cast when a
-talent shortened it (`Player.cpp`, `AddSpellAndCategoryCooldowns`).
-At first login a Hero also finds one of each weapon kind
-in the bags: a Battleworn Claymore, two Shortswords and two Worn Daggers (all one-hand, to dual wield either), a Bent Staff, a Worn Wooden Shield,
-a Worn Shortbow. Ammo comes by itself: with a bow, crossbow or gun, the arrows or bullets of the Hero's level are put
-in the ammo slot (Rough, Sharp, Razor, Jagged and Wicked Arrows; Light, Heavy and Solid Shot, Accurate Slugs, Impact
-Shot: levels 1, 10, 25, 40, 55) with a stack of them in the bags, at login, level-up, when a ranged weapon goes on and
-every few seconds, and never run out (`InfiniteAmmo.Enabled`, docker-compose.yml; topped up if it runs low). Other
-arrows and bullets are taken away. It is real ammo: the client checks the ammo slot before a shot leaves (Requires No
-Ammo, Thori'dal's aura, only the server honors).
+replaces the client's lookup with one by the spell's own family: tooltips, buttons, the client's resource check and its
+cooldowns show the talents. Talents made global on the server ("all means all") are not mirrored. Focused Rage cuts a
+Hero's other classes' offensive Rage abilities too (Bear Form's, the Death Knight's, the Demon Hunter's) with real
+modifiers of their families, so the client shows those (`hero_resources.cpp`, `spell_titan_focused_rage`). As a fallback
+for clients without the engine, the server tells the client a cooldown once more just after a cast when a talent
+shortened it (`Player.cpp`, `AddSpellAndCategoryCooldowns`). At first login a Hero also finds one of each weapon kind in
+the bags: a Battleworn Claymore, two Shortswords and two Worn Daggers (all one-hand, to dual wield either), a Bent
+Staff, a Worn Wooden Shield, a Worn Shortbow. Ammo comes by itself: with a bow, crossbow or gun, the arrows or bullets
+of the Hero's level are put in the ammo slot (Rough, Sharp, Razor, Jagged and Wicked Arrows; Light, Heavy and Solid
+Shot, Accurate Slugs, Impact Shot: levels 1, 10, 25, 40, 55) with a stack of them in the bags, at login, level-up, when
+a ranged weapon goes on and every few seconds, and never run out (`InfiniteAmmo.Enabled`, docker-compose.yml; topped up
+if it runs low). Other arrows and bullets are taken away. It is real ammo: the client checks the ammo slot before a shot
+leaves (Requires No Ammo, Thori'dal's aura, only the server honors).
 
 **No reagents**: class abilities need no reagents, tools or totems (Rune of Portals, Soul Shards, Ankh, a Fire
 Totem...), on the server (`hero_resources.cpp`) and in the client patch (`patch_spells.py`, `drop_class_reagents`).
@@ -272,7 +270,10 @@ How a Hero progresses (`src/wildcard.cpp`): random, steered so a build takes sha
     Hero knowing any other Rogue ability (no trainer teaches it: poisons come from vendors since 3.1). The rogues'
     poisons (Instant, Deadly, Wound, Crippling, Mind-numbing, Anesthetic) are made the Hero's too
     (`hero_class.sql`: their items name the Rogue alone), and `src/hero_equipment.cpp` refuses them to a Hero
-    without Poisons ("required proficiency"). Poison vendors sell to anyone.
+    without Poisons ("required proficiency"). Poison vendors sell to anyone. A melee ability hitting several enemies
+    (Cleave, Whirlwind, Fan of Knives, Divine Storm) rolls the weapons' poisons and enchants once a cast, on its
+    primary target (2027-01-01: `rune_effects.cpp` `WeaponProcs::Primary`, through the core's `WeaponProcFilter`,
+    which now also passes the target the hit landed on).
   - A Hero's pets and demons know all their abilities from level 1 (each one's first rank; later ranks at their
     levels; `src/pets.cpp`). Unlearning or rerolling the ability that summoned a pet dismisses it (a tamed beast
     once Call Pet is gone; it stays in the stable).
@@ -1137,26 +1138,26 @@ utility or a tradeoff) take one pick each, from three.
     same share off Shadow Stalker's 90 sec, Master of Subtlety and Overkill as from Stealth (`StalkerTalents`); Improved
     Slice and Dice, its glyph and set bonuses on Crimson Haste's time, Cut to the Chase renewing it (`CrimsonHasteMs`).
   - **Scarlet Craving** (68; Melee, Rogue; Rupture; 2026-12-23, the Nightmantle rebuilt, then its Cravings and
-    Scarlet Clones dropped; `scarlet_craving.py`, plan `.agents/plans/nightmantle-rework`): each different bleed of
-    the Hero's on an enemy (mechanic bleed, each first rank once whatever its stacks: `BleedCount`) makes their
-    bleeds on it deal 15% more (`CravingBleedMore`: the periodic damage hook, and the runes' own bleeds' ticks); Open
-    Wounds (94046, on the Hero) shows the count on their target, renewed every 500 ms in `StrikerTick`. Shadow Dance
-    becomes Bloody Dosage (95560, 1 min, 10 sec, `spell_titan_rune_bloody_dosage`): while it is up, every poison the
-    Hero casts (weapon procs, Assassin's Edge) is turned in its cast's check (`spell_titan_rune_bloody_poison` on
-    every rank of Instant, Deadly and Wound Poison) into its Bloody copy (95561-95585, `BLOODY_POISONS`: Physical,
-    mechanic bleed, Rupture's red, the family flags kept so poison talents still apply, boosted as Rogue spells):
-    Deadly Poison's bleeds as it poisons (the poison's doses already on the enemy join it), Instant and Wound Poison's
-    hit bleeds over 4 sec (Wound's healing cut dropped). Envenom eats converted Deadly Poison as its own (the
-    flags kept), and the copies add Venomweaver Toxin as their poisons (on spell_titan_rune_extended_hit,
-    `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Three a slot
-    (2026-12-24, its Catalog entry `Laid`): burst Hemorrhagic Fever (bleeds 20% more during it), Red Harvest (Dosage
-    ending: 80% of attack power a bleed, 94052), Blood in the Water (25% more below 35% health); sustained Serrated
-    Edge (generators bleed 20% over 6 sec, 94050/94051), Sanguine Pact (25% a bleed), Virulent Blood (poisons' bleeds
-    30% more); how it plays Quickened Dosage (40 sec cooldown), Lingering Dosage (15 sec), Sanguine Toxin (each counts
-    2). Lacerate (95586/95587), Deep Gash, Open Veins, Crimson Fuel, Bursting Veins and Blood Frenzy are cut, their
-    markers retired. Shadow Ambush (94049) retired: taken back where held, Ambush given back. Plan: own
-    spells 0.5, Rupture and the Bloody poisons amplified. Picks cleared by `titan_runes_zz_extended_reset25.sql`, then
-    `reset26`.
+    Scarlet Clones dropped; `scarlet_craving.py`, plan `.agents/plans/nightmantle-rework`): each different bleed of the
+    Hero's on an enemy (mechanic bleed, each first rank once whatever its stacks: `BleedCount`) makes their bleeds on it
+    deal 20% more (15% until 2027-01-01; `CravingBleedMore`: the periodic damage hook, and the runes' own bleeds'
+    ticks); Open Wounds (94046, on the Hero) shows the count on their target, renewed every 500 ms in `StrikerTick`.
+    Shadow Dance becomes Bloody Dosage (95560, 1 min, 10 sec, `spell_titan_rune_bloody_dosage`): while it is up, every
+    poison the Hero casts (weapon procs, Assassin's Edge) is turned in its cast's check
+    (`spell_titan_rune_bloody_poison` on every rank of Instant, Deadly and Wound Poison) into its Bloody copy
+    (95561-95585, `BLOODY_POISONS`: Physical, mechanic bleed, Rupture's red, the family flags kept so poison talents
+    still apply, boosted as Rogue spells): Deadly Poison's bleeds as it poisons (the poison's doses already on the enemy
+    join it), Instant and Wound Poison's hit bleeds over 4 sec (Wound's healing cut dropped). Envenom eats converted
+    Deadly Poison as its own (the flags kept), and the copies add Venomweaver Toxin as their poisons (on
+    spell_titan_rune_extended_hit, `UnbloodiedPoison`), though as Physical they miss Cruel Venom's Nature bonus. Three a
+    slot (2026-12-24, its Catalog entry `Laid`): burst Hemorrhagic Fever (bleeds 20% more during it), Red Harvest
+    (Dosage ending: 80% of attack power a bleed, 94052), Blood in the Water (25% more below 35% health); sustained
+    Serrated Edge (generators bleed 25% over 6 sec, 20% until 2027-01-01, 94050/94051), Sanguine Pact (30% a bleed, was
+    25%), Virulent Blood (poisons' bleeds 30% more); how it plays Quickened Dosage (40 sec cooldown), Lingering Dosage
+    (15 sec), Sanguine Toxin (each counts 2). Lacerate (95586/95587), Deep Gash, Open Veins, Crimson Fuel, Bursting
+    Veins and Blood Frenzy are cut, their markers retired. Shadow Ambush (94049) retired: taken back where held, Ambush
+    given back. Plan: own spells 0.5, Rupture and the Bloody poisons amplified. Picks cleared by
+    `titan_runes_zz_extended_reset25.sql`, then `reset26`.
   - **Astral Horizon** (37; Ranged; Arcane Barrage with Arcane Blast or Missiles; its fourth rework, Astral
     Charges): an Arcane Blast hit gives an Astral Charge (`HorizonBlast`; 91661's stacks, each a small Star circling
     the Hero, hidden auras 94940-94946 with the orbit's new `phase`), a finished Arcane Missiles channel 1
@@ -1318,48 +1319,46 @@ utility or a tradeoff) take one pick each, from three.
     of runes 22-26 and 29-66 was cleared by `titan_runes_zz_extended_reset10.sql`. Twelve new runes, their spells 93600
     + (rune id - 55) x 30 (30 each), their own painted icons (icons/spells/Ability_Rune_<Name>, and large/): **Crimson
     Tempo** (55; Warrior; Mortal Strike or Bloodthirst: Beats from different strikes, a Crescendo Wave over the pack),
-    **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise Festering Ghouls, 25 at
-    most, creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 25: a new one replaces the oldest), that Death Coil and Blood
-    Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (2026-12-17, its
-    Ghouls' swings 16% to 12% AP, 10.8% on 2026-12-21) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their own (150%
-    faster for 5 sec, once every 30 sec), and a Death Coil eating 5 is a full feast, a 3-coil disease volley
+    **Festering Host** (56; Death Knight; every 2nd disease tick and Scourge Strike raise Festering Ghouls, 25 at most,
+    creature 913560 (`RaiseHusk`, `HostDiseaseTick`; `HUSKS_GUARD` 25: a new one replaces the oldest), that Death Coil
+    and Blood Boil consume for 25% more apiece, Death Coil also 60% AP a Ghoul (2026-12-17, its Ghouls' swings 16% to
+    12% AP, 10.8% on 2026-12-21, 9% on 2027-01-01) (`HostFeast`, `HostCoil`, `HostHit`); 8 Ghouls out frenzy on their
+    own (150% faster for 5 sec, once every 30 sec), and a Death Coil eating 5 is a full feast, a 3-coil disease volley
     (`HostVolleyHit`; since 2026-12-24 a coil diseases only an enemy with none of the Hero's diseases). Three a slot
-    (2026-12-24): burst Plague Volley (20%, a Ghoul a coil), Bursting Feast (20% AP), Endless Frenzy (12 sec, 8
-    Ghouls); sustained Plagueborn (its Ghouls 5 sec), Gnawing Ghouls (also 0.1 sec off the frenzy's wait a swing),
-    Swollen Ghouls (50%); how it plays Shambling Horde (3), Runic Feast, Corpse Echo (10%). Enduring Ghouls,
-    Gluttonous Feast, Grave Feast, Frenzied Feast, Ebon Plague and Restless Legion (its cooldown script with it) are
-    cut. Ghoul Frenzy and Army of the Dead are no longer the rune's (`HostArmy`, Restless Legion and
-    `titan_runes_restless_legion` are gone; `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again
-    2026-12-07, picks cleared by `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw
-    Glaive anchors, Chaos Strike charges, Recall Glaive tears back through the line; since 2026-12-24 three options a
-    slot: Wide, Ricochet and Shattering Recall (4 Charges, 55% around); Rending Recall, Twin Glaives, Whetted Edge;
-    Barbed Anchor, Deep Anchor (7 Charges, 28% AP each), Rebound Throw), **Condemned** (58; Warrior; Rend marks, strikes
-    carve Wounds, Execute passes the Sentence; three a slot: Public Execution, Twin Gallows and Bloodbath (new); Heavy,
-    Bleeding and Final Sentence; Patient Blade, Wrathful Oath, Cruel Strikes), **Final Verdict** (59; Paladin; Zeal
-    from Crusader Strike, Divine Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by
-    Judgement; three a slot: Storm Verdict, Consecrated Verdict (new, its ground 97000, ticks 97001), Storm of Zeal;
-    Exorcist, Crusader and Echoing Verdict; Swift Judgement, Fervent Strikes, Hammer's Sentence), **Sworn
-    Aegis** (60; Paladin tank; the Oath takes a share of the party's damage into a Burden that Avenger's Shield turns
-    into wards; Holy Shield's blocks speed Avenger's Shield, no other class's spells; its strike 1% more for every 10
-    Defense rating since 2026-12-30, 30% at most, `DefenseMore`), **Ashen Pyre** (61; Warlock;
-    Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt, Conflagrate collapses it; three choices a slot
-    since 2026-12-24, picks cleared by `titan_runes_zz_three_choices_hybrid_b.sql`: the pack, Wildfire 65%, Rain of
-    Ash, Smoldering Ash 70%; one enemy, Cataclysm 35%, Kindled Soul 4% a Cinder to 20%, Roaring Pyre 150% more at 3;
-    the rhythm, Deep Pyre 7, Rekindle 3, Chaos Collapse 45%; Dry Tinder and its aura's crit script, Fanned Flames,
-    Smoldering Brand, Updraft 93804, Soul Ash 93805 and Ashen Brand retired), **Silver Aegis** (62;
-    Priest healer; broken shields give Vigils, Penance spends them as a group shield; Penance's bolts lay Wards, and
-    once a minute Power Word: Shield on an ally below 35% fills the Vigils), **Rising Dragon** (63; Monk; different
-    strikes coil a jade dragon that Rising Sun Kick releases), **Soul Reliquary** (64; Demon Hunter tank; Soul Fragments
-    torn from the pack, eaten for heals), **Thousand Whispers** (65; Priest; v2 "Contagion of Madness", 2026-12-13:
-    Whispers from Shadow Word: Pain, Mind Flay and Mind Sear, each 3% more of the Hero's Shadow damage on that enemy
-    (`WhisperTaken`); at 10 the mind Breaks, Psychic Shatter 93924 and 3 Whispers leaping to those near, Broken Mind
-    93927 for 12 sec; Mind Blast's Psychic Tide strikes with them and adds 3 to all around; Shadow Word: Death's Final
-    Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack, the plan's scale 1; three a slot since
-    2026-12-24, below)
-    and **Seraphic Form** (66; Priest/Druid healer; a permanent seraph: crit
-    heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save every 5 min; it needs
-    Guardian Spirit only since 2026-12-28: Tree of Life stays the Hero's own, the look button 93953 that stood in its
-    place is taken back and the seraph wears its wings).
+    (2026-12-24): burst Plague Volley (20%, a Ghoul a coil), Bursting Feast (20% AP), Endless Frenzy (12 sec, 8 Ghouls);
+    sustained Plagueborn (its Ghouls 5 sec), Gnawing Ghouls (also 0.1 sec off the frenzy's wait a swing), Swollen Ghouls
+    (50%); how it plays Shambling Horde (3), Runic Feast, Corpse Echo (10%). Enduring Ghouls, Gluttonous Feast, Grave
+    Feast, Frenzied Feast, Ebon Plague and Restless Legion (its cooldown script with it) are cut. Ghoul Frenzy and Army
+    of the Dead are no longer the rune's (`HostArmy`, Restless Legion and `titan_runes_restless_legion` are gone;
+    `spell_titan_rune_ghoul_frenzy` does nothing now); reworked again 2026-12-07, picks cleared by
+    `titan_runes_zz_extended_reset13.sql`), **Returning Glaive** (57; Demon Hunter; Throw Glaive anchors, Chaos Strike
+    charges, Recall Glaive tears back through the line; since 2026-12-24 three options a slot: Wide, Ricochet and
+    Shattering Recall (4 Charges, 55% around); Rending Recall, Twin Glaives, Whetted Edge; Barbed Anchor, Deep Anchor (7
+    Charges, 28% AP each), Rebound Throw), **Condemned** (58; Warrior; Rend marks, strikes carve Wounds, Execute passes
+    the Sentence; three a slot: Public Execution, Twin Gallows and Bloodbath (new); Heavy, Bleeding and Final Sentence;
+    Patient Blade, Wrathful Oath, Cruel Strikes), **Final Verdict** (59; Paladin; Zeal from Crusader Strike, Divine
+    Storm, Exorcism and Hammer of Wrath, a crit Crusader Strike one more, spent by Judgement; three a slot: Storm
+    Verdict, Consecrated Verdict (new, its ground 97000, ticks 97001), Storm of Zeal; Exorcist, Crusader and Echoing
+    Verdict; Swift Judgement, Fervent Strikes, Hammer's Sentence), **Sworn Aegis** (60; Paladin tank; the Oath takes a
+    share of the party's damage into a Burden that Avenger's Shield turns into wards; Holy Shield's blocks speed
+    Avenger's Shield, no other class's spells; its strike 1% more for every 10 Defense rating since 2026-12-30, 30% at
+    most, `DefenseMore`), **Ashen Pyre** (61; Warlock; Immolate raises a Pyre, Cinders from Incinerate and Shadow Bolt,
+    Conflagrate collapses it; three choices a slot since 2026-12-24, picks cleared by
+    `titan_runes_zz_three_choices_hybrid_b.sql`: the pack, Wildfire 65%, Rain of Ash, Smoldering Ash 70%; one enemy,
+    Cataclysm 35%, Kindled Soul 4% a Cinder to 20%, Roaring Pyre 150% more at 3; the rhythm, Deep Pyre 7, Rekindle 3,
+    Chaos Collapse 45%; Dry Tinder and its aura's crit script, Fanned Flames, Smoldering Brand, Updraft 93804, Soul Ash
+    93805 and Ashen Brand retired), **Silver Aegis** (62; Priest healer; broken shields give Vigils, Penance spends them
+    as a group shield; Penance's bolts lay Wards, and once a minute Power Word: Shield on an ally below 35% fills the
+    Vigils), **Rising Dragon** (63; Monk; different strikes coil a jade dragon that Rising Sun Kick releases), **Soul
+    Reliquary** (64; Demon Hunter tank; Soul Fragments torn from the pack, eaten for heals), **Thousand Whispers** (65;
+    Priest; v2 "Contagion of Madness", 2026-12-13: Whispers from Shadow Word: Pain, Mind Flay and Mind Sear, each 3%
+    more of the Hero's Shadow damage on that enemy (`WhisperTaken`); at 10 the mind Breaks, Psychic Shatter 93924 and 3
+    Whispers leaping to those near, Broken Mind 93927 for 12 sec; Mind Blast's Psychic Tide strikes with them and adds 3
+    to all around; Shadow Word: Death's Final Whisper 93926 spends them; controlled test best 7,401 single, 24,840 pack,
+    the plan's scale 1; three a slot since 2026-12-24, below) and **Seraphic Form** (66; Priest/Druid healer; a
+    permanent seraph: crit heals light Radiance that Seraphic Flare, Guardian Spirit's button, spends; a party-wide save
+    every 5 min; it needs Guardian Spirit only since 2026-12-28: Tree of Life stays the Hero's own, the look button
+    93953 that stood in its place is taken back and the seraph wears its wings).
     - The Rising Dragon in three choices (2026-12-24; single target; slots Dragon, Coils, Flow; markers 93841-93855
       by their Extended Options' index; `rising_dragon.py`): Dragon's Spirit (serpent 7.5% of attack power),
       Serpent's Wake (175% more), Dragon's Breath (50%); Coiling Dragon (93858/93862, 15% over 6 sec on every enemy
@@ -2579,7 +2578,15 @@ group of up to 10, and the rune testbed (`src/firepit.cpp`, `data/sql/db-world/t
   the other rune's amplify and the kit bonus already in it), then take their own scale, so Secret Technique's half of an
   Eviscerate read 4.65 times it; scale 1.5 / 0.3, amplify and kit bonus 1.0. **Kit bonus at most 2.0 (2026-12-29,
   `band.py` `KIT_BONUS`):** with two runes bound the larger one lifts both kits; the 17 runes over it were re-solved
-  (their scale or amplify up, each alone within a few percent).
+  (their scale or amplify up, each alone within a few percent). **Rogue abilities and poisons take only a Rogue
+  rune's kit bonus (2027-01-01, `rune_power.cpp` `ROGUE_RUNES`):** no other rune's simulation has them, and their own
+  x4 under a Death Knight rune's 2.0 put Hemorrhage at 30% of a meter with no Rogue rune bound (twice what it dealt
+  beside the Spectral Blade or the Veilblade, at 1.0). With the poisons' boost halved the same day, the Scarlet
+  Craving (bleeds 20% more each, Serrated Edge 25%, Sanguine Pact 30%) and the Venomweaver (the others' burst 50%,
+  Poison Bomb 35%) were raised on their own effects back into their bands: the Scarlet Craving 15,893 to 13,209 to
+  15,116 on one enemy; the Venomweaver 14,049 / 30,349 to 12,823 / 24,771 to 13,369 / 29,582 (one enemy / a pack;
+  its simulation's Venom Burst and Poison Bomb brought to the server's 15% and 22% first). The Festering Host's
+  Ghouls 9% (was 10.8%): its pack 39,119 to 36,912, one enemy 7,040 to 6,923.
 - **Fireforged gear** (`tools/scaling/firepit_gear.py`: `titan_firepit_gear.sql`, `src/firepit_gear.h`, the client
   patch's Item, ItemRandomSuffix and SpellItemEnchantment rows): each spoil made for the Hero who earned it
   (`Fireforged` in `firepit.cpp`). The slot: one of their 3 weakest (lowest item level worn; empty lowest) among those

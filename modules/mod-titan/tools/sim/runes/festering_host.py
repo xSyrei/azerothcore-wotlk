@@ -3,7 +3,7 @@ src/runes.cpp RaiseHusk, HostTick, HostDiseaseTick, HostFeast, HostCoil, HostVol
 constants at the HostModifier enum; spell script spell_titan_rune_extended_hit.
 
 The rune: every 2nd tick of the Hero's Frost Fever or Blood Plague, and Scourge Strike on a diseased enemy, raises a
-Festering Ghoul (25 at most, HUSKS_GUARD): 15 sec, a swing every 2 sec for 10.8% of attack power as Shadow (a rune
+Festering Ghoul (25 at most, HUSKS_GUARD): 15 sec, a swing every 2 sec for 9% of attack power as Shadow (a rune
 strike). Death Coil and Blood Boil each consume up to 5 Ghouls for 25% more damage a Ghoul. A full feast (5 Ghouls)
 turns Death Coil into a volley of 3 coils, each giving a disease only to an enemy that has none of the Hero's
 (2026-12-24: the volley no longer feeds the pack's ticks). With 8 or more Ghouls standing they frenzy (once every 30
@@ -31,7 +31,7 @@ SLOTS = [
 ]
 
 # ---- the rune's numbers (src/runes.cpp) ------------------------------------------------------------------------
-HUSK_S, HUSK_SWING_S, HUSK_SWING_AP, TICKS_PER_HUSK = 15.0, 2.0, 0.108, 2
+HUSK_S, HUSK_SWING_S, HUSK_SWING_AP, TICKS_PER_HUSK = 15.0, 2.0, 0.09, 2     # 10.8% to 2027-01-01
 FEAST, FEAST_PER = 5, 0.25
 FRENZY_S, FRENZY_RATE, FRENZY_AT, FRENZY_EVERY = 5.0, 2.5, 8, 30.0
 GUARD = 25                                              # HUSKS_GUARD: a new Ghoul takes the oldest's place

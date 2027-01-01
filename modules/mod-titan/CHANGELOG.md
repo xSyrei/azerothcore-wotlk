@@ -2,6 +2,31 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2027-01-01: Rogue abilities and poisons in other builds
+
+Players found Rogue abilities topping the meters in builds with no Rogue rune at all (Hemorrhage at 30% of a Death
+Knight build's damage), and poisons hitting very hard. A Rogue ability already deals four times its damage for a
+Hero, and another class's rune made it twice as strong again, more than a Rogue rune does. These changes bring each
+one back in line on its own; nothing is cut across the board.
+
+- **Rogue abilities and poisons are only made stronger by Rogue runes.** Another class's rune no longer raises
+  them; with a Rogue rune they work as before.
+- **Hemorrhage no longer gets the extra 50% the other Rogue builders have** (Sinister Strike, Backstab, Ghostly
+  Strike, Mutilate). It could be used on spare Energy in any build.
+- **Poisons deal twice their damage, not four times** (still 30% more on top): Instant, Deadly, Wound and
+  Anesthetic Poison, and the Scarlet Craving's Bloody poisons. A single Instant Poison could outhit a rune's main
+  attack.
+- **Poisons and weapon enchants roll once per use of an ability that hits several enemies** (Cleave, Whirlwind,
+  Fan of Knives, Divine Storm...), on its main target, not once for every enemy it hits. Venom Burst still applies
+  your poisons to every enemy, as it says.
+- **Rune of the Scarlet Craving, raised to make up for its poisons:** each bleed makes your bleeds deal 20% more
+  (was 15%), Serrated Edge bleeds for 25% of the hit (was 20%) and Sanguine Pact makes it 30% a bleed (was 25%).
+- **Rune of the Venomweaver, raised to make up for its poisons:** the other enemies' Toxin bursts are 50% of
+  their Toxin (was 35%) and Poison Bomb deals 35% of your attack power each second (was 22%).
+- **Rune of the Festering Host:** the Festering Ghouls' swings deal 9% of your attack power (was 10.8%); on packs
+  they were a third of all the damage.
+- The new texts for Poison Bomb, the Scarlet Craving and Open Wounds need the new client patch.
+
 ## 2026-12-30: Bug fixes
 
 - **Immolation Aura works in Bear and Cat Form.** So do the other Demon Hunter abilities that cost nothing (Fel

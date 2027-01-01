@@ -6,15 +6,15 @@ and each Mutilate adds a Toxin to it (up to 12). Envenom bursts the Toxin on its
 attack power for each Toxin as Nature damage, each Toxin 10% more for every one with it (a rune strike: no miss, no
 crit, the Hero's Nature bonuses in it), 3 Energy back for each, and a Venom Cloud rises where it stood for 3 sec: as
 it settles it coats every other enemy in it (8 yards) with a dose of the Hero's Deadly Poison (which adds Toxin as
-any dose does). Envenom also bursts the Toxin of every other enemy within 8 yards of its target, at 35%. The burst
+any dose does). Envenom also bursts the Toxin of every other enemy within 8 yards of its target, at 50%. The burst
 deals 10% more when the Hero's Deadly Poison was at 5 doses on its target as Envenom began.
 
 Its abilities (runes.cpp VenomAbility / PoisonBombTick / LethalDosage / AssassinsEdge):
-- Venom Burst, in Fan of Knives' place (50 Energy, no cooldown): every enemy within 10 yards takes 10% of attack
+- Venom Burst, in Fan of Knives' place (50 Energy, no cooldown): every enemy within 10 yards takes 15% of attack
   power as Nature (a rune strike in Fan of Knives' family: the Rogue's 30% too) and 2 Toxin, and both weapons'
   poisons as Fan of Knives' throw would apply them (Instant Poison's chance on the main hand, Deadly's 30% on the
   off hand).
-- Poison Bomb (35 Energy, 15 sec): an 8 yard cloud for 6 sec at the spot (the target); each second 16% of attack
+- Poison Bomb (35 Energy, 15 sec): an 8 yard cloud for 6 sec at the spot (the target); each second 35% of attack
   power as Nature and 1 Toxin to every enemy in it.
 - Lethal Dosage (10 Energy, 45 sec, melee): the target's Toxin doubled (12 at most), the Hero's Deadly Poison on
   it set to 5 doses.
@@ -29,8 +29,8 @@ ability; poison vendors). Mutilate 34412 (60 Energy, 2 combo points: both dagger
 the off hand at half; 20% more on a poisoned enemy, SpellEffects.cpp), Envenom 32645 (35 Energy: 118 a Deadly
 Poison dose it eats, up to the combo points, + 9% of attack power a point; only the first rank is reachable at 60),
 Slice and Dice (the baseline only: 40% attack speed), Fan of Knives 51723 (50 Energy: 105% of the main-hand dagger
-on every enemy within 8 yards, its poison; the baseline's pack filler). Every Rogue spell 30% more
-(hero_resources.cpp ROGUE_SHARE, the poisons too). Energy 10 a second (no talents), 100 most.
+on every enemy within 8 yards, its poisons on the first alone; the baseline's pack filler). Every Rogue spell 30%
+more, then 300% (hero_resources.cpp), the poisons 100% (2027-01-01). Energy 10 a second (no talents), 100 most.
 
 Poisons: Instant Poison 8.53 a minute (spell_enchant_proc_data: 25.6% a 1.8 sec swing or strike), 88 + 10% of attack
 power Nature (spell_bonus_data); Deadly Poison 30% a hit, a dose of (24 + 3% of attack power) every 3 sec for 12
@@ -69,6 +69,7 @@ DAGGER_NORMALIZED = 1.7
 # ENVENOM_MORE). The rune's own Rogue spell (Venom Burst) the 30% alone (VENOM_SHARE). Until 2026-12-28 every one
 # read 1.3: the 300% (2026-12-23) had not reached the simulation.
 ROGUE_SHARE = 1.3 * 4.0
+POISON_SHARE = 1.3 * 2.0        # the poisons: 100% more on top of their 30% (x2, 2027-01-01)
 ROGUE_BUILDER_MORE = ENVENOM_MORE = 1.5
 VENOM_SHARE = 1.3
 
@@ -78,11 +79,11 @@ BURST_AP = 0.25                 # a Toxin burst: of attack power, each Toxin 10%
 TOXIN_RAMP = 0.1
 BURST_ENERGY = 3                # Energy back a Toxin
 CLOUD_S, CLOUD_EVERY = 3.0, 3.0      # the cloud: 3 sec, its coating as it settles (at 3)
-OTHERS_SHARE = 0.35             # the other enemies within 8 yards: their own Toxin burst at 35%
+OTHERS_SHARE = 0.5              # the other enemies within 8 yards: their own Toxin burst at 50% (35% to 2027-01-01)
 DOSED_AT, DOSED_MORE = 5, 0.10  # Deadly Poison at 5 doses on the target as Envenom begins: the burst 10% more
 # The abilities
-VENOM_BURST_AP, VENOM_BURST_TOXIN, VENOM_BURST_ENERGY = 0.10, 2, 50     # Fan of Knives' cost, no cooldown
-BOMB_AP, BOMB_TICKS, BOMB_TOXIN, BOMB_ENERGY, BOMB_COOLDOWN = 0.16, 6, 1, 35, 15.0
+VENOM_BURST_AP, VENOM_BURST_TOXIN, VENOM_BURST_ENERGY = 0.15, 2, 50     # Fan of Knives' cost, no cooldown
+BOMB_AP, BOMB_TICKS, BOMB_TOXIN, BOMB_ENERGY, BOMB_COOLDOWN = 0.35, 6, 1, 35, 15.0
 DOSAGE_ENERGY, DOSAGE_COOLDOWN, DOSAGE_DOSES = 10, 45.0, 5
 EDGE_ENERGY, EDGE_COOLDOWN, EDGE_S = 15, 60.0, 10.0
 EDGE_DISCHARGE_AP = 0.06        # Assassin's Edge: a Rogue ability's hit fills its enemy's Toxin, 6% of AP a Toxin
@@ -180,7 +181,7 @@ def play(sim, picks, policy):
     def instant(sim, chance, main=True):
         land = sim.spell_land()
         toxin = st['toxin'] if main else st['other_toxin']
-        sim.hit('Instant Poison', (INSTANT_HIT + INSTANT_AP * ap) * ROGUE_SHARE * nature_more(toxin) * chance,
+        sim.hit('Instant Poison', (INSTANT_HIT + INSTANT_AP * ap) * POISON_SHARE * nature_more(toxin) * chance,
                 'nature', 'spell', targets=1 if main else others)
         add_toxin(chance * land, main)
 
@@ -196,7 +197,7 @@ def play(sim, picks, policy):
         instant(sim, landed, main)
         deadly_dose(sim, land, main)
         toxin = st['toxin'] if main else st['other_toxin']
-        sim.hit('Wound Poison', (WOUND_HIT + WOUND_AP * ap) * ROGUE_SHARE * nature_more(toxin) * landed, 'nature',
+        sim.hit('Wound Poison', (WOUND_HIT + WOUND_AP * ap) * POISON_SHARE * nature_more(toxin) * landed, 'nature',
                 'spell', targets=1 if main else others)
         add_toxin(3 * land, main)                       # Wound, Crippling and Mind-numbing Poison
 
@@ -212,12 +213,12 @@ def play(sim, picks, policy):
 
     def deadly_tick(sim):
         if st['deadly_until'] > sim.t and st['doses'] > 0:
-            sim.hit('Deadly Poison', (DEADLY_TICK + DEADLY_AP * ap) * st['doses'] * ROGUE_SHARE
+            sim.hit('Deadly Poison', (DEADLY_TICK + DEADLY_AP * ap) * st['doses'] * POISON_SHARE
                     * nature_more(st['toxin']), 'nature', 'dot')
         elif st['deadly_until'] <= sim.t:
             st['doses'] = 0.0
         if others and st['other_deadly_until'] > sim.t and st['other_doses'] > 0:
-            sim.hit('Deadly Poison', (DEADLY_TICK + DEADLY_AP * ap) * st['other_doses'] * ROGUE_SHARE
+            sim.hit('Deadly Poison', (DEADLY_TICK + DEADLY_AP * ap) * st['other_doses'] * POISON_SHARE
                     * nature_more(st['other_toxin']), 'nature', 'dot', targets=others)
         elif st['other_deadly_until'] <= sim.t:
             st['other_doses'] = 0.0
@@ -336,7 +337,9 @@ def play(sim, picks, policy):
                 sim.hit('Fan of Knives', sim.weapon('main') * FAN_DAGGERS * ROGUE_SHARE, 'physical', 'melee',
                         targets=n)
                 land = sim.melee_land(True)
-            for main in (True, False) if others else (True,):
+            # Fan of Knives' poisons on its primary target alone (rune_effects.cpp WeaponProcs, 2027-01-01); Venom
+            # Burst applies them to every enemy on purpose.
+            for main in (True, False) if others and rune else (True,):
                 poison_proc(sim, 'main', p.weapon[2], land, main)
                 if rune:                                # both weapons thrown: the off hand's poison too
                     poison_proc(sim, 'off', p.offhand[2], land, main)

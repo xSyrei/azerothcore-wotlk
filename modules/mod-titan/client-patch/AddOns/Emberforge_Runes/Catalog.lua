@@ -2364,7 +2364,7 @@ EmberforgeRunesCatalog = {
       core = "Your Frost Fever and Blood Plague raise Festering Ghouls: every 2nd time they deal damage, a Ghoul " ..
           "rises beside that enemy, and Scourge Strike on an enemy with either disease raises one too. You can have " ..
           "up to 25; a new one replaces the oldest. A Ghoul stays 15 sec and attacks its enemy every 2 sec for " ..
-          "10.8% of your attack power as Shadow damage; when that enemy dies it turns on your target or the nearest " ..
+          "9% of your attack power as Shadow damage; when that enemy dies it turns on your target or the nearest " ..
           "enemy in the fight. Death Coil consumes up to 5 Ghouls (the nearest its target): for each, it deals 25% " ..
           "more damage and 60% of your attack power more as Shadow damage, so eating a Ghoul is worth more than its " ..
           "last bites; Blood Boil consumes up to 5 (the nearest you) the same way. Whenever you have 8 or more " ..
@@ -3602,12 +3602,12 @@ EmberforgeRunesCatalog = {
           "Envenom spends it in a Toxin Burst: 25% of your attack power as Nature damage for each Toxin on its " ..
           "target, and each Toxin deals 10% more for every Toxin burst with it (120% more at 12), 10% more if " ..
           "your Deadly Poison is at 5 doses on it, and 3 Energy back for each Toxin. Every " ..
-          "other enemy within 8 yards has its own Toxin burst at 35%. A Venom Cloud then rises where the target " ..
+          "other enemy within 8 yards has its own Toxin burst at 50%. A Venom Cloud then rises where the target " ..
           "stood; 3 sec later it gives every other enemy within 8 yards a dose of your Deadly Poison. Envenom works " ..
           "on any enemy with your poison or Toxin on it. The rune also teaches: Venom Burst in place of Fan of " ..
           "Knives (every enemy within 10 yards takes 15% of your attack power as Nature damage, 2 Toxin and your " ..
           "weapons' poisons); Poison Bomb (35 Energy, 15 sec cooldown: thrown at a spot within 20 yards, a cloud " ..
-          "reaching 8 yards for 6 sec that deals 22% of your attack power as Nature damage and 1 Toxin each second " ..
+          "reaching 8 yards for 6 sec that deals 35% of your attack power as Nature damage and 1 Toxin each second " ..
           "to every enemy in it); Lethal Dosage (10 Energy, 45 sec cooldown, melee range: doubles the target's " ..
           "Toxin, up to 12, and sets your Deadly Poison on it to 5 doses); and, if you know Hunger for Blood, " ..
           "Assassin's Edge in its place (15 Energy, 1 min cooldown), your burst window: for 10 sec each of your " ..
@@ -3626,7 +3626,7 @@ EmberforgeRunesCatalog = {
         { name = "Venom Rush",
           text = "The Toxin Burst gives 6 Energy back for each Toxin instead of 3." },
         { name = "Spreading Venom",
-          text = "Envenom bursts the Toxin on the other enemies within 8 yards at 70% instead of 35%." },
+          text = "Envenom bursts the Toxin on the other enemies within 8 yards at 70% instead of 50%." },
         { name = "Cruel Venom",
           text = "Each Toxin on an enemy makes your Nature damage to it 1.5% higher (18% at 12 Toxin)." },
         { name = "Clinging Cloud",
@@ -3663,7 +3663,7 @@ EmberforgeRunesCatalog = {
       builtFrom = "Your bleeds (Open Wounds)",
       spentWith = "Bloody Dosage (poisons as bleeds)",
       resource = "Open Wounds: your bleeds on your target",
-      core = "Each different bleed of yours on an enemy makes your bleeds on it deal 15% more: Rupture, Garrote, " ..
+      core = "Each different bleed of yours on an enemy makes your bleeds on it deal 20% more: Rupture, Garrote, " ..
           "Rend, Deep Wounds, Rake, Rip, the runes' own bleeds, each once whatever its stacks. Open Wounds shows " ..
           "how many are on your target. Shadow Dance becomes Bloody Dosage (1 min cooldown): for 10 sec, the " ..
           "poisons you apply land as bleeds instead, in red. Deadly Poison bleeds as it would poison; Instant and " ..
@@ -3679,9 +3679,9 @@ EmberforgeRunesCatalog = {
         { name = "Blood in the Water",
           text = "Your bleeds deal 25% more to enemies below 35% health." },
         { name = "Serrated Edge",
-          text = "Your generators make their enemy bleed for 20% of their damage over 6 sec." },
+          text = "Your generators make their enemy bleed for 25% of their damage over 6 sec." },
         { name = "Sanguine Pact",
-          text = "Each bleed makes your bleeds 25% stronger instead of 15%." },
+          text = "Each bleed makes your bleeds 30% stronger instead of 20%." },
         { name = "Virulent Blood",
           text = "Your poisons' bleeds deal 30% more." },
         { name = "Quickened Dosage",

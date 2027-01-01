@@ -3146,9 +3146,9 @@ EmberforgeRunesArt = {
             inner = { 0.906, 0.973, 0.882 },
             built = true,
             core = "Your **poisons** and **Mutilate** add **Toxin** to an enemy (up to " ..
-                    "**12**). **Envenom** bursts it: **31%** of your attack power as Nature " ..
+                    "**12**). **Envenom** bursts it: **25%** of your attack power as Nature " ..
                     "damage (**10%** more at **5** Deadly Poison doses) and **3 Energy** " ..
-                    "back for each Toxin, and nearby enemies' Toxin bursts at 10%. A " ..
+                    "back for each Toxin, and nearby enemies' Toxin bursts at 50%. A " ..
                     "**Venom Cloud** then gives the enemies around a dose of your **Deadly " ..
                     "Poison**. Also: **Venom Burst**, **Poison Bomb**, **Lethal Dosage**.",
             asks = {
@@ -3172,7 +3172,7 @@ EmberforgeRunesArt = {
                         "it burst.",
                 "The Toxin Burst gives 6 Energy back for each Toxin instead of 3.",
                 "Envenom bursts the Toxin on the other enemies within 8 yards at 70% " ..
-                        "instead of 35%.",
+                        "instead of 50%.",
                 "Each Toxin on an enemy makes your Nature damage to it 1.5% higher (18% " ..
                         "at 12 Toxin).",
                 "The Venom Cloud also gives 2 doses of your Deadly Poison to the enemy " ..
@@ -3197,7 +3197,7 @@ EmberforgeRunesArt = {
             hue = { 1, 0.255, 0.298 },
             inner = { 0.973, 0.847, 0.855 },
             built = true,
-            core = "Each **bleed** of yours on an enemy makes your bleeds on it deal **15% " ..
+            core = "Each **bleed** of yours on an enemy makes your bleeds on it deal **20% " ..
                     "more**. **Shadow Dance** becomes **Bloody Dosage** (**1 min**): for " ..
                     "**10 sec**, the **poisons** you apply land as **bleeds**, in red, and " ..
                     "each counts.",
@@ -3222,9 +3222,9 @@ EmberforgeRunesArt = {
                 "When Bloody Dosage ends, your target takes 80% of your attack power as " ..
                         "Physical damage for each of your bleeds on it.",
                 "Your bleeds deal 25% more to enemies below 35% health.",
-                "Your generators make their enemy bleed for 20% of their damage over 6 " ..
+                "Your generators make their enemy bleed for 25% of their damage over 6 " ..
                         "sec.",
-                "Each bleed makes your bleeds 25% stronger instead of 15%.",
+                "Each bleed makes your bleeds 30% stronger instead of 20%.",
                 "Your poisons' bleeds deal 30% more.",
                 "Bloody Dosage's cooldown is 40 sec instead of 1 min.",
                 "Bloody Dosage lasts 15 sec instead of 10.",

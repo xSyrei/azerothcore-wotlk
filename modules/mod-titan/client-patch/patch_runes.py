@@ -4679,7 +4679,7 @@ BATCH2_SPELLS += [
     strike(94022, 'Venom Burst', 'Ability_Rogue_FanofKnives', NATURE, modifiers=True),
     {'id': 94023, 'copy': DISTRACT, 'name': 'Poison Bomb', 'icon': POISON_BOMB_ICON,
      'description': 'Throw a bomb of poison at a spot within 20 yards: a cloud of 8 yards for 6 sec, each second '
-                    'dealing 22% of your attack power as Nature damage and a Toxin to every enemy in it.',
+                    'dealing 35% of your attack power as Nature damage and a Toxin to every enemy in it.',
      'tooltip': '', 'set': {'SpellFamilyName': ROGUE_FAMILY, 'SpellFamilyFlags0': 0, 'Category': 0,
                             'CategoryRecoveryTime': 0, 'RecoveryTime': 15000, 'ManaCost': 35, 'SpellMechanic': 0,
                             'RangeIndex': RANGE_20, 'AuraInterruptFlags': 0, 'BaseLevel': 1, 'SpellLevel': 1},
@@ -4708,10 +4708,10 @@ BATCH2_SPELLS += [
     # The Scarlet Craving (the Nightmantle once: its old mantle, 94047, kept unused; its Cravings and Scarlet Clones
     # gone, 94048 and 94053 with them). Bloody Dosage and the Bloody poisons: BLOODY_SPELLS (95560 on).
     buff(94030, 'Rune of the Scarlet Craving', NIGHT_ICON,
-         'Each of your bleeds on an enemy makes your bleeds on it deal 15% more. Shadow Dance becomes Bloody Dosage: '
+         'Each of your bleeds on an enemy makes your bleeds on it deal 20% more. Shadow Dance becomes Bloody Dosage: '
          'for 10 sec, the poisons you apply land as bleeds.', DURATION_INFINITE, {1: aura(AURA_DUMMY, 1, 0)}),
     buff(94046, 'Open Wounds', 'Ability_Rogue_HungerforBlood',
-         'Your bleeds on your target: each makes your bleeds on it deal 15% more.', DURATION_INFINITE,
+         'Your bleeds on your target: each makes your bleeds on it deal 20% more.', DURATION_INFINITE,
          {1: aura(AURA_DUMMY, 1, 0)}, stacks=10),
     family_mod(94047, 'Nightmantle', NIGHT_ICON, 'You fight as in Shadow Dance; Ambush costs 30 less Energy.',
                DURATION_6S, ROGUE_FAMILY, AMBUSH_FLAGS, AURA_ADD_FLAT_MODIFIER, SPELLMOD_COST, -30),

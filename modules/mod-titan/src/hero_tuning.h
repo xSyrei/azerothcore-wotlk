@@ -27,10 +27,12 @@
 namespace HeroTuning
 {
     // Every Rogue ability's damage (hero_resources.cpp, titan_hero_damage_tuning): 30% more, then 300% more on top
-    // (x4). The runes keep to the 30%: their own spells get no 300%, and what reads a Rogue ability's hit as dealt
-    // (runes.cpp HitDamage: an AfterHit's GetHitDamage is the damage dealt) takes it back out.
+    // (x4); the poisons 100% more on top (x2, 2027-01-01: x4 made every poison proc bigger than a rune's spender). The
+    // runes keep to the 30%: their own spells get no boost, and what reads a Rogue ability's hit as dealt (runes.cpp
+    // HitDamage: an AfterHit's GetHitDamage is the damage dealt) takes it back out (RogueBoost).
     constexpr float ROGUE_ABILITY_SHARE = 1.3f;
     constexpr float ROGUE_ABILITY_BOOST = 4.0f;
+    constexpr float ROGUE_POISON_BOOST = 2.0f;
     constexpr uint32 FIRST_RUNE_SPELL = 90000;      // Emberforge's own spells (the runes') from here: no boost
     // The Scarlet Craving's Bloody poisons (runes.cpp BLOODY_POISONS): the poisons themselves as bleeds, boosted as
     // they are.
@@ -45,13 +47,31 @@ namespace HeroTuning
         return spellInfo && std::find(std::begin(RANKS), std::end(RANKS), spellInfo->Id) != std::end(RANKS);
     }
 
-    // A spell the 300% is on: the game's own Rogue abilities (their bleeds and poisons too), never a rune's spell.
+    // A spell the boost is on: the game's own Rogue abilities (their bleeds and poisons too), never a rune's spell.
     inline bool RogueBoosted(SpellInfo const* spellInfo)
     {
         if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE)
             return false;
         uint32 first = spellInfo->GetFirstRankSpell()->Id;
         return first < FIRST_RUNE_SPELL || (first >= FIRST_BLOODY_POISON && first <= LAST_BLOODY_POISON);
+    }
+
+    // A Rogue poison's damage (Instant, Deadly, Wound, Anesthetic: the game's poisons, every rank), the Scarlet
+    // Craving's Bloody poisons too.
+    inline bool RoguePoison(SpellInfo const* spellInfo)
+    {
+        if (!RogueBoosted(spellInfo))
+            return false;
+        uint32 first = spellInfo->GetFirstRankSpell()->Id;
+        return spellInfo->Dispel == DISPEL_POISON || (first >= FIRST_BLOODY_POISON && first <= LAST_BLOODY_POISON);
+    }
+
+    // The boost on a spell (x4 a Rogue ability, x2 a poison, 1 anything else), on top of the 30%.
+    inline float RogueBoost(SpellInfo const* spellInfo)
+    {
+        if (!RogueBoosted(spellInfo))
+            return 1.0f;
+        return RoguePoison(spellInfo) ? ROGUE_POISON_BOOST : ROGUE_ABILITY_BOOST;
     }
 }
 

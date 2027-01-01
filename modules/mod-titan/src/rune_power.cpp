@@ -154,6 +154,18 @@ namespace
         return 1.0f;
     }
 
+    // The Rogue runes (their Catalog role: Rogue): the Spectral Blade, the Duelist, the Veilblade, the Venomweaver, the
+    // Scarlet Craving. Only their kit bonus reaches a Rogue ability or poison (2027-01-01): a Rogue ability carries
+    // its own tuning (hero_tuning.h, x4), no other rune's simulation has one, and another rune's kit bonus on top made
+    // Hemorrhage and the poisons stronger in a Death Knight's build than in a Rogue's.
+    constexpr std::array<uint32, 5> ROGUE_RUNES = { 90980, 91380, 95510, 94000, 94030 };
+
+    bool RogueFamily(uint32 spellId)
+    {
+        SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId) : nullptr;
+        return spellInfo && spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE;
+    }
+
     float PlanPower(Unit* source, uint32 spellId, Output output)
     {
         Player* player = source ? source->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
@@ -166,6 +178,7 @@ namespace
         // A bound rune that amplifies the ability sets its power: another bound rune's kit bonus does not raise it
         // past that (the Duelist's 1.38 had kept the Spectral Blade's Eviscerate, cut to 0.94, at 1.38).
         float kit = 0.0f, own = 0.0f, amplified = 0.0f;
+        bool const rogue = RogueFamily(spellId);
         for (uint8 i = 0; i < std::size(RunePlan::RUNES); ++i)
         {
             RunePlan::Rune const& rune = RunePlan::RUNES[i];
@@ -188,7 +201,7 @@ namespace
                 continue;
             if (spellId && PlanHas(PLAN_AMPLIFIED, spellId, i))
                 amplified = std::max(amplified, rune.Amplify * SpellTunePower(rune.Marker, spellId));
-            else
+            else if (!rogue || std::find(ROGUE_RUNES.begin(), ROGUE_RUNES.end(), rune.Marker) != ROGUE_RUNES.end())
                 kit = std::max(kit, rune.KitBonus);
         }
         if (amplified > 0.0f)

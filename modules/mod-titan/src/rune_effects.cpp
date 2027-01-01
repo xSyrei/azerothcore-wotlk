@@ -585,17 +585,31 @@ namespace AuraStateLifts
 // melee-class (Fel Tempest's storms applied the Hero's poisons each second). The Demon Hunter's and the Monk's own
 // spells (90100-90399: parts of their abilities, such as Blade Dance's strikes) and every ability the Hero casts
 // (a rune's replacement ability among them) still do. Venom Burst applies its poisons on purpose
-// (CastItemCombatSpell itself, not through this).
+// (CastItemCombatSpell itself, not through this). A melee ability hitting several enemies (Cleave, Whirlwind, Fan of
+// Knives, Divine Storm...) sets them off once a cast, on its primary target: the enemy it was cast at, or with none
+// (or the Hero), the first it hits (2027-01-01: every enemy of a Cleave rolled each poison).
 namespace WeaponProcs
 {
     constexpr uint32 OWN_FIRST = 90000, CLASS_KITS_FIRST = 90100, CLASS_KITS_END = 90400;
 
-    bool Allow(Spell const* spell)
+    bool Primary(Spell* spell, Unit const* target)
+    {
+        Unit const* caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
+        Unit const* chosen = spell->m_targets.GetUnitTarget();
+        if (chosen && chosen != caster)
+            return chosen == target;
+        for (auto const& info : *spell->GetUniqueTargetInfo())
+            if (!caster || info.targetGUID != caster->GetGUID())
+                return info.targetGUID == target->GetGUID();
+        return true;
+    }
+
+    bool Allow(Spell* spell, Unit const* target)
     {
         uint32 id = spell->GetSpellInfo()->Id;
-        if (!spell->IsTriggered() || id < OWN_FIRST)
-            return true;
-        return id >= CLASS_KITS_FIRST && id < CLASS_KITS_END;
+        if (spell->IsTriggered() && id >= OWN_FIRST && (id < CLASS_KITS_FIRST || id >= CLASS_KITS_END))
+            return false;
+        return !target || Primary(spell, target);
     }
 }
 
