@@ -2,6 +2,14 @@
 
 Player-facing changes to Emberforge, newest first. Each entry is also posted as a patch note on the website.
 
+## 2027-01-01: Roles give no bonuses
+
+- **Your role no longer changes how you fight.** Melee and Ranged no longer cause 50% less threat, and Tank no longer
+  causes 200% more threat, takes 5% less damage or has 5% more armor. Your role still decides what your rolls and
+  the gear made for you favor, and its buff still shows which role you play. Threat now comes from your abilities,
+  talents and runes alone: tanks, lean on your taunts and threat abilities; damage dealers, watch your threat.
+  Needs the new client patch for the role tooltips.
+
 ## 2027-01-01: Rogue abilities and poisons in other builds
 
 Players found Rogue abilities topping the meters in builds with no Rogue rune at all (Hemorrhage at 30% of a Death

@@ -1951,8 +1951,9 @@ Energy in place of the Spectral Blade's Phantom Rush (it made that rune a must f
 Rogue's, 31122/31123/61329) makes Energy regenerate 20/40/60% faster, not 8/16/25%, and Vigor gives 40 more maximum
 Energy, not 10, 50 with Glyph of Vigor's (`hero_resources.cpp`; the client patch's `hero_tuning`).
 
-The role chosen in the Classless window puts on its own buff (90603-90606, `client-patch/patch_player.py`): threat
--50% (Melee, Ranged), unchanged (Healer, no spell haste) or +200% (Tank, with 5% less damage taken and 5% more armor). Healing
+The role chosen in the Classless window puts on its own buff (90603-90606, `client-patch/patch_player.py`) that only
+shows it: since 2027-01-01 no role changes threat, damage taken or armor (Melee and Ranged had -50% threat, Tank +200%
+threat, 5% less damage taken and 5% more armor). Healing
 (`rune_power.cpp`, after every other bonus): the healer's heals are 58% less whoever casts them and whatever their role
 (`HEALER_HEALING_POWER`: the heals of abilities tagged for the Healer role, `Wildcard::IsHealerHeal`, and of a
 healer rune, `LegendaryRunes::HoldsHealerRune`; a role is changed at will, so it carries no cut); no heal is capped and shields are unchanged. Ranged keeps the usual cast times.

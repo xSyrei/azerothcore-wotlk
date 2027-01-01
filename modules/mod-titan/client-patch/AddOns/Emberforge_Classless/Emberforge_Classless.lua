@@ -706,37 +706,31 @@ Box(frame, WINDOW_FILL, WINDOW_EDGE)
 frame:Hide()
 
 -- The four roles (server: Wildcard::Role) as the role row and the role picker describe them: what Wildcard rolls for
--- each (src/wildcard.cpp), what gear made for the Hero favors (src/smoldering_cache.cpp StatWeight, ArmorSuitsRole,
--- OffHandSuitsRole) and the role's own aura.
+-- each (src/wildcard.cpp) and what gear made for the Hero favors (src/smoldering_cache.cpp StatWeight, ArmorSuitsRole,
+-- OffHandSuitsRole). No role changes threat, damage taken or armor (2027-01-01).
 local ROLE_INFO = {
     { id = 1, name = "Melee", icon = "Ability_DualWield",
         rolls = "Melee damage abilities",
         stats = "Strength or Agility (whichever your melee abilities use), then Expertise, Armor Penetration and "
             .. "Attack Power",
-        armor = "Leather or Mail", hands = "A weapon in each hand",
-        effect = "Threat caused reduced by 50%." },
+        armor = "Leather or Mail", hands = "A weapon in each hand" },
     { id = 2, name = "Ranged", icon = "Spell_Fire_FlameBolt",
         rolls = "Spells and shots from range",
         stats = "Intellect and Spell Power, then Spirit",
-        armor = "Cloth or Mail", hands = "An off-hand book",
-        effect = "Threat caused reduced by 50%." },
+        armor = "Cloth or Mail", hands = "An off-hand book" },
     { id = 3, name = "Healer", icon = "Spell_Holy_FlashHeal",
         rolls = "Heals first (7 rolls in 10), and ranged spells",
         stats = "Intellect, Spirit and Spell Power, then mana regeneration",
-        armor = "Leather or Plate", hands = "A book or a shield",
-        effect = "Threat caused unchanged." },
+        armor = "Leather or Plate", hands = "A book or a shield" },
     { id = 4, name = "Tank", icon = "Ability_Warrior_DefensiveStance",
         rolls = "Taunts, threat and melee abilities",
         stats = "Stamina and Strength, then Defense, Dodge, Parry and Block, and Armor",
-        armor = "Plate or Mail", hands = "A one-hand weapon and a shield",
-        effect = "Threat caused increased by 200%. Damage taken reduced by 5%, armor increased by 5%." },
+        armor = "Plate or Mail", hands = "A one-hand weapon and a shield" },
 }
 
 local function RoleTooltip(owner, role, anchor)
     GameTooltip:SetOwner(owner, anchor)
     GameTooltip:SetText(role.name)
-    GameTooltip:AddLine(role.effect, 1, 1, 1, true)
-    GameTooltip:AddLine(" ")
     GameTooltip:AddDoubleLine("Rolls", role.rolls, 1, 0.82, 0, 1, 1, 1)
     GameTooltip:AddLine("Stat priority: |cffffffff" .. role.stats .. "|r", 1, 0.82, 0, true)
     GameTooltip:AddDoubleLine("Armor", role.armor, 1, 0.82, 0, 1, 1, 1)
@@ -826,8 +820,7 @@ do
         local last = Line(card, top, "Stat priority", role.stats, 0)
         last = Line(card, last, "Rolls", role.rolls)
         last = Line(card, last, "Armor", role.armor)
-        last = Line(card, last, "Holds", role.hands)
-        Line(card, last, "Role effect", role.effect)
+        Line(card, last, "Holds", role.hands)
 
         local choose = CreateFrame("Button", nil, card)
         choose:SetWidth(CARD_WIDTH - 28)

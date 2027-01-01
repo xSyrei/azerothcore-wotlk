@@ -12,10 +12,10 @@ The buff you see (90600) and two hidden ones (90601, 90602: an aura holds at mos
 cuts the pushback of being hit while casting to 10% of the usual. The server puts
 all three on every Hero at login (hero_resources.cpp).
 
-Roles (90603-90606), chosen in the Classless window (wildcard.cpp): a buff each, changing the threat the Hero causes
-(all schools): Melee and Ranged -50%, Tank +200%, Healer unchanged. Tank also takes 5% less damage (all schools) and
-has 5% more armor. No role has spell haste. (The healers' 30% less healing is their abilities' and runes' now,
-whatever the role: rune_power.cpp.)
+Roles (90603-90606), chosen in the Classless window (wildcard.cpp): a buff each that only shows the role (what
+Wildcard rolls and what gear favors); since 2027-01-01 no role changes threat, damage taken or armor (Melee and
+Ranged had -50% threat, Tank +200% threat, 5% less damage taken and 5% more armor). (The healers' 30% less healing
+is their abilities' and runes' now, whatever the role: rune_power.cpp.)
 
 Prestigious (90607): the buff of a prestige run, until level 60 (prestige.cpp).
 
@@ -97,34 +97,25 @@ SPELLS = [
 ]
 
 
-def role(spell_id, name, icon, threat, text, extra=()):
-    """A role's buff: threat% more threat from all schools (0: a dummy, nothing changed), then the extra effects."""
-    effect = aura(AURA_MOD_THREAT, threat, ALL_SCHOOLS) if threat else aura(AURA_DUMMY, 1, 0)
+def role(spell_id, name, icon, text):
+    """A role's buff: a dummy, nothing changed (it shows the role)."""
     return {'id': spell_id, 'copy': SELF_TEMPLATE, 'name': f'Role: {name}', 'icon': icon,
             'description': f'{text} Chosen in the Classless window.', 'tooltip': text,
             'set': {**OWN, 'Attributes': SPELL_ATTR0_NO_AURA_CANCEL, 'AttributesEx': 0,
                     'AttributesEx3': SPELL_ATTR3_ALLOW_AURA_WHILE_DEAD},
             'clear': [1, 2, 3],
-            'effects': {1: effect, **{index + 2: extra_effect for index, extra_effect in enumerate(extra)}}}
+            'effects': {1: aura(AURA_DUMMY, 1, 0)}}
 
 
-# (id, name, icon, threat %): the order of Wildcard::Role (wildcard.h), from 1.
+# (id, name, icon, what the role is for): the order of Wildcard::Role (wildcard.h), from 1. No role changes threat,
+# damage taken or armor (2027-01-01).
 ROLES = [
-    (90603, 'Melee', 'Ability_DualWield', -50),
-    (90604, 'Ranged', 'Spell_Fire_FlameBolt', -50),
-    (90605, 'Healer', 'Spell_Holy_FlashHeal', 0),
-    (90606, 'Tank', 'Ability_Warrior_DefensiveStance', 200),
+    (90603, 'Melee', 'Ability_DualWield', 'You play Melee: your rolls and gear favor melee damage.'),
+    (90604, 'Ranged', 'Spell_Fire_FlameBolt', 'You play Ranged: your rolls and gear favor spells and shots.'),
+    (90605, 'Healer', 'Spell_Holy_FlashHeal', 'You play Healer: your rolls and gear favor heals.'),
+    (90606, 'Tank', 'Ability_Warrior_DefensiveStance', 'You play Tank: your rolls and gear favor taunts and defense.'),
 ]
-# The Tank's more: 5% less damage taken, 5% more armor. The Healer has no more (its spell haste is gone for good;
-# its healing is cut on the server instead: rune_power.cpp, HEALER_HEALING_POWER).
-TANK_EXTRA = (aura(AURA_MOD_DAMAGE_PERCENT_TAKEN, -5, ALL_SCHOOLS),
-              aura(AURA_MOD_RESISTANCE_PCT, 5, SCHOOL_MASK_NORMAL))
-EXTRAS = {'Tank': (TANK_EXTRA, ' Damage taken reduced by 5%, armor increased by 5%.')}
-SPELLS += [role(spell_id, name, icon, threat,
-                (f'Threat caused {"reduced" if threat < 0 else "increased"} by {abs(threat)}%.' if threat
-                 else 'Threat caused unchanged.') + EXTRAS.get(name, ((), ''))[1],
-                EXTRAS.get(name, ((), ''))[0])
-           for spell_id, name, icon, threat in ROLES]
+SPELLS += [role(spell_id, name, icon, text) for spell_id, name, icon, text in ROLES]
 
 # Prestigious (90607): during a prestige run, until level 60 (prestige.cpp, which grants the bonus itself: every
 # experience source, OnPlayerGiveXP). The aura only shows it.
